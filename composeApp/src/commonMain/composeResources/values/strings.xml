@@ -3012,6 +3012,12 @@
     <string name="livetv_sports_nothing_today">Nothing on for this day in the leagues you follow or your region. Try another day, or follow more in Search.</string>
     <string name="livetv_sports_nothing_followed">Follow teams, leagues and names, and their games show here with the channels showing them.</string>
     <string name="livetv_sports_pick_teams">Pick your teams</string>
+    <string name="livetv_sports_picker_help">Choose the teams you want to see in My Sports.</string>
+    <string name="livetv_sports_picker_search">Search teams across all leagues</string>
+    <string name="livetv_sports_picker_results">Search results</string>
+    <string name="livetv_sports_picker_no_matches">No teams match your search.</string>
+    <string name="livetv_sports_picker_no_teams">No teams are available for this league.</string>
+    <string name="livetv_sports_picker_no_leagues">No team leagues are available.</string>
     <string name="livetv_sports_search_hint">Teams, leagues, names (Luke Littler)</string>
     <string name="livetv_sports_leagues">Leagues</string>
     <string name="livetv_sports_teams">Teams</string>
@@ -3019,6 +3025,7 @@
     <string name="livetv_sports_browse">Browse by sport</string>
     <string name="livetv_sports_follow">Follow</string>
     <string name="livetv_sports_unfollow">Unfollow</string>
+
     <string name="livetv_sports_add_name">Follow a name</string>
     <string name="livetv_sports_add_name_hint">A player, a driver or a show: live programmes mentioning it are found in your guide.</string>
     <string name="livetv_sports_settings">Sports settings</string>
