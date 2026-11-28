@@ -956,6 +956,7 @@ internal fun MainAppContent(
                 } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
                 catch (failure: com.nuvio.app.features.livetv.stalker.StalkerRoutingException) { NuvioToastController.show(failure.message.orEmpty()) }
                 catch (failure: com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException) { NuvioToastController.show(failure.message.orEmpty()) }
+                catch (failure: com.nuvio.app.features.livetv.data.AddonChannels.AddonLinkException) { NuvioToastController.show(failure.message.orEmpty()) }
                 catch (_: Exception) { NuvioToastController.show("The provider could not open this channel. Check the source and VPN settings.") }
             }
         }

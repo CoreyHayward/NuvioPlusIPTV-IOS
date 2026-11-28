@@ -255,6 +255,42 @@ internal object LiveTvRepository {
         }
     }
 
+    /**
+     * An add-on's channel list added as a playlist (Live TV settings › Add channels from an
+     * add-on). The same list added again is left as it is. Returns the playlist's id.
+     */
+    fun addAddonList(name: String, addonUrl: String, type: String, catalogId: String): String {
+        prefs.currentPlaylists().firstOrNull {
+            it.isAddon && AddonChannels.sameAddon(it.url, addonUrl) && it.addonType == type && it.addonCatalog == catalogId
+        }?.let { return it.id }
+        val id = newId()
+        prefs.updatePlaylists {
+            it + PlaylistSource(
+                id = id, name = name.ifBlank { "Add-on channels" }, url = addonUrl,
+                providerKind = PlaylistSource.ADDON_TYPE, addonType = type, addonCatalog = catalogId,
+                importVod = false, vodSwitchSet = true
+            )
+        }
+        scope.launch { runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = setOf(id)) } }
+        return id
+    }
+
+    /**
+     * Guide matching by channel name for an add-on list switched on or off (its channels have no
+     * guide ids, so names are all there is to go on). The guide is matched again.
+     */
+    fun setGuideNameMatch(playlistId: String, on: Boolean) {
+        prefs.updatePlaylists { list -> list.map { if (it.id == playlistId) it.copy(guideNameMatch = on) else it } }
+        scope.launch {
+            runCatching { mutex.withLock { rebuildLocked() } }
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false) }
+        }
+    }
+
+    /** Add-on lists whose guide matching by channel name is switched off. */
+    private fun nameMatchOff(): Set<String> =
+        prefs.currentPlaylists().filter { it.isAddon && !it.guideNameMatch }.mapTo(HashSet()) { it.id }
+
     /** Playlists that bring a guide of their own (Xtream and Stalker logins, M3U links whose header names one). */
     fun playlistsWithOwnGuide(playlists: List<PlaylistSource>): Set<String> =
         playlists.filter { it.isXtream || it.isStalker || !embeddedEpgUrls[it.id].isNullOrEmpty() }.mapTo(HashSet()) { it.id }
@@ -491,6 +527,7 @@ internal object LiveTvRepository {
             REPORT.add("Checking playlist \"${pl.name}\" for updates")
             val result = runCatching {
                 if (pl.isStalker) downloadStalker(pl, file)
+                else if (pl.isAddon) downloadAddonList(pl, file)
                 else if (pl.isXtream) downloadXtream(pl, file)
                 else if (!pl.isM3u) throw StalkerException(StalkerError.UNSUPPORTED)
                 else downloadM3u(pl, file)
@@ -669,6 +706,18 @@ internal object LiveTvRepository {
             publish = { commit -> prefs.withCurrentPlaylist(pl, commit) }) { emit ->
             StalkerCatalogCache.channelLines(groups, channels).forEach(emit)
         }
+    }
+
+    /**
+     * An add-on's channel list, saved like any playlist. Its channels' links are placeholders the
+     * add-on is asked about when a channel is tuned (see [AddonChannels]).
+     */
+    private suspend fun downloadAddonList(pl: PlaylistSource, file: String): Boolean {
+        val lines = ArrayList<String>()
+        // Read in full first, so a list cut off half-way leaves the saved one as it was.
+        val order = AddonChannels.download(pl) { lines += it }
+        if (order.isNotEmpty()) runCatching { LiveTvFiles.writeSmall(LiveTvDirs.PLAYLISTS, groupOrderFile(pl.id), order.joinToString("\n")) }
+        return LiveTvFiles.writeTextStream(LiveTvDirs.PLAYLISTS, file) { emit -> lines.forEach(emit) }
     }
 
     private fun playlistFile(id: String) = "$id.m3u"
@@ -1018,7 +1067,7 @@ internal object LiveTvRepository {
                 if (raw.size != pl.channelCount) prefs.updatePlaylists { list -> list.map { if (it.id == pl.id) it.copy(channelCount = raw.size) else it } }
                 continue
             }
-            if (!pl.isM3u && !pl.isXtream) continue
+            if (!pl.isM3u && !pl.isXtream && !pl.isAddon) continue
             val firstNumber = counter
             val tail = PlaylistChannelTail(out, usedKeys, firstNumber)
             // Each link is sorted once, before its entry is built: movies and episodes are left
@@ -1034,7 +1083,8 @@ internal object LiveTvRepository {
             val parsed = runCatching {
                 LiveTvFiles.readChunks(LiveTvDirs.PLAYLISTS, file) { chunks ->
                     M3uParser.read(linesOf(chunks), { url ->
-                        linkKind = PlaylistLinks.classify(url)
+                        // Add-on lists: every entry is a channel (its link is asked for when tuned).
+                        linkKind = if (pl.isAddon) PlaylistLinks.Kind.LIVE else PlaylistLinks.classify(url)
                         (linkKind == PlaylistLinks.Kind.VOD).also { if (it) vodLinks++ }
                     }) { e ->
                         try {
@@ -1086,7 +1136,7 @@ internal object LiveTvRepository {
                 continue
             }
             embeddedEpgUrls[pl.id] = epgUrls
-            val hideStrays = prefs.currentSettings().hideStrayEntries && isMarkedPlaylist(liveLinks + vodLinks, unmarkedLinks)
+            val hideStrays = !pl.isAddon && prefs.currentSettings().hideStrayEntries && isMarkedPlaylist(liveLinks + vodLinks, unmarkedLinks)
             if (hideStrays) counter = tail.removeStrays(counter) { EPISODE_NAME.containsMatchIn(it) }
             val strays = tail.removed
             val count = unmarkedLinks + liveLinks - strays
@@ -1322,7 +1372,8 @@ internal object LiveTvRepository {
         for (c in channels) h = h * 31 + c.key.hashCode() * 7L + (c.tvgId?.hashCode() ?: 0) * 3L + (c.tvgName?.hashCode() ?: 0) + c.name.hashCode() + c.tvgShiftMinutes
         val overrides = prefs.currentUserState().epgOverrides
         return "v$GUIDE_VERSION|$h|${overrides.hashCode()}|${settings.epgPastHours}|${settings.epgFutureDays}|" + targets.joinToString(",") { targetStamp(it) } +
-            (guideUsersStamp()?.let { "|gu=$it" } ?: "")
+            (guideUsersStamp()?.let { "|gu=$it" } ?: "") +
+            (nameMatchOff().takeIf { it.isNotEmpty() }?.let { "|nm=" + it.sorted().joinToString(",") } ?: "")
     }
 
     private fun defaultWindow(now: Long = LiveTvClock.nowMs()) = (now - 3 * HOUR) to (now + 12 * HOUR)
@@ -1351,8 +1402,12 @@ internal object LiveTvRepository {
         val byTvgId = HashMap<String, MutableList<LiveChannel>>()
         val byName = HashMap<String, MutableList<LiveChannel>>()
         // No guide can use these when this setup has no guide sources.
+        // Add-on lists with guide matching switched off: their channels only get listings that
+        // were picked by hand (they have no guide ids, so name matching is all they'd get).
+        val noNameMatch = nameMatchOff()
         if (targets.isNotEmpty()) channels.forEach { c ->
             if (c.key in overrides) return@forEach
+            if (c.sourceId in noNameMatch) return@forEach
             c.tvgId?.lowercase()?.takeIf { it.isNotBlank() }?.let { byTvgId.getOrPut(it) { ArrayList() }.add(c) }
             normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
             normalize(c.name).takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }

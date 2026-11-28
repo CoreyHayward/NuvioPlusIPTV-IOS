@@ -92,12 +92,25 @@ data class PlaylistSource(
      * M3U links: the user picked whether to load movies and series (when adding the playlist or
      * in its settings), so finding them in the playlist later doesn't switch them back on.
      */
-    val vodSwitchSet: Boolean = false
+    val vodSwitchSet: Boolean = false,
+    /**
+     * Add-on channel lists ([providerKind] "addon"): the list's type and id in the add-on (whose
+     * address is [url]). The channels' links are asked from the add-on when one is tuned.
+     */
+    val addonType: String = "",
+    val addonCatalog: String = "",
+    /**
+     * Add-on channel lists: their channels get listings from your guides by channel name (they
+     * have no guide ids of their own). Switched off when the matches are wrong.
+     */
+    val guideNameMatch: Boolean = true
 ) {
     /** The user agent requests for this playlist go out with ("" = the app default). */
     val effectiveUserAgent: String get() = userAgent.ifBlank { fallbackUserAgent }
 
     val isStalker: Boolean get() = providerKind == "stalker" || stalker != null
+    /** A channel list from an installed add-on (like CNCVerse Bridge), not a provider playlist. */
+    val isAddon: Boolean get() = providerKind == ADDON_TYPE && !isStalker
     val isXtream: Boolean get() = !isStalker && (providerKind == "xtream" || (providerKind.isBlank() && xtreamServer.isNotBlank()))
     val isM3u: Boolean get() = !isStalker && (providerKind == "m3u" || (providerKind.isBlank() && xtreamServer.isBlank()))
 
@@ -141,7 +154,8 @@ data class PlaylistSource(
     fun sameConnection(other: PlaylistSource): Boolean =
         providerKind == other.providerKind && stalker == other.stalker && url == other.url &&
             xtreamServer == other.xtreamServer && xtreamUsername == other.xtreamUsername &&
-            xtreamPassword == other.xtreamPassword && userAgent == other.userAgent && streamFormat == other.streamFormat
+            xtreamPassword == other.xtreamPassword && userAgent == other.userAgent && streamFormat == other.streamFormat &&
+            addonType == other.addonType && addonCatalog == other.addonCatalog
 
     /** The time zone catch-up links are written in: the one picked in settings, else the server's. */
     val catchupZone: String get() = catchupTimezone.ifBlank { serverTimezone }
@@ -169,6 +183,9 @@ data class PlaylistSource(
     private fun enc(s: String) = s.trim().encodeURLParameter()
 
     companion object {
+        /** [providerKind] of an add-on channel list. */
+        const val ADDON_TYPE = "addon"
+
         /** How another playlist's built-in guide is named in [guidesOff]. */
         fun builtInGuideKey(playlistId: String) = "playlist:$playlistId"
 

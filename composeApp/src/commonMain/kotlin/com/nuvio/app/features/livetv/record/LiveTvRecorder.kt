@@ -160,10 +160,15 @@ internal object LiveTvRecorder {
         if (finite) synchronized(lock) { catchupSources[id] = channel.sourceId }
         val job = scope.launch {
             try {
+                // An add-on channel: recorded from the link the add-on gives for it now.
+                val addonRefresh: suspend () -> LivePlayRequest = {
+                    val link = com.nuvio.app.features.livetv.data.AddonChannels.pick(channel)
+                    LivePlayRequest(link.url, link.headers, if (link.url.substringBefore('?').lowercase().endsWith(".m3u8")) "hls" else null)
+                }
                 val refresh: (suspend () -> LivePlayRequest)? = portalRef?.let { ref -> {
                     val resolved = StalkerGateway.resolve(channel.sourceId, ref)
                     LivePlayRequest(resolved.url, resolved.headers, resolved.streamType, resolved.mediaPolicy)
-                } }
+                } } ?: addonRefresh.takeIf { com.nuvio.app.features.livetv.data.AddonChannels.isRef(url) }
                 record(rec, url, channel.headers, finite, fallbacks, onFinished, resumeFrom, refresh)
             } finally {
                 synchronized(lock) { catchupSources.remove(id) }

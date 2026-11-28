@@ -402,7 +402,10 @@ internal object LiveTvCodec {
                     linkUsername = o.optString("linkUsername"),
                     linkPassword = o.optString("linkPassword"),
                     vodInPlaylist = o.optBoolean("vodInPlaylist", false),
-                    vodSwitchSet = o.optBoolean("vodSwitchSet", false)
+                    vodSwitchSet = o.optBoolean("vodSwitchSet", false),
+                    addonType = o.optString("addonType"),
+                    addonCatalog = o.optString("addonCatalog"),
+                    guideNameMatch = o.optBoolean("guideNameMatch", true)
                 )
             }
         }.getOrDefault(emptyList())
@@ -434,6 +437,8 @@ internal object LiveTvCodec {
                 put("catchupShiftMinutes", s.catchupShiftMinutes)
                 if (s.isStalker || s.providerKind.isNotBlank()) put("sourceType", if (s.isStalker) "stalker" else s.providerKind)
                 s.stalker?.let { put("stalkerConfig", it.toJson()) }
+                if (s.addonCatalog.isNotBlank()) { put("addonType", s.addonType); put("addonCatalog", s.addonCatalog) }
+                if (!s.guideNameMatch) put("guideNameMatch", false)
             })
         }
     }.toString()

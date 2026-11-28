@@ -110,6 +110,14 @@ import com.nuvio.app.features.settings.SettingsSection
 import com.nuvio.app.features.settings.SettingsSwitchRow
 import com.nuvio.app.features.livetv.calendar.CalendarRepository
 import nuvio.composeapp.generated.resources.livetv_stalker_playback_limits
+import nuvio.composeapp.generated.resources.livetv_addon_add
+import nuvio.composeapp.generated.resources.livetv_addon_add_description
+import nuvio.composeapp.generated.resources.livetv_addon_guide_matching_off
+import nuvio.composeapp.generated.resources.livetv_addon_guide_matching_on
+import nuvio.composeapp.generated.resources.livetv_addon_pick_added
+import nuvio.composeapp.generated.resources.livetv_addon_pick_empty
+import nuvio.composeapp.generated.resources.livetv_addon_pick_hint
+import nuvio.composeapp.generated.resources.livetv_addon_pick_title
 import nuvio.composeapp.generated.resources.livetv_add_stalker
 import nuvio.composeapp.generated.resources.livetv_add_stalker_description
 import nuvio.composeapp.generated.resources.livetv_stalker_portal
@@ -523,6 +531,7 @@ private sealed interface LiveDialog {
     data object Dns : LiveDialog
     data object AddXtream : LiveDialog
     data object AddStalker : LiveDialog
+    data object AddFromAddon : LiveDialog
     data object AddEpg : LiveDialog
     data class PlaylistActions(val source: PlaylistSource) : LiveDialog
     data class EditPlaylist(val source: PlaylistSource) : LiveDialog
@@ -694,6 +703,14 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     icon = Icons.Filled.Add,
                     isTablet = isTablet,
                     onClick = { dialog = LiveDialog.AddStalker },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_addon_add),
+                    description = stringResource(Res.string.livetv_addon_add_description),
+                    icon = Icons.Filled.Add,
+                    isTablet = isTablet,
+                    onClick = { dialog = LiveDialog.AddFromAddon },
                 )
             }
         }
@@ -1405,6 +1422,7 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
         LiveDialog.AddM3u -> M3uForm(null, onDismiss = close)
         LiveDialog.AddXtream -> XtreamForm(null, onDismiss = close)
         LiveDialog.AddStalker -> StalkerForm(null, onDismiss = close)
+        LiveDialog.AddFromAddon -> AddFromAddonDialog(playlists, onDismiss = close)
         LiveDialog.AddEpg -> EpgForm(null, onDismiss = close)
         LiveDialog.StartUpReport -> StartUpReportDialog(onDismiss = close)
         is LiveDialog.EditPlaylist -> when {
@@ -1437,7 +1455,9 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
             subtitle = playlistStatus(d.source, accounts[d.source.id], hiddenHere = d.source.id in userState.hiddenPlaylists),
             onDismiss = close,
             actions = listOfNotNull(
-                stringResource(Res.string.action_edit) to { withLogins { dialog = LiveDialog.EditPlaylist(d.source) } },
+                // Add-on lists have nothing to edit (their details come from the add-on).
+                if (d.source.isAddon) null else
+                    stringResource(Res.string.action_edit) to { withLogins { dialog = LiveDialog.EditPlaylist(d.source) } },
                 stringResource(Res.string.livetv_update_now) to {
                     LiveTvRepository.updatePlaylistNow(d.source.id)
                     // A login with TV channels off only has On Demand to update.
@@ -1445,14 +1465,19 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     close()
                 },
                 // Portal archives use provider programme IDs; their date parsing uses the portal configuration's time zone.
-                if (d.source.isStalker) null else
+                if (d.source.isStalker || d.source.isAddon) null else
                     stringResource(Res.string.livetv_catchup_zone) + ": " + catchupZoneLabel(d.source) to { dialog = LiveDialog.CatchupZone(d.source) },
+                // Add-on lists: their channels get listings by channel name; off when the matches are wrong.
+                if (!d.source.isAddon) null else
+                    stringResource(if (d.source.guideNameMatch) Res.string.livetv_addon_guide_matching_on else Res.string.livetv_addon_guide_matching_off) to {
+                        LiveTvRepository.setGuideNameMatch(d.source.id, !d.source.guideNameMatch); close()
+                    },
             ) + (if (d.source.liveEnabled) listOfNotNull(
                 // Time shifts for this playlist: its built-in guide, and its catch-up.
                 stringResource(Res.string.livetv_guide_shift) + ": " + offsetLabel(d.source.guideShiftMinutes, stringResource(Res.string.livetv_catchup_shift_none)) to {
                     dialog = LiveDialog.PlaylistGuideShift(d.source)
                 },
-                if (d.source.isStalker) null else
+                if (d.source.isStalker || d.source.isAddon) null else
                     stringResource(Res.string.livetv_catchup_shift) + ": " + offsetLabel(d.source.catchupShiftMinutes, stringResource(Res.string.livetv_catchup_shift_none)) to {
                         dialog = LiveDialog.PlaylistCatchupShift(d.source)
                     },
@@ -1796,6 +1821,31 @@ private fun epgStatus(src: EpgSource): String {
 }
 
 // ---------------------------------------------------------------- dialogs
+
+/** Live TV settings › Add channels from an add-on: the channel lists your installed add-ons offer, one to pick. */
+@Composable
+private fun AddFromAddonDialog(playlists: List<PlaylistSource>, onDismiss: () -> Unit) {
+    val addons by com.nuvio.app.features.addons.AddonRepository.uiState.collectAsStateWithLifecycle()
+    val lists = remember(addons) {
+        com.nuvio.app.features.livetv.data.AddonChannels.channelLists(addons.addons.filter { it.isActive }.distinctBy { it.manifestUrl })
+    }
+    val addedText = stringResource(Res.string.livetv_addon_pick_added)
+    ActionsDialog(
+        title = stringResource(Res.string.livetv_addon_pick_title),
+        subtitle = stringResource(if (lists.isEmpty()) Res.string.livetv_addon_pick_empty else Res.string.livetv_addon_pick_hint),
+        actions = lists.map { choice ->
+            val added = playlists.any {
+                it.isAddon && com.nuvio.app.features.livetv.data.AddonChannels.sameAddon(it.url, choice.addon.manifestUrl) &&
+                    it.addonType == choice.catalog.type && it.addonCatalog == choice.catalog.id
+            }
+            (choice.listName + "  ·  " + choice.addonName + if (added) "  ·  $addedText" else "") to {
+                if (!added) LiveTvRepository.addAddonList(choice.listName, choice.addon.manifestUrl, choice.catalog.type, choice.catalog.id)
+                onDismiss()
+            }
+        },
+        onDismiss = onDismiss,
+    )
+}
 
 @Composable
 private fun ActionsDialog(title: String, subtitle: String?, actions: List<Pair<String, () -> Unit>>, onDismiss: () -> Unit) {

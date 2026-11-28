@@ -8,6 +8,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.filled.StarBorder
 import androidx.compose.material3.ExperimentalMaterial3Api
@@ -30,10 +32,14 @@ import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.model.ChannelGroup
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_add_favorite_group
+import nuvio.composeapp.generated.resources.livetv_addon_guide_matching_off
+import nuvio.composeapp.generated.resources.livetv_addon_guide_matching_on
+import nuvio.composeapp.generated.resources.livetv_update_now
 import nuvio.composeapp.generated.resources.livetv_remove_favorite_group
 import org.jetbrains.compose.resources.stringResource
 
@@ -66,6 +72,20 @@ internal fun GroupActionsSheet(group: ChannelGroup, onDismiss: () -> Unit) {
             icon = if (favorite) Icons.Filled.Star else Icons.Filled.StarBorder,
             onClick = { LiveTvPreferences.setGroupFavorite(group.id, !favorite); close() },
         )
+        // A group from an add-on's channel list: that list's guide matching and update.
+        val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
+        playlists.firstOrNull { it.id == group.sourceId && it.isAddon }?.let { list ->
+            NuvioBottomSheetActionRow(
+                title = stringResource(if (list.guideNameMatch) Res.string.livetv_addon_guide_matching_on else Res.string.livetv_addon_guide_matching_off) + " · " + list.name,
+                icon = Icons.Filled.LiveTv,
+                onClick = { LiveTvRepository.setGuideNameMatch(list.id, !list.guideNameMatch); close() },
+            )
+            NuvioBottomSheetActionRow(
+                title = stringResource(Res.string.livetv_update_now) + " · " + list.name,
+                icon = Icons.Filled.Refresh,
+                onClick = { LiveTvRepository.updatePlaylistNow(list.id); close() },
+            )
+        }
         Spacer(Modifier.height(NuvioTokens.Space.s12))
     }
 }

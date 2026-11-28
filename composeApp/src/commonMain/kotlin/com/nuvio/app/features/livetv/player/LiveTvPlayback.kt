@@ -107,6 +107,9 @@ internal object LiveTvPlayback {
     var currentKey: String? = null
         private set
 
+    /** Add-on channels: which of their links to use next (channel key -> tries so far). */
+    private val addonTries = HashMap<String, Int>()
+
     /** The request for a channel, with its HLS→TS memory applied. */
     suspend fun requestFor(channel: LiveChannel): LivePlayRequest {
         channel.stalker?.let { ref ->
@@ -114,6 +117,21 @@ internal object LiveTvPlayback {
             return request(channel, resolved.url, resolved.headers, resolved.mediaPolicy, resolved.streamType)
         }
         if (StalkerGateway.isLocator(channel.url)) throw StalkerException(StalkerError.LINK_UNAVAILABLE)
+        // An add-on channel: its link is asked from the add-on (the next one on a retry).
+        if (com.nuvio.app.features.livetv.data.AddonChannels.isRef(channel.url)) {
+            val attempt = synchronized(lock) { addonTries[channel.key] ?: 0 }
+            val link = try {
+                com.nuvio.app.features.livetv.data.AddonChannels.pick(channel, attempt)
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                throw com.nuvio.app.features.livetv.data.AddonChannels.AddonLinkException(com.nuvio.app.features.livetv.data.AddonChannels.failureMessage(e, channel))
+            }
+            val headers = LinkedHashMap<String, String>()
+            link.headers.forEach { (k, v) -> if (k.isNotBlank() && v.isNotBlank()) headers[k] = v }
+            if (headers.keys.none { it.equals("User-Agent", ignoreCase = true) }) headers["User-Agent"] = XtreamClient.DEFAULT_UA
+            return LivePlayRequest(url = link.url, headers = headers, streamType = streamTypeOf(link.url, channel))
+        }
         val url = synchronized(lock) { if (channel.key in tsInstead) tsLinkFor(channel.url) ?: channel.url else channel.url }
         return request(channel, url)
     }
@@ -145,6 +163,7 @@ internal object LiveTvPlayback {
             // A channel you picked yourself: the backup list starts afresh.
             backupTried.clear()
             portalRetried.clear()
+            addonTries.clear()
             playing.clear(); catchups.clear()
             playing[req.url] = channel
         }
@@ -420,6 +439,20 @@ internal object LiveTvPlayback {
             val req = requestFor(channel)
             synchronized(lock) { playing[req.url] = channel }
             return LiveFallback(channel, req)
+        }
+        // An add-on channel: the add-on's next link for it, until each was tried once.
+        if (com.nuvio.app.features.livetv.data.AddonChannels.isRef(channel.url)) {
+            val known = com.nuvio.app.features.livetv.data.AddonChannels.knownLinks(channel)
+            val next = synchronized(lock) { (addonTries[channel.key] ?: 0) + 1 }
+            if (next < known) {
+                synchronized(lock) { addonTries[channel.key] = next }
+                com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Channel ${channel.name} failed; trying the add-on's link ${next + 1} of $known")
+                val req = runCatching { requestFor(channel) }.getOrNull()
+                if (req != null) {
+                    synchronized(lock) { playing[req.url] = channel }
+                    return LiveFallback(channel, req)
+                }
+            }
         }
         // 1. Xtream HLS that won't play: the same channel as TS, once.
         val ts = synchronized(lock) {
