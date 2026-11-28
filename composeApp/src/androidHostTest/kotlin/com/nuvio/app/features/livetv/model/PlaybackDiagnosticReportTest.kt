@@ -6,6 +6,19 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class PlaybackDiagnosticReportTest {
+    @Test fun `short report keeps the verification gate and probe details`() {
+        val verification = "VPN: vpn_verification_wait: gate=tunnel_probe; " +
+            "auth=true; session_match=true; rx_seen=true; probe_verified=false; last_probe=failed; " +
+            "probe_detail=https_error=timeout, dns_error=connection_failure; " +
+            "probes=7; last_probe_ms=8000; last_probe_age_s=2; wait_s=60; ever_verified=false"
+        val short = ReportShortener.shorten(
+            header = "phone",
+            lines = listOf("+10.0s  $verification") + (1..10).map { "+11.0s  Routine $it ${"x".repeat(70)}" },
+            limit = 450,
+        )
+        assertTrue("gate=tunnel_probe" in short)
+        assertTrue("wait_s=60; ever_verified=false" in short)
+    }
     @Test fun `copied report preserves four readers and late transport fields beside real errors`() {
         var now = 0L
         val samples = mutableListOf<String>()
