@@ -127,4 +127,17 @@ class SportsChannelRowsTest {
         assertEquals(listOf(2, 1), rows.map { it.copies })
         assertEquals(listOf(true, false), rows.map { it.hasCatchup })
     }
+
+    @Test
+    fun onlyTheFeedThatUsedABackupMovesBelowWorkingCopies() {
+        val failed = sourceMatch("failed", "TNT 4K", "main", "Main")
+        val sameName = sourceMatch("working", "TNT FHD", "main", "Main")
+        val other = sourceMatch("other", "beIN Sports", "other", "Alternate")
+        val matches = listOf(sameName, other)
+        val available = sportsGameChannelRows(matches, emptyMap(), bestFirst = false)
+        val rows = available + sportsFailedChannelRows(listOf(failed, failed), emptyMap())
+        assertEquals(listOf("working", "other", "failed"), rows.map { it.match.channel.key })
+        assertEquals(listOf(false, false, true), rows.map { it.usedBackup })
+        assertEquals(listOf(1, 1, 1), rows.map { it.copies })
+    }
 }

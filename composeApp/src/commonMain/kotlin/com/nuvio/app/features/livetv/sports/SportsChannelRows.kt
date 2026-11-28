@@ -51,8 +51,13 @@ private fun sportsQualityTier(height: Int): String = when {
 }
 
 internal data class SportsChannelRowInfo(
-    val match: ChannelMatch, val copies: Int, val hasCatchup: Boolean, val quality: SportsChannelQuality?
+    val match: ChannelMatch, val copies: Int, val hasCatchup: Boolean, val quality: SportsChannelQuality?,
+    val usedBackup: Boolean = false,
 )
+
+/** Keep recently failed feeds separate so every copy remains available to retry. */
+internal fun sportsFailedChannelRows(failed: List<ChannelMatch>, channelQuality: Map<String, String>): List<SportsChannelRowInfo> =
+    sportsGameChannelRows(failed, channelQuality, bestFirst = true).map { it.copy(usedBackup = true) }
 
 internal fun sportsChannelQuality(name: String, cached: String?, providerHint: String? = null): SportsChannelQuality? {
     val measured = readMeasuredQuality(cached)

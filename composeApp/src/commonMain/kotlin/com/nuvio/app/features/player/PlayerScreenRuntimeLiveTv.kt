@@ -12,6 +12,7 @@ import com.nuvio.app.features.livetv.multiview.LocalOpenMultiview
 import com.nuvio.app.features.livetv.multiview.isMultiviewSupported
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
 import com.nuvio.app.features.livetv.sports.measuredSportsQuality
+import com.nuvio.app.features.livetv.sports.sportsFeedFailures
 import com.nuvio.app.features.livetv.ui.LiveTvPlayerOverlay
 import com.nuvio.app.features.livetv.ui.LiveTvViewState
 import kotlinx.coroutines.CancellationException
@@ -40,6 +41,19 @@ internal fun PlayerScreenRuntime.RememberPlayingChannelQuality() {
     if (playerControllerSourceUrl != url) return
     val key = activePlaybackKey
     val generation = livePlaybackGeneration
+    LaunchedEffect(controller, url, key, generation, profileId) {
+        val failure = sportsFeedFailures.recentFailure(profileId, channelKey) ?: return@LaunchedEffect
+        fun showingVideo() = playbackSnapshotKey == key && errorMessage == null && playbackSnapshot.isPlaying &&
+            !playbackSnapshot.isLoading && playbackSnapshot.videoHeight > 0
+        snapshotFlow { showingVideo() }.collectLatest { playing ->
+            if (!playing) return@collectLatest
+            delay(5_000)
+            if (key == activePlaybackKey && generation == livePlaybackGeneration &&
+                controller === playerController && playerControllerSourceUrl == url && showingVideo()) {
+                sportsFeedFailures.recovered(profileId, channelKey, failure)
+            }
+        }
+    }
     LaunchedEffect(controller, url, key, generation) {
         snapshotFlow {
             playbackSnapshot.takeIf { playbackSnapshotKey == key && it.isPlaying }?.videoHeight

@@ -3051,6 +3051,7 @@
     <string name="livetv_sports_pick_channel">Pick the right channel…</string>
     <string name="livetv_sports_not_this_channel">Not this channel</string>
     <string name="livetv_sports_showing_it">SHOWING IT</string>
+    <string name="livetv_sports_used_backup">Used backup</string>
     <string name="livetv_sports_maybe">MAYBE</string>
     <string name="livetv_sports_your_pick">YOUR PICK</string>
     <string name="livetv_sports_quality_measured">From playback</string>
