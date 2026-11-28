@@ -177,7 +177,7 @@ internal fun LiveTvPlayerOverlay(
     // Live TV › Watching › Backups & Game Channels; headings only when there are two or more.
     val otherQuality = stringResource(Res.string.livetv_backups_quality_other)
     val playlistNames = remember(playlists) { playlists.associate { it.id to it.name } }
-    val backupSections = remember(backups, liveSettings.backupGroupBy, liveSettings.backupSourceOrder, liveSettings.backupQualityOrder, playlistNames, otherQuality) {
+    val backupSections = remember(backups, liveSettings.backupGroupBy, liveSettings.backupSourceOrder, liveSettings.backupQualityOrder, liveSettings.backupGroupOrder, playlistNames, otherQuality) {
         val all = (backups.gameChannels.map { it.first } + backups.copies).distinctBy { it.key }
         val sections = BackupOrder.organize(all, liveSettings, playlistNames) { q -> BackupOrder.qualityHeading(q, otherQuality) }
         if (sections.size < 2) listOf(BackupSection("all", "", false, sections.firstOrNull()?.channels ?: all)) else sections
