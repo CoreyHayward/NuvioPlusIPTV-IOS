@@ -184,6 +184,7 @@ internal object LiveTvKeys {
     const val backupGroupBy = "backup_group_by"
     const val backupSourceOrder = "backup_source_order"
     const val backupQualityOrder = "backup_quality_order"
+    const val backupGroupOrder = "backup_group_order"
     const val vodDefaultSort = "vod_default_sort"
     const val recordingStorage = "recording_storage"
     const val recordingSpaceRule = "recording_space_rule"
@@ -1052,6 +1053,7 @@ internal open class LiveTvPreferencesStore {
             backupGroupBy = p.str(LiveTvKeys.backupGroupBy) ?: d.backupGroupBy,
             backupSourceOrder = p.str(LiveTvKeys.backupSourceOrder) ?: d.backupSourceOrder,
             backupQualityOrder = p.str(LiveTvKeys.backupQualityOrder) ?: d.backupQualityOrder,
+            backupGroupOrder = p.str(LiveTvKeys.backupGroupOrder) ?: d.backupGroupOrder,
             vodDefaultSort = p.str(LiveTvKeys.vodDefaultSort) ?: d.vodDefaultSort,
             recordingStorage = p.str(LiveTvKeys.recordingStorage) ?: d.recordingStorage,
             recordingSpaceRule = p.str(LiveTvKeys.recordingSpaceRule) ?: d.recordingSpaceRule,
@@ -1349,6 +1351,7 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.backupGroupBy] = s.backupGroupBy
         p[LiveTvKeys.backupSourceOrder] = s.backupSourceOrder
         p[LiveTvKeys.backupQualityOrder] = s.backupQualityOrder
+        p[LiveTvKeys.backupGroupOrder] = s.backupGroupOrder
         p[LiveTvKeys.vodDefaultSort] = s.vodDefaultSort
         p[LiveTvKeys.recordingStorage] = s.recordingStorage
         p[LiveTvKeys.recordingSpaceRule] = s.recordingSpaceRule

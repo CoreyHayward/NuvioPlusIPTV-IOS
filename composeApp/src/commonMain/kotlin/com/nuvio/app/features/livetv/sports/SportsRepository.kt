@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.sports
 
+import com.nuvio.app.features.livetv.model.BackupOrder
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -371,6 +372,7 @@ internal object SportsRepository {
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     private val _addonLive = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
+    private val channelRanking = prefs.settings.map(BackupOrder::ranking).distinctUntilChanged()
     /**
      * Event id -> the channels showing it, best first, with your "Channels from" region's
      * channels moved up (done here, on what's already matched: changing the region is instant).
@@ -378,14 +380,18 @@ internal object SportsRepository {
     val matches: StateFlow<Map<String, List<ChannelMatch>>> = combine(
         visibleChannelMatches,
         settings.map { it.channelRegion }.distinctUntilChanged(),
-        _addonLive
-    ) { m0, region, addon ->
-        val m = if (region.isBlank()) m0 else m0.mapValues { (_, list) -> ChannelRegions.regionFirst(list, region) }
-        // Streams from your sports addons (HighFly…) go after your own channels.
-        if (addon.isEmpty()) m else {
-            val out = HashMap(m)
-            for ((id, extra) in addon) if (extra.isNotEmpty()) out[id] = m[id].orEmpty() + extra
-            out
+        _addonLive,
+        channelRanking,
+    ) { channels, region, addon, ranking ->
+        val m = if (ranking == null && region.isBlank()) channels else channels.mapValues { (_, list) ->
+            ChannelRegions.regionFirst(orderSportsMatches(list, ranking), region)
+        }
+        // Keep addons after your playlist channels until you customize Channel Order.
+        if (addon.isEmpty()) m else HashMap(m).apply {
+            for ((id, extra) in addon) if (extra.isNotEmpty()) {
+                put(id, if (ranking == null) m[id].orEmpty() + extra else
+                    ChannelRegions.regionFirst(orderSportsMatches(channels[id].orEmpty() + extra, ranking), region))
+            }
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
@@ -1516,7 +1522,10 @@ internal object SportsRepository {
                 for (c in list) h = h * 31 + c.key.hashCode()
                 list.size to h
             }.distinctUntilChanged(),
-            settings.map { listOf(it.networkChannels, it.eventChannels, it.teamChannels, it.leagueChannels, it.blocked, it.bestChannelFirst, it.hiddenLeagues, it.region, it.preferredGroups) }.distinctUntilChanged(),
+            combine(
+                settings.map { listOf(it.networkChannels, it.eventChannels, it.teamChannels, it.leagueChannels, it.blocked, it.bestChannelFirst, it.hiddenLeagues, it.region, it.preferredGroups) }.distinctUntilChanged(),
+                channelRanking,
+            ) { rules, ranking -> rules to ranking },
             follows.map { listOf(it.words, it.leagues, it.excludedGuideTitles, it.listingSources) }.distinctUntilChanged(),
             liveRepo.guideGeneration
         ) { a, b, c, d, e -> listOf(a, b, c, d, e) }
@@ -1725,7 +1734,8 @@ internal object SportsRepository {
             val peers = events.value.filterNot { it.id == current.id }
             val found = SportsMatcher().match(SportsMatcher.Input(peers + current, channels, user.channelQuality,
                 live.epgOffsetMinutes * MINUTE, resolved, LiveTvClock.nowMs(), onlyEventId = current.id,
-                excludedGuideTitles = SportsGuideTitleExclusions(follows.value.excludedGuideTitles))).matches
+                excludedGuideTitles = SportsGuideTitleExclusions(follows.value.excludedGuideTitles),
+                channelRanking = BackupOrder.ranking(live))).matches
             currentCoroutineContext().ensureActive()
             val rows = found[current.id].orEmpty()
             synchronized(publishLock) {
@@ -1748,6 +1758,7 @@ internal object SportsRepository {
     private suspend fun runMatch(quickOnly: Boolean = false) = withContext(Dispatchers.Default) {
         val requested = synchronized(publishLock) { recentSearches.toMap() }
         val live = prefs.currentSettings()
+        val ranking = BackupOrder.ranking(live)
         val user = prefs.currentUserState()
         val all = liveRepo.displayChannels.value
         val saved = settings.value
@@ -1771,7 +1782,8 @@ internal object SportsRepository {
             val quickEvents = listingMatchEvents(now)
             if (quickEvents.isNotEmpty()) runCatching {
                 matcher.match(SportsMatcher.Input(events = quickEvents, channels = channels, quality = user.channelQuality,
-                    shiftMs = shift, settings = s, now = now, readGuide = false, networksUntil = now + 3 * HOUR, excludedGuideTitles = excluded))
+                    shiftMs = shift, settings = s, now = now, readGuide = false, networksUntil = now + 3 * HOUR,
+                    excludedGuideTitles = excluded, channelRanking = ranking))
             }.onSuccess { quick ->
                 if (!quickOnly) LiveTvLoadReport.add("Sports quick channels: ${quick.matches.size} games in ${LiveTvClock.nowMs() - quickAt} ms")
                 if (quick.matches.isNotEmpty()) {
@@ -1808,7 +1820,8 @@ internal object SportsRepository {
                     now = now,
                     // Nobody is looking at the Sports page: take short breaks so the phone stays smooth.
                     excludedGuideTitles = excluded,
-                    gentle = viewers.value == 0
+                    gentle = viewers.value == 0,
+                    channelRanking = ranking,
                 )
             )
             synchronized(publishLock) {
@@ -2381,7 +2394,10 @@ internal object SportsRepository {
 
     /** The channel to tune for a reminder or "watch now": the best match, if any. */
     fun bestChannel(eventId: String): ChannelMatch? =
-        visibleChannelMatches.value[eventId]?.let { ChannelRegions.regionFirst(it, settings.value.channelRegion) }?.firstOrNull()
+        visibleChannelMatches.value[eventId]?.let { own ->
+            val ranking = BackupOrder.ranking(prefs.settings.value)
+            ChannelRegions.regionFirst(orderSportsMatches(own, ranking), settings.value.channelRegion)
+        }?.firstOrNull()
 
     /** Opened cards and explicit reminders still resolve when their listing source is hidden. */
     fun eventById(id: String): SportsEvent? = events.value.firstOrNull { it.id == id } ?: known.value.firstOrNull { it.id == id }

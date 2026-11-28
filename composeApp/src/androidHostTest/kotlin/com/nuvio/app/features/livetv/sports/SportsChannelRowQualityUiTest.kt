@@ -47,7 +47,7 @@ class SportsChannelRowQualityUiTest {
             NuvioTheme {
                 Column {
                     GameSourceOrderButton(settings, playlists, addons) { settings = it(settings) }
-                    val order = BackupOrder.gameSources(settings, playlists.keys.toList(), addons)
+                    val order = BackupOrder.ranking(settings)
                     sportsGameChannelRows(matches, emptyMap(), true, order).forEach { row ->
                         SportsChannelRow(row, null, onPlay = { selected = it.channel.key }, onLongPress = {})
                     }

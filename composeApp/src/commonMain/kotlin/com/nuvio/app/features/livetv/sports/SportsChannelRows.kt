@@ -43,11 +43,12 @@ internal fun matchQualityTier(cached: String): String {
     return sportsQualityTier(height)
 }
 
-private fun sportsQualityTier(height: Int): String = when {
+internal fun sportsQualityTier(height: Int): String = when {
     height >= 1800 -> "4K"
     height >= 1000 -> "FHD"
     height >= 700 -> "HD"
-    else -> "SD"
+    height > 0 -> "SD"
+    else -> BackupOrder.UNKNOWN
 }
 
 internal data class SportsChannelRowInfo(
@@ -76,25 +77,29 @@ internal fun sportsGameChannelRows(
     matches: List<ChannelMatch>,
     channelQuality: Map<String, String>,
     bestFirst: Boolean,
-    sourceOrder: List<String> = emptyList(),
+    ranking: BackupOrder.Ranking? = null,
 ): List<SportsChannelRowInfo> {
     fun row(match: ChannelMatch, copies: Int, hasCatchup: Boolean) = SportsChannelRowInfo(
         match, copies, hasCatchup, sportsChannelQuality(match.channel.name, channelQuality[match.channel.key], match.quality)
     )
-    fun rowsWithinSource(channels: List<ChannelMatch>): List<SportsChannelRowInfo> {
-        if (!bestFirst && sourceOrder.isEmpty()) return SportsMatcher.groupCopies(channels).map { group ->
-            row(group.first(), group.size, group.any { it.catchup })
-        }
-        val rows = channels.distinctBy { it.channel.key }.map { row(it, 1, it.catchup) }
-        if (!bestFirst) return rows
-        return rows.sortedWith(
-            compareByDescending<SportsChannelRowInfo> { it.quality?.height ?: 0 }
-                .thenByDescending { it.quality?.frameRate ?: 0f }
-        )
+    if (!bestFirst && ranking == null) return SportsMatcher.groupCopies(matches).map { group ->
+        row(group.first(), group.size, group.any { it.catchup })
     }
-    if (sourceOrder.isEmpty()) return rowsWithinSource(matches)
-    val ranks = sourceOrder.withIndex().associate { it.value to it.index }
-    return matches.groupBy { BackupOrder.sourceKey(it.channel) }.entries
-        .sortedBy { ranks[it.key] ?: Int.MAX_VALUE }
-        .flatMap { rowsWithinSource(it.value) }
+    val rows = matches.distinctBy { it.channel.key }.map { row(it, 1, it.catchup) }
+    val sorted = if (bestFirst) rows.sortedWith(
+        compareByDescending<SportsChannelRowInfo> { it.quality?.height ?: 0 }.thenByDescending { it.quality?.frameRate ?: 0f }
+    ) else rows
+    if (ranking == null) return sorted
+    val (pinned, automatic) = sorted.partition { it.match.score >= 150 }
+    return pinned + ranking.sorted(automatic, channel = { it.match.channel }) { sportsQualityTier(it.quality?.height ?: 0) }
+}
+
+internal fun orderSportsMatches(
+    matches: List<ChannelMatch>,
+    ranking: BackupOrder.Ranking?,
+    heightOf: (ChannelMatch) -> Int = { sportsChannelQuality(it.channel.name, it.quality)?.height ?: 0 },
+): List<ChannelMatch> {
+    if (ranking == null || matches.size < 2) return matches
+    val (pinned, automatic) = matches.partition { it.score >= 150 }
+    return pinned + ranking.sorted(automatic, channel = { it.channel }) { sportsQualityTier(heightOf(it)) }
 }

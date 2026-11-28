@@ -352,11 +352,11 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
     val gameAddons = remember(matches) {
         matches.map { it.channel }.filter(BackupOrder::isAddon).map { it.sourceName }.distinct()
     }
-    val sourceOrder = remember(playlistNames, gameAddons, liveSettings.backupGroupBy, liveSettings.backupSourceOrder) {
-        BackupOrder.gameSources(liveSettings, playlistNames.keys.toList(), gameAddons)
+    val channelRanking = remember(liveSettings.backupGroupBy, liveSettings.backupSourceOrder, liveSettings.backupQualityOrder, liveSettings.backupGroupOrder) {
+        BackupOrder.ranking(liveSettings)
     }
-    val channelRows = remember(matches, channelQuality, settings.bestChannelFirst, sourceOrder) {
-        sportsGameChannelRows(matches, channelQuality, settings.bestChannelFirst, sourceOrder)
+    val channelRows = remember(matches, channelQuality, settings.bestChannelFirst, channelRanking) {
+        sportsGameChannelRows(matches, channelQuality, settings.bestChannelFirst, channelRanking)
     }
     val strip = remember(known, follows, ev.id, ev.leagueId, ev.startMs, now / 60_000L) { stripGames(ev, known, follows, now) }
     // What each channel's guide has on now (for its guide line), checked again every minute.

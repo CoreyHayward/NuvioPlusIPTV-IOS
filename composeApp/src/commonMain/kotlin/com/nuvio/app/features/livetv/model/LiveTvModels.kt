@@ -561,6 +561,8 @@ data class LiveTvSettings(
     val backupSourceOrder: String = "",
     /** Qualities in the order shown ("4K,FHD,HD,SD,?"); empty = best first. */
     val backupQualityOrder: String = "",
+    /** Preferred groups, one playlist ID and group name per line. */
+    val backupGroupOrder: String = "",
     /** On Demand: how categories are sorted unless you picked one for that category (VodSort name). */
     val vodDefaultSort: String = "DEFAULT",
     /** Recordings: where new ones are saved ("" = this device, else a storage volume's id). */
