@@ -264,9 +264,14 @@ internal object LiveTvPlayback {
         synchronized(lock) { playing[url] }?.sourceId == com.nuvio.app.features.livetv.sports.SportsVideos.SOURCE_ID
 
     /** Only actual continuous channels: replays, saved recordings and highlight clips end normally. */
-    fun isContinuousLive(providerAddonId: String?, url: String): Boolean = owns(providerAddonId) && synchronized(lock) {
-        val channel = playing[url]
-        channel != null && url !in catchups && url !in recordings && isLiveChannelSource(channel)
+    fun isContinuousLive(providerAddonId: String?, url: String): Boolean = watchStatsChannel(providerAddonId, url) != null
+
+    /** The channel assigned to this source in the player, including after automatic fallback. */
+    fun watchStatsChannel(providerAddonId: String?, url: String): LiveChannel? {
+        if (!owns(providerAddonId)) return null
+        return synchronized(lock) {
+            playing[url]?.takeIf { url !in catchups && url !in recordings && isLiveChannelSource(it) }
+        }
     }
 
     // Add-on channels also represent completed-game replays without catch-up metadata.

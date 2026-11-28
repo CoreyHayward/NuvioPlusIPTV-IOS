@@ -112,6 +112,10 @@ private fun AccountSettingsBody(
             }
         }
 
+        if (authState is AuthState.Authenticated) {
+            WatchStatsSettingsRow(isTablet = isTablet)
+        }
+
         NuvioPrimaryButton(
             text = stringResource(Res.string.settings_account_sign_out),
             onClick = { showSignOutConfirm = true },
