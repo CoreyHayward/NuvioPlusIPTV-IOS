@@ -27,6 +27,7 @@ import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.streams_failed_to_load_scraper
 import org.jetbrains.compose.resources.getString
+import kotlin.time.TimeSource
 
 /** One source search: the same title, episode and source setup for the same profile. */
 internal data class StreamSearchKey(
@@ -167,13 +168,29 @@ internal object StreamSearchSessions {
             }
             Session(targets.totalTasks, recoveryRevision, retained, retainedAtMs).also { session ->
                 session.job = scope.launch(start = CoroutineStart.LAZY) {
+                    val label = StreamSourceLookupReport.label(key.type, key.season, key.episode)
+                    val addonResults = MutableStateFlow<List<AddonLookupResult>>(emptyList())
+                    val addonCount = queriedTargets.streamAddons.size
+                    val action = if (recovering) "retrying failed sources" else "searching"
+                    StreamSourceLookupReport.record(label, "$action with $addonCount add-ons and ${queriedTargets.totalTasks - addonCount} other sources")
                     try {
                         coroutineScope {
-                            launchStreamSearchTasks(queriedTargets, forceRefresh || recovering) { completion ->
+                            launchStreamSearchTasks(queriedTargets, forceRefresh || recovering, { result ->
+                                addonResults.update { it + result }
+                            }) { completion ->
                                 session.progress.update { it.copy(completions = it.completions + completion) }
                             }
                         }
+                        val completions = session.progress.value.completions
+                        if (completions.size == session.totalTasks) {
+                            StreamSourceLookupReport.onDemandOnly(completions)?.let { reason ->
+                                StreamSourceLookupReport.record(label, "On Demand only: $reason")
+                            }
+                        }
                     } finally {
+                        if (addonCount > 0) {
+                            StreamSourceLookupReport.record(label, StreamSourceLookupReport.addons(addonCount, addonResults.value))
+                        }
                         complete(key, session)
                     }
                 }
@@ -276,11 +293,13 @@ private fun StreamSearchTargets.onlyFailed(failed: List<StreamLoadCompletion>): 
 private fun CoroutineScope.launchStreamSearchTasks(
     targets: StreamSearchTargets,
     forceRefresh: Boolean,
+    onAddonLookup: (AddonLookupResult) -> Unit,
     onCompletion: (StreamLoadCompletion) -> Unit,
 ) {
     val log = Logger.withTag("StreamSearch")
-    targets.streamAddons.forEach { addon ->
+    targets.streamAddons.forEachIndexed { index, addon ->
         launch {
+            val started = TimeSource.Monotonic.markNow()
             val url = buildAddonResourceUrl(
                 manifestUrl = addon.manifest.transportUrl,
                 resource = "stream",
@@ -288,7 +307,7 @@ private fun CoroutineScope.launchStreamSearchTasks(
                 id = targets.videoId,
             )
             log.d { "Fetching streams from: $url" }
-            val group = runCatchingUnlessCancelled {
+            val result = runCatchingUnlessCancelled {
                 val payload = fetchAddonResponseText(url = url, forceRefresh = forceRefresh)
                 StreamParser.parse(
                     payload = payload,
@@ -296,7 +315,14 @@ private fun CoroutineScope.launchStreamSearchTasks(
                     addonId = addon.addonId,
                     addonLogo = addon.manifest.logoUrl,
                 )
-            }.fold(
+            }
+            onAddonLookup(AddonLookupResult(
+                number = index + 1,
+                streamCount = result.getOrNull()?.size ?: 0,
+                failure = result.exceptionOrNull()?.let { StreamSourceLookupReport.failureLabel(it.message) },
+                elapsedMs = started.elapsedNow().inWholeMilliseconds,
+            ))
+            val group = result.fold(
                 onSuccess = { streams ->
                     log.d { "Got ${streams.size} streams from ${addon.addonName}" }
                     AddonStreamGroup(addon.addonName, addon.addonId, streams, isLoading = false)
