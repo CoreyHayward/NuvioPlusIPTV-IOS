@@ -78,6 +78,7 @@ internal fun TabletStreamsLayout(
     onStreamLongPress: (StreamItem) -> Unit,
     onRefresh: () -> Unit,
     modifier: Modifier = Modifier,
+    downloadMode: Boolean = false,
 ) {
     val hazeState = rememberHazeState()
     val tabletBackdrop = remember(background, poster) {
@@ -207,6 +208,7 @@ internal fun TabletStreamsLayout(
                                 )
                             }
 
+                            if (downloadMode) DownloadSourceHeading()
                             ProviderFilterRow(
                                 groups = uiState.groups,
                                 selectedFilter = uiState.selectedFilter,
@@ -228,6 +230,7 @@ internal fun TabletStreamsLayout(
                                 resumePositionMs = resumePositionMs,
                                 resumeProgressFraction = resumeProgressFraction,
                                 modifier = Modifier.weight(1f),
+                                downloadMode = downloadMode,
                             )
                         }
                     }

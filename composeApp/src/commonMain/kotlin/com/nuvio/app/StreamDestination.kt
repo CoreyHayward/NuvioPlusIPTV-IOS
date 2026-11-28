@@ -32,6 +32,7 @@ import com.nuvio.app.features.player.SubtitleRequestExtras
 import com.nuvio.app.features.player.resolveContentLanguage
 import com.nuvio.app.features.player.sanitizePlaybackHeaders
 import com.nuvio.app.features.player.sanitizePlaybackResponseHeaders
+import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.servers.ServerPlayback
 import com.nuvio.app.features.servers.serverPlaybackMessage
 import com.nuvio.app.features.streams.StreamBehaviorHints
@@ -87,6 +88,10 @@ internal fun StreamDestination(
         }
         return
     }
+    if (launch.downloadMode && launch.profileId != ProfileRepository.activeProfileId) {
+        LaunchedEffect(route.launchId) { onBack() }
+        return
+    }
     val pauseDescription = launch.pauseDescription
     val streamRouteScope = rememberCoroutineScope()
     var stalkerResolveJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
@@ -98,7 +103,10 @@ internal fun StreamDestination(
     val shouldResolveEpisodeVideoId =
         launch.parentMetaId != null &&
             launch.seasonNumber != null &&
-            launch.episodeNumber != null
+            launch.episodeNumber != null &&
+            (!launch.downloadMode ||
+                launch.videoId == "${launch.parentMetaId}:${launch.seasonNumber}:${launch.episodeNumber}")
+    val shouldLoadDownloadMovieMetadata = launch.downloadMode && launch.type.equals("movie", ignoreCase = true)
     var effectiveVideoId by rememberSaveable(
         launch.videoId,
         launch.parentMetaId,
@@ -113,7 +121,7 @@ internal fun StreamDestination(
         launch.seasonNumber,
         launch.episodeNumber,
     ) {
-        mutableStateOf(!shouldResolveEpisodeVideoId)
+        mutableStateOf(!shouldResolveEpisodeVideoId && !shouldLoadDownloadMovieMetadata)
     }
 
     LaunchedEffect(
@@ -123,29 +131,73 @@ internal fun StreamDestination(
         launch.type,
         launch.seasonNumber,
         launch.episodeNumber,
+        launch.downloadMode,
     ) {
         effectiveVideoId = launch.videoId
-        if (!shouldResolveEpisodeVideoId) {
+        if (!shouldResolveEpisodeVideoId && !shouldLoadDownloadMovieMetadata) {
             hasResolvedVideoId = true
             return@LaunchedEffect
         }
 
         hasResolvedVideoId = false
         val metaType = launch.parentMetaType ?: launch.type
-        val metaId = launch.parentMetaId ?: return@LaunchedEffect
-        val resolvedVideoId = runCatching {
+        val metaId = launch.parentMetaId ?: launch.videoId
+        // Home can open a movie without first caching metadata and its embedded streams in Details.
+        val meta = runCatching {
             MetaDetailsRepository.fetch(metaType, metaId)
-        }.getOrNull()
-            ?.videos
-            ?.firstOrNull { video ->
+        }.onFailure { if (it is CancellationException) throw it }
+            .getOrNull()
+        if (shouldLoadDownloadMovieMetadata) {
+            hasResolvedVideoId = true
+            return@LaunchedEffect
+        }
+        val matchingVideos = meta?.videos
+            .orEmpty()
+            .asSequence()
+            .filter { video ->
                 video.season == launch.seasonNumber &&
                     video.episode == launch.episodeNumber
             }
-            ?.id
-            ?.takeIf { it.isNotBlank() }
+        val resolvedVideoId = if (launch.downloadMode) {
+            val ids = matchingVideos.map { it.id }.filter { it.isNotBlank() }.distinct().toList()
+            launch.videoId.takeIf { it in ids } ?: ids.singleOrNull()
+        } else {
+            matchingVideos.firstOrNull()?.id?.takeIf { it.isNotBlank() }
+        }
 
         effectiveVideoId = resolvedVideoId ?: launch.videoId
         hasResolvedVideoId = true
+    }
+
+    if (launch.downloadMode) {
+        SideEffect { onLandscapeLoadingChanged(false) }
+        if (hasResolvedVideoId) {
+            StreamsScreen(
+                type = launch.type,
+                videoId = effectiveVideoId,
+                parentMetaId = launch.parentMetaId ?: effectiveVideoId,
+                parentMetaType = launch.parentMetaType ?: launch.type,
+                title = launch.title,
+                logo = launch.logo,
+                poster = launch.poster,
+                background = launch.background,
+                seasonNumber = launch.seasonNumber,
+                episodeNumber = launch.episodeNumber,
+                episodeTitle = launch.episodeTitle,
+                episodeThumbnail = launch.episodeThumbnail,
+                downloadMode = true,
+                onBack = onBack,
+            )
+        } else {
+            StreamLoadingScreen(
+                launch = launch,
+                state = StreamsUiState(),
+                showStatus = true,
+                resolvingDebridStream = false,
+                onBack = onBack,
+            )
+        }
+        return
     }
 
     val playerSettings by remember {
