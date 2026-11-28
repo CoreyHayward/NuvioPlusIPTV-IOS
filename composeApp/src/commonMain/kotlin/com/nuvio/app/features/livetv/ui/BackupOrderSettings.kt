@@ -184,7 +184,9 @@ internal fun BackupOrderDialog(onDismiss: () -> Unit) {
                     onRemove = { update { BackupOrder.withGroups(it, BackupOrder.groups(it) - group) } },
                 )
             }
-            if (names.isNotEmpty()) Chip(stringResource(Res.string.livetv_backup_order_add_group), onClick = { pickingGroup = true })
+            if (names.isNotEmpty()) {
+                Chip(stringResource(Res.string.livetv_backup_order_add_group), selected = false, onClick = { pickingGroup = true })
+            }
         }
         DialogButtons {
             DialogButton(text = stringResource(Res.string.livetv_backup_order_reset), onClick = { update { BackupOrder.reset(it) } })
@@ -261,7 +263,7 @@ internal fun GameSourceOrderButton(
         Column(Modifier.weight(1f, fill = false).heightIn(max = 520.dp).verticalScroll(rememberScrollState()),
             verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
             SourceOrderRows(order, playlistNames) { draft = it }
-            Chip(stringResource(Res.string.livetv_channel_order_settings), onClick = {
+            Chip(stringResource(Res.string.livetv_channel_order_settings), selected = false, onClick = {
                 open = false
                 showOrderSettings = true
             })
