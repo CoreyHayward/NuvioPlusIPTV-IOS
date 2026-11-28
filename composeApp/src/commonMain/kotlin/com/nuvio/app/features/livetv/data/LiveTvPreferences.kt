@@ -15,6 +15,7 @@ import com.nuvio.app.features.livetv.model.PlaylistSource
 import com.nuvio.app.features.livetv.model.Reminder
 import com.nuvio.app.features.livetv.model.ZapMode
 import com.nuvio.app.features.livetv.model.matchFrameRate
+import com.nuvio.app.features.livetv.sports.retainMeasuredSportsFrameRate
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
@@ -1592,8 +1593,9 @@ internal open class LiveTvPreferencesStore {
         if (legacy != null) edit { it.remove(LiveTvKeys.channelQuality) }
         editDevice { p ->
             val m = LiveTvCodec.decodeStringMap(p.str(LiveTvKeys.channelQuality) ?: legacy).toMutableMap()
-            if (m[key] == quality && p[LiveTvKeys.channelQuality] != null) return@editDevice
-            m[key] = quality
+            val saved = retainMeasuredSportsFrameRate(m[key], quality)
+            if (m[key] == saved && p[LiveTvKeys.channelQuality] != null) return@editDevice
+            m[key] = saved
             p[LiveTvKeys.channelQuality] = LiveTvCodec.encodeStringMap(m)
         }
     }

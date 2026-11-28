@@ -91,6 +91,33 @@ class SportsChannelRowsTest {
     }
 
     @Test
+    fun retuningAtTheSameDimensionsKeepsTheLastMeasuredRateUntilAReplacementIsKnown() {
+        val original = measuredSportsQuality(1920, 1080, 59.94f)!!.label
+        val incomplete = measuredSportsQuality(1920, 1080, null)!!.label
+        val changed = measuredSportsQuality(1920, 1080, 50f)!!.label
+
+        val retained = retainMeasuredSportsFrameRate(original, incomplete)
+        val row = sportsChannelQuality("Sports", retained)!!
+        assertEquals(original, row.label)
+        assertEquals(59.94f, row.frameRate)
+        assertEquals(changed, retainMeasuredSportsFrameRate(retained, changed))
+        assertEquals(changed, retainMeasuredSportsFrameRate(changed, incomplete))
+    }
+
+    @Test
+    fun doesNotReuseAMeasurementForDifferentDimensionsOrAnInvalidCachedRate() {
+        val fullHd = measuredSportsQuality(1920, 1080, 59.94f)!!.label
+        val sameHeight = measuredSportsQuality(1440, 1080, null)!!.label
+        val smaller = measuredSportsQuality(1280, 720, null)!!.label
+
+        assertEquals(sameHeight, retainMeasuredSportsFrameRate(fullHd, sameHeight))
+        assertEquals(smaller, retainMeasuredSportsFrameRate(fullHd, smaller))
+        assertEquals(sameHeight, retainMeasuredSportsFrameRate("1440×1080 · 300 fps", sameHeight))
+        assertEquals(sameHeight, retainMeasuredSportsFrameRate("FHD", sameHeight))
+        assertEquals(sameHeight, retainMeasuredSportsFrameRate(null, sameHeight))
+    }
+
+    @Test
     fun oldCacheTagsAreSavedHintsAndBadInputsNeverBecomeMeasurements() {
         val rows = sportsGameChannelRows(listOf(match("a", "Sports"), match("b", "TNT 1080i50"),
             match("c", "Sports2", "HD")), mapOf("a" to "FHD", "b" to "broken"), true)
