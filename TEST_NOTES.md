@@ -12,6 +12,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Recordings
 
 ## Faster and lighter
+- Playback keeps its place when the VPN reconnects or the player retries a stream, and Setup Sync no longer re-applies the same VPN profiles over and over
 
 ## Sports
 - Sports: the same snooker, darts or golf event listed under different names on several channels now shows as one card with all its channels
