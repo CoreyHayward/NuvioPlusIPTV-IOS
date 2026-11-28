@@ -27,6 +27,9 @@ import org.jetbrains.compose.resources.getString
 internal val PlayerScreenRuntime.isLiveTv: Boolean
     get() = LiveTvPlayback.owns(activeProviderAddonId)
 
+internal val PlayerScreenRuntime.usesLiveSubtitleAppearance: Boolean
+    get() = isLiveTv && !LiveTvPlayback.isSportsClip(activeSourceUrl) && !LiveTvPlayback.isRecording(activeSourceUrl)
+
 internal val PlayerScreenRuntime.isContinuousLivePlayback: Boolean
     get() = LiveTvPlayback.isContinuousLive(activeProviderAddonId, activeSourceUrl)
 

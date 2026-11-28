@@ -8,6 +8,7 @@ import com.nuvio.app.features.livetv.model.ChannelSort
 import com.nuvio.app.features.livetv.model.CustomGroup
 import com.nuvio.app.features.livetv.model.EpgAssignment
 import com.nuvio.app.features.livetv.model.EpgSource
+import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.LiveUserState
 import com.nuvio.app.features.livetv.model.PlaylistAccount
@@ -209,6 +210,8 @@ internal object LiveTvKeys {
     const val timeshiftMinutes = "timeshift_minutes"
     const val rewindAlways = "rewind_always"
     const val captionsByDefault = "captions_by_default"
+    const val subtitleSizePercent = "subtitle_size_percent"
+    const val subtitleVerticalOffsetPercent = "subtitle_vertical_offset_percent"
     const val clockMode = "clock_mode"
     const val playlistAccounts = "playlist_accounts"
     const val clockPosition = "clock_position"
@@ -950,6 +953,8 @@ internal open class LiveTvPreferencesStore {
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, LiveTvSettings())
 
+    val subtitleAppearance: Flow<LiveSubtitleAppearance> = settings.map { it.subtitleAppearance }.distinctUntilChanged()
+
     private fun readSettings(p: Map<String, PrefValue>): LiveTvSettings {
         val d = LiveTvSettings()
         return LiveTvSettings(
@@ -1079,6 +1084,11 @@ internal open class LiveTvPreferencesStore {
             timeshiftMinutes = p.int(LiveTvKeys.timeshiftMinutes) ?: d.timeshiftMinutes,
             rewindAlways = p.bool(LiveTvKeys.rewindAlways) ?: d.rewindAlways,
             captionsByDefault = p.bool(LiveTvKeys.captionsByDefault) ?: d.captionsByDefault,
+            subtitleAppearance = LiveSubtitleAppearance(
+                sizePercent = p.int(LiveTvKeys.subtitleSizePercent) ?: d.subtitleAppearance.sizePercent,
+                verticalOffsetPercent = p.int(LiveTvKeys.subtitleVerticalOffsetPercent)
+                    ?: d.subtitleAppearance.verticalOffsetPercent,
+            ).clamped(),
             clockMode = p.str(LiveTvKeys.clockMode) ?: d.clockMode,
             clockPosition = p.str(LiveTvKeys.clockPosition) ?: d.clockPosition,
             clockSize = p.str(LiveTvKeys.clockSize) ?: d.clockSize,
@@ -1380,6 +1390,9 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.timeshiftMinutes] = s.timeshiftMinutes
         p[LiveTvKeys.rewindAlways] = s.rewindAlways
         p[LiveTvKeys.captionsByDefault] = s.captionsByDefault
+        val subtitleAppearance = s.subtitleAppearance.clamped()
+        p[LiveTvKeys.subtitleSizePercent] = subtitleAppearance.sizePercent
+        p[LiveTvKeys.subtitleVerticalOffsetPercent] = subtitleAppearance.verticalOffsetPercent
         p[LiveTvKeys.clockMode] = s.clockMode
         p[LiveTvKeys.clockPosition] = s.clockPosition
         p[LiveTvKeys.clockSize] = s.clockSize

@@ -1403,12 +1403,15 @@ private fun ExoPlayerSurface(
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
                     playerViewRef = this
                     sidecarController.bindSubtitleView(this.subtitleView)
-                    subtitleView?.addOnLayoutChangeListener { view, _, _, _, _, _, _, _, _ ->
+                    subtitleView?.addOnLayoutChangeListener { view, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                        if (bottom - top != oldBottom - oldTop && currentSubtitleStyle.liveVerticalOffsetPercent != 0) {
+                            (view as SubtitleView).applySubtitlePlacement(currentSubtitleStyle)
+                        }
                         val inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
                             context.findActivity()?.isInPictureInPictureMode == true
                         val size = IntSize(
                             view.width - view.paddingLeft - view.paddingRight,
-                            view.height - view.paddingTop - view.paddingBottom,
+                            view.height,
                         )
                         if (!inPip && size.width > 0 && size.height > 0) playerSizeOutsidePip = size
                     }
@@ -2276,7 +2279,8 @@ private class NuvioLibmpvView(
                     mpv.setPropertyInt("sub-font-size", style.toMpvSubtitleFontSize())
                     mpv.setPropertyInt("sub-outline-size", style.toMpvSubtitleOutlineSize())
                     mpv.setPropertyInt("sub-border-size", style.toMpvSubtitleOutlineSize())
-                    mpv.setPropertyInt("sub-pos", (100 - style.bottomOffset / 10).coerceIn(0, 100))
+                    val subtitlePosition = 100 - style.bottomOffset / 10 - style.liveVerticalOffsetPercent
+                    mpv.setPropertyInt("sub-pos", subtitlePosition.coerceIn(0, 150))
                     mpv.setPropertyBoolean("sub-filter-sdh", style.stripSdh)
                     mpv.setPropertyBoolean("sub-filter-sdh-harder", style.stripSdh)
                     updateStyledSubtitle()
@@ -2776,15 +2780,27 @@ private fun android.widget.FrameLayout.findAssOverlayChild(): AssSubtitleSurface
  * [pipVideoHeightPx] is null outside PiP. In PiP it is the video height outside PiP (0 if unknown),
  * so subtitles shrink and grow with the video exactly as it is shown full screen.
  */
+private fun SubtitleView.applySubtitlePlacement(style: SubtitleStyleState) {
+    val defaultInset = SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION * 2f / 3f +
+        (style.bottomOffset / 1000f).coerceIn(0f, 0.2f)
+    val lift = (height * style.liveVerticalOffsetPercent / 100f).roundToInt()
+    val top = (-lift).coerceAtLeast(0)
+    val bottom = lift.coerceAtLeast(0)
+    // Broadcast captions can specify their own line anchors. Move the caption area as well as
+    // the default text inset so those captions also respond to Live TV's position control.
+    if (top != paddingTop || bottom != paddingBottom) setPadding(paddingLeft, top, paddingRight, bottom)
+    val inset = if (height == 0) defaultInset else {
+        (height * defaultInset + lift - bottom) / (height - top - bottom).coerceAtLeast(1)
+    }
+    setBottomPaddingFraction(inset.coerceIn(0f, 0.4f))
+}
+
 private fun PlayerView.applySubtitleStyle(style: SubtitleStyleState, pipVideoHeightPx: Float? = null) {
     subtitleView?.apply {
-        val baseBottomPaddingFraction = SubtitleView.DEFAULT_BOTTOM_PADDING_FRACTION * 2f / 3f
-        val offsetFraction = (style.bottomOffset / 1000f).coerceIn(0f, 0.2f)
-        val bottomPaddingFraction = (baseBottomPaddingFraction + offsetFraction).coerceIn(0f, 0.4f)
 
         setApplyEmbeddedStyles(false)
         setApplyEmbeddedFontSizes(false)
-        setBottomPaddingFraction(bottomPaddingFraction)
+        applySubtitlePlacement(style)
         setStyle(
             CaptionStyleCompat(
                 style.textColor.toArgb(),

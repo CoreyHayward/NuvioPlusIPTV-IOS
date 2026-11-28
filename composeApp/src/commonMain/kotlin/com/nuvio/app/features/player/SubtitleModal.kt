@@ -49,6 +49,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.withDuplicateSafeLazyKeys
+import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.addon_title
 import nuvio.composeapp.generated.resources.compose_player_built_in
@@ -57,6 +58,7 @@ import nuvio.composeapp.generated.resources.compose_player_languages
 import nuvio.composeapp.generated.resources.compose_player_none
 import nuvio.composeapp.generated.resources.compose_player_style
 import nuvio.composeapp.generated.resources.compose_player_subtitles
+import nuvio.composeapp.generated.resources.livetv_subtitle_appearance
 import nuvio.composeapp.generated.resources.settings_playback_option_forced
 import nuvio.composeapp.generated.resources.subtitle_language_unknown
 import org.jetbrains.compose.resources.stringResource
@@ -86,6 +88,8 @@ fun SubtitleModal(
     onAutoSyncReload: () -> Unit,
     onDismiss: () -> Unit,
     modifier: Modifier = Modifier,
+    liveSubtitleAppearance: LiveSubtitleAppearance? = null,
+    onLiveSubtitleAppearanceChanged: ((LiveSubtitleAppearance) -> LiveSubtitleAppearance) -> Unit = {},
 ) {
     val effectiveSelectedAddonSubtitle = selectedAddonSubtitle
         ?: addonSubtitles.findSelectedAddon(selectedAddonSubtitleId)
@@ -286,33 +290,43 @@ fun SubtitleModal(
                     }
 
                     AnimatedVisibility(
-                        visible = styleVisible,
+                        visible = styleVisible || liveSubtitleAppearance != null,
                         enter = fadeIn(),
                         exit = fadeOut(),
                     ) {
                         SubtitleRail(
-                            title = stringResource(Res.string.compose_player_style),
+                            title = stringResource(
+                                if (liveSubtitleAppearance != null) Res.string.livetv_subtitle_appearance
+                                else Res.string.compose_player_style,
+                            ),
                             width = 280.dp,
                         ) {
                             Column(
                                 modifier = Modifier
                                     .heightIn(max = railMaxHeight)
                                     .verticalScroll(rememberScrollState()),
+                                verticalArrangement = Arrangement.spacedBy(12.dp),
                             ) {
-                                SubtitleStylePanel(
-                                    style = subtitleStyle,
-                                    subtitleDelayMs = subtitleDelayMs,
-                                    selectedAddonSubtitle = effectiveSelectedAddonSubtitle,
-                                    subtitleAutoSyncState = subtitleAutoSyncState,
-                                    isCompact = railMaxHeight < 420.dp,
-                                    showHeader = false,
-                                    onStyleChanged = onStyleChanged,
-                                    onSubtitleDelayChanged = onSubtitleDelayChanged,
-                                    onSubtitleDelayReset = onSubtitleDelayReset,
-                                    onAutoSyncCapture = onAutoSyncCapture,
-                                    onAutoSyncCueSelected = onAutoSyncCueSelected,
-                                    onAutoSyncReload = onAutoSyncReload,
-                                )
+                                if (liveSubtitleAppearance != null) {
+                                    LiveSubtitlePlacementControls(liveSubtitleAppearance, onLiveSubtitleAppearanceChanged)
+                                }
+                                if (styleVisible) {
+                                    SubtitleStylePanel(
+                                        style = subtitleStyle,
+                                        subtitleDelayMs = subtitleDelayMs,
+                                        selectedAddonSubtitle = effectiveSelectedAddonSubtitle,
+                                        subtitleAutoSyncState = subtitleAutoSyncState,
+                                        isCompact = railMaxHeight < 420.dp,
+                                        showHeader = false,
+                                        onStyleChanged = onStyleChanged,
+                                        onSubtitleDelayChanged = onSubtitleDelayChanged,
+                                        onSubtitleDelayReset = onSubtitleDelayReset,
+                                        onAutoSyncCapture = onAutoSyncCapture,
+                                        onAutoSyncCueSelected = onAutoSyncCueSelected,
+                                        onAutoSyncReload = onAutoSyncReload,
+                                        showPlacement = liveSubtitleAppearance == null,
+                                    )
+                                }
                             }
                         }
                     }
