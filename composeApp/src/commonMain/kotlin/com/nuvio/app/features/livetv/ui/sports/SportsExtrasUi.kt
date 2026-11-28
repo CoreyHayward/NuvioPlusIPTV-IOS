@@ -100,7 +100,7 @@ private fun Panel(title: String, content: @Composable () -> Unit) {
 }
 
 @Composable
-private fun StatsPanel(x: GameExtras, away: Side?, home: Side?) {
+internal fun StatsPanel(x: GameExtras, away: Side?, home: Side?) {
     val tokens = MaterialTheme.nuvio
     val ac = teamColor(away?.team)
     val hc = teamColor(home?.team)
@@ -139,7 +139,7 @@ private fun LeadersPanel(x: GameExtras, away: Side?, home: Side?) {
 }
 
 @Composable
-private fun LineupsPanel(x: GameExtras) {
+internal fun LineupsPanel(x: GameExtras) {
     val tokens = MaterialTheme.nuvio
     Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12)) {
         x.lineups.forEach { l ->

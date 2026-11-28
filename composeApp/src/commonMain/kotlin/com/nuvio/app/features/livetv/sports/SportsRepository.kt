@@ -13,6 +13,7 @@ import com.nuvio.app.features.livetv.model.LiveUserState
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
+import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -68,6 +69,7 @@ internal object SportsRepository {
     private val prefs = LiveTvPreferences
     private val liveRepo = LiveTvRepository
     private val feeds = SportsFeeds()
+    private val matchCenterTables = SportsMatchCenterTables(feeds)
     // Official highlights and condensed games (ESPN, NHL, MLB, YouTube via TheSportsDB).
     private val videos = SportsVideos { feeds.dataRaw(it) }
     private val matcher = SportsMatcher()
@@ -577,6 +579,7 @@ internal object SportsRepository {
     val updatedAt: StateFlow<Long> = _updatedAt.asStateFlow()
 
     private val viewers = MutableStateFlow(0)
+    private val matchCenterLeagues = MutableStateFlow<Map<String, Int>>(emptyMap())
     private val foreground = MutableStateFlow(true)
     /** Live scores are being watched in the background (a team you follow is playing, see [SportsLiveWatch]). */
     private val watching = MutableStateFlow(false)
@@ -632,6 +635,20 @@ internal object SportsRepository {
             kick.value++
             // Nothing matched yet, one was put off (app away, video playing), or the last is hours old.
             if (_matches.value.isEmpty() || matchMissed || LiveTvClock.nowMs() - lastMatchAt > SAFETY_ROUND) kickMatch("Sports page opened")
+        }
+    }
+
+    /** Keep the open Match Center's league fresh while the current player stays mounted. */
+    internal fun acquireMatchCenter(leagueId: String): AutoCloseable {
+        start()
+        matchCenterLeagues.update { it + (leagueId to ((it[leagueId] ?: 0) + 1)) }
+        kick.update { it + 1 }
+        val closed = atomic(false)
+        return AutoCloseable {
+            if (closed.compareAndSet(expect = false, update = true)) matchCenterLeagues.update { leagues ->
+                val remaining = (leagues[leagueId] ?: 0) - 1
+                if (remaining > 0) leagues + (leagueId to remaining) else leagues - leagueId
+            }
         }
     }
 
@@ -720,7 +737,10 @@ internal object SportsRepository {
             val full = foreground.value && (settings.value.showInSidebar || viewers.value > 0)
             // Watching your teams' games in the background: only the scores, nothing else.
             val active = full || watching.value
-            if (active) runCatching { updateOnce(LiveTvClock.nowMs()) }
+            val requested = if (foreground.value) matchCenterLeagues.value.keys else emptySet()
+            if (active || requested.isNotEmpty()) runCatching {
+                updateOnce(LiveTvClock.nowMs(), requested, onlyRequested = !active)
+            }
             if (active) runCatching { updateRugbyLive(LiveTvClock.nowMs()) }
             // Week, past and non-league requests can take minutes: the live-score round keeps its
             // own clock while they're still going.
@@ -747,7 +767,7 @@ internal object SportsRepository {
                     runCatching { updateFixtures() }
                 }
             }
-            val wait = if (viewers.value > 0) 10_000L else 30_000L
+            val wait = if (viewers.value > 0 || requested.isNotEmpty()) 10_000L else 30_000L
             lastKick = kick.value
             withTimeoutOrNull(wait) { kick.first { it != lastKick } }
         }
@@ -758,7 +778,7 @@ internal object SportsRepository {
     /** Only the first score round (and slow ones) go in the report: a round runs every 30 seconds. */
     private var firstScoresReported = false
 
-    private suspend fun updateOnce(now: Long) {
+    private suspend fun updateOnce(now: Long, requested: Set<String>, onlyRequested: Boolean) {
         val s = settings.value
         val f = follows.value
         val viewing = viewers.value > 0
@@ -773,6 +793,7 @@ internal object SportsRepository {
         // Every other league is kept warm through the shared cache in nuvio-data instead.
         fun fastLeague(l: League) = isMine(l, f) || l.id in playingLeagues || SportsCatalog.shown(l, s)
         val due = allEspnLeagues().filter { l ->
+            if (onlyRequested && l.id !in requested) return@filter false
             val d = data[l.id]
             val age = now - (d?.fetchedAt ?: 0L)
             val live = d?.events?.any { it.state == GameState.LIVE || (it.state == GameState.PRE && it.startMs in (now - 15 * MINUTE)..(now + 10 * MINUTE)) } == true
@@ -780,6 +801,7 @@ internal object SportsRepository {
             val nearNow = d?.events?.any { it.startMs in (now - 6 * HOUR)..(now + 6 * HOUR) } == true
             val mine = isMine(l, f)
             when {
+                l.id in requested -> age > 20_000
                 force -> age > 15_000
                 viewing && (live || nearNow) -> age > (if (live) 30_000 else 5 * MINUTE)
                 viewing && fastLeague(l) -> age > (if (live) 30_000 else 5 * MINUTE)
@@ -793,6 +815,7 @@ internal object SportsRepository {
             // Fetched in this order: the game on screen and yours first, then live ones, then ones about to start.
             val evs = data[l.id]?.events.orEmpty()
             when {
+                l.id in requested -> 5
                 l.id in playingLeagues || isMine(l, f) -> 4
                 evs.any { it.state == GameState.LIVE } -> 3
                 evs.any { it.startMs in (now - HOUR)..(now + HOUR) } -> 2
@@ -815,7 +838,8 @@ internal object SportsRepository {
             coroutineScopeFetch(due) { l ->
                 gate.withPermit {
                     val nearNow = data[l.id]?.events?.any { it.startMs in (now - 6 * HOUR)..(now + 6 * HOUR) } == true
-                    val useDirect = isMine(l, f) || l.id in playingLeagues || (viewing && (SportsCatalog.shown(l, s) || nearNow))
+                    val useDirect = l.id in requested || isMine(l, f) || l.id in playingLeagues ||
+                        (viewing && (SportsCatalog.shown(l, s) || nearNow))
                     // Leagues nobody is looking at: nuvio-data's ready-made file when it's fresh
                     // (already read, and only downloaded when it changed); otherwise as before.
                     val compact = if (useDirect) null else runCatching {
@@ -1982,6 +2006,15 @@ internal object SportsRepository {
         return league.sport !in setOf(Sport.GOLF, Sport.TENNIS, Sport.FIGHTING, Sport.WRESTLING, Sport.DARTS, Sport.SNOOKER)
     }
 
+    internal suspend fun matchCenterStandings(event: SportsEvent): MatchCenterStandings? {
+        val policy = settings.value
+        if (policy.hideScores) return null
+        val league = SportsCatalog.league(event.leagueId)?.takeIf(::mayHaveTable) ?: return null
+        val table = matchCenterTables.load(league, event, _standings.value[league.id], policy.scoreDelaySeconds * 1_000L) { events.value }
+        val current = settings.value
+        return table.takeIf { !current.hideScores && current.scoreDelaySeconds == policy.scoreDelaySeconds }
+    }
+
     /** Leagues for the Tables page, in My Sports' order. */
     fun tableLeagues(f: SportsFollows = follows.value): List<League> {
         val ids = LinkedHashSet<String>()
@@ -2181,9 +2214,10 @@ internal object SportsRepository {
     }
 
     /** Everything else about the game ESPN has (see [GameExtras]); null when there's nothing to ask. */
-    suspend fun gameExtras(ev: SportsEvent): GameExtras? {
+    suspend fun gameExtras(ev: SportsEvent): GameExtras? = gameExtras(ev, scoreDelayMs.value)
+
+    private suspend fun gameExtras(ev: SportsEvent, delayMs: Long): GameExtras? {
         val summary = summaryFor(ev) ?: return null
-        val delayMs = scoreDelayMs.value
         if (delayMs <= 0 || ev.state != GameState.LIVE) return summary.extras
         // Score Delay: live stats and win chances as they were that long ago (none until then).
         return synchronized(delayedExtrasLock) {
@@ -2196,6 +2230,15 @@ internal object SportsRepository {
             while (delayedExtras.size > 12) delayedExtras.remove(delayedExtras.keys.first())
             l.first().takeIf { it.first <= cutoff }?.second
         }
+    }
+
+    internal suspend fun matchCenterExtras(event: SportsEvent): GameExtras? {
+        val policy = settings.value
+        if (policy.hideScores) return null
+        val extras = gameExtras(event, policy.scoreDelaySeconds * 1_000L) ?: return null
+        val current = settings.value
+        if (current.hideScores || current.scoreDelaySeconds != policy.scoreDelaySeconds) return null
+        return if (event.state == GameState.PRE) extras.copy(stats = emptyList(), incidents = emptyList()) else extras
     }
 
     /** Score Delay: a live game's extras by when they arrived, oldest first. */
