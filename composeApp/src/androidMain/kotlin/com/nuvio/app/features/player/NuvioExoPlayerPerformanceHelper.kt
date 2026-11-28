@@ -4,6 +4,7 @@ import android.app.ActivityManager
 import android.content.Context
 import android.os.Build
 import android.util.Log
+import androidx.media3.common.C
 import androidx.media3.common.NuvioEngineConfig
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.exoplayer.DefaultLoadControl
@@ -86,15 +87,30 @@ internal object NuvioExoPlayerPerformanceHelper {
         context: Context,
         bufferSettings: PlaybackBufferSettings = PlaybackBufferSettings(),
         localFileSource: Boolean = false,
+        enforceVodBudget: Boolean = false,
+        adaptiveBufferLimit: AdaptiveVodBufferLimit? = null,
         onExplicitByteBudget: ((loadControl: DefaultLoadControl, bytes: Int, minBufferedMs: Int) -> Unit)? = null,
     ): DefaultLoadControl {
         if (localFileSource && !bufferSettings.enabled) {
             return localFileLoadControl()
         }
         if (bufferSettings.enabled) {
-            return buildCustomLoadControl(context, bufferSettings, onExplicitByteBudget)
+            return buildCustomLoadControl(
+                context, bufferSettings, enforceVodBudget, adaptiveBufferLimit, onExplicitByteBudget,
+            )
         }
         if (!enabled) {
+            if (adaptiveBufferLimit != null) {
+                return AdaptiveVodLoadControl(
+                    bufferAllocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                    minBufferMs = DefaultLoadControl.DEFAULT_MIN_BUFFER_MS,
+                    maxBufferMs = 50_000,
+                    bufferForPlaybackMs = DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_MS,
+                    bufferForPlaybackAfterRebufferMs = DefaultLoadControl.DEFAULT_BUFFER_FOR_PLAYBACK_AFTER_REBUFFER_MS,
+                    configuredTargetBytes = null,
+                    limit = adaptiveBufferLimit,
+                )
+            }
             return DefaultLoadControl.Builder()
                 .setBackBuffer(PlaybackBufferSettings.DEFAULT_BACK_BUFFER_MS, true)
                 .setBufferDurationsMs(
@@ -114,6 +130,7 @@ internal object NuvioExoPlayerPerformanceHelper {
             bufferForPlaybackMs = BUFFER_FOR_PLAYBACK_MS,
             bufferForPlaybackAfterRebufferMs = BUFFER_FOR_PLAYBACK_MS,
             backBufferMs = PlaybackBufferSettings.DEFAULT_BACK_BUFFER_MS,
+            adaptiveBufferLimit = adaptiveBufferLimit,
             onExplicitByteBudget = onExplicitByteBudget,
         )
     }
@@ -153,6 +170,8 @@ internal object NuvioExoPlayerPerformanceHelper {
     private fun buildCustomLoadControl(
         context: Context,
         bufferSettings: PlaybackBufferSettings,
+        enforceVodBudget: Boolean,
+        adaptiveBufferLimit: AdaptiveVodBufferLimit?,
         onExplicitByteBudget: ((loadControl: DefaultLoadControl, bytes: Int, minBufferedMs: Int) -> Unit)?,
     ): DefaultLoadControl {
         val maxTargetMb = if (enabled) {
@@ -169,6 +188,7 @@ internal object NuvioExoPlayerPerformanceHelper {
                 bufferForPlaybackMs = settings.bufferForPlaybackMs,
                 bufferForPlaybackAfterRebufferMs = settings.bufferForPlaybackAfterRebufferMs,
                 backBufferMs = effectiveBackBufferMs(settings.backBufferDurationMs, settings.minBufferMs),
+                adaptiveBufferLimit = adaptiveBufferLimit,
                 onExplicitByteBudget = onExplicitByteBudget,
             )
         }
@@ -176,6 +196,17 @@ internal object NuvioExoPlayerPerformanceHelper {
             .coerceAtMost(Int.MAX_VALUE.toLong())
             .toInt()
         Log.i(TAG, "heap load control targetMb=${settings.targetBufferSizeMb}")
+        if (adaptiveBufferLimit != null) {
+            return AdaptiveVodLoadControl(
+                bufferAllocator = DefaultAllocator(true, C.DEFAULT_BUFFER_SEGMENT_SIZE),
+                minBufferMs = settings.minBufferMs,
+                maxBufferMs = settings.maxBufferMs,
+                bufferForPlaybackMs = settings.bufferForPlaybackMs,
+                bufferForPlaybackAfterRebufferMs = settings.bufferForPlaybackAfterRebufferMs,
+                configuredTargetBytes = targetBytes,
+                limit = adaptiveBufferLimit,
+            )
+        }
         return DefaultLoadControl.Builder()
             .setTargetBufferBytes(targetBytes)
             .setBufferDurationsMs(
@@ -184,11 +215,11 @@ internal object NuvioExoPlayerPerformanceHelper {
                 settings.bufferForPlaybackMs,
                 settings.bufferForPlaybackAfterRebufferMs,
             )
-            .setPrioritizeTimeOverSizeThresholds(true)
+            // A high-bitrate movie can fill the byte budget before its time threshold.
+            .setPrioritizeTimeOverSizeThresholds(!enforceVodBudget)
             .setBackBuffer(settings.backBufferDurationMs, true)
             .build()
-            // This load control keeps loading past the byte target until it has its time minimum.
-            .also { onExplicitByteBudget?.invoke(it, targetBytes, settings.minBufferMs) }
+            .also { onExplicitByteBudget?.invoke(it, targetBytes, if (enforceVodBudget) 0 else settings.minBufferMs) }
     }
 
     private fun nativeLoadControl(
@@ -198,6 +229,7 @@ internal object NuvioExoPlayerPerformanceHelper {
         bufferForPlaybackMs: Int,
         bufferForPlaybackAfterRebufferMs: Int,
         backBufferMs: Int,
+        adaptiveBufferLimit: AdaptiveVodBufferLimit? = null,
         onExplicitByteBudget: ((loadControl: DefaultLoadControl, bytes: Int, minBufferedMs: Int) -> Unit)? = null,
     ): DefaultLoadControl {
         val targetBufferBytes = (targetBufferMb.toLong() * 1024L * 1024L)
@@ -211,8 +243,20 @@ internal object NuvioExoPlayerPerformanceHelper {
             )
         }
         Log.i(TAG, "native load control targetMb=$targetBufferMb backBufferMs=$backBufferMs")
+        val allocator = DefaultAllocator(true, ALLOCATOR_SEGMENT_SIZE, 64, true)
+        if (adaptiveBufferLimit != null) {
+            return AdaptiveVodLoadControl(
+                bufferAllocator = allocator,
+                minBufferMs = minBufferMs,
+                maxBufferMs = maxBufferMs,
+                bufferForPlaybackMs = bufferForPlaybackMs,
+                bufferForPlaybackAfterRebufferMs = bufferForPlaybackAfterRebufferMs,
+                configuredTargetBytes = targetBufferBytes,
+                limit = adaptiveBufferLimit,
+            )
+        }
         return DefaultLoadControl.Builder()
-            .setAllocator(DefaultAllocator(true, ALLOCATOR_SEGMENT_SIZE, 64, true))
+            .setAllocator(allocator)
             .setTargetBufferBytes(targetBufferBytes)
             .setBufferDurationsMs(
                 minBufferMs,

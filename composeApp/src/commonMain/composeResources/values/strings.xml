@@ -1279,6 +1279,8 @@
     <string name="settings_playback_exo_native_memory_description">Keep playback buffers in native memory instead of the Java heap, so large files can buffer further without memory pressure.</string>
     <string name="settings_playback_exo_native_memory_unsupported">This device does not support native playback memory.</string>
     <string name="settings_playback_exo_native_memory_device">Device memory: %1$s. Safe buffer limit: %2$d MB.</string>
+    <string name="settings_playback_buffer_adaptive_vod">Adaptive Movie &amp; Episode Buffer (Experimental)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">Let ExoPlayer use less memory while streaming movies and episodes. Seeking backward may need to reload video.</string>
     <string name="settings_playback_buffer_custom">Custom Playback Buffers</string>
     <string name="settings_playback_buffer_custom_description">Override the player buffer. When off, ExoPlayer uses its normal buffer, or the native-memory defaults if that option is on.</string>
     <string name="settings_playback_buffer_warning">These values change how much is buffered before and during playback. A value that is too small can stall, and one that is too large can use more memory.</string>

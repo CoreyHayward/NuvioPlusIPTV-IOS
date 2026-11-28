@@ -874,6 +874,10 @@ actual object PlayerSettingsStorage {
         saveInt(vodCacheSizeMbKey, sizeMb)
     }
 
+    actual fun loadAdaptiveVodBufferEnabled(): Boolean = false
+
+    actual fun saveAdaptiveVodBufferEnabled(enabled: Boolean) = Unit
+
     actual fun loadBufferEngineEnabled(): Boolean? = loadBoolean(bufferEngineEnabledKey)
 
     actual fun saveBufferEngineEnabled(enabled: Boolean) {

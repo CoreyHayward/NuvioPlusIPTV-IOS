@@ -94,6 +94,7 @@ expect fun PlatformPlayerSurface(
     streamType: String? = null,
     /** Current source intent; URLs remembered from an earlier live launch are insufficient. */
     continuousLive: Boolean = false,
+    movieOrEpisode: Boolean = false,
     useYoutubeChunkedPlayback: Boolean = false,
     modifier: Modifier = Modifier,
     playWhenReady: Boolean = true,

@@ -124,6 +124,7 @@ actual fun PlatformPlayerSurface(
     externalSubtitles: List<com.nuvio.app.features.streams.StreamSubtitle>,
     streamType: String?,
     continuousLive: Boolean,
+    movieOrEpisode: Boolean,
     useYoutubeChunkedPlayback: Boolean,
     modifier: Modifier,
     playWhenReady: Boolean,
@@ -226,6 +227,7 @@ actual fun PlatformPlayerSurface(
             externalSubtitles = externalSubtitles,
             streamType = streamType,
             continuousLive = continuousLive,
+            movieOrEpisode = movieOrEpisode,
             useYoutubeChunkedPlayback = useYoutubeChunkedPlayback,
             modifier = modifier,
             playWhenReady = playWhenReady,
@@ -291,6 +293,7 @@ private fun ExoPlayerSurface(
     externalSubtitles: List<com.nuvio.app.features.streams.StreamSubtitle>,
     streamType: String?,
     continuousLive: Boolean,
+    movieOrEpisode: Boolean,
     useYoutubeChunkedPlayback: Boolean,
     modifier: Modifier,
     playWhenReady: Boolean,
@@ -491,6 +494,9 @@ private fun ExoPlayerSurface(
             AdaptiveLiveBufferSession()
         } else null
     }
+    val enforceVodBudget = movieOrEpisode && !continuousLive
+    val adaptVodBudget = enforceVodBudget && playerSettings.adaptiveVodBufferEnabled &&
+        !isLocalFileSource && !isLoopbackPlaybackSource(sourceUrl)
     val (exoPlayer, liveBuffer) = remember(
         sourceUrl,
         stalkerMediaPolicy,
@@ -510,6 +516,8 @@ private fun ExoPlayerSurface(
         playerSettings.bufferForPlaybackAfterRebufferMs,
         playerSettings.backBufferDurationMs,
         playerSettings.targetBufferSizeMb,
+        enforceVodBudget,
+        adaptVodBudget,
         videoEffectsNeeded,
     ) {
         applyExoPlayerNativeMemory(playerSettings.exoNativeMemoryEnabled)
@@ -598,6 +606,12 @@ private fun ExoPlayerSurface(
                 targetBufferSizeMb = playerSettings.targetBufferSizeMb,
             ),
             localFileSource = isLocalFileSource,
+            enforceVodBudget = enforceVodBudget,
+            adaptiveBufferLimit = if (adaptVodBudget) {
+                AdaptiveVodBufferLimit(context, coroutineScope, NuvioExoPlayerPerformanceHelper.enabled)
+            } else {
+                null
+            },
             onExplicitByteBudget = adaptiveBuffer?.let { it::observeByteBudget },
         )
 
@@ -1047,9 +1061,6 @@ private fun ExoPlayerSurface(
             playerViewRef?.releaseLibassOverlay()
             liveBuffer?.suspend(exoPlayer)
             exoPlayer.releaseWithAssSupportCompat()
-            if (VodCache.playheadBytesProvider != null) {
-                VodCache.playheadBytesProvider = null
-            }
             VodCache.evictCachedSession()
         }
     }

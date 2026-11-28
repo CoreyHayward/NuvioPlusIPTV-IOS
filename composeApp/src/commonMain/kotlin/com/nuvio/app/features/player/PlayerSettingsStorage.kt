@@ -117,6 +117,8 @@ internal expect object PlayerSettingsStorage {
     fun saveVodCacheSizeMode(mode: String)
     fun loadVodCacheSizeMb(): Int?
     fun saveVodCacheSizeMb(sizeMb: Int)
+    fun loadAdaptiveVodBufferEnabled(): Boolean
+    fun saveAdaptiveVodBufferEnabled(enabled: Boolean)
     fun loadBufferEngineEnabled(): Boolean?
     fun saveBufferEngineEnabled(enabled: Boolean)
     fun loadMinBufferMs(): Int?
