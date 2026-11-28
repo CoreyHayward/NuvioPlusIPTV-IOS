@@ -672,6 +672,8 @@ internal object OnDemandRepository {
 
     private fun enc(s: String) = s.trim().encodeURLParameter()
 
+    internal fun cachedMovieSizeEstimate(item: VodItem): Long? = infoCache[item.uid]?.estimatedBytes
+
     /** Provider details for a movie or series (series include every episode). Cached. */
     suspend fun info(item: VodItem): VodInfo? = withContext(Dispatchers.Default) {
         infoCache[item.uid]?.let { return@withContext it }
@@ -702,6 +704,7 @@ internal object OnDemandRepository {
                         image = einfo?.optString("movie_image")?.takeIf { it.startsWith("http") },
                         url = "${pl.xtreamBase()}/series/${enc(pl.xtreamUsername)}/${enc(pl.xtreamPassword)}/$id.$ext",
                         durationSecs = einfo?.optInt("duration_secs")?.takeIf { it > 0 },
+                        estimatedBytes = einfo?.estimatedFileSize(),
                     )
                 }
             }
@@ -715,10 +718,15 @@ internal object OnDemandRepository {
             durationText = info.optString("duration").takeIf { it.isNotBlank() },
             tmdbId = (info.optString("tmdb_id").ifBlank { info.optString("tmdb") }).takeIf { it.isNotBlank() && it != "0" },
             episodes = episodes.sortedWith(compareBy({ it.season }, { it.episode })),
+            estimatedBytes = info.estimatedFileSize(),
         )
         infoCache[item.uid] = result
         result
     }
+
+    private fun JsonObject.estimatedFileSize(): Long? = com.nuvio.app.features.downloads.estimatePlaylistDownloadBytes(
+        optString("bitrate").toIntOrNull(), optString("duration_secs").toIntOrNull(),
+    )
 
     private suspend fun stalkerInfo(pl: PlaylistSource, item: VodItem): VodInfo {
         val ref = item.stalker ?: throw StalkerException(StalkerError.INVALID_CONFIG)

@@ -108,6 +108,7 @@ data class VodEpisode(
     val url: String,
     val durationSecs: Int? = null,
     val stalker: StalkerStreamRef? = null,
+    val estimatedBytes: Long? = null,
 )
 
 /** What the provider says about a movie or series. */
@@ -120,6 +121,7 @@ data class VodInfo(
     val durationText: String?,
     val tmdbId: String? = null,
     val episodes: List<VodEpisode> = emptyList(),
+    val estimatedBytes: Long? = null,
 )
 
 /** [silent]: a routine re-import of a catalog that's already there (no progress line on screen for it). */

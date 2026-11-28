@@ -10,6 +10,7 @@ import kotlinx.coroutines.async
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.ensureActive
 import okhttp3.Call
+import okhttp3.HttpUrl
 import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
@@ -151,8 +152,7 @@ private fun playlistDownloadClient(client: OkHttpClient, item: DownloadItem): Ok
         val request = chain.request()
         val url = request.url
         if (origin.isHttps && !url.isHttps) throw DownloadFormatException()
-        val sameOrigin = origin.scheme == url.scheme && origin.host == url.host && origin.port == url.port
-        val forwarded = if (sameOrigin) request else request.newBuilder().apply {
+        val forwarded = if (origin.sameDownloadOrigin(url)) request else request.newBuilder().apply {
             item.sourceHeaders.keys.forEach { removeHeader(it) }
         }.build()
         chain.proceed(forwarded)
@@ -160,11 +160,7 @@ private fun playlistDownloadClient(client: OkHttpClient, item: DownloadItem): Ok
 }
 
 private fun validatePlaylistResponse(response: Response, offset: Long) {
-    val path = response.request.url.encodedPath.lowercase()
-    val type = response.header("Content-Type").orEmpty().substringBefore(';').trim().lowercase()
-    if (listOf(".m3u", ".m3u8", ".mpd", ".torrent").any(path::endsWith) ||
-        type.startsWith("text/") || "mpegurl" in type || "dash+xml" in type ||
-        "json" in type || "xml" in type || "bittorrent" in type || type.startsWith("image/")) {
+    if (isUnsupportedPlaylistFile(response.request.url, response.header("Content-Type"))) {
         throw DownloadFormatException()
     }
     if (offset == 0L) {
@@ -175,4 +171,15 @@ private fun validatePlaylistResponse(response: Response, offset: Long) {
             throw DownloadFormatException()
         }
     }
+}
+
+internal fun HttpUrl.sameDownloadOrigin(other: HttpUrl): Boolean =
+    scheme == other.scheme && host == other.host && port == other.port
+
+internal fun isUnsupportedPlaylistFile(url: HttpUrl, contentType: String?): Boolean {
+    val path = url.encodedPath.lowercase()
+    val type = contentType.orEmpty().substringBefore(';').trim().lowercase()
+    return listOf(".m3u", ".m3u8", ".mpd", ".torrent").any(path::endsWith) ||
+        type.startsWith("text/") || "mpegurl" in type || "dash+xml" in type ||
+        "json" in type || "xml" in type || "bittorrent" in type || type.startsWith("image/")
 }
