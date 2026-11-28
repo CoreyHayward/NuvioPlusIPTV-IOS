@@ -78,10 +78,12 @@ import com.nuvio.app.features.livetv.data.LiveTvTimeZones
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.model.guideDescriptionText
+import com.nuvio.app.features.livetv.record.KeywordRecordingResult
 import com.nuvio.app.features.livetv.record.LiveTvRecorder
 import com.nuvio.app.features.livetv.record.LiveTvRecording
 import com.nuvio.app.features.livetv.record.LiveTvRecordingScheduler
 import com.nuvio.app.features.livetv.record.RecordingNotices
+import com.nuvio.app.features.livetv.record.RecordingPlatform
 import com.nuvio.app.features.livetv.record.RecordingRules
 import com.nuvio.app.features.livetv.record.RecordingSchedule
 import com.nuvio.app.features.livetv.record.RecordingStatus
@@ -93,6 +95,17 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_fix_match
+import nuvio.composeapp.generated.resources.livetv_rec_by_time
+import nuvio.composeapp.generated.resources.livetv_rec_keyword
+import nuvio.composeapp.generated.resources.livetv_rec_keyword_added
+import nuvio.composeapp.generated.resources.livetv_rec_keyword_add_rule
+import nuvio.composeapp.generated.resources.livetv_rec_keyword_detail
+import nuvio.composeapp.generated.resources.livetv_rec_keyword_duplicate
+import nuvio.composeapp.generated.resources.livetv_rec_keyword_hint
+import nuvio.composeapp.generated.resources.livetv_rec_keyword_invalid
+import nuvio.composeapp.generated.resources.livetv_rec_keyword_stop
+import nuvio.composeapp.generated.resources.livetv_rec_rules
+import nuvio.composeapp.generated.resources.livetv_rec_rules_empty
 import nuvio.composeapp.generated.resources.livetv_fix_match_rec_scope
 import nuvio.composeapp.generated.resources.livetv_rec_pad_after
 import nuvio.composeapp.generated.resources.livetv_rec_pad_before
@@ -149,11 +162,9 @@ import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.ondemand.VodItem
 import com.nuvio.app.features.livetv.ondemand.VodKind
 import com.nuvio.app.features.livetv.sports.SportsDates
-import nuvio.composeapp.generated.resources.livetv_rec_tab_series
 import nuvio.composeapp.generated.resources.livetv_rec_failed_short
 import nuvio.composeapp.generated.resources.livetv_rec_none_recorded
 import nuvio.composeapp.generated.resources.livetv_rec_none_scheduled
-import nuvio.composeapp.generated.resources.livetv_rec_none_series
 import org.jetbrains.compose.resources.stringResource
 import nuvio.composeapp.generated.resources.livetv_ui_rec_away
 import nuvio.composeapp.generated.resources.livetv_ui_rec_away_has
@@ -320,7 +331,7 @@ internal fun RecordingsScreen(
         ) {
             Chip(label = tabLabel(stringResource(Res.string.livetv_rec_recorded), recorded.size), selected = tab == TAB_RECORDED, onClick = { pickedTab = TAB_RECORDED })
             Chip(label = tabLabel(stringResource(Res.string.livetv_rec_scheduled), schedules.size), selected = tab == TAB_SCHEDULED, onClick = { pickedTab = TAB_SCHEDULED })
-            Chip(label = tabLabel(stringResource(Res.string.livetv_rec_tab_series), series.size + repeats.size), selected = tab == TAB_SERIES, onClick = { pickedTab = TAB_SERIES })
+            Chip(label = tabLabel(stringResource(Res.string.livetv_rec_rules), series.size + repeats.size), selected = tab == TAB_SERIES, onClick = { pickedTab = TAB_SERIES })
         }
         when (tab) {
             TAB_RECORDED -> if (recorded.isEmpty()) EmptyTab(stringResource(Res.string.livetv_rec_none_recorded)) else LazyVerticalGrid(
@@ -387,7 +398,7 @@ internal fun RecordingsScreen(
                     }
                 }
             }
-            else -> if (!hasSeries) EmptyTab(stringResource(Res.string.livetv_rec_none_series)) else LazyVerticalGrid(
+            else -> if (!hasSeries) EmptyTab(stringResource(Res.string.livetv_rec_rules_empty)) else LazyVerticalGrid(
                 columns = GridCells.Adaptive(POSTER_MIN_WIDTH),
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = NuvioTokens.Space.s16, end = NuvioTokens.Space.s16, top = NuvioTokens.Space.s4, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
@@ -398,12 +409,17 @@ internal fun RecordingsScreen(
                     val keep = if (r.keepLast > 0) stringResource(Res.string.livetv_rec_keep_last, r.keepLast) else stringResource(Res.string.livetv_rec_keep_all)
                     val padBefore = if (r.preMin >= 0) " · " + stringResource(Res.string.livetv_rec_pad_line_before, r.preMin) else ""
                     val padAfter = if (r.postMin >= 0) " · " + stringResource(Res.string.livetv_rec_pad_line_after, r.postMin) else ""
+                    val mode = when {
+                        r.matchKeyword -> stringResource(Res.string.livetv_rec_keyword) + " · "
+                        r.newOnly -> stringResource(Res.string.livetv_rec_series_new_only) + " · "
+                        else -> ""
+                    }
                     RecordingPosterCard(
                         title = r.title,
-                        posterTitle = r.title,
+                        posterTitle = r.title.takeUnless { r.matchKeyword },
                         channelName = r.channel.name,
                         channelLogo = r.channel.logo,
-                        line = (if (r.newOnly) stringResource(Res.string.livetv_rec_series_new_only) + " · " else "") + keep + padBefore + padAfter,
+                        line = mode + keep + padBefore + padAfter,
                         lineIsError = false,
                         onClick = { sheet = r },
                         onLongClick = { sheet = r },
@@ -464,7 +480,9 @@ internal fun RecordingsScreen(
         },
             onFixMatch = { fixFor = s.title to (if (s.episode.isNullOrBlank()) null else true) })
         is RecordingSchedule -> ScheduleSheet(s, onDismiss = { sheet = null }, onFixMatch = { fixFor = s.title to (if (s.episode.isNullOrBlank()) null else true) })
-        is SeriesRule -> SeriesSheet(s, onDismiss = { sheet = null }, onFixMatch = { fixFor = s.title to true })
+        is SeriesRule -> series.firstOrNull { it.id == s.id }?.let { rule ->
+            SeriesSheet(rule, onDismiss = { sheet = null }, onFixMatch = { fixFor = rule.title to true })
+        }
         is RepeatRule -> RepeatSheet(s, onDismiss = { sheet = null })
         else -> Unit
     }
@@ -703,7 +721,7 @@ internal fun PosterBox(poster: String?, channelLogo: String?, modifier: Modifier
 @Composable
 private fun RecordingPosterCard(
     title: String,
-    posterTitle: String,
+    posterTitle: String?,
     channelName: String?,
     channelLogo: String?,
     line: String,
@@ -712,7 +730,7 @@ private fun RecordingPosterCard(
     onLongClick: () -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val poster = rememberRecordingPoster(posterTitle, channelName)
+    val poster = if (posterTitle != null) rememberRecordingPoster(posterTitle, channelName) else null
     Column(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NuvioTokens.Radius.md)).combinedClickable(onClick = onClick, onLongClick = onLongClick),
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2),
@@ -894,9 +912,13 @@ private fun SeriesSheet(r: SeriesRule, onDismiss: () -> Unit, onFixMatch: () -> 
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
             Text(r.title, style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
             Text(r.channel.name, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
-            Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
-                Chip(label = stringResource(Res.string.livetv_rec_series_all), selected = !r.newOnly, onClick = { if (r.newOnly) { LiveTvRecordingScheduler.setNewOnly(r.id, false); close() } })
-                Chip(label = stringResource(Res.string.livetv_rec_series_new_only), selected = r.newOnly, onClick = { if (!r.newOnly) { LiveTvRecordingScheduler.setNewOnly(r.id, true); close() } })
+            if (r.matchKeyword) {
+                Text(stringResource(Res.string.livetv_rec_keyword_detail, r.channel.name), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+            } else {
+                Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
+                    Chip(label = stringResource(Res.string.livetv_rec_series_all), selected = !r.newOnly, onClick = { if (r.newOnly) { LiveTvRecordingScheduler.setNewOnly(r.id, false); close() } })
+                    Chip(label = stringResource(Res.string.livetv_rec_series_new_only), selected = r.newOnly, onClick = { if (!r.newOnly) { LiveTvRecordingScheduler.setNewOnly(r.id, true); close() } })
+                }
             }
             Text(stringResource(Res.string.livetv_rec_keep_last, r.keepLast), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textSecondary)
             Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
@@ -915,10 +937,14 @@ private fun SeriesSheet(r: SeriesRule, onDismiss: () -> Unit, onFixMatch: () -> 
             Text(stringResource(Res.string.livetv_rec_pad_hint), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
         }
         NuvioBottomSheetDivider()
-        if (!isSportsRecording(r.title, r.channel.name)) {
+        if (!r.matchKeyword && !isSportsRecording(r.title, r.channel.name)) {
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_fix_match), icon = Icons.Filled.ImageSearch, onClick = { close(onFixMatch) })
         }
-        NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_series_stop), icon = Icons.Filled.Delete, onClick = { LiveTvRecordingScheduler.removeSeries(r.id); close() })
+        NuvioBottomSheetActionRow(
+            title = stringResource(if (r.matchKeyword) Res.string.livetv_rec_keyword_stop else Res.string.livetv_rec_series_stop),
+            icon = Icons.Filled.Delete,
+            onClick = { LiveTvRecordingScheduler.removeSeries(r.id); close() },
+        )
         Spacer(Modifier.height(NuvioTokens.Space.s12))
     }
 }
@@ -932,6 +958,11 @@ private val DURATIONS_MIN = listOf(30, 60, 90, 120, 180, 240)
 @Composable
 internal fun ManualRecordingDialog(channel: LiveChannel, scheduleOnly: Boolean, onDismiss: () -> Unit) {
     val tokens = MaterialTheme.nuvio
+    val scope = rememberCoroutineScope()
+    var keywordMode by remember(channel.key) { mutableStateOf(false) }
+    var keyword by remember(channel.key) { mutableStateOf("") }
+    var keywordError by remember(channel.key) { mutableStateOf<KeywordRecordingResult?>(null) }
+    var savingKeyword by remember(channel.key) { mutableStateOf(false) }
     var title by remember { mutableStateOf(channel.name) }
     var startNow by remember { mutableStateOf(!scheduleOnly) }
     var tomorrow by remember { mutableStateOf(false) }
@@ -948,6 +979,51 @@ internal fun ManualRecordingDialog(channel: LiveChannel, scheduleOnly: Boolean, 
         else -> parseTime(time, tomorrow, now)
     }
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(if (scheduleOnly) Res.string.livetv_rec_schedule else Res.string.livetv_rec_record_now)) {
+        if (scheduleOnly && RecordingPlatform.available) {
+            Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
+                Chip(label = stringResource(Res.string.livetv_rec_by_time), selected = !keywordMode, onClick = { if (!savingKeyword) keywordMode = false })
+                Chip(label = stringResource(Res.string.livetv_rec_keyword), selected = keywordMode, onClick = { keywordMode = true })
+            }
+        }
+        if (keywordMode) {
+            val added = stringResource(Res.string.livetv_rec_keyword_added)
+            NuvioInputField(
+                value = keyword,
+                onValueChange = { keyword = it; keywordError = null },
+                placeholder = stringResource(Res.string.livetv_rec_keyword_hint),
+            )
+            Text(stringResource(Res.string.livetv_rec_keyword_detail, channel.name), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+            val problem = when (keywordError) {
+                KeywordRecordingResult.ALREADY_EXISTS -> Res.string.livetv_rec_keyword_duplicate
+                KeywordRecordingResult.INVALID -> Res.string.livetv_rec_keyword_invalid
+                else -> null
+            }
+            problem?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = tokens.colors.danger) }
+            DialogButtons {
+                DialogButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss)
+                DialogButton(
+                    text = stringResource(Res.string.livetv_rec_keyword_add_rule),
+                    style = DialogButtonStyle.Primary,
+                    enabled = !savingKeyword && keyword.any(Char::isLetterOrDigit),
+                    onClick = {
+                        savingKeyword = true
+                        val phrase = keyword
+                        scope.launch {
+                            try {
+                                val result = LiveTvRecordingScheduler.addKeyword(channel, phrase)
+                                if (result == KeywordRecordingResult.ADDED) {
+                                    NuvioToastController.show(added)
+                                    onDismiss()
+                                } else keywordError = result
+                            } finally {
+                                savingKeyword = false
+                            }
+                        }
+                    },
+                )
+            }
+            return@DialogSurface
+        }
         NuvioInputField(value = title, onValueChange = { title = it }, placeholder = stringResource(Res.string.livetv_rec_manual_title))
         if (!repeating) Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
             if (!scheduleOnly) Chip(label = stringResource(Res.string.livetv_rec_record_now), selected = startNow, onClick = { startNow = true })

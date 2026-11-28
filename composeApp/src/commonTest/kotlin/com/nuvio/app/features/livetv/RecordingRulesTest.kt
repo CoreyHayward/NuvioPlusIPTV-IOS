@@ -33,6 +33,40 @@ class RecordingRulesTest {
     ) = RecordingSchedule(id, channel(source = source), "Show $id", null, null, start, stop, catchup, preMs = pre, postMs = post)
 
     @Test
+    fun keywordMatchesFutureGuideTitlesWithTheDisplayedOffset() {
+        val rule = SeriesRule("keyword", channel(), "  College\u00a0  Football ", matchKeyword = true)
+        val listing = EpgProgram(title = "LIVE: COLLEGE FOOTBALL: ABC vs XYZ", startMs = t0 - min, stopMs = t0 + 30 * min)
+        val airing = assertNotNull(RecordingRules.keywordAiring(rule, listing, t0, 2 * min))
+        assertEquals(t0 + min, airing.startMs)
+        assertEquals(t0 + 32 * min, airing.stopMs)
+        assertNull(RecordingRules.keywordAiring(rule, listing, t0, 0L))
+        assertNull(RecordingRules.keywordAiring(rule, listing, t0, 8L * 24 * 60 * min))
+        val canceled = rule.copy(skippedStarts = listOf(listing.startMs))
+        assertNull(RecordingRules.keywordAiring(canceled, listing, t0, 2 * min))
+        assertNull(RecordingRules.keywordAiring(rule, listing.copy(title = "Sports News", description = "College Football"), t0, 2 * min))
+    }
+
+    @Test
+    fun keywordNormalizesUnicodeWithoutRequiringSeriesTitleEquality() {
+        val rule = SeriesRule("keyword", channel(), "Café", matchKeyword = true)
+        val listing = EpgProgram(title = "CAFE\u0301 avec les joueurs", startMs = t0 + min, stopMs = t0 + 30 * min)
+        assertEquals(listing, RecordingRules.keywordAiring(rule, listing, t0, 0L))
+        assertNull(RecordingRules.keywordAiring(rule.copy(matchKeyword = false), listing, t0, 0L))
+        assertNull(RecordingRules.keywordAiring(rule.copy(title = "..."), listing, t0, 0L))
+        assertEquals("College Football", RecordingRules.keywordPhrase(" \t College\u00a0\n Football "))
+    }
+
+    @Test
+    fun keywordRulesPersistSkippedAiringsAndReadExistingSeries() {
+        val series = SeriesRule("series", channel(), "Show", keepLast = 3, newOnly = true)
+        assertEquals(series, SeriesRule.fromJson(series.toJson()))
+        val keyword = SeriesRule("keyword", channel(), "College Football", matchKeyword = true, skippedStarts = listOf(t0))
+        assertEquals(keyword, SeriesRule.fromJson(keyword.toJson()))
+        assertFalse(SeriesRule.fromJson(series.toJson()).matchKeyword)
+        assertTrue(SeriesRule.fromJson(series.toJson()).skippedStarts.isEmpty())
+    }
+
+    @Test
     fun paddingWidensTheRecordingWindow() {
         assertEquals((t0 - 2 * min) to (t0 + 60 * min + 5 * min), RecordingRules.window(t0, t0 + 60 * min, 2 * min, 5 * min))
         // No padding, and padding can't be negative.

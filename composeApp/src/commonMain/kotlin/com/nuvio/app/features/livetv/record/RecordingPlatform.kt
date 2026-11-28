@@ -14,6 +14,9 @@ internal class RecordingContentError(message: String) : Exception(message)
  * file, the app kept running while it records, alarms for scheduled recordings, notifications.
  */
 internal expect object RecordingPlatform {
+    /** Canonically composed text for case-insensitive guide title matching. */
+    fun composeUnicode(text: String): String
+
     /** The folder recordings live in (each in a folder of its own). Empty when the platform has none. */
     fun recordingsRoot(): String
 

@@ -28,9 +28,12 @@ import java.io.File
 import java.io.FileOutputStream
 import java.net.SocketTimeoutException
 import java.net.UnknownHostException
+import java.text.Normalizer
 import java.util.concurrent.TimeUnit
 
 internal actual object RecordingPlatform {
+    actual fun composeUnicode(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
+
     internal const val CHANNEL_ID = "livetv_recordings"
     internal const val REMINDER_CHANNEL_ID = "livetv_reminders"
     private var appContext: Context? = null

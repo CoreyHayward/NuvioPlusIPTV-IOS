@@ -1,7 +1,12 @@
 package com.nuvio.app.features.livetv.record
 
+import platform.Foundation.NSString
+import platform.Foundation.create
+
 /** Recordings aren't built for iOS yet: nothing is written, nothing is scheduled. */
 internal actual object RecordingPlatform {
+    actual fun composeUnicode(text: String): String = NSString.create(string = text).precomposedStringWithCanonicalMapping
+
     actual val available: Boolean get() = false
     actual fun recordingsRoot(): String = ""
     actual fun listRecordingDirs(): List<String> = emptyList()
