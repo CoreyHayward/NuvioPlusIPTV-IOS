@@ -400,25 +400,9 @@ internal object AutomaticSubtitleSync {
             var forcedFallbackTracks: List<ReferenceTrack> = emptyList()
 
             if (indexedTimeline != null) {
-                val profiles = indexedTimeline.tracks.map(::buildReferenceProfile)
-                val eligibleProfiles = profiles.filter { profile ->
-                    profile.fullDialogueCandidate &&
-                        profile.cueCount >= MIN_FULL_DIALOGUE_CUES &&
-                        profile.spanMs >= MIN_INDEXED_REFERENCE_SPAN_MS
-                }
-                val preferredProfiles =
-                    eligibleProfiles.filter { profile -> profile.fullDialogue }
-                val forcedProfiles =
-                    eligibleProfiles.filter { profile -> isForcedReferenceTrack(profile.track) }
-                if (preferredProfiles.isNotEmpty()) {
-                    referenceTracks = orderReferenceProfiles(preferredProfiles)
-                        .map { it.track.copy(cues = it.track.cues.toList()) }
-                    forcedFallbackTracks = orderReferenceProfiles(forcedProfiles)
-                        .map { it.track.copy(cues = it.track.cues.toList()) }
-                } else {
-                    referenceTracks = orderReferenceProfiles(forcedProfiles)
-                        .map { it.track.copy(cues = it.track.cues.toList()) }
-                }
+                val references = prepareIndexedReferences(indexedTimeline)
+                referenceTracks = references.primary
+                forcedFallbackTracks = references.forcedFallback
             }
 
             if (referenceTracks.isEmpty() && allowLiveReference) {
@@ -1504,6 +1488,26 @@ internal object AutomaticSubtitleSync {
         return response.body
     }
 
+    internal suspend fun prepareIndexedReferences(
+        timeline: IndexedEmbeddedTimeline,
+    ): ReferenceSelection = withContext(autoSyncCpuDispatcher) {
+        val profiles = timeline.tracks.map(::buildReferenceProfile)
+        val eligible = profiles.filter { profile ->
+            profile.fullDialogueCandidate &&
+                profile.cueCount >= MIN_FULL_DIALOGUE_CUES &&
+                profile.spanMs >= MIN_INDEXED_REFERENCE_SPAN_MS
+        }
+        val preferred = eligible.filter { it.fullDialogue }
+        val forced = eligible.filter { isForcedReferenceTrack(it.track) }
+        fun copyTracks(profiles: List<ReferenceProfile>) = orderReferenceProfiles(profiles)
+            .map { it.track.copy(cues = it.track.cues.toList()) }
+        if (preferred.isNotEmpty()) {
+            ReferenceSelection(primary = copyTracks(preferred), forcedFallback = copyTracks(forced))
+        } else {
+            ReferenceSelection(primary = copyTracks(forced))
+        }
+    }
+
     private suspend fun awaitNearCompleteLiveReferences(
         sourceKey: String,
         preferredLanguage: String?,
@@ -1892,7 +1896,7 @@ internal object AutomaticSubtitleSync {
         val timingHash: Long,
     )
     private data class ReferenceTimingGroup(val members: MutableList<ReferenceTrack>)
-    private data class ReferenceSelection(
+    internal data class ReferenceSelection(
         val primary: List<ReferenceTrack> = emptyList(),
         val forcedFallback: List<ReferenceTrack> = emptyList(),
     )
