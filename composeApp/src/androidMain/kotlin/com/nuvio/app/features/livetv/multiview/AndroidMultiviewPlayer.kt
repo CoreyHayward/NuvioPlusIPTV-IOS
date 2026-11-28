@@ -454,8 +454,9 @@ internal class AndroidMultiviewPlayer(
         val renderers = object : DefaultRenderersFactory(context) {
             @Suppress("DEPRECATION")
             override fun buildAudioSink(context: Context, enableFloatOutput: Boolean, enableAudioTrackPlaybackParams: Boolean): AudioSink =
-                DefaultAudioSink.Builder(context)
-                    // Passthrough can ignore volume. Decode to PCM so mute ordering is reliable.
+                // A context lets Media3 replace the PCM capabilities with HDMI passthrough support.
+                DefaultAudioSink.Builder()
+                    // Passthrough can ignore volume. Decode to PCM so muting is reliable.
                     .setAudioCapabilities(AudioCapabilities.DEFAULT_AUDIO_CAPABILITIES)
                     .setEnableFloatOutput(enableFloatOutput)
                     .setEnableAudioTrackPlaybackParams(enableAudioTrackPlaybackParams)
