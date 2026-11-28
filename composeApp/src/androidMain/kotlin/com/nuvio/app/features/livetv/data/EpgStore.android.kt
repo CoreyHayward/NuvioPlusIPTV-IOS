@@ -15,6 +15,8 @@ internal actual object EpgStore {
     private const val MAX_SHOW_MS = 8L * 60 * 60 * 1000
 
     private var helper: Helper? = null
+    private val autoMatchCommitLock = Any()
+    private var autoMatchRevision = 0L
 
     fun initialize(context: Context) {
         if (helper == null) helper = Helper(context.applicationContext)
@@ -89,12 +91,20 @@ internal actual object EpgStore {
     /** Guide rows read per page when going through the whole guide. */
     private const val SCAN_PAGE = 500
 
-    private inline fun <T> tx(db: SQLiteDatabase, block: () -> T): T {
+    private inline fun <T> tx(db: SQLiteDatabase, changesAutoMatches: Boolean = false, block: () -> T): T {
         db.beginTransaction()
         try {
             return block().also { db.setTransactionSuccessful() }
         } finally {
-            db.endTransaction()
+            if (changesAutoMatches) {
+                synchronized(autoMatchCommitLock) {
+                    try {
+                        db.endTransaction()
+                    } finally {
+                        autoMatchRevision++
+                    }
+                }
+            } else db.endTransaction()
         }
     }
 
@@ -137,7 +147,7 @@ internal actual object EpgStore {
 
     actual fun replaceAll(fingerprint: String, programs: Map<String, List<EpgProgram>>, auto: Map<String, EpgAssignment>) {
         val db = writable
-        tx(db) {
+        tx(db, changesAutoMatches = true) {
             db.execSQL("DROP INDEX IF EXISTS programs_ch_start")
             db.execSQL("DROP INDEX IF EXISTS programs_stop")
             db.execSQL("DROP INDEX IF EXISTS programs_start")
@@ -152,7 +162,7 @@ internal actual object EpgStore {
 
     actual fun replaceChannels(fingerprint: String, channels: Set<String>, programs: Map<String, List<EpgProgram>>, auto: Map<String, EpgAssignment>) {
         val db = writable
-        tx(db) {
+        tx(db, changesAutoMatches = true) {
             channels.forEach { ch ->
                 db.delete("programs", "ch = ?", arrayOf(ch))
                 db.delete("auto", "ch = ?", arrayOf(ch))
@@ -322,17 +332,37 @@ internal actual object EpgStore {
 
     private fun autoMatchesOnce(): Map<String, EpgAssignment> {
         val db = readable ?: return emptyMap()
+        // WAL readers can keep using the committed assignments during a guide import. If a
+        // commit lands between pages, retry the complete read on the newly committed version.
+        val revision = synchronized(autoMatchCommitLock) { autoMatchRevision }
         val out = HashMap<String, EpgAssignment>()
-        db.rawQuery("SELECT ch, source, xmltv FROM auto", null).use { c ->
-            while (c.moveToNext()) out[c.getString(0)] = EpgAssignment(c.getString(1), c.getString(2))
-        }
+        var after: String? = null
+        do {
+            val last = after
+            val where = if (last == null) "" else " WHERE ch > ?"
+            var rows = 0
+            db.rawQuery(
+                "SELECT ch, source, xmltv FROM auto$where ORDER BY ch LIMIT $SCAN_PAGE",
+                last?.let { arrayOf(it) }
+            ).use { cursor ->
+                while (cursor.moveToNext()) {
+                    val channel = cursor.getString(0)
+                    out[channel] = EpgAssignment(cursor.getString(1), cursor.getString(2))
+                    after = channel
+                    rows++
+                }
+            }
+            check(synchronized(autoMatchCommitLock) { autoMatchRevision == revision }) {
+                "Guide assignments changed during read"
+            }
+        } while (rows == SCAN_PAGE)
         return out
     }
 
     actual fun deleteChannels(channels: Collection<String>) {
         if (channels.isEmpty()) return
         val db = writable
-        tx(db) {
+        tx(db, changesAutoMatches = true) {
             channels.forEach { ch ->
                 db.delete("programs", "ch = ?", arrayOf(ch))
                 db.delete("auto", "ch = ?", arrayOf(ch))
@@ -361,7 +391,7 @@ internal actual object EpgStore {
 
     actual fun clear() {
         val db = writable
-        tx(db) {
+        tx(db, changesAutoMatches = true) {
             db.delete("programs", null, null)
             db.delete("auto", null, null)
             db.delete("meta", null, null)
