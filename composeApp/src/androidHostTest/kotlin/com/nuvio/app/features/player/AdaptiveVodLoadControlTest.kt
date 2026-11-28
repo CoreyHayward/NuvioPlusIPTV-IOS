@@ -49,6 +49,8 @@ class AdaptiveVodLoadControlTest {
                     },
                 )
                 assertTrue(budget > 0)
+                val backBufferUs = if (isVod) 0L else settings.backBufferDurationMs * 1_000L
+                assertEquals(backBufferUs, loadControl.getBackBufferDurationUs(PlayerId.UNSET))
                 withPrepared(loadControl, parameters(live = !isVod)) {
                     withAllocated(loadControl, budget) {
                         for (rebuffering in listOf(false, true)) {

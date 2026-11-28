@@ -1282,7 +1282,7 @@
     <string name="settings_playback_buffer_adaptive_vod">Adaptive Movie &amp; Episode Buffer (Experimental)</string>
     <string name="settings_playback_buffer_adaptive_vod_description">Let ExoPlayer use less memory while streaming movies and episodes. Seeking backward may need to reload video.</string>
     <string name="settings_playback_buffer_custom">Custom Playback Buffers</string>
-    <string name="settings_playback_buffer_custom_description">Override the player buffer. When off, ExoPlayer uses its normal buffer, or the native-memory defaults if that option is on.</string>
+    <string name="settings_playback_buffer_custom_description">Override the player buffer. When off, ExoPlayer uses its normal buffer or the native-memory defaults. With custom heap buffers, rewinding a movie or episode may need to reload video.</string>
     <string name="settings_playback_buffer_warning">These values change how much is buffered before and during playback. A value that is too small can stall, and one that is too large can use more memory.</string>
     <string name="settings_playback_buffer_min">Min Buffer</string>
     <string name="settings_playback_buffer_max">Max Buffer</string>

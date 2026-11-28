@@ -217,7 +217,9 @@ internal object NuvioExoPlayerPerformanceHelper {
             )
             // A high-bitrate movie can fill the byte budget before its time threshold.
             .setPrioritizeTimeOverSizeThresholds(!enforceVodBudget)
-            .setBackBuffer(settings.backBufferDurationMs, true)
+            // Retaining played samples can exhaust the budget before the player reaches the
+            // first point where Media3 can discard them.
+            .setBackBuffer(if (enforceVodBudget) 0 else settings.backBufferDurationMs, !enforceVodBudget)
             .build()
             .also { onExplicitByteBudget?.invoke(it, targetBytes, if (enforceVodBudget) 0 else settings.minBufferMs) }
     }
