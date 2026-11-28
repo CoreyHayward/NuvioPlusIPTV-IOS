@@ -16,9 +16,11 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -120,6 +122,8 @@ data class SportsActions(
 
 private enum class SportsTab { MINE, ALL, FOLLOWING, NETWORKS }
 
+private const val SPORTS_HUB_TICK_MS = 15_000L
+
 /**
  * The Sports hub: My Sports (your teams' big card, then a row per team, league and name you
  * follow), All Events (every game by day: the big card, live on your channels, then each league
@@ -150,7 +154,11 @@ fun SportsScreen(
     val problem by repo.problem.collectAsStateWithLifecycle()
     val use24h = use24h()
     val now by produceState(LiveTvClock.nowMs(), screenActive) {
-        if (screenActive) while (true) { value = LiveTvClock.nowMs(); delay(15_000) }
+        if (screenActive) while (true) {
+            val currentTime = LiveTvClock.nowMs()
+            value = currentTime
+            delay(SPORTS_HUB_TICK_MS - currentTime.mod(SPORTS_HUB_TICK_MS))
+        }
     }
     var tabIndex by rememberSaveable { mutableIntStateOf(if (follows.isEmpty) SportsTab.ALL.ordinal else SportsTab.MINE.ordinal) }
     val tab = SportsTab.entries[tabIndex.coerceIn(0, SportsTab.entries.lastIndex)]
@@ -163,11 +171,10 @@ fun SportsScreen(
     val onHighlights: (SportsEvent) -> Unit = { ev -> playGameHighlights(ev, actions, scope) }
 
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
-        NuvioScreenHeader(
+        SportsHubHeader(
             title = stringResource(Res.string.livetv_sports),
-            includeStatusBarPadding = false,
+            time = sportsClock(now),
             onBack = onBack,
-            modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
             actions = {
                 if (loading || matching) NuvioLoadingIndicator(size = NuvioTokens.Space.s16)
                 if (isMultiviewSupported) {
@@ -211,6 +218,47 @@ fun SportsScreen(
 
     if (screenActive && showSettings) SportsSettingsSheet(settings, onDismiss = { showSettings = false })
     if (screenActive) GameAlertsOffer()
+}
+
+@Composable
+internal fun SportsHubHeader(
+    title: String,
+    time: String,
+    onBack: () -> Unit,
+    actions: @Composable RowScope.() -> Unit,
+) {
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+        val inlineClock = maxWidth >= 540.dp
+        Column {
+            NuvioScreenHeader(
+                title = title,
+                onBack = onBack,
+                includeStatusBarPadding = false,
+                modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
+                actions = {
+                    if (inlineClock) SportsHubClock(time, Modifier.padding(end = NuvioTokens.Space.s8))
+                    actions()
+                },
+            )
+            if (!inlineClock) {
+                SportsHubClock(
+                    time,
+                    Modifier.align(Alignment.End).padding(end = NuvioTokens.Space.s12, bottom = NuvioTokens.Space.s4),
+                )
+            }
+        }
+    }
+}
+
+@Composable
+private fun SportsHubClock(time: String, modifier: Modifier) {
+    Text(
+        text = time,
+        modifier = modifier,
+        style = MaterialTheme.typography.labelLarge,
+        color = MaterialTheme.nuvio.colors.textSecondary,
+        maxLines = 1,
+    )
 }
 
 /** Cached root tabs remain composed; acquire a viewer only while this pane is active. */
