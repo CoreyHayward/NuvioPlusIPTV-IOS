@@ -1,6 +1,8 @@
 package com.nuvio.app.features.livetv.sports
 
 import com.nuvio.app.features.livetv.model.BackupOrder
+import com.nuvio.app.features.livetv.sports.probe.SportsProbeResult
+import com.nuvio.app.features.livetv.sports.probe.SportsProbeStatus
 import kotlin.math.roundToInt
 
 internal enum class SportsQualitySource { PLAYBACK, PROVIDER, SAVED }
@@ -90,20 +92,31 @@ internal fun sportsGameChannelRows(
     channelQuality: Map<String, String>,
     bestFirst: Boolean,
     ranking: BackupOrder.Ranking? = null,
+    checks: Map<String, SportsProbeResult>? = null,
 ): List<SportsChannelRowInfo> {
     fun row(match: ChannelMatch, copies: Int, hasCatchup: Boolean) = SportsChannelRowInfo(
         match, copies, hasCatchup, sportsChannelQuality(match.channel.name, channelQuality[match.channel.key], match.quality)
     )
-    if (!bestFirst && ranking == null) return SportsMatcher.groupCopies(matches).map { group ->
+    if (checks == null && !bestFirst && ranking == null) return SportsMatcher.groupCopies(matches).map { group ->
         row(group.first(), group.size, group.any { it.catchup })
     }
     val rows = matches.distinctBy { it.channel.key }.map { row(it, 1, it.catchup) }
     val sorted = if (bestFirst) rows.sortedWith(
         compareByDescending<SportsChannelRowInfo> { it.quality?.height ?: 0 }.thenByDescending { it.quality?.frameRate ?: 0f }
     ) else rows
-    if (ranking == null) return sorted
+    if (ranking == null && checks == null) return sorted
+    // Manual picks stay first. Then Channel Order; inside each of its places the channel checks
+    // decide (working first, failed last), so a working backup playlist never jumps your main one.
     val (pinned, automatic) = sorted.partition { it.match.score >= 150 }
-    return pinned + ranking.sorted(automatic, channel = { it.match.channel }) { sportsQualityTier(it.quality?.height ?: 0) }
+    val checked = if (checks == null) automatic else automatic.sortedBy {
+        when (checks[it.match.channel.key]?.status) {
+            SportsProbeStatus.WORKING -> 0
+            SportsProbeStatus.UNAVAILABLE -> 2
+            else -> 1
+        }
+    }
+    val ordered = ranking?.sorted(checked, channel = { it.match.channel }) { sportsQualityTier(it.quality?.height ?: 0) } ?: checked
+    return pinned + ordered
 }
 
 internal fun orderSportsMatches(

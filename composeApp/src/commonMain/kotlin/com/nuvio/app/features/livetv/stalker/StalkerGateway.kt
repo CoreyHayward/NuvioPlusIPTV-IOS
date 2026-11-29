@@ -101,7 +101,7 @@ internal object StalkerGateway {
     } ?: throw StalkerException(StalkerError.INVALID_CONFIG)
 
     /** Resolve before MIME inference and the player's normal VPN gate; suitable for every player. */
-    suspend fun resolve(sourceId: String, ref: StalkerStreamRef): StalkerPlaybackStream {
+    suspend fun resolve(sourceId: String, ref: StalkerStreamRef, probeMimeType: Boolean = true): StalkerPlaybackStream {
         val source = LiveTvPreferences.currentPlaylists().firstOrNull { it.id == sourceId && it.enabled && it.isStalker }
             ?: throw StalkerException(StalkerError.STALE_SESSION)
         val config = source.stalker ?: throw StalkerException(StalkerError.INVALID_CONFIG)
@@ -137,7 +137,7 @@ internal object StalkerGateway {
             }
         })
         }
-        val streamType = stalkerProbeStreamType(prepared.url, prepared.mediaPolicy)
+        val streamType = if (probeMimeType) stalkerProbeStreamType(prepared.url, prepared.mediaPolicy) else null
         return LiveTvPreferences.withCurrentPlaylist(source) { prepared.copy(streamType = streamType) }
     }
 

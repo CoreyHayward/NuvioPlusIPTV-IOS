@@ -7,6 +7,7 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.LiveChannel
+import com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks
 import com.nuvio.app.features.livetv.player.LiveTvCaptions
 import com.nuvio.app.features.livetv.multiview.LocalOpenMultiview
 import com.nuvio.app.features.livetv.multiview.isMultiviewSupported
@@ -67,8 +68,12 @@ internal fun PlayerScreenRuntime.RememberPlayingChannelQuality() {
                 catch (_: Exception) { return false }
                 if (key != activePlaybackKey || generation != livePlaybackGeneration ||
                     controller !== playerController || playerControllerSourceUrl != url) return false
-                val quality = measuredSportsQuality(info.videoWidth, info.videoHeight, info.videoFrameRate) ?: return false
+                val width = info.videoWidth ?: return false
+                val quality = measuredSportsQuality(width, info.videoHeight, info.videoFrameRate) ?: return false
                 LiveTvPreferences.setChannelQuality(channelKey, quality.label)
+                LiveTvPlayback.continuousChannel(url)?.takeIf { it.key == channelKey }?.let { channel ->
+                    SportsChannelChecks.rememberPlayback(profileId, channel, width, quality.height, quality.frameRate)
+                }
                 return quality.frameRate > 0f
             }
             if (!saveCurrentFormat()) {

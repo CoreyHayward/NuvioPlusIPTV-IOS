@@ -15,6 +15,7 @@ interface MultiviewPlayer {
     fun setMuted(muted: Boolean)
     fun setPaused(paused: Boolean)
     fun release()
+    suspend fun releaseAndJoin() = release()
 }
 
 data class MultiviewTileState(
@@ -26,10 +27,17 @@ data class MultiviewTileState(
     val isReconnecting: Boolean = false,
     /** The channel itself wouldn't play (not a pause for a call or another app): a backup may be tried. */
     val failed: Boolean = false,
+    val hasRenderedVideoFrame: Boolean = false,
+    val videoWidth: Int = 0,
+    val videoHeight: Int = 0,
+    val videoFrameRate: Float = 0f,
 )
 
 @Composable
-expect fun rememberMultiviewPlayer(mayPlayChannel: ((LiveChannel) -> Boolean)? = null): MultiviewPlayer
+expect fun rememberMultiviewPlayer(
+    mayPlayChannel: ((LiveChannel) -> Boolean)? = null,
+    beforePrepare: (suspend (LiveChannel) -> Boolean)? = null,
+): MultiviewPlayer
 
 @Composable
 expect fun PlatformMultiviewSurface(player: MultiviewPlayer, modifier: Modifier = Modifier)
