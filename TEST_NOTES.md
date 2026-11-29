@@ -29,6 +29,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Channel Order (was Backups & Game Channels) gains Preferred groups, used by Sports too
 
 ## Other
+- VPN profiles: new "Allow LAN access" switch (off by default) so a stream from a server on your home network (e.g. local AIOStreams) connects directly instead of through the VPN; internet streams still follow your VPN setting
 - Download from Home: Download in the poster and Continue Watching menus (movies straight to a source, shows pick an episode)
 - On Demand downloads show the file size before starting
 - Watch Stats (Settings › Account, off until you turn it on): today, this week and all time, top channels and genres
