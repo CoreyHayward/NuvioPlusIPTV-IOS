@@ -130,6 +130,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_find_channels_error
 import nuvio.composeapp.generated.resources.livetv_sports_find_channels_updated
 import nuvio.composeapp.generated.resources.livetv_sports_game_gone
 import nuvio.composeapp.generated.resources.livetv_sports_latest_scoring
+import nuvio.composeapp.generated.resources.livetv_sports_match_timeline
 import nuvio.composeapp.generated.resources.livetv_sports_maybe
 import nuvio.composeapp.generated.resources.livetv_sports_no_channels
 import nuvio.composeapp.generated.resources.livetv_sports_not_this_channel
@@ -334,7 +335,7 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
     var moreReplays by remember(ev.id) { mutableStateOf(false) }
     var channelsOpen by remember(ev.id) { mutableStateOf(false) }
     val plays = rememberScoringPlays(ev, hide)
-    val extras = rememberGameExtras(ev)
+    val extras = rememberGameExtras(ev, settings.scoreDelaySeconds)
     val tables by repo.standings.collectAsStateWithLifecycle()
     LaunchedEffect(ev.leagueId, ev.state) {
         if (!hide && league != null && repo.mayHaveTable(league)) runCatching { repo.standings(ev.leagueId) }
@@ -405,7 +406,10 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
             }
         }
     }
-    val tabs = listOfNotNull(overview?.let { GameTab("Overview", it) }) + (extras?.let { gameExtrasTabs(ev, it, sides, hide) } ?: emptyList())
+    val incidents = if (!hide && ev.state != GameState.PRE) extras?.incidents.orEmpty() else emptyList()
+    val timeline = if (incidents.isNotEmpty()) GameTab(stringResource(Res.string.livetv_sports_match_timeline)) { } else null
+    val tabs = listOfNotNull(overview?.let { GameTab("Overview", it) }, timeline) +
+        (extras?.let { gameExtrasTabs(ev, it, sides, hide) } ?: emptyList())
     var tabName by remember(ev.id) { mutableStateOf<String?>(null) }
     val tab = tabs.firstOrNull { it.title == tabName } ?: tabs.firstOrNull()
 
@@ -594,7 +598,8 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
                     }
                 }
             }
-            item(key = "tab:" + tab.title) { tab.content() }
+            if (tab === timeline) mobileMatchTimelineItems(incidents)
+            else item(key = "tab:" + tab.title) { tab.content() }
         }
     }
 
@@ -872,10 +877,10 @@ private fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean): List<Sco
 
 /** The game's extras, asked again every minute while it's on (once otherwise). */
 @Composable
-private fun rememberGameExtras(ev: SportsEvent): GameExtras? {
-    var extras by remember(ev.id) { mutableStateOf<GameExtras?>(null) }
+private fun rememberGameExtras(ev: SportsEvent, scoreDelaySeconds: Int): GameExtras? {
+    var extras by remember(ev.id, scoreDelaySeconds) { mutableStateOf<GameExtras?>(null) }
     val latest = rememberUpdatedState(ev)
-    LaunchedEffect(ev.id, ev.state) {
+    LaunchedEffect(ev.id, ev.state, scoreDelaySeconds) {
         while (true) {
             runCatching { SportsRepository.gameExtras(latest.value) }.getOrNull()?.let { extras = it }
             if (latest.value.state != GameState.LIVE) break
