@@ -63,8 +63,8 @@ internal actual fun stalkerCheckRouteNow(route: String, portalUrl: String?, actu
 
 internal fun consistentStalkerRoutes(route: String, portalUrl: String, mediaUrl: String): Boolean = runCatching {
     val mode = com.nuvio.vpn.core.ProtectionMode.valueOf(route.substringBefore(':'))
-    val portal = com.nuvio.vpn.core.StreamRoutePolicy.decide(java.net.URI(portalUrl), mode, true)
-    val media = com.nuvio.vpn.core.StreamRoutePolicy.decide(java.net.URI(mediaUrl), mode, true)
+    val portal = VpnPlaybackProtection.playbackRoute(java.net.URI(portalUrl), mode)
+    val media = VpnPlaybackProtection.playbackRoute(java.net.URI(mediaUrl), mode)
     portal != com.nuvio.vpn.core.StreamRoutePolicy.Route.BLOCK && portal == media
 }.getOrDefault(false)
 
