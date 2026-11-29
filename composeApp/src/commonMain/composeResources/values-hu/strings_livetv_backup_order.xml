@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Kiegészítő</string>
     <string name="livetv_backups_playlist_tag">Lejátszási lista</string>
     <string name="livetv_backups_quality_other">Egyéb minőség</string>
-    <string name="livetv_backup_order_title">Tartalékok és meccscsatornák</string>
+    <string name="livetv_backup_order_title">Csatornasorrend</string>
     <string name="livetv_backup_order_group_by">Csoportosítás</string>
     <string name="livetv_backup_order_by_source">Lista / kiegészítő</string>
     <string name="livetv_backup_order_by_quality">Minőség</string>

@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Componente aggiuntivo</string>
     <string name="livetv_backups_playlist_tag">Playlist</string>
     <string name="livetv_backups_quality_other">Altra qualità</string>
-    <string name="livetv_backup_order_title">Riserve e canali della partita</string>
+    <string name="livetv_backup_order_title">Ordine dei canali</string>
     <string name="livetv_backup_order_group_by">Raggruppa per</string>
     <string name="livetv_backup_order_by_source">Playlist / componente</string>
     <string name="livetv_backup_order_by_quality">Qualità</string>

@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Πρόσθετο</string>
     <string name="livetv_backups_playlist_tag">Λίστα</string>
     <string name="livetv_backups_quality_other">Άλλη ποιότητα</string>
-    <string name="livetv_backup_order_title">Εφεδρικά και κανάλια αγώνα</string>
+    <string name="livetv_backup_order_title">Σειρά καναλιών</string>
     <string name="livetv_backup_order_group_by">Ομαδοποίηση κατά</string>
     <string name="livetv_backup_order_by_source">Λίστα / πρόσθετο</string>
     <string name="livetv_backup_order_by_quality">Ποιότητα</string>

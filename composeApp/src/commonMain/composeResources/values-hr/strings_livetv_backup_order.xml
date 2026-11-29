@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Dodatak</string>
     <string name="livetv_backups_playlist_tag">Popis</string>
     <string name="livetv_backups_quality_other">Druga kvaliteta</string>
-    <string name="livetv_backup_order_title">Rezervni i kanali utakmice</string>
+    <string name="livetv_backup_order_title">Redoslijed kanala</string>
     <string name="livetv_backup_order_group_by">Grupiraj po</string>
     <string name="livetv_backup_order_by_source">Popis / dodatak</string>
     <string name="livetv_backup_order_by_quality">Kvaliteta</string>

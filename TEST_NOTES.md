@@ -8,11 +8,28 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Subtitle size and position for Live TV and catch-up (Settings › Live TV › Watching, or the player's subtitle menu), separate from movies; Android's automatic closed captions switch now shows in Watching
+- A slow channel lookup no longer opens Live TV after you've started a movie, recording or another channel
+- Multiview on HDMI: muted panes stay muted (sound kept as PCM)
 
 ## Recordings
 - Recordings of the same show go in one folder even when the guide added a part to one title ("South Park - City Endings" with "South Park"), when both matched the same show
 - Recordings missing a description now get the guide's one when the guide's end time had moved, are checked against the guide again when opened, and can find TMDB's by the episode's name when the guide gave no season/episode number; episodes inside a show's folder show these descriptions too
+- Keyword recording: in a channel's Schedule choose Keyword (e.g. "College Football") to record every upcoming show with it in the title; manage in Recordings › Rules
 
 ## Faster and lighter
 
 ## Sports
+- Game panel while watching a live game (Game button in the player): score, events, stats, line-ups and table; opens below the video upright, beside it sideways. Events also on the game page
+- Channel checks like the TV (Sports › Watching › Channel Checks): resolution, fps and whether a channel works, one at a time, remembered for an hour; new Preview on the game page
+- A feed that switched to a backup moves down and shows Used backup; measured fps no longer disappears after a retune
+- Quick Hide/Show scores in the Sports Hub; local time in the header
+- Channel Order (was Backups & Game Channels) gains Preferred groups, used by Sports too
+
+## Other
+- Download from Home: Download in the poster and Continue Watching menus (movies straight to a source, shows pick an episode)
+- On Demand downloads show the file size before starting
+- Watch Stats (Settings › Account, off until you turn it on): today, this week and all time, top channels and genres
+- Movies and episodes on ExoPlayer stop buffering at the set memory limit; optional adaptive buffer in Playback
+- Start-Up Report shares as a text file; it also says why a VPN wait or source lookup took long
+- Low-memory phones (2 GB or less): fancy subtitles use one worker, fewer stalls

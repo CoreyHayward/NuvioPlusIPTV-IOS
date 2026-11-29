@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Add-on</string>
     <string name="livetv_backups_playlist_tag">Playlist</string>
     <string name="livetv_backups_quality_other">Andere Qualität</string>
-    <string name="livetv_backup_order_title">Ersatzsender &amp; Spielsender</string>
+    <string name="livetv_backup_order_title">Senderreihenfolge</string>
     <string name="livetv_backup_order_group_by">Gruppieren nach</string>
     <string name="livetv_backup_order_by_source">Playlist / Add-on</string>
     <string name="livetv_backup_order_by_quality">Qualität</string>

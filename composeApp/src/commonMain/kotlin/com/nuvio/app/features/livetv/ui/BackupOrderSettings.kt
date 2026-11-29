@@ -107,7 +107,7 @@ internal fun backupGroupByLabel(mode: String): String = stringResource(
 )
 
 /**
- * Settings › Live TV › Watching › Backups & Game Channels: the headings in the player's Backups
+ * Settings › Live TV › Watching › Channel Order: the headings in the player's Backups
  * list, and the order of playlists, add-ons and qualities. Shared with the TVs (where it also
  * orders a game's channels in Quick Channels).
  */

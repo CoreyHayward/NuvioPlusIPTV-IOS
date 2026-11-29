@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Tillegg</string>
     <string name="livetv_backups_playlist_tag">Spilleliste</string>
     <string name="livetv_backups_quality_other">Annen kvalitet</string>
-    <string name="livetv_backup_order_title">Reserver og kampkanaler</string>
+    <string name="livetv_backup_order_title">Kanalrekkefølge</string>
     <string name="livetv_backup_order_group_by">Grupper etter</string>
     <string name="livetv_backup_order_by_source">Spilleliste / tillegg</string>
     <string name="livetv_backup_order_by_quality">Kvalitet</string>

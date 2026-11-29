@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Doplnok</string>
     <string name="livetv_backups_playlist_tag">Playlist</string>
     <string name="livetv_backups_quality_other">Iná kvalita</string>
-    <string name="livetv_backup_order_title">Záložné a kanály zápasu</string>
+    <string name="livetv_backup_order_title">Poradie kanálov</string>
     <string name="livetv_backup_order_group_by">Zoskupiť podľa</string>
     <string name="livetv_backup_order_by_source">Playlist / doplnok</string>
     <string name="livetv_backup_order_by_quality">Kvalita</string>

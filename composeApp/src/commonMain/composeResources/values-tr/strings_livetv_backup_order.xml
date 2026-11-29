@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Eklenti</string>
     <string name="livetv_backups_playlist_tag">Liste</string>
     <string name="livetv_backups_quality_other">Diğer kalite</string>
-    <string name="livetv_backup_order_title">Yedekler ve maç kanalları</string>
+    <string name="livetv_backup_order_title">Kanal sırası</string>
     <string name="livetv_backup_order_group_by">Grupla</string>
     <string name="livetv_backup_order_by_source">Liste / eklenti</string>
     <string name="livetv_backup_order_by_quality">Kalite</string>

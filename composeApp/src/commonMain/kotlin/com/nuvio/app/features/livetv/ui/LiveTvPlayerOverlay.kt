@@ -190,7 +190,7 @@ internal fun LiveTvPlayerOverlay(
         }
     }
     // Under headings (by playlist / add-on, or by quality) in the order chosen in Settings ›
-    // Live TV › Watching › Backups & Game Channels; headings only when there are two or more.
+    // Live TV › Watching › Channel Order; headings only when there are two or more.
     val otherQuality = stringResource(Res.string.livetv_backups_quality_other)
     val playlistNames = remember(playlists) { playlists.associate { it.id to it.name } }
     val backupSections = remember(backups, liveSettings.backupGroupBy, liveSettings.backupSourceOrder, liveSettings.backupQualityOrder, liveSettings.backupGroupOrder, playlistNames, otherQuality) {

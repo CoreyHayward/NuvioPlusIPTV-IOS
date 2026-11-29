@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Добавка</string>
     <string name="livetv_backups_playlist_tag">Плейлист</string>
     <string name="livetv_backups_quality_other">Друго качество</string>
-    <string name="livetv_backup_order_title">Резервни и канали на мача</string>
+    <string name="livetv_backup_order_title">Ред на каналите</string>
     <string name="livetv_backup_order_group_by">Групиране по</string>
     <string name="livetv_backup_order_by_source">Плейлист / добавка</string>
     <string name="livetv_backup_order_by_quality">Качество</string>

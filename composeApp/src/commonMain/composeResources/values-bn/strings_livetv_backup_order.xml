@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">অ্যাড-অন</string>
     <string name="livetv_backups_playlist_tag">প্লেলিস্ট</string>
     <string name="livetv_backups_quality_other">অন্য মান</string>
-    <string name="livetv_backup_order_title">ব্যাকআপ ও খেলার চ্যানেল</string>
+    <string name="livetv_backup_order_title">চ্যানেলের ক্রম</string>
     <string name="livetv_backup_order_group_by">যে অনুযায়ী ভাগ</string>
     <string name="livetv_backup_order_by_source">প্লেলিস্ট / অ্যাড-অন</string>
     <string name="livetv_backup_order_by_quality">মান</string>

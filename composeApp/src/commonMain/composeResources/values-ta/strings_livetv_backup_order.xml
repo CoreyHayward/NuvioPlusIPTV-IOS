@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">துணைநிரல்</string>
     <string name="livetv_backups_playlist_tag">பிளேலிஸ்ட்</string>
     <string name="livetv_backups_quality_other">வேறு தரம்</string>
-    <string name="livetv_backup_order_title">காப்பு மற்றும் போட்டி சேனல்கள்</string>
+    <string name="livetv_backup_order_title">சேனல் வரிசை</string>
     <string name="livetv_backup_order_group_by">இதன்படி குழுவாக்கு</string>
     <string name="livetv_backup_order_by_source">பிளேலிஸ்ட் / துணைநிரல்</string>
     <string name="livetv_backup_order_by_quality">தரம்</string>

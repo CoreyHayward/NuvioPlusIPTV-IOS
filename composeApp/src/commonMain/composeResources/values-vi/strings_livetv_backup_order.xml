@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Tiện ích</string>
     <string name="livetv_backups_playlist_tag">Danh sách phát</string>
     <string name="livetv_backups_quality_other">Chất lượng khác</string>
-    <string name="livetv_backup_order_title">Kênh dự phòng &amp; kênh trận đấu</string>
+    <string name="livetv_backup_order_title">Thứ tự kênh</string>
     <string name="livetv_backup_order_group_by">Nhóm theo</string>
     <string name="livetv_backup_order_by_source">Danh sách phát / tiện ích</string>
     <string name="livetv_backup_order_by_quality">Chất lượng</string>

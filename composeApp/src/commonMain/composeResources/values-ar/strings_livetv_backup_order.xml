@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">إضافة</string>
     <string name="livetv_backups_playlist_tag">قائمة تشغيل</string>
     <string name="livetv_backups_quality_other">جودة أخرى</string>
-    <string name="livetv_backup_order_title">البدائل وقنوات المباراة</string>
+    <string name="livetv_backup_order_title">ترتيب القنوات</string>
     <string name="livetv_backup_order_group_by">التجميع حسب</string>
     <string name="livetv_backup_order_by_source">قائمة التشغيل / الإضافة</string>
     <string name="livetv_backup_order_by_quality">الجودة</string>

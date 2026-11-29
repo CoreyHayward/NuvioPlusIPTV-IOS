@@ -62,7 +62,7 @@ internal object SportsAddonSource {
 
     /**
      * Your switched-on add-ons that can give live game streams (the ones [find] gets streams from),
-     * by name: the playlist / add-on order in Backups & Game Channels.
+     * by name: the playlist / add-on order in Channel Order.
      */
     fun liveStreamAddonNames(): List<String> =
         AddonRepository.uiState.value.addons.filter { it.isActive }.distinctBy { it.manifestUrl }

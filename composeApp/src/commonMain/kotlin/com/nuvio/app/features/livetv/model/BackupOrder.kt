@@ -18,7 +18,7 @@ data class PreferredGroup(val sourceId: String, val name: String)
  * How the player's Backups list is split under headings ([LiveTvSettings.backupGroupBy]) and in
  * what order ([LiveTvSettings.backupSourceOrder], [LiveTvSettings.backupQualityOrder],
  * [LiveTvSettings.backupGroupOrder]). Sports also uses these preferences to rank game channels.
- * Settings › Live TV › Watching › Backups & Game Channels; shared with the TVs.
+ * Settings › Live TV › Watching › Channel Order; shared with the TVs.
  */
 object BackupOrder {
     const val SOURCE = "SOURCE"
