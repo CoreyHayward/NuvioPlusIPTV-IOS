@@ -76,6 +76,7 @@ actual object PlayerSettingsStorage {
     private const val vodCacheEnabledKey = "vod_cache_enabled"
     private const val vodCacheSizeModeKey = "vod_cache_size_mode"
     private const val vodCacheSizeMbKey = "vod_cache_size_mb"
+    private const val adaptiveVodBufferEnabledKey = "adaptive_vod_buffer_enabled"
     private const val bufferEngineEnabledKey = "buffer_engine_enabled"
     private const val minBufferMsKey = "min_buffer_ms"
     private const val maxBufferMsKey = "max_buffer_ms"
@@ -1067,6 +1068,13 @@ actual object PlayerSettingsStorage {
                 sizeMb.coerceIn(VodCacheSizing.MIN_SIZE_MB, VodCacheSizing.MAX_SIZE_MB),
             )
             ?.apply()
+    }
+
+    actual fun loadAdaptiveVodBufferEnabled(): Boolean =
+        preferences?.getBoolean(ProfileScopedKey.of(adaptiveVodBufferEnabledKey), false) ?: false
+
+    actual fun saveAdaptiveVodBufferEnabled(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(adaptiveVodBufferEnabledKey), enabled)?.apply()
     }
 
     actual fun loadBufferEngineEnabled(): Boolean? =

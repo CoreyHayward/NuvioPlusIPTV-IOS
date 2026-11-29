@@ -240,6 +240,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                     externalSubtitles = externalSubtitles,
                     streamType = activeStreamType,
                     continuousLive = isContinuousLivePlayback,
+                    movieOrEpisode = !isLiveTv && (parentMetaType == "movie" || isSeries),
                     modifier = videoModifier,
                     playWhenReady = shouldPlay,
                     initialPositionMs = activeInitialPositionMs.takeIf { it > 0L },
