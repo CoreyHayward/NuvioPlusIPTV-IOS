@@ -4,6 +4,7 @@ import android.app.Application
 import android.content.Context
 import android.content.ContextWrapper
 import android.database.DatabaseErrorHandler
+import android.database.sqlite.SQLiteCursor
 import android.database.sqlite.SQLiteDatabase
 import android.database.sqlite.SQLiteOpenHelper
 import android.system.Os
@@ -33,6 +34,8 @@ import org.robolectric.annotation.Implementation
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.io.File
+import java.util.concurrent.Executors
+import java.util.concurrent.TimeUnit
 import kotlin.test.AfterTest
 import kotlin.test.BeforeTest
 import kotlin.test.Test
@@ -80,13 +83,24 @@ class StalkerStoreMigrationTest {
         LiveTvFiles.javaClass.getDeclaredField("appContext").apply { isAccessible = true }.set(LiveTvFiles, oldFilesContext)
     }
 
-    private fun installHelper(store: Any, rememberPrevious: Boolean = true) {
+    private fun installHelper(
+        store: Any,
+        rememberPrevious: Boolean = true,
+        cursorFactory: SQLiteDatabase.CursorFactory? = null,
+    ) {
         val field = store.javaClass.getDeclaredField("helper").apply { isAccessible = true }
         val previous = field.get(store) as? SQLiteOpenHelper
         if (rememberPrevious) restoredHelpers += store to previous else previous?.close()
         val helperClass = store.javaClass.declaredClasses.single { it.simpleName == "Helper" }
         val constructor = helperClass.getDeclaredConstructor(Context::class.java).apply { isAccessible = true }
-        field.set(store, constructor.newInstance(context) as SQLiteOpenHelper)
+        val helper = constructor.newInstance(context) as SQLiteOpenHelper
+        if (cursorFactory != null) {
+            helper.setOpenParams(SQLiteDatabase.OpenParams.Builder()
+                .setCursorFactory(cursorFactory)
+                .addOpenFlags(SQLiteDatabase.ENABLE_WRITE_AHEAD_LOGGING)
+                .build())
+        }
+        field.set(store, helper)
     }
 
     private fun database(name: String): SQLiteDatabase = SQLiteDatabase.openOrCreateDatabase(context.getDatabasePath(name), null)
@@ -148,6 +162,32 @@ class StalkerStoreMigrationTest {
         assertEquals("S1 E2", light[0].episode)
         assertEquals(future, EpgStore.channelRange("legacy", 9_000, 12_000).single())
         assertEquals(EpgAssignment("guide", "provider-channel"), EpgStore.autoMatches()["legacy"])
+    }
+
+    @Test fun pagedGuideAssignmentsRetryAfterARefreshBetweenPages() {
+        val old = (1..1_205).associate { index ->
+            "channel-${index.toString().padStart(4, '0')}" to EpgAssignment("old-guide", "entry-$index")
+        }
+        val refreshed = old.filterKeys { it != "channel-0002" }
+            .mapValues { (_, assignment) -> assignment.copy(sourceId = "new-guide") } +
+            ("channel-'new%" to EpgAssignment("new-guide", "new-entry"))
+        val writer = Executors.newSingleThreadExecutor()
+        var pages = 0
+        try {
+            val cursorFactory = SQLiteDatabase.CursorFactory { _, driver, table, query ->
+                if (query.toString().contains(" FROM auto") && ++pages == 2) {
+                    writer.submit { EpgStore.replaceAll("refreshed", emptyMap(), refreshed) }.get(10, TimeUnit.SECONDS)
+                }
+                SQLiteCursor(driver, table, query)
+            }
+            installHelper(EpgStore, cursorFactory = cursorFactory)
+            EpgStore.replaceAll("old", emptyMap(), old)
+
+            assertEquals(refreshed, EpgStore.autoMatches())
+            assertTrue(pages > 2)
+        } finally {
+            writer.shutdownNow()
+        }
     }
 
     @Test fun legacyCatalogMigrationRetainsExistingTitlesAndPersistsMovieAndBothSeriesNamespaces() {
