@@ -7,6 +7,7 @@ import okhttp3.OkHttpClient
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicInteger
+import java.util.concurrent.atomic.AtomicBoolean
 import java.util.concurrent.atomic.AtomicLong
 import java.util.zip.GZIPInputStream
 import kotlinx.coroutines.async
@@ -225,7 +226,7 @@ class SportsMediaProbeTest {
         // The Android VPN lifecycle is the supplied boundary; real Call/HTTP/media paths remain.
         val requests = SportsProbeHttpSession(OkHttpClient())
         fun source(decorate: (HttpDataSource.Factory) -> HttpDataSource.Factory) = sportsProbeMediaSource(
-            server.url(path).toString(), null, tracking(decorate(requests.factory(headers)), active, bytes),
+            server.url(path).toString(), null, decorate(tracking(requests.factory(headers), active, bytes)),
         )
         return try {
             if (maxBytes == null) {
@@ -245,16 +246,15 @@ class SportsMediaProbeTest {
             override fun createDataSource(): HttpDataSource {
                 val source = factory.createDataSource()
                 return object : HttpDataSource by source {
-                    private var opened = false
+                    private val opened = AtomicBoolean()
                     override fun open(dataSpec: DataSpec): Long {
-                        opened = true
-                        active.incrementAndGet()
+                        if (opened.compareAndSet(false, true)) active.incrementAndGet()
                         return source.open(dataSpec)
                     }
                     override fun read(buffer: ByteArray, offset: Int, length: Int): Int =
                         source.read(buffer, offset, length).also { if (it > 0) bytes.addAndGet(it.toLong()) }
                     override fun close() {
-                        try { source.close() } finally { if (opened) { opened = false; active.decrementAndGet() } }
+                        try { source.close() } finally { if (opened.compareAndSet(true, false)) active.decrementAndGet() }
                     }
                 }
             }

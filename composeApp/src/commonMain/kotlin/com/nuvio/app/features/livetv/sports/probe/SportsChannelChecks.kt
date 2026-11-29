@@ -36,7 +36,7 @@ internal object SportsChannelChecks {
     private data class Sources(val catalog: List<LiveChannel>, val selected: Map<String, LiveChannel>)
     private data class EventSnapshot(val id: String, val events: List<SportsEvent>, val known: List<SportsEvent>, val value: SportsEvent?)
 
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
+    private val scope by lazy { CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate) }
     private var page: SportsProbePage? = null
     private var preview: Preview? = null
     private var allowDuringPlayback = false
