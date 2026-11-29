@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.sports
 
+import com.nuvio.app.features.livetv.model.BackupOrder
 import com.nuvio.app.features.livetv.data.CatchupUrlBuilder
 import com.nuvio.app.features.livetv.data.EpgStore
 import com.nuvio.app.features.livetv.model.EpgProgram
@@ -39,7 +40,8 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
         val onlyEventId: String? = null,
         /** Keep these events' explicit searches effective during later automatic rounds. */
         val requestedIds: Set<String> = emptySet(),
-        val excludedGuideTitles: SportsGuideTitleExclusions = SportsGuideTitleExclusions(emptyList())
+        val excludedGuideTitles: SportsGuideTitleExclusions = SportsGuideTitleExclusions(emptyList()),
+        val channelRanking: BackupOrder.Ranking? = null,
     )
 
     class Result(val matches: Map<String, List<ChannelMatch>>, val summary: String)
@@ -402,7 +404,7 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                     // No start time (a race weekend, a tournament): the network's listing says nothing about what's on now.
                     if (ev.id in noStart) continue
                     val national = n in NATIONAL
-                    candidates[n].orEmpty()
+                    val ranked = candidates[n].orEmpty()
                         .map { ch ->
                             val p = onNow[ch.key]
                             val showText = p?.let { norm(it.title + " " + (it.episode ?: "")) }
@@ -422,9 +424,12 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                         }
                         .filter { it.second > 0 }
                         .sortedWith(networkOrder)
-                        // More than the top few: their FHD/HD/SD copies (one row on the game page)
-                        // and the same network from other providers, as backups if one freezes.
-                        .take(if (national) 8 else 12)
+                    // Keep alternate providers and qualities, giving the viewer's preferences a
+                    // chance to keep a channel before applying the per-network limit.
+                    val limit = if (national) 8 else 12
+                    val chosen = if (ranked.size <= limit) ranked else
+                        input.channelRanking?.sorted(ranked, { it.first }) { sportsQualityTier(quality(it.first).height) } ?: ranked
+                    chosen.take(limit)
                         .forEach { (ch, score, p) -> add(ev.id, ch.key, score, "$b listed by ESPN", p); byNetwork++ }
                 }
             }
@@ -460,7 +465,12 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
             // Every channel the guide has for it (FHD/HD/SD copies are folded into one row on the
             // game page, other regions under "+ N from other regions"), so nothing the guide shows
             // is left out. 40 is only a guard against a runaway list; it costs no extra searching.
-            out[eventId] = orderedMatches(list, input.settings.bestChannelFirst, rank) { quality(it.channel) }.take(40)
+            val ranked = orderedMatches(list, input.settings.bestChannelFirst, rank) { quality(it.channel) }
+            if (input.channelRanking != null && ranked.size > 40) {
+                val kept = orderSportsMatches(ranked, input.channelRanking) { quality(it.channel).height }
+                    .take(40).mapTo(HashSet()) { it.channel.key }
+                out[eventId] = ranked.filter { it.channel.key in kept }
+            } else out[eventId] = ranked.take(40)
         }
         // Events that run for days (golf, race weekends): what was looked for and found, for the report.
         val multi = teamEvents.filter { it.id in noStart }.joinToString(" | ") { ev ->

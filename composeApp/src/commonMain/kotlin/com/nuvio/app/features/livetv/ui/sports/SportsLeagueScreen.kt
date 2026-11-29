@@ -88,9 +88,15 @@ fun SportsLeagueScreen(
     var view by rememberSaveable { mutableStateOf(StandingsView.DIVISION.name) }
     var conference by rememberSaveable { mutableStateOf<String?>(null) }
     var teamSheet by remember { mutableStateOf<TeamInfo?>(null) }
-    LaunchedEffect(leagueId) {
+    val showTable = !settings.hideScores && league != null && repo.mayHaveTable(league)
+    val tableSelected = showTable && mode == "table"
+    LaunchedEffect(leagueId, showTable) {
+        if (!showTable) {
+            teamSheet = null
+            return@LaunchedEffect
+        }
         loading = true
-        if (league != null && repo.mayHaveTable(league)) runCatching { repo.standings(leagueId) }
+        runCatching { repo.standings(leagueId) }
         loading = false
     }
     val table = tables[leagueId]
@@ -130,9 +136,9 @@ fun SportsLeagueScreen(
             modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s6),
             horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
         ) {
-            if (league != null && repo.mayHaveTable(league)) Chip(stringResource(Res.string.livetv_sports_table), selected = mode == "table", onClick = { mode = "table" })
-            Chip(stringResource(Res.string.livetv_sports_games), selected = mode == "games", onClick = { mode = "games" })
-            if (mode == "table" && table?.hasDivisions == true) {
+            if (showTable) Chip(stringResource(Res.string.livetv_sports_table), selected = tableSelected, onClick = { mode = "table" })
+            Chip(stringResource(Res.string.livetv_sports_games), selected = !tableSelected, onClick = { mode = "games" })
+            if (tableSelected && table?.hasDivisions == true) {
                 StandingsView.entries.forEach { v ->
                     Chip(v.name.lowercase().replaceFirstChar { it.uppercase() }, selected = view == v.name, onClick = { view = v.name })
                 }
@@ -140,14 +146,14 @@ fun SportsLeagueScreen(
                     Chip(Standings.shortGroupName(c), selected = (conference ?: table.conferences.first()) == c, onClick = { conference = c })
                 }
             }
-            if (mode == "table" && table?.groupTabs == true) {
+            if (tableSelected && table?.groupTabs == true) {
                 val shown = table.tabName(conference)
                 table.tabs.forEach { tab ->
                     Chip(table.tabLabel(tab), selected = tab == shown, onClick = { conference = tab })
                 }
             }
         }
-        if (mode == "games" || (league != null && !repo.mayHaveTable(league))) {
+        if (!tableSelected) {
             LazyColumn(
                 modifier = Modifier.fillMaxSize(),
                 contentPadding = PaddingValues(start = NuvioTokens.Space.s16, end = NuvioTokens.Space.s16, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
@@ -164,7 +170,7 @@ fun SportsLeagueScreen(
             }
         }
     }
-    teamSheet?.let { t -> TeamSheet(t, actions, onDismiss = { teamSheet = null }) }
+    if (showTable) teamSheet?.let { t -> TeamSheet(t, actions, onDismiss = { teamSheet = null }) }
     GameAlertsOffer()
 }
 

@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.sports
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.BackupOrder
+import com.nuvio.app.features.livetv.model.PreferredGroup
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertNull
@@ -33,11 +34,11 @@ class SportsChannelRowsTest {
         fun order(s: LiveTvSettings) = BackupOrder.gameSources(s, listOf("b", "m"), listOf("Sports Stream", "New add-on"))
         assertEquals(BackupOrder.SOURCE, config.backupGroupBy)
         assertEquals(listOf(BackupOrder.addonKey("Sports Stream"), "m", "b", BackupOrder.addonKey("New add-on")), order(config))
-        val rows = sportsGameChannelRows(matches, emptyMap(), true, order(config))
+        val rows = sportsGameChannelRows(matches, emptyMap(), true, BackupOrder.ranking(config))
         assertEquals(listOf("a2", "a1", "m2", "m1", "b1", "new"), rows.map { it.match.channel.key })
         // A source missing from this game leaves no gap and takes its usual place when its streams arrive.
         assertEquals(listOf("m2", "m1", "b1", "new"),
-            sportsGameChannelRows(matches.filterNot { it.channel.sourceName == "Sports Stream" }, emptyMap(), true, order(config))
+            sportsGameChannelRows(matches.filterNot { it.channel.sourceName == "Sports Stream" }, emptyMap(), true, BackupOrder.ranking(config))
                 .map { it.match.channel.key })
         assertEquals(emptyList(), order(config.copy(backupSourceOrder = "")))
         assertEquals(emptyList(), order(config.copy(backupGroupBy = BackupOrder.QUALITY)))
@@ -55,10 +56,45 @@ class SportsChannelRowsTest {
             sourceMatch("a2", "TNT", SportsAddonSource.SOURCE_ID, "Second add-on"),
         )
         val order = listOf(BackupOrder.addonKey("Sports Stream"), "main", "backup", BackupOrder.addonKey("Second add-on"))
-        val rows = sportsGameChannelRows(matches + matches.first(), emptyMap(), false, order)
+        val rows = sportsGameChannelRows(matches + matches.first(), emptyMap(), false, BackupOrder.ranking(BackupOrder.withSources(LiveTvSettings(), order)))
         assertEquals(listOf("a", "a3", "m", "m2", "b", "a2"), rows.map { it.match.channel.key })
         assertEquals(List(6) { 1 }, rows.map { it.copies })
         assertEquals(6, sportsGameChannelRows(matches, emptyMap(), false).single().copies)
+    }
+
+    @Test
+    fun preferredGroupsMatchWithinOneSourceAndKeepHandPickedChannelsFirst() {
+        val unrelated = sourceMatch("unrelated", "Final FHD", "backup", "Backup")
+        val preferred = sourceMatch("preferred", "Final HD", "main", "Main").let {
+            it.copy(channel = it.channel.copy(group = " SPORTS   UHD "))
+        }
+        val picked = sourceMatch("picked", "Final SD", "main", "Main").copy(score = 200)
+        val ordinary = sourceMatch("ordinary", "Final FHD", "main", "Main")
+        val sameNameElsewhere = unrelated.copy(channel = unrelated.channel.copy(group = "sports uhd"))
+        val settings = BackupOrder.withGroups(LiveTvSettings(), listOf(
+            PreferredGroup("main", "Sports UHD"), PreferredGroup("main", "sports   uhd")
+        ))
+        assertEquals(listOf(PreferredGroup("main", "Sports UHD")), BackupOrder.groups(settings))
+        val matches = listOf(sameNameElsewhere, ordinary, preferred, picked)
+        val ranking = BackupOrder.ranking(settings)
+        assertEquals(listOf("picked", "preferred", "unrelated", "ordinary"),
+            orderSportsMatches(matches, ranking).map { it.channel.key })
+        assertEquals(listOf("picked", "preferred", "unrelated", "ordinary"),
+            sportsGameChannelRows(matches, emptyMap(), false, ranking).map { it.match.channel.key })
+        assertNull(BackupOrder.ranking(BackupOrder.reset(settings)))
+    }
+
+    @Test
+    fun explicitQualityOrderUsesMeasuredHeightAndSwitchesPriorityWithGrouping() {
+        val main = sourceMatch("main", "Final UHD", "main", "Main")
+        val backup = sourceMatch("backup", "Final HD", "backup", "Backup")
+        val settings = BackupOrder.withSources(BackupOrder.withQualities(LiveTvSettings(), listOf("FHD", "4K", "HD")),
+            listOf("main", "backup"))
+        val measured = mapOf("main" to "3840×2160", "backup" to "1920×1080")
+        fun keys(settings: LiveTvSettings) = sportsGameChannelRows(listOf(backup, main), measured, true, BackupOrder.ranking(settings))
+            .map { it.match.channel.key }
+        assertEquals(listOf("main", "backup"), keys(settings))
+        assertEquals(listOf("backup", "main"), keys(settings.copy(backupGroupBy = BackupOrder.QUALITY)))
     }
 
     @Test

@@ -48,10 +48,10 @@ internal fun LazyListScope.gameExtrasItems(ev: SportsEvent, x: GameExtras, sides
     if (!pre && x.stats.isNotEmpty() && !hideScores) item(key = "x:stats") { Panel("Team stats") { StatsPanel(x, away, home) } }
     if (!pre && x.performers.isNotEmpty() && !hideScores) item(key = "x:lead") { Panel("Top performers") { LeadersPanel(x, away, home) } }
     if (x.lineups.isNotEmpty()) item(key = "x:lineups") { Panel("Line-ups") { LineupsPanel(x) } }
-    if (x.form.isNotEmpty()) item(key = "x:form") { Panel("Form") { FormPanel(x) } }
-    if (x.meetings.isNotEmpty()) item(key = "x:meet") { Panel("Earlier meetings") { MeetingsPanel(x) } }
+    if (!hideScores && x.form.isNotEmpty()) item(key = "x:form") { Panel("Form") { FormPanel(x) } }
+    if (!hideScores && x.meetings.isNotEmpty()) item(key = "x:meet") { Panel("Earlier meetings") { MeetingsPanel(x) } }
     if (x.hasOdds && !hideScores) item(key = "x:odds") { Panel(if (pre) "Chances" else "Win probability") { ChancePanel(x, away, home) } }
-    if (x.table.isNotEmpty()) item(key = "x:table") { Panel(x.tableTitle ?: "Table") { TablePanel(x) } }
+    if (!hideScores && x.table.isNotEmpty()) item(key = "x:table") { Panel(x.tableTitle ?: "Table") { TablePanel(x) } }
     if (x.hasMatchInfo) item(key = "x:info") { Panel("Match info") { InfoPanel(x) } }
 }
 
@@ -74,14 +74,14 @@ internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras, sides: List<Side>, h
         }
     } else null
     val lineups = if (x.lineups.isNotEmpty()) GameTab("Line-ups") { Panel("Line-ups") { LineupsPanel(x) } } else null
-    val h2h = if (x.form.isNotEmpty() || x.meetings.isNotEmpty()) GameTab(if (x.meetings.isNotEmpty()) "Head to Head" else "Form") {
+    val h2h = if (!hideScores && (x.form.isNotEmpty() || x.meetings.isNotEmpty())) GameTab(if (x.meetings.isNotEmpty()) "Head to Head" else "Form") {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
             if (x.form.isNotEmpty()) Panel("Form") { FormPanel(x) }
             if (x.meetings.isNotEmpty()) Panel("Earlier meetings") { MeetingsPanel(x) }
         }
     } else null
     val chance = if (x.hasOdds && !hideScores) GameTab(if (pre) "Chances" else "Win Chance") { Panel(if (pre) "Chances" else "Win probability") { ChancePanel(x, away, home) } } else null
-    val table = if (x.table.isNotEmpty()) GameTab("Table") { Panel(x.tableTitle ?: "Table") { TablePanel(x) } } else null
+    val table = if (!hideScores && x.table.isNotEmpty()) GameTab("Table") { Panel(x.tableTitle ?: "Table") { TablePanel(x) } } else null
     val info = if (x.hasMatchInfo) GameTab("Match Info") { Panel("Match info") { InfoPanel(x) } } else null
     return if (pre) listOfNotNull(h2h, table, chance, info, lineups)
     else listOfNotNull(stats, lineups, table, chance, info, h2h)
