@@ -26,6 +26,8 @@ import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
@@ -159,6 +161,7 @@ internal object LiveTvPlayback {
      */
     suspend fun launchFor(channel: LiveChannel, profileId: Int, nowTitle: String? = null): PlayerLaunch {
         val req = requestFor(channel)
+        currentCoroutineContext().ensureActive()
         synchronized(lock) {
             // A channel you picked yourself: the backup list starts afresh.
             backupTried.clear()
@@ -295,6 +298,7 @@ internal object LiveTvPlayback {
             val ref = channelRef.copy(kind = StalkerContentKind.ARCHIVE, command = "", programId = program.stalkerProgramId,
                 sourceIdentity = program.stalkerSourceIdentity)
             val stream = StalkerGateway.resolve(channel.sourceId, ref)
+            currentCoroutineContext().ensureActive()
             val req = request(channel, stream.url, stream.headers, stream.mediaPolicy, stream.streamType)
             synchronized(lock) {
                 backupTried.clear(); portalRetried.clear(); playing.clear(); catchups.clear(); playing[req.url] = channel
@@ -321,6 +325,7 @@ internal object LiveTvPlayback {
             val tz = runCatching { withTimeoutOrNull(ZONE_WAIT_MS) { ServerZones.learn(channel) } }.getOrNull()
             if (tz != null) playlist = stored.copy(serverTimezone = tz)
         }
+        currentCoroutineContext().ensureActive()
         val now = LiveTvClock.nowMs()
         val plan = LiveTvCatchup.plan(channel, program, prefs.currentSettings(), playlist, now, offsetMs) ?: return null
         if (playlist?.catchupZone.isNullOrBlank()) warnZoneUnknown(playlist?.id, playlist?.name, plan.url)

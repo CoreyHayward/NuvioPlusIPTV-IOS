@@ -143,6 +143,7 @@ import com.nuvio.app.features.player.ExternalPlayerPlatform
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
+import com.nuvio.app.features.livetv.player.PendingLiveTvLaunch
 import com.nuvio.app.features.livetv.multiview.MultiviewScreen
 import com.nuvio.app.features.livetv.multiview.MultiviewSession
 import com.nuvio.app.features.livetv.multiview.LocalOpenMultiview
@@ -247,6 +248,8 @@ internal fun MainAppContent(
     onSwitchProfile: () -> Unit = {},
 ) {
         val navBackStack = rememberNavBackStack(navigationSavedStateConfiguration, initialRoute)
+        val coroutineScope = rememberCoroutineScope()
+        val pendingLiveTvLaunch = remember(coroutineScope) { PendingLiveTvLaunch(coroutineScope) }
         val posterNavigation = remember { PosterNavigationState() }
         val posterTransitionEnabled by remember {
             MetaScreenSettingsRepository.ensureLoaded()
@@ -267,6 +270,11 @@ internal fun MainAppContent(
                 onExternalReplace = onReplace,
                 onLocalNavigate = if (posterNavigationEnabled) posterNavigation::navigate else null,
                 onLocalPop = if (posterNavigationEnabled) posterNavigation::clear else null,
+                beforeNavigate = { route ->
+                    if (route is PlayerRoute || route is StreamRoute || route is PartyRoute || route is LiveTvMultiviewRoute) {
+                        pendingLiveTvLaunch.cancel()
+                    }
+                },
             )
         }
         val appUpdaterController = rememberAppUpdaterController()
@@ -284,8 +292,6 @@ internal fun MainAppContent(
         val hapticFeedback = LocalHapticFeedback.current
         val focusManager = LocalFocusManager.current
         val uriHandler = LocalUriHandler.current
-        val coroutineScope = rememberCoroutineScope()
-        var liveChannelOpenJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
         var selectedTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
         var searchFocusRequestCount by remember { mutableStateOf(0) }
         val homeScrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
@@ -730,7 +736,7 @@ internal fun MainAppContent(
     var resumePromptItem by remember { mutableStateOf<ContinueWatchingItem?>(null) }
     var lastExternalPlayerLaunch by remember { mutableStateOf<PlayerLaunch?>(null) }
     val activePlaybackProfileId = activeProfileIndex ?: ProfileRepository.activeProfileId
-    LaunchedEffect(activePlaybackProfileId) { liveChannelOpenJob?.cancel() }
+    LaunchedEffect(activePlaybackProfileId) { pendingLiveTvLaunch.cancel() }
     val multiviewSession = remember(activePlaybackProfileId) { MultiviewSession(activePlaybackProfileId) }
     var sportsMultiviewSession by remember(activePlaybackProfileId) { mutableStateOf(MultiviewSession(activePlaybackProfileId)) }
     val launchExternalPlayer = rememberExternalPlayerLauncher { result ->
@@ -847,6 +853,7 @@ internal fun MainAppContent(
                 NuvioToastController.show(com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.ENGINE)
                 return false
             }
+            pendingLiveTvLaunch.cancel()
             lastExternalPlayerLaunch = launch
 
             val bingeGroup = launch.bingeGroup
@@ -948,17 +955,21 @@ internal fun MainAppContent(
         }
 
         fun openLiveChannel(channel: LiveChannel, nowTitle: String?) {
-            liveChannelOpenJob?.cancel()
-            liveChannelOpenJob = coroutineScope.launch {
-                try {
-                    val launchId = LiveTvPlayback.prepare(channel, activePlaybackProfileId, nowTitle?.let { com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(it) })
-                    navController.navigate(PlayerRoute(launchId = launchId, title = channel.name))
-                } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                catch (failure: com.nuvio.app.features.livetv.stalker.StalkerRoutingException) { NuvioToastController.show(failure.message.orEmpty()) }
-                catch (failure: com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException) { NuvioToastController.show(failure.message.orEmpty()) }
-                catch (failure: com.nuvio.app.features.livetv.data.AddonChannels.AddonLinkException) { NuvioToastController.show(failure.message.orEmpty()) }
-                catch (_: Exception) { NuvioToastController.show("The provider could not open this channel. Check the source and VPN settings.") }
-            }
+            pendingLiveTvLaunch.start(
+                prepare = { LiveTvPlayback.prepare(channel, activePlaybackProfileId, nowTitle?.let { com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(it) }) },
+                onPrepared = { result ->
+                    result.onSuccess { launchId ->
+                        if (launchId != null) navController.navigate(PlayerRoute(launchId = launchId, title = channel.name))
+                    }.onFailure { failure ->
+                        NuvioToastController.show(when (failure) {
+                            is com.nuvio.app.features.livetv.stalker.StalkerRoutingException,
+                            is com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException,
+                            is com.nuvio.app.features.livetv.data.AddonChannels.AddonLinkException -> failure.message.orEmpty()
+                            else -> "The provider could not open this channel. Check the source and VPN settings."
+                        })
+                    }
+                },
+            )
         }
 
         fun openOnDemandLaunch(playerLaunch: PlayerLaunch) {
@@ -1006,20 +1017,21 @@ internal fun MainAppContent(
         } }
 
         fun openLiveCatchup(channel: LiveChannel, program: EpgProgram) {
-            liveChannelOpenJob?.cancel()
-            liveChannelOpenJob = coroutineScope.launch {
-                try {
-                    val launchId = LiveTvPlayback.prepareCatchup(channel, program, activePlaybackProfileId)
-                    if (launchId == null) {
-                        NuvioToastController.show(liveTvCatchupUnavailable)
-                        return@launch
+            pendingLiveTvLaunch.start(
+                prepare = { LiveTvPlayback.prepareCatchup(channel, program, activePlaybackProfileId) },
+                onPrepared = { result ->
+                    result.onSuccess { launchId ->
+                        if (launchId == null) NuvioToastController.show(liveTvCatchupUnavailable)
+                        else navController.navigate(PlayerRoute(launchId = launchId, title = program.title))
+                    }.onFailure { failure ->
+                        NuvioToastController.show(when (failure) {
+                            is com.nuvio.app.features.livetv.stalker.StalkerRoutingException,
+                            is com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException -> failure.message.orEmpty()
+                            else -> "The provider could not open this archive. Check the source and VPN settings."
+                        })
                     }
-                    navController.navigate(PlayerRoute(launchId = launchId, title = program.title))
-                } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
-                catch (failure: com.nuvio.app.features.livetv.stalker.StalkerRoutingException) { NuvioToastController.show(failure.message.orEmpty()) }
-                catch (failure: com.nuvio.app.features.livetv.stalker.StalkerRouteMismatchException) { NuvioToastController.show(failure.message.orEmpty()) }
-                catch (_: Exception) { NuvioToastController.show("The provider could not open this archive. Check the source and VPN settings.") }
-            }
+                },
+            )
         }
 
         fun openSportsMultiview(channelKey: String? = null) {
