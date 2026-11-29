@@ -291,9 +291,9 @@ internal object LiveTvRepository {
     private fun nameMatchOff(): Set<String> =
         prefs.currentPlaylists().filter { it.isAddon && !it.guideNameMatch }.mapTo(HashSet()) { it.id }
 
-    /** Playlists that bring a guide of their own (Xtream and Stalker logins, M3U links whose header names one). */
+    /** Playlists that bring a guide of their own (Xtream and Stalker logins, M3U links whose header names one, add-on lists with a guide). */
     fun playlistsWithOwnGuide(playlists: List<PlaylistSource>): Set<String> =
-        playlists.filter { it.isXtream || it.isStalker || !embeddedEpgUrls[it.id].isNullOrEmpty() }.mapTo(HashSet()) { it.id }
+        playlists.filter { it.isXtream || it.isStalker || !embeddedEpgUrls[it.id].isNullOrEmpty() || hasAddonGuide(it) }.mapTo(HashSet()) { it.id }
 
     fun addXtream(name: String, server: String, username: String, password: String, importVod: Boolean = false, importLive: Boolean = true, epgUrl: String = ""): String {
         val id = newId()
@@ -366,6 +366,7 @@ internal object LiveTvRepository {
         prefs.setPlaylistAccount(id, null)
         LiveTvFiles.delete(LiveTvDirs.PLAYLISTS, "$id.m3u")
         LiveTvFiles.delete(LiveTvDirs.PLAYLISTS, groupOrderFile(id))
+        LiveTvFiles.delete(LiveTvDirs.PLAYLISTS, addonGuideFile(id))
         LiveTvFiles.delete(LiveTvDirs.PLAYLISTS, "$id.episodes")
         embeddedEpgUrls.remove(id)
         discardStalkerSnapshots(id)
@@ -565,6 +566,7 @@ internal object LiveTvRepository {
             if (!(forceEpg || stale || forcedHere)) continue
             setStatus(loading = true, message = "Downloading guide \"${target.name}\"…")
             REPORT.add(if (target.stalkerSource != null) "Reading guide \"${target.name}\" from the portal"
+                else if (target.addonSource != null) "Reading guide \"${target.name}\" from the add-on"
                 else "Downloading guide \"${target.name}\" (user agent: ${target.userAgent.ifBlank { "app default" }})")
             val guideT0 = LiveTvClock.nowMs()
             val result = runCatching {
@@ -576,6 +578,13 @@ internal object LiveTvRepository {
                     LiveTvFiles.writeTextStream(LiveTvDirs.EPG, file,
                         publish = { commit -> prefs.withCurrentPlaylist(target.stalkerSource, commit) }) { emit ->
                         client.forEachProgramme(hours) { programme -> emit(StalkerCatalogCache.guideLine(programme, identity)) }
+                    }
+                } else if (target.addonSource != null) {
+                    // Days from the guide's past hours to its days ahead; the add-on decides what it has.
+                    val from = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
+                    val to = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
+                    LiveTvFiles.writeTextStream(LiveTvDirs.EPG, file) { emit ->
+                        AddonChannels.writeGuide(target.addonSource, from, to, emit)
                     }
                 } else downloadGuide(target, file) { bytes ->
                     setStatus(loading = true, message = "Downloading guide \"${target.name}\" (${sizeLabel(bytes)})…")
@@ -715,14 +724,24 @@ internal object LiveTvRepository {
     private suspend fun downloadAddonList(pl: PlaylistSource, file: String): Boolean {
         val lines = ArrayList<String>()
         // Read in full first, so a list cut off half-way leaves the saved one as it was.
-        val order = AddonChannels.download(pl) { lines += it }
+        val result = AddonChannels.download(pl) { lines += it }
+        val order = result.order
+        // Lists that bring their own guide (Stremio's native EPG) get it as their built-in guide.
+        runCatching {
+            if (result.guide) LiveTvFiles.writeSmall(LiveTvDirs.PLAYLISTS, addonGuideFile(pl.id), "1")
+            else LiveTvFiles.delete(LiveTvDirs.PLAYLISTS, addonGuideFile(pl.id))
+        }
         if (order.isNotEmpty()) runCatching { LiveTvFiles.writeSmall(LiveTvDirs.PLAYLISTS, groupOrderFile(pl.id), order.joinToString("\n")) }
-        return LiveTvFiles.writeTextStream(LiveTvDirs.PLAYLISTS, file) { emit -> lines.forEach(emit) }
+        // One line each (the writer adds no line breaks of its own).
+        return LiveTvFiles.writeTextStream(LiveTvDirs.PLAYLISTS, file) { emit -> lines.forEach { emit(it + "\n") } }
     }
 
     private fun playlistFile(id: String) = "$id.m3u"
     /** An Xtream login's group names in the provider's order (see [PlaylistGroupOrder]). */
     private fun groupOrderFile(id: String) = "$id.groups"
+    /** Present for an add-on list that brings its own guide (found when the list is read). */
+    private fun addonGuideFile(id: String) = "$id.addonguide"
+    private fun hasAddonGuide(pl: PlaylistSource) = pl.isAddon && LiveTvFiles.exists(LiveTvDirs.PLAYLISTS, addonGuideFile(pl.id))
 
     /** The providers' own group order, for the group list. */
     private fun loadGroupOrder(playlists: List<PlaylistSource>) {
@@ -1188,6 +1207,8 @@ internal object LiveTvRepository {
         val stalkerSource: PlaylistSource? = null,
         /** No user agent typed in for it (or its playlist): turned away, it's asked again as a media player. */
         val autoAgent: Boolean = false,
+        /** An add-on list's own guide (Stremio's native EPG): read from the add-on, not downloaded from [url]. */
+        val addonSource: PlaylistSource? = null,
     )
 
     /**
@@ -1288,6 +1309,12 @@ internal object LiveTvRepository {
                 autoAgent = src.userAgent.isBlank() && borrowed.isBlank())
         }
         for (pl in allPlaylists.filter { it.liveEnabled && it.useEmbeddedEpg }) {
+            if (pl.isAddon) {
+                // The add-on's own guide, when its list has one (Stremio's native EPG).
+                if (hasAddonGuide(pl)) targets += EpgTarget("auto_addon_${pl.id}", null, "${pl.name} (built-in)", "", "",
+                    playlistId = pl.id, shiftMs = pl.guideShiftMinutes * MINUTE, addonSource = pl)
+                continue
+            }
             if (pl.isStalker) {
                 if (pl.stalker == null) continue
                 targets += EpgTarget(stalkerGuideId(pl), null, "${pl.name} (built-in)", "", pl.userAgent,
@@ -1300,7 +1327,7 @@ internal object LiveTvRepository {
             urls.distinctBy { guideKey(it) }.forEach { link ->
                 // The same guide as one already in the list (even written differently): that one
                 // is this playlist's built-in guide too, so it isn't downloaded and read twice.
-                val existing = targets.firstOrNull { it.stalkerSource == null && it.url.isNotBlank() && guideKey(it.url) == guideKey(link) }
+                val existing = targets.firstOrNull { it.stalkerSource == null && it.addonSource == null && it.url.isNotBlank() && guideKey(it.url) == guideKey(link) }
                 val url = existing?.url ?: link
                 ownersByUrl.getOrPut(url) { HashSet() } += pl.id
                 if (existing == null) {
@@ -1317,7 +1344,7 @@ internal object LiveTvRepository {
         val live = allPlaylists.filter { it.liveEnabled }
         val users = HashMap<String, Set<String>>()
         for (t in targets) {
-            val owners = if (t.stalkerSource != null) setOfNotNull(t.playlistId) else ownersByUrl[t.url].orEmpty()
+            val owners = if (t.stalkerSource != null || t.addonSource != null) setOfNotNull(t.playlistId) else ownersByUrl[t.url].orEmpty()
             val key = t.sourceId ?: t.playlistId?.let { PlaylistSource.builtInGuideKey(it) }
             users[t.fileId] = live.filter { it.id in owners || key == null || key !in it.guidesOff }.mapTo(HashSet()) { it.id }
         }
@@ -1407,6 +1434,16 @@ internal object LiveTvRepository {
         val noNameMatch = nameMatchOff()
         if (targets.isNotEmpty()) channels.forEach { c ->
             if (c.key in overrides) return@forEach
+            // An add-on channel's own id: its list's own guide (when it has one) lists it under that.
+            val addonId = if (c.tvgId.isNullOrBlank()) AddonChannels.channelId(c.url) else null
+            if (addonId != null) {
+                byTvgId.getOrPut(addonId.lowercase()) { ArrayList() }.add(c)
+                // Guide matching off: only the add-on's own guide (by id), no matching by name.
+                if (c.sourceId in noNameMatch) return@forEach
+                normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
+                normalize(c.name).takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }
+                return@forEach
+            }
             if (c.sourceId in noNameMatch) return@forEach
             c.tvgId?.lowercase()?.takeIf { it.isNotBlank() }?.let { byTvgId.getOrPut(it) { ArrayList() }.add(c) }
             normalize(c.tvgName ?: "").takeIf { it.isNotEmpty() }?.let { byName.getOrPut(it) { ArrayList() }.add(c) }

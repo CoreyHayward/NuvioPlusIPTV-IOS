@@ -8,6 +8,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Add-on channel lists with their own guide (Stremio's native EPG, like PenguPlay's "Channels - TV") now fill the guide with the add-on's own schedule, matched to each channel exactly; name matching only fills in channels the add-on has no schedule for. Lists added before this pick it up after Update now
+- Add-on channel lists (like CNCVerse Bridge's) are saved properly again: their channels were written on one line, so the list came up empty
 - Subtitle size and position for Live TV and catch-up (Settings › Live TV › Watching, or the player's subtitle menu), separate from movies; Android's automatic closed captions switch now shows in Watching
 - A slow channel lookup no longer opens Live TV after you've started a movie, recording or another channel
 - Multiview on HDMI: muted panes stay muted (sound kept as PCM)
