@@ -44,10 +44,10 @@ import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
-import com.nuvio.app.features.livetv.model.guideDescriptionText
 import com.nuvio.app.features.livetv.record.LiveTvRecording
 import com.nuvio.app.features.livetv.record.NetworkLibrary
 import com.nuvio.app.features.livetv.record.RecordedShow
+import com.nuvio.app.features.livetv.record.recordingTitleRest
 import com.nuvio.app.features.livetv.record.RecordingRules
 import com.nuvio.app.features.livetv.record.recordingAiredMs
 import com.nuvio.app.features.livetv.record.recordingEntryKey
@@ -159,7 +159,7 @@ internal fun RecordedShowPage(
                 items(show.episodes, key = { recordingEntryKey(it) }) { rec ->
                     RecordingRow(rec, now = recordingAiredMs(rec), onClick = { onPlay(rec) }, onLongClick = { onMenu(rec) },
                         title = recordingEpisodeLabel(rec), statusLine = statusLines[recordingEntryKey(rec)],
-                        synopsis = guideDescriptionText(rec.description)?.trim()?.takeIf { it.isNotEmpty() })
+                        synopsis = rememberRecordingAbout(rec))
                 }
                 item(key = "delete") {
                     TextButton(onClick = onDeleteAll, enabled = deleteEnabled, modifier = Modifier.fillMaxWidth()) {
@@ -173,7 +173,7 @@ internal fun RecordedShowPage(
 }
 
 private fun recordingEpisodeLabel(rec: LiveTvRecording): String =
-    rec.episode?.takeIf { it.isNotBlank() } ?: SportsDates.dayLabel(recordingAiredMs(rec))
+    rec.episode?.takeIf { it.isNotBlank() } ?: recordingTitleRest(rec.title) ?: SportsDates.dayLabel(recordingAiredMs(rec))
 
 @Composable
 internal fun DeleteRecordedShowDialog(show: RecordedShow, onDismiss: () -> Unit, onConfirm: () -> Unit) {

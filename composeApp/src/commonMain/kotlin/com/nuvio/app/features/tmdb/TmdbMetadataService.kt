@@ -1153,6 +1153,23 @@ object TmdbMetadataService {
     suspend fun episodeOverview(tmdbId: String, season: Int, episode: Int): String? =
         fetchEpisodeEnrichment(tmdbId, listOf(season), TmdbSettingsRepository.snapshot().language)[season to episode]?.overview
 
+    /**
+     * Live TV recordings: an episode's description found by its name, for guides that give the
+     * episode's name but no season and episode numbers.
+     */
+    suspend fun episodeOverviewByName(tmdbId: String, name: String): String? {
+        fun key(text: String) = text.lowercase().filter { it.isLetterOrDigit() }
+        val wanted = key(name).takeIf { it.length >= 3 } ?: return null
+        val numericId = tmdbId.toIntOrNull() ?: return null
+        val language = TmdbSettingsRepository.snapshot().language
+        val seasons = fetch<TmdbDetailsResponse>(
+            endpoint = "tv/$numericId",
+            query = mapOf("language" to normalizeTmdbLanguage(language)),
+        )?.numberOfSeasons?.takeIf { it > 0 } ?: return null
+        return fetchEpisodeEnrichment(tmdbId, (0..seasons).toList(), language).values
+            .firstOrNull { episode -> episode.title?.let { key(it) == wanted } == true }?.overview
+    }
+
     /** Live TV recordings: a movie's description, in the TMDB language setting. */
     suspend fun movieOverview(tmdbId: String): String? {
         val settings = TmdbSettingsRepository.snapshot()

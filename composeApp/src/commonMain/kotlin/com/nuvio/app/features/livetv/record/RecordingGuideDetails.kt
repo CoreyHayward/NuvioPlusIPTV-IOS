@@ -16,7 +16,8 @@ internal inline fun <T> optionalGuideDetails(read: () -> T): T? = try {
 }
 
 internal fun EpgProgram.matchesGuideAiring(row: EpgProgram, guideStart: Long = startMs): Boolean {
-    if (row.startMs != guideStart || row.stopMs - row.startMs != stopMs - startMs ||
+    // Same start and same show is enough: a guide update often moves a show's end by a minute.
+    if (row.startMs != guideStart ||
         !RecordingRules.cleanTitle(title).equals(RecordingRules.cleanTitle(row.title), ignoreCase = true)
     ) return false
     val selectedEpisode = RecordingRules.episodeKey(episode)

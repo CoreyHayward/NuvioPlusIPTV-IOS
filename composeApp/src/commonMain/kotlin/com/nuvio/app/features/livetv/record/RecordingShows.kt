@@ -37,23 +37,53 @@ private val EPISODE_ORDER = compareBy<LiveTvRecording>(
 
 private val TITLE_WHITESPACE = Regex("\\s+")
 
+/** Where a guide title splits into the show and the rest: "South Park - City Endings", "Show: Special". */
+private val SHOW_PART_SPLIT = Regex("""\s+[-\u2013\u2014|]\s+|:\s+""")
+
+/** The show's part of a guide title ("South Park" for "South Park - City Endings"), or null if it has none. */
+internal fun recordingShowPart(title: String): String? =
+    SHOW_PART_SPLIT.find(title)?.let { title.substring(0, it.range.first).trim() }?.takeIf { it.length >= 2 }
+
+/** The rest of a guide title after the show's part ("City Endings"), or null. */
+internal fun recordingTitleRest(title: String): String? =
+    SHOW_PART_SPLIT.find(title)?.let { title.substring(it.range.last + 1).trim() }?.takeIf { it.isNotEmpty() }
+
 /**
- * Matches TV: two or more completed recordings with the same title form one folder at the
+ * Completed recordings of the same show (two or more) become one folder, placed at the newest
  * first member's position in the input. Recording and failed entries stay separate. Grouping
  * is presentation only: it neither moves files nor changes the series rule that made them.
+ * The same show: the same title, or a title that is another recording's title plus a part
+ * ("South Park - City Endings" with "South Park") when both matched the same show ([posterOf]:
+ * the same poster).
  */
-internal fun groupRecorded(recordings: List<LiveTvRecording>): List<RecordedEntry> {
+internal fun groupRecorded(
+    recordings: List<LiveTvRecording>,
+    posterOf: (LiveTvRecording) -> String? = { null },
+): List<RecordedEntry> {
     fun normalized(title: String) = title.trim().lowercase().replace(TITLE_WHITESPACE, " ")
     fun foldable(rec: LiveTvRecording) = rec.status == RecordingStatus.DONE && rec.title.isNotBlank()
 
-    val byTitle = recordings.filter(::foldable).groupBy { normalized(it.title) }.filterValues { it.size >= 2 }
+    val foldables = recordings.filter(::foldable)
+    val byTitle = foldables.groupBy { normalized(it.title) }
+    fun showOf(rec: LiveTvRecording): String {
+        val title = normalized(rec.title)
+        val base = recordingShowPart(title) ?: return title
+        val poster = posterOf(rec) ?: return title
+        return if (byTitle[base]?.any { posterOf(it) == poster } == true) base else title
+    }
+    val keyOf = HashMap<String, String>()
+    foldables.forEach { keyOf[recordingEntryKey(it)] = showOf(it) }
+    val groups = foldables.groupBy { keyOf.getValue(recordingEntryKey(it)) }.filterValues { it.size >= 2 }
     val placed = HashSet<String>()
     val entries = ArrayList<RecordedEntry>()
     for (rec in recordings) {
-        val title = normalized(rec.title)
-        val group = byTitle[title]
-        if (group != null && foldable(rec)) {
-            if (placed.add(title)) entries += RecordedShow("show:$title", group.first().title, group.sortedWith(EPISODE_ORDER))
+        val key = keyOf[recordingEntryKey(rec)]
+        val group = key?.let { groups[it] }
+        if (group != null) {
+            if (placed.add(key)) {
+                val name = group.firstOrNull { normalized(it.title) == key }?.title ?: group.first().title
+                entries += RecordedShow("show:$key", name, group.sortedWith(EPISODE_ORDER))
+            }
         } else entries += SingleRecording(rec)
     }
     return entries

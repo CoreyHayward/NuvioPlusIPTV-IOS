@@ -145,6 +145,13 @@ import com.nuvio.app.features.livetv.record.RecordedShow
 import com.nuvio.app.features.livetv.record.SingleRecording
 import com.nuvio.app.features.livetv.record.groupRecorded
 import com.nuvio.app.features.livetv.record.recordingEntryKey
+import com.nuvio.app.features.livetv.record.recordingShowPart
+import com.nuvio.app.features.livetv.record.recordingTitleRest
+import com.nuvio.app.features.livetv.record.matchesGuideAiring
+import com.nuvio.app.features.livetv.record.optionalGuideDetails
+import com.nuvio.app.features.livetv.data.LiveTvRepository
+import com.nuvio.app.features.livetv.model.EpgProgram
+import com.nuvio.app.features.livetv.model.SUB_TITLE_MARK
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.ondemand.VodItem
 import com.nuvio.app.features.livetv.ondemand.VodKind
@@ -221,7 +228,19 @@ internal fun RecordingsScreen(
     fun entryFor(r: LiveTvRecording) = entryOf[r] ?: RecordingEntry(r)
     val recordingNow = remember(offline) { offline.filter { it.recording.isRecording }.map { it.recording } }
     val recorded = remember(offline) { offline.filter { !it.recording.isRecording }.map { it.recording } }
-    val entries = remember(recorded) { groupRecorded(recorded) }
+    // Posters of titles that may be a show plus a part ("South Park - City Endings") and of the
+    // shows they'd go with: the same poster puts them in one folder.
+    val showPosters by produceState(emptyMap<String, String>(), recorded) {
+        val normal = { t: String -> t.trim().lowercase().replace(Regex("\\s+"), " ") }
+        val titles = recorded.map { normal(it.title) }.toSet()
+        val bases = recorded.mapNotNull { r -> recordingShowPart(normal(r.title))?.takeIf { it in titles } }.toSet()
+        if (bases.isEmpty()) { value = emptyMap(); return@produceState }
+        val wanted = recorded.filter { r -> normal(r.title) in bases || recordingShowPart(normal(r.title)) in bases }
+        val out = HashMap<String, String>()
+        for (r in wanted) recordingPosterFor(r)?.let { out[recordingEntryKey(r)] = it }
+        value = out
+    }
+    val entries = remember(recorded, showPosters) { groupRecorded(recorded) { showPosters[recordingEntryKey(it)] } }
     val recordedGridState = rememberLazyGridState()
     var openShowKey by rememberSaveable { mutableStateOf<String?>(null) }
     val openShow = entries.firstOrNull { it.key == openShowKey } as? RecordedShow
@@ -647,42 +666,72 @@ private val EPISODE_NUMBERS = Regex("""(?i)s\s*0*(\d{1,3})\s*[.\- ]?\s*e\s*0*(\d
 private val aboutCache = HashMap<String, String>()
 
 /**
- * What a recording is about: the guide's description, else TMDB's (the episode's own when the
- * guide gave its season and episode, a movie's otherwise). The show is matched the same way as
- * its poster (Fix match pick first). A show with no episode numbers gets nothing: its general
- * description would read as if it were this episode's.
+ * What a recording is about: the guide's description, else the guide's listing for that airing
+ * if it's still in the guide (a guide update may have moved its end, or added the text), else
+ * TMDB's (the episode's own by its season and episode, or by its name when the guide gave only
+ * a name; a movie's otherwise). The show is matched the same way as its poster (Fix match pick
+ * first). A show with no episode numbers or name gets nothing: its general description would
+ * read as if it were this episode's.
  */
 @Composable
-private fun rememberRecordingAbout(rec: LiveTvRecording): String? {
+internal fun rememberRecordingAbout(rec: LiveTvRecording): String? {
     val guide = guideDescriptionText(rec.description)?.trim()?.takeIf { it.isNotBlank() }
     val fixes by TitleMatchFixes.fixes.collectAsStateWithLifecycle()
     val pick = fixes[TitleMatchFixes.recordingKey(rec.title)]
     val found by produceState(aboutCache[rec.id], rec.id, guide, pick) {
-        if (guide != null || rec.title.isBlank() || isSportsRecording(rec.title, rec.channelName)) return@produceState
+        if (guide != null || rec.title.isBlank()) return@produceState
         if (value != null && pick == null) return@produceState
+        val fromGuide = guideListingAbout(rec)
+        if (fromGuide != null || isSportsRecording(rec.title, rec.channelName)) {
+            if (fromGuide != null) aboutCache[rec.id] = fromGuide
+            value = fromGuide
+            return@produceState
+        }
         val key = rec.title.trim().lowercase().replace(Regex("\\s+"), " ")
         fun item(kind: VodKind) = VodItem(
             playlistId = "rec", kind = kind, id = key, name = rec.title, icon = null, categoryId = "",
             ext = null, tmdbId = null, year = null, rating = null, addedSec = 0L,
         )
         val numbers = rec.episode?.let { EPISODE_NUMBERS.find(it) }?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() }
+        val episodeName = if (numbers != null) null else {
+            val d = rec.description
+            val sub = if (d != null && d.isNotEmpty() && d[0] == SUB_TITLE_MARK)
+                d.substring(1).substringBefore('\n').trim().takeIf { it.isNotEmpty() && !it.equals(rec.title.trim(), ignoreCase = true) } else null
+            sub ?: recordingTitleRest(rec.title)
+        }
+        suspend fun showId() = pick?.takeIf { it.series }?.tmdbId ?: OnDemandRepository.match(item(VodKind.SERIES))?.tmdbId
         val text = runCatching {
             if (numbers != null) {
-                val id = pick?.takeIf { it.series }?.tmdbId ?: OnDemandRepository.match(item(VodKind.SERIES))?.tmdbId
-                id?.let { TmdbMetadataService.episodeOverview(it, numbers.first, numbers.second) }
-            } else if (pick != null) {
-                pick.tmdbId?.takeIf { !pick.series }?.let { TmdbMetadataService.movieOverview(it) }
-            } else {
-                // Only when it's a movie and not a show of the same name.
-                val show = OnDemandRepository.match(item(VodKind.SERIES))?.tmdbId
-                if (show != null) null
-                else OnDemandRepository.match(item(VodKind.MOVIE))?.tmdbId?.let { TmdbMetadataService.movieOverview(it) }
-            }
+                showId()?.let { TmdbMetadataService.episodeOverview(it, numbers.first, numbers.second) }
+            } else if (pick != null && !pick.series) {
+                pick.tmdbId?.let { TmdbMetadataService.movieOverview(it) }
+            } else if (episodeName != null) {
+                showId()?.let { TmdbMetadataService.episodeOverviewByName(it, episodeName) }
+                    ?: if (pick == null) movieOnly(::item) else null
+            } else if (pick == null) movieOnly(::item) else null
         }.getOrNull()?.trim()?.takeIf { it.isNotBlank() }
         if (text != null) aboutCache[rec.id] = text else aboutCache.remove(rec.id)
         value = text
     }
     return guide ?: found
+}
+
+/** A movie's description, only when it's a movie and not a show of the same name. */
+private suspend fun movieOnly(item: (VodKind) -> VodItem): String? {
+    if (OnDemandRepository.match(item(VodKind.SERIES))?.tmdbId != null) return null
+    return OnDemandRepository.match(item(VodKind.MOVIE))?.tmdbId?.let { TmdbMetadataService.movieOverview(it) }
+}
+
+/** The guide's listing for the recorded airing, when it's still in the guide and has a description. */
+private suspend fun guideListingAbout(rec: LiveTvRecording): String? {
+    if (rec.programStartMs <= 0L) return null
+    val offset = optionalGuideDetails { LiveTvPreferences.currentSettings().epgOffsetMinutes * 60_000L } ?: 0L
+    val listing = EpgProgram(rec.programStartMs, rec.programStopMs, rec.title, rec.description, episode = rec.episode)
+    val match = listOf(rec.programStartMs, rec.programStartMs - offset).distinct().mapNotNull { start ->
+        optionalGuideDetails { LiveTvRepository.programDetails(rec.channelKey, start) }
+            ?.takeIf { listing.matchesGuideAiring(it, start) }
+    }.singleOrNull() ?: return null
+    return guideDescriptionText(match.description)?.trim()?.takeIf { it.isNotEmpty() }
 }
 
 /** A portrait poster, or the channel's logo on the card color when there's none. */

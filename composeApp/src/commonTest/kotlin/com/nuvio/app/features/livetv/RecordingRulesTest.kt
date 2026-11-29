@@ -140,10 +140,12 @@ class RecordingRulesTest {
         val full = EpgProgram(t0, t0 + min, "NEW: Show", episode = "S02E01", description = "Opening episode")
         assertEquals("Opening episode", light.withGuideDetails(0) { _, _ -> full }.description)
         assertEquals(light, light.withGuideDetails(0) { _, _ -> null })
-        for (other in listOf(full.copy(startMs = t0 + min), full.copy(stopMs = t0 + 2 * min),
+        for (other in listOf(full.copy(startMs = t0 + min),
             full.copy(title = "Another show"), full.copy(episode = "S2E2"), full.copy(stalkerSourceIdentity = "replacement"))) {
             assertEquals(light, light.withGuideDetails(0) { _, _ -> other })
         }
+        // A guide update that moved the end time still gives the same airing's description.
+        assertEquals("Opening episode", light.withGuideDetails(0) { _, _ -> full.copy(stopMs = t0 + 2 * min) }.description)
         val archive = light.copy(stalkerProgramId = "42")
         assertEquals(archive, archive.withGuideDetails(0) { _, _ -> full.copy(stalkerProgramId = "43") })
         val named = light.copy(description = "${SUB_TITLE_MARK}Pilot")
