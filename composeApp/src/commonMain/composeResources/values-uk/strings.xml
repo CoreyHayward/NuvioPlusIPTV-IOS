@@ -2584,4 +2584,7 @@
     <string name="subtitle_shadow_opacity">Непрозорість тіні</string>
     <string name="subtitle_shadow_size">Розмір тіні</string>
     <string name="subtitle_reset_appearance">Скинути вигляд</string>
+    <string name="settings_playback_buffer_adaptive_vod">Адаптивний буфер для фільмів і серій (експериментально)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer витрачає менше пам’яті на фільми й серії. Перемотування назад може завантажити відео знову.</string>
+    <string name="livetv_sports_used_backup">Використано резерв</string>
 </resources>

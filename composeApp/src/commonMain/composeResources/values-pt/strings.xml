@@ -1907,4 +1907,7 @@
     <string name="settings_mdblist_library_lists_description">Escolhe que listas do MDBList aparecem na Biblioteca e em Gerir Listas. A Watchlist aparece sempre.</string>
     <string name="settings_mdblist_library_lists_summary">%1$d de %2$d visíveis</string>
     <string name="settings_mdblist_library_lists_empty">Ainda não foram encontradas listas na tua conta MDBList. Sincroniza para as carregar.</string>
+    <string name="settings_playback_buffer_adaptive_vod">Buffer adaptativo de filmes e episódios (experimental)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">O ExoPlayer usa menos memória com filmes e episódios. Voltar pode recarregar o vídeo.</string>
+    <string name="livetv_sports_used_backup">Reserva usada</string>
 </resources>

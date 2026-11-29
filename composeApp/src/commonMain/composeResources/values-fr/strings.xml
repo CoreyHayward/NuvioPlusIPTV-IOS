@@ -2597,4 +2597,7 @@
     <string name="subtitle_shadow_size">Taille de l’ombre</string>
     <string name="subtitle_outline_width">Épaisseur du contour</string>
     <string name="subtitle_reset_appearance">Réinitialiser l’apparence</string>
+    <string name="settings_playback_buffer_adaptive_vod">Tampon adaptatif films et épisodes (expérimental)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer utilise moins de mémoire pour les films et épisodes. Revenir en arrière peut recharger la vidéo.</string>
+    <string name="livetv_sports_used_backup">Secours utilisé</string>
 </resources>

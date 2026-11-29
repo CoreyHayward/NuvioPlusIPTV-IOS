@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="livetv_sports_show_scores">Show scores</string>
-    <string name="livetv_channel_order_settings">Channel order</string>
+    <string name="livetv_channel_order_settings">Sort channels</string>
     <string name="livetv_backup_order_groups">Preferred groups</string>
     <string name="livetv_backup_order_groups_hint">Use group order when channels have the same source and quality rank.</string>
     <string name="livetv_backup_order_add_group">Add preferred group</string>

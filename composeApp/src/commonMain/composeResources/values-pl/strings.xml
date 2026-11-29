@@ -2550,4 +2550,7 @@
     <string name="subtitle_shadow_size">Rozmiar cienia</string>
     <string name="subtitle_outline_width">Grubość obrysu</string>
     <string name="subtitle_reset_appearance">Resetuj wygląd</string>
+    <string name="settings_playback_buffer_adaptive_vod">Adaptacyjny bufor filmów i odcinków (eksperymentalny)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer zużywa mniej pamięci przy filmach i odcinkach. Cofanie może wczytać wideo ponownie.</string>
+    <string name="livetv_sports_used_backup">Użyto zapasowego</string>
 </resources>

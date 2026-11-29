@@ -2556,4 +2556,7 @@
     <string name="subtitle_shadow_opacity">シャドウの不透明度</string>
     <string name="subtitle_shadow_size">シャドウのサイズ</string>
     <string name="subtitle_reset_appearance">外観をリセット</string>
+    <string name="settings_playback_buffer_adaptive_vod">映画・エピソードの適応型バッファ（試験的）</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">映画やエピソードのストリーミングで ExoPlayer のメモリ使用を抑えます。巻き戻すと動画を読み込み直すことがあります。</string>
+    <string name="livetv_sports_used_backup">予備を使用</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_buffer_adaptive_vod">திரைப்படம், அத்தியாயங்களுக்கான தகவமைப்பு இடையகம் (சோதனை)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">திரைப்படங்கள், அத்தியாயங்களில் ExoPlayer குறைந்த நினைவகம் பயன்படுத்தும். பின்னோக்கிச் சென்றால் வீடியோ மீண்டும் ஏற்றப்படலாம்.</string>
+    <string name="livetv_sports_used_backup">காப்பு பயன்படுத்தப்பட்டது</string>
+</resources>

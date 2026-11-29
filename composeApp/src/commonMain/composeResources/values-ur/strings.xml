@@ -2386,4 +2386,7 @@
     <string name="shuffle_starting">بے ترتیب چلانا شروع ہو رہا ہے…</string>
     <string name="shuffle_stop">بے ترتیب چلانا بند کریں</string>
     <string name="shuffle_unwatched">نہ دیکھی گئی</string>
+    <string name="settings_playback_buffer_adaptive_vod">فلموں اور اقساط کے لیے موافق بفر (تجرباتی)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">فلموں اور اقساط میں ExoPlayer کم میموری استعمال کرتا ہے۔ پیچھے جانے پر ویڈیو دوبارہ لوڈ ہو سکتی ہے۔</string>
+    <string name="livetv_sports_used_backup">بیک اپ استعمال ہوا</string>
 </resources>

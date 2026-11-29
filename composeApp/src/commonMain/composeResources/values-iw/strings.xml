@@ -2571,4 +2571,7 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="subtitle_shadow_opacity">שקיפות הצל</string>
     <string name="subtitle_shadow_size">גודל הצל</string>
     <string name="subtitle_reset_appearance">איפוס מראה</string>
+    <string name="settings_playback_buffer_adaptive_vod">מאגר מסתגל לסרטים ופרקים (ניסיוני)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer משתמש בפחות זיכרון בסרטים ופרקים. חזרה אחורה עשויה לטעון את הווידאו מחדש.</string>
+    <string name="livetv_sports_used_backup">נעשה שימוש בגיבוי</string>
 </resources>

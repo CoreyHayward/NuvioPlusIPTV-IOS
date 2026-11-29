@@ -2286,4 +2286,7 @@
     <string name="stream_info_subtitle_source_addon">Аддон</string>
     <string name="stream_info_subtitle_source_embedded">Вшитые</string>
     <string name="stream_info_player_engine">Движок плеера</string>
+    <string name="settings_playback_buffer_adaptive_vod">Адаптивный буфер для фильмов и серий (экспериментально)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer тратит меньше памяти на фильмы и серии. Перемотка назад может загрузить видео заново.</string>
+    <string name="livetv_sports_used_backup">Использован резерв</string>
 </resources>

@@ -2575,4 +2575,7 @@
     <string name="settings_playback_page_up_next">A seguir</string>
     <string name="compose_settings_page_layout">Layout</string>
     <string name="settings_group_you">Você</string>
+    <string name="settings_playback_buffer_adaptive_vod">Buffer adaptativo de filmes e episódios (experimental)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">O ExoPlayer usa menos memória com filmes e episódios. Voltar pode recarregar o vídeo.</string>
+    <string name="livetv_sports_used_backup">Reserva usada</string>
 </resources>

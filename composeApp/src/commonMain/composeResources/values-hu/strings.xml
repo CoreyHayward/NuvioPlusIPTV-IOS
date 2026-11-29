@@ -2597,4 +2597,7 @@
     <string name="subtitle_shadow_size">Árnyék mérete</string>
     <string name="subtitle_outline_width">Körvonal vastagsága</string>
     <string name="subtitle_reset_appearance">Megjelenés visszaállítása</string>
+    <string name="settings_playback_buffer_adaptive_vod">Adaptív puffer filmekhez és epizódokhoz (kísérleti)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">Az ExoPlayer kevesebb memóriát használ filmekhez és epizódokhoz. Visszatekerés újratöltheti a videót.</string>
+    <string name="livetv_sports_used_backup">Tartalék használva</string>
 </resources>

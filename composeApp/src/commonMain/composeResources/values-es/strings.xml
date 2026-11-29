@@ -2551,4 +2551,7 @@
     <string name="settings_playback_remember_audio_delay">Recordar el retraso de audio por dispositivo</string>
     <string name="settings_playback_remember_audio_delay_description">Restaura el retraso de audio ajustado en el reproductor cada vez que vuelve a sonar la misma salida, como la bocina del teléfono, los audífonos con cable o cada dispositivo Bluetooth</string>
     <string name="subtitle_outline_width">Grosor del contorno</string>
+    <string name="settings_playback_buffer_adaptive_vod">Búfer adaptativo de películas y episodios (experimental)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer usa menos memoria con películas y episodios. Retroceder puede volver a cargar el vídeo.</string>
+    <string name="livetv_sports_used_backup">Respaldo usado</string>
 </resources>

@@ -2527,4 +2527,7 @@
     <string name="subtitle_shadow_opacity">عتامة الظل</string>
     <string name="subtitle_shadow_size">حجم الظل</string>
     <string name="subtitle_reset_appearance">إعادة ضبط المظهر</string>
+    <string name="settings_playback_buffer_adaptive_vod">مخزن مؤقت تكيفي للأفلام والحلقات (تجريبي)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">يستخدم ExoPlayer ذاكرة أقل مع الأفلام والحلقات. قد يعيد الرجوع للخلف تحميل الفيديو.</string>
+    <string name="livetv_sports_used_backup">استُخدم البديل</string>
 </resources>

@@ -2527,4 +2527,7 @@
         <item quantity="one">%d titolo</item>
         <item quantity="other">%d titoli</item>
     </plurals>
+    <string name="settings_playback_buffer_adaptive_vod">Buffer adattivo per film ed episodi (sperimentale)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer usa meno memoria con film ed episodi. Tornare indietro può ricaricare il video.</string>
+    <string name="livetv_sports_used_backup">Riserva usata</string>
 </resources>

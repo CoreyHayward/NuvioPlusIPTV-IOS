@@ -2294,4 +2294,7 @@
     <string name="stream_info_subtitle_source_addon">Doplněk</string>
     <string name="stream_info_subtitle_source_embedded">Vložené</string>
     <string name="stream_info_player_engine">Engine přehrávače</string>
+    <string name="settings_playback_buffer_adaptive_vod">Adaptivní vyrovnávací paměť pro filmy a díly (experimentální)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer používá u filmů a dílů méně paměti. Přetáčení zpět může video načíst znovu.</string>
+    <string name="livetv_sports_used_backup">Použita záloha</string>
 </resources>

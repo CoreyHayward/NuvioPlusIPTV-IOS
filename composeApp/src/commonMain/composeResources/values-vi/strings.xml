@@ -2597,4 +2597,7 @@
     <string name="subtitle_shadow_size">Kích thước bóng</string>
     <string name="subtitle_outline_width">Độ rộng viền</string>
     <string name="subtitle_reset_appearance">Đặt lại giao diện</string>
+    <string name="settings_playback_buffer_adaptive_vod">Bộ đệm thích ứng cho phim và tập (thử nghiệm)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer dùng ít bộ nhớ hơn với phim và tập. Tua lại có thể phải tải lại video.</string>
+    <string name="livetv_sports_used_backup">Đã dùng kênh dự phòng</string>
 </resources>

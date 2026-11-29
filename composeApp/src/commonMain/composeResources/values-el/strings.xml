@@ -2523,4 +2523,7 @@
     <string name="stream_info_subtitle_source_embedded">Ενσωματωμένο</string>
     <string name="stream_info_player_engine">Μηχανή αναπαραγωγής</string>
     <string name="stream_info_server">Διακομιστής</string>
+    <string name="settings_playback_buffer_adaptive_vod">Προσαρμοστική προσωρινή μνήμη για ταινίες και επεισόδια (πειραματικό)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">Το ExoPlayer χρησιμοποιεί λιγότερη μνήμη σε ταινίες και επεισόδια. Η επιστροφή πίσω μπορεί να ξαναφορτώσει το βίντεο.</string>
+    <string name="livetv_sports_used_backup">Χρησιμοποιήθηκε εφεδρικό</string>
 </resources>

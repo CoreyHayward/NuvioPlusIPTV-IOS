@@ -2592,4 +2592,7 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="library_watched_filter_watched">İzlendi</string>
     <string name="library_watched_filter_unwatched">İzlenmemiş</string>
     <string name="subtitle_outline_width">Dış çizgi genişliği</string>
+    <string name="settings_playback_buffer_adaptive_vod">Film ve bölümler için uyarlanabilir arabellek (deneysel)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer film ve bölümlerde daha az bellek kullanır. Geri sarmak videoyu yeniden yükleyebilir.</string>
+    <string name="livetv_sports_used_backup">Yedek kullanıldı</string>
 </resources>

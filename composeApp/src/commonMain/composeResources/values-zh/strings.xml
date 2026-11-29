@@ -2537,4 +2537,7 @@
     <string name="subtitle_shadow_opacity">阴影不透明度</string>
     <string name="subtitle_shadow_size">阴影大小</string>
     <string name="subtitle_reset_appearance">重置外观</string>
+    <string name="settings_playback_buffer_adaptive_vod">电影和剧集自适应缓冲（实验性）</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">播放电影和剧集时让 ExoPlayer 少用内存。后退可能需要重新加载视频。</string>
+    <string name="livetv_sports_used_backup">已用备用</string>
 </resources>

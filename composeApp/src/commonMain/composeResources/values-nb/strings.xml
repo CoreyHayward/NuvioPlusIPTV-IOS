@@ -2319,4 +2319,7 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="movie_status_rumored">Ryktet</string>
     <string name="movie_status_in_production">I produksjon</string>
     <string name="movie_status_post_production">Postproduksjon</string>
+    <string name="settings_playback_buffer_adaptive_vod">Adaptiv buffer for filmer og episoder (eksperimentell)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer bruker mindre minne på filmer og episoder. Spoling bakover kan laste videoen på nytt.</string>
+    <string name="livetv_sports_used_backup">Reserve brukt</string>
 </resources>

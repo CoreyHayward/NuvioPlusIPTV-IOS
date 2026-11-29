@@ -2480,4 +2480,7 @@
     <string name="stream_info_subtitle_source_embedded">Ugrađeno</string>
     <string name="stream_info_player_engine">Pogon reprodukcije</string>
     <string name="stream_info_server">Poslužitelj</string>
+    <string name="settings_playback_buffer_adaptive_vod">Prilagodljivi međuspremnik za filmove i epizode (eksperimentalno)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer troši manje memorije za filmove i epizode. Premotavanje unatrag može ponovno učitati video.</string>
+    <string name="livetv_sports_used_backup">Korištena rezerva</string>
 </resources>

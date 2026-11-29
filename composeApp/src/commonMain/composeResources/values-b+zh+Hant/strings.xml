@@ -2585,4 +2585,7 @@
     <string name="subtitle_shadow_size">陰影大小</string>
     <string name="subtitle_outline_width">外框寬度</string>
     <string name="subtitle_reset_appearance">重設外觀</string>
+    <string name="settings_playback_buffer_adaptive_vod">電影和劇集自動調整緩衝（實驗性）</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">播放電影和劇集時讓 ExoPlayer 少用記憶體。倒轉可能需要重新載入影片。</string>
+    <string name="livetv_sports_used_backup">已用備用</string>
 </resources>

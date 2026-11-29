@@ -2600,4 +2600,7 @@
     <string name="library_watched_filter_watched">Pozreté</string>
     <string name="library_watched_filter_unwatched">Nepozreté</string>
     <string name="subtitle_outline_width">Šírka obrysu</string>
+    <string name="settings_playback_buffer_adaptive_vod">Adaptívna vyrovnávacia pamäť pre filmy a diely (experimentálne)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer používa pri filmoch a dieloch menej pamäte. Pretáčanie späť môže video načítať znova.</string>
+    <string name="livetv_sports_used_backup">Použitá záloha</string>
 </resources>

@@ -1485,4 +1485,7 @@
     <string name="stream_info_subtitle_source_addon">Addon</string>
     <string name="stream_info_subtitle_source_embedded">Tertanam</string>
     <string name="stream_info_player_engine">Mesin Pemutar</string>
+    <string name="settings_playback_buffer_adaptive_vod">Buffer adaptif film dan episode (eksperimental)</string>
+    <string name="settings_playback_buffer_adaptive_vod_description">ExoPlayer memakai lebih sedikit memori untuk film dan episode. Mundur bisa memuat ulang video.</string>
+    <string name="livetv_sports_used_backup">Cadangan dipakai</string>
 </resources>
