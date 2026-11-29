@@ -369,6 +369,24 @@ object LiveTvClock {
     fun nowMs(): Long = kotlin.time.Clock.System.now().toEpochMilliseconds()
 }
 
+/** Relative to the player's subtitle style. Positive position offsets raise the captions. */
+data class LiveSubtitleAppearance(
+    val sizePercent: Int = 100,
+    val verticalOffsetPercent: Int = 0,
+) {
+    fun clamped() = copy(
+        sizePercent = sizePercent.coerceIn(SIZE_RANGE),
+        verticalOffsetPercent = verticalOffsetPercent.coerceIn(POSITION_RANGE),
+    )
+
+    companion object {
+        val SIZE_RANGE = 50..150
+        val POSITION_RANGE = -10..40
+        const val SIZE_STEP = 10
+        const val POSITION_STEP = 5
+    }
+}
+
 data class LiveTvSettings(
     val showInSidebar: Boolean = true,
     val showChannelNames: Boolean = true,
@@ -611,6 +629,7 @@ data class LiveTvSettings(
     val rewindAlways: Boolean = false,
     /** Turn closed captions on automatically when a channel has them. */
     val captionsByDefault: Boolean = false,
+    val subtitleAppearance: LiveSubtitleAppearance = LiveSubtitleAppearance(),
     /** On-screen clock while watching: "always", "panel" (only with the info panel) or "never". */
     val clockMode: String = "panel",
     /** Corner for the always-on clock: "top_left", "top_right", "bottom_left", "bottom_right". */

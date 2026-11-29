@@ -1,5 +1,14 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
+import com.nuvio.app.features.player.liveSubtitleValueLabel
+import nuvio.composeapp.generated.resources.livetv_captions_by_default
+import nuvio.composeapp.generated.resources.livetv_captions_by_default_description
+import nuvio.composeapp.generated.resources.livetv_subtitle_position
+import nuvio.composeapp.generated.resources.livetv_subtitle_position_description
+import nuvio.composeapp.generated.resources.livetv_subtitle_size
+import nuvio.composeapp.generated.resources.livetv_subtitle_size_description
+
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
@@ -545,6 +554,8 @@ private sealed interface LiveDialog {
     data object PastHours : LiveDialog
     data object StreamFormat : LiveDialog
     data object BackupOrder : LiveDialog
+    data object SubtitleSize : LiveDialog
+    data object SubtitlePosition : LiveDialog
     data class CatchupZone(val source: PlaylistSource) : LiveDialog
     data class PlaylistGuideShift(val source: PlaylistSource) : LiveDialog
     data class PlaylistCatchupShift(val source: PlaylistSource) : LiveDialog
@@ -880,7 +891,31 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
 
         SettingsSection(title = stringResource(Res.string.livetv_section_watching), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_subtitle_size),
+                    description = stringResource(Res.string.livetv_subtitle_size_description),
+                    isTablet = isTablet,
+                    trailingContent = { ValueLabel(liveSubtitleValueLabel(settings.subtitleAppearance.sizePercent, default = 100)) },
+                    onClick = { dialog = LiveDialog.SubtitleSize },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_subtitle_position),
+                    description = stringResource(Res.string.livetv_subtitle_position_description),
+                    isTablet = isTablet,
+                    trailingContent = { ValueLabel(liveSubtitleValueLabel(settings.subtitleAppearance.verticalOffsetPercent, default = 0)) },
+                    onClick = { dialog = LiveDialog.SubtitlePosition },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
                 if (!isIos) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.livetv_captions_by_default),
+                        description = stringResource(Res.string.livetv_captions_by_default_description),
+                        checked = settings.captionsByDefault,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(captionsByDefault = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
                         title = stringResource(Res.string.livetv_adaptive_buffer),
                         description = stringResource(Res.string.livetv_adaptive_buffer_description),
@@ -1620,6 +1655,20 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
             onDismiss = close,
         ) { v -> update { it.copy(epgPastHours = v) }; LiveTvRepository.refreshEpgOnly() }
         LiveDialog.BackupOrder -> BackupOrderDialog(onDismiss = close)
+        LiveDialog.SubtitleSize -> ChoiceDialog(
+            title = stringResource(Res.string.livetv_subtitle_size),
+            options = (LiveSubtitleAppearance.SIZE_RANGE step LiveSubtitleAppearance.SIZE_STEP)
+                .map { it to liveSubtitleValueLabel(it, default = 100) },
+            selected = settings.subtitleAppearance.sizePercent,
+            onDismiss = close,
+        ) { value -> update { it.copy(subtitleAppearance = it.subtitleAppearance.copy(sizePercent = value)) } }
+        LiveDialog.SubtitlePosition -> ChoiceDialog(
+            title = stringResource(Res.string.livetv_subtitle_position),
+            options = (LiveSubtitleAppearance.POSITION_RANGE step LiveSubtitleAppearance.POSITION_STEP)
+                .map { it to liveSubtitleValueLabel(it, default = 0) },
+            selected = settings.subtitleAppearance.verticalOffsetPercent,
+            onDismiss = close,
+        ) { value -> update { it.copy(subtitleAppearance = it.subtitleAppearance.copy(verticalOffsetPercent = value)) } }
         LiveDialog.StreamFormat -> ChoiceDialog(
             title = stringResource(Res.string.livetv_stream_format),
             options = listOf("auto" to "Auto", "ts" to "MPEG-TS", "m3u8" to "HLS (m3u8)"),

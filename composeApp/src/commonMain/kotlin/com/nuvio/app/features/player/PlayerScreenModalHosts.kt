@@ -4,6 +4,7 @@ import androidx.compose.runtime.Composable
 import com.nuvio.app.features.details.MetaDetailsUiState
 import com.nuvio.app.features.details.MetaVideo
 import com.nuvio.app.features.downloads.DownloadsRepository
+import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.p2p.P2pConsentDialog
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.features.streams.StreamItem
@@ -42,6 +43,8 @@ internal fun PlayerScreenModalHosts(
     selectedAddonSubtitleId: String?,
     isLoadingAddonSubtitles: Boolean,
     subtitleStyle: SubtitleStyleState,
+    liveSubtitleAppearance: LiveSubtitleAppearance?,
+    onLiveSubtitleAppearanceChanged: ((LiveSubtitleAppearance) -> LiveSubtitleAppearance) -> Unit,
     subtitleDelayMs: Int,
     selectedAddonSubtitle: AddonSubtitle?,
     subtitleAutoSyncState: SubtitleAutoSyncUiState,
@@ -153,6 +156,8 @@ internal fun PlayerScreenModalHosts(
         preferredSubtitleLanguage = playerSettings.preferredSubtitleLanguage,
         secondaryPreferredSubtitleLanguage = playerSettings.secondaryPreferredSubtitleLanguage,
         subtitleStyle = subtitleStyle,
+        liveSubtitleAppearance = liveSubtitleAppearance,
+        onLiveSubtitleAppearanceChanged = onLiveSubtitleAppearanceChanged,
         subtitleDelayMs = subtitleDelayMs,
         selectedAddonSubtitle = selectedAddonSubtitle,
         subtitleAutoSyncState = subtitleAutoSyncState,

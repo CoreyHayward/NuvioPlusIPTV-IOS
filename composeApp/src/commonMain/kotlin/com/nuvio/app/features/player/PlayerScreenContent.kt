@@ -25,6 +25,7 @@ import com.nuvio.app.core.ui.LocalFold
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.details.MetaScreenSettingsRepository
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.features.p2p.P2pStreamingEngine
 import com.nuvio.app.features.watched.WatchedRepository
@@ -79,6 +80,11 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
 
     val runtime = remember { PlayerScreenRuntime(args) }
     runtime.args = args
+    runtime.liveSubtitleAppearance = if (runtime.usesLiveSubtitleAppearance) {
+        LiveTvPreferences.subtitleAppearance.collectAsStateWithLifecycle(
+            initialValue = LiveTvPreferences.settings.value.subtitleAppearance,
+        ).value
+    } else null
 
     // The engine publishes a playback snapshot every 250ms. Reading the raw snapshot from this
     // scope would recompose the whole player subtree four times per second, so the values
