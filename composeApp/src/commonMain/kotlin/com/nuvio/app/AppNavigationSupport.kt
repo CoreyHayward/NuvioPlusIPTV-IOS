@@ -97,6 +97,7 @@ internal data class PosterActionTarget(
     val preview: MetaPreview,
     val libraryItem: LibraryItem? = null,
     val libraryListKey: String? = null,
+    val fromHome: Boolean = false,
 )
 
 internal fun PlayerLaunch.toExternalPlayerPlaybackRequest(): ExternalPlayerPlaybackRequest =

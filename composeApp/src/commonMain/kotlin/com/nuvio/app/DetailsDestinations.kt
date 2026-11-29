@@ -7,12 +7,14 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import com.nuvio.app.features.details.EpisodeDownloadPicker
 import com.nuvio.app.features.details.MetaDetailsScreen
 import com.nuvio.app.features.details.PersonDetailScreen
 import com.nuvio.app.features.details.TmdbEntityBrowseScreen
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.tmdb.TmdbEntityKind
 import com.nuvio.app.features.tmdb.TmdbService
+import com.nuvio.app.features.watchprogress.buildPlaybackVideoId
 import com.nuvio.app.navigation.DetailRoute
 import com.nuvio.app.navigation.EntityBrowseRoute
 import com.nuvio.app.navigation.NuvioNavigator
@@ -72,8 +74,28 @@ internal fun DetailsDestination(
     onPlayManually: ContentPlayAction,
     sharedTransitionScope: SharedTransitionScope,
     animatedVisibilityScope: AnimatedVisibilityScope,
+    onDownloadEpisode: ContentPlayAction? = null,
 ) {
     val onBack = rememberGuardedPopBackStack(navController, route)
+    if (route.chooseDownloadEpisode && onDownloadEpisode != null) {
+        EpisodeDownloadPicker(
+            type = route.type,
+            id = route.id,
+            title = route.title,
+            onBack = onBack,
+            onChoose = { meta, episode ->
+                val videoId = episode.id.ifBlank {
+                    buildPlaybackVideoId(meta.id, episode.season, episode.episode)
+                }
+                onDownloadEpisode(
+                    meta.type, videoId, meta.id, meta.type, meta.name, meta.logo, meta.poster,
+                    meta.background, episode.season, episode.episode, episode.title, episode.thumbnail,
+                    episode.overview, null,
+                )
+            },
+        )
+        return
+    }
     val onOpenMeta = rememberOpenMeta(navController)
     val directorRole = stringResource(Res.string.person_role_director)
     val writerRole = stringResource(Res.string.person_role_writer)
