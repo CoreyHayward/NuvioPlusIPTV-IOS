@@ -34,6 +34,7 @@ import com.nuvio.app.features.player.skip.internalSkipAction
 import com.nuvio.app.features.player.skip.intervalsAtSeekPositions
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
 import com.nuvio.app.features.livetv.player.LiveFallback
+import com.nuvio.app.features.livetv.sports.sportsFeedFailures
 import com.nuvio.app.features.servers.ServerPlayback
 import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.streams.BingeGroupCacheRepository
@@ -1134,6 +1135,7 @@ private suspend fun PlayerScreenRuntime.applyLiveFallback(fallback: LiveFallback
     }
     controlsVisible = true
     fallback.switchedFrom?.let { from ->
+        sportsFeedFailures.switchedToBackup(profileId, from.key)
         NuvioToastController.show(getString(Res.string.livetv_switched_to_backup, from.name, fallback.channel.name))
     }
 }

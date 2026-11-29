@@ -106,6 +106,8 @@ import com.nuvio.app.features.livetv.sports.SportsEvent
 import com.nuvio.app.features.livetv.sports.SportsChannelRowInfo
 import com.nuvio.app.features.livetv.sports.SportsMatcher
 import com.nuvio.app.features.livetv.sports.SportsQualitySource
+import com.nuvio.app.features.livetv.sports.sportsFeedFailures
+import com.nuvio.app.features.livetv.sports.sportsFailedChannelRows
 import com.nuvio.app.features.livetv.sports.sportsGameChannelRows
 import com.nuvio.app.features.livetv.sports.SportsRecordings
 import com.nuvio.app.features.livetv.sports.SportsRepository
@@ -139,6 +141,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_record
 import nuvio.composeapp.generated.resources.livetv_sports_remind
 import nuvio.composeapp.generated.resources.livetv_sports_reminded
 import nuvio.composeapp.generated.resources.livetv_sports_showing_it
+import nuvio.composeapp.generated.resources.livetv_sports_used_backup
 import nuvio.composeapp.generated.resources.livetv_sports_watch_on
 import nuvio.composeapp.generated.resources.livetv_sports_watch_live_channel
 import nuvio.composeapp.generated.resources.livetv_sports_your_pick
@@ -306,9 +309,18 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
     val sides = ev.ordered(sport)
     val hide = settings.hideScores
     val showScore = ev.hasScore && !hide
-    val matches = allMatches[ev.id].orEmpty()
+    val gameMatches = allMatches[ev.id].orEmpty()
+    val failureHistory by sportsFeedFailures.changes.collectAsStateWithLifecycle()
+    val profileId by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    val failedKeys = remember(failureHistory, profileId, now / 15_000L) {
+        sportsFeedFailures.recentKeys(profileId, failureHistory)
+    }
+    val (failedMatches, matches) = remember(gameMatches, failedKeys) {
+        if (failedKeys.isEmpty()) emptyList<ChannelMatch>() to gameMatches
+        else gameMatches.partition { it.channel.key in failedKeys }
+    }
     // Recording and "fix channel" work on your own playlists' channels, not on an addon's streams.
-    val ownChannels = remember(matches) { matches.filter { it.channel.sourceId != SportsAddonSource.SOURCE_ID } }
+    val ownChannels = remember(gameMatches) { gameMatches.filter { it.channel.sourceId != SportsAddonSource.SOURCE_ID } }
     // Your sports addons (HighFly, StremVerse…): streams for this game, or replays once it's over.
     androidx.compose.runtime.DisposableEffect(ev.id, ev.state == GameState.POST) {
         repo.openGame(ev)
@@ -359,9 +371,15 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
     val channelRows = remember(matches, channelQuality, settings.bestChannelFirst, channelRanking) {
         sportsGameChannelRows(matches, channelQuality, settings.bestChannelFirst, channelRanking)
     }
+    val suggestedRows = remember(channelRows, failedMatches, channelQuality) {
+        if (failedMatches.isEmpty()) channelRows else channelRows + sportsFailedChannelRows(failedMatches, channelQuality)
+    }
     val strip = remember(known, follows, ev.id, ev.leagueId, ev.startMs, now / 60_000L) { stripGames(ev, known, follows, now) }
     // What each channel's guide has on now (for its guide line), checked again every minute.
-    val guideKeys = remember(channelRows) { channelRows.map { it.match.channel }.filter { it.sourceId != SportsAddonSource.SOURCE_ID }.map { it.key } }
+    val guideKeys = remember(suggestedRows) {
+        suggestedRows.asSequence().map { it.match.channel }.filter { it.sourceId != SportsAddonSource.SOURCE_ID }
+            .map { it.key }.sorted().toList()
+    }
     val guideNow by produceState<Map<String, EpgProgram?>>(emptyMap(), guideKeys) {
         while (true) {
             value = runCatching { repo.nowAndNext(guideKeys).mapValues { it.value.now } }.getOrDefault(value)
@@ -424,12 +442,12 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
         }
         // ---- the scoreboard, in the teams' colours
         item(key = "head") {
-            Scoreboard(ev, sides, follows, tables, extras, matches, now, use24h, hide, onTeam = { teamSheet = it })
+            Scoreboard(ev, sides, follows, tables, extras, gameMatches, now, use24h, hide, onTeam = { teamSheet = it })
         }
         // ---- Watch (or play the replay), Multiview, and the game's other actions
         item(key = "actions") {
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
-                val firstChannel = matches.firstOrNull()
+                val firstChannel = matches.firstOrNull() ?: gameMatches.firstOrNull()
                 val firstReplay = replays.firstOrNull()
                 val main: Pair<String, () -> Unit>? = when {
                     ev.state == GameState.POST && firstReplay != null -> (if (firstReplay.how.startsWith("Full game") || firstReplay.how.startsWith(SportsVideos.Kind.REPLAY.label)) "Play full replay" else "Play " + firstReplay.how.substringBefore(" · ").lowercase()) to { playVideo(firstReplay) }
@@ -459,7 +477,7 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
                 }
                 Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
                     if (ev.state == GameState.POST) {
-                        FinishedGameLiveChannelAction(ev, now, matches, hasChannels, actions.onPlay)
+                        FinishedGameLiveChannelAction(ev, now, gameMatches, hasChannels, actions.onPlay)
                     }
                     if (ev.state != GameState.POST && ev.hasTime) {
                         Chip(label = stringResource(if (reminded) Res.string.livetv_sports_reminded else Res.string.livetv_sports_remind), selected = reminded, onClick = { repo.toggleReminder(ev) })
@@ -481,7 +499,7 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
                     }
                     if (hasChannels) Chip(label = stringResource(Res.string.livetv_sports_fix_channel), selected = false, onClick = { fixing = true })
                     if (league != null && repo.mayHaveTable(league)) Chip(label = "Table", selected = false, onClick = { actions.onOpenLeague(league) })
-                    if (matches.size > 1) {
+                    if (gameMatches.size > 1) {
                         Chip(label = "🌐 " + ChannelRegions.shortName(settings.channelRegion), selected = settings.channelRegion.isNotBlank(), onClick = { regionPick = true })
                     }
                 }
@@ -519,9 +537,9 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
                 }
             }
             // Your channels, folded into one line (open it for Watch from start).
-            if (channelRows.isNotEmpty()) {
+            if (suggestedRows.isNotEmpty()) {
                 item(key = "channels-fold") {
-                    val fromStart = channelRows.count { it.hasCatchup }
+                    val fromStart = suggestedRows.count { it.hasCatchup }
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(tokens.shapes.card).background(tokens.colors.surface)
                             .clickable(onClickLabel = if (channelsOpen) "Close" else "Open") { channelsOpen = !channelsOpen }
@@ -531,7 +549,7 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
                     ) {
                         Icon(Icons.Filled.LiveTv, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(20.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Shown on ${channelRows.size} of your channel${if (channelRows.size == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                            Text("Shown on ${suggestedRows.size} of your channel${if (suggestedRows.size == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
                             Text(
                                 if (fromStart > 0) "$fromStart can play it from the start · hold a channel for Watch from start" else "Hold a channel for more",
                                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
@@ -547,12 +565,12 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                     SectionHeading(stringResource(Res.string.livetv_sports_watch_on).uppercase(), null, modifier = Modifier.weight(1f))
                     if (matching) NuvioLoadingIndicator(size = NuvioTokens.Space.s16)
-                    if (matches.isNotEmpty()) {
+                    if (gameMatches.isNotEmpty()) {
                         GameSourceOrderButton(liveSettings, playlistNames, gameAddons, LiveTvPreferences::updateSettings)
                     }
                 }
             }
-            if (channelRows.isEmpty()) {
+            if (suggestedRows.isEmpty()) {
                 item(key = "channels-none") {
                     Text(
                         if (!hasChannels) "Add a playlist in Live TV settings to watch games." else if (matching) "Looking through your channels…" else stringResource(Res.string.livetv_sports_no_channels),
@@ -562,7 +580,7 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
             }
         }
         if (ev.state != GameState.POST || channelsOpen) {
-            items(channelRows, key = { "c:" + it.match.channel.key }) { row ->
+            items(suggestedRows, key = { "c:" + it.match.channel.key }) { row ->
                 val m = row.match
                 val guide = if (m.channel.sourceId == SportsAddonSource.SOURCE_ID || ev.state == GameState.POST) null else guideLine(ev, m, guideNow[m.channel.key], now, use24h)
                 SportsChannelRow(
@@ -608,7 +626,7 @@ private fun GameBody(ev: SportsEvent, actions: SportsActions, onPickGame: (Sport
     }
     if (fixing) FixChannelDialog(ev, ownChannels, onDismiss = { fixing = false })
     if (regionPick) {
-        RegionDialog(matches.map { SportsMatcher.channelRegionCode(it.channel) }, settings.channelRegion, onPick = { repo.updateSettings { s -> s.copy(channelRegion = it) }; regionPick = false }, onDismiss = { regionPick = false })
+        RegionDialog(gameMatches.map { SportsMatcher.channelRegionCode(it.channel) }, settings.channelRegion, onPick = { repo.updateSettings { s -> s.copy(channelRegion = it) }; regionPick = false }, onDismiss = { regionPick = false })
     }
     channelMenu?.let { m -> ChannelMenuSheet(ev, m, actions, onDismiss = { channelMenu = null }) }
     teamSheet?.let { t -> TeamSheet(t, actions, onDismiss = { teamSheet = null }) }
@@ -816,6 +834,7 @@ internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = nul
                 }
             }
             when {
+                row.usedBackup -> SportsBadge(stringResource(Res.string.livetv_sports_used_backup), tokens.colors.surfaceElevated, tokens.colors.textSecondary)
                 m.score >= 150 -> SportsBadge(stringResource(Res.string.livetv_sports_your_pick), tokens.colors.accent, tokens.colors.onAccent)
                 // The guide line says it already; only "maybe" stays next to it.
                 m.sure && guide == null && ev?.state != GameState.POST -> SportsBadge(stringResource(Res.string.livetv_sports_showing_it), Color(0xFF2E9E5B))

@@ -469,6 +469,7 @@
     <string name="livetv_sports_pick_channel">Choisir la bonne chaîne…</string>
     <string name="livetv_sports_not_this_channel">Pas cette chaîne</string>
     <string name="livetv_sports_showing_it">LE DIFFUSE</string>
+    <string name="livetv_sports_used_backup">Secours utilisé</string>
     <string name="livetv_sports_maybe">PEUT-ÊTRE</string>
     <string name="livetv_sports_your_pick">VOTRE CHOIX</string>
     <string name="livetv_sports_record">Enregistrer</string>
