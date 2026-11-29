@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.multiview
 
 import android.app.Application
+import android.content.Intent
 import android.media.AudioManager
 import android.os.Looper
 import android.util.Base64
@@ -8,6 +9,9 @@ import android.view.SurfaceView
 import android.view.TextureView
 import android.view.View
 import androidx.media3.common.Player
+import androidx.media3.common.C
+import androidx.media3.common.Format
+import androidx.media3.common.MimeTypes
 import androidx.media3.common.VideoSize
 import androidx.media3.common.audio.AudioFocusRequestCompat
 import androidx.media3.common.util.UnstableApi
@@ -15,6 +19,8 @@ import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.HttpDataSource
 import androidx.media3.datasource.okhttp.OkHttpDataSource
 import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.audio.AudioSink
+import androidx.media3.exoplayer.audio.MediaCodecAudioRenderer
 import com.nuvio.app.features.livetv.model.DrmInfo
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
@@ -51,6 +57,41 @@ import kotlin.test.assertTrue
 @Config(sdk = [34], application = Application::class)
 @androidx.annotation.OptIn(UnstableApi::class)
 class MultiviewAndroidPlayerTest {
+    @Test
+    @Config(sdk = [28])
+    @Suppress("DEPRECATION")
+    fun audioSinkStaysPcmOnlyOnAnHdmiRoute() {
+        val context = RuntimeEnvironment.getApplication()
+        // The pre-33 compatibility receiver checks this manifest permission when it registers.
+        Shadows.shadowOf(context).grantPermissions("${context.packageName}.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION")
+        val hdmi = Intent(AudioManager.ACTION_HDMI_AUDIO_PLUG)
+            .putExtra(AudioManager.EXTRA_AUDIO_PLUG_STATE, 1)
+            .putExtra(AudioManager.EXTRA_ENCODINGS, intArrayOf(C.ENCODING_PCM_16BIT, C.ENCODING_AC3))
+            .putExtra(AudioManager.EXTRA_MAX_CHANNEL_COUNT, 8)
+        context.sendStickyBroadcast(hdmi)
+        val owner = AndroidMultiviewPlayer(context, mayPlayChannel = { true })
+        try {
+            val player = ReflectionHelpers.callInstanceMethod<ExoPlayer>(owner, "buildPlayer")
+            try {
+                val renderer = (0 until player.rendererCount).map(player::getRenderer)
+                    .filterIsInstance<MediaCodecAudioRenderer>().first()
+                val sink = ReflectionHelpers.getField<AudioSink>(renderer, "audioSink")
+                val ac3 = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_AC3)
+                    .setChannelCount(6).setSampleRate(48_000).build()
+                val pcm = Format.Builder().setSampleMimeType(MimeTypes.AUDIO_RAW)
+                    .setPcmEncoding(C.ENCODING_PCM_16BIT).setChannelCount(2).setSampleRate(48_000).build()
+
+                assertEquals(AudioSink.SINK_FORMAT_UNSUPPORTED, sink.getFormatSupport(ac3))
+                assertEquals(AudioSink.SINK_FORMAT_SUPPORTED_DIRECTLY, sink.getFormatSupport(pcm))
+            } finally {
+                player.release()
+            }
+        } finally {
+            owner.release()
+            context.removeStickyBroadcast(hdmi)
+        }
+    }
+
     @Test
     fun clearKeyHexPairsBecomeAValidTemporaryKeySet() {
         val bytes = assertNotNull(multiviewClearKeyJson("00112233445566778899aabbccddeeff:ffeeddccbbaa99887766554433221100"))
