@@ -37,6 +37,13 @@ private fun readMeasuredQuality(value: String?): SportsChannelQuality? {
         result.groupValues[3].toFloatOrNull())
 }
 
+/** A retune can expose the same dimensions before its frame rate is known. */
+internal fun retainMeasuredSportsFrameRate(cached: String?, observed: String): String {
+    if (cached == null || !cached.startsWith("$observed · ")) return observed
+    val previous = readMeasuredQuality(cached) ?: return observed
+    return if (previous.frameRate > 0f) previous.label else observed
+}
+
 /** Keep the matcher's existing coarse grades for selecting possible channels and the Watch button. */
 internal fun matchQualityTier(cached: String): String {
     val height = readMeasuredQuality(cached)?.height ?: return cached
