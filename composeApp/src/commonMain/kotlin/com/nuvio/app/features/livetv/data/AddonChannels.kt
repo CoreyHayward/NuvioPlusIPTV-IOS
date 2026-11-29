@@ -2,7 +2,8 @@ package com.nuvio.app.features.livetv.data
 
 import com.nuvio.app.features.addons.AddonCatalog
 import com.nuvio.app.features.addons.ManagedAddon
-import com.nuvio.app.features.addons.httpGetText
+import com.nuvio.app.core.network.API_RESPONSE_MAX_BYTES
+import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.model.LiveTvLoadReport
@@ -37,8 +38,16 @@ object AddonChannels {
 
     /** At most this many channels from one list (a runaway add-on can't fill the phone's memory). */
     private const val MAX_CHANNELS = 30_000
-    /** Pages read per group (or per list, when it has no groups). */
-    private const val MAX_PAGES = 60
+    /** Pages read per group (or per list, when it has no groups): enough for a 30,000 list at 200 a page. */
+    private const val MAX_PAGES = 150
+    /** Channels asked for per page from add-ons whose lists take a "limit" (PenguPlay's 200 otherwise). */
+    private const val PAGE_LIMIT = 2000
+    /**
+     * Background requests (lists, guides) to one add-on server per minute. Add-ons on the internet
+     * limit how often they're asked (PenguPlay: 15 a minute); this stays under that and leaves room
+     * for tuning channels, which never wait. Add-ons on this device or the home network aren't paced.
+     */
+    private const val BACKGROUND_PER_MINUTE = 12
     /** Groups read at the same time: quick, without swamping an add-on running on this device. */
     private const val PARALLEL = 4
     /** How long a channel's links are reused (switching back, retrying) before asking again. */
@@ -104,33 +113,60 @@ object AddonChannels {
      * own guide.
      */
     suspend fun download(pl: PlaylistSource, emit: (String) -> Unit): Downloaded {
-        val manifest = try { getJson(manifestUrl(pl.url)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { throw unreachable(pl.name, e) }
+        val manifest = try { fetch(manifestUrl(pl.url)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) {
+            LiveTvLoadReport.add("Add-on list \"${pl.name}\": the add-on's details couldn't be read (${reason(e)})")
+            throw unreachable(pl.name, e)
+        }
         val catalog = (manifest["catalogs"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
             .firstOrNull { it.str("id") == pl.addonCatalog && it.str("type").equals(pl.addonType, true) }
             ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
         val genres = genreOptions(catalog)
+        val limit = pageLimit(catalog)
         val totalLock = Mutex()
-        val seenTotal = HashSet<String>()
+        var seenTotal = HashSet<String>()
         var failures = 0
+        var firstError: Throwable? = null
         val gate = Semaphore(PARALLEL)
-        val groups: List<Pair<String, List<Meta>>> = coroutineScope {
+        var groups: List<Pair<String, List<Meta>>> = coroutineScope {
             (genres.ifEmpty { listOf<String?>(null) }).map { genre ->
                 async {
                     gate.withPermit {
                         val result = try {
-                            Result.success(readAll(pl, genre, seenTotal, totalLock))
+                            Result.success(readAll(pl, genre, seenTotal, totalLock, limit = limit))
                         } catch (e: kotlinx.coroutines.CancellationException) {
                             throw e
                         } catch (e: Throwable) {
                             Result.failure(e)
                         }
-                        if (result.isFailure) totalLock.withLock { failures++ }
+                        result.exceptionOrNull()?.let { e -> totalLock.withLock { failures++; if (firstError == null) firstError = e } }
                         (genre ?: "") to result.getOrDefault(emptyList())
                     }
                 }
             }.awaitAll()
         }
-        if (groups.all { it.second.isEmpty() } && failures > 0) throw unreachable(pl.name, null)
+        firstError?.let {
+            LiveTvLoadReport.add("Add-on list \"${pl.name}\": $failures of ${genres.size.coerceAtLeast(1)} request(s) failed (${reason(it)})")
+        }
+        // Nothing came back the usual way, but the list can also be asked for one day (lists with
+        // their own guide, like PenguPlay's "Channels - TV"): that answer lists the same channels.
+        if (groups.all { it.second.isEmpty() } && "date" in extraNames(catalog)) {
+            seenTotal = HashSet()
+            val byDay = try {
+                Result.success(readAll(pl, null, seenTotal, totalLock, date = utcDate(LiveTvClock.nowMs()), limit = limit))
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                Result.failure(e)
+            }
+            val metas = byDay.getOrDefault(emptyList())
+            LiveTvLoadReport.add("Add-on list \"${pl.name}\": asked for today's list instead: " +
+                (byDay.exceptionOrNull()?.let { "failed too (${reason(it)})" } ?: "${metas.size} channels"))
+            if (metas.isNotEmpty()) {
+                groups = listOf("" to metas)
+                failures = 0
+            } else if (byDay.isFailure) failures++
+        }
+        if (groups.all { it.second.isEmpty() } && failures > 0) throw unreachable(pl.name, firstError)
         val order = ArrayList<String>()
         var count = 0
         emit("#EXTM3U")
@@ -166,16 +202,29 @@ object AddonChannels {
     }
 
     /** Every page of one group (or of the whole list): until a page is empty or brings nothing new. */
-    private suspend fun readAll(pl: PlaylistSource, genre: String?, seenTotal: MutableSet<String>, totalLock: Mutex): List<Meta> {
+    private suspend fun readAll(
+        pl: PlaylistSource, genre: String?, seenTotal: MutableSet<String>, totalLock: Mutex,
+        date: String? = null, limit: Int? = null
+    ): List<Meta> {
         val list = ArrayList<Meta>()
         val seen = HashSet<String>()
         var skip = 0
         for (page in 0 until MAX_PAGES) {
             val extra = buildList {
                 genre?.let { add("genre" to it) }
-                if (skip > 0) add("skip" to skip.toString())
+                date?.let { add("date" to it) }
+                if (skip > 0 || limit != null) add("skip" to skip.toString())
+                limit?.let { add("limit" to it.toString()) }
             }
-            val metas = (getJson(catalogUrl(pl.url, pl.addonType, pl.addonCatalog, extra))["metas"] as? JsonArray).orEmpty()
+            val obj = try { fetch(catalogUrl(pl.url, pl.addonType, pl.addonCatalog, extra)) } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                if (page == 0) throw e
+                // A later page that fails: keep the channels already read instead of losing the whole list.
+                LiveTvLoadReport.add("Add-on list \"${pl.name}\"${genre?.let { " ($it)" } ?: ""}: page ${page + 1} couldn't be read (${reason(e)}); kept the ${list.size} channels read before it")
+                break
+            }
+            val metas = (obj["metas"] as? JsonArray) ?: (obj["metasDetailed"] as? JsonArray) ?: JsonArray(emptyList())
             var added = 0
             var full = false
             for (el in metas) {
@@ -203,8 +252,8 @@ object AddonChannels {
 
     /** Days asked for at most (an add-on usually has a day or two, a few have a week). */
     private const val MAX_GUIDE_DAYS = 8
-    /** Pages read per day, for guides that come in pages. */
-    private const val MAX_GUIDE_PAGES = 40
+    /** Pages read per day, for guides that come in pages (30,000 channels at 200 a page). */
+    private const val MAX_GUIDE_PAGES = 150
     private const val DAY_MS = 24 * 60 * 60_000L
 
     /**
@@ -217,6 +266,9 @@ object AddonChannels {
         if (!hint.equals("true", true)) return false
         return "date" in extraNames(catalog)
     }
+
+    /** Channels to ask for per page: lots at once when the list takes a "limit", else the add-on's own page size. */
+    private fun pageLimit(catalog: JsonObject): Int? = if ("limit" in extraNames(catalog)) PAGE_LIMIT else null
 
     private fun extraNames(catalog: JsonObject): Set<String> {
         val names = HashSet<String>()
@@ -237,11 +289,11 @@ object AddonChannels {
      * shows were written. Throws when the add-on couldn't be reached at all.
      */
     suspend fun writeGuide(pl: PlaylistSource, fromMs: Long, toMs: Long, emit: (String) -> Unit): Int {
-        val manifest = try { getJson(manifestUrl(pl.url)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { throw unreachable(pl.name, e) }
+        val manifest = try { fetch(manifestUrl(pl.url)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { throw unreachable(pl.name, e) }
         val catalog = (manifest["catalogs"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
             .firstOrNull { it.str("id") == pl.addonCatalog && it.str("type").equals(pl.addonType, true) }
             ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
-        val paged = "skip" in extraNames(catalog)
+        val limit = pageLimit(catalog)
         var d = fromMs - fromMs.mod(DAY_MS)
         val channels = LinkedHashMap<String, Pair<String, String?>>()
         val shows = HashMap<String, MutableMap<Long, Show>>()
@@ -254,25 +306,32 @@ object AddonChannels {
             val before = shows.values.sumOf { it.size }
             var skip = 0
             var gotDay = false
-            for (page in 0 until (if (paged) MAX_GUIDE_PAGES else 1)) {
+            // A day's guide can come in pages like the list (PenguPlay: 200 channels a page), even
+            // when the add-on doesn't say so: asked until a page is empty, repeats or fails.
+            val dayIds = HashSet<String>()
+            for (page in 0 until MAX_GUIDE_PAGES) {
                 val extra = buildList {
                     add("date" to date)
-                    if (skip > 0) add("skip" to skip.toString())
+                    if (skip > 0 || limit != null) add("skip" to skip.toString())
+                    limit?.let { add("limit" to it.toString()) }
                 }
                 val obj = try {
-                    getJson(catalogUrl(pl.url, pl.addonType, pl.addonCatalog, extra))
+                    fetch(catalogUrl(pl.url, pl.addonType, pl.addonCatalog, extra))
                 } catch (e: kotlinx.coroutines.CancellationException) {
                     throw e
                 } catch (e: Throwable) {
                     lastError = e
+                    if (page > 0) LiveTvLoadReport.add("Add-on guide \"${pl.name}\" $date: page ${page + 1} couldn't be read (${reason(e)}); kept the pages before it")
                     break
                 }
                 gotDay = true
                 val metas = (obj["metasDetailed"] as? JsonArray) ?: (obj["metas"] as? JsonArray) ?: JsonArray(emptyList())
                 if (metas.isEmpty()) break
+                var newIds = 0
                 for (el in metas) {
                     val m = el as? JsonObject ?: continue
                     val id = m.str("id")?.trim()?.ifBlank { null } ?: continue
+                    if (dayIds.add(id)) newIds++
                     if (id !in channels) channels[id] = m.str("name")?.trim().orEmpty() to
                         (m.str("logo")?.ifBlank { null } ?: m.str("poster"))?.trim()?.ifBlank { null }
                     val videos = m["videos"] as? JsonArray ?: continue
@@ -291,6 +350,7 @@ object AddonChannels {
                         )
                     }
                 }
+                if (newIds == 0) break
                 skip += metas.size
             }
             if (gotDay) answered++
@@ -300,7 +360,10 @@ object AddonChannels {
             d += DAY_MS
             days++
         }
-        if (answered == 0) throw unreachable(pl.name, lastError)
+        if (answered == 0) {
+            LiveTvLoadReport.add("Add-on guide \"${pl.name}\": no day could be read (${lastError?.let { reason(it) } ?: "no answer"})")
+            throw unreachable(pl.name, lastError)
+        }
         var count = 0
         emit("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<tv>\n")
         for ((id, info) in channels) {
@@ -410,7 +473,7 @@ object AddonChannels {
     private suspend fun fetchLinks(r: Ref, listName: String): List<Link> {
         val (path, query) = split(r.base)
         val url = "$path/stream/${enc(r.type)}/${enc(r.id)}.json$query"
-        val obj = try { getJson(url) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { throw unreachable(listName, e) }
+        val obj = try { fetch(url, background = false) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { throw unreachable(listName, e) }
         return (obj["streams"] as? JsonArray).orEmpty().mapNotNull { el ->
             val s = el as? JsonObject ?: return@mapNotNull null
             val link = s.str("url")?.trim()?.takeIf { it.startsWith("http://") || it.startsWith("https://") } ?: return@mapNotNull null
@@ -425,6 +488,19 @@ object AddonChannels {
     /** The message for a link that couldn't be got (the player and Multiview show it). */
     fun failureMessage(e: Throwable, channel: LiveChannel): String =
         (e as? AddonLinkException)?.message ?: unreachable(channel.sourceName.ifBlank { "this add-on" }, e).message.orEmpty()
+
+    /** Why a request to an add-on failed, in a few words for the report. */
+    private fun reason(e: Throwable): String {
+        val kind = e::class.simpleName.orEmpty()
+        return when {
+            e is TooManyRequests -> "asked too often"
+            kind.contains("Timeout", true) || kind.contains("InterruptedIO") -> "no answer in time"
+            kind.contains("Connect") -> "couldn't connect"
+            kind.contains("UnknownHost") -> "address not found"
+            e is kotlinx.serialization.SerializationException -> "answer wasn't readable"
+            else -> e.message?.takeIf { it.isNotBlank() }?.take(120) ?: kind
+        }
+    }
 
     private fun unreachable(listName: String, cause: Throwable?): AddonLinkException {
         if (cause is AddonLinkException) return cause
@@ -456,5 +532,89 @@ object AddonChannels {
 
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
-    private suspend fun getJson(url: String): JsonObject = json.parseToJsonElement(httpGetText(url)).jsonObject
+    // ------------------------------------------------------------------ pacing
+
+    /** The add-on said it's being asked too often ("too many requests"). */
+    private class TooManyRequests(val retryAfterSec: Long?) : Exception("HTTP 429")
+
+    private val paceLock = Mutex()
+    /** Request times per add-on server (last minute), and when a server that said "too many" may be asked again. */
+    private val recent = HashMap<String, ArrayDeque<Long>>()
+    private val holdUntil = HashMap<String, Long>()
+    private val gates = HashMap<String, Mutex>()
+
+    private fun hostOf(url: String): String =
+        runCatching { io.ktor.http.Url(url).host.lowercase() }.getOrNull()?.ifBlank { null } ?: url
+
+    /** An add-on on this device or the home network (CNCVerse Bridge…): asked as fast as it answers. */
+    private fun isLocal(host: String): Boolean =
+        host == "localhost" || host == "::1" || host.startsWith("127.") || host.startsWith("10.") ||
+            host.startsWith("192.168.") || Regex("^172\\.(1[6-9]|2\\d|3[01])\\.").containsMatchIn(host) || host.endsWith(".local")
+
+    private fun prune(q: ArrayDeque<Long>, now: Long) { while (q.isNotEmpty() && now - q.first() >= 60_000L) q.removeFirst() }
+
+    /** Waits until a background request to [host] keeps it under its limit, then counts it. */
+    private suspend fun pace(host: String) {
+        if (isLocal(host)) return
+        val gate = paceLock.withLock { gates.getOrPut(host) { Mutex() } }
+        gate.withLock {
+            while (true) {
+                val wait = paceLock.withLock {
+                    val now = LiveTvClock.nowMs()
+                    val hold = (holdUntil[host] ?: 0L) - now
+                    if (hold > 0) return@withLock hold
+                    val q = recent.getOrPut(host) { ArrayDeque() }
+                    prune(q, now)
+                    if (q.size < BACKGROUND_PER_MINUTE) { q.addLast(now); 0L } else q.first() + 60_000L - now + 50
+                }
+                if (wait <= 0) return
+                kotlinx.coroutines.delay(wait)
+            }
+        }
+    }
+
+    /**
+     * One request to an add-on. Background ones (lists, guides) are paced per server, wait and
+     * try again when the add-on says "too many requests", and try once more after any other
+     * failure (some add-ons miss the odd request). Tuning a channel ([background] false) never waits.
+     */
+    private suspend fun fetch(url: String, background: Boolean = true): JsonObject {
+        val host = hostOf(url)
+        var busyTries = 0
+        var retried = false
+        while (true) {
+            if (background) pace(host) else paceLock.withLock {
+                val now = LiveTvClock.nowMs()
+                recent.getOrPut(host) { ArrayDeque() }.also { prune(it, now) }.addLast(now)
+            }
+            try {
+                return getJson(url)
+            } catch (e: TooManyRequests) {
+                val wait = (e.retryAfterSec ?: 20L).coerceIn(5L, 60L) * 1000L
+                paceLock.withLock { holdUntil[host] = LiveTvClock.nowMs() + wait }
+                if (!background || ++busyTries > 3) throw e
+                LiveTvLoadReport.add("Add-on at $host: asked too often, waiting ${wait / 1000} s")
+            } catch (e: kotlinx.coroutines.CancellationException) {
+                throw e
+            } catch (e: Throwable) {
+                if (!background || retried) throw e
+                retried = true
+                kotlinx.coroutines.delay(3_000L)
+            }
+        }
+    }
+
+    private suspend fun getJson(url: String): JsonObject {
+        val r = httpRequestRaw(
+            method = "GET", url = url, headers = mapOf("Accept" to "application/json"), body = "",
+            maxResponseBodyBytes = API_RESPONSE_MAX_BYTES
+        )
+        if (r.status == 429) {
+            val after = r.headers.entries.firstOrNull { it.key.equals("Retry-After", true) }?.value?.trim()?.toLongOrNull()
+            throw TooManyRequests(after)
+        }
+        if (r.status !in 200..299) throw IllegalStateException("HTTP ${r.status}")
+        if (r.body.isBlank()) throw IllegalStateException("Empty response")
+        return json.parseToJsonElement(r.body).jsonObject
+    }
 }

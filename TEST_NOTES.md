@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Add-on channel lists (PenguPlay's "Channels - TV" and others): the whole list loads, not just the first 200 channels, and the add-on's own guide covers every channel, page by page. Requests to add-ons on the internet are spaced out to stay under their limits (PenguPlay allows 15 a minute), so a big list can take a few minutes to update in the background; tuning a channel never waits. If an add-on says it's being asked too often, the app waits and carries on; any other failed request is tried once more, and a page that still fails keeps everything read before it. Add-ons that offer bigger pages ("limit") are asked for 2,000 channels at a time. The app log says why an add-on failed
 - Add-on channel lists with their own guide (Stremio's native EPG, like PenguPlay's "Channels - TV") now fill the guide with the add-on's own schedule, matched to each channel exactly; name matching only fills in channels the add-on has no schedule for. Lists added before this pick it up after Update now
 - Add-on channel lists (like CNCVerse Bridge's) are saved properly again: their channels were written on one line, so the list came up empty
 - Subtitle size and position for Live TV and catch-up (Settings › Live TV › Watching, or the player's subtitle menu), separate from movies; Android's automatic closed captions switch now shows in Watching
