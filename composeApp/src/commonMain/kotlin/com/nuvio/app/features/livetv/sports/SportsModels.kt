@@ -224,6 +224,8 @@ data class SportsSettings(
     val showHighlights: Boolean = true,
     /** A finished game's page lists condensed games. */
     val showCondensed: Boolean = true,
+    val autoCheckChannels: Boolean = false,
+    val checkChannelsDuringPlayback: Boolean = false,
 ) {
     fun toJson(): String = JSONObject()
         .put("showInSidebar", showInSidebar)
@@ -249,6 +251,8 @@ data class SportsSettings(
         .put("leagueNetworkChannels", JSONObject(leagueNetworkChannels as Map<*, *>))
         .put("showHighlights", showHighlights)
         .put("showCondensed", showCondensed)
+        .put("autoCheckChannels", autoCheckChannels)
+        .put("checkChannelsDuringPlayback", checkChannelsDuringPlayback)
         .toString()
 
     companion object {
@@ -281,7 +285,9 @@ data class SportsSettings(
                     channelRegion = o.optString("channelRegion", ""),
                     leagueNetworkChannels = o.optJSONObject("leagueNetworkChannels").stringMap(),
                     showHighlights = o.optBoolean("showHighlights", d.showHighlights),
-                    showCondensed = o.optBoolean("showCondensed", d.showCondensed)
+                    showCondensed = o.optBoolean("showCondensed", d.showCondensed),
+                    autoCheckChannels = o.optBoolean("autoCheckChannels", d.autoCheckChannels),
+                    checkChannelsDuringPlayback = o.optBoolean("checkChannelsDuringPlayback", d.checkChannelsDuringPlayback),
                 )
             }.getOrDefault(SportsSettings())
         }

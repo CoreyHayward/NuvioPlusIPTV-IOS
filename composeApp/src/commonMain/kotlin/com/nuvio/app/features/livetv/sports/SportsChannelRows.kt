@@ -1,6 +1,8 @@
 package com.nuvio.app.features.livetv.sports
 
 import com.nuvio.app.features.livetv.model.BackupOrder
+import com.nuvio.app.features.livetv.sports.probe.SportsProbeResult
+import com.nuvio.app.features.livetv.sports.probe.SportsProbeStatus
 import kotlin.math.roundToInt
 
 internal enum class SportsQualitySource { PLAYBACK, PROVIDER, SAVED }
@@ -77,20 +79,32 @@ internal fun sportsGameChannelRows(
     channelQuality: Map<String, String>,
     bestFirst: Boolean,
     sourceOrder: List<String> = emptyList(),
+    checks: Map<String, SportsProbeResult>? = null,
 ): List<SportsChannelRowInfo> {
     fun row(match: ChannelMatch, copies: Int, hasCatchup: Boolean) = SportsChannelRowInfo(
         match, copies, hasCatchup, sportsChannelQuality(match.channel.name, channelQuality[match.channel.key], match.quality)
     )
     fun rowsWithinSource(channels: List<ChannelMatch>): List<SportsChannelRowInfo> {
-        if (!bestFirst && sourceOrder.isEmpty()) return SportsMatcher.groupCopies(channels).map { group ->
+        if (checks == null && !bestFirst && sourceOrder.isEmpty()) return SportsMatcher.groupCopies(channels).map { group ->
             row(group.first(), group.size, group.any { it.catchup })
         }
         val rows = channels.distinctBy { it.channel.key }.map { row(it, 1, it.catchup) }
-        if (!bestFirst) return rows
-        return rows.sortedWith(
+        val byQuality =
             compareByDescending<SportsChannelRowInfo> { it.quality?.height ?: 0 }
                 .thenByDescending { it.quality?.frameRate ?: 0f }
-        )
+        val byHealth = compareBy<SportsChannelRowInfo> {
+            when (checks?.get(it.match.channel.key)?.status) {
+                SportsProbeStatus.WORKING -> 0
+                SportsProbeStatus.UNAVAILABLE -> 2
+                else -> 1
+            }
+        }
+        return when {
+            checks != null && bestFirst -> rows.sortedWith(byHealth.then(byQuality))
+            checks != null -> rows.sortedWith(byHealth)
+            bestFirst -> rows.sortedWith(byQuality)
+            else -> rows
+        }
     }
     if (sourceOrder.isEmpty()) return rowsWithinSource(matches)
     val ranks = sourceOrder.withIndex().associate { it.value to it.index }

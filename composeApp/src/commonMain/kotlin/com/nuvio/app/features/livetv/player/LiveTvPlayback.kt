@@ -111,9 +111,9 @@ internal object LiveTvPlayback {
     private val addonTries = HashMap<String, Int>()
 
     /** The request for a channel, with its HLS→TS memory applied. */
-    suspend fun requestFor(channel: LiveChannel): LivePlayRequest {
+    suspend fun requestFor(channel: LiveChannel, probeMimeType: Boolean = true): LivePlayRequest {
         channel.stalker?.let { ref ->
-            val resolved = StalkerGateway.resolve(channel.sourceId, ref)
+            val resolved = StalkerGateway.resolve(channel.sourceId, ref, probeMimeType)
             return request(channel, resolved.url, resolved.headers, resolved.mediaPolicy, resolved.streamType)
         }
         if (StalkerGateway.isLocator(channel.url)) throw StalkerException(StalkerError.LINK_UNAVAILABLE)
@@ -193,11 +193,23 @@ internal object LiveTvPlayback {
     }
 
     /** Puts the launch in the store and returns its id, for a PlayerRoute. */
-    suspend fun prepare(channel: LiveChannel, profileId: Int, nowTitle: String? = null): Long {
+    suspend fun prepare(channel: LiveChannel, profileId: Int, nowTitle: String? = null): Long = resumeChecksIfUnavailable {
         val launch = launchFor(channel, profileId, nowTitle)
         // Adult channels never go in Recently watched.
         LiveTvPreferences.recordWatched(channel.key, addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
-        return PlayerLaunchStore.put(launch)
+        PlayerLaunchStore.put(launch)
+    }
+
+    /** A failed launch leaves the viewer on the same game page, where its checks can continue. */
+    private suspend inline fun <T> resumeChecksIfUnavailable(prepare: () -> T): T {
+        try {
+            return prepare().also { if (it == null) com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks.resumeActive() }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks.resumeActive()
+            throw failure
+        }
     }
 
     /**
@@ -264,9 +276,11 @@ internal object LiveTvPlayback {
         synchronized(lock) { playing[url] }?.sourceId == com.nuvio.app.features.livetv.sports.SportsVideos.SOURCE_ID
 
     /** Only actual continuous channels: replays, saved recordings and highlight clips end normally. */
-    fun isContinuousLive(providerAddonId: String?, url: String): Boolean = owns(providerAddonId) && synchronized(lock) {
-        val channel = playing[url]
-        channel != null && url !in catchups && url !in recordings && isLiveChannelSource(channel)
+    fun isContinuousLive(providerAddonId: String?, url: String): Boolean =
+        owns(providerAddonId) && continuousChannel(url) != null
+
+    fun continuousChannel(url: String): LiveChannel? = synchronized(lock) {
+        playing[url]?.takeIf { url !in catchups && url !in recordings && isLiveChannelSource(it) }
     }
 
     // Add-on channels also represent completed-game replays without catch-up metadata.
@@ -284,7 +298,10 @@ internal object LiveTvPlayback {
      * replay starts at the right time. Once found it's saved with the playlist; until then it's
      * asked again on later replays.
      */
-    suspend fun prepareCatchup(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long = 0L): Long? {
+    suspend fun prepareCatchup(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long = 0L): Long? =
+        resumeChecksIfUnavailable { prepareArchive(channel, program, profileId, offsetMs) }
+
+    private suspend fun prepareArchive(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long): Long? {
         channel.stalker?.let { channelRef ->
             if (!LiveTvCatchup.isReplayable(channel, program, LiveTvClock.nowMs())) return null
             val ref = channelRef.copy(kind = StalkerContentKind.ARCHIVE, command = "", programId = program.stalkerProgramId,

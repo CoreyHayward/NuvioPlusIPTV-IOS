@@ -1950,7 +1950,13 @@ internal fun MainAppContent(
                 }
                 entry<LiveTvSportsGameRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)
-                    SportsGameScreen(eventId = route.eventId, onBack = onBack, actions = sportsActions, modifier = Modifier.fillMaxSize())
+                    SportsGameScreen(
+                        eventId = route.eventId,
+                        onBack = onBack,
+                        actions = sportsActions,
+                        modifier = Modifier.fillMaxSize(),
+                        active = currentRoute == route && visiblePlayerEntries == 0,
+                    )
                 }
                 entry<LiveTvSportsLeagueRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)

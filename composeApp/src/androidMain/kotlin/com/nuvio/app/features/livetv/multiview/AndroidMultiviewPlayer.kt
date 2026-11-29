@@ -223,6 +223,11 @@ internal class AndroidMultiviewPlayer(
         scope.cancel()
     }
 
+    override suspend fun releaseAndJoin() {
+        release()
+        scope.coroutineContext[Job]?.join()
+    }
+
     internal fun silence() {
         engine?.let { player ->
             player.volume = 0f
@@ -287,6 +292,12 @@ internal class AndroidMultiviewPlayer(
                 player.addAnalyticsListener(decoderReport)
                 MultiviewDecoderReport.openPlayers += player
                 player.addListener(object : Player.Listener {
+                    override fun onRenderedFirstFrame() {
+                        if (engine === player) {
+                            mutableState.value = mutableState.value.copy(hasRenderedVideoFrame = true)
+                        }
+                    }
+
                     override fun onEvents(player: Player, events: Player.Events) {
                         if (engine !== player) return
                         diagnosticReader?.stateChanged(player.playbackState, player.playWhenReady, player.isPlaying)
@@ -305,6 +316,10 @@ internal class AndroidMultiviewPlayer(
                             isLoading = !reconnecting && !player.isPlaying && player.playbackState == Player.STATE_BUFFERING,
                             isPlaying = player.isPlaying,
                             isReconnecting = reconnecting,
+                            hasRenderedVideoFrame = mutableState.value.hasRenderedVideoFrame,
+                            videoWidth = player.videoSize.width,
+                            videoHeight = player.videoSize.height,
+                            videoFrameRate = engine?.videoFormat?.frameRate?.takeIf { it in 1f..240f } ?: 0f,
                         )
                     }
 
@@ -432,7 +447,14 @@ internal class AndroidMultiviewPlayer(
             clearVideoSurface()
             release()
         }
-        mutableState.value = mutableState.value.copy(isLoading = false, isPlaying = false)
+        mutableState.value = mutableState.value.copy(
+            isLoading = false,
+            isPlaying = false,
+            hasRenderedVideoFrame = false,
+            videoWidth = 0,
+            videoHeight = 0,
+            videoFrameRate = 0f,
+        )
     }
 
     private fun diagnosticSnapshot(player: ExoPlayer, source: String): MultiviewPlaybackDiagnostics.Snapshot {

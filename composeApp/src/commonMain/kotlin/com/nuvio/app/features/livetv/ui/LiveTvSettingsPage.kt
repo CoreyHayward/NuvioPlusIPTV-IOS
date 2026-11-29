@@ -84,6 +84,7 @@ import com.nuvio.app.features.livetv.record.RecordingPlatform
 import com.nuvio.app.features.livetv.record.RecordingRules
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.SportsScoreDelay
+import com.nuvio.app.features.livetv.sports.probe.sportsProbeSupported
 import com.nuvio.app.features.livetv.ui.sports.GameAlertsRow
 import com.nuvio.app.features.livetv.ui.sports.GameAlertsSheet
 import com.nuvio.app.features.livetv.parental.ParentalControls
@@ -392,6 +393,14 @@ import nuvio.composeapp.generated.resources.livetv_sports_show
 import nuvio.composeapp.generated.resources.livetv_sports_show_description
 import nuvio.composeapp.generated.resources.livetv_sports_best_channel_first
 import nuvio.composeapp.generated.resources.livetv_sports_best_channel_first_description
+import nuvio.composeapp.generated.resources.sports_channel_checks
+import nuvio.composeapp.generated.resources.sports_channel_checks_description
+import nuvio.composeapp.generated.resources.sports_channel_checks_idle
+import nuvio.composeapp.generated.resources.sports_channel_checks_idle_description
+import nuvio.composeapp.generated.resources.sports_channel_checks_off
+import nuvio.composeapp.generated.resources.sports_channel_checks_off_description
+import nuvio.composeapp.generated.resources.sports_channel_checks_preview
+import nuvio.composeapp.generated.resources.sports_channel_checks_preview_description
 import nuvio.composeapp.generated.resources.livetv_sports_hide_scores
 import nuvio.composeapp.generated.resources.livetv_sports_score_delay
 import nuvio.composeapp.generated.resources.livetv_sports_score_delay_description
@@ -575,6 +584,7 @@ private sealed interface LiveDialog {
     data object Reminders : LiveDialog
     data object ReminderLead : LiveDialog
     data object ScoreDelay : LiveDialog
+    data object SportsChannelChecks : LiveDialog
 }
 
 /** The Live TV page in Settings: playlists, guides, watching options, Google Drive backup. */
@@ -1035,6 +1045,17 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     isTablet = isTablet,
                     onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(bestChannelFirst = on) } },
                 )
+                if (sportsProbeSupported) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    val mode = sportsChannelCheckMode(sports.autoCheckChannels, sports.checkChannelsDuringPlayback)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.sports_channel_checks),
+                        description = stringResource(Res.string.sports_channel_checks_description),
+                        isTablet = isTablet,
+                        trailingContent = { ValueLabel(stringResource(mode.label)) },
+                        onClick = { dialog = LiveDialog.SportsChannelChecks },
+                    )
+                }
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_sports_hide_scores),
@@ -1750,6 +1771,49 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
             selected = sports.scoreDelaySeconds,
             onDismiss = close,
         ) { v -> SportsRepository.updateSettings { it.copy(scoreDelaySeconds = v) } }
+        LiveDialog.SportsChannelChecks -> SportsChannelChecksDialog(
+            selected = sportsChannelCheckMode(sports.autoCheckChannels, sports.checkChannelsDuringPlayback),
+            onDismiss = close,
+        )
+    }
+}
+
+private enum class SportsChannelCheckMode(val label: StringResource, val description: StringResource) {
+    OFF(Res.string.sports_channel_checks_off, Res.string.sports_channel_checks_off_description),
+    IDLE(Res.string.sports_channel_checks_idle, Res.string.sports_channel_checks_idle_description),
+    WITH_PREVIEW(Res.string.sports_channel_checks_preview, Res.string.sports_channel_checks_preview_description),
+}
+
+private fun sportsChannelCheckMode(enabled: Boolean, withPreview: Boolean): SportsChannelCheckMode = when {
+    !enabled -> SportsChannelCheckMode.OFF
+    withPreview -> SportsChannelCheckMode.WITH_PREVIEW
+    else -> SportsChannelCheckMode.IDLE
+}
+
+@Composable
+private fun SportsChannelChecksDialog(selected: SportsChannelCheckMode, onDismiss: () -> Unit) {
+    DialogSurface(
+        onDismissRequest = onDismiss,
+        title = stringResource(Res.string.sports_channel_checks),
+        message = stringResource(Res.string.sports_channel_checks_description),
+    ) {
+        SportsChannelCheckMode.entries.forEach { mode ->
+            DialogOption(
+                text = stringResource(mode.label),
+                description = stringResource(mode.description),
+                selected = mode == selected,
+                onClick = {
+                    SportsRepository.updateSettings {
+                        it.copy(
+                            autoCheckChannels = mode != SportsChannelCheckMode.OFF,
+                            checkChannelsDuringPlayback = mode == SportsChannelCheckMode.WITH_PREVIEW,
+                        )
+                    }
+                    onDismiss()
+                },
+            )
+        }
+        DialogButtons { DialogButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss) }
     }
 }
 
