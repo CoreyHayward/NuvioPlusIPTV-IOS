@@ -29,13 +29,21 @@ import androidx.media3.ui.AspectRatioFrameLayout
 actual val isMultiviewSupported: Boolean = true
 
 @Composable
-actual fun rememberMultiviewPlayer(mayPlayChannel: ((LiveChannel) -> Boolean)?): MultiviewPlayer {
+actual fun rememberMultiviewPlayer(
+    mayPlayChannel: ((LiveChannel) -> Boolean)?,
+    beforePrepare: (suspend (LiveChannel) -> Boolean)?,
+): MultiviewPlayer {
     val context = LocalContext.current
     val lifecycleOwner = LocalLifecycleOwner.current
     val currentGuard = rememberUpdatedState(mayPlayChannel)
-    val player = remember(context) {
+    val currentBeforePrepare = rememberUpdatedState(beforePrepare)
+    val player = remember(context, beforePrepare != null) {
         val fallback = multiviewChannelPermissionGuard()
-        AndroidMultiviewPlayer(context) { channel -> currentGuard.value?.invoke(channel) ?: fallback(channel) }
+        AndroidMultiviewPlayer(
+            context,
+            mayPlayChannel = { channel -> currentGuard.value?.invoke(channel) ?: fallback(channel) },
+            beforePrepare = beforePrepare?.let { { channel -> currentBeforePrepare.value?.invoke(channel) ?: false } },
+        )
     }
     DisposableEffect(player, lifecycleOwner) {
         val observer = LifecycleEventObserver { _, event ->

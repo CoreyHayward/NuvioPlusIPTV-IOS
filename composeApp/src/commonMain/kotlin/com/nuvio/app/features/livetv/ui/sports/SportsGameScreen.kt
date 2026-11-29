@@ -360,6 +360,8 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     var channelsOpen by remember(ev.id) { mutableStateOf(false) }
     val checkProfileId by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
     val latestActive by rememberUpdatedState(active)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    fun onVisibleGame() = latestActive && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
     val listState = rememberLazyListState()
     var previewKey by remember(checkProfileId) { mutableStateOf<String?>(null) }
     var handingOff by remember { mutableStateOf(false) }
@@ -372,7 +374,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
             try {
                 SportsChannelChecks.stopAndJoin(ev.id)
                 stopSportsChannelPreview()
-                if (latestActive && ProfileRepository.activeProfileId == checkProfileId) action()
+                if (onVisibleGame() && ProfileRepository.activeProfileId == checkProfileId) action()
             } finally {
                 handingOff = false
             }
@@ -385,7 +387,6 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     )
     val automaticChecks = sportsProbeSupported && settings.autoCheckChannels && ev.state != GameState.POST
     val checkEnabled = automaticChecks && active
-    val lifecycle = LocalLifecycleOwner.current.lifecycle
     var checkGeneration by remember(lifecycle) { mutableIntStateOf(0) }
     val candidates = remember(allMatches[ev.id]) { allMatches[ev.id].orEmpty().map { it.channel }.distinctBy { it.key } }
     val probeResults = if (checkEnabled) {
@@ -411,11 +412,13 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
             }
         }
         LaunchedEffect(ev.id, checkProfileId, candidates, settings.checkChannelsDuringPlayback, checkGeneration) {
-            SportsChannelChecks.open(ev.id, checkProfileId, candidates, settings.checkChannelsDuringPlayback)
-            SportsChannelChecks.prioritize(ev.id, visibleChannelKeys())
+            if (onVisibleGame()) {
+                SportsChannelChecks.open(ev.id, checkProfileId, candidates, settings.checkChannelsDuringPlayback)
+                SportsChannelChecks.prioritize(ev.id, visibleChannelKeys())
+            }
         }
         LaunchedEffect(ev.id, checkProfileId, checkGeneration) {
-            SportsChannelChecks.resume(ev.id)
+            if (onVisibleGame()) SportsChannelChecks.resume(ev.id)
         }
         LaunchedEffect(ev.id, checkProfileId, listState) {
             snapshotFlow { visibleChannelKeys() }.collect { keys ->

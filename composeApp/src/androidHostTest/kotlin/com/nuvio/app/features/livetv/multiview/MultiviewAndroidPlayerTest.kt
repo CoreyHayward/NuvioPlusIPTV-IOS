@@ -21,7 +21,11 @@ import com.nuvio.app.features.livetv.player.LiveTvPlayback
 import com.nuvio.app.features.player.PlayerPlaybackNetworking
 import com.nuvio.vpn.android.VpnHttpClient
 import io.sentry.Breadcrumb
+import kotlinx.coroutines.CompletableDeferred
+import kotlinx.coroutines.NonCancellable
+import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.withContext
 import io.sentry.NoOpTransportFactory
 import io.sentry.Sentry
 import okhttp3.Call
@@ -171,6 +175,48 @@ class MultiviewAndroidPlayerTest {
                 assertEquals(0, server.requestCount)
             } finally {
                 player.release()
+            }
+        }
+    }
+
+    @Test
+    fun restartingPreviewWaitsForCancelledPreparationAndRunsAdmissionAgain() {
+        MockWebServer().use { server ->
+            server.start()
+            val context = RuntimeEnvironment.getApplication()
+            val selected = channel(server.url("/live/channel.m3u8").toString())
+            val finishCancellation = CompletableDeferred<Unit>()
+            var preparations = 0
+            val player = AndroidMultiviewPlayer(context, mayPlayChannel = { true }, beforePrepare = {
+                if (++preparations == 1) {
+                    try {
+                        awaitCancellation()
+                    } finally {
+                        withContext(NonCancellable) { finishCancellation.await() }
+                    }
+                }
+                false
+            })
+            try {
+                player.setLifecycleStarted(true)
+                player.attachSurface(MultiviewVideoView(context))
+                player.play(selected)
+                drainMain()
+                assertEquals(1, preparations)
+
+                player.setPaused(true)
+                player.setPaused(false)
+                drainMain()
+                assertEquals(1, preparations)
+
+                finishCancellation.complete(Unit)
+                drainMain()
+                assertEquals(2, preparations)
+                assertEquals(0, server.requestCount)
+            } finally {
+                finishCancellation.complete(Unit)
+                player.release()
+                drainMain()
             }
         }
     }

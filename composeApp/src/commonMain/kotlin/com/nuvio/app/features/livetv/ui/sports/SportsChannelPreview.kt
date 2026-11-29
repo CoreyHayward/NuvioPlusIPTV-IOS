@@ -47,7 +47,6 @@ import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.coroutineScope
-import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
@@ -63,6 +62,7 @@ private class PreviewSession {
     val exit = CompletableDeferred<PreviewExit>()
     val finished = CompletableDeferred<Unit>()
     var started = false
+    var ownsPreview = false
     var suppressCallbacks = false
 
     fun abandon() {
@@ -77,10 +77,13 @@ private val previewSessions = mutableSetOf<PreviewSession>()
 private val previewLease = Mutex()
 
 /** Close the preview before a different screen starts its own playback. */
-internal suspend fun stopSportsChannelPreview() = withContext(Dispatchers.Main.immediate) {
-    val sessions = previewSessions.toList()
-    sessions.forEach { it.abandon() }
-    sessions.forEach { it.finished.await() }
+internal suspend fun stopSportsChannelPreview() {
+    if (previewSessions.isEmpty()) return
+    withContext(Dispatchers.Main.immediate) {
+        val sessions = previewSessions.toList()
+        sessions.forEach { it.abandon() }
+        sessions.forEach { it.finished.await() }
+    }
 }
 
 @Composable
@@ -116,9 +119,20 @@ internal fun SportsChannelPreview(
     key(eventId, channel, resumedGeneration) {
         val session = remember { PreviewSession() }
         val profileId = remember { ProfileRepository.activeProfileId }
-        val player = rememberMultiviewPlayer(mayPlayChannel)
-        val state by player.state.collectAsStateWithLifecycle()
         val currentPermission by rememberUpdatedState(mayPlayChannel)
+        fun permitted(selected: LiveChannel): Boolean = !session.exit.isCompleted &&
+            lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED) && currentPermission(selected)
+        val player = rememberMultiviewPlayer(
+            mayPlayChannel = ::permitted,
+            beforePrepare = { selected ->
+                if (!permitted(selected)) false else {
+                    session.ownsPreview = true
+                    SportsChannelChecks.pauseForPreview(eventId, selected.key)
+                    permitted(selected)
+                }
+            },
+        )
+        val state by player.state.collectAsStateWithLifecycle()
         val close by rememberUpdatedState(onClose)
         val fullscreen by rememberUpdatedState(onFullscreen)
         DisposableEffect(session, lifecycle) {
@@ -146,25 +160,19 @@ internal fun SportsChannelPreview(
             session.started = true
             val action = try {
                 previewLease.withLock {
-                    var ownsPreview = false
                     try {
                         if (session.exit.isCompleted) return@withLock session.exit.await()
                         coroutineScope {
                             val playback = launch {
-                                if (!currentPermission(channel)) {
-                                    session.abandon()
-                                    return@launch
-                                }
-                                ownsPreview = true
-                                SportsChannelChecks.pauseForPreview(eventId, channel.key)
-                                ensureActive()
-                                if (session.exit.isCompleted || !currentPermission(channel)) {
+                                if (!permitted(channel)) {
                                     session.abandon()
                                     return@launch
                                 }
                                 player.play(channel)
                                 player.setMuted(false)
-                                player.state.collect { format ->
+                                player.state.collect {
+                                    if (!session.ownsPreview || session.exit.isCompleted) return@collect
+                                    val format = player.state.value
                                     val ready = format.hasRenderedVideoFrame && format.isPlaying && !format.isLoading &&
                                         format.error == null
                                     SportsChannelChecks.updatePreview(eventId, channel.key, ready)
@@ -186,7 +194,7 @@ internal fun SportsChannelPreview(
                     } finally {
                         withContext(NonCancellable) {
                             player.releaseAndJoin()
-                            if (ownsPreview) SportsChannelChecks.clearPreview(eventId, channel.key)
+                            if (session.ownsPreview) SportsChannelChecks.clearPreview(eventId, channel.key)
                         }
                     }
                 }

@@ -18,6 +18,9 @@ import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.player.PlayerLaunch
 import com.nuvio.app.features.player.PlayerLaunchStore
 import com.nuvio.app.features.livetv.stalker.StalkerGateway
+import com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks
+import com.nuvio.app.features.livetv.sports.probe.sportsProbeSupported
+import com.nuvio.app.features.livetv.ui.sports.stopSportsChannelPreview
 import com.nuvio.stalker.StalkerContentKind
 import com.nuvio.stalker.StalkerStreamRef
 import com.nuvio.stalker.StalkerException
@@ -193,22 +196,23 @@ internal object LiveTvPlayback {
     }
 
     /** Puts the launch in the store and returns its id, for a PlayerRoute. */
-    suspend fun prepare(channel: LiveChannel, profileId: Int, nowTitle: String? = null): Long = resumeChecksIfUnavailable {
+    suspend fun prepare(channel: LiveChannel, profileId: Int, nowTitle: String? = null): Long = withSportsPlaybackHandoff {
         val launch = launchFor(channel, profileId, nowTitle)
         // Adult channels never go in Recently watched.
         LiveTvPreferences.recordWatched(channel.key, addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
         PlayerLaunchStore.put(launch)
     }
 
-    /** A failed launch leaves the viewer on the same game page, where its checks can continue. */
-    private suspend inline fun <T> resumeChecksIfUnavailable(prepare: () -> T): T {
+    private suspend inline fun <T> withSportsPlaybackHandoff(prepare: () -> T): T {
+        if (!sportsProbeSupported) return prepare()
+        SportsChannelChecks.beginPlaybackOpen()
+        var prepared = false
         try {
-            return prepare().also { if (it == null) com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks.resumeActive() }
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            throw cancelled
-        } catch (failure: Exception) {
-            com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks.resumeActive()
-            throw failure
+            SportsChannelChecks.awaitCheckClosure()
+            stopSportsChannelPreview()
+            return prepare().also { prepared = it != null }
+        } finally {
+            SportsChannelChecks.endPlaybackOpen(prepared)
         }
     }
 
@@ -299,7 +303,7 @@ internal object LiveTvPlayback {
      * asked again on later replays.
      */
     suspend fun prepareCatchup(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long = 0L): Long? =
-        resumeChecksIfUnavailable { prepareArchive(channel, program, profileId, offsetMs) }
+        withSportsPlaybackHandoff { prepareArchive(channel, program, profileId, offsetMs) }
 
     private suspend fun prepareArchive(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long): Long? {
         channel.stalker?.let { channelRef ->

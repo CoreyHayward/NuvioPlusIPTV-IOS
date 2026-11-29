@@ -34,7 +34,10 @@ data class MultiviewTileState(
 )
 
 @Composable
-expect fun rememberMultiviewPlayer(mayPlayChannel: ((LiveChannel) -> Boolean)? = null): MultiviewPlayer
+expect fun rememberMultiviewPlayer(
+    mayPlayChannel: ((LiveChannel) -> Boolean)? = null,
+    beforePrepare: (suspend (LiveChannel) -> Boolean)? = null,
+): MultiviewPlayer
 
 @Composable
 expect fun PlatformMultiviewSurface(player: MultiviewPlayer, modifier: Modifier = Modifier)

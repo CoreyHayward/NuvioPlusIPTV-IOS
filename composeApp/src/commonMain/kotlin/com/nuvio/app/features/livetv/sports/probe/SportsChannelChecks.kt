@@ -47,9 +47,13 @@ internal object SportsChannelChecks {
     private var cachedAddons: List<*>? = null
     private var sourceIndexJob: Job? = null
     private var observers: Job? = null
-    private val queue = SportsProbeQueue(scope, SportsProbeHistory(), LiveTvClock::nowMs, { owner, channel -> authorized(owner, channel) },
-        ::blocked, { preview?.channelKey }, ::check)
-    val results = queue.results
+    private var openingPlayback = 0
+    private val queueState = lazy {
+        SportsProbeQueue(scope, SportsProbeHistory(), LiveTvClock::nowMs, { owner, channel -> authorized(owner, channel) },
+            ::blocked, { preview?.channelKey }, ::check)
+    }
+    private val queue by queueState
+    val results get() = queue.results
 
     fun open(eventId: String, profileId: Int, candidates: List<LiveChannel>, allowDuringPlayback: Boolean) {
         if (!sportsProbeSupported || !currentProfile(profileId) || !SportsRepository.settings.value.autoCheckChannels) return
@@ -83,9 +87,23 @@ internal object SportsChannelChecks {
     }
 
     fun prioritize(eventId: String, visibleKeys: List<String>) = queue.prioritize(eventId, visibleKeys)
-    suspend fun stopAndJoin(eventId: String) = queue.stopAndJoin(eventId)
-    fun resume(eventId: String) = queue.resume(eventId)
-    fun resumeActive() { page?.let { resume(it.eventId) } }
+    suspend fun stopAndJoin(eventId: String) {
+        if (page?.eventId == eventId) queue.stopAndJoin(eventId)
+        else if (page == null && queueState.isInitialized()) queue.pauseAndJoin()
+    }
+    fun resume(eventId: String) { if (page?.eventId == eventId) queue.resume(eventId) }
+
+    /** Ordinary live launches (including deep links) also get priority over a Sports preview. */
+    fun beginPlaybackOpen() { openingPlayback++ }
+    suspend fun awaitCheckClosure() {
+        if (!queueState.isInitialized()) return
+        val current = page
+        if (current != null) queue.stopAndJoin(current.eventId) else queue.pauseAndJoin()
+    }
+    fun endPlaybackOpen(prepared: Boolean) {
+        openingPlayback--
+        if (openingPlayback == 0 && !prepared) page?.let { resume(it.eventId) }
+    }
 
     suspend fun pauseForPreview(eventId: String, channelKey: String) {
         preview = Preview(eventId, channelKey)
@@ -106,7 +124,7 @@ internal object SportsChannelChecks {
         queue.refresh()
     }
 
-    fun mayPreview(eventId: String, profileId: Int, channel: LiveChannel): Boolean = permits(
+    fun mayPreview(eventId: String, profileId: Int, channel: LiveChannel): Boolean = openingPlayback == 0 && permits(
         SportsProbePage(eventId, profileId), channel,
         if (channel.sourceId == SportsAddonSource.SOURCE_ID) null
         else LiveTvRepository.displayChannels.value.firstOrNull { it.key == channel.key },
@@ -120,7 +138,7 @@ internal object SportsChannelChecks {
     }
 
     private fun blocked(): Boolean {
-        if (VideoPlaying.open.value > 0 || LiveTvRecorder.anyRecording()) return true
+        if (openingPlayback > 0 || VideoPlaying.open.value > 0 || LiveTvRecorder.anyRecording()) return true
         val visiblePreview = preview ?: return false
         return visiblePreview.eventId != page?.eventId || !allowDuringPlayback || !visiblePreview.ready
     }
