@@ -143,6 +143,7 @@ public final class VpnConnectionService extends android.net.VpnService {
     /** When the connection last stopped being verified (0 while verified). */
     private long unverifiedSince;
     private long verifiedSession;
+    private VpnVerificationReport verificationReport = new VpnVerificationReport();
     private boolean demandFailed;
     private String egress;
 
@@ -240,6 +241,7 @@ public final class VpnConnectionService extends android.net.VpnService {
             bypassKey = VpnHomeBypass.key(this);
             started = SystemClock.elapsedRealtime();
             VpnPlaybackDiagnostics.INSTANCE.resetConnection();
+            verificationReport = new VpnVerificationReport();
             lastProbe = lastEgressProbe = 0;
             probeVerified = false;
             unverifiedSince = started;
@@ -334,7 +336,9 @@ public final class VpnConnectionService extends android.net.VpnService {
                 checkSoon = false;
                 lastProbe = now;
                 verifiedSession = stats.session;
+                long probeStarted = SystemClock.elapsedRealtime();
                 probeVerified = engine.probe();
+                verificationReport.probeFinished(probeVerified, probeStarted, SystemClock.elapsedRealtime());
                 stats = engine.statistics();
             }
             boolean verified = stats.authenticated && stats.session == verifiedSession
@@ -346,6 +350,7 @@ public final class VpnConnectionService extends android.net.VpnService {
             }
             if (destroyed || generation.get() != token || !engine.isUp()) return;
             Phase phase = verified ? Phase.CONNECTED : now - started > 30000 ? Phase.WAITING : Phase.CONNECTING;
+            boolean enteredWaiting = phase == Phase.WAITING && current.phase != phase;
             if (phase != current.phase) event(verified ? "vpn_handshake_and_tunneled_probe_verified" : "vpn_waiting_for_verified_connection");
             current = new Snapshot(phase, stats.received, stats.sent, verified ? egress : null);
             if (verified && scope == ProtectionMode.APP_WIDE
@@ -357,7 +362,7 @@ public final class VpnConnectionService extends android.net.VpnService {
                 lastEgressProbe = now;
                 loadEgress(token, engine, verifiedSession);
             }
-            reportTraffic(stats, phase, now);
+            reportTraffic(stats, phase, now, enteredWaiting);
             updateNotification();
         } catch (Exception | LinkageError failure) {
             if (destroyed) return;
@@ -366,7 +371,7 @@ public final class VpnConnectionService extends android.net.VpnService {
             updateNotification();
         }
     }
-    private void reportTraffic(TunnelTraffic stats, Phase phase, long now) {
+    private void reportTraffic(TunnelTraffic stats, Phase phase, long now, boolean enteredWaiting) {
         try {
             String type = engine instanceof HttpStreamTunnel ? ((HttpStreamTunnel) engine).diagnosticEngine()
                     : engine instanceof OpenVpn2Session ? "openvpn2" : engine instanceof OpenVpnEngine ? "openvpn3"
@@ -374,6 +379,9 @@ public final class VpnConnectionService extends android.net.VpnService {
             String line = VpnPlaybackDiagnostics.INSTANCE.sample(stats.received, stats.sent, stats.session,
                     scope.name(), type, phase.name(), now - started);
             if (line != null) event(line);
+            String waiting = verificationReport.sample(phase, enteredWaiting, SystemClock.elapsedRealtime(), stats,
+                    verifiedSession, probeVerified, () -> engine instanceof HttpStreamTunnel ? ((HttpStreamTunnel) engine).lastProbeDetail() : null);
+            if (waiting != null) event(waiting + "; scope=" + scope.name() + "; engine=" + type);
         } catch (RuntimeException | LinkageError ignored) { /* A diagnostic failure never changes protection. */ }
     }
     private void loadEgress(long token, TunnelEngine connection, long session) {
