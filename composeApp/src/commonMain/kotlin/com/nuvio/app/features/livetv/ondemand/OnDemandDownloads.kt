@@ -1,14 +1,24 @@
 package com.nuvio.app.features.livetv.ondemand
 
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import com.nuvio.app.core.i18n.localizedSeasonEpisodeCode
+import com.nuvio.app.core.ui.DialogButton
+import com.nuvio.app.core.ui.DialogButtons
+import com.nuvio.app.core.ui.DialogButtonStyle
+import com.nuvio.app.core.ui.DialogSurface
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.downloads.DownloadFolder
 import com.nuvio.app.features.downloads.DownloadsRepository
+import com.nuvio.app.features.downloads.PlaylistDownloadSize
+import com.nuvio.app.features.downloads.formatBytes
+import com.nuvio.app.features.downloads.probePlaylistDownloadSize
 import com.nuvio.app.features.downloads.rememberPlaylistDownloadFolderPicker
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.parental.ParentalControls
@@ -18,9 +28,31 @@ import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamProxyHeaders
 import kotlinx.coroutines.CancellationException
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.action_cancel
+import nuvio.composeapp.generated.resources.playlist_download_checking_size
+import nuvio.composeapp.generated.resources.playlist_download_confirm
+import nuvio.composeapp.generated.resources.playlist_download_confirmation
 import nuvio.composeapp.generated.resources.playlist_download_protected
+import nuvio.composeapp.generated.resources.playlist_download_size_estimate
+import nuvio.composeapp.generated.resources.playlist_download_size_exact
+import nuvio.composeapp.generated.resources.playlist_download_size_unavailable
 import nuvio.composeapp.generated.resources.playlist_download_unavailable
+import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.stringResource
+
+private sealed interface PlaylistDownloadSelection {
+    data class Ready(
+        val item: VodItem,
+        val episode: VodEpisode?,
+        val url: String,
+        val headers: Map<String, String>,
+        val playlistName: String,
+        val adult: Boolean,
+    ) : PlaylistDownloadSelection
+
+    data class Blocked(val message: StringResource) : PlaylistDownloadSelection
+}
 
 /** Keep only catalog IDs across a trip to the system picker, including activity recreation. */
 @Composable
@@ -32,64 +64,101 @@ internal fun rememberPlaylistDownloadAction(
     val profileId = ProfileRepository.activeProfileId
     var pendingUid by rememberSaveable(screenId, profileId) { mutableStateOf<String?>(null) }
     var pendingEpisode by rememberSaveable(screenId, profileId) { mutableStateOf<String?>(null) }
-    val picker = rememberPlaylistDownloadFolderPicker(profileId) { if (it == null) pendingUid = null } ?: return null
-    LaunchedEffect(pendingUid, pendingEpisode, picker.folder) {
+    var confirmed by rememberSaveable(screenId, profileId) { mutableStateOf(false) }
+    var selection by remember(screenId, profileId) { mutableStateOf<PlaylistDownloadSelection.Ready?>(null) }
+    fun clearRequest() {
+        selection = null
+        pendingUid = null
+        pendingEpisode = null
+        confirmed = false
+    }
+
+    val picker = rememberPlaylistDownloadFolderPicker(profileId) { if (it == null) clearRequest() } ?: return null
+    LaunchedEffect(pendingUid, pendingEpisode, confirmed, picker.folder) {
         val uid = pendingUid ?: return@LaunchedEffect
-        val folder = picker.folder ?: return@LaunchedEffect
+        val folder = picker.folder
+        if (confirmed && folder == null) return@LaunchedEffect
         val message = try {
-            val item = OnDemandRepository.itemByUid(uid)
-            val episodeId = pendingEpisode
-            val episode = if (item != null && episodeId != null) {
-                OnDemandRepository.info(item)?.episodes?.firstOrNull { it.id == episodeId }
-            } else null
-            if (item == null || (episodeId != null && episode == null)) {
-                getString(Res.string.playlist_download_unavailable)
-            } else {
-                enqueuePlaylistDownload(item, episode, folder, profileId, title, poster)
+            when (val prepared = preparePlaylistDownload(uid, pendingEpisode, profileId)) {
+                is PlaylistDownloadSelection.Blocked -> getString(prepared.message)
+                is PlaylistDownloadSelection.Ready -> {
+                    if (!confirmed) {
+                        selection = prepared
+                        return@LaunchedEffect
+                    }
+                    enqueuePlaylistDownload(prepared, requireNotNull(folder), title, poster)
+                }
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             getString(Res.string.playlist_download_unavailable)
         }
-        pendingUid = null
+        clearRequest()
         NuvioToastController.show(message)
     }
+    selection?.let { prepared ->
+        PlaylistDownloadConfirmation(
+            selection = prepared,
+            title = title,
+            onConfirm = {
+                selection = null
+                confirmed = true
+                if (picker.folder == null) picker.choose()
+            },
+            onDismiss = ::clearRequest,
+        )
+    }
     return { uid, episodeId ->
-        pendingEpisode = episodeId
-        pendingUid = uid
-        if (picker.folder == null) picker.choose()
+        if (pendingUid == null) {
+            pendingEpisode = episodeId
+            pendingUid = uid
+        }
     }
 }
 
-private suspend fun enqueuePlaylistDownload(
-    item: VodItem,
-    episode: VodEpisode?,
-    folder: DownloadFolder,
+private suspend fun preparePlaylistDownload(
+    uid: String,
+    episodeId: String?,
     profileId: Int,
-    title: String,
-    poster: String?,
-): String {
-    val adult = OnDemandRepository.isAdult(item)
+): PlaylistDownloadSelection {
+    val unavailable = PlaylistDownloadSelection.Blocked(Res.string.playlist_download_unavailable)
+    val item = OnDemandRepository.itemByUid(uid) ?: return unavailable
     val playlist = OnDemandRepository.playlist(item.playlistId)
     val category = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
     val settings = LiveTvPreferences.currentSettings()
     val user = LiveTvPreferences.currentUserState()
     if (profileId != ProfileRepository.activeProfileId || playlist == null || !playlist.enabled ||
-        !playlist.importVod || playlist.isStalker || item.stalker != null || episode?.stalker != null ||
-        user.hidesVodCategory(category) || (item.kind == VodKind.SERIES) != (episode != null)
-    ) return getString(Res.string.playlist_download_unavailable)
+        !playlist.importVod || playlist.isStalker || item.stalker != null ||
+        user.hidesVodCategory(category) || (item.kind == VodKind.SERIES) != (episodeId != null)
+    ) return unavailable
+    val adult = OnDemandRepository.isAdult(item)
     // A file exported to a shared drive cannot enforce an in-app PIN.
     if (ParentalControls.enabled(settings) && ("vod:$category" in user.lockedGroups || (adult && settings.lockAdultContent))) {
-        return getString(Res.string.playlist_download_protected)
+        return PlaylistDownloadSelection.Blocked(Res.string.playlist_download_protected)
     }
+    val episode = if (episodeId != null) {
+        OnDemandRepository.info(item)?.episodes?.firstOrNull { it.id == episodeId } ?: return unavailable
+    } else null
+    if (episode?.stalker != null || profileId != ProfileRepository.activeProfileId) return unavailable
     val url = if (episode == null) OnDemandRepository.movieUrl(item) else episode.url
-    if (url.isNullOrBlank()) return getString(Res.string.playlist_download_unavailable)
+    if (url.isNullOrBlank()) return unavailable
+    return PlaylistDownloadSelection.Ready(item, episode, url, OnDemandRepository.headersFor(item), playlist.name, adult)
+}
+
+private suspend fun enqueuePlaylistDownload(
+    selection: PlaylistDownloadSelection.Ready,
+    folder: DownloadFolder,
+    title: String,
+    poster: String?,
+): String {
+    val item = selection.item
+    val episode = selection.episode
     val stream = StreamItem(
-        url = url, name = item.displayTitle, addonName = playlist.name, addonId = OnDemandStreams.GROUP_ID,
-        behaviorHints = StreamBehaviorHints(proxyHeaders = StreamProxyHeaders(request = OnDemandRepository.headersFor(item))),
+        url = selection.url, name = item.displayTitle, addonName = selection.playlistName, addonId = OnDemandStreams.GROUP_ID,
+        behaviorHints = StreamBehaviorHints(proxyHeaders = StreamProxyHeaders(request = selection.headers)),
     )
-    if (adult) OnDemandPlayback.markNeverSaved(item)
+    if (selection.adult) OnDemandPlayback.markNeverSaved(item)
     return DownloadsRepository.enqueueFromStream(
         contentType = item.kind.key, videoId = OnDemandPlayback.videoId(item, episode),
         parentMetaId = OnDemandPlayback.metaId(item, null), parentMetaType = item.kind.key,
@@ -97,4 +166,52 @@ private suspend fun enqueuePlaylistDownload(
         seasonNumber = episode?.season, episodeNumber = episode?.episode, episodeTitle = episode?.title,
         episodeThumbnail = episode?.image, stream = stream, folder = folder,
     ).toastMessage()
+}
+
+@Composable
+private fun PlaylistDownloadConfirmation(
+    selection: PlaylistDownloadSelection.Ready,
+    title: String,
+    onConfirm: () -> Unit,
+    onDismiss: () -> Unit,
+) {
+    var checking by remember(selection) { mutableStateOf(true) }
+    var size by remember(selection) { mutableStateOf<PlaylistDownloadSize?>(null) }
+    LaunchedEffect(selection) {
+        val estimate = if (selection.episode == null) OnDemandRepository.cachedMovieSizeEstimate(selection.item)
+            else selection.episode.estimatedBytes
+        size = try {
+            probePlaylistDownloadSize(selection.url, selection.headers, estimate)
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+        checking = false
+    }
+    val episode = selection.episode
+    val name = listOfNotNull(
+        title,
+        episode?.let { localizedSeasonEpisodeCode(it.season, it.episode) },
+        episode?.title?.takeIf { it.isNotBlank() },
+    ).joinToString(" · ")
+    val result = size
+    val sizeText = when {
+        checking -> stringResource(Res.string.playlist_download_checking_size)
+        result == null -> stringResource(Res.string.playlist_download_size_unavailable)
+        result.estimated -> stringResource(Res.string.playlist_download_size_estimate, formatBytes(result.bytes))
+        else -> stringResource(Res.string.playlist_download_size_exact, formatBytes(result.bytes))
+    }
+    DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.playlist_download_confirmation), message = name) {
+        Text(sizeText)
+        DialogButtons {
+            DialogButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss)
+            DialogButton(
+                text = stringResource(Res.string.playlist_download_confirm),
+                onClick = onConfirm,
+                enabled = !checking,
+                style = DialogButtonStyle.Primary,
+            )
+        }
+    }
 }
