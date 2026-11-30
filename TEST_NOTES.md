@@ -29,6 +29,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Channel filters (from bArKEr): the round filter button at the top of the guide. Show only one language's channels, and/or only channels with (or without) real guide listings in the next 24 hours. Kept until you clear them and synced with the TV. While a filter is on, a small tag at the start of the group row says the language (or "Filtered"); tap it to change them
 - Event channels with no listing (like "Event 3 - 8:00 PM ..."): the guide fills in a block from the event's time, marked as from the event schedule (with "End time estimated" when the end is a guess)
 - Group duplicate channels (from bArKEr): many more copies of the same station now group into one row (e.g. "US| ESPN HD", "ESPN 60fps" and "ESPN USA"), while ESPN2, ESPNU, ESPN+, local and East/West feeds stay separate; All channels groups after choosing playlists
+- VPN (from bArKEr): playlist, guide and On Demand updates (manual and scheduled, Xtream, M3U and add-on lists) now go through the VPN when it covers your streams, like on the TV. If the VPN can't connect, the update stops instead of going around it
 
 ## Recordings
 - Inside a show's folder, episodes show their name first (the guide's episode title, or TMDB's for its season and number) with the number or date smaller after it
