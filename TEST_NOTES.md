@@ -37,6 +37,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Recordings of the same show go in one folder even when the guide added a part to one title ("South Park - City Endings" with "South Park"), when both matched the same show
 - Recordings missing a description now get the guide's one when the guide's end time had moved, are checked against the guide again when opened, and can find TMDB's by the episode's name when the guide gave no season/episode number; episodes inside a show's folder show these descriptions too
 - Keyword recording: in a channel's Schedule choose Keyword (e.g. "College Football") to record every upcoming show with it in the title; manage in Recordings › Rules
+- Recording optimization (from bArKEr), Settings › Live TV › Recordings, Off by default: set to HEVC and new finished recordings and catch-up downloads are shrunk to HEVC while the app is open and nothing is playing or recording (Android only). Progress, Cancel and Retry show in Recordings. Only progressive H.264 recordings with one audio track are converted; anything else, or a copy that isn't smaller, keeps the original. Recordings going to a network folder are converted before they upload. The choice stays on each phone (not synced)
 
 ## Faster and lighter
 
