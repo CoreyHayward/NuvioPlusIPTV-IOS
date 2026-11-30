@@ -19,6 +19,10 @@ import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.NuvioInputField
 import com.nuvio.app.core.ui.NuvioProgressBar
 import nuvio.composeapp.generated.resources.livetv_search_hint
+import nuvio.composeapp.generated.resources.livetv_guide_search_channels
+import nuvio.composeapp.generated.resources.livetv_guide_search_shows
+import nuvio.composeapp.generated.resources.livetv_guide_search_type_more
+import nuvio.composeapp.generated.resources.livetv_guide_search_no_shows
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.horizontalScroll
@@ -80,6 +84,7 @@ import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.model.ChannelGroup
 import com.nuvio.app.features.livetv.model.EpgProgram
+import com.nuvio.app.features.livetv.data.CatchupUrlBuilder
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.player.LiveTvCatchup
@@ -165,6 +170,8 @@ fun LiveTvGuideScreen(
     // Back from search: closes it, back to the group you were in (not out of Live TV).
     com.nuvio.app.core.ui.PlatformBackHandler(enabled = searching) { searching = false; query = "" }
     val playlistChannels = state.visible.filter { playlistId == null || it.sourceId == playlistId }
+    // Search: channels by name, or every airing of a show in the guide.
+    var searchShows by rememberSaveable { mutableStateOf(false) }
     val channels = when {
         searching && query.isNotBlank() -> remember(playlistChannels, query) { LiveTvViewState.search(playlistChannels, query) }
         selectedGroupId == ChannelGroup.ALL -> playlistChannels
@@ -274,16 +281,31 @@ fun LiveTvGuideScreen(
             horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
         ) {
             val searchingNow = searching && query.isNotBlank()
-            sections.forEach { s ->
+            if (searching) {
+                SearchPill(stringResource(Res.string.livetv_guide_search_channels), selected = !searchShows) { searchShows = false }
+                SearchPill(stringResource(Res.string.livetv_guide_search_shows), selected = searchShows) { searchShows = true }
+            }
+            if (!searching) sections.forEach { s ->
                 GroupPill(s.group, selected = !searchingNow && selected?.group?.id == s.group.id && selectedGroupId != ChannelGroup.ALL) {
                     selectedGroupId = s.group.id; searching = false; query = ""
                 }
             }
-            GroupPill(
+            if (!searching) GroupPill(
                 ChannelGroup(ChannelGroup.ALL, stringResource(Res.string.livetv_guide_all), 0, special = true),
                 selected = !searchingNow && selectedGroupId == ChannelGroup.ALL,
             ) { selectedGroupId = ChannelGroup.ALL; searching = false; query = "" }
         }
+        if (searching && searchShows) {
+            GuideShowResults(
+                query = query,
+                channels = playlistChannels,
+                fromMs = gridStart,
+                toMs = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR_MS,
+                generation = generation,
+                now = now,
+                onOpen = { channel, program -> detail = channel to program },
+            )
+        } else {
         // Time ruler, with the playlist menu in the corner above the channel column.
         Row(modifier = Modifier.fillMaxWidth().height(34.dp), verticalAlignment = Alignment.CenterVertically) {
             Box(modifier = Modifier.width(ChannelColumnWidth).padding(start = NuvioTokens.Space.s8, end = NuvioTokens.Space.s4)) {
@@ -335,6 +357,7 @@ fun LiveTvGuideScreen(
                     onProgram = { detail = channel to it },
                 )
             }
+        }
         }
     }
 
@@ -392,6 +415,33 @@ private fun GuideRow(
                         contentAlignment = Alignment.CenterStart,
                     ) {
                         Text(stringResource(Res.string.livetv_guide_no_info), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.padding(start = NuvioTokens.Space.s12))
+                    }
+                }
+                // Already aired on a catch-up channel with nothing listed: an hour at a time, each
+                // replayable by the clock (named after the channel). Portals replay listed shows only.
+                if (channel.catchup != null && channel.stalker == null) {
+                    pastGaps(programs, gridStart, minOf(now, gridEnd)).forEach { gap ->
+                        if (!CatchupUrlBuilder.isAvailable(channel.catchup, gap.startMs, now)) return@forEach
+                        val x = with(density) { ((gap.startMs - gridStart) * pxPerMs()).toDp() }
+                        val w = with(density) { ((gap.stopMs - gap.startMs) * pxPerMs()).toDp() } - NuvioTokens.Space.s4
+                        if (w <= 0.dp) return@forEach
+                        val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
+                        Box(
+                            modifier = Modifier
+                                .offset(x = x)
+                                .width(w)
+                                .fillMaxHeight()
+                                .clip(shape)
+                                .background(tokens.colors.surface)
+                                .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
+                                .clickable { onProgram(EpgProgram(startMs = gap.startMs, stopMs = gap.stopMs, title = channel.name)) },
+                            contentAlignment = Alignment.CenterStart,
+                        ) {
+                            Row(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
+                                Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
+                                Text(formatClock(gap.startMs), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
+                            }
+                        }
                     }
                 }
                 programs.forEach { p ->
@@ -547,6 +597,85 @@ private fun GroupPill(group: ChannelGroup, selected: Boolean, onClick: () -> Uni
         val color = if (selected) tokens.colors.onAccent else tokens.colors.textSecondary
         Text(group.title, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
     }
+}
+
+@Composable
+private fun SearchPill(title: String, selected: Boolean, onClick: () -> Unit) {
+    GroupPill(ChannelGroup("search:$title", title, 0, special = true), selected = selected, onClick = onClick)
+}
+
+/** The guide search's "Shows" list: every airing of a show (past, on now and ahead), soonest first. */
+@Composable
+private fun GuideShowResults(
+    query: String,
+    channels: List<LiveChannel>,
+    fromMs: Long,
+    toMs: Long,
+    generation: Any?,
+    now: Long,
+    onOpen: (LiveChannel, EpgProgram) -> Unit,
+) {
+    val tokens = MaterialTheme.nuvio
+    val byKey = remember(channels) { channels.associateBy { it.key } }
+    val q = query.trim()
+    val results by produceState<List<Pair<String, EpgProgram>>?>(null, q, byKey, fromMs / HOUR_MS, generation) {
+        if (q.length < 3) { value = emptyList(); return@produceState }
+        delay(250) // typing
+        value = runCatching { LiveTvRepository.titleAirings(q, byKey.keys, fromMs, toMs) }.getOrDefault(emptyList())
+    }
+    val list = results
+    when {
+        q.length < 3 -> GuideSearchNote(stringResource(Res.string.livetv_guide_search_type_more))
+        list == null -> Unit
+        list.isEmpty() -> GuideSearchNote(stringResource(Res.string.livetv_guide_search_no_shows))
+        else -> LazyColumn(
+            modifier = Modifier.fillMaxSize(),
+            verticalArrangement = Arrangement.spacedBy(RowGap),
+            contentPadding = androidx.compose.foundation.layout.PaddingValues(
+                start = NuvioTokens.Space.s12, end = NuvioTokens.Space.s12,
+                top = NuvioTokens.Space.s4, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16),
+            ),
+        ) {
+            items(list, key = { (ch, p) -> "$ch|${p.startMs}" }) { (key, p) ->
+                val channel = byKey[key] ?: return@items
+                val live = p.isLive(now)
+                val replayable = !live && LiveTvCatchup.isReplayable(channel, p, now)
+                val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clip(shape)
+                        .background(if (live) tokens.colors.accent.copy(alpha = 0.22f).compositeOver(tokens.colors.surfaceCard) else tokens.colors.surface)
+                        .clickable { onOpen(channel, p) }
+                        .padding(NuvioTokens.Space.s8),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
+                ) {
+                    ChannelLogo(channel, width = 56.dp, height = 36.dp)
+                    Column(modifier = Modifier.weight(1f)) {
+                        Text(
+                            com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title),
+                            style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary,
+                            fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                        Text(
+                            com.nuvio.app.features.livetv.sports.SportsDates.dayLabel(p.startMs) + " · " + formatClock(p.startMs) + " – " + formatClock(p.stopMs) + " · " + channel.name,
+                            style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                        )
+                    }
+                    if (replayable) Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(16.dp))
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun GuideSearchNote(text: String) {
+    Text(
+        text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.nuvio.colors.textMuted,
+        modifier = Modifier.fillMaxWidth().padding(NuvioTokens.Space.s16),
+    )
 }
 
 @Composable
@@ -709,4 +838,36 @@ internal fun ProgramDetailsDialog(
             }
         }
     }
+}
+
+/** A stretch of the guide with nothing listed. */
+private class GuideGap(val startMs: Long, val stopMs: Long)
+
+/**
+ * The times between [fromMs] and [toMs] (already aired) that no show in [programs] covers, each
+ * cut at the hour so every part can be replayed on its own.
+ */
+private fun pastGaps(programs: List<EpgProgram>, fromMs: Long, toMs: Long): List<GuideGap> {
+    if (toMs <= fromMs) return emptyList()
+    val hour = 3_600_000L
+    val out = ArrayList<GuideGap>()
+    var t = fromMs
+    fun addGap(a: Long, b: Long) {
+        var s = a
+        while (s < b) {
+            val nextHour = s - ((s % hour) + hour) % hour + hour
+            val e = minOf(nextHour, b)
+            if (e - s >= 60_000L) out += GuideGap(s, e)
+            s = e
+        }
+    }
+    for (p in programs.sortedBy { it.startMs }) {
+        if (p.stopMs <= t) continue
+        if (p.startMs >= toMs) break
+        if (p.startMs > t) addGap(t, p.startMs)
+        t = maxOf(t, p.stopMs)
+        if (t >= toMs) break
+    }
+    if (t < toMs) addGap(t, toMs)
+    return out
 }

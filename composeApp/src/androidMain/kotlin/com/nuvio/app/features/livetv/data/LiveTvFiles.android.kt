@@ -38,6 +38,9 @@ internal actual object LiveTvFiles {
             .build()
     }
 
+    /** Guide files: a busy provider can take minutes to start sending one (playlists keep 90 s). */
+    private val guideHttp: OkHttpClient by lazy { http.newBuilder().readTimeout(4, TimeUnit.MINUTES).build() }
+
     private fun dir(dir: String): File {
         val base = appContext?.filesDir ?: File(System.getProperty("java.io.tmpdir") ?: ".")
         return File(File(base, "livetv"), dir).also { it.mkdirs() }
@@ -75,7 +78,7 @@ internal actual object LiveTvFiles {
                 .header("Accept-Encoding", "gzip")
                 .get()
                 .build()
-            http.newCall(request).execute().use { response ->
+            (if (dir == LiveTvDirs.EPG) guideHttp else http).newCall(request).execute().use { response ->
                 if (checkPlaylist && (response.code == 403 || response.code == 406)) {
                     throw NotAPlaylistException("an error (${XtreamClient.httpError(response.code)})")
                 }

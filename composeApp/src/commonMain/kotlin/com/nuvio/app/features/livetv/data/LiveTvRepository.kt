@@ -1474,8 +1474,10 @@ internal object LiveTvRepository {
             fun matchOne(id: String, names: List<String>) {
                 // Only channels of playlists this guide is switched on for.
                 byTvgId[id.lowercase()]?.filter { guideFor(src, it.sourceId) }?.takeIf { it.isNotEmpty() }?.let { idHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                // Names match only within the same country: "AT| TV1" isn't Bulgaria's "TV1.bg".
+                val theirs = guideCountry(id)
                 (names.map { normalize(it) } + normalize(id) + idName(id)).distinct().forEach { k ->
-                    if (k.isNotEmpty()) byName[k]?.filter { guideFor(src, it.sourceId) }?.takeIf { it.isNotEmpty() }?.let { nameHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
+                    if (k.isNotEmpty()) byName[k]?.filter { guideFor(src, it.sourceId) }?.let { sameCountry(it, theirs) }?.takeIf { it.isNotEmpty() }?.let { nameHits.getOrPut(id) { LinkedHashSet() }.addAll(it) }
                 }
             }
             if (target.stalkerSource != null) {
@@ -1514,6 +1516,8 @@ internal object LiveTvRepository {
                 continue
             }
             val collected = HashMap<String, MutableList<EpgProgram>>()
+            // Guide channels the file lists in more than one part (see oneSchedule).
+            val repeated = HashSet<String>()
             var listed: Map<String, XmltvChannel> = emptyMap()
             val readT0 = LiveTvClock.nowMs()
             val result = runCatching {
@@ -1525,7 +1529,11 @@ internal object LiveTvRepository {
                             xid in pinnedHere || idHits.containsKey(xid) || nameHits.containsKey(xid)
                         },
                         // This guide's own time shift, applied as it's stored.
-                        onPrograms = { xid, list -> collected.getOrPut(xid) { ArrayList() }.addAll(list.shiftedBy(target.shiftMs)) },
+                        onPrograms = { xid, list ->
+                            val had = collected[xid]
+                            if (had != null && had.isNotEmpty()) repeated += xid
+                            (had ?: ArrayList<EpgProgram>().also { collected[xid] = it }).addAll(list.shiftedBy(target.shiftMs))
+                        },
                         selectChannels = { chans ->
                             listed = chans
                             if (chans.isEmpty()) null
@@ -1567,6 +1575,15 @@ internal object LiveTvRepository {
                     }
                 }
             }
+            if (repeated.isNotEmpty()) {
+                var fixed = 0
+                repeated.forEach { xid ->
+                    val before = collected[xid] ?: return@forEach
+                    val one = oneSchedule(before)
+                    if (one.size != before.size) { collected[xid] = one.toMutableList(); fixed++ }
+                }
+                if (fixed > 0) REPORT.add("Guide \"${target.name}\": $fixed channels listed more than once in the file now have one schedule")
+            }
             val entries = listed.values.map { EpgChannelEntry(it.id, it.displayNames, it.icon) }
                 .ifEmpty { result.programChannelIds.map { EpgChannelEntry(it, emptyList(), null) } }
             val used = HashSet<String>()
@@ -1598,7 +1615,8 @@ internal object LiveTvRepository {
         // Channels with a tvg-shift in the playlist: their listings moved by that too.
         val tvgShifts = channels.filter { it.tvgShiftMinutes != 0 }.associate { it.key to it.tvgShiftMinutes * MINUTE }
         best.forEach { (key, c) ->
-            programs[key] = c.programs.shiftedBy(tvgShifts[key] ?: 0L)
+            // Entries that only say there's nothing listed aren't stored: the guide shows a gap the same way.
+            programs[key] = c.programs.let { l -> if (l.any { isEmptyListing(it) }) l.filterNot { isEmptyListing(it) } else l }.shiftedBy(tvgShifts[key] ?: 0L)
             if (key !in overrides) auto[key] = EpgAssignment(c.sourceId, c.xmltvId)
             c.icon?.takeIf { it.isNotBlank() }?.let { logos[key] = it }
         }
@@ -1650,6 +1668,30 @@ internal object LiveTvRepository {
     }
 
     /** Listings cleaned the TV app's way: sorted, overlaps resolved, placeholders over real shows dropped. */
+    /**
+     * Some guide files list a channel several times over, further down the file: the same
+     * schedule again, a copy an hour early, another source's titles. Joined, they ended up on top
+     * of each other. Here the channel is left with one schedule: times the file gives most often
+     * win, then the part listed first; a show running into the next by up to 5 minutes still
+     * counts as following it.
+     */
+    internal fun oneSchedule(list: List<EpgProgram>): List<EpgProgram> {
+        class Slot(val start: Long, val stop: Long, val first: Int, val program: EpgProgram) { var listed = 0 }
+        val slots = LinkedHashMap<Pair<Long, Long>, Slot>()
+        list.forEachIndexed { i, p -> slots.getOrPut(p.startMs to p.stopMs) { Slot(p.startMs, p.stopMs, i, p) }.listed++ }
+        fun soft(start: Long, stop: Long) = minOf(5 * 60_000L, (stop - start) / 2)
+        val kept = ArrayList<Slot>()
+        for (slot in slots.values.sortedWith(compareByDescending<Slot> { it.listed }.thenBy { it.first })) {
+            val mine = soft(slot.start, slot.stop)
+            val clash = kept.any { k ->
+                if (k.start <= slot.start) k.stop - soft(k.start, k.stop) > slot.start
+                else k.start < slot.stop - mine
+            }
+            if (!clash) kept += slot
+        }
+        return kept.sortedBy { it.start }.map { it.program }
+    }
+
     private fun cleanListings(list: List<EpgProgram>): List<EpgProgram> {
         if (list.isEmpty()) return list
         val sorted = list.filter { it.stopMs > it.startMs }.sortedBy { it.startMs }
@@ -1777,6 +1819,22 @@ internal object LiveTvRepository {
     suspend fun programsIn(keys: Collection<String>, fromMs: Long, toMs: Long): Map<String, List<EpgProgram>> =
         withContext(Dispatchers.Default) { EpgStore.range(fromMs, toMs, light = true, channels = keys) }
 
+    /**
+     * Every airing of a show whose title contains [query] between [fromMs] and [toMs], on
+     * [channels] (keys), soonest first, at most [limit]: (channel key, show). Without the guide's
+     * "nothing listed" entries. For the guide search's "Shows" list.
+     */
+    suspend fun titleAirings(query: String, channels: Collection<String>, fromMs: Long, toMs: Long, limit: Int = 150): List<Pair<String, EpgProgram>> =
+        withContext(Dispatchers.Default) {
+            val q = query.trim()
+            if (q.length < 3) return@withContext emptyList()
+            val wanted = channels as? Set<String> ?: channels.toHashSet()
+            EpgStore.findByWords(fromMs, toMs, fromMs, listOf(q), inDescription = false, limit = 2_000)
+                .filter { (ch, p) -> ch in wanted && p.title.contains(q, ignoreCase = true) && !isPlaceholderTitle(p.title) }
+                .sortedBy { it.second.startMs }
+                .take(limit)
+        }
+
     /** One show's full details. */
     suspend fun programDetails(channelKey: String, startMs: Long): EpgProgram? =
         withContext(Dispatchers.Default) { EpgStore.program(channelKey, startMs) }
@@ -1839,7 +1897,7 @@ internal object LiveTvRepository {
                         }
                         withContext(Dispatchers.Default) {
                             val previous = EpgStore.channelRange(channel.key, 0L, Long.MAX_VALUE)
-                            val merged = cleanListings((previous + incoming).associateBy { it.startMs to it.stopMs }.values.toList())
+                            val merged = cleanListings((previous + incoming.filterNot { isEmptyListing(it) }).associateBy { it.startMs to it.stopMs }.values.toList())
                             prefs.withCurrentPlaylist(source) {
                                 EpgStore.replaceChannels(EpgStore.fingerprint().orEmpty(), setOf(channel.key), mapOf(channel.key to merged),
                                     _autoMatches.value[channel.key]?.let { mapOf(channel.key to it) }.orEmpty())
@@ -1888,8 +1946,11 @@ internal object LiveTvRepository {
         if (epgLogos.isEmpty()) return channels
         return channels.map { c ->
             val fromGuide = epgLogos[c.key]
-            val logo = if (c.sourceId in preferEpg) fromGuide ?: c.logo else c.logo?.takeIf { it.isNotBlank() } ?: fromGuide
-            if (logo == c.logo) c else c.copy(logo = logo)
+            val own = c.logo?.takeIf { it.isNotBlank() }
+            val logo = if (c.sourceId in preferEpg) fromGuide ?: c.logo else own ?: fromGuide
+            // The one not chosen stands behind it, for when the chosen one can't be loaded.
+            val backup = (if (logo == fromGuide) own else fromGuide)?.takeIf { it != logo }
+            if (logo == c.logo && backup == c.logoBackup) c else c.copy(logo = logo, logoBackup = backup)
         }
     }
 
@@ -1899,7 +1960,8 @@ internal object LiveTvRepository {
         val byId = stableIndex(picked.filterKeys { it !in current })
         return channels.map { c ->
             val logo = picked[c.key] ?: stableId(c.key)?.let { byId[it] }
-            if (logo == null || logo == c.logo) c else c.copy(logo = logo)
+            if (logo == null || logo == c.logo) c
+            else c.copy(logo = logo, logoBackup = c.logo?.takeIf { it.isNotBlank() } ?: c.logoBackup)
         }
     }
 
@@ -1968,7 +2030,7 @@ internal object LiveTvRepository {
         """^(https?://[^/\s?#]+)/(?:live/|movie/|series/)?([^/\s?#]+)/([^/\s?#]+)/\d+(?:\.[A-Za-z0-9]+)?(?:\?.*)?$""",
         RegexOption.IGNORE_CASE
     )
-    private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw)\b""")
+    private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw|\d{2,3}\s?fps)\b""")
     private val prefixToken = Regex("""^[a-z]{2,3}\s*[:|]\s*""")
     private val bracketed = Regex("""\[.*?]|\(.*?\)""")
     private val countryEnd = Regex("""(\.(com|co|net|tv))?\.[a-z]{2}$""", RegexOption.IGNORE_CASE)
@@ -1995,11 +2057,55 @@ internal object LiveTvRepository {
     internal fun isStrayEntry(e: M3uEntry): Boolean =
         !PlaylistLinks.hasLivePath(e.url) && EPISODE_NAME.containsMatchIn(e.name)
 
+    /**
+     * Entries that only say there's nothing listed ("No information", "No Program Guide
+     * Available"…, with no description): not stored, since the guide shows a gap the same way.
+     * Narrower than [isPlaceholderTitle] ("To be announced", "Paid programming" are still stored).
+     */
+    private val EMPTY_TITLES = Regex(
+        """(no information|no info|no program information|no programme information|no data|no epg|""" +
+            """not available|information not available|no program guide available|no programme guide available)\.?"""
+    )
+
+    internal fun isEmptyListing(p: EpgProgram): Boolean =
+        p.description.isNullOrBlank() && p.title.length < 40 && EMPTY_TITLES.matches(p.title.trim().lowercase())
+
     /** "Programming", "No information", "To Be Announced"… (no real show). */
     fun isPlaceholderTitle(title: String): Boolean = PLACEHOLDER_TITLES.matches(title.trim().lowercase())
 
     /** A guide or tvg-id as a name: "GloboSP.br" -> "globosp". */
     internal fun idName(id: String): String = normalize(id.trim().replace(countryEnd, ""))
+
+    /**
+     * Country codes a guide id or a channel's tag can name, as the area they belong to. Places
+     * whose providers often mix each other's channels under one tag share an area (Germany,
+     * Austria and Switzerland; the UK and Ireland; the US and Canada; Australia and New
+     * Zealand). Codes that are just as often a language (EN, ES, AR, PT…) never block a match.
+     */
+    private val COUNTRY_AREA: Map<String, String> = buildMap {
+        listOf("de", "at", "ch").forEach { put(it, "dach") }
+        listOf("uk", "gb", "ie").forEach { put(it, "ukie") }
+        listOf("us", "ca").forEach { put(it, "usca") }
+        listOf("au", "nz").forEach { put(it, "aunz") }
+        listOf("fr", "it", "nl", "be", "pl", "bg", "ro", "hu", "gr", "tr", "se", "no", "dk", "fi", "cz", "sk",
+            "hr", "rs", "si", "ba", "mk", "al", "ua", "lt", "lv", "ee", "in", "pk", "br", "mx", "il", "za")
+            .forEach { put(it, it) }
+    }
+    private val guideCountryRx = Regex("""\.([a-z]{2})(?:@.*)?$""", RegexOption.IGNORE_CASE)
+    private val tagCountryRx = Regex("""^\s*[\[(]?([A-Za-z]{2})[\])]?\s*[|:\-]""")
+
+    /** "TV1.bg" -> Bulgaria's area; null when the id names no country (or a language-like code). */
+    internal fun guideCountry(id: String): String? =
+        guideCountryRx.find(id.trim())?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+
+    /** "AT| TV1 HD" (or a group "AT | Sport") -> Austria's area; null when it doesn't say. */
+    internal fun channelCountry(c: LiveChannel): String? =
+        tagCountryRx.find(c.name)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+            ?: tagCountryRx.find(c.group)?.groupValues?.get(1)?.lowercase()?.let { COUNTRY_AREA[it] }
+
+    /** [list] without the channels that clearly belong to another country than [area]. */
+    internal fun sameCountry(list: List<LiveChannel>, area: String?): List<LiveChannel> =
+        if (area == null) list else list.filter { c -> channelCountry(c).let { it == null || it == area } }
 
     internal fun normalize(name: String): String {
         var n = name.lowercase().trim()

@@ -815,13 +815,17 @@ internal fun ChannelLogo(
             .background(tokens.colors.surfaceCard),
         contentAlignment = Alignment.Center,
     ) {
-        val logo = channel.logo?.takeIf { show && it.isNotBlank() }
+        // A logo that can't be loaded (a dead link, a site that refuses it) gives way to the other one.
+        var failed by remember(channel.logo) { mutableStateOf(false) }
+        val own = channel.logo?.takeIf { show && it.isNotBlank() }
+        val logo = if (own != null && !failed) own else channel.logoBackup?.takeIf { show && it.isNotBlank() && it != own }
         if (logo != null) {
             AsyncImage(
                 model = logo,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize().padding(inset),
                 contentScale = ContentScale.Fit,
+                onError = { if (logo == own) failed = true },
             )
         } else {
             Text(

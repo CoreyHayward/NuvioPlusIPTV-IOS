@@ -49,6 +49,13 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                         httpClient = {
                             HttpClient(OkHttp) {
                                 engine {
+                                    // Live TV fork: pictures asked for in the app's name. Some sites (Wikimedia, where
+                                    // many playlists and guides take channel logos) answer 403 to OkHttp's own user agent.
+                                    addInterceptor { chain ->
+                                        val request = chain.request()
+                                        if (request.header("User-Agent") != null && !request.header("User-Agent")!!.startsWith("okhttp")) chain.proceed(request)
+                                        else chain.proceed(request.newBuilder().header("User-Agent", "Nuvio/${com.nuvio.app.core.build.AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}").build())
+                                    }
                                     addInterceptor(NetworkErrorInterceptor())
                                 }
                             }

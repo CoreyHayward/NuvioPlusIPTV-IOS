@@ -284,7 +284,12 @@ data class LiveChannel(
     /** A provider command, resolved afresh only when playback/recording starts. */
     val stalker: StalkerStreamRef? = null,
     /** No number in the playlist: numbered in order, so it follows when playlists before it change. */
-    val autoNumber: Boolean = false
+    val autoNumber: Boolean = false,
+    /**
+     * The channel's other logo (the guide's when [logo] is the playlist's, or the other way
+     * round), shown when [logo] can't be loaded. Only on channels as displayed.
+     */
+    val logoBackup: String? = null
 )
 
 /**

@@ -1603,6 +1603,26 @@ internal open class LiveTvPreferencesStore {
         if (audio == null) m.remove(key) else m[key] = audio
     }
 
+    /**
+     * The kind of catch-up link each playlist answers (see LiveTvPlayback.catchupForms), kept on
+     * this device across restarts. Device only (never synced): it's about this device's
+     * connection to the provider. Without it, the first replay after every restart went through
+     * every kind of link again.
+     */
+    fun catchupLinkForms(): Map<String, String> =
+        runCatching { LiveTvCodec.decodeStringMap(_device.value.str(CATCHUP_LINKS_KEY)) }.getOrDefault(emptyMap())
+
+    fun setCatchupLinkForm(playlistId: String, form: String) {
+        editDevice { p ->
+            val m = LiveTvCodec.decodeStringMap(p.str(CATCHUP_LINKS_KEY)).toMutableMap()
+            if (m[playlistId] == form) return@editDevice
+            m[playlistId] = form
+            p[CATCHUP_LINKS_KEY] = LiveTvCodec.encodeStringMap(m)
+        }
+    }
+
+    private val CATCHUP_LINKS_KEY = "catchup_links"
+
     fun setChannelQuality(key: String, quality: String) {
         // Older versions kept these in the main settings: move them over once.
         val legacy = _data.value.str(LiveTvKeys.channelQuality)

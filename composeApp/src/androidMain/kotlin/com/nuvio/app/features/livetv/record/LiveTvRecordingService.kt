@@ -22,7 +22,15 @@ class LiveTvRecordingService : Service() {
     companion object {
         private const val NOTIFICATION_ID = 7341
 
+        /**
+         * True once the service is in the foreground, until it stops. A start while it's already
+         * running does nothing: each start makes Android write out every pending settings change on
+         * the main thread first, which could freeze the app while storage was busy.
+         */
+        @Volatile private var running = false
+
         fun start(context: Context) {
+            if (running) return
             val intent = Intent(context, LiveTvRecordingService::class.java)
             runCatching {
                 if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) context.startForegroundService(intent)
@@ -31,6 +39,7 @@ class LiveTvRecordingService : Service() {
         }
 
         fun stop(context: Context) {
+            running = false
             runCatching { context.stopService(Intent(context, LiveTvRecordingService::class.java)) }
         }
     }
@@ -64,6 +73,7 @@ class LiveTvRecordingService : Service() {
             } else {
                 startForeground(NOTIFICATION_ID, notification)
             }
+            running = true
         } catch (e: Exception) {
             // Not allowed right now (Android 12+ from the background): recording still runs while the app is open.
         }
@@ -86,6 +96,7 @@ class LiveTvRecordingService : Service() {
     }
 
     override fun onDestroy() {
+        running = false
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
         runCatching { wifiLock?.takeIf { it.isHeld }?.release() }
         wakeLock = null

@@ -86,8 +86,21 @@ internal object LiveTvPlayback {
     /** A catch-up replay the player was handed: the show, and the other links still to try. */
     private class CatchupContext(val channel: LiveChannel, val program: EpgProgram, val remaining: ArrayDeque<String>, val primary: String, val portal: StalkerStreamRef? = null)
 
-    /** Playlist id -> the kind of catch-up link that last worked there (this run only; see [CatchupUrlBuilder.linkForm]). */
+    /** Playlist id -> the kind of catch-up link that last worked there (see [CatchupUrlBuilder.linkForm]); kept across restarts. */
     private val catchupForms = HashMap<String, String>()
+    private var catchupFormsLoaded = false
+
+    /** The kinds of link learned in earlier runs, so the first replay after a restart doesn't go through every kind again. */
+    private fun loadCatchupForms() {
+        val first = synchronized(lock) { (!catchupFormsLoaded).also { catchupFormsLoaded = true } }
+        if (!first) return
+        val forms = runCatching { LiveTvPreferences.catchupLinkForms() }.getOrDefault(emptyMap())
+        synchronized(lock) { forms.forEach { (id, form) -> if (id !in catchupForms) catchupForms[id] = form } }
+        val named = forms.filterValues { it != "hls" && it != "ts" }
+        if (named.isNotEmpty()) com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(
+            "Catch-up: link kinds remembered from earlier runs for ${named.size} playlist" + if (named.size == 1) "" else "s"
+        )
+    }
 
     /** The catch-up replay behind each source URL handed to the player (fallback links included). */
     private val catchups = HashMap<String, CatchupContext>()
@@ -139,6 +152,18 @@ internal object LiveTvPlayback {
         }
         val url = synchronized(lock) { if (channel.key in tsInstead) tsLinkFor(channel.url) ?: channel.url else channel.url }
         return request(channel, url)
+    }
+
+    /**
+     * A catch-up link to play. A stream read in one go (not HLS or DASH pieces) has its connection
+     * closed once done with, never kept for the next request: some providers send more than they
+     * say, and the leftover was read as the next request's answer ("Unexpected status line"), so
+     * the first catch-up link asked right after another stream failed.
+     */
+    private fun catchupRequest(channel: LiveChannel, url: String): LivePlayRequest {
+        val req = request(channel, url)
+        if (req.streamType != null || req.headers.keys.any { it.equals("Connection", ignoreCase = true) }) return req
+        return req.copy(headers = LinkedHashMap(req.headers).apply { put("Connection", "close") })
     }
 
     private fun request(channel: LiveChannel, url: String, portalHeaders: Map<String, String> = emptyMap(), policy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null, portalStreamType: String? = null): LivePlayRequest {
@@ -354,8 +379,9 @@ internal object LiveTvPlayback {
             (playlist?.catchupZone?.takeIf { it.isNotBlank() }?.let { ", time zone $it" } ?: ", time zone unknown"))
         // The kind of link that worked last time on this provider goes first, so a skip or a
         // second replay doesn't wait on links the provider never answers.
+        loadCatchupForms()
         val links = CatchupUrlBuilder.preferForm(plan.url, plan.fallbacks, synchronized(lock) { catchupForms[channel.sourceId] })
-        val req = request(channel, links.first())
+        val req = catchupRequest(channel, links.first())
         synchronized(lock) {
             backupTried.clear()
             portalRetried.clear(); playing.clear(); catchups.clear()
@@ -413,7 +439,10 @@ internal object LiveTvPlayback {
         // earlier show even when it's wrong, so it is never put first).
         if (CatchupUrlBuilder.wholeMinutes(ctx.primary)) {
             val form = CatchupUrlBuilder.linkForm(url, ctx.primary)
-            if ("+clock" !in form) synchronized(lock) { catchupForms[sourceId] = form }
+            if ("+clock" !in form) {
+                val before = synchronized(lock) { catchupForms.put(sourceId, form) }
+                if (before != form) runCatching { LiveTvPreferences.setCatchupLinkForm(sourceId, form) }
+            }
         }
         if (LiveTvCatchup.isTsTimeshift(url)) {
             val failedHls = synchronized(lock) { hlsFailedOn.remove(url) } != null
@@ -436,7 +465,7 @@ internal object LiveTvPlayback {
             return null
         }
         com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Catch-up failed on ${ctx.channel.name} (${linkKind(failedUrl)} link); trying a ${linkKind(next)} link")
-        val req = request(ctx.channel, next)
+        val req = catchupRequest(ctx.channel, next)
         synchronized(lock) {
             playing[req.url] = ctx.channel
             catchups[req.url] = ctx
