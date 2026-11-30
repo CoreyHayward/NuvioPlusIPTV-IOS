@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.data
 import com.nuvio.app.features.addons.AddonCatalog
 import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.core.network.API_RESPONSE_MAX_BYTES
+import com.nuvio.app.features.addons.httpGetRawForPlaylistRefresh
 import com.nuvio.app.features.addons.httpRequestRaw
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
@@ -591,7 +592,7 @@ object AddonChannels {
                 recent.getOrPut(host) { ArrayDeque() }.also { prune(it, now) }.addLast(now)
             }
             try {
-                return getJson(url)
+                return getJson(url, playlistRefresh = background)
             } catch (e: TooManyRequests) {
                 val wait = (e.retryAfterSec ?: 20L).coerceIn(5L, 60L) * 1000L
                 paceLock.withLock { holdUntil[host] = LiveTvClock.nowMs() + wait }
@@ -607,11 +608,10 @@ object AddonChannels {
         }
     }
 
-    private suspend fun getJson(url: String): JsonObject {
-        val r = httpRequestRaw(
-            method = "GET", url = url, headers = mapOf("Accept" to "application/json"), body = "",
-            maxResponseBodyBytes = API_RESPONSE_MAX_BYTES
-        )
+    private suspend fun getJson(url: String, playlistRefresh: Boolean): JsonObject {
+        val headers = mapOf("Accept" to "application/json")
+        val r = if (playlistRefresh) httpGetRawForPlaylistRefresh(url, headers, API_RESPONSE_MAX_BYTES)
+        else httpRequestRaw(method = "GET", url = url, headers = headers, body = "", maxResponseBodyBytes = API_RESPONSE_MAX_BYTES)
         if (r.status == 429) {
             val after = r.headers.entries.firstOrNull { it.key.equals("Retry-After", true) }?.value?.trim()?.toLongOrNull()
             throw TooManyRequests(after)

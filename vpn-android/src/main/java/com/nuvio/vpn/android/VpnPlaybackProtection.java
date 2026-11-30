@@ -282,10 +282,14 @@ public final class VpnPlaybackProtection {
     }
 
     public static void beforeRequest(String source, java.util.function.BooleanSupplier cancelled) throws IOException {
+        beforeRequest(source, cancelled, true);
+    }
+
+    static void beforeRequest(String source, java.util.function.BooleanSupplier cancelled, boolean mayRequestConsent) throws IOException {
         Context app = application;
         if (app == null) throw new IOException("VPN settings are unavailable. Playback was not started.");
         if (Looper.myLooper() == Looper.getMainLooper()) throw new IOException("Playback network requests require a worker thread.");
-        CompletableFuture<Void> request = prepare(app, source);
+        CompletableFuture<Void> request = prepare(app, source, mayRequestConsent);
         long deadline = SystemClock.elapsedRealtime() + 65000;
         try {
             while (true) {
@@ -401,6 +405,10 @@ public final class VpnPlaybackProtection {
     }
 
     public static CompletableFuture<Void> prepare(Context context, String source) {
+        return prepare(context, source, true);
+    }
+
+    private static CompletableFuture<Void> prepare(Context context, String source, boolean mayRequestConsent) {
         CompletableFuture<Void> result = new CompletableFuture<>();
         Context app = context.getApplicationContext();
         worker.execute(() -> {
@@ -422,7 +430,7 @@ public final class VpnPlaybackProtection {
                     if (route == StreamRoutePolicy.Route.DIRECT) { result.complete(null); return; }
                     if (route == StreamRoutePolicy.Route.BLOCK) throw new IOException("Unsupported protected stream address.");
                 }
-                requestTunnel(app, settings, result, true, false);
+                requestTunnel(app, settings, result, mayRequestConsent, false);
             } catch (Exception | LinkageError failure) {
                 result.completeExceptionally(prepareFailure(failure, "VPN protection could not be prepared. Check your selected profile and scope."));
             }

@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.data
 import android.content.Context
 import android.os.Build
 import com.nuvio.app.features.livetv.model.PlaylistSource
+import com.nuvio.vpn.android.VpnHttpClient
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import okhttp3.OkHttpClient
@@ -38,8 +39,10 @@ internal actual object LiveTvFiles {
             .build()
     }
 
+    private val playlistHttp by lazy { VpnHttpClient.wrapForRefresh(http) }
+
     /** Guide files: a busy provider can take minutes to start sending one (playlists keep 90 s). */
-    private val guideHttp: OkHttpClient by lazy { http.newBuilder().readTimeout(4, TimeUnit.MINUTES).build() }
+    private val guideHttp by lazy { VpnHttpClient.wrapForRefresh(http.newBuilder().readTimeout(4, TimeUnit.MINUTES).build()) }
 
     private fun dir(dir: String): File {
         val base = appContext?.filesDir ?: File(System.getProperty("java.io.tmpdir") ?: ".")
@@ -119,6 +122,7 @@ internal actual object LiveTvFiles {
         val target = file(dir, name)
         val tmp = File(target.parentFile, "$name.tmp")
         try {
+            initializeRefreshVpnProfile()
             val request = Request.Builder()
                 .url(PlaylistSource.tidyLink(url))
                 .header("User-Agent", userAgent.ifBlank { XtreamClient.DEFAULT_UA })
@@ -126,7 +130,7 @@ internal actual object LiveTvFiles {
                 .header("Accept-Encoding", "gzip")
                 .get()
                 .build()
-            (if (dir == LiveTvDirs.EPG) guideHttp else http).newCall(request).execute().use { response ->
+            (if (dir == LiveTvDirs.EPG) guideHttp else playlistHttp).newCall(request).execute().use { response ->
                 if (checkPlaylist && (response.code == 403 || response.code == 406)) {
                     throw NotAPlaylistException("an error (${XtreamClient.httpError(response.code)})")
                 }
