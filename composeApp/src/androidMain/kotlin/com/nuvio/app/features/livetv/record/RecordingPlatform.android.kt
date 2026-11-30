@@ -43,6 +43,7 @@ internal actual object RecordingPlatform {
 
     fun initialize(context: Context) {
         if (appContext == null) appContext = context.applicationContext
+        RecordingOptimizationPlatform.initialize(context)
         ensureChannel()
     }
 

@@ -27,7 +27,7 @@ internal object LiveTvBackup {
      * and download status (last updated, errors, counts), which differs per device and changes
      * constantly.
      */
-    fun exportForSync(data: Map<String, PrefValue>): JsonObject = buildJsonObject {
+    fun exportForSync(data: Map<String, PrefValue>): JsonObject = RecordingOptimizationBackup.forSync(buildJsonObject {
         data.forEach { (name, value) ->
             if (name in LiveTvKeys.SYNC_EXCLUDED) return@forEach
             val entry = when (value) {
@@ -64,7 +64,7 @@ internal object LiveTvBackup {
         if (LiveTvKeys.cleanVodGroupNames !in data) {
             put(LiveTvKeys.cleanVodGroupNames, buildJsonObject { put("t", "b"); put("v", false) })
         }
-    }
+    })
 
     /** Whether a setup from [exportForSync] has any playlist or guide in it. */
     fun syncHasSources(data: JsonObject?): Boolean {
@@ -84,7 +84,7 @@ internal object LiveTvBackup {
      * state: excluded keys stay as they are, and each source this device already had keeps its
      * download status. [Imported.changed] lists playlists whose address or login changed.
      */
-    fun importInto(local: Map<String, PrefValue>, data: JsonObject): Imported {
+    fun importInto(local: Map<String, PrefValue>, data: JsonObject, restoreRecordingOptimization: Boolean = false): Imported {
         UsenetBackupCompatibility.validate(data)
         val changed = HashSet<String>()
         val p = local.toMutableMap()
@@ -136,6 +136,9 @@ internal object LiveTvBackup {
                     p[name] = v
                 }
             }
+        }
+        if (restoreRecordingOptimization) RecordingOptimizationBackup.entries(data).forEach { (name, entry) ->
+            p[name] = (entry as JsonObject).optString("v")
         }
         return Imported(p, changed)
     }
@@ -193,24 +196,30 @@ internal fun LiveTvPreferencesStore.exportForSync(): JsonObject {
  * Replaces this device's Live TV setup with [data] from [exportForSync], keeping per-device
  * state. Returns the playlists whose address or login changed: they need downloading again.
  */
-internal fun LiveTvPreferencesStore.importFromSync(data: JsonObject, applyVpnBackup: Boolean = true): Set<String> {
+internal fun LiveTvPreferencesStore.importFromSync(
+    data: JsonObject,
+    applyVpnBackup: Boolean = true,
+    restoreRecordingOptimization: Boolean = false,
+): Set<String> {
+    val portable = RecordingOptimizationBackup.forSync(data)
     // Validate before native VPN restore or any preference changes.
     UsenetBackupCompatibility.validate(data)
-    data.forEach { (key, entry) ->
+    portable.forEach { (key, entry) ->
         if (key in MobileSetupSettings.seekKeys || key.startsWith(MobileSetupSettings.PREFIX)) {
             require(entry is JsonObject && MobileSetupSettings.validEntry(key, entry)) { "Invalid mobile setup preference" }
         }
     }
     val nativeVpnRestored = applyVpnBackup && usesPlatformVpnBackup &&
-        data.optJSONObject("vpn_profiles_v1")?.optString("v")?.let { restoreVpnBackup(it) } == true
+        portable.optJSONObject("vpn_profiles_v1")?.optString("v")?.let { restoreVpnBackup(it) } == true
     val preferences = if (usesPlatformVpnBackup && (nativeVpnRestored || !applyVpnBackup)) {
-        JsonObject(data.filterKeys { it != "vpn_profiles_v1" })
-    } else data
+        JsonObject(portable.filterKeys { it != "vpn_profiles_v1" })
+    } else portable
+    val incoming = if (restoreRecordingOptimization) JsonObject(preferences + RecordingOptimizationBackup.entries(data)) else preferences
     val fullSetup = LiveTvBackup.syncHasSources(preferences)
     var changed: Set<String> = emptySet()
     var nativeChoices = emptyMap<String, PrefValue>()
     editImported { p ->
-        val imported = LiveTvBackup.importInto(p, preferences)
+        val imported = LiveTvBackup.importInto(p, incoming, restoreRecordingOptimization)
         changed = imported.changed
         val restored = imported.data.toMutableMap()
         for ((key, value) in imported.data) {
@@ -227,8 +236,8 @@ internal fun LiveTvPreferencesStore.importFromSync(data: JsonObject, applyVpnBac
         }
         // A missing entry in an older backup is not a reset. Device-native preferences have
         // one owner; a platform that does not implement them can carry them opaquely.
-        nativeChoices = restored.filterKeys { it in preferences && ownsPlatformSetting(it) }
-        restored.keys.removeAll { ownsPlatformSetting(it) }
+        nativeChoices = restored.filterKeys { it in preferences && !LiveTvKeys.isRecordingOptimizationKey(it) && ownsPlatformSetting(it) }
+        restored.keys.removeAll { !LiveTvKeys.isRecordingOptimizationKey(it) && ownsPlatformSetting(it) }
         p.clear()
         p.putAll(restored)
         // A setup from an older version: its one-for-everything time shifts onto each source.

@@ -157,6 +157,7 @@ open class MainActivity : AppCompatActivity() {
         handleIncomingAppIntent(intent)
 
         setContent {
+            com.nuvio.app.features.livetv.record.RecordingOptimizationAwake()
             App()
         }
     }

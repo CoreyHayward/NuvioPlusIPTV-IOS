@@ -108,7 +108,8 @@ internal suspend fun importBackupFile(
 ): Result<ImportSummary> = runCatching {
     val info = parseBackupFile(text).getOrThrow()
     val tvDeviceSettings = DeviceSettingsBackupCompatibility.containsValidSettings(info.data)
-    val settingsOnly = !info.hasSources && (tvDeviceSettings || MobileSetupSettings.hasChoices(info.data))
+    val settingsOnly = !info.hasSources && (tvDeviceSettings || MobileSetupSettings.hasChoices(info.data) ||
+        RecordingOptimizationBackup.entries(info.data).isNotEmpty())
     if (!info.hasSources && !settingsOnly) throw BackupFileException(BackupFileException.Reason.NO_SOURCES)
     val unavailable = prefs.rawData.value.filterValues { it is PrefValue.UnavailableBackupSecret }.keys
     // Explicit recovery: the file's copies (shape-validated above) replace the ones this phone
@@ -121,17 +122,17 @@ internal suspend fun importBackupFile(
         // The platform has sealed and committed the replacements before any VPN or full setup restore.
     }
     val changed = if (settingsOnly) {
-        val before = prefs.exportForSync()
+        val before = prefs.exportForBackup()
         // A hardware-settings-only file must not clear this phone's existing source setup.
         val options = info.data.filterKeys {
             if (tvDeviceSettings) SyncParts.partOf(it) !in setOf(SyncPart.LOGINS, SyncPart.VPN) && !UsenetBackupCompatibility.isKey(it)
-            else MobileSetupSettings.isPortableKey(it)
+            else MobileSetupSettings.isPortableKey(it) || LiveTvKeys.isRecordingOptimizationKey(it)
         }
-        val merged = JsonObject(before + options)
-        val sources = prefs.importFromSync(merged, applyVpnBackup = false)
-        if (LiveTvBackup.changedKeys(before, prefs.exportForSync()).isNotEmpty()) reload(sources)
+        val merged = JsonObject(prefs.exportForSync() + options)
+        val sources = prefs.importFromBackup(merged, applyVpnBackup = false)
+        if (LiveTvBackup.changedKeys(before, prefs.exportForBackup()).isNotEmpty()) reload(sources)
         sources
-    } else LiveTvBackupApply.apply(info.data, prefs, reload).changedPlaylists
+    } else LiveTvBackupApply.apply(info.data, prefs, reload, restoreRecordingOptimization = true).changedPlaylists
     ImportSummary(playlistCount = info.playlistCount, epgCount = info.epgCount, changedPlaylists = changed)
 }
 
@@ -141,7 +142,7 @@ internal fun exportBackupFileText(
     deviceId: String = LiveTvDriveSync.deviceId,
     deviceName: String = LiveTvFiles.deviceName,
     nowMs: Long = LiveTvClock.nowMs(),
-): String = LiveTvBackup.envelope(prefs.exportForSync(), nowMs, deviceId, deviceName).toString()
+): String = LiveTvBackup.envelope(prefs.exportForBackup(), nowMs, deviceId, deviceName).toString()
 
 /** The suggested name for an exported file; also the Drive file's name. */
 internal const val LIVE_TV_BACKUP_FILE_NAME = "Nuvio Live TV backup.json"
@@ -162,10 +163,11 @@ internal object LiveTvBackupApply {
         data: JsonObject,
         prefs: LiveTvPreferencesStore = LiveTvPreferences,
         reload: (changedPlaylists: Set<String>) -> Unit = LiveTvRepository::reloadAfterSync,
+        restoreRecordingOptimization: Boolean = false,
     ): Applied {
-        val before = prefs.exportForSync()
-        val changedPlaylists = prefs.importFromSync(data)
-        val after = prefs.exportForSync()
+        val before = if (restoreRecordingOptimization) prefs.exportForBackup() else prefs.exportForSync()
+        val changedPlaylists = if (restoreRecordingOptimization) prefs.importFromBackup(data) else prefs.importFromSync(data)
+        val after = if (restoreRecordingOptimization) prefs.exportForBackup() else prefs.exportForSync()
         val applied = Applied(LiveTvBackup.changedKeys(before, after), changedPlaylists)
         if (applied.changedAnything) reload(changedPlaylists)
         return applied

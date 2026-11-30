@@ -10,6 +10,10 @@ import nuvio.composeapp.generated.resources.livetv_subtitle_size
 import nuvio.composeapp.generated.resources.livetv_subtitle_size_description
 
 import androidx.compose.foundation.rememberScrollState
+import com.nuvio.app.features.livetv.record.RecordingOptimizationPlatform
+import nuvio.composeapp.generated.resources.livetv_rec_optimization
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_description
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_off
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.OutlinedTextFieldDefaults
@@ -589,6 +593,7 @@ private sealed interface LiveDialog {
     data object RecordPost : LiveDialog
     data object RecordKeep : LiveDialog
     data object RecordSpaceRule : LiveDialog
+    data object RecordOptimization : LiveDialog
     data object ConfirmRestore : LiveDialog
     /** A backup file was picked and read: confirm before it replaces this device's setup. */
     data class ConfirmImportFile(val text: String, val info: BackupFileInfo) : LiveDialog
@@ -1306,7 +1311,18 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
         }
 
         SettingsSection(title = stringResource(Res.string.livetv_section_recordings), isTablet = isTablet) {
+            val conversionUnavailable by produceState<String?>(null) {
+                value = withContext(Dispatchers.Default) { RecordingOptimizationPlatform.unavailableReason() }
+            }
             SettingsGroup(isTablet = isTablet) {
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_rec_optimization),
+                    description = conversionUnavailable ?: stringResource(Res.string.livetv_rec_optimization_description),
+                    isTablet = isTablet,
+                    trailingContent = { ValueLabel(if (settings.recordingOptimization == "HEVC") "HEVC" else stringResource(Res.string.livetv_rec_optimization_off)) },
+                    onClick = { dialog = LiveDialog.RecordOptimization },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
                 SettingsNavigationRow(
                     title = stringResource(Res.string.livetv_rec_padding_pre),
                     description = stringResource(Res.string.livetv_rec_padding_pre_description),
@@ -1775,6 +1791,12 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                 onDismiss = close,
             ) { v -> update { it.copy(recordSeriesKeep = v) } }
         }
+        LiveDialog.RecordOptimization -> ChoiceDialog(
+            title = stringResource(Res.string.livetv_rec_optimization),
+            options = listOf("OFF" to stringResource(Res.string.livetv_rec_optimization_off), "HEVC" to "HEVC"),
+            selected = settings.recordingOptimization,
+            onDismiss = close,
+        ) { v -> update { it.copy(recordingOptimization = v) } }
         LiveDialog.RecordSpaceRule -> ChoiceDialog(
             title = stringResource(Res.string.livetv_rec_space_rule),
             options = listOf("STOP" to stringResource(Res.string.livetv_rec_space_rule_stop), "DELETE_OLDEST" to stringResource(Res.string.livetv_rec_space_rule_delete)),
