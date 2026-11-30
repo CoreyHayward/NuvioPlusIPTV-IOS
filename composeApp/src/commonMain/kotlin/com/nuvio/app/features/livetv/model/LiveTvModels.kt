@@ -289,7 +289,9 @@ data class LiveChannel(
      * The channel's other logo (the guide's when [logo] is the playlist's, or the other way
      * round), shown when [logo] can't be loaded. Only on channels as displayed.
      */
-    val logoBackup: String? = null
+    val logoBackup: String? = null,
+    /** Optional audio/language declaration attached to this channel by the playlist. */
+    val guideLanguage: String? = null,
 )
 
 /**
@@ -322,7 +324,9 @@ data class EpgProgram(
     val stalkerProgramId: String? = null,
     val stalkerArchiveAvailable: Boolean = false,
     /** Binds archive programme IDs to the portal identity that issued them. */
-    val stalkerSourceIdentity: String? = null
+    val stalkerSourceIdentity: String? = null,
+    /** Set only on display-only entries from an event schedule. */
+    val eventScheduleEstimatedEnd: Boolean? = null
 ) {
     fun isLive(nowMs: Long): Boolean = nowMs in startMs until stopMs
     fun progress(nowMs: Long): Float {

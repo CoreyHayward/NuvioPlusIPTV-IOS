@@ -39,7 +39,8 @@ internal object LiveTvCatchup {
 
     /** Whether [program] on [channel] can be replayed at [now] (it has started and is still in the archive). */
     fun isReplayable(channel: LiveChannel, program: EpgProgram, now: Long): Boolean =
-        CatchupUrlBuilder.isAvailable(channel.catchup, program.startMs, now) &&
+        program.eventScheduleEstimatedEnd == null &&
+            CatchupUrlBuilder.isAvailable(channel.catchup, program.startMs, now) &&
             (channel.stalker == null || (program.stalkerArchiveAvailable && !program.stalkerProgramId.isNullOrBlank() &&
                 program.stalkerSourceIdentity != null && program.stalkerSourceIdentity == channel.stalker.sourceIdentity))
 
@@ -88,6 +89,7 @@ internal object LiveTvCatchup {
         now: Long,
         offsetMs: Long = 0L,
     ): CatchupPlan? {
+        if (program.eventScheduleEstimatedEnd != null) return null
         val catchup = channel.catchup ?: return null
         if (!CatchupUrlBuilder.isAvailable(catchup, program.startMs, now)) return null
         val shift = shiftMs(settings, channel, playlist)

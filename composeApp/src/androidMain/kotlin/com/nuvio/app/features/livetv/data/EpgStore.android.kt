@@ -183,15 +183,32 @@ internal actual object EpgStore {
     actual fun range(fromMs: Long, toMs: Long, light: Boolean, channels: Collection<String>?): Map<String, List<EpgProgram>> =
         reread(emptyMap()) { rangeOnce(fromMs, toMs, light, channels) }
 
-    private fun rangeOnce(fromMs: Long, toMs: Long, light: Boolean, channels: Collection<String>?): Map<String, List<EpgProgram>> {
+    actual fun rangeForGuideCoverage(fromMs: Long, toMs: Long, channels: Collection<String>): Map<String, List<EpgProgram>>? {
+        if (helper == null) return null
+        return reread<Map<String, List<EpgProgram>>?>(null) {
+            rangeOnce(fromMs, toMs, light = false, channels = channels, includeLongBlocks = true)
+        }
+    }
+
+    private fun rangeOnce(
+        fromMs: Long,
+        toMs: Long,
+        light: Boolean,
+        channels: Collection<String>?,
+        includeLongBlocks: Boolean = false,
+    ): Map<String, List<EpgProgram>> {
         val db = readable ?: return emptyMap()
         val out = HashMap<String, ArrayList<EpgProgram>>()
         // A guide import normally has just one identity per provider, shared by all its rows.
         val sourceIdentities = HashMap<String, String>()
         val columns = if (light) "ch, start, stop, title, ep, icon, stalker_program, stalker_archive, stalker_source" else "ch, start, stop, title, descr, cat, ep, icon, year, people, stalker_program, stalker_archive, stalker_source"
-        val timeArgs = listOf((fromMs - MAX_SHOW_MS).toString(), toMs.toString(), fromMs.toString())
+        // Coverage must also see all-day provider blocks that started before the grid's usual
+        // lookback. It only takes this path on a bounded list of guide channel keys.
+        val timeArgs = if (includeLongBlocks) listOf(toMs.toString(), fromMs.toString())
+            else listOf((fromMs - MAX_SHOW_MS).toString(), toMs.toString(), fromMs.toString())
+        val earliestStart = if (includeLongBlocks) "" else "start >= ? AND "
         fun read(chFilter: String, chArgs: List<String>) {
-            val sql = "SELECT $columns FROM programs WHERE $chFilter start >= ? AND start < ? AND stop > ?"
+            val sql = "SELECT $columns FROM programs WHERE $chFilter ${earliestStart}start < ? AND stop > ?"
             db.rawQuery(sql, (chArgs + timeArgs).toTypedArray()).use { c ->
                 while (c.moveToNext()) {
                     val p = if (light) EpgProgram(

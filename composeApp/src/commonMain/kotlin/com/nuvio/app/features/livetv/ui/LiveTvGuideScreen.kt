@@ -46,6 +46,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Replay
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -87,6 +88,10 @@ import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.data.CatchupUrlBuilder
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.model.GuideCoverage
+import com.nuvio.app.features.livetv.model.GuideCoverageFilter
+import com.nuvio.app.features.livetv.model.guideCoverage
+import com.nuvio.app.features.livetv.model.isGuidePlaceholder
 import com.nuvio.app.features.livetv.player.LiveTvCatchup
 import com.nuvio.app.features.livetv.record.LiveTvRecordingScheduler
 import com.nuvio.app.features.livetv.record.RecordingRules
@@ -96,13 +101,24 @@ import com.nuvio.app.features.livetv.calendar.CalendarSources
 import com.nuvio.app.features.livetv.model.Reminder
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.core.ui.NuvioToastController
+import kotlinx.coroutines.CancellationException
+import com.nuvio.app.features.livetv.sports.SportsRepository
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_close
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.livetv_guide
 import nuvio.composeapp.generated.resources.livetv_guide_all
+import nuvio.composeapp.generated.resources.livetv_guide_event_estimated_end
+import nuvio.composeapp.generated.resources.livetv_guide_event_schedule
+import nuvio.composeapp.generated.resources.livetv_guide_filter_empty
+import nuvio.composeapp.generated.resources.livetv_guide_filter_guide_unavailable
+import nuvio.composeapp.generated.resources.livetv_guide_filter_loading_guide
+import nuvio.composeapp.generated.resources.livetv_guide_filter_loading_languages
+import nuvio.composeapp.generated.resources.livetv_guide_filters
 import nuvio.composeapp.generated.resources.livetv_guide_no_info
 import nuvio.composeapp.generated.resources.livetv_guide_now
 import nuvio.composeapp.generated.resources.livetv_rec_cancel
@@ -172,10 +188,26 @@ fun LiveTvGuideScreen(
     val playlistChannels = state.visible.filter { playlistId == null || it.sourceId == playlistId }
     // Search: channels by name, or every airing of a show in the guide.
     var searchShows by rememberSaveable { mutableStateOf(false) }
-    val channels = when {
+    val eligibleChannels = when {
         searching && query.isNotBlank() -> remember(playlistChannels, query) { LiveTvViewState.search(playlistChannels, query) }
         selectedGroupId == ChannelGroup.ALL -> playlistChannels
         else -> selected?.channels.orEmpty()
+    }
+
+    var showFilters by rememberSaveable { mutableStateOf(false) }
+    val filterSelection by LiveTvGuideFilters.selection.collectAsStateWithLifecycle()
+    val (language, includeUnknown, coverageFilter) = filterSelection
+    val languageActive = language != null || !includeUnknown
+    val coverageActive = coverageFilter != GuideCoverageFilter.ALL
+    val rawChannels by LiveTvRepository.channels.collectAsStateWithLifecycle()
+    val languagesByKey = rememberGuideChannelLanguages(rawChannels, state, enabled = showFilters || languageActive)
+    val languageChannels = remember(eligibleChannels, languagesByKey, language, includeUnknown) {
+        if (!languageActive) eligibleChannels else languagesByKey?.let { known ->
+            eligibleChannels.filter { channel ->
+                val labels = known[channel.key]
+                if (labels == null) includeUnknown else language == null || language in labels
+            }
+        }.orEmpty()
     }
 
     // The grid goes back as far as the "Guide hours back" setting (so catch-up shows can be
@@ -188,15 +220,59 @@ fun LiveTvGuideScreen(
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
 
+    // Coverage only needs a classification per channel. Read a bounded batch at a time
+    // instead of retaining a day of programmes for every channel in a large playlist.
+    val coverageStart = remember(gridEnd, coverageActive) { now }
+    val status by LiveTvRepository.status.collectAsStateWithLifecycle()
+    val canCheckCoverage = coverageActive && status.loadedOnce && !status.loading
+    var coverageByKey by remember(canCheckCoverage, languageChannels, rawChannels, generation, coverageStart) {
+        mutableStateOf<Map<String, GuideCoverage>?>(null)
+    }
+    var guideReadFailed by remember(canCheckCoverage, languageChannels, rawChannels, generation, coverageStart) {
+        mutableStateOf(false)
+    }
+    LaunchedEffect(canCheckCoverage, languageChannels, rawChannels, generation, coverageStart) {
+        if (canCheckCoverage) {
+            try {
+                coverageByKey = withContext(Dispatchers.Default) {
+                    val originals = rawChannels.associateBy { it.key }
+                    val end = coverageStart + 24 * HOUR_MS
+                    val coverage = HashMap<String, GuideCoverage>(languageChannels.size)
+                    for (batch in languageChannels.chunked(150)) {
+                        val listings = LiveTvRepository.guideCoverageListings(batch.map { it.key }, coverageStart, end)
+                        for (channel in batch) {
+                            coverage[channel.key] = guideCoverage(
+                                originals[channel.key] ?: channel, listings[channel.key].orEmpty(), coverageStart, end,
+                            )
+                        }
+                    }
+                    coverage
+                }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                guideReadFailed = true
+            }
+        }
+    }
+    val channels = remember(languageChannels, coverageByKey, coverageFilter) {
+        val desired = coverageFilter.coverage
+        if (desired == null) languageChannels else coverageByKey?.let { coverage ->
+            languageChannels.filter { coverage[it.key] == desired }
+        }.orEmpty()
+    }
+
     var cachedPrograms by remember { mutableStateOf<Map<String, List<EpgProgram>>>(emptyMap()) }
-    var archivePrograms by remember { mutableStateOf<Map<String, List<EpgProgram>>>(emptyMap()) }
+    var guideReadComplete by remember(channels, generation, gridStart) { mutableStateOf(false) }
+    var archivePrograms by remember(channels, generation, gridStart) {
+        mutableStateOf<Map<String, List<EpgProgram>>>(emptyMap())
+    }
     val programs = remember(cachedPrograms, archivePrograms) {
         if (archivePrograms.isEmpty()) cachedPrograms else cachedPrograms.toMutableMap().apply {
             archivePrograms.forEach { (key, rows) -> this[key] = mergeGuideArchiveRows(this[key].orEmpty(), rows) }
         }
     }
     LaunchedEffect(channels, generation, gridStart) {
-        archivePrograms = emptyMap()
         val keys = channels.map { it.key }
         // The visible group in chunks, so a big group fills in as it's read.
         val out = HashMap<String, List<EpgProgram>>()
@@ -204,8 +280,59 @@ fun LiveTvGuideScreen(
             out += LiveTvRepository.programsIn(part, gridStart, gridEnd)
             cachedPrograms = HashMap(out)
         }
+        cachedPrograms = out
+        guideReadComplete = true
+    }
+    // Derived entries stay outside the provider cache and the guide coverage filters.
+    val sportsEvents by SportsRepository.events.collectAsStateWithLifecycle()
+    val sportsMatches by SportsRepository.matches.collectAsStateWithLifecycle()
+    val userState by LiveTvPreferences.userState.collectAsStateWithLifecycle()
+    val manualAssignments = userState.epgOverrides.keys
+    val playlistUpdated = remember(playlists) { playlists.associate { it.id to it.lastUpdatedMs } }
+    var scheduledPrograms by remember(channels, rawChannels, manualAssignments, playlistUpdated, generation) {
+        mutableStateOf<Map<String, EpgProgram>>(emptyMap())
+    }
+    LaunchedEffect(channels, rawChannels, sportsEvents, sportsMatches, manualAssignments, playlistUpdated, generation, now / SLOT_MS) {
+        scheduledPrograms = try {
+            withContext(Dispatchers.Default) {
+                val rawByKey = rawChannels.associateBy { it.key }
+                val guideChannels = channels.map { rawByKey[it.key] ?: it }
+                val candidates = EventGuidePrograms.forGuide(
+                    guideChannels, sportsEvents, sportsMatches, manualAssignments, now, playlistUpdated,
+                )
+                val candidateChannels = guideChannels.filter { it.key in candidates }
+                buildMap {
+                    for (batch in candidateChannels.chunked(150)) {
+                        val events = batch.map { candidates.getValue(it.key) }
+                        // The grid's light read omits descriptions. Check the full stored rows
+                        // before replacing a channel-name block that could be a real listing.
+                        val listings = LiveTvRepository.guideCoverageListings(
+                            batch.map { it.key }, events.minOf { it.startMs }, events.maxOf { it.stopMs },
+                        )
+                        for ((index, channel) in batch.withIndex()) {
+                            val event = events[index]
+                            val hasListing = listings[channel.key].orEmpty().any {
+                                it.startMs < event.stopMs && it.stopMs > event.startMs && !isGuidePlaceholder(it, channel)
+                            }
+                            if (!hasListing) put(channel.key, event)
+                        }
+                    }
+                }
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            emptyMap()
+        }
     }
     var detail by remember { mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null) }
+    LaunchedEffect(scheduledPrograms, programs, guideReadComplete, now) {
+        val (channel, open) = detail ?: return@LaunchedEffect
+        if (open.eventScheduleEstimatedEnd != null &&
+            (!guideReadComplete || open.stopMs <= now || scheduledPrograms[channel.key] != open ||
+                open !in EventGuidePrograms.merge(channel, programs[channel.key].orEmpty(), open))
+        ) detail = null
+    }
 
     fun pxPerMs(): Float = with(density) { HourWidth.toPx() } / HOUR_MS
     fun jumpToNow() {
@@ -263,6 +390,13 @@ fun LiveTvGuideScreen(
                     icon = if (searching) Icons.Filled.Close else Icons.Filled.Search,
                     description = stringResource(Res.string.livetv_search_hint),
                     onClick = { searching = !searching; if (!searching) query = "" },
+                )
+                Spacer(Modifier.width(NuvioTokens.Space.s8))
+                GuideRoundButton(
+                    icon = Icons.Filled.Tune,
+                    description = stringResource(Res.string.livetv_guide_filters),
+                    onClick = { showFilters = true },
+                    active = languageActive || coverageActive,
                 )
                 Spacer(Modifier.width(NuvioTokens.Space.s8))
                 GuideRoundButton(icon = Icons.Filled.Schedule, description = stringResource(Res.string.livetv_guide_now), onClick = ::jumpToNow)
@@ -343,11 +477,29 @@ fun LiveTvGuideScreen(
             verticalArrangement = Arrangement.spacedBy(RowGap),
             contentPadding = androidx.compose.foundation.layout.PaddingValues(top = NuvioTokens.Space.s2, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
         ) {
+            if (channels.isEmpty() && (languageActive || coverageActive)) {
+                item {
+                    val message = when {
+                        languageActive && languagesByKey == null -> Res.string.livetv_guide_filter_loading_languages
+                        coverageActive && guideReadFailed -> Res.string.livetv_guide_filter_guide_unavailable
+                        coverageActive && coverageByKey == null -> Res.string.livetv_guide_filter_loading_guide
+                        else -> Res.string.livetv_guide_filter_empty
+                    }
+                    Text(
+                        text = stringResource(message),
+                        color = tokens.colors.textSecondary,
+                        modifier = Modifier.padding(NuvioTokens.Space.s16),
+                    )
+                }
+            }
             items(channels, key = { it.key }) { channel ->
+                val provider = programs[channel.key].orEmpty()
+                val event = scheduledPrograms[channel.key]?.takeIf { guideReadComplete && it.stopMs > now }
+                val display = remember(channel, provider, event) { EventGuidePrograms.merge(channel, provider, event) }
                 GuideRow(
                     channel = channel,
                     isFavorite = channel.key in state.favoriteKeys,
-                    programs = programs[channel.key].orEmpty(),
+                    programs = display,
                     gridStart = gridStart,
                     gridEnd = gridEnd,
                     now = now,
@@ -361,11 +513,18 @@ fun LiveTvGuideScreen(
         }
     }
 
+    if (showFilters) {
+        GuideFiltersDialog(languagesByKey, onDismiss = { showFilters = false })
+    }
+
     detail?.let { (channel, program) ->
         ProgramDetailsDialog(
             channel, program, now,
             onDismiss = { detail = null },
-            onPlay = { detail = null; onPlayChannel(channel, program.title.takeIf { program.isLive(now) }) },
+            onPlay = {
+                detail = null
+                onPlayChannel(channel, program.title.takeIf { program.eventScheduleEstimatedEnd == null && program.isLive(now) })
+            },
             onReplay = if (LiveTvCatchup.isReplayable(channel, program, now)) ({ detail = null; onPlayCatchup(channel, program) }) else null,
             onOpenTitle = onOpenTitle?.let { open -> { type, id, name -> detail = null; open(type, id, name) } },
         )
@@ -451,7 +610,8 @@ private fun GuideRow(
                     val x = with(density) { ((start - gridStart) * pxPerMs()).toDp() }
                     val w = with(density) { ((stop - start) * pxPerMs()).toDp() } - NuvioTokens.Space.s4
                     if (w <= 0.dp) return@forEach
-                    val live = p.isLive(now)
+                    val fromSchedule = p.eventScheduleEstimatedEnd != null
+                    val live = !fromSchedule && p.isLive(now)
                     val replayable = !live && LiveTvCatchup.isReplayable(channel, p, now)
                     val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
                     Box(
@@ -480,7 +640,11 @@ private fun GuideRow(
                             }
                             if (w > 50.dp) {
                                 Text(
-                                    text = if (w > 120.dp) formatClock(p.startMs) + " – " + formatClock(p.stopMs) else formatClock(p.startMs),
+                                    text = when {
+                                        fromSchedule -> stringResource(Res.string.livetv_guide_event_schedule)
+                                        w > 120.dp -> formatClock(p.startMs) + " – " + formatClock(p.stopMs)
+                                        else -> formatClock(p.startMs)
+                                    },
                                     style = MaterialTheme.typography.labelSmall,
                                     color = tokens.colors.textMuted,
                                     maxLines = 1,
@@ -679,13 +843,17 @@ private fun GuideSearchNote(text: String) {
 }
 
 @Composable
-private fun GuideRoundButton(icon: ImageVector, description: String, onClick: () -> Unit) {
+private fun GuideRoundButton(icon: ImageVector, description: String, onClick: () -> Unit, active: Boolean = false) {
     val tokens = MaterialTheme.nuvio
     Box(
         modifier = Modifier.size(38.dp).clip(CircleShape).background(tokens.colors.surface).clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, contentDescription = description, tint = tokens.colors.textPrimary, modifier = Modifier.size(NuvioTokens.Icon.md))
+        Icon(
+            icon, contentDescription = description,
+            tint = if (active) tokens.colors.accent else tokens.colors.textPrimary,
+            modifier = Modifier.size(NuvioTokens.Icon.md),
+        )
     }
 }
 
@@ -702,8 +870,9 @@ internal fun ProgramDetailsDialog(
     onOpenTitle: ((type: String, tmdbId: Int, title: String) -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
+    val fromSchedule = program.eventScheduleEstimatedEnd != null
     var full by remember(channel.key, program) { mutableStateOf(program) }
-    val findable = onOpenTitle != null && NuvioTitleFind.canLookUp(program, channel.name)
+    val findable = !fromSchedule && onOpenTitle != null && NuvioTitleFind.canLookUp(program, channel.name)
     var finding by remember(program) { mutableStateOf(false) }
     var pickFor by remember(program) { mutableStateOf<EpgProgram?>(null) }
     val findScope = rememberCoroutineScope()
@@ -711,32 +880,45 @@ internal fun ProgramDetailsDialog(
         onOpenTitle?.invoke(if (c.series) "series" else "movie", c.tmdbId, c.name)
     }
     LaunchedEffect(channel.key, program) {
-        optionalGuideDetails { LiveTvRepository.programDetails(channel.key, program.startMs) }
-            ?.takeIf { program.matchesGuideAiring(it) }?.let { full = it }
+        if (!fromSchedule) {
+            optionalGuideDetails { LiveTvRepository.programDetails(channel.key, program.startMs) }
+                ?.takeIf { program.matchesGuideAiring(it) }?.let { full = it }
+        }
     }
     val schedules by remember { LiveTvRecordingScheduler.start(); LiveTvRecordingScheduler.schedules }.collectAsStateWithLifecycle()
     val scheduled = remember(schedules, program) { LiveTvRecordingScheduler.isScheduled(channel.key, program) }
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val reminded = remember(user.reminders, program) { user.reminders.any { it.channelKey == channel.key && it.startMs == program.startMs } }
-    val upcoming = program.startMs > now
+    val upcoming = !fromSchedule && program.startMs > now
     // The Calendar bell: follow this show (its new episodes on the Calendar and on Home).
     val bellFollows by CalendarRepository.follows.collectAsStateWithLifecycle()
     var bellShow by remember(program.title) { mutableStateOf<CalendarSources.Show?>(null) }
     LaunchedEffect(program.title) {
         CalendarRepository.ensureLoaded()
-        if (!LiveTvRepository.isPlaceholderTitle(program.title)) {
+        if (!fromSchedule && !LiveTvRepository.isPlaceholderTitle(program.title)) {
             bellShow = CalendarSources.findShowByName(program.title.replace(Regex("\\s*\\([^)]*\\)\\s*$"), ""))
         }
     }
     val bellOn = bellShow?.let { b -> bellFollows.any { it.id == b.imdb || it.imdbId == b.imdb } } == true
     // Record: a show still to come or on now; a past show too when the channel keeps it in catch-up.
-    val recordable = !LiveTvRepository.isPlaceholderTitle(program.title) && (program.stopMs > now || LiveTvCatchup.isReplayable(channel, program, now))
+    val recordable = !fromSchedule && !LiveTvRepository.isPlaceholderTitle(program.title) &&
+        (program.stopMs > now || LiveTvCatchup.isReplayable(channel, program, now))
     DialogSurface(onDismissRequest = onDismiss, title = com.nuvio.app.features.livetv.model.guideTitleWithSub(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(full.title), full.subTitle)) {
         Text(
             text = channel.name + "  ·  " + formatClock(full.startMs) + " – " + formatClock(full.stopMs) + (full.episode?.let { "  ·  $it" } ?: ""),
             style = MaterialTheme.typography.bodyMedium,
             color = tokens.colors.textSecondary,
         )
+        if (fromSchedule) {
+            Text(
+                text = stringResource(
+                    if (program.eventScheduleEstimatedEnd == true) Res.string.livetv_guide_event_estimated_end
+                    else Res.string.livetv_guide_event_schedule,
+                ),
+                style = MaterialTheme.typography.bodySmall,
+                color = tokens.colors.textMuted,
+            )
+        }
         if (recordable || upcoming || bellShow != null || findable) {
             Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8), modifier = Modifier.horizontalScroll(rememberScrollState())) {
                 // One clear match: its page. Otherwise a short list of likely titles to pick from.

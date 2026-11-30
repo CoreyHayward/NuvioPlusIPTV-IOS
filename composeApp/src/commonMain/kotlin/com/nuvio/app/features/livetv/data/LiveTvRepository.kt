@@ -1140,7 +1140,8 @@ internal object LiveTvRepository {
                                 catchup = e.catchup,
                                 drm = e.drm,
                                 tvgShiftMinutes = e.tvgShiftMinutes,
-                                autoNumber = e.chno == null
+                                autoNumber = e.chno == null,
+                                guideLanguage = e.guideLanguage,
                             )
                         } catch (failure: Throwable) {
                             // Building a channel used to happen after reading, outside the read's
@@ -1831,6 +1832,11 @@ internal object LiveTvRepository {
     /** Listings for these channels across [fromMs, toMs), read from the stored guide. */
     suspend fun programsIn(keys: Collection<String>, fromMs: Long, toMs: Long): Map<String, List<EpgProgram>> =
         withContext(Dispatchers.Default) { EpgStore.range(fromMs, toMs, light = true, channels = keys) }
+
+    suspend fun guideCoverageListings(keys: Collection<String>, fromMs: Long, toMs: Long): Map<String, List<EpgProgram>> =
+        withContext(Dispatchers.Default) {
+            EpgStore.rangeForGuideCoverage(fromMs, toMs, keys) ?: error("Stored TV guide is unavailable")
+        }
 
     /**
      * Every airing of a show whose title contains [query] between [fromMs] and [toMs], on

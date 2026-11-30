@@ -33,6 +33,9 @@ internal expect object EpgStore {
      */
     fun range(fromMs: Long, toMs: Long, light: Boolean = false, channels: Collection<String>? = null): Map<String, List<EpgProgram>>
 
+    /** Full provider rows for a bounded coverage check; null means the stored guide could not be read. */
+    fun rangeForGuideCoverage(fromMs: Long, toMs: Long, channels: Collection<String>): Map<String, List<EpgProgram>>?
+
     /** One channel's listings across [fromMs, toMs). */
     fun channelRange(ch: String, fromMs: Long, toMs: Long): List<EpgProgram>
 

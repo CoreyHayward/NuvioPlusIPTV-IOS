@@ -38,6 +38,7 @@ import androidx.compose.material.icons.filled.ListAlt
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Login
 import androidx.compose.material.icons.filled.Schedule
+import androidx.compose.material.icons.filled.Tune
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -190,6 +191,8 @@ import nuvio.composeapp.generated.resources.livetv_guides_all
 import nuvio.composeapp.generated.resources.livetv_guides_description
 import nuvio.composeapp.generated.resources.livetv_guides_none
 import nuvio.composeapp.generated.resources.livetv_guides_some
+import nuvio.composeapp.generated.resources.livetv_guide_filters
+import nuvio.composeapp.generated.resources.livetv_guide_filters_description
 import nuvio.composeapp.generated.resources.livetv_guide_shift
 import nuvio.composeapp.generated.resources.livetv_guide_shift_description
 import nuvio.composeapp.generated.resources.livetv_time_shifts_note
@@ -571,6 +574,7 @@ private sealed interface LiveDialog {
     data class DeleteEpg(val source: EpgSource) : LiveDialog
     data object PlaylistRefresh : LiveDialog
     data object EpgRefresh : LiveDialog
+    data object GuideChannelFilters : LiveDialog
     data object FutureDays : LiveDialog
     data object PastHours : LiveDialog
     data object StreamFormat : LiveDialog
@@ -783,6 +787,14 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     isTablet = isTablet,
                     trailingContent = { ValueLabel(pastHoursLabel(settings.epgPastHours)) },
                     onClick = { dialog = LiveDialog.PastHours },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_guide_filters),
+                    description = stringResource(Res.string.livetv_guide_filters_description),
+                    icon = Icons.Filled.Tune,
+                    isTablet = isTablet,
+                    onClick = { dialog = LiveDialog.GuideChannelFilters },
                 )
             }
         }
@@ -1524,6 +1536,11 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
         LiveDialog.AddStalker -> StalkerForm(null, onDismiss = close)
         LiveDialog.AddFromAddon -> AddFromAddonDialog(playlists, onDismiss = close)
         LiveDialog.AddEpg -> EpgForm(null, onDismiss = close)
+        LiveDialog.GuideChannelFilters -> {
+            val rawChannels by LiveTvRepository.channels.collectAsStateWithLifecycle()
+            val state by LiveTvViewState.list.collectAsStateWithLifecycle()
+            GuideFiltersDialog(rememberGuideChannelLanguages(rawChannels, state), onDismiss = close)
+        }
         LiveDialog.StartUpReport -> StartUpReportDialog(onDismiss = close)
         is LiveDialog.EditPlaylist -> when {
             d.source.isStalker -> StalkerForm(d.source, onDismiss = close)
