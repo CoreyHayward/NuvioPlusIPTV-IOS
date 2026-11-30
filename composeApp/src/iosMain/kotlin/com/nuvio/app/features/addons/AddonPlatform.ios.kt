@@ -162,6 +162,12 @@ actual suspend fun httpPostJsonWithHeaders(
             payload
         }
 
+internal actual suspend fun httpGetRawForPlaylistRefresh(
+    url: String,
+    headers: Map<String, String>,
+    maxResponseBodyBytes: Int,
+): RawHttpResponse = httpRequestRaw("GET", url, headers, "", maxResponseBodyBytes = maxResponseBodyBytes)
+
 actual suspend fun httpRequestRaw(
     method: String,
     url: String,

@@ -18,5 +18,5 @@ internal expect object LiveTvDns {
     fun noteChannels(channels: List<LiveChannel>)
 }
 
-/** The client for Xtream logins (player_api.php): follows redirects, uses the provider lookup. */
-internal expect fun createXtreamHttpClient(): HttpClient
+/** Uses the provider HTTP client for the whole request, including streaming its response. */
+internal expect suspend fun <T> withXtreamHttpClient(request: suspend (HttpClient) -> T): T
