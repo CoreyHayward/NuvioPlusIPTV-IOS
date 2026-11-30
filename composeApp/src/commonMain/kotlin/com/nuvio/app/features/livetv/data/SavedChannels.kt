@@ -96,7 +96,7 @@ internal object SavedChannels {
         c.number.toString(), c.url, encodeMap(c.headers),
         c.catchup?.let { listOf(it.type, it.source.orEmpty(), it.days.toString(), it.correctionHours.toString(), if (it.source == null) "0" else "1").joinToString(ITEM.toString()) },
         c.drm?.let { listOf(it.scheme, it.license, encodeMap(it.licenseHeaders).replace(ITEM, '\u001D').replace(KV, '\u001C'), it.manifestType ?: NULL).joinToString(ITEM.toString()) },
-        c.tvgShiftMinutes.toString(), if (c.autoNumber) "1" else "0",
+        c.tvgShiftMinutes.toString(), if (c.autoNumber) "1" else "0", c.guideLanguage,
     )
 
     private const val FIELDS = 16
@@ -120,7 +120,8 @@ internal object SavedChannels {
                 "E" -> if (f.size >= 2) unesc(f[1])?.let { id -> epg[id] = f.drop(2).mapNotNull(::unesc) }
                 "C" -> {
                     if (!versionOk) return null
-                    if (f.size != FIELDS + 1) return null
+                    // The optional language field was added after the original saved rows.
+                    if (f.size !in (FIELDS + 1)..(FIELDS + 2)) return null
                     val v = f.drop(1).map(::unesc)
                     val number = v[9]?.toIntOrNull() ?: return null
                     val headersRaw = v[11].orEmpty()
@@ -146,6 +147,7 @@ internal object SavedChannels {
                         drm = drm,
                         tvgShiftMinutes = v[14]?.toIntOrNull() ?: 0,
                         autoNumber = v[15] == "1",
+                        guideLanguage = one(v.getOrNull(16)),
                     )
                 }
                 else -> return null

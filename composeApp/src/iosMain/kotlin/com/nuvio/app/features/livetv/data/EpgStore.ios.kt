@@ -32,6 +32,14 @@ internal actual object EpgStore {
 
     actual fun channelRange(ch: String, fromMs: Long, toMs: Long): List<EpgProgram> = range(fromMs, toMs, false, listOf(ch))[ch].orEmpty()
 
+    actual fun rangeForGuideCoverage(fromMs: Long, toMs: Long, channels: Collection<String>): Map<String, List<EpgProgram>>? =
+        buildMap {
+            for (channel in channels) {
+                val rows = programs[channel].orEmpty().filter { it.stopMs > fromMs && it.startMs < toMs }
+                if (rows.isNotEmpty()) put(channel, rows)
+            }
+        }
+
     actual fun program(ch: String, startMs: Long): EpgProgram? = programs[ch]?.firstOrNull { it.startMs == startMs }
 
     actual fun findByWords(fromMs: Long, toMs: Long, minStopMs: Long, words: Collection<String>, inDescription: Boolean, limit: Int): List<Pair<String, EpgProgram>> {

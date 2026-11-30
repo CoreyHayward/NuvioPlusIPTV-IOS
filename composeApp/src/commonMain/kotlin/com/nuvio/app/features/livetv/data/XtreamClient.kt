@@ -54,7 +54,8 @@ internal data class XtreamLiveStream(
     val categoryId: String?,
     val num: String?,
     val tvArchive: Boolean,
-    val tvArchiveDays: String?
+    val tvArchiveDays: String?,
+    val guideLanguage: String? = null,
 )
 
 /** One title from get_vod_streams (a movie) or get_series. */
@@ -209,7 +210,10 @@ internal class XtreamClient(
                 categoryId = f["category_id"],
                 num = f["num"],
                 tvArchive = f["tv_archive"] == "1",
-                tvArchiveDays = f["tv_archive_duration"]?.takeIf { it != "0" }
+                tvArchiveDays = f["tv_archive_duration"]?.takeIf { it != "0" },
+                guideLanguage = sequenceOf("audio_language", "tvg_language", "language")
+                    .mapNotNull(f::get).firstOrNull { it.isNotBlank() }
+                    ?.take(256)?.replace('\n', ' ')?.replace('\r', ' '),
             )
         }
         return out
@@ -242,6 +246,7 @@ internal class XtreamClient(
                 attr("tvg-id", s.epgChannelId)
                 attr("tvg-name", s.name)
                 attr("tvg-logo", s.icon)
+                attr("tvg-language", s.guideLanguage)
                 attr("group-title", categories[s.categoryId] ?: "Uncategorized")
                 attr("tvg-chno", s.num)
                 if (s.tvArchive) {
