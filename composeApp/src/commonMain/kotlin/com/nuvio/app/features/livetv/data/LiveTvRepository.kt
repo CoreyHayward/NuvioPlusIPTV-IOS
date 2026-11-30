@@ -2033,7 +2033,7 @@ internal object LiveTvRepository {
     private const val STALE_CHECK_MS = 30L * 60L * 1000L
     /** Opening Live TV doesn't check again this soon after the last automatic check. */
     private const val RECHECK_GAP_MS = 5L * 60L * 1000L
-    private const val GUIDE_VERSION = 1
+    private const val GUIDE_VERSION = 2
     /** Tried for M3U links that don't send channels to the default user agent (see [downloadM3u]). */
     private const val PLAYER_UA = "VLC/3.0.20 LibVLC/3.0.20"
     /** Answers a guide server gives a user agent it doesn't like (see downloadGuide). */
@@ -2051,6 +2051,7 @@ internal object LiveTvRepository {
     )
     private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw|\d{2,3}\s?fps)\b""")
     private val prefixToken = Regex("""^[a-z]{2,3}\s*[:|]\s*""")
+    private val leadingSymbols = Regex("""^[^\p{L}\p{N}\[(|]+""")
     private val bracketed = Regex("""\[.*?]|\(.*?\)""")
     private val countryEnd = Regex("""(\.(com|co|net|tv))?\.[a-z]{2}$""", RegexOption.IGNORE_CASE)
 
@@ -2127,7 +2128,11 @@ internal object LiveTvRepository {
         if (area == null) list else list.filter { c -> channelCountry(c).let { it == null || it == area } }
 
     internal fun normalize(name: String): String {
-        var n = name.lowercase().trim()
+        // Fancy letters read as plain ones ("ᴿᴬᵂ ⁶⁰ᶠᵖˢ" is "RAW 60fps", so it's dropped like the
+        // plain words are), and emoji or symbols in front ("📺 TV: A&E") don't hide the tag.
+        val plain = if (name.all { it.code < 0x80 }) name else com.nuvio.app.features.livetv.ui.ChannelNameSort.foldFancy(name)
+        var n = plain.lowercase().trim()
+        n = n.replace(leadingSymbols, "")
         n = n.replace(prefixToken, "")
         n = n.replace(bracketed, " ")
         n = n.replace(qualityTokens, " ")

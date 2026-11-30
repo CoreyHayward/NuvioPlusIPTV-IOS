@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 - "Add channels from an add-on" now gives Pengu Play as the example add-on
+- Guide matching now reads channel names written in tiny letters (like "ᴿᴬᵂ ⁶⁰ᶠᵖˢ") and with emoji in front (like "📺 TV: A&E") as plain names, so many more add-on channels (Pengu Play's, for example) get listings from your other guides. The guide matches once more on the next open
 - Playlist via add-on: its guide now fills in. It was asking for days two weeks back first and stopping before today. After updating, open the add-on playlist and tap Update now
 - Guide file from this phone: Settings › Live TV › Add EPG now has "Or choose a guide file" (.xml or .xml.gz, from Downloads, Drive and so on); it becomes a guide like a link would, and editing it offers "Choose a newer guide file". A guide made from a file on another device asks you to pick the file here too
 - Audio sync per channel: on a Live TV channel the player's Audio › Audio delay is now remembered for that channel on this phone (channels without one keep the phone's own delay); Settings › Live TV › Watching shows how many channels have one and can reset them all
