@@ -260,6 +260,8 @@ internal fun RecordingsScreen(
     val recordedGridState = rememberLazyGridState()
     // A show's folder picked on a Home row card: opens on it.
     var openShowKey by rememberSaveable { mutableStateOf(RecordingsLaunch.takeShow()) }
+    // That folder: Back from it returns to Home, not to the Recordings grid.
+    var launchedShowKey by rememberSaveable { mutableStateOf(openShowKey) }
     val openShow = entries.firstOrNull { it.key == openShowKey } as? RecordedShow
     // Initial disk/network reads may still be loading after recreation. Once the open folder
     // has appeared, losing it (for example after deleting an episode) returns to the grid.
@@ -309,7 +311,12 @@ internal fun RecordingsScreen(
                 deleteNetworkConfig = LiveTvPreferences.currentNetworkFolderJson()
                 confirmDeleteShow = openShow
             },
-            onClose = { openShowKey = null },
+            onClose = {
+                if (openShowKey != null && openShowKey == launchedShowKey) {
+                    launchedShowKey = null
+                    onBack()
+                } else openShowKey = null
+            },
         )
     } else Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
         NuvioScreenHeader(

@@ -11,6 +11,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - VPN (from bArKEr): playlist, guide and On Demand updates (manual and scheduled, Xtream, M3U and add-on lists) now go through the VPN when it covers your streams, like on the TV. If the VPN can't connect, the update stops instead of going around it
 
 ## Recordings
+- Opening a recorded show's folder from the Recordings row on Home: Back from the folder goes straight back to Home
 - Recording optimization (from bArKEr), Settings › Live TV › Recordings, Off by default: set to HEVC and new finished recordings and catch-up downloads are shrunk to HEVC while the app is open and nothing is playing or recording (Android only). Progress, Cancel and Retry show in Recordings. Only progressive H.264 recordings with one audio track are converted; anything else, or a copy that isn't smaller, keeps the original. Recordings going to a network folder are converted before they upload. The choice stays on each phone (not synced)
 
 ## Faster and lighter
