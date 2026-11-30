@@ -15,7 +15,7 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.supervisorScope
 
-internal data class SportsProbePage(val eventId: String, val profileId: Int)
+internal data class SportsProbePage(val eventId: String, val profileId: Int, val automatic: Boolean = true)
 
 /** Main-dispatcher queue. A cancelled check must close before this worker starts another. */
 internal class SportsProbeQueue(
@@ -32,12 +32,15 @@ internal class SportsProbeQueue(
     private val pending = Channel<Unit>(Channel.CONFLATED)
     private val status = MutableStateFlow<Map<String, SportsProbeResult>>(emptyMap())
     val results = status.asStateFlow()
+    private val manualCheckEnabled = MutableStateFlow(false)
+    val canRecheck = manualCheckEnabled.asStateFlow()
     private var page: SportsProbePage? = null
     private var candidates = emptyMap<String, Candidate>()
     private var priority = emptyList<String>()
     private var stopped = false
     private var generation = 0
     private val local = mutableMapOf<String, SportsProbeResult>()
+    private val rechecks = mutableSetOf<String>()
     private var active: Deferred<SportsProbeResult>? = null
     private var activeCandidate: Candidate? = null
 
@@ -76,6 +79,7 @@ internal class SportsProbeQueue(
                         previewKey() != candidate.channel.key && candidates[candidate.channel.key] == candidate &&
                         allowed(current, candidate.channel)) {
                         // A transport hold is local to this page and may be retried after a route change.
+                        rechecks.remove(candidate.key)
                         local[candidate.key] = history.remember(candidate.key, result, now())
                     }
                 }
@@ -84,6 +88,25 @@ internal class SportsProbeQueue(
     }
 
     fun open(next: SportsProbePage, channels: List<LiveChannel>) {
+        updateCandidates(next, channels)
+        refresh()
+    }
+
+    /** Retry this game's failed, unverified and unchecked sources without discarding evidence. */
+    fun recheck(current: SportsProbePage): Boolean {
+        if (page != current || stopped || rechecks.isNotEmpty()) return false
+        val preview = previewKey()
+        for ((key, candidate) in candidates) {
+            if (key != preview && canRetry(status.value[key]) && allowed(current, candidate.channel)) {
+                rechecks.add(candidate.key)
+            }
+        }
+        if (rechecks.isEmpty()) return false
+        refresh()
+        return true
+    }
+
+    private fun updateCandidates(next: SportsProbePage, channels: List<LiveChannel>) {
         if (next != page) {
             reset()
             page = next
@@ -93,8 +116,9 @@ internal class SportsProbeQueue(
             channel.key to (old[channel.key]?.takeIf { it.channel == channel }
                 ?: Candidate(channel, SportsProbeHistory.key(next.profileId, channel)))
         }
-        local.keys.retainAll(candidates.values.mapTo(HashSet()) { it.key })
-        refresh()
+        val keys = candidates.values.mapTo(HashSet()) { it.key }
+        local.keys.retainAll(keys)
+        rechecks.retainAll(keys)
     }
 
     fun close(eventId: String) {
@@ -102,6 +126,7 @@ internal class SportsProbeQueue(
         reset()
         page = null
         status.value = emptyMap()
+        manualCheckEnabled.value = false
     }
 
     fun prioritize(eventId: String, keys: List<String>) {
@@ -123,6 +148,7 @@ internal class SportsProbeQueue(
 
     fun transportChanged() {
         local.clear()
+        rechecks.clear()
         // Prior measurements still describe the same feed; its availability needs the new route.
         history.clear()
         cancelActive()
@@ -171,21 +197,42 @@ internal class SportsProbeQueue(
         val hold = stopped || blocked()
         val preview = previewKey()
         val time = now()
+        var eligible = false
         status.value = buildMap {
             for ((channelKey, candidate) in candidates) {
-                if (!allowed(current, candidate.channel)) continue
-                val previous = history.find(candidate.key, time) ?: local[candidate.key]?.takeIf {
-                    it.checkedAtMs == 0L || time - it.checkedAtMs in 0 until SportsProbeHistory.RETENTION_MS
+                if (!allowed(current, candidate.channel)) {
+                    rechecks.remove(candidate.key)
+                    continue
+                }
+                val retrying = candidate.key in rechecks
+                val previous = if (retrying) null else currentResult(candidate.key, time)
+                // With automatic checks off, a page shows remembered evidence and only starts
+                // work for eligible streams included in a user-requested retry.
+                if (previous == null && !current.automatic && !retrying) {
+                    if (preview != channelKey) eligible = true
+                    continue
                 }
                 val result = previous ?: when {
                     hold || preview == channelKey -> SportsProbeResult(SportsProbeStatus.DEFERRED)
                     activeCandidate == candidate && active?.isCancelled != true -> SportsProbeResult(SportsProbeStatus.CHECKING)
                     else -> SportsProbeResult(SportsProbeStatus.QUEUED)
                 }
+                if (preview != channelKey && canRetry(result)) eligible = true
                 put(channelKey, result)
             }
         }
+        manualCheckEnabled.value = !stopped && rechecks.isEmpty() && eligible
     }
+
+    private fun canRetry(result: SportsProbeResult?): Boolean = when (result?.status) {
+        SportsProbeStatus.WORKING, SportsProbeStatus.PROTECTED, SportsProbeStatus.CHECKING -> false
+        else -> true
+    }
+
+    private fun currentResult(key: String, time: Long): SportsProbeResult? =
+        local[key]?.takeIf {
+            it.checkedAtMs == 0L || time - it.checkedAtMs in 0 until SportsProbeHistory.RETENTION_MS
+        } ?: history.find(key, time)
 
     private fun cancelActive() {
         generation++
@@ -197,6 +244,7 @@ internal class SportsProbeQueue(
         candidates = emptyMap()
         priority = emptyList()
         local.clear()
+        rechecks.clear()
         stopped = false
     }
 }

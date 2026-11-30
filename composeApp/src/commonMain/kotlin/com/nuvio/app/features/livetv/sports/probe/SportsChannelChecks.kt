@@ -54,10 +54,11 @@ internal object SportsChannelChecks {
     }
     private val queue by queueState
     val results get() = queue.results
+    val canRecheck get() = queue.canRecheck
 
     fun open(eventId: String, profileId: Int, candidates: List<LiveChannel>, allowDuringPlayback: Boolean) {
-        if (!sportsProbeSupported || !currentProfile(profileId) || !SportsRepository.settings.value.autoCheckChannels) return
-        val next = SportsProbePage(eventId, profileId)
+        if (!sportsProbeSupported || !currentProfile(profileId)) return
+        val next = SportsProbePage(eventId, profileId, automatic = SportsRepository.settings.value.autoCheckChannels)
         if (page != next) {
             page?.let { close(it.eventId) }
             page = next
@@ -71,6 +72,13 @@ internal object SportsChannelChecks {
             indexSources(next)
         }
         queue.open(next, selected)
+    }
+
+    fun recheck(eventId: String, profileId: Int): Boolean {
+        val current = page?.takeIf { it.eventId == eventId && it.profileId == profileId } ?: return false
+        val game = event(eventId) ?: return false
+        if (!currentProfile(profileId) || (game.state != GameState.LIVE && game.state != GameState.PRE)) return false
+        return queue.recheck(current)
     }
 
     fun close(eventId: String) {
@@ -147,7 +155,7 @@ internal object SportsChannelChecks {
         profileId == (ProfileRepository.state.value.activeProfile?.profileIndex ?: ProfileRepository.activeProfileId)
 
     private fun authorized(owner: SportsProbePage, candidate: LiveChannel, strict: Boolean = false): Boolean {
-        if (page != owner || !SportsRepository.settings.value.autoCheckChannels) return false
+        if (page != owner || owner.automatic != SportsRepository.settings.value.autoCheckChannels) return false
         val catalog = LiveTvRepository.displayChannels.value
         val fresh = sources?.takeIf { it.catalog === catalog }?.selected?.get(candidate.key)
         return permits(owner, candidate, fresh, strict)
@@ -157,7 +165,8 @@ internal object SportsChannelChecks {
         if (!currentProfile(owner.profileId) || candidate.sourceId == SportsVideos.SOURCE_ID) return false
         val settings = SportsRepository.settings.value
         val game = event(owner.eventId) ?: return false
-        if (!settings.showInSidebar || game.state == GameState.POST || game.leagueId in settings.hiddenLeagues ||
+        if (!settings.showInSidebar || game.state == GameState.POST ||
+            (!owner.automatic && game.state == GameState.OFF) || game.leagueId in settings.hiddenLeagues ||
             "${owner.eventId}|${candidate.key}" in settings.blocked) return false
         val listed = SportsRepository.matches.value[owner.eventId].orEmpty().firstOrNull {
             it.channel.key == candidate.key
