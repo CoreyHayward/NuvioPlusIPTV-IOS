@@ -43,6 +43,12 @@ object AddonChannels {
     /** Channels asked for per page from add-ons whose lists take a "limit" (PenguPlay's 200 otherwise). */
     private const val PAGE_LIMIT = 2000
     /**
+     * Channels asked for per page of a list's own guide: guide pages carry each channel's shows
+     * too (several times bigger than list pages), so fewer at once keeps each page well under the
+     * download cap and small enough for low-memory phones (PenguPlay: ~11,700 channels with a guide).
+     */
+    private const val GUIDE_PAGE_LIMIT = 1000
+    /**
      * Background requests (lists, guides) to one add-on server per minute. Add-ons on the internet
      * limit how often they're asked (PenguPlay: 15 a minute); this stays under that and leaves room
      * for tuning channels, which never wait. Add-ons on this device or the home network aren't paced.
@@ -293,7 +299,7 @@ object AddonChannels {
         val catalog = (manifest["catalogs"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
             .firstOrNull { it.str("id") == pl.addonCatalog && it.str("type").equals(pl.addonType, true) }
             ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
-        val limit = pageLimit(catalog)
+        val limit = pageLimit(catalog)?.let { GUIDE_PAGE_LIMIT }
         // Add-on guides hold today and the days ahead, not weeks back: start no earlier than yesterday,
         // so a long "past hours" setting doesn't use up the days asked for on days that are empty.
         val startMs = maxOf(fromMs, LiveTvClock.nowMs() - DAY_MS)
