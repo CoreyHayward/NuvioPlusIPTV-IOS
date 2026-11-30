@@ -9,6 +9,7 @@ import com.nuvio.app.features.livetv.data.ServerZones
 import com.nuvio.app.features.livetv.data.XtreamClient
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
+import com.nuvio.app.features.livetv.model.LiveStationIndex
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.LiveUserState
 import com.nuvio.app.features.livetv.model.BackupOrder
@@ -80,6 +81,8 @@ internal object LiveTvPlayback {
     private val portalRetried = HashSet<String>()
 
     /** Channels by their "backup name", so a failed channel's stand-ins are found quickly. */
+    private var displayChannelsByKey: Map<String, LiveChannel> = emptyMap()
+    private var indexedDisplayChannels: List<LiveChannel> = emptyList()
     private var backupIndex: Map<String, List<LiveChannel>> = emptyMap()
     private var backupIndexFor: List<LiveChannel> = emptyList()
 
@@ -608,22 +611,38 @@ internal object LiveTvPlayback {
     private fun backupAmong(failed: LiveChannel, tried: Set<String>): LiveChannel? = copiesAmong(failed, tried).firstOrNull()
 
     /**
-     * Every other stream of [channel] (same channel name, other playlists first), for the
+     * Every other stream of [channel] (same station, other playlists first), for the
      * player's Backups list. Not tied to the "Backup channel" setting: picked by hand.
      */
-    fun copiesOf(channel: LiveChannel): List<LiveChannel> = copiesAmong(channel, emptySet()).take(30).toList()
-
-    private fun copiesAmong(failed: LiveChannel, tried: Set<String>): Sequence<LiveChannel> {
-        val index = indexNow()
-        val name = backupName(failed.name)
-        if (name.length < 2) return emptySequence()
-        val hidden = LiveTvPreferences.currentUserState()
+    fun copiesOf(channel: LiveChannel): List<LiveChannel> {
         val settings = LiveTvPreferences.currentSettings()
-        return index[name].orEmpty().asSequence()
+        val copies = copiesAmong(channel, emptySet(), settings)
+        return (if (settings.groupDuplicateChannels) copies else copies.take(30)).toList()
+    }
+
+    private fun copiesAmong(
+        failed: LiveChannel,
+        tried: Set<String>,
+        settings: LiveTvSettings = LiveTvPreferences.currentSettings(),
+    ): Sequence<LiveChannel> {
+        val candidates = if (settings.groupDuplicateChannels) {
+            val copies = LiveStationIndex.forChannels(LiveTvRepository.channels.value).copiesFor(failed.key)
+            if (copies.isEmpty()) return emptySequence()
+            val index = displayIndex()
+            copies.asSequence().mapNotNull(index::get)
+        } else {
+            val name = backupName(failed.name)
+            if (name.length < 2) return emptySequence()
+            val note = stationNote(failed.name)
+            backupIndex().get(name).orEmpty().asSequence().filter { candidate ->
+                val other = stationNote(candidate.name)
+                note == null || other == null || note == other
+            }
+        }
+        val hidden = LiveTvPreferences.currentUserState()
+        return candidates
             .filter { it.key !in tried && it.key != failed.key }
             .filter { backupVisible(it, hidden, settings) }
-            // Local stations: "FOX (WNYW)" isn't a backup for "FOX (KTTV)".
-            .filter { c -> val a = stationNote(failed.name); val b = stationNote(c.name); a == null || b == null || a == b }
             // Other playlists first.
             .sortedBy { if (it.sourceId != failed.sourceId) 0 else 1 }
     }
@@ -641,14 +660,25 @@ internal object LiveTvPlayback {
         return runCatching { gameFailover?.invoke(failed.key, tried) }.getOrNull()?.takeIf { it.key != failed.key && it.key !in tried }
     }
 
-    private fun indexNow(): Map<String, List<LiveChannel>> {
+    private fun displayIndex(): Map<String, LiveChannel> {
         val list = LiveTvRepository.displayChannels.value
-        synchronized(lock) {
+        return synchronized(lock) {
+            if (indexedDisplayChannels !== list) {
+                displayChannelsByKey = list.associateBy(LiveChannel::key)
+                indexedDisplayChannels = list
+            }
+            displayChannelsByKey
+        }
+    }
+
+    private fun backupIndex(): Map<String, List<LiveChannel>> {
+        val list = LiveTvRepository.displayChannels.value
+        return synchronized(lock) {
             if (backupIndexFor !== list) {
                 backupIndex = list.groupBy { backupName(it.name) }
                 backupIndexFor = list
             }
-            return backupIndex
+            backupIndex
         }
     }
 

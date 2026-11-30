@@ -190,7 +190,7 @@ fun LiveTvGuideScreen(
     var searchShows by rememberSaveable { mutableStateOf(false) }
     val eligibleChannels = when {
         searching && query.isNotBlank() -> remember(playlistChannels, query) { LiveTvViewState.search(playlistChannels, query) }
-        selectedGroupId == ChannelGroup.ALL -> playlistChannels
+        selectedGroupId == ChannelGroup.ALL -> remember(state, playlistChannels) { state.guideRows(playlistChannels) }
         else -> selected?.channels.orEmpty()
     }
 
