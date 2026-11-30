@@ -251,7 +251,7 @@ object AddonChannels {
     // ------------------------------------------------------------------ the add-on's own guide
 
     /** Days asked for at most (an add-on usually has a day or two, a few have a week). */
-    private const val MAX_GUIDE_DAYS = 8
+    private const val MAX_GUIDE_DAYS = 9
     /** Pages read per day, for guides that come in pages (30,000 channels at 200 a page). */
     private const val MAX_GUIDE_PAGES = 150
     private const val DAY_MS = 24 * 60 * 60_000L
@@ -294,7 +294,10 @@ object AddonChannels {
             .firstOrNull { it.str("id") == pl.addonCatalog && it.str("type").equals(pl.addonType, true) }
             ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
         val limit = pageLimit(catalog)
-        var d = fromMs - fromMs.mod(DAY_MS)
+        // Add-on guides hold today and the days ahead, not weeks back: start no earlier than yesterday,
+        // so a long "past hours" setting doesn't use up the days asked for on days that are empty.
+        val startMs = maxOf(fromMs, LiveTvClock.nowMs() - DAY_MS)
+        var d = startMs - startMs.mod(DAY_MS)
         val channels = LinkedHashMap<String, Pair<String, String?>>()
         val shows = HashMap<String, MutableMap<Long, Show>>()
         var answered = 0
