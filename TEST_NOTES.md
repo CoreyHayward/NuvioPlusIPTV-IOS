@@ -24,6 +24,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Subtitle size and position for Live TV and catch-up (Settings › Live TV › Watching, or the player's subtitle menu), separate from movies; Android's automatic closed captions switch now shows in Watching
 - A slow channel lookup no longer opens Live TV after you've started a movie, recording or another channel
 - Multiview on HDMI: muted panes stay muted (sound kept as PCM)
+- Channel filters (from bArKEr): the round filter button at the top of the guide. Show only one language's channels, and/or only channels with (or without) real guide listings in the next 24 hours. Kept until you clear them and synced with the TV. While a filter is on, a small tag at the start of the group row says the language (or "Filtered"); tap it to change them
+- Event channels with no listing (like "Event 3 - 8:00 PM ..."): the guide fills in a block from the event's time, marked as from the event schedule (with "End time estimated" when the end is a guess)
+- Group duplicate channels (from bArKEr): many more copies of the same station now group into one row (e.g. "US| ESPN HD", "ESPN 60fps" and "ESPN USA"), while ESPN2, ESPNU, ESPN+, local and East/West feeds stay separate; All channels groups after choosing playlists
 
 ## Recordings
 - Inside a show's folder, episodes show their name first (the guide's episode title, or TMDB's for its season and number) with the number or date smaller after it
@@ -38,6 +41,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Game page channels: quality as short badges (4K / FHD / HD / SD, plus the frame rate like 25fps or 50fps whenever it's known; filled when checked from the stream, outlined when only the name says so), channel names without provider tags and quality words (the tag and playlist go on the small line under), BEST on the best working channel, and a line above the list like "All 8 working · checked 2 min ago" while Channel Checks are on; a channel found broken is dimmed
 - Game panel table: every football league now gets a live table (live scores counted in as they stand), not only the Premier League, Bundesliga and Eredivisie
 - Goal pop-up while watching a live game (Sports › Watching › Goal pop-ups while watching, on by default): a short card in the corner when the game scores, with the team's place in the live table; tap it for the game panel
+- Game page (from bArKEr): a Recheck button next to Sort channels for upcoming and live games re-tests only the streams that failed or weren't checked yet (Android); it waits while something plays or records
 - Channel Checks: add-on channels get 15 seconds instead of 7; a channel that doesn't say what kind of stream it is is tried as HLS too; picking a channel while it's being checked starts it within a second
 - Sports page lighter: the "Showing it now" lines and network channels read two guide rows a channel instead of hours or a week of listings, and game searches no longer read the whole guide between a game now and one tomorrow
 - Game panel while watching a live game (Game button in the player): score, events, stats, line-ups and table; opens below the video upright, beside it sideways. Events also on the game page

@@ -1,5 +1,8 @@
 package com.nuvio.app.features.livetv.ui
 
+import nuvio.composeapp.generated.resources.livetv_guide_filtered
+import com.nuvio.app.features.player.languageLabelResForCode
+import androidx.compose.material.icons.outlined.FilterAlt
 import com.nuvio.app.features.livetv.record.matchesGuideAiring
 import com.nuvio.app.features.livetv.record.optionalGuideDetails
 import com.nuvio.app.features.livetv.model.descriptionText
@@ -419,6 +422,12 @@ fun LiveTvGuideScreen(
                 SearchPill(stringResource(Res.string.livetv_guide_search_channels), selected = !searchShows) { searchShows = false }
                 SearchPill(stringResource(Res.string.livetv_guide_search_shows), selected = searchShows) { searchShows = true }
             }
+            // Channel filters on: a small tag first (tap to change them), so filtered-out channels don't look missing.
+            if (!searching && (languageActive || coverageActive)) {
+                val tagText = if (!coverageActive && language != null) languageLabelResForCode(language)?.let { stringResource(it) } ?: language
+                    else stringResource(Res.string.livetv_guide_filtered)
+                GuideFilteredTag(tagText) { showFilters = true }
+            }
             if (!searching) sections.forEach { s ->
                 GroupPill(s.group, selected = !searchingNow && selected?.group?.id == s.group.id && selectedGroupId != ChannelGroup.ALL) {
                     selectedGroupId = s.group.id; searching = false; query = ""
@@ -760,6 +769,24 @@ private fun GroupPill(group: ChannelGroup, selected: Boolean, onClick: () -> Uni
     ) {
         val color = if (selected) tokens.colors.onAccent else tokens.colors.textSecondary
         Text(group.title, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
+    }
+}
+
+@Composable
+private fun GuideFilteredTag(text: String, onClick: () -> Unit) {
+    val tokens = MaterialTheme.nuvio
+    val shape = RoundedCornerShape(NuvioTokens.Radius.full)
+    Row(
+        modifier = Modifier
+            .clip(shape)
+            .background(tokens.colors.accent.copy(alpha = 0.16f))
+            .clickable(onClick = onClick)
+            .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),
+    ) {
+        Icon(Icons.Outlined.FilterAlt, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(14.dp))
+        Text(text, style = MaterialTheme.typography.labelLarge, color = tokens.colors.accent, fontWeight = FontWeight.SemiBold, maxLines = 1)
     }
 }
 

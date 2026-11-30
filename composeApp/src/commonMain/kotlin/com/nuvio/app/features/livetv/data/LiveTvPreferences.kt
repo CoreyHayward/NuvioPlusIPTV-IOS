@@ -97,6 +97,9 @@ internal object LiveTvKeys {
     const val catchupCache = "catchup_cache"
     const val channelSort = "channel_sort"
     const val groupDuplicateChannels = "group_duplicate_channels"
+    const val guideFilterLanguage = "guide_filter_language"
+    const val guideFilterIncludeUnknown = "guide_filter_include_unknown"
+    const val guideFilterListings = "guide_filter_listings"
     const val solidHighlight = "solid_highlight"
     const val showInSearch = "show_in_search"
     const val guideSearchLive = "guide_search_live"
@@ -992,6 +995,9 @@ internal open class LiveTvPreferencesStore {
             catchupCache = p.bool(LiveTvKeys.catchupCache) ?: d.catchupCache,
             channelSort = p.str(LiveTvKeys.channelSort)?.let { v -> ChannelSort.entries.firstOrNull { it.name == v } } ?: d.channelSort,
             groupDuplicateChannels = p.bool(LiveTvKeys.groupDuplicateChannels) ?: d.groupDuplicateChannels,
+            guideFilterLanguage = p.str(LiveTvKeys.guideFilterLanguage) ?: d.guideFilterLanguage,
+            guideFilterIncludeUnknown = p.bool(LiveTvKeys.guideFilterIncludeUnknown) ?: d.guideFilterIncludeUnknown,
+            guideFilterListings = p.str(LiveTvKeys.guideFilterListings) ?: d.guideFilterListings,
             solidHighlight = p.bool(LiveTvKeys.solidHighlight) ?: d.solidHighlight,
             showInSearch = p.bool(LiveTvKeys.showInSearch) ?: d.showInSearch,
             guideSearchLive = p.bool(LiveTvKeys.guideSearchLive) ?: d.guideSearchLive,
@@ -1296,6 +1302,9 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.catchupCache] = s.catchupCache
         p[LiveTvKeys.channelSort] = s.channelSort.name
         p[LiveTvKeys.groupDuplicateChannels] = s.groupDuplicateChannels
+        p[LiveTvKeys.guideFilterLanguage] = s.guideFilterLanguage
+        p[LiveTvKeys.guideFilterIncludeUnknown] = s.guideFilterIncludeUnknown
+        p[LiveTvKeys.guideFilterListings] = s.guideFilterListings
         p[LiveTvKeys.solidHighlight] = s.solidHighlight
         p[LiveTvKeys.showInSearch] = s.showInSearch
         p[LiveTvKeys.guideSearchLive] = s.guideSearchLive

@@ -29,9 +29,15 @@ import com.nuvio.app.features.livetv.model.GuideCoverageFilter
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.guideChannelLanguages
 import com.nuvio.app.features.player.languageLabelResForCode
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.model.LiveTvSettings
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.flow.MutableStateFlow
-import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.flow.SharingStarted
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_clear
@@ -54,14 +60,41 @@ internal data class GuideFilterSelection(
     val coverage: GuideCoverageFilter = GuideCoverageFilter.ALL,
 )
 
-/** Session selection shared by the guide header and Live TV settings. */
+/** The guide's Channel filters, opened from the round filter button in its header. */
 internal object LiveTvGuideFilters {
-    private val _selection = MutableStateFlow(GuideFilterSelection())
-    val selection = _selection.asStateFlow()
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+
+    /** Kept until cleared and synced with the TV (same saved names as the TV's Channel filters). */
+    val selection: StateFlow<GuideFilterSelection> = LiveTvPreferences.settings
+        .map { it.guideFilterSelection() }
+        .stateIn(scope, SharingStarted.Eagerly, LiveTvPreferences.settings.value.guideFilterSelection())
 
     fun apply(selection: GuideFilterSelection) {
-        _selection.value = selection
+        LiveTvPreferences.updateSettings {
+            it.copy(
+                guideFilterLanguage = selection.language.orEmpty(),
+                guideFilterIncludeUnknown = selection.includeUnknown,
+                guideFilterListings = when (selection.coverage) {
+                    GuideCoverageFilter.ALL -> "ALL"
+                    GuideCoverageFilter.HAS_LISTINGS -> "AVAILABLE"
+                    GuideCoverageFilter.NO_LISTINGS -> "MISSING"
+                    GuideCoverageFilter.PLACEHOLDER_ONLY -> "PLACEHOLDER"
+                },
+            )
+        }
     }
+
+    private fun LiveTvSettings.guideFilterSelection() = GuideFilterSelection(
+        // The TV's "Unknown language only" has no phone version: shown as all languages here.
+        language = guideFilterLanguage.takeIf { it.isNotEmpty() && it != "unknown" },
+        includeUnknown = guideFilterIncludeUnknown,
+        coverage = when (guideFilterListings) {
+            "AVAILABLE" -> GuideCoverageFilter.HAS_LISTINGS
+            "MISSING" -> GuideCoverageFilter.NO_LISTINGS
+            "PLACEHOLDER" -> GuideCoverageFilter.PLACEHOLDER_ONLY
+            else -> GuideCoverageFilter.ALL
+        },
+    )
 }
 
 /** Infer labels from source names, but only for channels already eligible in the Live TV UI. */

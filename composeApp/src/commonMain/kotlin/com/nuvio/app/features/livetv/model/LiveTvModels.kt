@@ -445,6 +445,10 @@ data class LiveTvSettings(
     val channelSort: ChannelSort = ChannelSort.PLAYLIST,
     /** Show one row per station (its preferred feed) in the channel lists and guide; the other feeds stay in Backups. */
     val groupDuplicateChannels: Boolean = false,
+    /** Guide Channel filters, kept until cleared and synced with the TV: language code ("" = all), unlabeled channels too, and provider listings (TV names). */
+    val guideFilterLanguage: String = "",
+    val guideFilterIncludeUnknown: Boolean = true,
+    val guideFilterListings: String = "ALL",
     /** Fill the focused cell with the accent color instead of outlining it. */
     val solidHighlight: Boolean = false,
     /** Show matching channels and programs in Nuvio's search. */

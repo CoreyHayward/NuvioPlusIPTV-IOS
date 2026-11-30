@@ -2642,7 +2642,7 @@
     <string name="livetv_guide_event_schedule">From event schedule</string>
     <string name="livetv_guide_event_estimated_end">From event schedule · End time estimated</string>
     <string name="livetv_guide_filters">Channel filters</string>
-    <string name="livetv_guide_filters_description">Filter the TV guide by channel language and provider listings</string>
+    <string name="livetv_guide_filtered">Filtered</string>
     <string name="livetv_guide_filter_language">Channel language</string>
     <string name="livetv_guide_filter_all_languages">All languages</string>
     <string name="livetv_guide_filter_include_unknown">Include channels with unknown language</string>
