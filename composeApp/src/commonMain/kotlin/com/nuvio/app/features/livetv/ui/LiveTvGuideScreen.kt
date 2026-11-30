@@ -90,7 +90,6 @@ import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.model.GuideCoverage
 import com.nuvio.app.features.livetv.model.GuideCoverageFilter
-import com.nuvio.app.features.livetv.model.guideChannelLanguages
 import com.nuvio.app.features.livetv.model.guideCoverage
 import com.nuvio.app.features.livetv.model.isGuidePlaceholder
 import com.nuvio.app.features.livetv.player.LiveTvCatchup
@@ -196,29 +195,12 @@ fun LiveTvGuideScreen(
     }
 
     var showFilters by rememberSaveable { mutableStateOf(false) }
-    var language by rememberSaveable { mutableStateOf<String?>(null) }
-    var includeUnknown by rememberSaveable { mutableStateOf(true) }
-    var coverageFilter by rememberSaveable { mutableStateOf(GuideCoverageFilter.ALL) }
+    val filterSelection by LiveTvGuideFilters.selection.collectAsStateWithLifecycle()
+    val (language, includeUnknown, coverageFilter) = filterSelection
     val languageActive = language != null || !includeUnknown
     val coverageActive = coverageFilter != GuideCoverageFilter.ALL
     val rawChannels by LiveTvRepository.channels.collectAsStateWithLifecycle()
-    var languagesByKey by remember(rawChannels, state.visible, state.sections) {
-        mutableStateOf<Map<String, Set<String>>?>(null)
-    }
-    LaunchedEffect(rawChannels, state.visible, state.sections, showFilters || languageActive) {
-        if (showFilters || languageActive) {
-            // Source names and group labels survive display renames and hidden/locked rows never
-            // contribute choices. The filter only narrows the guide's existing eligible channels.
-            languagesByKey = withContext(Dispatchers.Default) {
-                val originals = rawChannels.associateBy { it.key }
-                (state.visible.asSequence() + state.sections.asSequence().flatMap { it.channels.asSequence() })
-                    .distinctBy { it.key }.mapNotNull { channel ->
-                        guideChannelLanguages(originals[channel.key] ?: channel)
-                            .takeIf { it.isNotEmpty() }?.let { channel.key to it }
-                    }.toMap()
-            }
-        }
-    }
+    val languagesByKey = rememberGuideChannelLanguages(rawChannels, state, enabled = showFilters || languageActive)
     val languageChannels = remember(eligibleChannels, languagesByKey, language, includeUnknown) {
         if (!languageActive) eligibleChannels else languagesByKey?.let { known ->
             eligibleChannels.filter { channel ->
@@ -532,13 +514,7 @@ fun LiveTvGuideScreen(
     }
 
     if (showFilters) {
-        val available = remember(languagesByKey) { languagesByKey?.values?.flatten()?.toSet() }
-        GuideFiltersDialog(available, language, includeUnknown, coverageFilter, { code, unknown, coverage ->
-            language = code
-            includeUnknown = unknown
-            coverageFilter = coverage
-            showFilters = false
-        }, { showFilters = false })
+        GuideFiltersDialog(languagesByKey, onDismiss = { showFilters = false })
     }
 
     detail?.let { (channel, program) ->
