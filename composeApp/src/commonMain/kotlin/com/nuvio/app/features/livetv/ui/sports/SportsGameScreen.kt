@@ -124,6 +124,7 @@ import nuvio.composeapp.generated.resources.sports_checks_all_working
 import nuvio.composeapp.generated.resources.sports_checks_some_working
 import nuvio.composeapp.generated.resources.sports_checks_of_working
 import nuvio.composeapp.generated.resources.sports_checks_checking
+import nuvio.composeapp.generated.resources.sports_checks_recheck
 import nuvio.composeapp.generated.resources.sports_checks_not_checked
 import nuvio.composeapp.generated.resources.sports_checks_just_now
 import nuvio.composeapp.generated.resources.sports_checks_minutes_ago
@@ -415,14 +416,15 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
         onOpenMultiview = { handOffPlayback(gameActions.onOpenMultiview) },
     )
     val automaticChecks = sportsProbeSupported && settings.autoCheckChannels && ev.state != GameState.POST
-    val checkEnabled = automaticChecks && active
-    var checkGeneration by remember(lifecycle) { mutableIntStateOf(0) }
+    val canRecheckGame = sportsProbeSupported && (ev.state == GameState.PRE || ev.state == GameState.LIVE)
     val candidates = remember(allMatches[ev.id]) { allMatches[ev.id].orEmpty().map { it.channel }.distinctBy { it.key } }
+    val checkEnabled = active && (automaticChecks || (canRecheckGame && candidates.isNotEmpty()))
+    var checkGeneration by remember(lifecycle) { mutableIntStateOf(0) }
+    fun visibleChannelKeys(): List<String> = listState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
+        (info.key as? String)?.takeIf { it.startsWith("c:") }?.removePrefix("c:")
+    }
     val probeResults = if (checkEnabled) {
-        fun visibleChannelKeys(): List<String> = listState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
-            (info.key as? String)?.takeIf { it.startsWith("c:") }?.removePrefix("c:")
-        }
-        DisposableEffect(ev.id, checkProfileId, lifecycle) {
+        DisposableEffect(ev.id, checkProfileId, lifecycle, automaticChecks) {
             var paused = !lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)
             val observer = LifecycleEventObserver { _, event ->
                 if (event == Lifecycle.Event.ON_PAUSE) {
@@ -440,7 +442,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                 SportsChannelChecks.close(ev.id)
             }
         }
-        LaunchedEffect(ev.id, checkProfileId, candidates, settings.checkChannelsDuringPlayback, checkGeneration) {
+        LaunchedEffect(ev.id, checkProfileId, candidates, settings.checkChannelsDuringPlayback, checkGeneration, automaticChecks) {
             if (onVisibleGame()) {
                 SportsChannelChecks.open(ev.id, checkProfileId, candidates, settings.checkChannelsDuringPlayback)
                 SportsChannelChecks.prioritize(ev.id, visibleChannelKeys())
@@ -459,6 +461,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     } else {
         emptyMap()
     }
+    val mayRecheck = if (checkEnabled) SportsChannelChecks.canRecheck.collectAsStateWithLifecycle().value else false
     val plays = rememberScoringPlays(ev, hide)
     val extras = rememberGameExtras(ev, settings.scoreDelaySeconds)
     val tables by repo.standings.collectAsStateWithLifecycle()
@@ -485,9 +488,9 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     val channelRanking = remember(liveSettings.backupGroupBy, liveSettings.backupSourceOrder, liveSettings.backupQualityOrder, liveSettings.backupGroupOrder) {
         BackupOrder.ranking(liveSettings)
     }
-    val channelRows = remember(matches, channelQuality, settings.bestChannelFirst, channelRanking, automaticChecks, rankingChecks) {
+    val channelRows = remember(matches, channelQuality, settings.bestChannelFirst, channelRanking, checkEnabled, rankingChecks) {
         sportsGameChannelRows(matches, channelQuality, settings.bestChannelFirst, channelRanking,
-            checks = rankingChecks.takeIf { automaticChecks })
+            checks = rankingChecks.takeIf { checkEnabled })
     }
     val suggestedRows = remember(channelRows, failedMatches, channelQuality) {
         if (failedMatches.isEmpty()) channelRows else channelRows + sportsFailedChannelRows(failedMatches, channelQuality)
@@ -727,6 +730,18 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                     if (matching) NuvioLoadingIndicator(size = NuvioTokens.Space.s16)
                     if (gameMatches.isNotEmpty()) {
                         GameSourceOrderButton(liveSettings, playlistNames, gameAddons, LiveTvPreferences::updateSettings)
+                        if (canRecheckGame && candidates.isNotEmpty()) {
+                            Chip(
+                                label = stringResource(Res.string.sports_checks_recheck),
+                                selected = false,
+                                enabled = !handingOff && mayRecheck,
+                                onClick = {
+                                    if (onVisibleGame() && SportsChannelChecks.recheck(ev.id, checkProfileId)) {
+                                        SportsChannelChecks.prioritize(ev.id, visibleChannelKeys())
+                                    }
+                                },
+                            )
+                        }
                     }
                 }
             }
