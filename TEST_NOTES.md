@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Audio sync per channel: on a Live TV channel the player's Audio › Audio delay is now remembered for that channel on this phone (channels without one keep the phone's own delay); Settings › Live TV › Watching shows how many channels have one and can reset them all
 - Group duplicate channels (Settings › Live TV › Channel Display, off by default): one row per station in the channel list, guide and player panel (the copy Channel Order prefers); its other copies stay in the player's Backups. Manage and search still show every copy
 - Guide: channel names with a frame rate ("BBC One FHD 50FPS") get the plain name's guide; name matches stay within the same country (an Austrian TV1 no longer gets Bulgaria's TV1); a guide file the provider is slow to start sending gets 4 minutes instead of 90 seconds
 - Guide: "No information" entries are no longer stored (the guide shows a gap the same way), and a channel the guide file lists twice gets one schedule instead of shows on top of each other

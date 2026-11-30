@@ -1626,6 +1626,32 @@ internal open class LiveTvPreferencesStore {
 
     private val CATCHUP_LINKS_KEY = "catchup_links"
 
+    /**
+     * Audio sync per Live TV channel (channel key -> the player's audio delay in ms), set from the
+     * player's audio delay control while a channel plays. Device only (never synced): it depends on
+     * this device's speakers or headphones as much as on the provider.
+     */
+    fun channelAudioSyncMs(channelKey: String): Int? =
+        runCatching { LiveTvCodec.decodeStringMap(_device.value.str(AUDIO_SYNC_KEY))[channelKey]?.toIntOrNull() }.getOrNull()
+
+    fun setChannelAudioSync(channelKey: String, ms: Int) {
+        editDevice { p ->
+            val m = LiveTvCodec.decodeStringMap(p.str(AUDIO_SYNC_KEY)).toMutableMap()
+            if (ms == 0) { if (m.remove(channelKey) == null) return@editDevice } else {
+                if (m[channelKey] == ms.toString()) return@editDevice
+                m[channelKey] = ms.toString()
+            }
+            p[AUDIO_SYNC_KEY] = LiveTvCodec.encodeStringMap(m)
+        }
+    }
+
+    /** How many channels have their own audio sync, and clearing them all (Live TV settings). */
+    fun channelAudioSyncCount(): Int = runCatching { LiveTvCodec.decodeStringMap(_device.value.str(AUDIO_SYNC_KEY)).size }.getOrDefault(0)
+
+    fun clearChannelAudioSync() { editDevice { it.remove(AUDIO_SYNC_KEY) } }
+
+    private val AUDIO_SYNC_KEY = "channel_audio_sync"
+
     fun setChannelQuality(key: String, quality: String) {
         // Older versions kept these in the main settings: move them over once.
         val legacy = _data.value.str(LiveTvKeys.channelQuality)

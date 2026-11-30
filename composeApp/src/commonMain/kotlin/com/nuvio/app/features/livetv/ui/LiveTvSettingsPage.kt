@@ -344,6 +344,10 @@ import nuvio.composeapp.generated.resources.livetv_vod_import
 import nuvio.composeapp.generated.resources.livetv_vod_import_description
 import nuvio.composeapp.generated.resources.livetv_vod_merge_duplicates
 import nuvio.composeapp.generated.resources.livetv_goal_popups
+import nuvio.composeapp.generated.resources.livetv_audio_sync_settings
+import nuvio.composeapp.generated.resources.livetv_audio_sync_settings_hint
+import nuvio.composeapp.generated.resources.livetv_audio_sync_none
+import nuvio.composeapp.generated.resources.livetv_audio_sync_reset_all
 import nuvio.composeapp.generated.resources.livetv_group_duplicate_channels
 import nuvio.composeapp.generated.resources.livetv_group_duplicate_channels_description
 import nuvio.composeapp.generated.resources.livetv_goal_popups_description
@@ -927,6 +931,20 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     isTablet = isTablet,
                     trailingContent = { ValueLabel(liveSubtitleValueLabel(settings.subtitleAppearance.verticalOffsetPercent, default = 0)) },
                     onClick = { dialog = LiveDialog.SubtitlePosition },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                // Audio sync is set per channel from the player's audio delay; here it can be cleared everywhere.
+                val deviceStore by LiveTvPreferences.rawDevice.collectAsStateWithLifecycle()
+                val audioSynced = remember(deviceStore) { LiveTvPreferences.channelAudioSyncCount() }
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_audio_sync_settings),
+                    description = stringResource(Res.string.livetv_audio_sync_settings_hint),
+                    isTablet = isTablet,
+                    trailingContent = {
+                        ValueLabel(if (audioSynced == 0) stringResource(Res.string.livetv_audio_sync_none)
+                            else stringResource(Res.string.livetv_audio_sync_reset_all, audioSynced))
+                    },
+                    onClick = { if (audioSynced > 0) LiveTvPreferences.clearChannelAudioSync() },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 if (!isIos) {
