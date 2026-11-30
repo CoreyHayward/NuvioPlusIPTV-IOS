@@ -3182,4 +3182,10 @@
     <string name="livetv_rec_rename_shared">This shared recording's title will also change on your other devices.</string>
     <string name="livetv_rec_rename_invalid">Enter a title of 1–200 characters without line breaks.</string>
     <string name="livetv_rec_rename_error">Couldn't rename this recording. Please try again.</string>
+    <string name="livetv_rec_optimization">Recording optimization</string>
+    <string name="livetv_rec_optimization_description">On this device, compress new finished recordings and catch-up downloads to HEVC. Some picture detail may be lost. Runs while this app is open and no video or recording is running. The screen stays awake during conversion. Requires a hardware encoder and temporary free space. The original is kept until the smaller copy is checked.</string>
+    <string name="livetv_rec_optimization_off">Off</string>
+    <string name="livetv_rec_optimization_progress">Converting to HEVC · %1$d%%</string>
+    <string name="livetv_rec_optimization_cancel">Cancel conversion</string>
+    <string name="livetv_rec_optimization_retry">Retry HEVC conversion</string>
 </resources>

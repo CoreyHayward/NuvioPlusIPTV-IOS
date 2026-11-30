@@ -443,6 +443,8 @@ internal object NetworkUploads {
         if (!lock.tryLock()) return RecordingRename.COPYING
         return try { edit() } finally { lock.unlock() }
     }
+    /** Local conversion must finish publishing its metadata before SMB reads that file. */
+    internal suspend fun <T> withStorageLock(block: suspend () -> T): T = lock.withLock { block() }
 
     /** Recordings started now go to the network folder (Storage is set to it and one is set up). */
     fun wanted(): Boolean =
@@ -480,7 +482,7 @@ internal object NetworkUploads {
             val config = NetworkFolderConfig.fromJson(LiveTvPreferences.currentNetworkFolderJson()) ?: return
             // (One with nothing in it just stays on the phone.)
             val rec = LiveTvRecorder.recordings.value
-                .filter { isPending(it) && RecordingPlatform.fileSize(LiveTvRecorder.filePath(it)) > 0L }
+                .filter { isPending(it) && !RecordingOptimization.holdsUpload(it) && RecordingPlatform.fileSize(LiveTvRecorder.filePath(it)) > 0L }
                 .minByOrNull { it.startedAtMs } ?: return
             val path = LiveTvRecorder.filePath(rec)
             _state.value = State(copyingId = rec.id, progress = 0f)

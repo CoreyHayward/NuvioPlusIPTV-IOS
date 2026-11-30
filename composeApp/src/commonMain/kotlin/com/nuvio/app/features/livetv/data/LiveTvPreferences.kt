@@ -194,6 +194,7 @@ internal object LiveTvKeys {
     const val vodDefaultSort = "vod_default_sort"
     const val recordingStorage = "recording_storage"
     const val recordingSpaceRule = "recording_space_rule"
+    const val recordingOptimization = "recording_optimization"
     const val recordPre = "record_pre_minutes"
     const val recordPost = "record_post_minutes"
     const val recordSeriesKeep = "record_series_keep"
@@ -282,15 +283,19 @@ internal object LiveTvKeys {
     private val SYNC_EXCLUDED_BASE = setOf(
         "last_channel", "previous_channel", "last_group", "recent", "on_demand_imports",
         "channel_quality", "developer_tools", "recording_storage", "network_folder_own",
-        "phone_channel_logos", "phone_channel_names", "phone_channel_numbers", adaptiveLiveBuffer
+        "phone_channel_logos", "phone_channel_names", "phone_channel_numbers", adaptiveLiveBuffer, recordingOptimization
     )
     internal val PROFILE_SUFFIX = Regex("""_p\d+$""")
+
+    /** Defensive aliases cannot turn this hardware-dependent choice into a portable option. */
+    fun isRecordingOptimizationKey(key: String): Boolean = key.replace(PROFILE_SUFFIX, "")
+        .removePrefix("mobile_setting_v1_layout_").removePrefix("tv_setting_v1_live_") == recordingOptimization
 
     /** Also matches each profile's own copy ("recent_p2"). */
     val SYNC_EXCLUDED: Set<String> = object : AbstractSet<String>() {
         override val size get() = SYNC_EXCLUDED_BASE.size
         override fun iterator() = SYNC_EXCLUDED_BASE.iterator()
-        override fun contains(element: String) = element.replace(PROFILE_SUFFIX, "") in SYNC_EXCLUDED_BASE
+        override fun contains(element: String) = isRecordingOptimizationKey(element) || element.replace(PROFILE_SUFFIX, "") in SYNC_EXCLUDED_BASE
     }
 
     fun seededKey(id: Int) = "profile_seeded_p$id"
@@ -1071,6 +1076,7 @@ internal open class LiveTvPreferencesStore {
             vodDefaultSort = p.str(LiveTvKeys.vodDefaultSort) ?: d.vodDefaultSort,
             recordingStorage = p.str(LiveTvKeys.recordingStorage) ?: d.recordingStorage,
             recordingSpaceRule = p.str(LiveTvKeys.recordingSpaceRule) ?: d.recordingSpaceRule,
+            recordingOptimization = p.str(LiveTvKeys.recordingOptimization)?.takeIf { it == "HEVC" } ?: "OFF",
             recordPreMinutes = p.int(LiveTvKeys.recordPre) ?: d.recordPreMinutes,
             recordPostMinutes = p.int(LiveTvKeys.recordPost) ?: d.recordPostMinutes,
             recordSeriesKeep = p.int(LiveTvKeys.recordSeriesKeep) ?: d.recordSeriesKeep,
@@ -1265,7 +1271,14 @@ internal open class LiveTvPreferencesStore {
     // ---------- settings ----------
 
     fun updateSettings(transform: (LiveTvSettings) -> LiveTvSettings) {
-        edit { p -> writeSettings(p, transform(readSettings(p))) }
+        edit { p ->
+            val before = readSettings(p)
+            val after = transform(before)
+            if (before.recordingOptimization != after.recordingOptimization &&
+                before.copy(recordingOptimization = after.recordingOptimization) == after
+            ) p[LiveTvKeys.recordingOptimization] = if (after.recordingOptimization == "HEVC") "HEVC" else "OFF"
+            else writeSettings(p, after)
+        }
     }
 
     internal val settingDefaults by lazy { mutableMapOf<String, PrefValue>().also { writeSettings(it, LiveTvSettings()) }.toMap() }
@@ -1378,6 +1391,7 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.vodDefaultSort] = s.vodDefaultSort
         p[LiveTvKeys.recordingStorage] = s.recordingStorage
         p[LiveTvKeys.recordingSpaceRule] = s.recordingSpaceRule
+        p[LiveTvKeys.recordingOptimization] = if (s.recordingOptimization == "HEVC") "HEVC" else "OFF"
         p[LiveTvKeys.recordPre] = s.recordPreMinutes
         p[LiveTvKeys.recordPost] = s.recordPostMinutes
         p[LiveTvKeys.recordSeriesKeep] = s.recordSeriesKeep
@@ -1963,7 +1977,10 @@ internal open class LiveTvPreferencesStore {
     // ---------- sync ----------
 
     /** Fires whenever anything in Live TV's stored data changes. */
-    val changes: Flow<Unit> = combine(_data, platformChanges) { _, _ -> }
+    val changes: Flow<Unit> = combine(
+        _data.map { data -> data.filterKeys { !LiveTvKeys.isRecordingOptimizationKey(it) } }.distinctUntilChanged(),
+        platformChanges,
+    ) { _, _ -> }
 
     private fun randomId(length: Int): String {
         val alphabet = "0123456789abcdef"

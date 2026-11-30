@@ -7,6 +7,10 @@ import com.nuvio.app.features.livetv.record.OfflineRecordingState
 import com.nuvio.app.features.livetv.record.OfflineRecordings
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
+import com.nuvio.app.features.livetv.record.RecordingOptimization
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_progress
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_cancel
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_retry
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.combinedClickable
@@ -218,6 +222,7 @@ internal fun RecordingsScreen(
     LaunchedEffect(Unit) { while (true) { NetworkLibrary.refresh(force = true); delay(180_000) } }
     // Recordings made here for the network folder: copying across, or waiting until it can be reached.
     val uploads by NetworkUploads.state.collectAsStateWithLifecycle()
+    val optimizations by RecordingOptimization.state.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { NetworkUploads.kick(force = true) }
     val waitingForNetwork = remember(recordings, uploads) { recordings.filter { NetworkUploads.isPending(it) }.map { it.id }.toSet() }
     val netAway = network.folderLabel != null && network.reachable == false
@@ -378,19 +383,22 @@ internal fun RecordingsScreen(
                     val fromTv = NetworkLibrary.isNetwork(r)
                     val source = entryFor(r).source
                     val offlineStatus = offlineStatusText(source, downloads)
+                    val optimization = optimizations[r.id].takeUnless { fromTv }
                     RecordingPosterCard(
                         title = r.title + (r.episode?.let { " · $it" } ?: ""),
                         posterTitle = r.title,
                         channelName = r.channelName,
                         channelLogo = r.channelLogo,
                         line = offlineStatus ?: if (failed) (r.problem ?: stringResource(Res.string.livetv_rec_failed_short)) else if (fromTv && netAway) stringResource(Res.string.livetv_ui_rec_net_unreachable)
+                        else if (optimization?.phase == "CONVERTING") stringResource(Res.string.livetv_rec_optimization_progress, optimization.progress)
+                        else if (optimization?.message != null) optimization.message
                         else if (uploads.copyingId == r.id) stringResource(Res.string.livetv_ui_rec_copying, (uploads.progress * 100).toInt())
                         else if (r.id in waitingForNetwork) stringResource(Res.string.livetv_ui_rec_waiting_net) else listOfNotNull(
                             stringResource(Res.string.livetv_ui_rec_network).takeIf { fromTv },
                             SportsDates.dayLabel(r.programStartMs.takeIf { it > 0 } ?: r.startedAtMs),
                             RecordingRules.durationLabel(r.durationSec).takeIf { r.durationSec >= 60 },
                         ).joinToString(" · "),
-                        lineIsError = failed || source in downloads.failed,
+                        lineIsError = failed || source in downloads.failed || optimization?.phase == "FAILED",
                         onClick = { if (r.status == RecordingStatus.DONE || source in downloads.ready) play(r) else sheet = r },
                         onLongClick = { sheet = r },
                     )
@@ -923,6 +931,14 @@ private fun RecordingSheet(
                 })
             }
         } else {
+            val optimization by RecordingOptimization.state.collectAsStateWithLifecycle()
+            val conversion = optimization[rec.id]
+            conversion?.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8)) }
+            if (conversion?.pending == true) {
+                NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_optimization_cancel), icon = Icons.Filled.Stop, onClick = { RecordingOptimization.cancel(rec.id); close() })
+            } else if (conversion?.phase == "FAILED" && LiveTvPreferences.currentSettings().recordingOptimization == "HEVC") {
+                NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_optimization_retry), icon = Icons.Filled.PlayArrow, onClick = { RecordingOptimization.retry(rec); close() })
+            }
             if (rec.isRecording) {
                 NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_stop), icon = Icons.Filled.Stop, onClick = { LiveTvRecorder.stop(rec.id); close() })
             }

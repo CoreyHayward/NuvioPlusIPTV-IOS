@@ -13,6 +13,7 @@ import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
@@ -38,6 +39,9 @@ internal object LiveTvRecorder {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val lock = SynchronizedObject()
     private val jobs = HashMap<String, Job>()
+    private val writers = HashSet<Job>()
+    private val _writerCount = MutableStateFlow(0)
+    internal val writerCount: StateFlow<Int> = _writerCount.asStateFlow()
     private val stopRequested = HashSet<String>()
     /** Ended here because the job didn't stop in time: when the job does end, it just goes quietly. */
     private val forced = HashMap<String, Job>()
@@ -74,10 +78,12 @@ internal object LiveTvRecorder {
     fun filePath(rec: LiveTvRecording): String = rec.dir + "/" + rec.fileName
 
     /** A link the player can open. */
-    fun playUrl(rec: LiveTvRecording): String =
+    fun playUrl(rec: LiveTvRecording): String = synchronized(lock) {
+        RecordingOptimization.playbackOpening()
         // A TV's recording on the network folder: played from there through this phone.
-        (if (NetworkLibrary.isNetwork(rec)) NetworkLibrary.playUrl(rec) else RecordingPlatform.playUrl(filePath(rec)))
-            .also { com.nuvio.app.features.livetv.player.LiveTvPlayback.noteRecording(it) }
+        val url = if (NetworkLibrary.isNetwork(rec)) NetworkLibrary.playUrl(rec) else RecordingPlatform.playUrl(filePath(recordings.value.firstOrNull { it.id == rec.id && it.dir == rec.dir } ?: rec))
+        url.also { com.nuvio.app.features.livetv.player.LiveTvPlayback.noteRecording(it) }
+    }
 
     /** Roughly how much room there is where recordings go. */
     fun freeBytes(): Long = RecordingPlatform.usableSpace()
@@ -158,7 +164,7 @@ internal object LiveTvRecorder {
         )
         RecordingPlatform.keepAlive(true)
         if (finite) synchronized(lock) { catchupSources[id] = channel.sourceId }
-        val job = scope.launch {
+        val job = scope.launch(start = CoroutineStart.LAZY) {
             try {
                 // An add-on channel: recorded from the link the add-on gives for it now.
                 val addonRefresh: suspend () -> LivePlayRequest = {
@@ -174,7 +180,12 @@ internal object LiveTvRecorder {
                 synchronized(lock) { catchupSources.remove(id) }
             }
         }
-        synchronized(lock) { jobs[id] = job }
+        synchronized(lock) { jobs[id] = job; writers += job; _writerCount.value = writers.size }
+        job.invokeOnCompletion {
+            synchronized(lock) { writers.remove(job); _writerCount.value = writers.size }
+            stopServiceIfIdle()
+        }
+        job.start()
         return rec
     }
 
@@ -201,6 +212,7 @@ internal object LiveTvRecorder {
             problem = if (hasVideo) null else "Stopped before anything was recorded"
         )
         save(done); update(done)
+        RecordingOptimization.finished(done)
         NetworkUploads.finished(done)
         com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" was stuck; ended by hand: ${done.status}")
         synchronized(lock) {
@@ -230,7 +242,11 @@ internal object LiveTvRecorder {
             _recordings.value = _recordings.value.filterNot { it.id == id }
             current
         }
-        rec?.let { r -> scope.launch { runCatching { RecordingPlatform.deleteDir(r.dir) } } }
+        rec?.let { r -> scope.launch {
+            RecordingOptimization.cancelAndJoin(id)
+            NetworkUploads.withStorageLock { runCatching { RecordingPlatform.deleteDir(r.dir) } }
+            RecordingOptimization.forget(id)
+        } }
         stopServiceIfIdle()
     }
 
@@ -437,7 +453,7 @@ internal object LiveTvRecorder {
                 else if (byHand) "Stopped before anything was recorded"
                 else (problem ?: latest.problem ?: "Nothing could be recorded from this channel ($NO_VIDEO_SHORT)")
             )
-            if (_recordings.value.any { it.id == done.id }) { save(done); update(done); NetworkUploads.finished(done) }
+            if (_recordings.value.any { it.id == done.id }) { save(done); update(done); RecordingOptimization.finished(done); NetworkUploads.finished(done) }
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" finished: ${done.status}, ${(latest.durationSec / 60).toInt()} of ${(expectedSec / 60).toInt()} min" +
                 (if (byHand) ", stopped by hand" else "") + (done.problem?.let { " ($it)" } ?: ""))
             synchronized(lock) { jobs.remove(rec.id); stopRequested.remove(rec.id) }
@@ -698,7 +714,7 @@ internal object LiveTvRecorder {
         fun free() = runCatching { RecordingPlatform.usableSpace() }.getOrDefault(Long.MAX_VALUE)
         if (free() >= MIN_FREE) return true
         if (settings().recordingSpaceRule != "DELETE_OLDEST") return false
-        val oldest = _recordings.value.filter { !it.isRecording && it.id != protect }.sortedBy { it.startedAtMs }
+        val oldest = _recordings.value.filter { !it.isRecording && it.id != protect && !RecordingOptimization.pending(it) }.sortedBy { it.startedAtMs }
         for (r in oldest) {
             if (free() >= MIN_FREE) break
             RecordingNotices.show("Storage is low: deleted the oldest recording, \"${r.title}\"")
@@ -731,13 +747,14 @@ internal object LiveTvRecorder {
             _recordings.value = (out.filterNot { o -> running.any { it.id == o.id } } + running).sortedByDescending { it.startedAtMs }
         }
         // Finished ones still waiting for the network folder: try again now.
+        RecordingOptimization.restore(_recordings.value)
         NetworkUploads.kick(force = true)
     }
 
     fun stopServiceIfIdle() {
         val idle = synchronized(lock) { jobs.isEmpty() } || _recordings.value.none { it.isRecording }
         // Still copying a recording to the network folder: keep going in the background.
-        if (idle && !NetworkUploads.busy) RecordingPlatform.keepAlive(false)
+        if (idle && !NetworkUploads.busy && !RecordingOptimization.busy) RecordingPlatform.keepAlive(false)
     }
 
     /** A recording copied to the network folder (and listed from there now): off this phone. */
@@ -746,6 +763,17 @@ internal object LiveTvRecorder {
         if (rec.isRecording) return
         _recordings.value = _recordings.value.filterNot { it.id == id }
         runCatching { RecordingPlatform.deleteDir(rec.dir) }
+        RecordingOptimization.forget(id)
+    }
+
+    /** Publishes a verified metadata replacement, without changing recording/watch identity. */
+    internal fun optimized(expected: LiveTvRecording, fileName: String, sizeBytes: Long, commit: () -> Unit): Boolean = synchronized(lock) {
+        val current = _recordings.value.firstOrNull { it.id == expected.id && it.dir == expected.dir } ?: return@synchronized false
+        if (current.status != RecordingStatus.DONE || current.fileName != expected.fileName || writers.isNotEmpty()) return@synchronized false
+        if (!RecordingOptimization.canRun()) return@synchronized false
+        commit()
+        _recordings.value = _recordings.value.map { if (it === current) it.copy(fileName = fileName, sizeBytes = sizeBytes) else it }
+        true
     }
 
     private const val NO_VIDEO = "The provider answered but sent no video. If you're watching this channel, your provider may only allow one connection at a time"
