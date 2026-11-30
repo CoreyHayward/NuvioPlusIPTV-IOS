@@ -6,6 +6,8 @@ import com.nuvio.app.features.livetv.data.LiveTvFiles
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.data.NowNext
+import com.nuvio.app.features.livetv.data.EpgStore
+import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.data.VideoPlaying
 import com.nuvio.app.features.livetv.model.LiveTvLoadReport
 import com.nuvio.app.features.livetv.model.LiveChannel
@@ -2467,12 +2469,12 @@ internal object SportsRepository {
         if (keys.isEmpty()) return emptyMap()
         val shift = prefs.currentSettings().epgOffsetMinutes * MINUTE
         val now = LiveTvClock.nowMs()
-        val listings = runCatching { liveRepo.programsIn(keys, now - shift, now - shift + 7 * DAY) }.getOrDefault(emptyMap())
+        // Two indexed rows a channel (on now, next), not a week of listings for every channel each minute.
+        val found = runCatching { withContext(Dispatchers.Default) { EpgStore.nowNext(keys, now - shift) } }.getOrDefault(emptyMap())
+        fun EpgProgram.shifted() = if (shift == 0L) this else copy(startMs = startMs + shift, stopMs = stopMs + shift)
         return keys.associateWith { k ->
-            val list = listings[k].orEmpty()
-                .map { p -> if (shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift) }
-                .sortedBy { it.startMs }
-            NowNext(list.firstOrNull { now >= it.startMs && now < it.stopMs }, list.firstOrNull { it.startMs > now })
+            val nn = found[k]
+            NowNext(nn?.now?.shifted(), nn?.next?.shifted())
         }
     }
 

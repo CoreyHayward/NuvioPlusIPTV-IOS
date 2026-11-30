@@ -30,6 +30,11 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Faster and lighter
 
 ## Sports
+- Game page channels: quality as short badges (4K / FHD / HD / SD, plus the frame rate like 25fps or 50fps whenever it's known; filled when checked from the stream, outlined when only the name says so), channel names without provider tags and quality words (the tag and playlist go on the small line under), BEST on the best working channel, and a line above the list like "All 8 working · checked 2 min ago" while Channel Checks are on; a channel found broken is dimmed
+- Game panel table: every football league now gets a live table (live scores counted in as they stand), not only the Premier League, Bundesliga and Eredivisie
+- Goal pop-up while watching a live game (Sports › Watching › Goal pop-ups while watching, on by default): a short card in the corner when the game scores, with the team's place in the live table; tap it for the game panel
+- Channel Checks: add-on channels get 15 seconds instead of 7; a channel that doesn't say what kind of stream it is is tried as HLS too; picking a channel while it's being checked starts it within a second
+- Sports page lighter: the "Showing it now" lines and network channels read two guide rows a channel instead of hours or a week of listings, and game searches no longer read the whole guide between a game now and one tomorrow
 - Game panel while watching a live game (Game button in the player): score, events, stats, line-ups and table; opens below the video upright, beside it sideways. Events also on the game page
 - Channel checks like the TV (Sports › Watching › Channel Checks): resolution, fps and whether a channel works, one at a time, remembered for an hour; new Preview on the game page
 - A feed that switched to a backup moves down and shows Used backup; measured fps no longer disappears after a retune

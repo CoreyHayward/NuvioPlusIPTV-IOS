@@ -298,6 +298,9 @@ internal fun sportsProbeFailure(failure: Exception): SportsProbeResult {
         causes.any { it is SportsProbeTransportChanged } -> sportsProbeResult(SportsProbeStatus.DEFERRED, "VPN or profile changed")
         http != null -> sportsProbeResult(SportsProbeStatus.UNAVAILABLE, "HTTP ${http.responseCode}")
         causes.any { it is ProbeBudgetExceeded || it is SocketTimeoutException } -> sportsProbeResult(SportsProbeStatus.UNVERIFIED, "Check limit reached")
+        causes.any { it is androidx.media3.exoplayer.source.UnrecognizedInputFormatException ||
+            (it is androidx.media3.common.ParserException && it.message?.contains("ontainer", true) == true) } ->
+            sportsProbeResult(SportsProbeStatus.UNVERIFIED, SPORTS_PROBE_UNKNOWN_FORMAT)
         else -> sportsProbeResult(SportsProbeStatus.UNVERIFIED)
     }
 }

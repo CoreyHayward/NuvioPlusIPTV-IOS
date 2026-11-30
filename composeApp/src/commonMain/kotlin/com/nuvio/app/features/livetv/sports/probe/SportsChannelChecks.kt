@@ -207,7 +207,12 @@ internal object SportsChannelChecks {
         if (!authorized(owner, channel, strict = true) || blocked()) return SportsProbeResult(SportsProbeStatus.DEFERRED)
         if (channel.drm != null) return SportsProbeResult(SportsProbeStatus.PROTECTED)
         val started = TimeSource.Monotonic.markNow()
-        val request = withTimeoutOrNull(SPORTS_PROBE_TIMEOUT_MS) { LiveTvPlayback.requestFor(channel, probeMimeType = false) }
+        // Add-on links often go through a server that takes a few seconds to answer the first
+        // time; normal playback waits for it, so the check does too.
+        val addon = channel.sourceId == com.nuvio.app.features.livetv.sports.SportsAddonSource.SOURCE_ID ||
+            com.nuvio.app.features.livetv.data.AddonChannels.isRef(channel.url)
+        val budget = if (addon) SPORTS_ADDON_PROBE_TIMEOUT_MS else SPORTS_PROBE_TIMEOUT_MS
+        val request = withTimeoutOrNull(budget) { LiveTvPlayback.requestFor(channel, probeMimeType = false) }
             ?: return SportsProbeResult(SportsProbeStatus.DEFERRED)
         currentCoroutineContext().ensureActive()
         if (!authorized(owner, channel, strict = true) || blocked()) return SportsProbeResult(SportsProbeStatus.DEFERRED)
@@ -215,9 +220,17 @@ internal object SportsChannelChecks {
             return SportsProbeResult(SportsProbeStatus.UNVERIFIED)
         }
         if (request.streamType == "dash") return SportsProbeResult(SportsProbeStatus.UNVERIFIED)
-        val remaining = SPORTS_PROBE_TIMEOUT_MS - started.elapsedNow().inWholeMilliseconds
+        val remaining = budget - started.elapsedNow().inWholeMilliseconds
         if (remaining <= 0L) return SportsProbeResult(SportsProbeStatus.DEFERRED)
-        return probeSportsSource(SportsProbeSource(request.url, request.headers, request.streamType, request.mediaPolicy, remaining))
+        val first = probeSportsSource(SportsProbeSource(request.url, request.headers, request.streamType, request.mediaPolicy, remaining))
+        // A link that doesn't say what kind of stream it is: tried as HLS too, like the player
+        // does, instead of being reported as not working.
+        if (first.detail != SPORTS_PROBE_UNKNOWN_FORMAT || request.streamType != null) return first
+        val left = budget - started.elapsedNow().inWholeMilliseconds
+        if (left < 1_500L) return first
+        currentCoroutineContext().ensureActive()
+        val hls = probeSportsSource(SportsProbeSource(request.url, request.headers, "hls", request.mediaPolicy, left))
+        return if (hls.detail == SPORTS_PROBE_UNKNOWN_FORMAT) first else hls
     }
 
     private fun indexSources(owner: SportsProbePage) {

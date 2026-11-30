@@ -128,3 +128,53 @@ internal fun orderSportsMatches(
     val (pinned, automatic) = matches.partition { it.score >= 150 }
     return pinned + ranking.sorted(automatic, channel = { it.channel }) { sportsQualityTier(heightOf(it)) }
 }
+
+/** The short badge for the picture size: 4K, FHD, HD or SD; null when the size is unknown. */
+internal val SportsChannelQuality.tier: String?
+    get() = when {
+        height >= 1800 -> "4K"
+        height >= 900 -> "FHD"
+        height >= 650 -> "HD"
+        height > 0 -> "SD"
+        else -> null
+    }
+
+/** The frame rate badge ("25fps", "50fps"…) whenever the rate is known. */
+internal val SportsChannelQuality.rateBadge: String?
+    get() = frameRate.takeIf { it in 10f..240f }?.let { "${it.roundToInt()}fps" }
+
+/** The quality came from checking the stream itself (not the name or a saved guess). */
+internal val SportsChannelQuality.measured: Boolean get() = source == SportsQualitySource.PLAYBACK
+
+/** How it ranks for the BEST tag: bigger picture first, then smoother motion. */
+internal val SportsChannelQuality.rank: Int get() = height * 1000 + frameRate.roundToInt()
+
+/**
+ * The row to tag BEST: of the ones not found broken, the biggest picture, then the smoothest.
+ * Null when there's only one, nothing says its quality, or the top ones are all the same (a BEST
+ * that doesn't pick anything out would only add noise).
+ */
+internal fun bestChannelKey(rows: List<SportsChannelRowInfo>, checks: Map<String, SportsProbeResult>): String? {
+    if (rows.size < 2) return null
+    val ranked = rows.mapNotNull { r ->
+        if (checks[r.match.channel.key]?.status == SportsProbeStatus.UNAVAILABLE) return@mapNotNull null
+        r.quality?.rank?.takeIf { it > 0 }?.let { r.match.channel.key to it }
+    }
+    val top = ranked.maxOfOrNull { it.second } ?: return null
+    if (ranked.size == rows.size && ranked.all { it.second == top }) return null
+    return ranked.first { it.second == top }.first
+}
+
+/** The channel list's check, in numbers: (working, broken, not checked, busy, newest check time). */
+internal data class SportsCheckCounts(val total: Int, val working: Int, val broken: Int, val notChecked: Int, val busy: Boolean, val newestMs: Long)
+
+/** Null before anything has been checked. Only a channel found broken counts against the list. */
+internal fun sportsCheckCounts(results: List<SportsProbeResult?>): SportsCheckCounts? {
+    val done = results.filterNotNull()
+    if (done.isEmpty()) return null
+    val busy = done.any { it.status == SportsProbeStatus.QUEUED || it.status == SportsProbeStatus.CHECKING }
+    val working = done.count { it.status == SportsProbeStatus.WORKING }
+    val broken = done.count { it.status == SportsProbeStatus.UNAVAILABLE }
+    val running = done.count { it.status == SportsProbeStatus.QUEUED || it.status == SportsProbeStatus.CHECKING }
+    return SportsCheckCounts(results.size, working, broken, results.size - working - broken - running, busy, done.maxOf { it.checkedAtMs })
+}

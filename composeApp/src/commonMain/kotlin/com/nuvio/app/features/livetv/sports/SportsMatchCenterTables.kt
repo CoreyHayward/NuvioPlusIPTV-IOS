@@ -41,7 +41,10 @@ internal class SportsMatchCenterTables(private val feeds: SportsFeeds) {
                 val recent = displayedGames().filter { it.leagueId == league.id && monthIndex(it.startMs) >= firstMonth }
                 SportsLiveStandings.project(table, (recent + past).distinctBy { it.espnId ?: it.id }, now)
             }
-            MatchCenterStandings(projected ?: table, projected != null)
+            // Every other football league: the simpler live table (live scores counted in as they stand).
+            val simple = if (projected == null && SportsLiveTable.supports(league.sport, table.kind))
+                SportsLiveTable.project(table, displayedGames().filter { it.leagueId == league.id }, event) else null
+            MatchCenterStandings(projected ?: simple ?: table, projected != null || simple != null)
         }
     }
 

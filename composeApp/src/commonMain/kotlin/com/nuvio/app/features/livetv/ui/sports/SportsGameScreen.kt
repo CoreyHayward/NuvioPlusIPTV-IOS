@@ -112,6 +112,22 @@ import com.nuvio.app.features.livetv.sports.channelPickerSearchResults
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsEvent
 import com.nuvio.app.features.livetv.sports.SportsChannelRowInfo
+import androidx.compose.ui.draw.alpha
+import com.nuvio.app.features.livetv.sports.ChannelNameTags
+import com.nuvio.app.features.livetv.sports.bestChannelKey
+import com.nuvio.app.features.livetv.sports.sportsCheckCounts
+import com.nuvio.app.features.livetv.sports.tier
+import com.nuvio.app.features.livetv.sports.rateBadge
+import com.nuvio.app.features.livetv.sports.measured
+import nuvio.composeapp.generated.resources.sports_channel_best
+import nuvio.composeapp.generated.resources.sports_checks_all_working
+import nuvio.composeapp.generated.resources.sports_checks_some_working
+import nuvio.composeapp.generated.resources.sports_checks_of_working
+import nuvio.composeapp.generated.resources.sports_checks_checking
+import nuvio.composeapp.generated.resources.sports_checks_not_checked
+import nuvio.composeapp.generated.resources.sports_checks_just_now
+import nuvio.composeapp.generated.resources.sports_checks_minutes_ago
+import nuvio.composeapp.generated.resources.sports_checks_hours_ago
 import com.nuvio.app.features.livetv.sports.SportsMatcher
 import com.nuvio.app.features.livetv.sports.SportsQualitySource
 import com.nuvio.app.features.livetv.sports.sportsFeedFailures
@@ -476,6 +492,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     val suggestedRows = remember(channelRows, failedMatches, channelQuality) {
         if (failedMatches.isEmpty()) channelRows else channelRows + sportsFailedChannelRows(failedMatches, channelQuality)
     }
+    val bestKey = remember(suggestedRows, probeResults) { bestChannelKey(suggestedRows, probeResults) }
     val strip = remember(known, follows, ev.id, ev.leagueId, ev.startMs, now / 60_000L) { stripGames(ev, known, follows, now) }
     // What each channel's guide has on now (for its guide line), checked again every minute.
     val guideKeys = remember(suggestedRows) {
@@ -723,12 +740,16 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
             }
         }
         if (ev.state != GameState.POST || channelsOpen) {
+            if (checkEnabled && suggestedRows.isNotEmpty()) {
+                item(key = "channels-checked") { ChannelCheckSummary(suggestedRows.map { probeResults[it.match.channel.key] }, now) }
+            }
             items(suggestedRows, key = { "c:" + it.match.channel.key }) { row ->
                 val m = row.match
                 val guide = if (m.channel.sourceId == SportsAddonSource.SOURCE_ID || ev.state == GameState.POST) null else guideLine(ev, m, guideNow[m.channel.key], now, use24h)
                 SportsChannelRow(
                     row = row, guide = guide, ev = ev,
                     probe = probeResults[m.channel.key],
+                    best = m.channel.key == bestKey,
                     onPlay = { c -> actions.onPlay(c.channel, ev.title.takeUnless { ev.state == GameState.POST }) },
                     onLongPress = { c ->
                         if (c.channel.sourceId != SportsAddonSource.SOURCE_ID || mayPreview(c.channel)) {
@@ -934,13 +955,17 @@ private fun preGameLine(s: Side, table: Standings?, x: GameExtras?): String? {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = null, onPlay: (ChannelMatch) -> Unit, onLongPress: (ChannelMatch) -> Unit, ev: SportsEvent? = null, probe: SportsProbeResult? = null) {
+internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = null, onPlay: (ChannelMatch) -> Unit, onLongPress: (ChannelMatch) -> Unit, ev: SportsEvent? = null, probe: SportsProbeResult? = null, best: Boolean = false) {
     val tokens = MaterialTheme.nuvio
     val m = row.match
+    // The name without provider tags and quality words: the quality shows as badges instead.
+    val (tags, name) = remember(m.channel.name) { ChannelNameTags.split(m.channel.name) }
+    val broken = probe?.status == SportsProbeStatus.UNAVAILABLE
     Row(
         modifier = Modifier.fillMaxWidth().clip(tokens.shapes.card).background(tokens.colors.surface)
             .combinedClickable(onClick = { onPlay(m) }, onLongClick = { onLongPress(m) })
             .heightIn(min = 60.dp)
+            .alpha(if (broken) 0.6f else 1f)
             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
@@ -948,11 +973,25 @@ internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = nul
         ChannelLogo(m.channel, size = 40.dp)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
-                Text(m.channel.name, style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                Text(name, style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 2, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                if (best) SportsBadge(stringResource(Res.string.sports_channel_best), tokens.colors.accent, tokens.colors.onAccent)
                 if (row.copies > 1) Text("+${row.copies - 1}", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted)
             }
-            // What the channel's guide says (green: showing it now; amber: something else on), then where it's from.
-            if (guide != null) {
+            // A stream check that found a problem says so first; otherwise what the channel's guide
+            // says (green: showing it now; amber: something else on).
+            val problem = when (probe?.status) {
+                SportsProbeStatus.UNAVAILABLE -> Res.string.sports_channel_check_unavailable
+                SportsProbeStatus.UNVERIFIED -> Res.string.sports_channel_check_unverified
+                SportsProbeStatus.PROTECTED -> Res.string.sports_channel_check_protected
+                else -> null
+            }
+            if (problem != null) {
+                val c = if (broken) Color(0xFFFF9B95) else Color(0xFFF0C36A)
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
+                    Box(Modifier.size(7.dp).clip(CircleShape).background(c))
+                    Text(stringResource(problem), style = MaterialTheme.typography.labelMedium, color = c, fontWeight = FontWeight.SemiBold, maxLines = 1)
+                }
+            } else if (guide != null) {
                 val c = guideColor(guide.kind)
                 Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                     Box(Modifier.size(7.dp).clip(CircleShape).background(c))
@@ -961,40 +1000,28 @@ internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = nul
             }
             Text(
                 text = listOfNotNull(
+                    tags.joinToString(" ").takeIf { it.isNotEmpty() },
                     m.channel.sourceName.takeIf { it.isNotBlank() },
                     guide?.takeIf { it.kind != GuideKind.NOW }?.detail
                         ?: m.program?.let { p -> "${sportsClock(p.startMs)} ${com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title)}" } ?: m.how,
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
-            val checkLabel = when (probe?.status) {
-                SportsProbeStatus.CHECKING -> Res.string.sports_channel_check_checking
-                SportsProbeStatus.WORKING -> Res.string.sports_channel_check_available
-                SportsProbeStatus.UNAVAILABLE -> Res.string.sports_channel_check_unavailable
-                SportsProbeStatus.UNVERIFIED -> Res.string.sports_channel_check_unverified
-                SportsProbeStatus.PROTECTED -> Res.string.sports_channel_check_protected
-                else -> null
-            }
-            if (checkLabel != null) {
-                Text(
-                    text = stringResource(checkLabel),
-                    style = MaterialTheme.typography.labelSmall,
-                    color = if (probe?.status == SportsProbeStatus.WORKING) tokens.colors.accent else tokens.colors.textSecondary,
-                )
+            if (probe?.status == SportsProbeStatus.CHECKING) {
+                Text(stringResource(Res.string.sports_channel_check_checking), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary)
             }
         }
-        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2)) {
+        Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             row.quality?.let { quality ->
-                SportsBadge(quality.label, tokens.colors.surfaceElevated, tokens.colors.textSecondary)
-                val source = when (quality.source) {
-                    SportsQualitySource.PLAYBACK -> Res.string.livetv_sports_quality_measured
-                    SportsQualitySource.PROVIDER -> Res.string.livetv_sports_quality_reported
-                    SportsQualitySource.SAVED -> Res.string.livetv_sports_quality_saved
-                }
-                Text(stringResource(source), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted)
-                quality.reportedRateLabel?.let { label ->
-                    Text(stringResource(Res.string.livetv_sports_quality_reported_format, label),
-                        style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted)
+                val tier = quality.tier
+                val rate = quality.rateBadge
+                if (tier != null || rate != null) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
+                        tier?.let { QualityBadge(it, solid = quality.measured, top = it == "4K") }
+                        rate?.let { QualityBadge(it, solid = quality.measured, top = false) }
+                    }
+                } else {
+                    SportsBadge(quality.label, tokens.colors.surfaceElevated, tokens.colors.textSecondary)
                 }
             }
             when {
@@ -1007,6 +1034,67 @@ internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = nul
         }
         Icon(Icons.Filled.PlayArrow, contentDescription = "Play", tint = tokens.colors.textPrimary)
     }
+}
+
+/**
+ * A quality badge (4K, FHD, HD, SD, 50fps): filled when the stream itself was checked, outlined
+ * when it's only what the name or an earlier guess says. [top] (4K) uses the accent colour.
+ */
+@Composable
+private fun QualityBadge(text: String, solid: Boolean, top: Boolean) {
+    val tokens = MaterialTheme.nuvio
+    val shape = RoundedCornerShape(NuvioTokens.Radius.xs)
+    val fill = when {
+        !solid -> Color.Transparent
+        top -> tokens.colors.accent
+        text == "FHD" -> tokens.colors.textPrimary.copy(alpha = 0.9f)
+        text == "SD" -> Color.Transparent
+        else -> tokens.colors.surfaceElevated
+    }
+    val color = when {
+        solid && top -> tokens.colors.onAccent
+        solid && text == "FHD" -> tokens.colors.background
+        top -> tokens.colors.accent
+        else -> tokens.colors.textSecondary
+    }
+    Text(
+        text = text, style = MaterialTheme.typography.labelSmall, color = color, fontWeight = FontWeight.Black, maxLines = 1,
+        modifier = Modifier.clip(shape).background(fill)
+            .border(1.dp, if (solid && text != "SD") Color.Transparent else color.copy(alpha = 0.6f), shape)
+            .padding(horizontal = NuvioTokens.Space.s6, vertical = NuvioTokens.Space.s2),
+    )
+}
+
+/** "All 8 working · checked 2 min ago" (green) or "7 of 8 working…" (amber) above the channels. */
+@Composable
+private fun ChannelCheckSummary(results: List<SportsProbeResult?>, now: Long) {
+    val c = sportsCheckCounts(results) ?: return
+    val count = when {
+        c.busy && c.working + c.broken == 0 -> null
+        c.working == c.total -> if (c.total == 1) stringResource(Res.string.sports_channel_check_available) else stringResource(Res.string.sports_checks_all_working, c.total)
+        c.working + c.broken == 0 -> null
+        c.broken == 0 -> stringResource(Res.string.sports_checks_some_working, c.working)
+        else -> stringResource(Res.string.sports_checks_of_working, c.working, c.working + c.broken)
+    }
+    if (c.busy && count == null) {
+        Text(stringResource(Res.string.sports_checks_checking), style = MaterialTheme.typography.labelMedium, color = MaterialTheme.nuvio.colors.textMuted)
+        return
+    }
+    val unchecked = if (!c.busy && c.notChecked > 0) stringResource(Res.string.sports_checks_not_checked, c.notChecked) else null
+    if (count == null && unchecked == null) return
+    val seconds = if (c.newestMs > 0) (now - c.newestMs).coerceAtLeast(0) / 1_000 else -1
+    val age = when {
+        c.busy -> stringResource(Res.string.sports_checks_checking)
+        seconds < 0 -> null
+        seconds < 60 -> stringResource(Res.string.sports_checks_just_now)
+        seconds < 3_600 -> stringResource(Res.string.sports_checks_minutes_ago, (seconds / 60).toInt())
+        else -> stringResource(Res.string.sports_checks_hours_ago, (seconds / 3_600).toInt())
+    }
+    Text(
+        listOfNotNull(count, unchecked, age).joinToString(" · "),
+        style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold,
+        color = if (c.broken == 0) Color(0xFF5FD38D) else Color(0xFFF0C36A),
+    )
 }
 
 @Composable

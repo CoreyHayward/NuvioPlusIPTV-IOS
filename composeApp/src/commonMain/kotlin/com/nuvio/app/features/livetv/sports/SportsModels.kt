@@ -191,6 +191,8 @@ data class SportsSettings(
     /** Score Delay: scores, clocks and results show this many seconds late, to match an IPTV stream's delay (0 = off). */
     val scoreDelaySeconds: Int = 30,
     val scoreOnInfoBar: Boolean = true,
+    /** A short card when the game being watched scores (same key as the TV app, so it syncs). */
+    val goalPopups: Boolean = true,
     val bestChannelFirst: Boolean = true,
     val remindMyTeams: Boolean = true,
     /** Minutes before the start (0 = at the start). */
@@ -233,6 +235,7 @@ data class SportsSettings(
         .put("hideScores", hideScores)
         .put("scoreDelaySeconds", scoreDelaySeconds)
         .put("scoreOnInfoBar", scoreOnInfoBar)
+        .put("goalPopups", goalPopups)
         .put("bestChannelFirst", bestChannelFirst)
         .put("remindMyTeams", remindMyTeams)
         .put("remindMinutes", remindMinutes)
@@ -267,6 +270,7 @@ data class SportsSettings(
                     hideScores = o.optBoolean("hideScores", d.hideScores),
                     scoreDelaySeconds = o.optInt("scoreDelaySeconds", d.scoreDelaySeconds).coerceAtLeast(0),
                     scoreOnInfoBar = o.optBoolean("scoreOnInfoBar", d.scoreOnInfoBar),
+                    goalPopups = o.optBoolean("goalPopups", d.goalPopups),
                     bestChannelFirst = o.optBoolean("bestChannelFirst", d.bestChannelFirst),
                     remindMyTeams = o.optBoolean("remindMyTeams", d.remindMyTeams),
                     remindMinutes = o.optInt("remindMinutes", d.remindMinutes),

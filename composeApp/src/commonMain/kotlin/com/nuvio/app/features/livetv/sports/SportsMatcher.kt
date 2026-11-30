@@ -392,8 +392,8 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
             val keys = slot.flatMap { ev -> ev.broadcasts.flatMap { candidates[networkKey(it)].orEmpty() } }.map { it.key }.distinct()
             if (keys.isEmpty()) return@forEach
             val onNow: Map<String, EpgProgram?> = runCatching {
-                db.range(at - input.shiftMs, at - input.shiftMs + 1, light = true, channels = keys)
-                    .mapValues { (_, l) -> l.firstOrNull()?.let { p -> p.copy(startMs = p.startMs + input.shiftMs, stopMs = p.stopMs + input.shiftMs) } }
+                db.showsOnAt(at - input.shiftMs, keys)
+                    .mapValues { (_, p) -> p?.let { it.copy(startMs = it.startMs + input.shiftMs, stopMs = it.stopMs + input.shiftMs) } }
             }.getOrElse { if (input.onlyEventId != null) throw it else emptyMap() }
             for (ev in slot) {
                 val league = SportsCatalog.league(ev.leagueId) ?: continue
@@ -658,6 +658,29 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
      * every so often so the screen and video keep priority on slower phones.
      */
     private fun guideHitsBySlot(slots: List<GuideSlot>, gentle: Boolean, requireComplete: Boolean = false): List<List<Pair<String, EpgProgram>>> {
+        if (slots.size <= 1) return guideHitsBySlotOnce(slots, gentle, requireComplete)
+        // Half-hours far apart (a game now and one tomorrow evening, with everything in between
+        // unchanged) are read as separate stretches: one read from the first to the last used to
+        // go through the whole guide in between for nothing. Each half-hour only uses shows inside
+        // its own window, so what's found is the same.
+        val order = slots.indices.sortedBy { slots[it].fromMs }
+        val groups = ArrayList<MutableList<Int>>()
+        var groupTo = Long.MIN_VALUE
+        for (i in order) {
+            val s = slots[i]
+            if (groups.isEmpty() || s.fromMs > groupTo + 2 * 60 * MINUTE) { groups += mutableListOf(i); groupTo = s.toMs }
+            else { groups.last() += i; groupTo = maxOf(groupTo, s.toMs) }
+        }
+        if (groups.size == 1) return guideHitsBySlotOnce(slots, gentle, requireComplete)
+        val out = arrayOfNulls<List<Pair<String, EpgProgram>>>(slots.size)
+        for (g in groups) {
+            val got = guideHitsBySlotOnce(g.map { slots[it] }, gentle, requireComplete)
+            g.forEachIndexed { j, i -> out[i] = got[j] }
+        }
+        return out.map { it.orEmpty() }
+    }
+
+    private fun guideHitsBySlotOnce(slots: List<GuideSlot>, gentle: Boolean, requireComplete: Boolean): List<List<Pair<String, EpgProgram>>> {
         val out = List(slots.size) { ArrayList<Pair<String, EpgProgram>>() }
         if (slots.isEmpty()) return out
         // Every word looked for, by its first word, so a show only needs checking against the few that start like one of its own words.
@@ -1219,6 +1242,10 @@ internal interface GuideSearch {
     fun findByWords(fromMs: Long, toMs: Long, minStopMs: Long, words: Collection<String>, inDescription: Boolean = true): List<Pair<String, EpgProgram>>
     fun range(fromMs: Long, toMs: Long, light: Boolean, channels: Collection<String>): Map<String, List<EpgProgram>>
 
+    /** The show on at [at] on each of [channels] (null when nothing is on). */
+    fun showsOnAt(at: Long, channels: Collection<String>): Map<String, EpgProgram?> =
+        range(at, at + 1, light = true, channels = channels).mapValues { (_, l) -> l.firstOrNull() }
+
     /** Every listing starting in [fromMs, toMs) and still on after [minStopMs], one at a time, in a single pass. */
     fun scanListings(fromMs: Long, toMs: Long, minStopMs: Long, requireComplete: Boolean = false, onRow: (ch: String, start: Long, stop: Long, title: String, descr: String?, cat: String?) -> Unit)
 
@@ -1228,6 +1255,10 @@ internal interface GuideSearch {
             EpgStore.findByWords(fromMs, toMs, minStopMs, words, inDescription)
         override fun range(fromMs: Long, toMs: Long, light: Boolean, channels: Collection<String>) =
             EpgStore.range(fromMs, toMs, light, channels)
+        // Two indexed rows a channel, instead of the 8 hours before [at] for every candidate channel.
+        override fun showsOnAt(at: Long, channels: Collection<String>): Map<String, EpgProgram?> =
+            runCatching { EpgStore.nowNext(channels, at).mapValues { it.value.now } }
+                .getOrElse { range(at, at + 1, light = true, channels = channels).mapValues { (_, l) -> l.firstOrNull() } }
         override fun scanListings(fromMs: Long, toMs: Long, minStopMs: Long, requireComplete: Boolean, onRow: (String, Long, Long, String, String?, String?) -> Unit) =
             EpgStore.scanListings(fromMs, toMs, minStopMs, requireComplete, onRow)
     }

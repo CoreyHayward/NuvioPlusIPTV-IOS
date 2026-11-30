@@ -135,11 +135,20 @@ internal class SportsProbeQueue(
         pauseAndJoin()
     }
 
-    /** The caller installs its playback guard before giving the current request time to close. */
+    /**
+     * The caller installs its playback guard before giving the current request time to close.
+     * The check drops its connection as soon as it's cancelled; its own clean-up can take longer
+     * on a slow phone, so playback waits at most [HANDOFF_WAIT_MS].
+     */
     suspend fun pauseAndJoin() {
         val running = active
         refresh()
-        running?.join()
+        if (running != null) kotlinx.coroutines.withTimeoutOrNull(HANDOFF_WAIT_MS) { running.join() }
+    }
+
+    companion object {
+        /** How long a picked channel waits for a cancelled check before it starts anyway. */
+        const val HANDOFF_WAIT_MS = 1_000L
     }
 
     fun resume(eventId: String) {

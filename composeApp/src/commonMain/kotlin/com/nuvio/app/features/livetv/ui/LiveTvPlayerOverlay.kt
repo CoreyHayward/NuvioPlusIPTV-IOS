@@ -1,5 +1,15 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.foundation.layout.widthIn
+import com.nuvio.app.features.livetv.sports.GameState
+import com.nuvio.app.features.livetv.sports.SportsEvent
+import com.nuvio.app.features.livetv.sports.TeamInfo
+import com.nuvio.app.features.livetv.sports.SportsCatalog
+import com.nuvio.app.features.livetv.sports.Sport
+import nuvio.composeapp.generated.resources.livetv_goal_title
+import nuvio.composeapp.generated.resources.livetv_score_title
+import nuvio.composeapp.generated.resources.livetv_goal_table_place
+import nuvio.composeapp.generated.resources.livetv_goal_tap
 import com.nuvio.app.features.livetv.model.BackupOrder
 import com.nuvio.app.features.livetv.model.BackupSection
 import androidx.compose.animation.AnimatedVisibility
@@ -209,6 +219,31 @@ internal fun LiveTvPlayerOverlay(
         }
     }
 
+    // Goal pop-up: the game being watched scores (its score went up since we last saw it), with
+    // the team's place in the live table when its league has one. Tap: the game panel.
+    val sportsEvents by SportsRepository.events.collectAsStateWithLifecycle()
+    val watchedGame = remember(backups.eventId, sportsEvents) { backups.eventId?.let { id -> sportsEvents.firstOrNull { it.id == id } } }
+    var goalNote by remember { mutableStateOf<GoalNote?>(null) }
+    var lastScores by remember { mutableStateOf<Pair<String, Map<String, Double>>?>(null) }
+    LaunchedEffect(watchedGame?.id, watchedGame?.away?.score, watchedGame?.home?.score) {
+        val g = watchedGame
+        if (g == null) { goalNote = null; return@LaunchedEffect }
+        val scores = g.sides.mapNotNull { s -> s.score?.toDoubleOrNull()?.let { s.team.id to it } }.toMap()
+        val before = lastScores
+        lastScores = g.id to scores
+        // The first look at a game (just tuned in) is no goal.
+        if (before == null || before.first != g.id || scores.size != 2) return@LaunchedEffect
+        val scorer = g.sides.firstOrNull { (scores[it.team.id] ?: 0.0) > (before.second[it.team.id] ?: Double.MAX_VALUE) } ?: return@LaunchedEffect
+        if (!sportsSettings.goalPopups || sportsSettings.hideScores || g.state != GameState.LIVE || !enabled || panelOpen) return@LaunchedEffect
+        goalNote = GoalNote(g, scorer.team, null)
+        val place = runCatching { SportsRepository.matchCenterStandings(g) }.getOrNull()
+            ?.takeIf { it.projected }?.table?.groups?.asSequence()?.flatMap { it.rows }?.firstOrNull { it.id == scorer.team.id }?.pos
+        if (place != null && goalNote?.event?.id == g.id) goalNote = goalNote?.copy(place = place)
+        delay(8_000)
+        goalNote = null
+    }
+    LaunchedEffect(panelOpen) { if (panelOpen) goalNote = null }
+
     // Swipe up / down in the middle of the video: next / previous channel in the group.
     val swipeSection by rememberUpdatedState(section)
     val swipeKey by rememberUpdatedState(currentKey)
@@ -247,6 +282,25 @@ internal fun LiveTvPlayerOverlay(
             modifier = Modifier.align(Alignment.TopStart).safeDrawingPadding().padding(NuvioTokens.Space.s16),
         ) {
             banner?.let { c -> ChannelBanner(c, nowTitle(c)) }
+        }
+
+        AnimatedVisibility(
+            visible = goalNote != null && !panelOpen && enabled,
+            enter = fadeIn(), exit = fadeOut(),
+            modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(NuvioTokens.Space.s16),
+        ) {
+            goalNote?.let { n ->
+                GoalPopup(n) {
+                    goalNote = null
+                    if (matchId != null) {
+                        openedMatchId = matchId
+                        openedMatchChannel = currentKey
+                        panel = OverlayPanel.MATCH_CENTER
+                        panelOpen = true
+                        onPanelOpened()
+                    }
+                }
+            }
         }
 
         AnimatedVisibility(
@@ -382,6 +436,43 @@ internal fun LiveTvPlayerOverlay(
                 }
             }
         }
+    }
+}
+
+/** The goal pop-up's content: which game, who scored, and (when known) their place in the live table. */
+private data class GoalNote(val event: SportsEvent, val team: TeamInfo, val place: Int?)
+
+@Composable
+private fun GoalPopup(n: GoalNote, onClick: () -> Unit) {
+    val tokens = MaterialTheme.nuvio
+    val sport = SportsCatalog.league(n.event.leagueId)?.sport
+    val sides = if (sport != null) n.event.ordered(sport) else n.event.sides
+    val goal = sport == Sport.FOOTBALL || sport == Sport.HOCKEY || sport == Sport.HANDBALL
+    val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
+    Column(
+        modifier = Modifier.widthIn(max = 300.dp).clip(shape)
+            .background(Color.Black.copy(alpha = 0.78f))
+            .border(1.dp, tokens.colors.accent.copy(alpha = 0.7f), shape)
+            .clickable(onClick = onClick)
+            .padding(NuvioTokens.Space.s12),
+        verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),
+    ) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
+            Text(
+                stringResource(if (goal) Res.string.livetv_goal_title else Res.string.livetv_score_title, n.team.name).uppercase(),
+                style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.Black, color = tokens.colors.accent,
+                maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
+            )
+            n.event.status?.takeIf { it.isNotBlank() }?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1) }
+        }
+        if (sides.size == 2) {
+            Text(
+                sides.joinToString("  –  ") { s -> "${s.team.abbr.ifBlank { s.team.name }} ${s.score ?: ""}".trim() },
+                style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Black, color = Color.White, maxLines = 1,
+            )
+        }
+        n.place?.let { Text(stringResource(Res.string.livetv_goal_table_place, n.team.name, it), style = MaterialTheme.typography.bodySmall, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        Text(stringResource(Res.string.livetv_goal_tap), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted)
     }
 }
 

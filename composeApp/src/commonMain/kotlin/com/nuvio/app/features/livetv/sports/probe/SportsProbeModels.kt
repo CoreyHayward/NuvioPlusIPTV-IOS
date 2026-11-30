@@ -27,6 +27,10 @@ internal data class SportsProbeSource(
 }
 
 internal const val SPORTS_PROBE_TIMEOUT_MS = 7_000L
+/** Add-on links: their server may take a few seconds to hand over the stream. */
+internal const val SPORTS_ADDON_PROBE_TIMEOUT_MS = 15_000L
+/** The stream didn't say what kind it is (read as a plain file); another format may work. */
+internal const val SPORTS_PROBE_UNKNOWN_FORMAT = "Unknown stream format"
 
 internal expect val sportsProbeSupported: Boolean
 

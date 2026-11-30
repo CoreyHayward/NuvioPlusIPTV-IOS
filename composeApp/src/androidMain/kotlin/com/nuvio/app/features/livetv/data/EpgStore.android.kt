@@ -317,13 +317,38 @@ internal actual object EpgStore {
 
     actual fun nowNext(channels: Collection<String>, nowMs: Long): Map<String, NowNext> {
         if (channels.isEmpty()) return emptyMap()
-        // Shows on now, plus the next few hours, read light.
-        val window = range(nowMs, nowMs + 6 * 60 * 60 * 1000L, light = true, channels = channels)
-        val out = HashMap<String, NowNext>(window.size)
-        window.forEach { (ch, list) ->
-            val now = list.firstOrNull { nowMs >= it.startMs && nowMs < it.stopMs }
-            val next = list.firstOrNull { it.startMs >= (now?.stopMs ?: nowMs) }
-            out[ch] = NowNext(now, next)
+        return reread(emptyMap()) { nowNextOnce(channels, nowMs) }
+    }
+
+    /**
+     * Two rows a channel straight from the (ch, start) index: the last show starting by [nowMs]
+     * (kept only while it's still on) and the first one after it, however far ahead. Reading a
+     * window of hours for every channel was the slow part of the Sports page's guide lines.
+     */
+    private fun nowNextOnce(channels: Collection<String>, nowMs: Long): Map<String, NowNext> {
+        val db = readable ?: return emptyMap()
+        val columns = "start, stop, title, ep, icon, stalker_program, stalker_archive, stalker_source"
+        fun row(c: android.database.Cursor) = EpgProgram(
+            startMs = c.getLong(0),
+            stopMs = c.getLong(1),
+            title = c.getString(2),
+            episode = if (c.isNull(3)) null else c.getString(3),
+            icon = if (c.isNull(4)) null else c.getString(4),
+            stalkerProgramId = if (c.isNull(5)) null else c.getString(5),
+            stalkerArchiveAvailable = c.getInt(6) != 0,
+            stalkerSourceIdentity = if (c.isNull(7)) null else c.getString(7),
+        )
+        val out = HashMap<String, NowNext>(channels.size)
+        val now = nowMs.toString()
+        for (ch in channels.distinct()) {
+            val current = db.rawQuery("SELECT $columns FROM programs WHERE ch = ? AND start <= ? ORDER BY start DESC LIMIT 1", arrayOf(ch, now)).use { c ->
+                if (c.moveToFirst()) row(c).takeIf { it.stopMs > nowMs } else null
+            }
+            val after = (current?.stopMs ?: nowMs).let { if (current == null) it else it - 1 }.toString()
+            val next = db.rawQuery("SELECT $columns FROM programs WHERE ch = ? AND start > ? ORDER BY start LIMIT 1", arrayOf(ch, after)).use { c ->
+                if (c.moveToFirst()) row(c) else null
+            }
+            if (current != null || next != null) out[ch] = NowNext(current, next)
         }
         return out
     }
