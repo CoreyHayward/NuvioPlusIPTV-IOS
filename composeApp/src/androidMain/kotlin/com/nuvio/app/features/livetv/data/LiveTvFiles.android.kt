@@ -60,6 +60,54 @@ internal actual object LiveTvFiles {
 
     actual fun list(dir: String): List<String> = dir(dir).listFiles()?.filter { it.isFile }?.map { it.name }.orEmpty()
 
+    actual fun replace(dir: String, from: String, to: String): Boolean {
+        val src = file(dir, from)
+        if (!src.isFile) return false
+        val dst = file(dir, to)
+        dst.delete()
+        if (src.renameTo(dst)) return true
+        return runCatching { src.copyTo(dst, overwrite = true); src.delete(); true }.getOrDefault(false)
+    }
+
+    /**
+     * A guide file picked on the phone (plain XML or .gz), kept zipped in [dir]/[name] when it
+     * looks like a TV guide (XMLTV). False when it couldn't be read, or isn't one.
+     */
+    fun storeGuideFile(input: InputStream, dir: String, name: String, maxBytes: Long): Boolean {
+        val part = file(dir, "$name.part")
+        try {
+            val buffered = BufferedInputStream(input, 64 * 1024)
+            buffered.mark(4)
+            val zipped = buffered.read() == 0x1f && buffered.read() == 0x8b
+            buffered.reset()
+            var read = 0L
+            val fileOut = part.outputStream()
+            (if (zipped) fileOut else GZIPOutputStream(fileOut, 64 * 1024)).use { out ->
+                val buf = ByteArray(64 * 1024)
+                while (true) {
+                    val n = buffered.read(buf)
+                    if (n < 0) break
+                    read += n
+                    if (read > maxBytes) throw IllegalStateException("too big")
+                    out.write(buf, 0, n)
+                }
+            }
+            val head = GZIPInputStream(part.inputStream()).use { z ->
+                val b = ByteArray(8 * 1024); var n = 0
+                while (n < b.size) { val r = z.read(b, n, b.size - n); if (r < 0) break; n += r }
+                String(b, 0, n, Charsets.UTF_8)
+            }
+            if (!head.contains("<tv", ignoreCase = true)) { part.delete(); return false }
+            val target = file(dir, name)
+            target.delete()
+            if (!part.renameTo(target)) { part.copyTo(target, overwrite = true); part.delete() }
+            return true
+        } catch (e: Exception) {
+            part.delete()
+            return false
+        }
+    }
+
     actual suspend fun download(
         url: String,
         dir: String,

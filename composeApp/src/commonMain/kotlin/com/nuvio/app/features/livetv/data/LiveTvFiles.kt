@@ -21,6 +21,9 @@ internal expect object LiveTvFiles {
     /** Names of the files in [dir]. */
     fun list(dir: String): List<String>
 
+    /** Puts [from] in [to]'s place in [dir] (the old [to] goes). False when it couldn't. */
+    fun replace(dir: String, from: String, to: String): Boolean
+
     /**
      * Downloads [url] into [dir]/[name] (compressed on disk), returning true when the content
      * differs from what was stored before (or there was nothing before). Throws on failure, with

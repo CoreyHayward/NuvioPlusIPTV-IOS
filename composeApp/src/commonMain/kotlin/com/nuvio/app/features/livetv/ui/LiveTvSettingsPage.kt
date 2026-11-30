@@ -344,6 +344,10 @@ import nuvio.composeapp.generated.resources.livetv_vod_import
 import nuvio.composeapp.generated.resources.livetv_vod_import_description
 import nuvio.composeapp.generated.resources.livetv_vod_merge_duplicates
 import nuvio.composeapp.generated.resources.livetv_goal_popups
+import nuvio.composeapp.generated.resources.livetv_epg_file_ready
+import nuvio.composeapp.generated.resources.livetv_epg_file_failed
+import nuvio.composeapp.generated.resources.livetv_epg_choose_file
+import nuvio.composeapp.generated.resources.livetv_epg_choose_newer_file
 import nuvio.composeapp.generated.resources.livetv_audio_sync_settings
 import nuvio.composeapp.generated.resources.livetv_audio_sync_settings_hint
 import nuvio.composeapp.generated.resources.livetv_audio_sync_none
@@ -2653,10 +2657,29 @@ private fun EpgForm(existing: EpgSource?, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
     var url by remember { mutableStateOf(existing?.url.orEmpty()) }
     var ua by remember { mutableStateOf(existing?.userAgent.orEmpty()) }
+    // A guide file picked on this phone instead of a link ("upload:<id>").
+    var fileNote by remember { mutableStateOf<String?>(null) }
+    var fileFailed by remember { mutableStateOf(false) }
+    val readyText = stringResource(Res.string.livetv_epg_file_ready)
+    val failedText = stringResource(Res.string.livetv_epg_file_failed)
+    val pickFile = rememberGuideFilePicker { result ->
+        result.onSuccess { link -> if (link != null) { url = link; fileFailed = false; fileNote = readyText } }
+            .onFailure { fileFailed = true; fileNote = failedText }
+    }
+    val isFile = com.nuvio.app.features.livetv.data.GuideFiles.isUpload(url)
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(if (existing == null) Res.string.livetv_add_epg else Res.string.action_edit)) {
         NuvioInputField(value = name, onValueChange = { name = it }, placeholder = stringResource(Res.string.livetv_field_name))
-        NuvioInputField(value = url, onValueChange = { url = it }, placeholder = stringResource(Res.string.livetv_field_xmltv_url))
-        NuvioInputField(value = ua, onValueChange = { ua = it }, placeholder = stringResource(Res.string.livetv_field_user_agent))
+        if (!isFile) NuvioInputField(value = url, onValueChange = { url = it }, placeholder = stringResource(Res.string.livetv_field_xmltv_url))
+        if (!isFile) NuvioInputField(value = ua, onValueChange = { ua = it }, placeholder = stringResource(Res.string.livetv_field_user_agent))
+        if (existing == null || isFile) {
+            androidx.compose.material3.TextButton(onClick = pickFile) {
+                Text(stringResource(if (isFile) Res.string.livetv_epg_choose_newer_file else Res.string.livetv_epg_choose_file))
+            }
+        }
+        fileNote?.let {
+            Text(it, style = MaterialTheme.typography.bodySmall,
+                color = if (fileFailed) MaterialTheme.nuvio.colors.danger else MaterialTheme.nuvio.colors.textSecondary)
+        }
         DialogButtons {
             DialogButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss)
             DialogButton(

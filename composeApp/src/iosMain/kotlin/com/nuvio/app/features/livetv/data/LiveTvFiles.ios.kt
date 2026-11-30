@@ -7,6 +7,7 @@ internal actual object LiveTvFiles {
     actual fun size(dir: String, name: String): Long = 0L
     actual fun delete(dir: String, name: String) {}
     actual fun list(dir: String): List<String> = emptyList()
+    actual fun replace(dir: String, from: String, to: String): Boolean = false
 
     actual suspend fun download(
         url: String,

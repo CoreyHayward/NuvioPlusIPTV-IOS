@@ -1,5 +1,8 @@
 package com.nuvio.app.features.livetv.data
 
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_guide_file_other_device
+import org.jetbrains.compose.resources.getString
 import com.nuvio.app.features.livetv.model.CatchupInfo
 import com.nuvio.app.features.livetv.stalker.StalkerGateway
 import com.nuvio.app.features.livetv.stalker.StalkerCatalogCache
@@ -1218,6 +1221,16 @@ internal object LiveTvRepository {
      * IPTV apps. The one that worked is remembered for that guide on this device.
      */
     private suspend fun downloadGuide(target: EpgTarget, file: String, progress: (Long) -> Unit): Boolean {
+        // A guide file picked on this phone: the new file (when one came) becomes this guide's copy.
+        if (GuideFiles.isUpload(target.url)) {
+            val pending = GuideFiles.pendingName(GuideFiles.idOf(target.url))
+            if (LiveTvFiles.exists(LiveTvDirs.EPG, pending) && LiveTvFiles.replace(LiveTvDirs.EPG, pending, file)) {
+                REPORT.add("Guide \"${target.name}\": the guide file picked on this phone is in")
+                return true
+            }
+            if (LiveTvFiles.exists(LiveTvDirs.EPG, file)) return false
+            error(getString(Res.string.livetv_guide_file_other_device))
+        }
         if (!target.autoAgent) return LiveTvFiles.download(target.url, LiveTvDirs.EPG, file, target.userAgent, onProgress = progress)
         val first = target.userAgent.ifBlank { XtreamClient.DEFAULT_UA }
         val second = if (first == PLAYER_UA) XtreamClient.DEFAULT_UA else PLAYER_UA
