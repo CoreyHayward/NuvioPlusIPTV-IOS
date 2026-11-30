@@ -1086,6 +1086,15 @@ internal fun MainAppContent(
                 openVodSeeAll = { kind, categoryUid, title ->
                     navController.navigate(LiveTvOnDemandSeeAllRoute(kind = kind.key, categoryUid = categoryUid, title = title))
                 }
+                // Downloaded and Recordings rows (Back comes back to Home).
+                openDownload = { item -> openDownloadedItem(item) }
+                openDownloadShow = { showId, title -> navController.navigate(DownloadShowRoute(showId, title)) }
+                openDownloads = { navController.navigate(DownloadsRoute(downloadsTitle)) }
+                playRecording = { rec -> openRecording(rec) }
+                openRecordings = { showKey ->
+                    showKey?.let { com.nuvio.app.features.livetv.ui.RecordingsLaunch.openShow(it) }
+                    navController.navigate(LiveTvRecordingsRoute(liveTvRecordingsTitle))
+                }
             }
         }
 

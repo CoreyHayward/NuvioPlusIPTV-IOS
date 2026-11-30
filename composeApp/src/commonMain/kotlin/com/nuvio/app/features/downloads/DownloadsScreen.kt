@@ -463,7 +463,7 @@ private fun DeleteDownloadDialog(
     )
 }
 
-private sealed interface DownloadedEntry {
+internal sealed interface DownloadedEntry {
     val key: String
     val addedAtEpochMs: Long
 
@@ -481,7 +481,7 @@ private sealed interface DownloadedEntry {
     }
 }
 
-private fun List<DownloadItem>.downloadedEntries(): List<DownloadedEntry> {
+internal fun List<DownloadItem>.downloadedEntries(): List<DownloadedEntry> {
     val completed = filter { it.status == DownloadStatus.Completed }
     val downloadingByShow = filter { it.isEpisode && it.status != DownloadStatus.Completed }
         .groupingBy { it.parentMetaId }

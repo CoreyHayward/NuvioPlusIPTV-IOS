@@ -99,4 +99,10 @@
     <string name="home_rows_hold_edit">Edit this row</string>
     <string name="home_rows_vod_continue_title">Continue Watching On Demand</string>
     <string name="home_rows_vod_continue_hint">The movies and episodes from your provider that you started and haven’t finished, last watched first.</string>
+    <string name="home_rows_section_saved">Saved</string>
+    <string name="home_rows_downloads_title">Downloaded</string>
+    <string name="home_rows_pick_downloads_hint">Movies and shows you’ve downloaded, newest first</string>
+    <string name="home_rows_recordings_title">Recordings</string>
+    <string name="home_rows_pick_recordings_hint">Shows you’ve recorded from Live TV, newest first</string>
+    <string name="home_rows_options_saved_subtitle">Saved row</string>
 </resources>

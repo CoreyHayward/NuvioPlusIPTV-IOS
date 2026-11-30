@@ -56,4 +56,10 @@
     <string name="home_rows_web_back">Wstecz</string>
     <string name="home_rows_vod_continue_title">Oglądaj dalej On Demand</string>
     <string name="home_rows_vod_continue_hint">Filmy i odcinki od dostawcy, które zacząłeś i nie skończyłeś, od ostatnio oglądanych. OK wznawia tam, gdzie przerwałeś</string>
+    <string name="home_rows_section_saved">Zapisane</string>
+    <string name="home_rows_downloads_title">Pobrane</string>
+    <string name="home_rows_pick_downloads_hint">Pobrane filmy i seriale, od najnowszych</string>
+    <string name="home_rows_recordings_title">Nagrania</string>
+    <string name="home_rows_pick_recordings_hint">Programy nagrane z Live TV, od najnowszych</string>
+    <string name="home_rows_options_saved_subtitle">Wiersz zapisanych</string>
 </resources>

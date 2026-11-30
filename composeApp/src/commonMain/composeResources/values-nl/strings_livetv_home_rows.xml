@@ -56,4 +56,10 @@
     <string name="home_rows_web_back">Terug</string>
     <string name="home_rows_vod_continue_title">Verder kijken On Demand</string>
     <string name="home_rows_vod_continue_hint">Films en afleveringen van je provider die je begon en niet afmaakte, laatst bekeken eerst. OK gaat verder waar je was</string>
+    <string name="home_rows_section_saved">Opgeslagen</string>
+    <string name="home_rows_downloads_title">Gedownload</string>
+    <string name="home_rows_pick_downloads_hint">Films en series die je hebt gedownload, nieuwste eerst</string>
+    <string name="home_rows_recordings_title">Opnames</string>
+    <string name="home_rows_pick_recordings_hint">Programma’s die je van Live TV hebt opgenomen, nieuwste eerst</string>
+    <string name="home_rows_options_saved_subtitle">Rij met opgeslagen items</string>
 </resources>

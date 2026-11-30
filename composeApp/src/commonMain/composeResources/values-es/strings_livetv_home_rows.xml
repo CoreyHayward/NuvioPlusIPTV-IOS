@@ -56,4 +56,10 @@
     <string name="home_rows_web_back">Atrás</string>
     <string name="home_rows_vod_continue_title">Seguir viendo On Demand</string>
     <string name="home_rows_vod_continue_hint">Las películas y episodios de tu proveedor que empezaste y no terminaste, el último visto primero. OK continúa donde lo dejaste</string>
+    <string name="home_rows_section_saved">Guardado</string>
+    <string name="home_rows_downloads_title">Descargado</string>
+    <string name="home_rows_pick_downloads_hint">Películas y series que has descargado, lo más reciente primero</string>
+    <string name="home_rows_recordings_title">Grabaciones</string>
+    <string name="home_rows_pick_recordings_hint">Programas que has grabado de Live TV, lo más reciente primero</string>
+    <string name="home_rows_options_saved_subtitle">Fila de guardados</string>
 </resources>

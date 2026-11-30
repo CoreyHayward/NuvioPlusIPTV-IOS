@@ -56,4 +56,10 @@
     <string name="home_rows_web_back">Kembali</string>
     <string name="home_rows_vod_continue_title">Lanjutkan Menonton On Demand</string>
     <string name="home_rows_vod_continue_hint">Film dan episode dari penyedia Anda yang sudah dimulai dan belum selesai, terakhir ditonton dulu. OK melanjutkan dari tempat terakhir</string>
+    <string name="home_rows_section_saved">Tersimpan</string>
+    <string name="home_rows_downloads_title">Diunduh</string>
+    <string name="home_rows_pick_downloads_hint">Film dan acara yang Anda unduh, terbaru dulu</string>
+    <string name="home_rows_recordings_title">Rekaman</string>
+    <string name="home_rows_pick_recordings_hint">Acara yang Anda rekam dari Live TV, terbaru dulu</string>
+    <string name="home_rows_options_saved_subtitle">Baris tersimpan</string>
 </resources>

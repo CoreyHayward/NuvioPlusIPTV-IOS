@@ -56,4 +56,10 @@
     <string name="home_rows_web_back">Geri</string>
     <string name="home_rows_vod_continue_title">On Demand’i izlemeye devam et</string>
     <string name="home_rows_vod_continue_hint">Sağlayıcınızdan başlayıp bitirmediğiniz filmler ve bölümler, son izlenen önce. OK kaldığınız yerden devam eder</string>
+    <string name="home_rows_section_saved">Kaydedilenler</string>
+    <string name="home_rows_downloads_title">İndirilenler</string>
+    <string name="home_rows_pick_downloads_hint">İndirdiğiniz filmler ve diziler, en yeniler önce</string>
+    <string name="home_rows_recordings_title">Kayıtlar</string>
+    <string name="home_rows_pick_recordings_hint">Live TV’den kaydettiğiniz programlar, en yeniler önce</string>
+    <string name="home_rows_options_saved_subtitle">Kaydedilenler satırı</string>
 </resources>

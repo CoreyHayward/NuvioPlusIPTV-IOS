@@ -43,9 +43,7 @@ import org.jetbrains.compose.resources.stringResource
 internal fun HomeRowAddButton(isTablet: Boolean) {
     val tokens = MaterialTheme.nuvio
     var adding by remember { mutableStateOf(false) }
-    // The rows only show while Live TV is on.
-    val liveTvOn = com.nuvio.app.features.livetv.data.LiveTvPreferences.settings.collectAsStateWithLifecycle().value.showInSidebar
-    if (!liveTvOn) return
+    // Always there: with Live TV off, Add a row offers only Downloaded and Recordings (the rest wouldn't show).
     SettingsGroup(isTablet = isTablet) {
         Row(
             Modifier.fillMaxWidth().heightIn(min = 64.dp).clickable { adding = true }

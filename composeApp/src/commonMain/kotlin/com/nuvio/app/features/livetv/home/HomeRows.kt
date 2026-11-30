@@ -32,6 +32,9 @@ import nuvio.composeapp.generated.resources.home_rows_favorites_title
 import nuvio.composeapp.generated.resources.home_rows_options_channels_subtitle
 import nuvio.composeapp.generated.resources.home_rows_options_sports_subtitle
 import nuvio.composeapp.generated.resources.home_rows_options_vod_subtitle
+import nuvio.composeapp.generated.resources.home_rows_options_saved_subtitle
+import nuvio.composeapp.generated.resources.home_rows_downloads_title
+import nuvio.composeapp.generated.resources.home_rows_recordings_title
 import nuvio.composeapp.generated.resources.home_rows_recent_title
 import nuvio.composeapp.generated.resources.home_rows_sports_one_title
 import nuvio.composeapp.generated.resources.home_rows_sports_title
@@ -49,7 +52,7 @@ import kotlin.random.Random
  */
 data class HomeLiveRow(
     val id: String,
-    /** [KIND_CHANNELS], [KIND_SPORTS] or [KIND_VOD]. */
+    /** [KIND_CHANNELS], [KIND_SPORTS], [KIND_VOD], [KIND_DOWNLOADS] or [KIND_RECORDINGS]. */
     val kind: String,
     /**
      * Channels: the group (Favorites, Recently watched, a playlist group or one of your own).
@@ -82,11 +85,22 @@ data class HomeLiveRow(
     val key: String get() = KEY_PREFIX + id
     val portrait: Boolean get() = shape == SHAPE_PORTRAIT
 
+    /** Downloaded or Recordings: what you've saved, shown whatever's switched off. */
+    val isSavedRow: Boolean get() = kind == KIND_DOWNLOADS || kind == KIND_RECORDINGS
+
+    /** A kind this app knows how to show (another device can have newer ones; they're kept, not shown). */
+    val isKnown: Boolean get() = kind in KNOWN_KINDS
+
     companion object {
         const val KEY_PREFIX = "livetv_"
         const val KIND_CHANNELS = "channels"
         const val KIND_SPORTS = "sports"
         const val KIND_VOD = "ondemand"
+        /** What this profile has downloaded (movies, and a card per show). Same id as the TV. */
+        const val KIND_DOWNLOADS = "downloads"
+        /** What you've recorded (a recording, or a card per show). Same id as the TV. */
+        const val KIND_RECORDINGS = "recordings"
+        private val KNOWN_KINDS = setOf(KIND_CHANNELS, KIND_SPORTS, KIND_VOD, KIND_DOWNLOADS, KIND_RECORDINGS)
         const val VOD_RECENT_MOVIES = "recent:movie"
         const val VOD_RECENT_SERIES = "recent:series"
         /** The On Demand titles you started and haven't finished, last watched first (same id as the TV). */
@@ -103,6 +117,8 @@ data class HomeLiveRow(
         fun channels(group: String) = HomeLiveRow(newId(), KIND_CHANNELS, group)
         fun sports(source: String = "") = HomeLiveRow(newId(), KIND_SPORTS, source)
         fun vod(source: String, label: String = "") = HomeLiveRow(newId(), KIND_VOD, source, label = label)
+        fun downloads() = HomeLiveRow(newId(), KIND_DOWNLOADS, "")
+        fun recordings() = HomeLiveRow(newId(), KIND_RECORDINGS, "")
 
         private fun newId(): String =
             com.nuvio.app.features.livetv.model.LiveTvClock.nowMs().toString(36) + Random.nextInt(1296).toString(36)
@@ -114,8 +130,9 @@ data class HomeLiveRow(
                 (0 until arr.length()).mapNotNull { i ->
                     val o = arr.optJSONObject(i) ?: return@mapNotNull null
                     val id = o.optString("id").takeIf { it.isNotBlank() } ?: return@mapNotNull null
-                    val kind = o.optString("kind").takeIf { it == KIND_CHANNELS || it == KIND_SPORTS || it == KIND_VOD }
-                        ?: return@mapNotNull null
+                    // Any kind is kept, even one this app doesn't know yet (added on a newer TV), so
+                    // saving the list here never drops another device's rows. [isKnown] says which show.
+                    val kind = o.optString("kind").takeIf { it.isNotBlank() } ?: return@mapNotNull null
                     HomeLiveRow(
                         id = id,
                         kind = kind,
@@ -168,13 +185,14 @@ internal object HomeLiveRows {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val prefs = LiveTvPreferences
 
+    /** The rows this app can show (a kind from a newer device stays saved, but isn't listed). */
     val rows: StateFlow<List<HomeLiveRow>> = prefs.homeRowsJson
-        .map { HomeLiveRow.decode(it) }
+        .map { HomeLiveRow.decode(it).filter { r -> r.isKnown } }
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
-    /** The rows Home shows: none while Live TV is switched off. */
-    val shownRows: StateFlow<List<HomeLiveRow>> = combine(rows, prefs.settings) { r, s -> if (s.showInSidebar) r else emptyList() }
+    /** The rows Home shows: while Live TV is switched off, only Downloaded and Recordings (what you've saved). */
+    val shownRows: StateFlow<List<HomeLiveRow>> = combine(rows, prefs.settings) { r, s -> if (s.showInSidebar) r else r.filter { it.isSavedRow } }
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
@@ -213,6 +231,8 @@ internal object HomeLiveRows {
         removals: String,
         cleanVod: Boolean,
     ): String = when (row.kind) {
+        HomeLiveRow.KIND_DOWNLOADS -> getString(Res.string.home_rows_downloads_title)
+        HomeLiveRow.KIND_RECORDINGS -> getString(Res.string.home_rows_recordings_title)
         HomeLiveRow.KIND_SPORTS -> sportsTitle(row.source)
         HomeLiveRow.KIND_VOD -> when (row.source) {
             HomeLiveRow.VOD_RECENT_MOVIES -> getString(Res.string.home_rows_vod_recent_movies_title)
@@ -276,6 +296,7 @@ internal object HomeLiveRows {
                                 when (r.kind) {
                                     HomeLiveRow.KIND_SPORTS -> Res.string.home_rows_options_sports_subtitle
                                     HomeLiveRow.KIND_VOD -> Res.string.home_rows_options_vod_subtitle
+                                    HomeLiveRow.KIND_DOWNLOADS, HomeLiveRow.KIND_RECORDINGS -> Res.string.home_rows_options_saved_subtitle
                                     else -> Res.string.home_rows_options_channels_subtitle
                                 },
                             ),

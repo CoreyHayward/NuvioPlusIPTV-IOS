@@ -258,7 +258,8 @@ internal fun RecordingsScreen(
     }
     val entries = remember(recorded, showPosters) { groupRecorded(recorded) { showPosters[recordingEntryKey(it)] } }
     val recordedGridState = rememberLazyGridState()
-    var openShowKey by rememberSaveable { mutableStateOf<String?>(null) }
+    // A show's folder picked on a Home row card: opens on it.
+    var openShowKey by rememberSaveable { mutableStateOf(RecordingsLaunch.takeShow()) }
     val openShow = entries.firstOrNull { it.key == openShowKey } as? RecordedShow
     // Initial disk/network reads may still be loading after recreation. Once the open folder
     // has appeared, losing it (for example after deleting an episode) returns to the grid.
@@ -1225,4 +1226,13 @@ internal fun parseTime(text: String, tomorrow: Boolean, now: Long): Long? {
     val date = CivilTime.atUtc(days * 86_400_000L)
     val at = CivilTime.toEpochMs(date.year, date.month, date.day, hour, minute, 0, LiveTvTimeZones.SYSTEM)
     return at.takeIf { it > now - 60_000L }
+}
+
+/** The show folder Recordings opens on when a Home row card sends you there (taken once). */
+internal object RecordingsLaunch {
+    private var showKey: String? = null
+
+    fun openShow(key: String) { showKey = key }
+
+    fun takeShow(): String? = showKey.also { showKey = null }
 }

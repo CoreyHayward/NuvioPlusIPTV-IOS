@@ -111,6 +111,12 @@ import nuvio.composeapp.generated.resources.home_rows_playlist_names_hint
 import nuvio.composeapp.generated.resources.home_rows_section_live
 import nuvio.composeapp.generated.resources.home_rows_section_sports
 import nuvio.composeapp.generated.resources.home_rows_section_vod
+import nuvio.composeapp.generated.resources.home_rows_section_saved
+import nuvio.composeapp.generated.resources.home_rows_downloads_title
+import nuvio.composeapp.generated.resources.home_rows_pick_downloads_hint
+import nuvio.composeapp.generated.resources.home_rows_recordings_title
+import nuvio.composeapp.generated.resources.home_rows_pick_recordings_hint
+import nuvio.composeapp.generated.resources.home_rows_options_saved_subtitle
 import nuvio.composeapp.generated.resources.home_rows_shape_landscape
 import nuvio.composeapp.generated.resources.home_rows_shape_portrait
 import nuvio.composeapp.generated.resources.home_rows_sort_ending
@@ -142,6 +148,8 @@ internal fun HomeRowAddSheet(onDismiss: () -> Unit) {
     val scope = rememberCoroutineScope()
     val tokens = MaterialTheme.nuvio
     var picker by remember { mutableStateOf<Picker?>(null) }
+    // Live TV, Sports and On Demand rows only show while Live TV is on; Downloaded and Recordings always.
+    val liveTvOn = LiveTvPreferences.settings.collectAsStateWithLifecycle().value.showInSidebar
     fun add(row: HomeLiveRow) {
         HomeLiveRows.add(row)
         scope.launch {
@@ -168,6 +176,7 @@ internal fun HomeRowAddSheet(onDismiss: () -> Unit) {
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = NuvioTokens.Space.s16, end = NuvioTokens.Space.s16, top = NuvioTokens.Space.s8))
             Text(stringResource(Res.string.home_rows_add_subtitle), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted,
                 modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s4))
+            if (liveTvOn) {
             SheetHeading(stringResource(Res.string.home_rows_section_live))
             ChoiceRow(stringResource(Res.string.home_rows_pick_favorites), stringResource(Res.string.home_rows_pick_favorites_hint), more = false) {
                 add(HomeLiveRow.channels(ChannelGroup.FAVORITES))
@@ -197,6 +206,14 @@ internal fun HomeRowAddSheet(onDismiss: () -> Unit) {
             }
             ChoiceRow(stringResource(Res.string.home_rows_vod_continue_title), stringResource(Res.string.home_rows_vod_continue_hint), more = false) {
                 add(HomeLiveRow.vod(HomeLiveRow.VOD_CONTINUE, ""))
+            }
+            }
+            SheetHeading(stringResource(Res.string.home_rows_section_saved))
+            ChoiceRow(stringResource(Res.string.home_rows_downloads_title), stringResource(Res.string.home_rows_pick_downloads_hint), more = false) {
+                add(HomeLiveRow.downloads())
+            }
+            ChoiceRow(stringResource(Res.string.home_rows_recordings_title), stringResource(Res.string.home_rows_pick_recordings_hint), more = false) {
+                add(HomeLiveRow.recordings())
             }
             Spacer(Modifier.height(NuvioTokens.Space.s16))
         }
@@ -235,6 +252,7 @@ internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
                     when (row.kind) {
                         HomeLiveRow.KIND_SPORTS -> Res.string.home_rows_options_sports_subtitle
                         HomeLiveRow.KIND_VOD -> Res.string.home_rows_options_vod_subtitle
+                        HomeLiveRow.KIND_DOWNLOADS, HomeLiveRow.KIND_RECORDINGS -> Res.string.home_rows_options_saved_subtitle
                         else -> Res.string.home_rows_options_channels_subtitle
                     },
                 ),
@@ -286,6 +304,8 @@ internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
                         draft = draft.copy(startingSoon = it)
                     }
                 }
+                // Downloaded and Recordings: just a name (what they show is fixed).
+                HomeLiveRow.KIND_DOWNLOADS, HomeLiveRow.KIND_RECORDINGS -> Unit
                 else -> {
                     val from = sourceName ?: draft.label.ifBlank { names[row.id].orEmpty() }
                     ChoiceRow(stringResource(Res.string.home_rows_option_vod), from, more = true) {

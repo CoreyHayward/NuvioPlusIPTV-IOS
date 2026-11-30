@@ -18,3 +18,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- New Home rows: **Downloaded** and **Recordings** (Settings › Homescreen › Add a row › Saved), the same rows as on the TV. Downloaded movies play from the row, shows open their episodes; recordings play where you left off, recorded shows open their folder. Back returns to Home. They stay on Home (and can be added) even when Live TV is off
+- Home rows added on a TV that this phone doesn't know yet are no longer deleted when you change rows on the phone

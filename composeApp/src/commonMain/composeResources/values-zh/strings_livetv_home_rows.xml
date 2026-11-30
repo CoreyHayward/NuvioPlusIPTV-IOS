@@ -56,4 +56,10 @@
     <string name="home_rows_web_back">返回</string>
     <string name="home_rows_vod_continue_title">继续观看 On Demand</string>
     <string name="home_rows_vod_continue_hint">你开始看但还没看完的提供商电影和剧集，最近观看的在前。按 OK 从上次停下的地方继续</string>
+    <string name="home_rows_section_saved">已保存</string>
+    <string name="home_rows_downloads_title">已下载</string>
+    <string name="home_rows_pick_downloads_hint">你下载的电影和剧集，最新的在前</string>
+    <string name="home_rows_recordings_title">录像</string>
+    <string name="home_rows_pick_recordings_hint">你从 Live TV 录制的节目，最新的在前</string>
+    <string name="home_rows_options_saved_subtitle">已保存行</string>
 </resources>
