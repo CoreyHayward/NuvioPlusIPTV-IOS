@@ -344,6 +344,8 @@ import nuvio.composeapp.generated.resources.livetv_vod_import
 import nuvio.composeapp.generated.resources.livetv_vod_import_description
 import nuvio.composeapp.generated.resources.livetv_vod_merge_duplicates
 import nuvio.composeapp.generated.resources.livetv_goal_popups
+import nuvio.composeapp.generated.resources.livetv_group_duplicate_channels
+import nuvio.composeapp.generated.resources.livetv_group_duplicate_channels_description
 import nuvio.composeapp.generated.resources.livetv_goal_popups_description
 import nuvio.composeapp.generated.resources.livetv_vod_hide_non_english
 import nuvio.composeapp.generated.resources.livetv_vod_hide_non_english_description
@@ -878,6 +880,14 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     checked = settings.cleanGroupNames,
                     isTablet = isTablet,
                     onCheckedChange = { on -> update { it.copy(cleanGroupNames = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.livetv_group_duplicate_channels),
+                    description = stringResource(Res.string.livetv_group_duplicate_channels_description),
+                    checked = settings.groupDuplicateChannels,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(groupDuplicateChannels = on) } },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(

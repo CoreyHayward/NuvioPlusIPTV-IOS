@@ -1153,6 +1153,10 @@ object TmdbMetadataService {
     suspend fun episodeOverview(tmdbId: String, season: Int, episode: Int): String? =
         fetchEpisodeEnrichment(tmdbId, listOf(season), TmdbSettingsRepository.snapshot().language)[season to episode]?.overview
 
+    /** Live TV recordings and downloads: one episode's name, in the TMDB language setting. */
+    suspend fun episodeName(tmdbId: String, season: Int, episode: Int): String? =
+        fetchEpisodeEnrichment(tmdbId, listOf(season), TmdbSettingsRepository.snapshot().language)[season to episode]?.title
+
     /**
      * Live TV recordings: an episode's description found by its name, for guides that give the
      * episode's name but no season and episode numbers.

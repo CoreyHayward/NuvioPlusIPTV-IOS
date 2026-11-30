@@ -439,6 +439,8 @@ data class LiveTvSettings(
     /** Catch-up replays saved to the device while they play, for instant skipping. */
     val catchupCache: Boolean = true,
     val channelSort: ChannelSort = ChannelSort.PLAYLIST,
+    /** Show one row per station (its preferred feed) in the channel lists and guide; the other feeds stay in Backups. */
+    val groupDuplicateChannels: Boolean = false,
     /** Fill the focused cell with the accent color instead of outlining it. */
     val solidHighlight: Boolean = false,
     /** Show matching channels and programs in Nuvio's search. */

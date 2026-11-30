@@ -157,9 +157,12 @@ internal fun RecordedShowPage(
                     Text(warning, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
                 } }
                 items(show.episodes, key = { recordingEntryKey(it) }) { rec ->
+                    // The episode's name first, with its number smaller after it.
+                    val name = rememberRecordingEpisodeName(rec)
                     RecordingRow(rec, now = recordingAiredMs(rec), onClick = { onPlay(rec) }, onLongClick = { onMenu(rec) },
-                        title = recordingEpisodeLabel(rec), statusLine = statusLines[recordingEntryKey(rec)],
-                        synopsis = rememberRecordingAbout(rec))
+                        title = name ?: recordingEpisodeLabel(rec), statusLine = statusLines[recordingEntryKey(rec)],
+                        synopsis = rememberRecordingAbout(rec),
+                        titleExtra = name?.let { recordingEpisodeLabel(rec).takeIf { label -> !label.equals(it, ignoreCase = true) } })
                 }
                 item(key = "delete") {
                     TextButton(onClick = onDeleteAll, enabled = deleteEnabled, modifier = Modifier.fillMaxWidth()) {

@@ -548,6 +548,8 @@ internal fun RecordingRow(
     rec: LiveTvRecording, now: Long, onClick: () -> Unit, onLongClick: () -> Unit,
     title: String = rec.title + (rec.episode?.let { "  ·  $it" } ?: ""), statusLine: String? = null,
     synopsis: String? = null,
+    /** Shown smaller after [title] (an episode's number when the title is its name). */
+    titleExtra: String? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val liveSeconds = if (rec.isRecording && !rec.fromCatchup) ((now - rec.startedAtMs) / 1000.0).coerceAtLeast(rec.durationSec) else rec.durationSec
@@ -569,7 +571,10 @@ internal fun RecordingRow(
                 ?: Icon(Icons.Filled.FiberManualRecord, contentDescription = null, tint = tokens.colors.textMuted)
         }
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Row(verticalAlignment = Alignment.Bottom, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
+                Text(title, style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                titleExtra?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1) }
+            }
             Text(info, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             synopsis?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary,
@@ -732,6 +737,40 @@ internal fun rememberRecordingAbout(rec: LiveTvRecording): String? {
         value = text
     }
     return guide ?: found
+}
+
+/** Episode names found for recordings (TMDB lookups), kept while the app runs. */
+private val episodeNameCache = HashMap<String, String>()
+
+/**
+ * The episode's name for a show folder's row: the guide's sub-title (unless it's just the show's
+ * name), else TMDB's for the episode's season and number (the show matched the same way as its
+ * poster). Null when neither says: the row then shows its number or date as before.
+ */
+@Composable
+internal fun rememberRecordingEpisodeName(rec: LiveTvRecording): String? {
+    val d = rec.description
+    val sub = if (d != null && d.isNotEmpty() && d[0] == SUB_TITLE_MARK)
+        d.substring(1).substringBefore('\n').trim().takeIf { it.isNotEmpty() && !it.equals(rec.title.trim(), ignoreCase = true) } else null
+    val fixes by TitleMatchFixes.fixes.collectAsStateWithLifecycle()
+    val pick = fixes[TitleMatchFixes.recordingKey(rec.title)]
+    val found by produceState(episodeNameCache[rec.id], rec.id, sub, pick) {
+        if (sub != null || value != null) return@produceState
+        val numbers = rec.episode?.let { EPISODE_NUMBERS.find(it) }?.let { it.groupValues[1].toInt() to it.groupValues[2].toInt() } ?: return@produceState
+        if (isSportsRecording(rec.title, rec.channelName)) return@produceState
+        val key = rec.title.trim().lowercase().replace(Regex("\\s+"), " ")
+        val item = VodItem(
+            playlistId = "rec", kind = VodKind.SERIES, id = key, name = rec.title, icon = null, categoryId = "",
+            ext = null, tmdbId = null, year = null, rating = null, addedSec = 0L,
+        )
+        val name = runCatching {
+            val show = pick?.takeIf { it.series }?.tmdbId ?: OnDemandRepository.match(item)?.tmdbId
+            show?.let { TmdbMetadataService.episodeName(it, numbers.first, numbers.second) }
+        }.getOrNull()?.trim()?.takeIf { it.isNotBlank() && !it.equals(rec.title.trim(), ignoreCase = true) }
+        if (name != null) episodeNameCache[rec.id] = name
+        value = name
+    }
+    return sub ?: found
 }
 
 /** A movie's description, only when it's a movie and not a show of the same name. */

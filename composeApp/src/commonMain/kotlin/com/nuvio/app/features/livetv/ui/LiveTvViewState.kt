@@ -51,8 +51,24 @@ internal object LiveTvViewState {
         LiveTvPreferences.playlists,
         ParentalControls.unlocked,
     ) { channels, user, s, playlists, unlocked ->
-        build(channels, user, s, playlists.any { it.liveEnabled }, unlocked)
+        val built = build(channels, user, s, playlists.any { it.liveEnabled }, unlocked)
+        if (!s.groupDuplicateChannels) built else groupedStations(built, channels, s, playlists.associate { it.id to it.name })
     }.stateIn(scope, SharingStarted.Eagerly, LiveTvListState())
+
+    /** Group duplicate channels: one row per station in every group (Manage and search keep every feed). */
+    private var stationsFor: Triple<List<LiveChannel>, LiveTvSettings, Map<String, String>>? = null
+    private var stations: GuideStations? = null
+
+    private fun groupedStations(state: LiveTvListState, channels: List<LiveChannel>, s: LiveTvSettings, names: Map<String, String>): LiveTvListState {
+        val inputs = Triple(channels, s, names)
+        val known = stations?.takeIf { stationsFor.let { it != null && it.first === channels && it.second == s && it.third == names } }
+        val st = known ?: GuideStations.build(channels, s, names).also { stations = it; stationsFor = inputs }
+        if (st.isEmpty) return state
+        return state.copy(sections = state.sections.map { sec ->
+            val rows = st.rows(sec.channels)
+            if (rows === sec.channels) sec else sec.copy(channels = rows, group = sec.group.copy(count = rows.size))
+        })
+    }
 
     fun build(channels: List<LiveChannel>, user: LiveUserState, s: LiveTvSettings, hasSources: Boolean, unlocked: Set<String> = emptySet()): LiveTvListState {
         // A playlist this profile doesn't show ("Show on Profiles") supplies nothing, your own groups included.

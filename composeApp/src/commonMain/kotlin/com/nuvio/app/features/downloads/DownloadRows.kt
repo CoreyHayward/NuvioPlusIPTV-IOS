@@ -165,8 +165,10 @@ internal fun DownloadedEpisodeRow(
                 watchProgress = watchStatus.progress,
             )
         },
-        title = item.episodeDisplayTitle(),
+        // Live TV fork: the episode's name first, its number after it with the size.
+        title = item.episodeTitle?.trim()?.takeIf { it.isNotBlank() } ?: item.episodeDisplayTitle(),
         subtitle = listOfNotNull(
+            item.episodeCode()?.takeIf { !item.episodeTitle.isNullOrBlank() },
             formatBytes(item.sizeOnDiskBytes),
             watchStatusText(watchStatus),
         ).joinToString(DownloadTextSeparator),

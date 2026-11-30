@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Group duplicate channels (Settings › Live TV › Channel Display, off by default): one row per station in the channel list, guide and player panel (the copy Channel Order prefers); its other copies stay in the player's Backups. Manage and search still show every copy
 - Guide: channel names with a frame rate ("BBC One FHD 50FPS") get the plain name's guide; name matches stay within the same country (an Austrian TV1 no longer gets Bulgaria's TV1); a guide file the provider is slow to start sending gets 4 minutes instead of 90 seconds
 - Guide: "No information" entries are no longer stored (the guide shows a gap the same way), and a channel the guide file lists twice gets one schedule instead of shows on top of each other
 - Guide on catch-up channels: an aired hour with nothing listed shows as a replay tile you can tap to watch that hour
@@ -22,6 +23,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Multiview on HDMI: muted panes stay muted (sound kept as PCM)
 
 ## Recordings
+- Inside a show's folder, episodes show their name first (the guide's episode title, or TMDB's for its season and number) with the number or date smaller after it
 - Starting a second recording while one is already going no longer restarts the recording notification (could freeze the app for a moment)
 - Recordings of the same show go in one folder even when the guide added a part to one title ("South Park - City Endings" with "South Park"), when both matched the same show
 - Recordings missing a description now get the guide's one when the guide's end time had moved, are checked against the guide again when opened, and can find TMDB's by the episode's name when the guide gave no season/episode number; episodes inside a show's folder show these descriptions too
@@ -42,6 +44,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Channel Order (was Backups & Game Channels) gains Preferred groups, used by Sports too
 
 ## Other
+- Downloads: inside a show, episodes show their name first, with the episode number next to the size
 - VPN profiles: new "Allow LAN access" switch (off by default) so a stream from a server on your home network (e.g. local AIOStreams) connects directly instead of through the VPN; internet streams still follow your VPN setting
 - Download from Home: Download in the poster and Continue Watching menus (movies straight to a source, shows pick an episode)
 - On Demand downloads show the file size before starting
