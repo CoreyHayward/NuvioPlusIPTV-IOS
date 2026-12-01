@@ -30,6 +30,8 @@ import nuvio.composeapp.generated.resources.livetv_vod_search_sources
 import nuvio.composeapp.generated.resources.livetv_vod_search_live
 import nuvio.composeapp.generated.resources.livetv_vod_search_catalog
 import nuvio.composeapp.generated.resources.livetv_vod_search_providers
+import nuvio.composeapp.generated.resources.livetv_vod_tidy
+import nuvio.composeapp.generated.resources.livetv_vod_tidy_description
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -43,9 +45,14 @@ internal fun OnDemandOptionsRow(isTablet: Boolean) {
 @Composable
 internal fun OnDemandOptionsDialog(onDismiss: () -> Unit, onManageGroups: (() -> Unit)? = null) {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     DialogSurface(onDismissRequest = onDismiss, modifier = Modifier.heightIn(max = 640.dp), title = stringResource(Res.string.livetv_vod_options)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
             SettingsGroup(isTablet = false) {
+                SettingsSwitchRow(title = stringResource(Res.string.livetv_vod_tidy), description = stringResource(Res.string.livetv_vod_tidy_description),
+                    checked = user.vodTidy, isTablet = false, onCheckedChange = LiveTvPreferences::setVodTidy)
+                OnDemandTidyOptionsContent()
+                SettingsGroupDivider(isTablet = false)
                 SettingsSwitchRow(title = stringResource(Res.string.livetv_vod_play_direct), description = stringResource(Res.string.livetv_vod_play_direct_description),
                     checked = settings.onDemandPlayDirect, isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(onDemandPlayDirect = on) } })
                 SettingsGroupDivider(isTablet = false)

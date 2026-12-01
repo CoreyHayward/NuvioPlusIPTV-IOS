@@ -43,6 +43,14 @@ internal expect object OnDemandStore {
     /** Every title of [kind] whose name reads the same as [title] (same as the TV's byTitle). */
     fun byTitle(kind: VodKind, title: String): List<VodItem>
 
+    /** Bounded, indexed provider intersections for Tidy; never reads the whole catalog into Kotlin. */
+    fun tidyInOrder(kind: VodKind, picks: List<OnDemandTidyPick>, providers: Set<String>, excluded: Set<String>, limit: Int): List<Pair<Int, VodItem>>
+    fun tidyGenreKeys(kind: VodKind, providers: Set<String>, excluded: Set<String>): Set<Int>
+    fun tidyGenreItems(kind: VodKind, bit: Int, providers: Set<String>, excluded: Set<String>, offset: Int, limit: Int): List<VodItem>
+    fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem>
+    /** Adds known TMDB genre bits to already-indexed provider copies of this id. */
+    fun cacheTidyGenres(kind: VodKind, tmdbId: String, bits: Int)
+
     /** Every copy of a title: same TMDB id, or same name and year (other quality, other provider). */
     fun versions(item: VodItem): List<VodItem>
 

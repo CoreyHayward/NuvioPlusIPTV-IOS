@@ -247,6 +247,7 @@ internal fun OnDemandScreen(
                         title = stringResource(Res.string.livetv_vod_recently_added),
                         kind = vodKind, category = null, sort = VodSort.RECENTLY_ADDED,
                         hidden = hiddenOrLocked, merge = settings.vodMergeDuplicates, version = version,
+                        lookupMetadata = !user.vodTidy,
                         onSeeAll = { actions.onSeeAll(vodKind, null, it) },
                         onItem = { selected = it },
                     )
@@ -257,6 +258,7 @@ internal fun OnDemandScreen(
                         title = OnDemandGroups.name(c, user, settings),
                         kind = vodKind, category = c, sort = OnDemandGroups.sortFor(c.uid, user, settings),
                         hidden = hiddenOrLocked, merge = settings.vodMergeDuplicates, version = version,
+                        lookupMetadata = !user.vodTidy,
                         onSeeAll = { actions.onSeeAll(vodKind, c.uid, it) },
                         onItem = { selected = it },
                     )
@@ -273,7 +275,10 @@ internal fun OnDemandScreen(
                     }
                 }
                 }
-                LazyColumn(
+                if (user.vodTidy) {
+                    OnDemandTidyContent(vodKind, playlistId, onItem = { selected = it }, providerGroups = providerRows,
+                        modifier = Modifier.fillMaxSize())
+                } else LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
                     contentPadding = PaddingValues(top = NuvioTokens.Space.s8, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
@@ -316,6 +321,7 @@ private fun VodRow(
     version: Int,
     onSeeAll: (String) -> Unit,
     onItem: (VodItem) -> Unit,
+    lookupMetadata: Boolean = true,
 ) {
     val items by produceState(emptyList<VodItem>(), kind, category?.uid, sort, hidden, merge, version) {
         value = OnDemandRepository.items(kind, category, hidden, ROW_LIMIT, 0, sort, merge)
@@ -330,7 +336,7 @@ private fun VodRow(
         onViewAllClick = { onSeeAll(title) },
         key = { it.uid },
     ) { item ->
-        val match = rememberVodMatch(item)
+        val match = if (lookupMetadata) rememberVodMatch(item) else null
         val watched = remember(item.uid, match, watchedState.watchedKeys) { OnDemandPlayback.isWatched(item, match) }
         NuvioPosterCard(
             title = match?.title ?: item.displayTitle,
