@@ -17,7 +17,7 @@ xcodebuild -project iosApp/iosApp.xcodeproj \
   CODE_SIGNING_ALLOWED=NO build
 ```
 
-The dependency script downloads the pinned Nuvio Engine Apple framework and checks its SHA-256 before use. The app build reads optional runtime settings from `local.properties` or the environment. Keep any values private and out of Git. The manual Actions workflow supplies no app keys, so services that require them are unavailable in its artifact.
+The dependency script downloads the pinned Nuvio Engine Apple framework and checks its SHA-256 before use. For a full-config local build, set `NUVIO_SUPABASE_URL`, `NUVIO_SUPABASE_ANON_KEY`, and `LIVETV_APP_KEY` in ignored `local.properties` or the build environment. Keep values private and out of Git. The manual Actions workflow reads the corresponding fork secrets `NUVIO_BACKEND_URL`, `NUVIO_BACKEND_KEY`, and `LIVETV_APP_KEY`, then checks that they reach generated config without printing them.
 
 To package the built app:
 

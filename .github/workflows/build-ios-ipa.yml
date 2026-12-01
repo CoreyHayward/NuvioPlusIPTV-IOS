@@ -44,8 +44,18 @@ jobs:
 
       - name: Build full iOS app without signing
         shell: bash
+        env:
+          NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+          NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
         run: |
           set -euo pipefail
+          for name in NUVIO_SUPABASE_URL NUVIO_SUPABASE_ANON_KEY LIVETV_APP_KEY; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Required app setting $name is empty. Configure the matching fork secret."
+              exit 1
+            fi
+          done
           python3 - <<'PY'
           from pathlib import Path
           import re
@@ -73,6 +83,28 @@ jobs:
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/ios-derived-data" \
             CODE_SIGNING_ALLOWED=NO build
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+          import sys
+
+          root = Path("composeApp/build/generated/runtime-config/kotlin")
+          expected = [
+              ("SupabaseConfig.kt", "URL", "NUVIO_SUPABASE_URL"),
+              ("SupabaseConfig.kt", "ANON_KEY", "NUVIO_SUPABASE_ANON_KEY"),
+              ("UpdateConfig.kt", "APP_KEY", "LIVETV_APP_KEY"),
+          ]
+          for filename, constant, env_name in expected:
+              matches = list(root.rglob(filename))
+              if len(matches) != 1:
+                  sys.exit(f"Expected one generated {filename} for {env_name}.")
+              text = matches[0].read_text()
+              match = re.search(rf'const val {constant} = "(.*?)"', text)
+              if not match or match.group(1) != os.environ[env_name]:
+                  sys.exit(f"Generated {filename}.{constant} does not match {env_name}.")
+          print("Required app settings reached generated runtime config.")
+          PY
 
       - name: Package and validate IPA
         shell: bash

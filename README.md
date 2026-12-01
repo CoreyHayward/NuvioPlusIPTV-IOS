@@ -210,7 +210,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 
 ### iOS (unsigned IPA)
 
-This repo's iOS build creates an unsigned arm64 IPA for testing. The Actions workflow uploads a seven-day artifact with a checksum and the license files currently inventoried here. It does not publish a GitHub Release. The workflow embeds no app keys, so optional services that need them will not work in its IPA.
+This repo's iOS build creates an unsigned arm64 IPA for testing. The Actions workflow needs the fork's `NUVIO_BACKEND_URL`, `NUVIO_BACKEND_KEY` and `LIVETV_APP_KEY` secrets, then uploads a seven-day artifact with a checksum and the license files currently inventoried here. It does not publish a GitHub Release or sign the app. Other optional services may need their own settings.
 
 1. When the fork owner publishes a release, download its IPA and `SHA256SUMS` from the verified release page.
 2. On macOS, check the file with `shasum -a 256 -c SHA256SUMS`.
