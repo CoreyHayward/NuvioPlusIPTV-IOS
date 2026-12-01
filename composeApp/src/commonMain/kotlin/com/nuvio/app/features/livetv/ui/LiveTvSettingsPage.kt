@@ -1592,12 +1592,12 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     if ((d.source.isXtream || d.source.isStalker) && d.source.importVod && d.source.enabled && !d.source.liveEnabled) OnDemandRepository.refreshNow(d.source.id)
                     close()
                 },
-                // Portal archives use provider programme IDs; their date parsing uses the portal configuration's time zone.
-                if (d.source.isStalker || d.source.isAddon) null else
                 if (!d.source.liveEnabled) null else
                     stringResource(if (d.source.logoSource == "epg") Res.string.livetv_logos_prefer_epg else Res.string.livetv_logos_prefer_playlist) to {
                         LiveTvRepository.setPlaylistLogoSource(d.source.id, if (d.source.logoSource == "epg") "playlist" else "epg"); close()
                     },
+                // Portal archives use provider programme IDs; their date parsing uses the portal configuration's time zone.
+                if (d.source.isStalker || d.source.isAddon) null else
                     stringResource(Res.string.livetv_catchup_zone) + ": " + catchupZoneLabel(d.source) to { dialog = LiveDialog.CatchupZone(d.source) },
                 // Add-on lists: their channels get listings by channel name; off when the matches are wrong.
                 if (!d.source.isAddon) null else
