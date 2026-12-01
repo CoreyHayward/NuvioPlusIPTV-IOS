@@ -95,6 +95,8 @@ internal class LiveBufferCapture(
     private val onLive: (suspend (LiveBufferTsFeed) -> Unit)? = null,
     private val onReady: suspend (File, generatedTs: Boolean, startPositionMs: Long) -> Unit,
 ) {
+    /** HLS: the quality the player was showing, saved in that quality rather than the top one. */
+    @Volatile var watching: LiveBufferHls.Watching? = null
     private val alive = AtomicBoolean(true)
     val valid: Boolean get() = alive.get() && sourceValid()
     private val connections = LiveBufferConnections(factory) { valid }
@@ -207,7 +209,7 @@ internal class LiveBufferCapture(
     private suspend fun runHls() {
         val (baseUrl, text) = readManifest(url)
         if (Regex("#EXT-X-MEDIA:.*TYPE=(SUBTITLES|VIDEO)").containsMatchIn(text)) throw IOException("Unsupported HLS rendition layout")
-        val choice = if (LiveBufferHls.isMaster(text)) LiveBufferHls.pick(baseUrl, text, audioLanguage)
+        val choice = if (LiveBufferHls.isMaster(text)) LiveBufferHls.pick(baseUrl, text, audioLanguage, watching)
             ?: throw IOException("HLS variant unavailable") else null
         fun track(source: String, prefix: String) = LiveBufferHls.Track(source, disk.dir, prefix, headers, connections::open).apply {
             stopNow = { !valid }

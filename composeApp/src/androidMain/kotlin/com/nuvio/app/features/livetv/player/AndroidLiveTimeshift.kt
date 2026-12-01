@@ -251,6 +251,10 @@ internal class AndroidLiveTimeshift(
         val language = player.currentTracks.groups.firstOrNull { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }?.let { group ->
             (0 until group.length).firstOrNull { group.isTrackSelected(it) }?.let { group.getTrackFormat(it).language }
         } ?: preferredAudioLanguage()
+        // HLS: saved in the quality being watched, so it keeps up as well as playing did.
+        val watching = runCatching { player.videoFormat }.getOrNull()?.let { f ->
+            LiveBufferHls.Watching(bitrate = f.bitrate.coerceAtLeast(0), height = f.height.coerceAtLeast(0))
+        }?.takeIf { it.bitrate > 0 || it.height > 0 }
         player.stop() // The provider is handed off, never mirrored by a second decoder reader.
         local = false
         restoreOnStop = false
@@ -276,6 +280,7 @@ internal class AndroidLiveTimeshift(
                     player.playWhenReady = desiredPlay
                 }
             } })
+        current.watching = watching
         capture = current
         // Enter the retirement lifetime even if cancellation wins the IO dispatch race.
         job = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
