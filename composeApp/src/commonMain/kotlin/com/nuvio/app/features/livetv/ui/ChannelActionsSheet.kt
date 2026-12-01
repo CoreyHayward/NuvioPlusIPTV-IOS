@@ -14,6 +14,9 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GridView
 import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.FolderOpen
+import androidx.compose.material.icons.filled.ContentCopy
+import androidx.compose.material.icons.filled.DeleteOutline
+import androidx.compose.material.icons.filled.FormatListNumbered
 import androidx.compose.material.icons.filled.Image
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Replay
@@ -69,6 +72,9 @@ import nuvio.composeapp.generated.resources.livetv_action_hide
 import nuvio.composeapp.generated.resources.livetv_action_move_to_group
 import nuvio.composeapp.generated.resources.livetv_action_remove_favorite
 import nuvio.composeapp.generated.resources.livetv_action_rename
+import nuvio.composeapp.generated.resources.livetv_action_renumber
+import nuvio.composeapp.generated.resources.livetv_action_copy_to_group
+import nuvio.composeapp.generated.resources.livetv_action_remove_copy
 import nuvio.composeapp.generated.resources.livetv_epg_automatic
 import nuvio.composeapp.generated.resources.livetv_epg_none
 import nuvio.composeapp.generated.resources.livetv_epg_search_hint
@@ -94,11 +100,18 @@ internal fun ChannelActionsSheet(
     onWatchFromStart: (() -> Unit)? = null,
     /** More rows, after Play (recordings and the like). */
     extraRows: @Composable (close: (() -> Unit) -> Unit) -> Unit = {},
+    /** The group the held row belongs to, including a copy shown in another provider's group. */
+    currentGroupId: String? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     var dialog by remember { mutableStateOf<ChannelDialog?>(null) }
+    val editProfile = remember(channel.key) { LiveTvPreferences.activeProfile.value }
+    val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
+    val list by LiveTvViewState.list.collectAsStateWithLifecycle()
+    fun mayEdit(): Boolean = LiveTvPreferences.activeProfile.value == editProfile &&
+        LiveTvViewState.list.value.sections.any { section -> section.channels.any { it.key == channel.key } }
     fun close(then: () -> Unit = {}) {
         scope.launch { dismissNuvioBottomSheet(sheetState) { onDismiss(); then() } }
     }
@@ -135,9 +148,17 @@ internal fun ChannelActionsSheet(
                 onClick = { LiveTvPreferences.toggleFavorite(channel.key); close() },
             )
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_rename), icon = Icons.Filled.Edit, onClick = { dialog = ChannelDialog.Rename })
+            NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_renumber), icon = Icons.Filled.FormatListNumbered, onClick = { dialog = ChannelDialog.Number })
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_change_logo), icon = Icons.Filled.Image, onClick = { dialog = ChannelDialog.ChangeLogo })
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_assign_epg), icon = Icons.Filled.Schedule, onClick = { dialog = ChannelDialog.AssignEpg })
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_move_to_group), icon = Icons.Filled.FolderOpen, onClick = { dialog = ChannelDialog.MoveToGroup })
+            NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_copy_to_group), icon = Icons.Filled.ContentCopy, onClick = { dialog = ChannelDialog.CopyToGroup })
+            if (currentGroupId != null && channel.key in user.channelCopies[currentGroupId].orEmpty()) {
+                NuvioBottomSheetActionRow(
+                    title = stringResource(Res.string.livetv_action_remove_copy), icon = Icons.Filled.DeleteOutline,
+                    onClick = { close { if (mayEdit()) LiveTvPreferences.removeChannelCopy(currentGroupId, channel.key) } },
+                )
+            }
             NuvioBottomSheetActionRow(
                 title = stringResource(Res.string.livetv_action_hide),
                 icon = Icons.Filled.VisibilityOff,
@@ -149,14 +170,33 @@ internal fun ChannelActionsSheet(
 
     when (dialog) {
         ChannelDialog.Rename -> RenameChannelDialog(channel, onDismiss = { dialog = null; onDismiss() })
+        ChannelDialog.Number -> ChannelNumberDialog(
+            initialNumber = user.channelNumbers[channel.key] ?: channel.number,
+            onDismiss = { dialog = null; onDismiss() },
+            onSave = { number ->
+                if (mayEdit()) {
+                    val original = LiveTvRepository.channels.value.firstOrNull { it.key == channel.key }?.number
+                    LiveTvPreferences.setChannelNumber(channel.key, number?.takeIf { it != original })
+                }
+            },
+        )
         ChannelDialog.ChangeLogo -> ChangeLogoDialog(channel, onDismiss = { dialog = null; onDismiss() })
         ChannelDialog.AssignEpg -> AssignEpgDialog(channel, onDismiss = { dialog = null; onDismiss() })
         ChannelDialog.MoveToGroup -> MoveToGroupDialog(channel, customGroups, onDismiss = { dialog = null; onDismiss() })
+        ChannelDialog.CopyToGroup -> CopyChannelToGroupDialog(
+            channel = channel, state = list,
+            onDismiss = { dialog = null; onDismiss() },
+            onCopy = { group ->
+                if (mayEdit() && channelCopyDestinations(channel, LiveTvViewState.list.value).any { it.group.id == group }) {
+                    LiveTvPreferences.copyChannel(group, channel.key)
+                }
+            },
+        )
         null -> Unit
     }
 }
 
-private enum class ChannelDialog { Rename, ChangeLogo, AssignEpg, MoveToGroup }
+private enum class ChannelDialog { Rename, Number, ChangeLogo, AssignEpg, MoveToGroup, CopyToGroup }
 
 @Composable
 private fun RenameChannelDialog(channel: LiveChannel, onDismiss: () -> Unit) {

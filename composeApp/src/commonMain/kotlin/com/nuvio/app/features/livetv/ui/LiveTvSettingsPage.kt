@@ -148,6 +148,10 @@ import nuvio.composeapp.generated.resources.livetv_stalker_language
 import nuvio.composeapp.generated.resources.livetv_stalker_optional_login
 import nuvio.composeapp.generated.resources.livetv_stalker_device_binding
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_reconnect_automatically
+import nuvio.composeapp.generated.resources.livetv_reconnect_automatically_description
+import nuvio.composeapp.generated.resources.livetv_logos_prefer_epg
+import nuvio.composeapp.generated.resources.livetv_logos_prefer_playlist
 import nuvio.composeapp.generated.resources.livetv_section_help
 import nuvio.composeapp.generated.resources.livetv_report_title
 import nuvio.composeapp.generated.resources.livetv_report_description
@@ -983,6 +987,14 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
+                    title = stringResource(Res.string.livetv_reconnect_automatically),
+                    description = stringResource(Res.string.livetv_reconnect_automatically_description),
+                    checked = settings.autoReconnect,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(autoReconnect = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_switch_backup),
                     description = stringResource(Res.string.livetv_switch_backup_description),
                     checked = settings.autoBackupChannel,
@@ -1582,6 +1594,10 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                 },
                 // Portal archives use provider programme IDs; their date parsing uses the portal configuration's time zone.
                 if (d.source.isStalker || d.source.isAddon) null else
+                if (!d.source.liveEnabled) null else
+                    stringResource(if (d.source.logoSource == "epg") Res.string.livetv_logos_prefer_epg else Res.string.livetv_logos_prefer_playlist) to {
+                        LiveTvRepository.setPlaylistLogoSource(d.source.id, if (d.source.logoSource == "epg") "playlist" else "epg"); close()
+                    },
                     stringResource(Res.string.livetv_catchup_zone) + ": " + catchupZoneLabel(d.source) to { dialog = LiveDialog.CatchupZone(d.source) },
                 // Add-on lists: their channels get listings by channel name; off when the matches are wrong.
                 if (!d.source.isAddon) null else

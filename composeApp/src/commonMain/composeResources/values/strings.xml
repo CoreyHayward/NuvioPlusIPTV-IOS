@@ -3188,4 +3188,13 @@
     <string name="livetv_rec_optimization_progress">Converting to HEVC · %1$d%%</string>
     <string name="livetv_rec_optimization_cancel">Cancel conversion</string>
     <string name="livetv_rec_optimization_retry">Retry HEVC conversion</string>
+    <string name="livetv_action_renumber">Change channel number</string>
+    <string name="livetv_channel_number_hint">Number (leave blank to restore provider number)</string>
+    <string name="livetv_action_copy_to_group">Copy to another group</string>
+    <string name="livetv_action_remove_copy">Remove copy from this group</string>
+    <string name="livetv_copy_group_empty">No other visible, unlocked playlist group is available.</string>
+    <string name="livetv_reconnect_automatically">Reconnect automatically</string>
+    <string name="livetv_reconnect_automatically_description">Try the stream again if it disconnects or stops unexpectedly.</string>
+    <string name="livetv_logos_prefer_epg">Logos: prefer guide</string>
+    <string name="livetv_logos_prefer_playlist">Logos: prefer playlist</string>
 </resources>
