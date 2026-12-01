@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Nagrania</string>
     <string name="home_rows_pick_recordings_hint">Programy nagrane z Live TV, od najnowszych</string>
     <string name="home_rows_options_saved_subtitle">Wiersz zapisanych</string>
+    <string name="home_rows_source_unavailable">Zapisane źródło niedostępne</string>
+    <string name="home_rows_source_unavailable_hint">Zapisane źródło pozostaje, dopóki nie wybierzesz innego.</string>
 </resources>

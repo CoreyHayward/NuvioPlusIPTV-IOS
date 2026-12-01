@@ -9,4 +9,5 @@
     <string name="sports_checks_just_now">gerade geprüft</string>
     <string name="sports_checks_minutes_ago">vor %1$d Min. geprüft</string>
     <string name="sports_checks_hours_ago">vor %1$d Std. geprüft</string>
+    <string name="sports_checks_recheck">Erneut prüfen</string>
 </resources>

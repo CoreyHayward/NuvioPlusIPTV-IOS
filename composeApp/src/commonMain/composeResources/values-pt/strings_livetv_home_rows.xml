@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Gravações</string>
     <string name="home_rows_pick_recordings_hint">Programas que você gravou da Live TV, mais recentes primeiro</string>
     <string name="home_rows_options_saved_subtitle">Linha de salvos</string>
+    <string name="home_rows_source_unavailable">Fonte salva indisponível</string>
+    <string name="home_rows_source_unavailable_hint">Sua fonte salva é mantida até você escolher outra.</string>
 </resources>

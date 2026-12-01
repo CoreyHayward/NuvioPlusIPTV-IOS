@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Aufnahmen</string>
     <string name="home_rows_pick_recordings_hint">Aus Live TV aufgenommene Sendungen, neueste zuerst</string>
     <string name="home_rows_options_saved_subtitle">Zeile mit Gespeichertem</string>
+    <string name="home_rows_source_unavailable">Gespeicherte Quelle nicht verfügbar</string>
+    <string name="home_rows_source_unavailable_hint">Deine gespeicherte Quelle bleibt, bis du eine andere wählst.</string>
 </resources>

@@ -9,4 +9,5 @@
     <string name="sports_checks_just_now">sprawdzono przed chwilą</string>
     <string name="sports_checks_minutes_ago">sprawdzono %1$d min temu</string>
     <string name="sports_checks_hours_ago">sprawdzono %1$d godz. temu</string>
+    <string name="sports_checks_recheck">Sprawdź ponownie</string>
 </resources>

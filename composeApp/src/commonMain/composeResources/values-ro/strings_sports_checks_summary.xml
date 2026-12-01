@@ -9,4 +9,5 @@
     <string name="sports_checks_just_now">verificat acum</string>
     <string name="sports_checks_minutes_ago">verificat acum %1$d min</string>
     <string name="sports_checks_hours_ago">verificat acum %1$d h</string>
+    <string name="sports_checks_recheck">Reverifică</string>
 </resources>

@@ -9,4 +9,5 @@
     <string name="sports_checks_just_now">刚刚检查</string>
     <string name="sports_checks_minutes_ago">%1$d 分钟前检查</string>
     <string name="sports_checks_hours_ago">%1$d 小时前检查</string>
+    <string name="sports_checks_recheck">重新检查</string>
 </resources>

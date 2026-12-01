@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Grabaciones</string>
     <string name="home_rows_pick_recordings_hint">Programas que has grabado de Live TV, lo más reciente primero</string>
     <string name="home_rows_options_saved_subtitle">Fila de guardados</string>
+    <string name="home_rows_source_unavailable">Fuente guardada no disponible</string>
+    <string name="home_rows_source_unavailable_hint">Tu fuente guardada se conserva hasta que elijas otra.</string>
 </resources>

@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Rekaman</string>
     <string name="home_rows_pick_recordings_hint">Acara yang Anda rekam dari Live TV, terbaru dulu</string>
     <string name="home_rows_options_saved_subtitle">Baris tersimpan</string>
+    <string name="home_rows_source_unavailable">Sumber tersimpan tidak tersedia</string>
+    <string name="home_rows_source_unavailable_hint">Sumber tersimpan Anda tetap ada sampai Anda memilih yang lain.</string>
 </resources>

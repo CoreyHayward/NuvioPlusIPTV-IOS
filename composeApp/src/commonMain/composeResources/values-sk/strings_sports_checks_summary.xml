@@ -9,4 +9,5 @@
     <string name="sports_checks_just_now">skontrolované práve teraz</string>
     <string name="sports_checks_minutes_ago">skontrolované pred %1$d min</string>
     <string name="sports_checks_hours_ago">skontrolované pred %1$d h</string>
+    <string name="sports_checks_recheck">Skontrolovať znova</string>
 </resources>

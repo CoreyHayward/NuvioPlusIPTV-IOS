@@ -9,4 +9,5 @@
     <string name="sports_checks_just_now">provjereno upravo</string>
     <string name="sports_checks_minutes_ago">provjereno prije %1$d min</string>
     <string name="sports_checks_hours_ago">provjereno prije %1$d h</string>
+    <string name="sports_checks_recheck">Ponovno provjeri</string>
 </resources>

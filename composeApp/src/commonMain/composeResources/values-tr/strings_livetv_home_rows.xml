@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Kayıtlar</string>
     <string name="home_rows_pick_recordings_hint">Live TV’den kaydettiğiniz programlar, en yeniler önce</string>
     <string name="home_rows_options_saved_subtitle">Kaydedilenler satırı</string>
+    <string name="home_rows_source_unavailable">Kayıtlı kaynak kullanılamıyor</string>
+    <string name="home_rows_source_unavailable_hint">Kayıtlı kaynağınız siz başka birini seçene kadar korunur.</string>
 </resources>

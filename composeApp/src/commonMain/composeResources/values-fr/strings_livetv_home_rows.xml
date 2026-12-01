@@ -94,4 +94,6 @@
     <string name="home_rows_recordings_title">Enregistrements</string>
     <string name="home_rows_pick_recordings_hint">Émissions enregistrées depuis Live TV, les plus récentes d’abord</string>
     <string name="home_rows_options_saved_subtitle">Rangée de contenus sauvegardés</string>
+    <string name="home_rows_source_unavailable">Source enregistrée indisponible</string>
+    <string name="home_rows_source_unavailable_hint">Votre source enregistrée est conservée jusqu'à ce que vous en choisissiez une autre.</string>
 </resources>

@@ -9,4 +9,5 @@
     <string name="sports_checks_just_now">comprobado ahora mismo</string>
     <string name="sports_checks_minutes_ago">comprobado hace %1$d min</string>
     <string name="sports_checks_hours_ago">comprobado hace %1$d h</string>
+    <string name="sports_checks_recheck">Volver a comprobar</string>
 </resources>

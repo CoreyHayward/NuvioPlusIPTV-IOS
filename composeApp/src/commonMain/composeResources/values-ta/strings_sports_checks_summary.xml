@@ -9,4 +9,5 @@
     <string name="sports_checks_just_now">இப்போது சரிபார்க்கப்பட்டது</string>
     <string name="sports_checks_minutes_ago">%1$d நிமிடம் முன் சரிபார்க்கப்பட்டது</string>
     <string name="sports_checks_hours_ago">%1$d மணி முன் சரிபார்க்கப்பட்டது</string>
+    <string name="sports_checks_recheck">மீண்டும் சரிபார்</string>
 </resources>

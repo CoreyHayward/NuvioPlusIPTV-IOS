@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Bản ghi</string>
     <string name="home_rows_pick_recordings_hint">Chương trình bạn đã ghi từ Live TV, mới nhất trước</string>
     <string name="home_rows_options_saved_subtitle">Hàng đã lưu</string>
+    <string name="home_rows_source_unavailable">Nguồn đã lưu không khả dụng</string>
+    <string name="home_rows_source_unavailable_hint">Nguồn đã lưu được giữ đến khi bạn chọn nguồn khác.</string>
 </resources>

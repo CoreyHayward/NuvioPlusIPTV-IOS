@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Записи</string>
     <string name="home_rows_pick_recordings_hint">Передачі, записані з Live TV, спочатку нові</string>
     <string name="home_rows_options_saved_subtitle">Рядок збереженого</string>
+    <string name="home_rows_source_unavailable">Збережене джерело недоступне</string>
+    <string name="home_rows_source_unavailable_hint">Збережене джерело лишається, доки ви не виберете інше.</string>
 </resources>

@@ -62,4 +62,6 @@
     <string name="home_rows_recordings_title">Registrazioni</string>
     <string name="home_rows_pick_recordings_hint">Programmi registrati da Live TV, prima i più recenti</string>
     <string name="home_rows_options_saved_subtitle">Riga dei salvati</string>
+    <string name="home_rows_source_unavailable">Fonte salvata non disponibile</string>
+    <string name="home_rows_source_unavailable_hint">La fonte salvata resta finché non ne scegli un'altra.</string>
 </resources>
