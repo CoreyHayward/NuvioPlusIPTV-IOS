@@ -55,6 +55,7 @@ actual fun PlatformPlayerSurface(
     streamType: String?,
     continuousLive: Boolean,
     movieOrEpisode: Boolean,
+    correctIptvPixelAspect: Boolean,
     useYoutubeChunkedPlayback: Boolean,
     modifier: Modifier,
     playWhenReady: Boolean,

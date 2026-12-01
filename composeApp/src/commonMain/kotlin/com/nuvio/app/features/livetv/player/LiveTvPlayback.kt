@@ -325,6 +325,11 @@ internal object LiveTvPlayback {
         playing[url]?.takeIf { url !in catchups && url !in recordings && isLiveChannelSource(it) }
     }
 
+    /** Source identity and DRM admission for a local live/replay buffer, never recordings. */
+    fun bufferChannel(url: String): LiveChannel? = synchronized(lock) {
+        playing[url]?.takeIf { url !in recordings && isLiveChannelSource(it) }
+    }
+
     // Add-on channels also represent completed-game replays without catch-up metadata.
     private fun isLiveChannelSource(channel: LiveChannel): Boolean =
         channel.sourceId != com.nuvio.app.features.livetv.sports.SportsVideos.SOURCE_ID &&

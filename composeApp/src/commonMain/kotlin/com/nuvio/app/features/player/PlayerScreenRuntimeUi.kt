@@ -242,6 +242,13 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                     streamType = activeStreamType,
                     continuousLive = isContinuousLivePlayback,
                     movieOrEpisode = !isLiveTv && (parentMetaType == "movie" || isSeries),
+                    correctIptvPixelAspect = com.nuvio.app.features.livetv.player.iptvPictureAspectQualified(
+                        ownsLiveTv = isLiveTv,
+                        routeProfile = profileId,
+                        currentProfile = LiveTvPreferences.activeProfile.value,
+                        channelKey = activeVideoId,
+                        registeredChannelKey = com.nuvio.app.features.livetv.player.LiveTvPlayback.bufferChannel(activeSourceUrl)?.key,
+                    ),
                     modifier = videoModifier,
                     playWhenReady = shouldPlay,
                     initialPositionMs = activeInitialPositionMs.takeIf { it > 0L },
