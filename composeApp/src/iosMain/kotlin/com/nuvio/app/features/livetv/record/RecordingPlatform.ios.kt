@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.record
 
+import com.nuvio.app.features.notifications.IosNotificationAuthorization
+
 /** Recordings aren't built for iOS yet: nothing is written, nothing is scheduled. */
 internal actual object RecordingPlatform {
     actual val available: Boolean get() = false
@@ -23,7 +25,7 @@ internal actual object RecordingPlatform {
     actual fun cancelAlarm(id: String) {}
     actual fun canScheduleExact(): Boolean = false
     actual fun requestExactAlarms() {}
-    actual fun notificationsAllowed(): Boolean = false
+    actual fun notificationsAllowed(): Boolean = IosNotificationAuthorization.isAuthorized()
     actual fun notify(id: String, title: String, text: String) {}
     actual fun notifyReminder(id: String, title: String, text: String, openUrl: String?, important: Boolean) {}
     actual fun cancelNotification(id: String) {}
