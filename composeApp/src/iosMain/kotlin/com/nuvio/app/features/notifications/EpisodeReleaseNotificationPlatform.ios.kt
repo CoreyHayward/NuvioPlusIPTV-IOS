@@ -20,11 +20,6 @@ import platform.Foundation.NSTemporaryDirectory
 import platform.Foundation.NSURL
 import platform.Foundation.timeIntervalSince1970
 import platform.UserNotifications.UNNotificationAttachment
-import platform.UserNotifications.UNAuthorizationOptionAlert
-import platform.UserNotifications.UNAuthorizationOptionBadge
-import platform.UserNotifications.UNAuthorizationOptionSound
-import platform.UserNotifications.UNAuthorizationStatusAuthorized
-import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
@@ -48,20 +43,11 @@ internal actual object EpisodeReleaseNotificationPlatform {
     }
 
     actual suspend fun notificationsAuthorized(): Boolean = suspendCancellableCoroutine { continuation ->
-        UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler { settings ->
-            val status = settings?.authorizationStatus
-            continuation.resume(
-                status == UNAuthorizationStatusAuthorized || status == UNAuthorizationStatusProvisional,
-            )
-        }
+        IosNotificationAuthorization.check(continuation::resume)
     }
 
     actual suspend fun requestAuthorization(): Boolean = suspendCancellableCoroutine { continuation ->
-        UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
-            options = UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge,
-        ) { granted, _ ->
-            continuation.resume(granted)
-        }
+        IosNotificationAuthorization.request(continuation::resume)
     }
 
     actual suspend fun scheduleEpisodeReleaseNotifications(requests: List<EpisodeReleaseNotificationRequest>) {

@@ -6,6 +6,8 @@ import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.optLong
 import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -201,6 +203,7 @@ internal object NetworkLibrary {
      * up on by that TV (closed, asleep, off the network).
      */
     private data class Seen(val info: String, val changedAt: Long, val checkedAt: Long)
+    private val seenLock = SynchronizedObject()
     private val seen = HashMap<String, Seen>()
 
     fun isNetwork(rec: LiveTvRecording): Boolean = rec.dir.startsWith(DIR_PREFIX)
@@ -218,7 +221,7 @@ internal object NetworkLibrary {
                     if (c == config && _state.value.folderLabel == c?.label) return@withLock
                     config = c
                     // Cached raw metadata belongs to this share, even if another share uses the same ids.
-                    synchronized(seen) { seen.clear() }
+                    synchronized(seenLock) { seen.clear() }
                     runCatching { NetworkLibraryPlatform.configChanged(c) }
                     if (c == null) {
                         _state.value = State()
@@ -245,7 +248,7 @@ internal object NetworkLibrary {
                 try {
                     val found = NetworkLibraryPlatform.list(c)
                     val checkedAt = LiveTvClock.nowMs()
-                    synchronized(seen) {
+                    synchronized(seenLock) {
                         seen.keys.retainAll(found.keys)
                         found.forEach { (id, text) ->
                             val before = seen[id]
@@ -304,10 +307,10 @@ internal object NetworkLibrary {
             val text = NetworkLibraryPlatform.rename(c, rec, title, ::current)
             if (current()) {
                 val now = LiveTvClock.nowMs()
-                synchronized(seen) { seen[rec.id] = Seen(text, now, now) }
+                synchronized(seenLock) { seen[rec.id] = Seen(text, now, now) }
                 val renamed = parse(rec.id, text) ?: error("The recording's saved title couldn't be read")
                 _state.update { it.copy(recordings = it.recordings.map { old -> if (old.id == rec.id) renamed else old }) }
-                val found = synchronized(seen) { seen.mapValues { it.value.info } }
+                val found = synchronized(seenLock) { seen.mapValues { it.value.info } }
                 withContext(Dispatchers.Default) {
                     runCatching { writeCache(c.label, found) }
                 }
@@ -362,7 +365,7 @@ internal object NetworkLibrary {
      */
     private fun givenUpOn(rec: LiveTvRecording): LiveTvRecording {
         if (!rec.isRecording) return rec
-        val s = synchronized(seen) { seen[rec.id] } ?: return rec
+        val s = synchronized(seenLock) { seen[rec.id] } ?: return rec
         if (s.checkedAt - s.changedAt < STALL_MS) return rec
         return rec.copy(
             status = RecordingStatus.DONE,
@@ -380,7 +383,7 @@ internal object NetworkLibrary {
         val o = Json.parseToJsonElement(LiveTvFiles.readSmall(LiveTvDirs.STATE, CACHE) ?: return emptyList()).jsonObject
         if (o.optString("folder") != label) return emptyList()
         val items = o["items"]!!.jsonArray.map { it.jsonObject }
-        synchronized(seen) {
+        synchronized(seenLock) {
             items.forEach { item ->
                 val id = item.optString("id")
                 val changedAt = item.optLong("changedAt")
@@ -398,7 +401,7 @@ internal object NetworkLibrary {
                 put("folder", label)
                 put("items", buildJsonArray {
                     found.forEach { (id, info) ->
-                        val s = synchronized(seen) { seen[id] }
+                        val s = synchronized(seenLock) { seen[id] }
                         add(buildJsonObject {
                             put("id", id); put("info", info)
                             if (s != null) { put("changedAt", s.changedAt); put("checkedAt", s.checkedAt) }
