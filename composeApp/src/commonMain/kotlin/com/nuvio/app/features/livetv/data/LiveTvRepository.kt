@@ -337,6 +337,10 @@ internal object LiveTvRepository {
             )
         } else input
         val before = prefs.currentPlaylists().firstOrNull { it.id == source.id }
+        if (before != null && PlaylistNameChanges.onlyNameChanged(before, source)) {
+            renamePlaylist(before, source.name)
+            return
+        }
         prefs.updatePlaylists { list -> list.map { if (it.id == source.id) source else it } }
         if (before == null || !before.sameConnection(source)) scope.launch {
             StalkerGateway.sourceChanged(source.id)
@@ -358,6 +362,20 @@ internal object LiveTvRepository {
             } }
             runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = if (credentialsChanged) setOf(source.id) else emptySet()) }
         }
+    }
+
+    /** Only the label changes. Current provider/cache fields stay intact; nothing is downloaded. */
+    fun renamePlaylist(expected: PlaylistSource, name: String): Boolean {
+        var changed = false
+        prefs.updatePlaylists { list ->
+            list.map { current ->
+                PlaylistNameChanges.rename(current, expected, name).also { next ->
+                    if (next !== current) changed = true
+                }
+            }
+        }
+        if (changed) scope.launch { runCatching { mutex.withLock { rebuildLocked() } } }
+        return changed
     }
 
     fun updatePlaylistNow(id: String) {

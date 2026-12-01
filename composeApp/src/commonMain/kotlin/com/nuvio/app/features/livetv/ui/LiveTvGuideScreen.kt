@@ -169,6 +169,7 @@ fun LiveTvGuideScreen(
         while (true) { value = LiveTvClock.nowMs(); delay(30_000) }
     }
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
+    val renameSources = remember(playlists) { playlists.associateBy { it.id } }
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
     val allSections = state.sections.filter { it.channels.isNotEmpty() }
     val playlistChoices = remember(allSections, playlists) {
@@ -459,6 +460,10 @@ fun LiveTvGuideScreen(
                     onSelect = PlaylistFilter::select,
                     compact = true,
                     hidden = hiddenPlaylists,
+                    onRename = { choice, name ->
+                        val expected = renameSources[choice.id]?.takeIf { it.name == choice.name }
+                        expected != null && LiveTvRepository.renamePlaylist(expected, name)
+                    },
                 )
             }
             Box(modifier = Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll, enabled = false)) {
