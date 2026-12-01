@@ -13,6 +13,8 @@ package com.nuvio.app.features.livetv.ondemand
  *  - langs(k, lang, checked): each title's original language ("Hide Non-English Titles"); items.fl
  *    marks titles in another language (1 for sure, 2 a guess from a language group or label)
  */
+internal data class OnDemandAdultProgress(val done: Boolean, val changed: Int = 0)
+
 internal expect object OnDemandStore {
     /**
      * Brings one provider's catalog of [kind] up to date in a single transaction: only titles that
@@ -50,6 +52,11 @@ internal expect object OnDemandStore {
     fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem>
     /** Adds known TMDB genre bits to already-indexed provider copies of this id. */
     fun cacheTidyGenres(kind: VodKind, tmdbId: String, bits: Int)
+
+    /** Current metadata plus exact regular-TMDB provenance; no remote lookup. */
+    fun isAdult(item: VodItem): Boolean
+    /** At most 512 current visible-provider rows, transactionally checked off the UI thread. */
+    suspend fun refreshAdultMarks(scope: OnDemandTidyScope, current: () -> Boolean): OnDemandAdultProgress
 
     /** Every copy of a title: same TMDB id, or same name and year (other quality, other provider). */
     fun versions(item: VodItem): List<VodItem>

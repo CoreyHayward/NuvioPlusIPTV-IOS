@@ -135,9 +135,10 @@ internal fun OnDemandTidyContent(
 @Composable
 private fun OnDemandTidySession(scope: OnDemandTidyScope, onItem: (VodItem) -> Unit, providerGroups: LazyListScope.() -> Unit, modifier: Modifier) {
     var page by remember { mutableStateOf(OnDemandTidyPage(loading = true)) }
+    val indexedGenres = rememberOnDemandGenreIndex(scope, page.genres)
     var folder by remember { mutableStateOf<String?>(null) }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
-    LaunchedEffect(scope, lifecycle) {
+    LaunchedEffect(scope, lifecycle, indexedGenres.revision) {
         collectOnDemandTidyWhileStarted(lifecycle, OnDemandTidy.source, scope,
             onPage = { page = it }, onFailure = { page = page.copy(loading = false) })
     }
@@ -159,7 +160,7 @@ private fun OnDemandTidySession(scope: OnDemandTidyScope, onItem: (VodItem) -> U
                 IconButton(onClick = { folder = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_back)) }
                 Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (genre != null) TidyGenreGrid(scope, genre, openItem, Modifier.weight(1f))
+            if (genre != null) key(scope, genre, indexedGenres.revision) { TidyGenreGrid(scope, genre, openItem, Modifier.weight(1f)) }
             else TidyGrid(if (list != null) page.rows[list].orEmpty() else director?.items.orEmpty(), openItem, Modifier.weight(1f))
         }
         return
@@ -168,7 +169,7 @@ private fun OnDemandTidySession(scope: OnDemandTidyScope, onItem: (VodItem) -> U
         contentPadding = PaddingValues(top = 8.dp, bottom = nuvioSafeBottomPadding(16.dp))) {
         if (page.loading) item(key = "tidy:loading") { TidyMessage(Res.string.livetv_vod_tidy_loading) }
         if (page.saved) item(key = "tidy:cached") { TidyMessage(Res.string.livetv_vod_tidy_cached) }
-        if (!page.loading && !page.hasCurated) item(key = "tidy:empty") { TidyMessage(Res.string.livetv_vod_tidy_empty) }
+        if (!page.loading && !page.hasCurated && indexedGenres.genres.isEmpty()) item(key = "tidy:empty") { TidyMessage(Res.string.livetv_vod_tidy_empty) }
         OnDemandTidyList.entries.forEach { which ->
             val cards = page.rows[which].orEmpty()
             if (cards.isNotEmpty()) item(key = "tidy:${which.id}") {
@@ -177,8 +178,8 @@ private fun OnDemandTidySession(scope: OnDemandTidyScope, onItem: (VodItem) -> U
                     onViewAllClick = { folder = "list:${which.id}" }, key = { it.item.uid }) { TidyPoster(it, openItem) }
             }
         }
-        if (page.genres.isNotEmpty()) item(key = "tidy:genres") {
-            NuvioShelfSection(title = stringResource(Res.string.livetv_vod_tidy_genres), entries = page.genres,
+        if (indexedGenres.genres.isNotEmpty()) item(key = "tidy:genres") {
+            NuvioShelfSection(title = stringResource(Res.string.livetv_vod_tidy_genres), entries = indexedGenres.genres,
                 headerHorizontalPadding = 16.dp, rowContentPadding = PaddingValues(horizontal = 16.dp), key = { it }) { genre ->
                 TidyFolder(stringResource(tidyGenreLabel(genre)), null, { folder = "genre:$genre" }, { hideTidyFolder(scope, genre) })
             }

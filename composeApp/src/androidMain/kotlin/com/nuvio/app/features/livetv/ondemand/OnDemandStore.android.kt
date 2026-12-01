@@ -9,12 +9,13 @@ import android.database.sqlite.SQLiteOpenHelper
 
 internal actual object OnDemandStore {
     private const val DB_NAME = "livetv_on_demand.db"
-    private const val DB_VERSION = 4
+    private const val DB_VERSION = 5
 
     private var helper: Helper? = null
 
     fun initialize(context: Context) {
         if (helper == null) helper = Helper(context.applicationContext)
+        OnDemandGenreIndexPlatform.initialize(context)
     }
 
     private class Helper(context: Context) : SQLiteOpenHelper(context, DB_NAME, null, DB_VERSION) {
@@ -80,12 +81,16 @@ internal actual object OnDemandStore {
                     }
                 }
             }
+            if (oldVersion < 5) {
+                OnDemandGenreSql.upgrade(db)
+            }
         }
     }
 
     private fun createTidyTable(db: SQLiteDatabase) {
-        db.execSQL("CREATE TABLE IF NOT EXISTS tidy_genres(pl TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, bit INTEGER NOT NULL, PRIMARY KEY(pl,kind,id,bit))")
+        db.execSQL("CREATE TABLE IF NOT EXISTS tidy_genres(pl TEXT NOT NULL, kind TEXT NOT NULL, id TEXT NOT NULL, bit INTEGER NOT NULL, origin INTEGER NOT NULL DEFAULT 0, PRIMARY KEY(pl,kind,id,bit))")
         db.execSQL("CREATE INDEX IF NOT EXISTS tidy_genres_bit ON tidy_genres(kind,bit)")
+        OnDemandGenreSql.schema(db)
     }
 
     private fun genreBits(bits: Int): List<Int> = OnDemandTidyGenres.all.filter { bits and it.mask != 0 }.map { it.bit }.ifEmpty { listOf(-1) }
@@ -115,6 +120,17 @@ internal actual object OnDemandStore {
 
     private val writable: SQLiteDatabase get() = (helper ?: error("OnDemandStore not initialized")).writableDatabase
     private val readable: SQLiteDatabase? get() = helper?.readableDatabase
+    internal fun genreIndexDb(): SQLiteDatabase = writable
+
+    actual fun isAdult(item: VodItem): Boolean = readable?.let { OnDemandAdultSql(it).isAdult(item) } ?: true
+    @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
+    actual suspend fun refreshAdultMarks(scope: OnDemandTidyScope, current: () -> Boolean): OnDemandAdultProgress {
+        val signal = android.os.CancellationSignal()
+        val job = kotlinx.coroutines.currentCoroutineContext()[kotlinx.coroutines.Job]
+        val cancel = job?.invokeOnCompletion(onCancelling = true, invokeImmediately = true) { signal.cancel() }
+        return try { OnDemandAdultSql(writable).step(scope, { job?.isActive != false && current() }, cancellation = signal) }
+        finally { cancel?.dispose() }
+    }
 
     private fun <T> tx(db: SQLiteDatabase, publication: ((() -> Unit) -> Unit)? = null, block: () -> T): T {
         db.beginTransaction()
@@ -204,7 +220,7 @@ internal actual object OnDemandStore {
                 it.stalkerSeriesVariant?.let { v -> stmt.bindString(17, v) } ?: stmt.bindNull(17)
                 it.plot?.let { v -> stmt.bindString(18, v) } ?: stmt.bindNull(18)
                 it.durationSecs?.let { v -> stmt.bindLong(19, v) } ?: stmt.bindNull(19)
-                stmt.bindLong(20, if (com.nuvio.app.features.livetv.parental.ParentalControls.isAdult(it.name) || com.nuvio.app.features.livetv.parental.ParentalControls.isAdult(categoryName)) 1L else 0L)
+                stmt.bindLong(20, if (com.nuvio.app.features.livetv.parental.ParentalControls.isAdultTitle(it.name, it.genre) || com.nuvio.app.features.livetv.parental.ParentalControls.isAdult(categoryName)) 1L else 0L)
                 stmt.executeInsert()
                 tagTidy(db, playlistId, kind.key, it.id, OnDemandTidyGenres.fromText(it.genre) or OnDemandTidyGenres.fromText(categoryName))
                 // A title listed twice is written once; a changed copy keeps the last one.
@@ -223,6 +239,9 @@ internal actual object OnDemandStore {
                 }
             }
             if (bulk) createIndices(db)
+            // The next visible Tidy owner reapplies its cached public index after import.
+            db.delete("tidy_feed_applied", "pl=? AND kind=?", arrayOf(playlistId, kind.key))
+            OnDemandAdultSql.invalidate(db)
         }
         return count
     }
@@ -240,6 +259,7 @@ internal actual object OnDemandStore {
                 db.delete("categories", "pl = ?", arrayOf(pl))
                 db.delete("prefixes", "pl = ?", arrayOf(pl))
                 db.delete("tidy_genres", "pl = ?", arrayOf(pl))
+                db.delete("tidy_feed_applied", "pl = ?", arrayOf(pl))
             }
         }
         return dropped
@@ -365,7 +385,7 @@ internal actual object OnDemandStore {
             keys.filter { it.isNotBlank() }.distinct().chunked(100).forEach { chunk ->
                 val index = if (column == "tmdb") "items_tmdb" else "items_norm"
                 val rows = query("SELECT * FROM items INDEXED BY $index WHERE kind=? AND $column IN (${chunk.joinToString(",") { "?" }}) AND $scope ORDER BY rowid LIMIT 4000", listOf(kind.key) + chunk)
-                rows.filterNot { com.nuvio.app.features.livetv.parental.ParentalControls.isAdult(it.name) }.forEach { item ->
+                rows.filterNot { isAdult(it) }.forEach { item ->
                     val key = if (column == "tmdb") item.tmdbId.orEmpty() else VodTitles.normalize(item.name)
                     found.getOrPut(key) { ArrayList() } += item
                 }
@@ -392,7 +412,7 @@ internal actual object OnDemandStore {
         val db = readable ?: return emptySet()
         if (providers.isEmpty()) return emptySet()
         val out = HashSet<Int>()
-        db.rawQuery("SELECT DISTINCT g.bit FROM tidy_genres g INDEXED BY tidy_genres_bit JOIN items i ON i.pl=g.pl AND i.kind=g.kind AND i.id=g.id WHERE g.kind=? AND ${tidyWhere(kind, providers, excluded, "i")}", arrayOf(kind.key)).use { c ->
+        db.rawQuery("SELECT DISTINCT g.bit FROM tidy_genres g INDEXED BY tidy_genres_bit JOIN items i ON i.pl=g.pl AND i.kind=g.kind AND i.id=g.id WHERE g.kind=? AND g.bit>=-1 AND ${tidyWhere(kind, providers, excluded, "i")}", arrayOf(kind.key)).use { c ->
             while (c.moveToNext()) out += c.getInt(0)
         }
         return out
@@ -407,7 +427,7 @@ internal actual object OnDemandStore {
         if (providers.isEmpty()) return emptyList()
         // A fixed newest window through items_added, never a GROUP BY across every movie.
         return query("SELECT * FROM items INDEXED BY items_added WHERE kind=? AND tmdb IS NOT NULL AND tmdb!='' AND ${tidyWhere(VodKind.MOVIE, providers, excluded)} ORDER BY added DESC, rowid DESC LIMIT 96", listOf(VodKind.MOVIE.key))
-            .filterNot { com.nuvio.app.features.livetv.parental.ParentalControls.isAdult(it.name) }
+            .filterNot { isAdult(it) }
             .distinctBy { it.tmdbId }.take(limit.coerceIn(0, 24))
     }
 
@@ -418,8 +438,9 @@ internal actual object OnDemandStore {
         tx(db) {
             owned.forEach { item ->
                 db.delete("tidy_genres", "pl=? AND kind=? AND id=? AND bit=-1", arrayOf(item.playlistId, kind.key, item.id))
-                genreBits(bits).forEach { bit -> db.execSQL("INSERT OR IGNORE INTO tidy_genres(pl,kind,id,bit) VALUES(?,?,?,?)", arrayOf<Any>(item.playlistId, kind.key, item.id, bit)) }
+                genreBits(bits).forEach { bit -> db.execSQL("INSERT OR REPLACE INTO tidy_genres(pl,kind,id,bit,origin) VALUES(?,?,?,?,2)", arrayOf<Any>(item.playlistId, kind.key, item.id, bit)) }
             }
+            OnDemandAdultSql.invalidate(db)
         }
     }
 

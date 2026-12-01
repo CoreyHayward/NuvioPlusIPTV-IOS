@@ -9,6 +9,7 @@ internal actual object OnDemandStore {
     private val tidyTmdb = HashMap<String, MutableSet<String>>()
     private val tidyNames = HashMap<String, MutableSet<String>>()
     private val tidyGenres = HashMap<Int, MutableSet<String>>()
+    private val regularItems = HashSet<String>()
 
     private fun key(pl: String, kind: VodKind) = "$pl|${kind.key}"
 
@@ -71,6 +72,7 @@ internal actual object OnDemandStore {
     }
 
     private fun removeTidy(k: String, item: VodItem) {
+        regularItems.remove(k)
         tidyTmdb["${item.kind.key}:${item.tmdbId.orEmpty()}"]?.remove(k)
         tidyNames["${item.kind.key}:${VodTitles.normalize(item.name)}"]?.remove(k)
         tidyGenres.values.forEach { it.remove(k) }
@@ -84,7 +86,22 @@ internal actual object OnDemandStore {
 
     private fun tidyAllowed(item: VodItem, providers: Set<String>, excluded: Set<String>): Boolean =
         item.playlistId in providers && "${item.kind.key}:${item.playlistId}:${item.categoryId}" !in excluded &&
-            !com.nuvio.app.features.livetv.parental.ParentalControls.isAdult(item.name)
+            !isAdult(item)
+
+    actual fun isAdult(item: VodItem): Boolean {
+        val k = key(item.playlistId, item.kind) + "|" + item.id
+        val saved = items[k] ?: return true
+        if (saved.name != item.name || saved.genre != item.genre || saved.categoryId != item.categoryId || saved.tmdbId != item.tmdbId) return true
+        if (!item.tmdbId.isNullOrBlank() && k in regularItems) return false
+        val category = categories[key(item.playlistId, item.kind)]?.firstOrNull { it.id == item.categoryId } ?: return true
+        return com.nuvio.app.features.livetv.parental.ParentalControls.isAdultTitle(item.name, item.genre) ||
+            com.nuvio.app.features.livetv.parental.ParentalControls.isAdult(category.name)
+    }
+
+    actual suspend fun refreshAdultMarks(scope: OnDemandTidyScope, current: () -> Boolean): OnDemandAdultProgress {
+        if (!current()) throw kotlinx.coroutines.CancellationException("Adult index owner changed")
+        return OnDemandAdultProgress(true) // In-memory reads classify current metadata directly.
+    }
 
     actual fun tidyInOrder(kind: VodKind, picks: List<OnDemandTidyPick>, providers: Set<String>, excluded: Set<String>, limit: Int): List<Pair<Int, VodItem>> {
         val seen = HashSet<String>(); val out = ArrayList<Pair<Int, VodItem>>()
@@ -116,7 +133,7 @@ internal actual object OnDemandStore {
             .sortedByDescending { it.addedSec }.distinctBy { it.tmdbId }.take(limit.coerceIn(0, 24)).toList()
 
     actual fun cacheTidyGenres(kind: VodKind, tmdbId: String, bits: Int) {
-        if (bits != 0) tidyTmdb["${kind.key}:$tmdbId"].orEmpty().take(400).forEach { addTidyGenres(it, bits) }
+        if (bits != 0) tidyTmdb["${kind.key}:$tmdbId"].orEmpty().take(400).forEach { addTidyGenres(it, bits); regularItems += it }
     }
 
     actual fun versions(item: VodItem): List<VodItem> = listOf(item)

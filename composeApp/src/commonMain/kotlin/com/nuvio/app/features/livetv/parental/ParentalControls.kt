@@ -14,6 +14,8 @@ import kotlinx.coroutines.flow.asStateFlow
  * under the TV app's keys ("parental_pin", "lock_adult_content", "locked_groups").
  */
 internal object ParentalControls {
+    /** Bump when classification rules change: cached genre/adult derivations are replayed. */
+    const val ADULT_RULE_VERSION = 1
     private val ADULT = Regex(
         """(?i)(\bxxx\b|\badults?\b|\bporn|\b18\s*\+|\+\s*18\b|\berotic|\bplayboy\b|\bhustler\b|\bbrazzers\b|\bredlight\b|\bsexy?\b|\bnsfw\b)"""
     )
@@ -22,7 +24,19 @@ internal object ParentalControls {
     /** Group ids unlocked with the PIN since the app started. */
     val unlocked: StateFlow<Set<String>> = _unlocked.asStateFlow()
 
-    fun isAdult(name: String): Boolean = ADULT.containsMatchIn(name)
+    // These describe ordinary programmes/genres, rather than explicit adult content.
+    private val NOT_ADULT = Regex(
+        """(?i)\b(adults?\s*[-:|/]?\s*(animations?|animated|anime|cartoons?|toons?|swim|comed(y|ies)|dramas?|education|contemporary|fiction)""" +
+            """|(animations?|animated|anime|cartoons?|toons?)\s*[-:|/(\[]*\s*(for\s+)?adults?|(young|new)\s+adults?)\b"""
+    )
+    fun isAdult(name: String): Boolean = ADULT.containsMatchIn(NOT_ADULT.replace(name, " "))
+
+    private val ADULT_TITLE = Regex(
+        """(?i)(\bxxx\b|\bporn|\[\s*18\s*\+\s*]|\(\s*18\s*\+\s*\)|\berotic|\bnsfw\b|\bbrazzers\b|\bhustler\b|\bplayboy\b)"""
+    )
+    /** A trusted regular-title identity suppresses a name hint, never an explicit adult genre. */
+    fun isAdultTitle(name: String, genre: String?, known: Boolean = false): Boolean =
+        (!known && ADULT_TITLE.containsMatchIn(name)) || (!genre.isNullOrBlank() && isAdult(genre))
 
     /** Adult channels (by their name or their group's name) never show in Recently watched or search. */
     fun isAdultChannel(ch: LiveChannel): Boolean = isAdult(ch.group) || isAdult(ch.name)
