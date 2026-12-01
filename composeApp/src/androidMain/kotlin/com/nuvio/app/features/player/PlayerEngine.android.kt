@@ -48,8 +48,7 @@ import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.TrackSelectionOverride
 import androidx.media3.common.Tracks
-import androidx.media3.exoplayer.hls.DefaultHlsExtractorFactory
-import androidx.media3.exoplayer.hls.HlsMediaSource
+import com.nuvio.app.features.livetv.player.createLiveTvHlsMediaSource
 import com.nuvio.app.features.livetv.player.LiveCaptions
 import com.nuvio.app.features.livetv.player.LiveTvCaptions
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
@@ -472,9 +471,7 @@ private fun ExoPlayerSurface(
         } else if (liveCaptions && videoMediaItem.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8) {
             // HLS: captions looked for even when the playlist doesn't list them (or says NONE).
             val hlsSource = AudioDelayMediaSource(
-                HlsMediaSource.Factory(dataSourceFactory)
-                    .setExtractorFactory(LiveCaptions.Hls(DefaultHlsExtractorFactory()))
-                    .createMediaSource(videoMediaItem),
+                createLiveTvHlsMediaSource(dataSourceFactory, videoMediaItem),
                 audioDelayUs::get,
             )
             if (startPositionMs != null) {
