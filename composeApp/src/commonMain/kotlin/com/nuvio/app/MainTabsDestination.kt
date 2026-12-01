@@ -90,10 +90,10 @@ internal fun MainTabsDestination(
         val showLiveTvTab = liveTvSettings.showInSidebar
         val liveTvLabel = stringResource(Res.string.livetv_title)
         val sportsSettings by remember { SportsRepository.settings }.collectAsStateWithLifecycle()
-        val showSportsTab = sportsSettings.showInSidebar && !useNativeNavigation
+        val showSportsTab = sportsSettings.showInSidebar
         val sportsLabel = stringResource(Res.string.livetv_sports)
         LaunchedEffect(rootRouteActive, selectedTab, showSportsTab, showLiveTvTab) {
-            val availableTab = sportsNavigationFallback(selectedTab, showSportsTab, showLiveTvTab)
+            val availableTab = rootTabVisibilityFallback(selectedTab, showLiveTvTab, showSportsTab)
             if (rootRouteActive && availableTab != selectedTab) onTabSelected(availableTab)
         }
         val floatingNavigationItems = listOfNotNull(

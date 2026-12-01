@@ -4,10 +4,12 @@ import com.nuvio.app.features.livetv.data.LiveTvBackup
 import com.nuvio.app.features.livetv.data.LiveTvCodec
 import com.nuvio.app.features.livetv.data.LiveTvKeys
 import com.nuvio.app.features.livetv.data.LiveTvPreferencesStore
+import com.nuvio.app.features.livetv.data.LiveTvPreferencesSnapshot
 import com.nuvio.app.features.livetv.data.PrefValue
 import com.nuvio.app.features.livetv.data.exportForSync
 import com.nuvio.app.features.livetv.data.importFromSync
 import com.nuvio.app.features.livetv.data.syncHasSources
+import com.nuvio.app.features.livetv.sync.mergeCloudSetup
 import com.nuvio.app.features.livetv.model.EpgSource
 import com.nuvio.app.features.livetv.model.PlaylistSource
 import kotlinx.serialization.json.JsonArray
@@ -96,6 +98,50 @@ class LiveTvBackupTest {
         assertTrue(reloaded.currentSettings().adaptiveLiveBufferEnabled)
         reloaded.updateSettings { it.copy(adaptiveLiveBufferEnabled = false) }
         assertEquals(PrefValue.Bool(false), saved[LiveTvKeys.adaptiveLiveBuffer])
+    }
+
+    @Test
+    fun anEmptyUninitializedPhoneDoesNotDeleteSavedFavoritesDuringReconcile() {
+        val saved = tvExport()
+        val local = JsonObject(emptyMap())
+        val merged = mergeCloudSetup(
+            base = saved,
+            localFull = local,
+            local = local,
+            remote = saved,
+            removedHere = emptySet(),
+        )
+
+        assertEquals(saved.value(LiveTvKeys.favorites), merged.value(LiveTvKeys.favorites))
+    }
+
+    @Test
+    fun aConfiguredPhoneCanStillRemoveItsSavedFavorites() {
+        val saved = tvExport()
+        val local = JsonObject(saved + (LiveTvKeys.favorites to entry("str", JsonPrimitive("[]"))))
+        val merged = mergeCloudSetup(
+            base = saved,
+            localFull = local,
+            local = local,
+            remote = saved,
+            removedHere = emptySet(),
+        )
+
+        assertEquals(JsonPrimitive("[]"), merged.value(LiveTvKeys.favorites))
+    }
+
+    @Test
+    fun iosPreferenceSnapshotKeepsEachStoredValueType() {
+        val values = mapOf(
+            "enabled" to PrefValue.Bool(false),
+            "count" to PrefValue.Int(0),
+            "timestamp" to PrefValue.Long(0L),
+            "choices" to PrefValue.StringSet(setOf("second", "first")),
+            "list" to PrefValue.Str("[]"),
+            "opaque" to PrefValue.UnavailableBackupSecret("opaque fixture"),
+        )
+
+        assertEquals(values, LiveTvPreferencesSnapshot.decode(LiveTvPreferencesSnapshot.encode(values)))
     }
 
     @Test

@@ -59,6 +59,29 @@ enum class CloudPrompt {
 
 enum class CloudChoice { UseSaved, Combine, Later }
 
+internal fun mergeCloudSetup(
+    base: JsonObject?,
+    localFull: JsonObject,
+    local: JsonObject,
+    remote: JsonObject,
+    removedHere: Set<String>,
+): JsonObject {
+    if (!LiveTvPreferences.syncHasSources(localFull) && removedHere.isEmpty()) return remote
+    val localHasSources = LiveTvPreferences.syncHasSources(local)
+    val remoteHasSources = LiveTvPreferences.syncHasSources(remote)
+    if (localHasSources && remoteHasSources) {
+        return LiveTvDriveSync.merge(base, local, remote, localWinsWithoutBase = false, removedHere = removedHere)
+    }
+    val withSources = when {
+        localHasSources -> local
+        remoteHasSources -> remote
+        else -> JsonObject(emptyMap())
+    }
+    val left = if (localHasSources) local else CloudPreferencePatch.overlay(withSources, local)
+    val right = if (remoteHasSources) remote else CloudPreferencePatch.overlay(withSources, remote)
+    return LiveTvDriveSync.merge(base, left, right, localWinsWithoutBase = false, removedHere = removedHere)
+}
+
 /**
  * Keeps the Live TV setup the same on every device signed in to the same Nuvio account (the TV app
  * does the same, with the same saved copy).
@@ -442,7 +465,13 @@ internal object LiveTvCloudSync {
                 }
                 remote is Remote.Found && usable(remote.data) -> {
                     val remoteView = initialUpload(SyncParts.strip(remote.data))
-                    val merged = mergeSetups(readBase(uid), SyncParts.freshen(local, remoteView), remoteView, removedHere)
+                    val merged = mergeCloudSetup(
+                        base = readBase(uid),
+                        localFull = localFull,
+                        local = SyncParts.freshen(local, remoteView),
+                        remote = remoteView,
+                        removedHere = removedHere,
+                    )
                     val changedHere = merged.toString() != local.toString()
                     if (changedHere) {
                         val keys = (merged.keys + local.keys).filter { merged[it] != local[it] }
@@ -481,19 +510,7 @@ internal object LiveTvCloudSync {
         if (prefs.syncHasSources(local)) local else CloudPreferencePatch.onlyChoices(local)
 
     private fun mergeSetups(base: JsonObject?, local: JsonObject, remote: JsonObject, removed: Set<String>): JsonObject {
-        val localHasSources = prefs.syncHasSources(local)
-        val remoteHasSources = prefs.syncHasSources(remote)
-        if (localHasSources && remoteHasSources) return drive.merge(base, local, remote, false, removed)
-        // A device with no sources contributes preference edits. Empty generated login/VPN records
-        // cannot replace the configured side's sources, even on the first merge without a base.
-        val withSources = when {
-            localHasSources -> local
-            remoteHasSources -> remote
-            else -> JsonObject(emptyMap())
-        }
-        val left = if (localHasSources) local else CloudPreferencePatch.overlay(withSources, local)
-        val right = if (remoteHasSources) remote else CloudPreferencePatch.overlay(withSources, remote)
-        return drive.merge(base, left, right, false, removed)
+        return mergeCloudSetup(base, local, local, remote, removed)
     }
 
     /** This device's setup without the parts Setup Sync is switched off for. */

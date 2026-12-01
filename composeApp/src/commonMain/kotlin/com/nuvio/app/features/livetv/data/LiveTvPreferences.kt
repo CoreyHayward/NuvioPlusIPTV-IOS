@@ -65,6 +65,46 @@ sealed class PrefValue {
     }
 }
 
+/** Typed local snapshot used by the platforms that persist Live TV preferences as one value. */
+internal object LiveTvPreferencesSnapshot {
+    fun encode(data: Map<String, PrefValue>): String = buildJsonObject {
+        data.toList().sortedBy { it.first }.forEach { (key, value) ->
+            put(key, buildJsonObject {
+                when (value) {
+                    is PrefValue.Bool -> { put("t", "b"); put("v", value.value) }
+                    is PrefValue.Int -> { put("t", "i"); put("v", value.value) }
+                    is PrefValue.Long -> { put("t", "l"); put("v", value.value) }
+                    is PrefValue.StringSet -> {
+                        put("t", "s")
+                        put("v", buildJsonArray { value.value.sorted().forEach { add(it) } })
+                    }
+                    is PrefValue.Str -> { put("t", "str"); put("v", value.value) }
+                    is PrefValue.UnavailableBackupSecret -> { put("t", "opaque"); put("v", value.stored) }
+                }
+            })
+        }
+    }.toString()
+
+    fun decode(raw: String?): Map<String, PrefValue>? {
+        if (raw == null) return null
+        val data = LinkedHashMap<String, PrefValue>()
+        parseObject(raw).forEach { (key, entry) ->
+            val typed = entry as? JsonObject ?: error("Invalid saved Live TV preference")
+            val value = typed["v"] ?: error("Invalid saved Live TV preference")
+            data[key] = when (typed.optString("t")) {
+                "b" -> PrefValue.Bool(value.asString().toBooleanStrict())
+                "i" -> PrefValue.Int(value.asString().toInt())
+                "l" -> PrefValue.Long(value.asString().toLong())
+                "s" -> PrefValue.StringSet((value as? JsonArray)?.strings()?.toSet() ?: error("Invalid saved Live TV preference"))
+                "str" -> PrefValue.Str((value as? JsonPrimitive)?.takeIf { it.isString }?.content ?: error("Invalid saved Live TV preference"))
+                "opaque" -> PrefValue.UnavailableBackupSecret((value as? JsonPrimitive)?.takeIf { it.isString }?.content ?: error("Invalid saved Live TV preference"))
+                else -> error("Invalid saved Live TV preference")
+            }
+        }
+        return data
+    }
+}
+
 /** Every key the TV app stores, by the exact DataStore name, so stored data is interchangeable. */
 internal object LiveTvKeys {
     const val playlists = "playlists"

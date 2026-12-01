@@ -179,3 +179,110 @@ final class AddonSubtitleBeforeFileLoadTests: XCTestCase {
         XCTFail("Subtitle was never added after the file loaded: \(details)")
     }
 }
+
+@available(iOS 16.0, *)
+@MainActor
+final class NativeRootTabTests: XCTestCase {
+    func testLiveTvAndSportsNamesMapToNativeRootTabs() {
+        XCTAssertEqual(NuvioAppTab.from(kotlinName: "LiveTv"), .liveTv)
+        XCTAssertEqual(NuvioAppTab.from(kotlinName: "Sports"), .sports)
+        XCTAssertEqual(NuvioAppTab.liveTv.rawValue, "LiveTv")
+        XCTAssertEqual(NuvioAppTab.sports.rawValue, "Sports")
+    }
+
+    func testNativeRootTabsFollowKotlinVisibilitySettings() {
+        XCTAssertEqual(
+            NuvioAppTab.rootTabs(showLiveTv: true, showSports: true),
+            [.home, .search, .library, .liveTv, .sports, .profile]
+        )
+        XCTAssertEqual(
+            NuvioAppTab.rootTabs(showLiveTv: false, showSports: false),
+            [.home, .search, .library, .profile]
+        )
+    }
+
+    func testSportsHasItsOwnBottomTabAndProfileIsLast() {
+        let tabs = NuvioAppTab.rootTabs(showLiveTv: true, showSports: true)
+
+        XCTAssertEqual(Array(tabs.suffix(2)), [.sports, .profile])
+        XCTAssertEqual(NuvioAppTab.from(kotlinName: "Profile"), .profile)
+        XCTAssertNil(NuvioAppTab.from(kotlinName: "More"))
+    }
+
+    func testKotlinSelectionAndHiddenTabFallbackStayInSync() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.updateTabTitles(
+            home: "Home",
+            search: "Search",
+            library: "Library",
+            profile: "Profile",
+            switchProfile: "Switch profile",
+            addProfile: "Add profile",
+            liveTv: "Live TV",
+            sports: "Sports",
+            showLiveTv: true,
+            showSports: true
+        )
+
+        coordinator.activateTab(named: "Sports")
+        XCTAssertEqual(coordinator.selectedTab, .sports)
+        XCTAssertEqual(coordinator.title(for: .liveTv), "Live TV")
+        XCTAssertEqual(coordinator.title(for: .sports), "Sports")
+
+        coordinator.updateTabTitles(
+            home: "Home",
+            search: "Search",
+            library: "Library",
+            profile: "Profile",
+            switchProfile: "Switch profile",
+            addProfile: "Add profile",
+            liveTv: "Live TV",
+            sports: "Sports",
+            showLiveTv: true,
+            showSports: false
+        )
+        XCTAssertEqual(coordinator.selectedTab, .liveTv)
+        XCTAssertFalse(coordinator.visibleTabs.contains(.sports))
+
+        coordinator.activateTab(named: "LiveTv")
+        coordinator.updateTabTitles(
+            home: "Home",
+            search: "Search",
+            library: "Library",
+            profile: "Profile",
+            switchProfile: "Switch profile",
+            addProfile: "Add profile",
+            liveTv: "Live TV",
+            sports: "Sports",
+            showLiveTv: false,
+            showSports: true
+        )
+        XCTAssertEqual(coordinator.selectedTab, .sports)
+        XCTAssertFalse(coordinator.visibleTabs.contains(.liveTv))
+        XCTAssertTrue(coordinator.visibleTabs.contains(.profile))
+    }
+
+    func testProfileTabStartsAtSettingsRootWithoutMoreDestination() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.updateTabTitles(
+            home: "Home",
+            search: "Search",
+            library: "Library",
+            profile: "Profile",
+            switchProfile: "Switch profile",
+            addProfile: "Add profile",
+            liveTv: "Live TV",
+            sports: "Sports",
+            showLiveTv: true,
+            showSports: true
+        )
+        coordinator.activateTab(named: "Profile")
+
+        XCTAssertEqual(coordinator.selectedTab, .profile)
+        XCTAssertEqual(NuvioAppTab.profile.rawValue, "Settings")
+        XCTAssertTrue(coordinator.coordinator(for: .profile).path.isEmpty)
+        XCTAssertNil(NuvioAppTab.from(kotlinName: "More"))
+    }
+}

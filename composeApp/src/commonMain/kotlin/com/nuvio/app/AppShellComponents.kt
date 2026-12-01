@@ -153,8 +153,8 @@ internal fun AppTabHost(
         active = state.rootActionsEnabled,
         profileId = state.profileId,
     ) { tab ->
-        when (tab) {
-            AppScreenTab.Home -> {
+        when (tab.toRootContent()) {
+            AppRootContent.Home -> {
                 key(state.homeContentGeneration) {
                     HomeScreen(
                         modifier = Modifier.fillMaxSize(),
@@ -172,7 +172,7 @@ internal fun AppTabHost(
                 }
             }
 
-            AppScreenTab.Search -> {
+            AppRootContent.Search -> {
                 SearchScreen(
                     modifier = Modifier.fillMaxSize(),
                     listState = state.searchListState,
@@ -183,7 +183,7 @@ internal fun AppTabHost(
                 )
             }
 
-            AppScreenTab.Library -> {
+            AppRootContent.Library -> {
                 LibraryScreen(
                     modifier = Modifier.fillMaxSize(),
                     scrollToTopRequests = requests.libraryScrollToTopRequests,
@@ -200,7 +200,7 @@ internal fun AppTabHost(
                 )
             }
 
-            AppScreenTab.LiveTv -> {
+            AppRootContent.LiveTv -> {
                 LiveTvScreen(
                     modifier = Modifier.fillMaxSize(),
                     scrollToTopRequests = requests.liveTvScrollToTopRequests,
@@ -217,7 +217,7 @@ internal fun AppTabHost(
                 )
             }
 
-            AppScreenTab.Sports -> {
+            AppRootContent.Sports -> {
                 SportsScreen(
                     onBack = actions.onSportsBack,
                     actions = actions.sportsActions,
@@ -225,7 +225,7 @@ internal fun AppTabHost(
                 )
             }
 
-            AppScreenTab.Settings -> {
+            AppRootContent.Settings -> {
                 SettingsScreen(
                     modifier = Modifier.fillMaxSize(),
                     rootActionRequests = requests.settingsRootActionRequests,

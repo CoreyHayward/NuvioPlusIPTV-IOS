@@ -324,7 +324,9 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
     case home = "Home"
     case search = "Search"
     case library = "Library"
-    case settings = "Settings"
+    case liveTv = "LiveTv"
+    case sports = "Sports"
+    case profile = "Settings"
 
     var fallbackTitle: String {
         String(localized: String.LocalizationValue(rawValue))
@@ -335,9 +337,30 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
         case "home": return .home
         case "search": return .search
         case "library": return .library
-        case "settings", "profile": return .settings
+        case "livetv", "live_tv": return .liveTv
+        case "sports": return .sports
+        case "settings", "profile": return .profile
         default: return nil
         }
+    }
+
+    static func rootTabs(showLiveTv: Bool, showSports: Bool) -> [NuvioAppTab] {
+        [.home, .search, .library] +
+            (showLiveTv ? [.liveTv] : []) +
+            (showSports ? [.sports] : []) +
+            [.profile]
+    }
+
+    static func selectionAfterVisibilityChange(
+        _ selectedTab: NuvioAppTab,
+        showLiveTv: Bool,
+        showSports: Bool
+    ) -> NuvioAppTab {
+        let tabs = rootTabs(showLiveTv: showLiveTv, showSports: showSports)
+        guard !tabs.contains(selectedTab) else { return selectedTab }
+        if selectedTab == .sports, showLiveTv { return .liveTv }
+        if selectedTab == .liveTv, showSports { return .sports }
+        return .home
     }
 
     var iconAssetName: String {
@@ -345,7 +368,9 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
         case .home: return "NuvioTabHome"
         case .search: return "NuvioTabSearch"
         case .library: return "NuvioTabLibrary"
-        case .settings: return "NuvioTabProfile"
+        case .liveTv: return "NuvioTabLiveTV"
+        case .sports: return "NuvioTabSports"
+        case .profile: return "NuvioTabProfile"
         }
     }
 
@@ -354,7 +379,9 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
         case .home: return "house.fill"
         case .search: return "magnifyingglass"
         case .library: return "rectangle.stack.fill"
-        case .settings: return "person.crop.circle.fill"
+        case .liveTv: return "tv.fill"
+        case .sports: return "sportscourt.fill"
+        case .profile: return "person.crop.circle.fill"
         }
     }
 }
@@ -384,7 +411,7 @@ private enum NuvioNativeTabIcon {
         accent: UIColor
     ) -> UIImage {
         guard name != nil || avatarColor != nil || avatarImage != nil else {
-            return image(for: .settings)
+            return image(for: .profile)
         }
 
         let size = CGSize(width: 28, height: 28)
@@ -420,7 +447,7 @@ private enum NuvioNativeTabIcon {
                     withAttributes: attributes
                 )
             } else {
-                image(for: .settings)
+                image(for: .profile)
                     .withTintColor(baseColor, renderingMode: .alwaysOriginal)
                     .draw(in: rect.insetBy(dx: 5.5, dy: 5.5))
             }
@@ -494,7 +521,7 @@ final class NativeTabIconStore: ObservableObject {
     }
 
     func image(for tab: NuvioAppTab, selected: Bool) -> UIImage {
-        guard tab == .settings else {
+        guard tab == .profile else {
             return NuvioNativeTabIcon.image(for: tab)
         }
 
@@ -633,6 +660,7 @@ final class AppNavigationCoordinator: ObservableObject {
     @Published private(set) var isMainContentMounted = false
     @Published private(set) var isMainContentVisible = false
     @Published private(set) var isAppReady = false
+    @Published private(set) var visibleTabs = NuvioAppTab.allCases
     @Published private var localizedTabTitles: [NuvioAppTab: String] = [:]
     @Published private(set) var localizedSwitchProfileTitle = ""
     @Published private(set) var localizedAddProfileTitle = ""
@@ -641,6 +669,8 @@ final class AppNavigationCoordinator: ObservableObject {
     let homeCoordinator = TabNavigationCoordinator()
     let searchCoordinator = TabNavigationCoordinator()
     let libraryCoordinator = TabNavigationCoordinator()
+    let liveTvCoordinator = TabNavigationCoordinator()
+    let sportsCoordinator = TabNavigationCoordinator()
     let settingsCoordinator = TabNavigationCoordinator()
     let appGateController = AppGateController()
     let profileSwitcherController = NativeProfileSwitcherController()
@@ -654,7 +684,7 @@ final class AppNavigationCoordinator: ObservableObject {
     }
 
     private var allCoordinators: [TabNavigationCoordinator] {
-        [homeCoordinator, searchCoordinator, libraryCoordinator, settingsCoordinator]
+        [homeCoordinator, searchCoordinator, libraryCoordinator, liveTvCoordinator, sportsCoordinator, settingsCoordinator]
     }
 
     func coordinator(for tab: NuvioAppTab) -> TabNavigationCoordinator {
@@ -662,14 +692,18 @@ final class AppNavigationCoordinator: ObservableObject {
         case .home: return homeCoordinator
         case .search: return searchCoordinator
         case .library: return libraryCoordinator
-        case .settings: return settingsCoordinator
+        case .liveTv: return liveTvCoordinator
+        case .sports: return sportsCoordinator
+        case .profile: return settingsCoordinator
         }
     }
 
     func activateTab(named tabName: String) {
         guard let tab = NuvioAppTab.from(kotlinName: tabName) else { return }
+        guard visibleTabs.contains(tab) else { return }
         if tab == .home || isAppReady {
             selectedTab = tab
+            NativeTabBridgeKt.nativeTabSelect(tabName: tab.rawValue)
         }
     }
 
@@ -683,14 +717,27 @@ final class AppNavigationCoordinator: ObservableObject {
         library: String,
         profile: String,
         switchProfile: String,
-        addProfile: String
+        addProfile: String,
+        liveTv: String,
+        sports: String,
+        showLiveTv: Bool,
+        showSports: Bool
     ) {
         localizedTabTitles = [
             .home: home,
             .search: search,
             .library: library,
-            .settings: profile,
+            .liveTv: liveTv,
+            .sports: sports,
+            .profile: profile,
         ]
+        let rootTabs = NuvioAppTab.rootTabs(showLiveTv: showLiveTv, showSports: showSports)
+        visibleTabs = rootTabs
+        selectedTab = NuvioAppTab.selectionAfterVisibilityChange(
+            selectedTab,
+            showLiveTv: showLiveTv,
+            showSports: showSports
+        )
         localizedSwitchProfileTitle = switchProfile
         localizedAddProfileTitle = addProfile
     }
@@ -733,9 +780,10 @@ final class AppNavigationCoordinator: ObservableObject {
             AppKt.disposeRoute(route: route)
             return
         }
-        let targetTab = NuvioAppTab.from(kotlinName: route.preferredTabName)
-            ?? tab(for: origin)
-            ?? selectedTab
+        let preferredTab = NuvioAppTab.from(kotlinName: route.preferredTabName)
+            .flatMap { visibleTabs.contains($0) ? $0 : nil }
+        let originTab = tab(for: origin).flatMap { visibleTabs.contains($0) ? $0 : nil }
+        let targetTab = preferredTab ?? originTab ?? selectedTab
         let target = coordinator(for: targetTab)
         selectedTab = targetTab
         target.push(route, launchSingleTop: launchSingleTop)
@@ -783,14 +831,18 @@ struct NativeNavComposeView: UIViewControllerRepresentable {
             onActivate: { tabName in
                 appCoordinator.activateTab(named: tabName)
             },
-            onTabTitles: { home, search, library, profile, switchProfile, addProfile in
+            onTabTitles: { home, search, library, profile, switchProfile, addProfile, liveTv, sports, showLiveTv, showSports in
                 appCoordinator.updateTabTitles(
                     home: home,
                     search: search,
                     library: library,
                     profile: profile,
                     switchProfile: switchProfile,
-                    addProfile: addProfile
+                    addProfile: addProfile,
+                    liveTv: liveTv,
+                    sports: sports,
+                    showLiveTv: showLiveTv.boolValue,
+                    showSports: showSports.boolValue
                 )
             },
             appGateController: appCoordinator.appGateController,
@@ -922,15 +974,7 @@ struct TabContentView: View {
                 }
             }
         }
-        // Tab-bar visibility is a preference emitted by the active navigation
-        // stack. Applying it here keeps the authentication/profile gate truly
-        // full-screen on iOS 26, where a modifier on TabView itself is ignored.
-        .toolbar(
-            usesNativeTabBar && appCoordinator.isMainContentVisible && coordinator.path.isEmpty
-                ? Visibility.visible
-                : Visibility.hidden,
-            for: .tabBar
-        )
+        .toolbar(.hidden, for: .tabBar)
     }
 }
 
@@ -1313,15 +1357,10 @@ private struct NativeProfileSwitcherView: View {
 struct NativeNavContentView: View {
     @StateObject private var appCoordinator = AppNavigationCoordinator()
     @StateObject private var iconStore = NativeTabIconStore()
+    @State private var suppressProfileTabSelection = false
 
     private var usesNativeTabBar: Bool {
-        guard UIDevice.current.userInterfaceIdiom == .phone else {
-            return false
-        }
-        if #available(iOS 26.0, *) {
-            return true
-        }
-        return false
+        UIDevice.current.userInterfaceIdiom == .phone
     }
 
     private var usesTabletFloatingTabBar: Bool {
@@ -1332,7 +1371,7 @@ struct NativeNavContentView: View {
         Binding(
             get: { appCoordinator.selectedTab },
             set: { newTab in
-                if newTab == .settings &&
+                if newTab == .profile &&
                     appCoordinator.profileTabInteraction.suppressesProfileSelection {
                     return
                 }
@@ -1342,14 +1381,108 @@ struct NativeNavContentView: View {
                 }
                 if appCoordinator.isAppReady || newTab == .home {
                     appCoordinator.selectedTab = newTab
+                    NativeTabBridgeKt.nativeTabSelect(tabName: newTab.rawValue)
                 }
             }
         )
     }
 
+    private var shouldShowPhoneTabBar: Bool {
+        usesNativeTabBar &&
+            appCoordinator.isAppReady &&
+            appCoordinator.isMainContentVisible &&
+            appCoordinator.coordinator(for: appCoordinator.selectedTab).path.isEmpty
+    }
+
+    private var phoneTabBar: some View {
+        HStack(spacing: 0) {
+            ForEach(appCoordinator.visibleTabs, id: \.self) { tab in
+                phoneTabButton(for: tab)
+                    .frame(maxWidth: .infinity)
+            }
+        }
+        .padding(.horizontal, 5)
+        .frame(height: 50)
+        .background {
+            if #available(iOS 26.0, *) {
+                Capsule()
+                    .fill(Color.clear)
+                    .glassEffect(.regular, in: .capsule)
+            } else {
+                Capsule().fill(.ultraThinMaterial)
+            }
+        }
+        .overlay {
+            Capsule().stroke(Color.white.opacity(0.14), lineWidth: 0.7)
+        }
+        .shadow(color: .black.opacity(0.14), radius: 12, y: 4)
+        .padding(.horizontal, 10)
+        .padding(.bottom, 5)
+    }
+
+    private func phoneTabButton(for tab: NuvioAppTab) -> some View {
+        Button {
+            if tab == .profile, suppressProfileTabSelection {
+                suppressProfileTabSelection = false
+                return
+            }
+            tabSelection.wrappedValue = tab
+        } label: {
+            let selected = appCoordinator.selectedTab == tab
+            VStack(spacing: 2) {
+                Image(uiImage: iconStore.image(for: tab, selected: selected))
+                    .resizable()
+                    .scaledToFit()
+                    .frame(width: 21, height: 21)
+
+                Text(appCoordinator.title(for: tab))
+                    .font(.system(size: 9, weight: selected ? .semibold : .medium))
+                    .lineLimit(1)
+                    .minimumScaleFactor(0.65)
+                    .frame(maxWidth: .infinity)
+            }
+            .foregroundStyle(
+                selected ? Color(uiColor: iconStore.accentColor) : Color.secondary
+            )
+            .frame(maxWidth: .infinity)
+            .frame(height: 48)
+            .contentShape(Rectangle())
+        }
+        .buttonStyle(.plain)
+        .simultaneousGesture(
+            LongPressGesture(minimumDuration: 0.45)
+                .onEnded { _ in
+                    guard #available(iOS 26.0, *), tab == .profile, appCoordinator.isAppReady else { return }
+                    suppressProfileTabSelection = true
+                    appCoordinator.isProfileSwitcherPresented = true
+                }
+        )
+        .popover(
+            isPresented: Binding(
+                get: { tab == .profile && appCoordinator.isProfileSwitcherPresented },
+                set: { isPresented in
+                    if tab == .profile {
+                        appCoordinator.isProfileSwitcherPresented = isPresented
+                    }
+                }
+            ),
+            attachmentAnchor: .rect(.bounds),
+            arrowEdge: .bottom
+        ) {
+            if #available(iOS 26.0, *) {
+                NativeProfileSwitcherView(
+                    controller: appCoordinator.profileSwitcherController,
+                    title: appCoordinator.localizedSwitchProfileTitle,
+                    addProfileTitle: appCoordinator.localizedAddProfileTitle,
+                    onManageProfiles: appCoordinator.openProfileManagement
+                )
+            }
+        }
+    }
+
     private var legacyTabs: some View {
         TabView(selection: tabSelection) {
-            ForEach(NuvioAppTab.allCases, id: \.self) { tab in
+            ForEach(appCoordinator.visibleTabs, id: \.self) { tab in
                 TabContentView(
                     tab: tab,
                     usesNativeTabBar: usesNativeTabBar,
@@ -1382,8 +1515,8 @@ struct NativeNavContentView: View {
     @available(iOS 26.0, *)
     private var nativeTabs: some View {
         TabView(selection: tabSelection) {
-            ForEach(NuvioAppTab.allCases, id: \.self) { tab in
-                if tab == .settings {
+            ForEach(appCoordinator.visibleTabs, id: \.self) { tab in
+                if tab == .profile {
                     Tab(value: tab) {
                         TabContentView(
                             tab: tab,
@@ -1407,18 +1540,6 @@ struct NativeNavContentView: View {
                                     "\(appCoordinator.selectedTab == tab)"
                             )
                         }
-                    }
-                    .popover(
-                        isPresented: $appCoordinator.isProfileSwitcherPresented,
-                        attachmentAnchor: .rect(.bounds),
-                        arrowEdge: .bottom
-                    ) {
-                        NativeProfileSwitcherView(
-                            controller: appCoordinator.profileSwitcherController,
-                            title: appCoordinator.localizedSwitchProfileTitle,
-                            addProfileTitle: appCoordinator.localizedAddProfileTitle,
-                            onManageProfiles: appCoordinator.openProfileManagement
-                        )
                     }
                 } else {
                     Tab(value: tab) {
@@ -1469,11 +1590,26 @@ struct NativeNavContentView: View {
             }
             .zIndex(0)
 
+            if shouldShowPhoneTabBar {
+                VStack {
+                    Spacer()
+                    phoneTabBar
+                }
+                .transition(.move(edge: .bottom).combined(with: .opacity))
+                .zIndex(1)
+            }
+
             AppGateComposeView(appCoordinator: appCoordinator)
                 .ignoresSafeArea(.all)
                 .allowsHitTesting(!appCoordinator.isAppReady)
                 .accessibilityHidden(appCoordinator.isAppReady)
-                .zIndex(1)
+                .zIndex(2)
+        }
+        .animation(.easeInOut(duration: 0.2), value: shouldShowPhoneTabBar)
+        .onChange(of: appCoordinator.isProfileSwitcherPresented) { isPresented in
+            if !isPresented {
+                suppressProfileTabSelection = false
+            }
         }
     }
 }
