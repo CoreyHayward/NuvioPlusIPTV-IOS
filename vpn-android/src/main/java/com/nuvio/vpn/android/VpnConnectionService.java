@@ -31,6 +31,12 @@ public final class VpnConnectionService extends android.net.VpnService {
     private static final String RELEASE_PROXY = "com.nuvio.vpn.RELEASE_PROXY";
     private static final String CHANNEL = "nuvio-vpn";
     private static final int NOTIFICATION = 7341;
+    /** How long a connection that was carrying data may go silent, while something plays, before it is checked. */
+    private static final long STALL_CHECK_MS = 6000;
+    /** A failed check is tried again this soon... */
+    private static final long STALL_RETRY_MS = 2000;
+    /** ...and only this many failures in a row mark the connection as not working. */
+    private static final int STALL_FAILURES = 3;
     /** While not (yet) verified, the connection is checked this often for the first minute... */
     private static final long QUICK_CHECK_MS = 2000;
     private static final long QUICK_CHECK_FOR_MS = 60000;
@@ -151,6 +157,13 @@ public final class VpnConnectionService extends android.net.VpnService {
     private boolean probeVerified;
     /** When the connection last stopped being verified (0 while verified). */
     private long unverifiedSince;
+    /** Traffic checks while connected: when data last came in, when it was last checked, failed checks in a row,
+     *  and whether this quiet spell already passed a check. */
+    private long lastReceived, receivedGrewAt, lastStallCheck;
+    private int stallFailures;
+    private boolean stallPassed;
+    /** The connection was working and then stopped (or dropped); its next success counts as a recovery. */
+    private boolean lostAfterWorking;
     private long verifiedSession;
     private VpnVerificationReport verificationReport = new VpnVerificationReport();
     private boolean demandFailed;
@@ -264,6 +277,9 @@ public final class VpnConnectionService extends android.net.VpnService {
             lastProbe = lastEgressProbe = 0;
             probeVerified = false;
             unverifiedSince = started;
+            lastReceived = receivedGrewAt = lastStallCheck = 0;
+            stallFailures = 0;
+            stallPassed = false;
             demandFailed = false;
             failureReason = null;
             egress = null;
@@ -333,6 +349,7 @@ public final class VpnConnectionService extends android.net.VpnService {
                 noteFailure((engine.authRejected() ? "The VPN server rejected the login."
                         : "The VPN connection dropped or the server stopped answering.")
                         + (detail == null ? "" : " (" + detail + ")"));
+                if (current.phase == Phase.CONNECTED) lostAfterWorking = true;
                 current = new Snapshot(Phase.ERROR, 0, 0, null, engine.authRejected());
                 updateNotification();
                 return;
@@ -357,10 +374,43 @@ public final class VpnConnectionService extends android.net.VpnService {
                 checkSoon = false;
                 lastProbe = now;
                 verifiedSession = stats.session;
-                long probeStarted = SystemClock.elapsedRealtime();
-                probeVerified = engine.probe();
-                verificationReport.probeFinished(probeVerified, probeStarted, SystemClock.elapsedRealtime());
+                probeVerified = runProbe();
                 stats = engine.statistics();
+                lastReceived = stats.received; // the check's own reply is not stream traffic
+            }
+            // Something is playing, streams were flowing and then nothing came in for a few seconds: check
+            // the tunnel still carries traffic rather than waiting for its next renegotiation (which took
+            // a minute). Only several failed checks in a row count: one slow or blocked check never stops
+            // playback. Nothing is checked while nothing plays (quiet menus are normal).
+            boolean playing = VpnPlaybackProtection.playbackActive();
+            if (stats.received != lastReceived) {
+                lastReceived = stats.received;
+                receivedGrewAt = now;
+                stallFailures = 0;
+                stallPassed = false;
+            } else if (!playing) {
+                stallFailures = 0;
+            } else if (probeVerified && !stallPassed && receivedGrewAt > 0 && now - receivedGrewAt >= STALL_CHECK_MS
+                    && (stallFailures == 0 || now - lastStallCheck >= STALL_RETRY_MS)) {
+                lastStallCheck = now;
+                boolean working = runProbe();
+                stats = engine.statistics();
+                lastReceived = stats.received; // the check's own reply is not stream traffic
+                if (working) {
+                    if (stallFailures > 0) event("vpn_stall_check_passed after " + stallFailures + " failed");
+                    stallFailures = 0;
+                    stallPassed = true;
+                } else if (++stallFailures < STALL_FAILURES) {
+                    event("vpn_stall_check_failed: " + stallFailures + " of " + STALL_FAILURES);
+                } else {
+                    event("vpn_stalled: no traffic for " + ((now - receivedGrewAt) / 1000) + " s and "
+                            + STALL_FAILURES + " checks in a row failed");
+                    probeVerified = false;
+                    unverifiedSince = now;
+                    lastProbe = now;
+                    stallFailures = 0;
+                    stallPassed = true;
+                }
             }
             boolean verified = stats.authenticated && stats.session == verifiedSession
                     && stats.received > 0 && probeVerified;
@@ -373,6 +423,12 @@ public final class VpnConnectionService extends android.net.VpnService {
             Phase phase = verified ? Phase.CONNECTED : now - started > 30000 ? Phase.WAITING : Phase.CONNECTING;
             boolean enteredWaiting = phase == Phase.WAITING && current.phase != phase;
             if (phase != current.phase) event(verified ? "vpn_handshake_and_tunneled_probe_verified" : "vpn_waiting_for_verified_connection");
+            if (current.phase == Phase.CONNECTED && phase != Phase.CONNECTED) lostAfterWorking = true;
+            if (verified && current.phase != Phase.CONNECTED && lostAfterWorking) {
+                lostAfterWorking = false;
+                event("vpn_recovered");
+                VpnPlaybackProtection.connectionRecovered();
+            }
             current = new Snapshot(phase, stats.received, stats.sent, verified ? egress : null);
             if (verified && scope == ProtectionMode.APP_WIDE
                     && (!previouslyConnected || previousSession != verifiedSession)) {
@@ -407,6 +463,12 @@ public final class VpnConnectionService extends android.net.VpnService {
                 begin(expected, ProtectionMode.APP_WIDE, false, token, next);
         });
         return true;
+    }
+    private boolean runProbe() {
+        long start = SystemClock.elapsedRealtime();
+        boolean passed = engine.probe();
+        verificationReport.probeFinished(passed, start, SystemClock.elapsedRealtime());
+        return passed;
     }
     private void reportTraffic(TunnelTraffic stats, Phase phase, long now, boolean enteredWaiting) {
         try {

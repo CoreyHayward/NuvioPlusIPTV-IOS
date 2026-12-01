@@ -7,6 +7,7 @@ import com.nuvio.vpn.core.ProtectionMode;
 import com.nuvio.vpn.core.VpnPreferences;
 import java.lang.reflect.Field;
 import java.lang.reflect.Method;
+import java.time.Duration;
 import java.util.concurrent.CountDownLatch;
 import java.util.concurrent.ExecutorService;
 import java.util.concurrent.ScheduledFuture;
@@ -23,6 +24,7 @@ import org.robolectric.RobolectricTestRunner;
 import org.robolectric.android.controller.ServiceController;
 import org.robolectric.annotation.Config;
 import org.robolectric.annotation.LooperMode;
+import org.robolectric.shadows.ShadowSystemClock;
 
 /** Service ordering with a synthetic engine; no provider or native tunnel is contacted. */
 @RunWith(RobolectricTestRunner.class)
@@ -37,6 +39,7 @@ public final class VpnConnectionReadinessTest {
     private ExecutorService worker;
 
     @Before public void setUp() throws Exception {
+        VpnPlaybackProtection.setPlaybackActive(false);
         controller = Robolectric.buildService(VpnConnectionService.class).create();
         service = controller.get();
         ((ScheduledFuture<?>) field("monitor").get(service)).cancel(false);
@@ -61,6 +64,7 @@ public final class VpnConnectionReadinessTest {
     }
 
     @After public void tearDown() throws Exception {
+        VpnPlaybackProtection.setPlaybackActive(false);
         if (engine != null) engine.release.countDown();
         if (controller != null) controller.destroy();
         if (worker != null) worker.submit(() -> {}).get(2, TimeUnit.SECONDS);
@@ -142,6 +146,85 @@ public final class VpnConnectionReadinessTest {
         assertEquals(before, VpnPlaybackProtection.networkRecoveryRevision());
     }
 
+    @Test public void aVerifiedPlaybackStallNeedsThreeFailedChecksAndPublishesRecoveryOnce() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger recovered = new java.util.concurrent.atomic.AtomicInteger();
+        long searchesBefore = VpnPlaybackProtection.networkRecoveryRevision();
+        try (AutoCloseable subscription = VpnPlaybackProtection.observeConnectionRecovered(() -> {
+            assertEquals(VpnConnectionService.Phase.CONNECTED, VpnConnectionService.snapshot().phase);
+            recovered.incrementAndGet();
+        })) {
+            trafficStarted();
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertEquals(0, recovered.get()); // The first healthy connection is not a recovery.
+            VpnPlaybackProtection.setPlaybackActive(true);
+            engine.healthy = false;
+            for (int failed = 1; failed <= 3; failed++) {
+                ShadowSystemClock.advanceBy(Duration.ofSeconds(failed == 1 ? 6 : 2));
+                callOnWorker("poll");
+                assertEquals(failed + 1, engine.probes);
+                assertEquals(failed < 3, VpnConnectionService.verifiedFor(ID, ProtectionMode.HTTP_HTTPS));
+            }
+            engine.healthy = true;
+            VpnConnectionService.checkSoon();
+            callOnWorker("poll");
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertTrue(VpnConnectionService.verifiedFor(ID, ProtectionMode.HTTP_HTTPS));
+            assertEquals(1, recovered.get());
+            callOnWorker("poll");
+            org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+            assertEquals(1, recovered.get());
+            assertEquals(searchesBefore, VpnPlaybackProtection.networkRecoveryRevision());
+        }
+    }
+
+    @Test public void quietMenusDoNotProbeAndNewStreamTrafficResetsStallFailures() throws Exception {
+        trafficStarted();
+        engine.healthy = false;
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(20));
+        callOnWorker("poll");
+        assertEquals(1, engine.probes);
+        assertTrue(VpnConnectionService.verifiedFor(ID, ProtectionMode.HTTP_HTTPS));
+        VpnPlaybackProtection.setPlaybackActive(true);
+        callOnWorker("poll");
+        assertEquals(2, engine.probes);
+        engine.received += 1024;
+        ShadowSystemClock.advanceBy(Duration.ofMillis(1));
+        callOnWorker("poll");
+        assertEquals(2, engine.probes);
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(6));
+        callOnWorker("poll");
+        assertEquals(1, field("stallFailures").getInt(service));
+        assertTrue(VpnConnectionService.verifiedFor(ID, ProtectionMode.HTTP_HTTPS));
+    }
+
+    @Test public void aSuccessfulQuietSpellCheckDoesNotRepeatUntilNewTrafficArrives() throws Exception {
+        trafficStarted();
+        VpnPlaybackProtection.setPlaybackActive(true);
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(6));
+        callOnWorker("poll");
+        assertEquals(2, engine.probes);
+        ShadowSystemClock.advanceBy(Duration.ofSeconds(20));
+        callOnWorker("poll");
+        assertEquals(2, engine.probes);
+        assertTrue(VpnConnectionService.verifiedFor(ID, ProtectionMode.HTTP_HTTPS));
+    }
+
+    @Test public void closedRecoverySubscriptionCannotReceiveAnAlreadyPostedCallback() throws Exception {
+        java.util.concurrent.atomic.AtomicInteger notifications = new java.util.concurrent.atomic.AtomicInteger();
+        AutoCloseable subscription = VpnPlaybackProtection.observeConnectionRecovered(notifications::incrementAndGet);
+        VpnPlaybackProtection.connectionRecovered();
+        subscription.close();
+        org.robolectric.Shadows.shadowOf(android.os.Looper.getMainLooper()).idle();
+        assertEquals(0, notifications.get());
+    }
+
+    private void trafficStarted() throws Exception {
+        callOnWorker("poll");
+        ShadowSystemClock.advanceBy(Duration.ofMillis(1));
+        engine.received += 1024;
+        callOnWorker("poll");
+    }
+
     private void displayFinished() throws Exception {
         ((ExecutorService) field("displayWorker").get(null)).submit(() -> {}).get(2, TimeUnit.SECONDS);
         if (worker != null) worker.submit(() -> {}).get(2, TimeUnit.SECONDS);
@@ -164,9 +247,11 @@ public final class VpnConnectionReadinessTest {
         final CountDownLatch release = new CountDownLatch(1);
         volatile boolean healthy = true, closed;
         volatile long session = 17;
+        volatile long received = 1024;
+        volatile int probes;
         @Override public boolean isUp() { return !closed; }
-        @Override public TunnelTraffic statistics() { return new TunnelTraffic(1024, 512, true, session); }
-        @Override public boolean probe() { return healthy; }
+        @Override public TunnelTraffic statistics() { return new TunnelTraffic(received, 512, true, session); }
+        @Override public boolean probe() { probes++; return healthy; }
         @Override public String egress() {
             lookupStarted.countDown();
             // Also model a native/network operation which returns after cancellation.

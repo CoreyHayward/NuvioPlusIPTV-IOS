@@ -260,6 +260,25 @@ public final class VpnPlaybackProtection {
             }
         });
     }
+    private static final java.util.concurrent.CopyOnWriteArrayList<Runnable> recoveryListeners = new java.util.concurrent.CopyOnWriteArrayList<>();
+    /**
+     * Runs on the main thread when the VPN works again after it stopped carrying traffic (or
+     * dropped), so streams that gave up meanwhile can start again.
+     */
+    public static AutoCloseable observeConnectionRecovered(Runnable listener) {
+        recoveryListeners.add(listener);
+        return () -> recoveryListeners.remove(listener);
+    }
+    static void connectionRecovered() {
+        for (Runnable listener : recoveryListeners) main.post(() -> { if (recoveryListeners.contains(listener)) listener.run(); });
+    }
+    private static volatile boolean playbackActive;
+    /**
+     * The host says whether video is playing (player, full-screen Live TV, Multiview). The VPN only
+     * checks a quiet connection for a stall while something plays; quiet menus are normal.
+     */
+    public static void setPlaybackActive(boolean active) { playbackActive = active; }
+    static boolean playbackActive() { return playbackActive; }
     public static AutoCloseable observeBackupChanges(Runnable listener) {
         backupListeners.add(listener);
         return () -> backupListeners.remove(listener);

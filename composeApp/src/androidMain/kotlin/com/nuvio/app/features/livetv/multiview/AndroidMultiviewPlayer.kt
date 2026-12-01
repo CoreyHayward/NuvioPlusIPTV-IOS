@@ -89,6 +89,22 @@ internal class AndroidMultiviewPlayer(
             }
         }
     }
+    private val vpnRecovery = VpnPlaybackProtection.observeConnectionRecovered {
+        main.post { recoverAfterVpn() }
+    }
+
+    /** A recovered tunnel retries only this tile's current, permitted foreground channel. */
+    private fun recoverAfterVpn() {
+        val selected = channel ?: return
+        if (!canPlay()) return
+        val state = mutableState.value
+        if (!state.failed && !state.isReconnecting && state.error == null &&
+            (state.isPlaying || prepareJob?.isActive == true)
+        ) return
+        LiveTvLoadReport.add("Multiview: the VPN works again; restarting a stopped pane")
+        // Start a fresh provider request rather than retaining an expired fallback/portal URL.
+        play(selected)
+    }
 
     init { focus.register(this) }
 
@@ -223,6 +239,7 @@ internal class AndroidMultiviewPlayer(
         channel = null
         requestOverride = null
         vpnSubscription.close()
+        vpnRecovery.close()
         focus.unregister(this)
         scope.cancel()
     }
