@@ -2,7 +2,7 @@ package com.nuvio.app.features.livetv.sync
 
 import com.nuvio.app.features.livetv.data.LiveTvKeys
 import com.nuvio.app.features.livetv.data.MobileSetupSettings
-import com.nuvio.app.features.livetv.data.RecordingOptimizationBackup
+import com.nuvio.app.features.livetv.data.DeviceLocalSettingsBackup
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -113,7 +113,7 @@ internal object SyncParts {
     fun isOff(part: SyncPart): Boolean = !isOn(part)
 
     private fun keyIsOn(key: String): Boolean {
-        if (LiveTvKeys.isRecordingOptimizationKey(key)) return false
+        if (LiveTvKeys.isDeviceLocalSettingKey(key)) return false
         val part = partOf(key) ?: return true
         // The original, unprefixed Look fields in the shared copy belong to TVs.
         if (part == SyncPart.LOOK && !MobileSetupSettings.isAppearanceKey(key)) return false
@@ -134,14 +134,14 @@ internal object SyncParts {
 
     /** [data] without the parts that are off. */
     fun strip(data: JsonObject): JsonObject {
-        return RecordingOptimizationBackup.forSync(JsonObject(data.filterKeys { keyIsOn(it) }))
+        return DeviceLocalSettingsBackup.forSync(JsonObject(data.filterKeys { keyIsOn(it) }))
     }
 
     /** [view] plus the entries of the parts that are off, taken from [from]. */
     fun keep(view: JsonObject, from: JsonObject): JsonObject {
         val out = view.toMutableMap()
-        from.forEach { (k, v) -> if (!LiveTvKeys.isRecordingOptimizationKey(k) && !keyIsOn(k)) out[k] = v }
-        return RecordingOptimizationBackup.forSync(JsonObject(out))
+        from.forEach { (k, v) -> if (!LiveTvKeys.isDeviceLocalSettingKey(k) && !keyIsOn(k)) out[k] = v }
+        return DeviceLocalSettingsBackup.forSync(JsonObject(out))
     }
 
     /**
@@ -150,10 +150,10 @@ internal object SyncParts {
      */
     fun freshen(local: JsonObject, remote: JsonObject): JsonObject {
         val fresh = SyncPart.entries.filter { isOn(it) && store.getBoolean(FRESH + it.name, false) }
-        if (fresh.isEmpty()) return RecordingOptimizationBackup.forSync(local)
+        if (fresh.isEmpty()) return DeviceLocalSettingsBackup.forSync(local)
         val out = local.toMutableMap()
         local.keys.forEach { k ->
-            if (LiveTvKeys.isRecordingOptimizationKey(k)) return@forEach
+            if (LiveTvKeys.isDeviceLocalSettingKey(k)) return@forEach
             val base = k.replace(PROFILE_SUFFIX, "")
             if (base == LiveTvKeys.playlists || base == LiveTvKeys.epgs) return@forEach
             if (partOf(k)?.let { it in fresh } == true) remote[k]?.let { saved ->
@@ -161,7 +161,7 @@ internal object SyncParts {
                 out[k] = if (base == LiveTvKeys.homeRows) combinedRows(local[k], saved) ?: saved else saved
             }
         }
-        return RecordingOptimizationBackup.forSync(JsonObject(out))
+        return DeviceLocalSettingsBackup.forSync(JsonObject(out))
     }
 
     /** Both stored row lists ({"t":"str","v":"[…]"}) as one: [remote]'s rows, then [local]'s other rows. */

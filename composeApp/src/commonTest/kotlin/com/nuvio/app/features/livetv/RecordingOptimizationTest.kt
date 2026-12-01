@@ -91,7 +91,7 @@ class RecordingOptimizationTest {
         phone.importFromSync(store().also { it.updateSettings { s -> s.copy(recordingOptimization = "HEVC") } }.exportForBackup())
         assertEquals("OFF", phone.currentSettings().recordingOptimization)
         assertFalse(native.keys.any(LiveTvKeys::isRecordingOptimizationKey))
-        assertTrue(RecordingOptimizationBackup.entries(phone.exportForSync()).isEmpty())
+        assertTrue(DeviceLocalSettingsBackup.entries(phone.exportForSync()).isEmpty())
         assertFalse(phone.exportForSync().keys.any(LiveTvKeys::isRecordingOptimizationKey))
         assertFalse(MobileSetupSettings.isPortableKey(alias))
     }
@@ -101,18 +101,18 @@ class RecordingOptimizationTest {
         val legacy = JsonObject(saved + (LiveTvKeys.recordingOptimization + "_p7" to entry("HEVC")))
         for (base in listOf(null, legacy)) {
             val merged = LiveTvDriveSync.merge(base, store().exportForSync(), legacy, false, emptySet())
-            assertTrue(RecordingOptimizationBackup.entries(merged).isEmpty())
+            assertTrue(DeviceLocalSettingsBackup.entries(merged).isEmpty())
             assertFalse(merged.keys.any(LiveTvKeys::isRecordingOptimizationKey))
         }
-        assertTrue(RecordingOptimizationBackup.entries(SyncParts.strip(legacy)).isEmpty())
-        assertTrue(RecordingOptimizationBackup.entries(SyncParts.keep(JsonObject(emptyMap()), legacy)).isEmpty())
+        assertTrue(DeviceLocalSettingsBackup.entries(SyncParts.strip(legacy)).isEmpty())
+        assertTrue(DeviceLocalSettingsBackup.entries(SyncParts.keep(JsonObject(emptyMap()), legacy)).isEmpty())
     }
 
     @Test fun automaticDriveSavesKeepThePriorExplicitSnapshotInsteadOfCapturingTheCurrentMode() {
         val prior = store().exportForBackup()
         val phone = store().also { it.updateSettings { s -> s.copy(recordingOptimization = "HEVC") } }
-        val saved = RecordingOptimizationBackup.keepSaved(phone.exportForSync(), prior)
-        assertEquals(entry("OFF"), RecordingOptimizationBackup.entries(saved)[LiveTvKeys.recordingOptimization])
+        val saved = DeviceLocalSettingsBackup.keepSaved(phone.exportForSync(), prior)
+        assertEquals(entry("OFF"), DeviceLocalSettingsBackup.entries(saved)[LiveTvKeys.recordingOptimization])
         phone.importFromSync(saved)
         assertEquals("HEVC", phone.currentSettings().recordingOptimization)
     }
@@ -135,14 +135,14 @@ class RecordingOptimizationTest {
         val target = store()
         target.importFromBackup(target.exportForBackup())
         val portable = target.exportForSync()
-        val backup = RecordingOptimizationBackup.export(portable, emptyMap(), "HEVC")
+        val backup = DeviceLocalSettingsBackup.export(portable, emptyMap(), "HEVC")
         var reloads = 0
         val automatic = LiveTvBackupApply.apply(backup, target, { reloads++ })
         assertFalse(automatic.changedAnything)
         assertTrue(automatic.changedKeys.isEmpty())
         assertEquals("OFF", target.currentSettings().recordingOptimization)
         assertEquals(0, reloads)
-        val manual = LiveTvBackupApply.apply(backup, target, { reloads++ }, restoreRecordingOptimization = true)
+        val manual = LiveTvBackupApply.apply(backup, target, { reloads++ }, restoreDeviceSettings = true)
         assertTrue(manual.changedAnything)
         assertEquals(setOf(DeviceSettingsBackupCompatibility.KEY), manual.changedKeys)
         assertTrue(manual.changedPlaylists.isEmpty())
@@ -154,7 +154,7 @@ class RecordingOptimizationTest {
     @Test fun compressionOnlyFileRestoreReloadsOnceAndAnIdenticalReimportDoesNotReload() = runTest {
         val target = store()
         target.importFromBackup(target.exportForBackup())
-        val backup = RecordingOptimizationBackup.export(target.exportForSync(), emptyMap(), "HEVC")
+        val backup = DeviceLocalSettingsBackup.export(target.exportForSync(), emptyMap(), "HEVC")
         val file = LiveTvBackup.envelope(backup, 1L, "fixture", "Fixture").toString()
         var reloads = 0
         assertTrue(importBackupFile(file, target) { reloads++ }.getOrThrow().changedPlaylists.isEmpty())

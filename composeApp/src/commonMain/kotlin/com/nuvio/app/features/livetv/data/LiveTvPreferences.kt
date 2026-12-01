@@ -94,7 +94,7 @@ internal object LiveTvKeys {
     const val autoReconnect = "auto_reconnect"
     const val autoBackupChannel = "auto_backup_channel"
     const val hideStrayEntries = "hide_stray_entries"
-    const val catchupCache = "catchup_cache"
+    const val catchupCache = "phone_catchup_cache"
     const val channelSort = "channel_sort"
     const val groupDuplicateChannels = "group_duplicate_channels"
     const val guideFilterLanguage = "guide_filter_language"
@@ -216,9 +216,9 @@ internal object LiveTvKeys {
     const val bufferSize = "buffer_size"
     const val adaptiveLiveBuffer = "adaptive_live_buffer"
     const val groupSort = "group_sort"
-    const val timeshiftEnabled = "timeshift_enabled"
-    const val timeshiftMinutes = "timeshift_minutes"
-    const val rewindAlways = "rewind_always"
+    const val timeshiftEnabled = "phone_timeshift_enabled"
+    const val timeshiftMinutes = "phone_timeshift_minutes"
+    const val rewindAlways = "phone_rewind_always"
     const val captionsByDefault = "captions_by_default"
     const val subtitleSizePercent = "subtitle_size_percent"
     const val subtitleVerticalOffsetPercent = "subtitle_vertical_offset_percent"
@@ -290,15 +290,18 @@ internal object LiveTvKeys {
     )
     internal val PROFILE_SUFFIX = Regex("""_p\d+$""")
 
-    /** Defensive aliases cannot turn this hardware-dependent choice into a portable option. */
-    fun isRecordingOptimizationKey(key: String): Boolean = key.replace(PROFILE_SUFFIX, "")
-        .removePrefix("mobile_setting_v1_layout_").removePrefix("tv_setting_v1_live_") == recordingOptimization
-
+    /** These choices were previously unused on phones. New keys cannot inherit an old TV opt-in. */
+    private val PHONE_ONLY_SETTINGS = setOf(catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways)
+    private fun nativeKey(key: String): String = key.replace(PROFILE_SUFFIX, "").substringBefore("_profile_")
+        .removePrefix("mobile_setting_v1_layout_").removePrefix("mobile_setting_v1_")
+        .removePrefix("tv_setting_v1_live_").removePrefix("tv_setting_v1_")
+    fun isRecordingOptimizationKey(key: String): Boolean = nativeKey(key) == recordingOptimization
+    fun isDeviceLocalSettingKey(key: String): Boolean = nativeKey(key) in PHONE_ONLY_SETTINGS || isRecordingOptimizationKey(key)
     /** Also matches each profile's own copy ("recent_p2"). */
     val SYNC_EXCLUDED: Set<String> = object : AbstractSet<String>() {
         override val size get() = SYNC_EXCLUDED_BASE.size
         override fun iterator() = SYNC_EXCLUDED_BASE.iterator()
-        override fun contains(element: String) = isRecordingOptimizationKey(element) || element.replace(PROFILE_SUFFIX, "") in SYNC_EXCLUDED_BASE
+        override fun contains(element: String) = isDeviceLocalSettingKey(element) || element.replace(PROFILE_SUFFIX, "") in SYNC_EXCLUDED_BASE
     }
 
     fun seededKey(id: Int) = "profile_seeded_p$id"
@@ -1106,7 +1109,7 @@ internal open class LiveTvPreferencesStore {
             adaptiveLiveBufferEnabled = p.bool(LiveTvKeys.adaptiveLiveBuffer) ?: d.adaptiveLiveBufferEnabled,
             groupSort = p.str(LiveTvKeys.groupSort) ?: d.groupSort,
             timeshiftEnabled = p.bool(LiveTvKeys.timeshiftEnabled) ?: d.timeshiftEnabled,
-            timeshiftMinutes = p.int(LiveTvKeys.timeshiftMinutes) ?: d.timeshiftMinutes,
+            timeshiftMinutes = (p.int(LiveTvKeys.timeshiftMinutes) ?: d.timeshiftMinutes).coerceIn(1, 30),
             rewindAlways = p.bool(LiveTvKeys.rewindAlways) ?: d.rewindAlways,
             captionsByDefault = p.bool(LiveTvKeys.captionsByDefault) ?: d.captionsByDefault,
             subtitleAppearance = LiveSubtitleAppearance(
@@ -1284,10 +1287,15 @@ internal open class LiveTvPreferencesStore {
         edit { p ->
             val before = readSettings(p)
             val after = transform(before)
-            if (before.recordingOptimization != after.recordingOptimization &&
-                before.copy(recordingOptimization = after.recordingOptimization) == after
-            ) p[LiveTvKeys.recordingOptimization] = if (after.recordingOptimization == "HEVC") "HEVC" else "OFF"
-            else writeSettings(p, after)
+            if (before.copy(recordingOptimization = after.recordingOptimization,
+                    timeshiftEnabled = after.timeshiftEnabled, timeshiftMinutes = after.timeshiftMinutes,
+                    rewindAlways = after.rewindAlways, catchupCache = after.catchupCache) == after) {
+                p[LiveTvKeys.recordingOptimization] = if (after.recordingOptimization == "HEVC") "HEVC" else "OFF"
+                p[LiveTvKeys.timeshiftEnabled] = after.timeshiftEnabled
+                p[LiveTvKeys.timeshiftMinutes] = after.timeshiftMinutes.coerceIn(1, 30)
+                p[LiveTvKeys.rewindAlways] = after.rewindAlways
+                p[LiveTvKeys.catchupCache] = after.catchupCache
+            } else writeSettings(p, after)
         }
     }
 
@@ -1428,7 +1436,7 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.adaptiveLiveBuffer] = s.adaptiveLiveBufferEnabled
         p[LiveTvKeys.groupSort] = s.groupSort
         p[LiveTvKeys.timeshiftEnabled] = s.timeshiftEnabled
-        p[LiveTvKeys.timeshiftMinutes] = s.timeshiftMinutes
+        p[LiveTvKeys.timeshiftMinutes] = s.timeshiftMinutes.coerceIn(1, 30)
         p[LiveTvKeys.rewindAlways] = s.rewindAlways
         p[LiveTvKeys.captionsByDefault] = s.captionsByDefault
         val subtitleAppearance = s.subtitleAppearance.clamped()
@@ -1997,7 +2005,7 @@ internal open class LiveTvPreferencesStore {
 
     /** Fires whenever anything in Live TV's stored data changes. */
     val changes: Flow<Unit> = combine(
-        _data.map { data -> data.filterKeys { !LiveTvKeys.isRecordingOptimizationKey(it) } }.distinctUntilChanged(),
+        _data.map { data -> data.filterKeys { !LiveTvKeys.isDeviceLocalSettingKey(it) } }.distinctUntilChanged(),
         platformChanges,
     ) { _, _ -> }
 
