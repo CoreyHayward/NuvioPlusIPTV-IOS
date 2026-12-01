@@ -186,7 +186,8 @@ fun StreamsScreen(
                         if (OnDemandStreams.isOnDemandGroup(stream.addonId)) {
                             canDownloadPlaylist && stream.playlistDownloadUid != null &&
                                 (!isEpisode || stream.playlistDownloadEpisodeId != null) &&
-                                stream.playableDirectUrl?.isSupportedDownloadUrl() == true
+                                (stream.playableDirectUrl?.isSupportedDownloadUrl() == true ||
+                                    (stream.stalkerStream != null && com.nuvio.app.features.livetv.ondemand.playlistPortalDownloadsSupported()))
                         } else {
                             stream.playableDirectUrl?.isSupportedDownloadUrl() == true ||
                                 DirectDebridPlaybackResolver.shouldResolveToPlayableStream(stream)

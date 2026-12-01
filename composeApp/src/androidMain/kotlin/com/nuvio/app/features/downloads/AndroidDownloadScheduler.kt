@@ -39,6 +39,8 @@ import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import okhttp3.ConnectionPool
 import okhttp3.OkHttpClient
+import com.nuvio.app.features.livetv.ondemand.PlaylistDownloadUnavailableException
+import com.nuvio.app.features.livetv.ondemand.playlistDownloadSourceAllowed
 
 internal class AndroidDownloadScheduler(val context: Context) {
     val store = AndroidDownloadStore(File(context.filesDir, "download-transfers"))
@@ -229,24 +231,41 @@ internal class AndroidDownloadScheduler(val context: Context) {
         val partial = current.partialDocumentUri?.let(Uri::parse) ?: updateActive(transfer) {
             it.copy(partialDocumentUri = docs.createPartial(name).toString())
         }?.partialDocumentUri?.let(Uri::parse) ?: return
-        val verified = current.readyToPublishBytes
-        val recovered = verified?.let { docs.publishedAfterRestart(partial, name, it) }
-        val bytes = verified ?: transferDownloadBytes(
-            transfer.item, docs.size(partial), current.validator, client, { docs.open(partial, it) }, onHeaders, progress,
-        )
-        currentCoroutineContext().ensureActive()
-        if (verified == null) {
-            validateLocalVideo(partial)
-            docs.checkNameAvailable(partial, name)
-            updateActive(transfer) { it.copy(readyToPublishBytes = bytes) }
+        fun checkPlaylistPermission() {
+            if (transfer.item.playlistSource?.let { !playlistDownloadSourceAllowed(it) } == true) {
+                throw PlaylistDownloadUnavailableException()
+            }
         }
-        updateActive(transfer) {
-            val completed = recovered ?: docs.publish(partial, name)
-            it.copy(
-                partialDocumentUri = null, readyToPublishBytes = null,
-                item = it.item.copy(status = DownloadStatus.Completed, localFileUri = completed.toString(),
-                    downloadedBytes = bytes, totalBytes = bytes, errorMessage = null),
+        var publishedHere: Uri? = null
+        try {
+            checkPlaylistPermission()
+            val verified = current.readyToPublishBytes
+            val recovered = verified?.let { docs.publishedAfterRestart(partial, name, it) }
+            val bytes = verified ?: transferDownloadBytes(
+                transfer.item, docs.size(partial), current.validator, client, { docs.open(partial, it) }, onHeaders, progress,
             )
+            currentCoroutineContext().ensureActive()
+            checkPlaylistPermission()
+            if (verified == null) {
+                validateLocalVideo(partial)
+                docs.checkNameAvailable(partial, name)
+                updateActive(transfer) { it.copy(readyToPublishBytes = bytes) }
+            }
+            updateActive(transfer) {
+                checkPlaylistPermission()
+                val completed = recovered ?: docs.publish(partial, name).also { publishedHere = it }
+                checkPlaylistPermission()
+                it.copy(
+                    partialDocumentUri = null, readyToPublishBytes = null,
+                    item = it.item.copy(status = DownloadStatus.Completed, localFileUri = completed.toString(),
+                        downloadedBytes = bytes, totalBytes = bytes, errorMessage = null),
+                )
+            }
+        } catch (denied: PlaylistDownloadUnavailableException) {
+            // Only remove this transfer's temporary document, or one it published just now.
+            runCatching { DocumentsContract.deleteDocument(context.contentResolver, publishedHere ?: partial) }
+            updateActive(transfer) { it.copy(partialDocumentUri = null, readyToPublishBytes = null) }
+            throw denied
         }
     }
 
@@ -281,7 +300,7 @@ internal class AndroidDownloadScheduler(val context: Context) {
         updateActive(transfer) {
             val message = when {
                 it.item.folder == null -> error.message
-                error is DownloadHttpException || error is DownloadFormatException || error is DownloadFolderException ||
+                error is DownloadHttpException || error is DownloadFormatException || error is DownloadFolderException || error is PlaylistDownloadUnavailableException ||
                     error is DownloadNameConflictException -> error.message
                 else -> "Download interrupted. Check the connection and available space, then retry."
             }

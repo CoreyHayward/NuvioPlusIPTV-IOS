@@ -41,7 +41,7 @@ import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
-private sealed interface PlaylistDownloadSelection {
+internal sealed interface PlaylistDownloadSelection {
     data class Ready(
         val item: VodItem,
         val episode: VodEpisode?,
@@ -49,6 +49,7 @@ private sealed interface PlaylistDownloadSelection {
         val headers: Map<String, String>,
         val playlistName: String,
         val adult: Boolean,
+        val playlistSource: PlaylistDownloadSource? = null,
     ) : PlaylistDownloadSelection
 
     data class Blocked(val message: StringResource) : PlaylistDownloadSelection
@@ -117,7 +118,7 @@ internal fun rememberPlaylistDownloadAction(
     }
 }
 
-private suspend fun preparePlaylistDownload(
+internal suspend fun preparePlaylistDownload(
     uid: String,
     episodeId: String?,
     profileId: Int,
@@ -129,7 +130,7 @@ private suspend fun preparePlaylistDownload(
     val settings = LiveTvPreferences.currentSettings()
     val user = LiveTvPreferences.currentUserState()
     if (profileId != ProfileRepository.activeProfileId || playlist == null || !playlist.enabled ||
-        !playlist.importVod || playlist.isStalker || item.stalker != null ||
+        !playlist.importVod ||
         user.hidesVodCategory(category) || (item.kind == VodKind.SERIES) != (episodeId != null)
     ) return unavailable
     val adult = OnDemandRepository.isAdult(item)
@@ -140,10 +141,22 @@ private suspend fun preparePlaylistDownload(
     val episode = if (episodeId != null) {
         OnDemandRepository.info(item)?.episodes?.firstOrNull { it.id == episodeId } ?: return unavailable
     } else null
-    if (episode?.stalker != null || profileId != ProfileRepository.activeProfileId) return unavailable
-    val url = if (episode == null) OnDemandRepository.movieUrl(item) else episode.url
+    if (profileId != ProfileRepository.activeProfileId) return unavailable
+    val ref = if (episode == null) item.stalker else episode.stalker
+    val portal = if (playlist.isStalker) {
+        if (!playlistPortalDownloadsSupported() || ref == null ||
+            ref.kind !in setOf(com.nuvio.stalker.StalkerContentKind.VOD, com.nuvio.stalker.StalkerContentKind.SERIES)) return unavailable
+        val identity = com.nuvio.app.features.livetv.stalker.StalkerGateway.sourceIdentity(playlist)
+        if (ref.sourceIdentity != identity) return unavailable
+        PlaylistDownloadSource(profileId, item.uid, episode?.id, identity, category, adult, episode?.ext ?: item.ext ?: "mp4")
+            .takeIf(::playlistDownloadSourceAllowed) ?: return unavailable
+    } else {
+        if (ref != null) return unavailable
+        null
+    }
+    val url = portal?.placeholderUrl ?: if (episode == null) OnDemandRepository.movieUrl(item) else episode.url
     if (url.isNullOrBlank()) return unavailable
-    return PlaylistDownloadSelection.Ready(item, episode, url, OnDemandRepository.headersFor(item), playlist.name, adult)
+    return PlaylistDownloadSelection.Ready(item, episode, url, if (portal == null) OnDemandRepository.headersFor(item) else emptyMap(), playlist.name, adult, portal)
 }
 
 private suspend fun enqueuePlaylistDownload(
@@ -165,6 +178,7 @@ private suspend fun enqueuePlaylistDownload(
         title = title, logo = null, poster = poster, background = null,
         seasonNumber = episode?.season, episodeNumber = episode?.episode, episodeTitle = episode?.title,
         episodeThumbnail = episode?.image, stream = stream, folder = folder,
+        playlistSource = selection.playlistSource,
     ).toastMessage()
 }
 
@@ -181,7 +195,8 @@ private fun PlaylistDownloadConfirmation(
         val estimate = if (selection.episode == null) OnDemandRepository.cachedMovieSizeEstimate(selection.item)
             else selection.episode.estimatedBytes
         size = try {
-            probePlaylistDownloadSize(selection.url, selection.headers, estimate)
+            if (selection.playlistSource != null) estimate?.takeIf { it > 0 }?.let { PlaylistDownloadSize(it, estimated = true) }
+            else probePlaylistDownloadSize(selection.url, selection.headers, estimate)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (_: Exception) {

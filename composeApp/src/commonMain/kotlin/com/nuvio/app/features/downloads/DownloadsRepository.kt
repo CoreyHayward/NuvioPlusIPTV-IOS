@@ -3,6 +3,8 @@ package com.nuvio.app.features.downloads
 import com.nuvio.app.features.player.SubtitleRequestExtras
 import com.nuvio.app.features.player.addonSubtitleRequests
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.livetv.ondemand.PlaylistDownloadSource
+import com.nuvio.app.features.livetv.ondemand.playlistDownloadSourceAllowed
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -125,15 +127,18 @@ object DownloadsRepository {
         episodeThumbnail: String?,
         stream: StreamItem,
         folder: DownloadFolder? = null,
+        playlistSource: PlaylistDownloadSource? = null,
     ): DownloadEnqueueResult {
         ensureLoaded()
 
-        val sourceUrl = stream.playableDirectUrl
+        if (playlistSource != null && (folder == null || !playlistDownloadSourceAllowed(playlistSource)))
+            return DownloadEnqueueResult.UnsupportedFormat
+        val sourceUrl = (playlistSource?.placeholderUrl ?: stream.playableDirectUrl)
             ?.trim()
             ?.takeIf { it.isNotBlank() }
             ?: return DownloadEnqueueResult.MissingUrl
 
-        if (!sourceUrl.isSupportedDownloadUrl()) {
+        if (playlistSource == null && !sourceUrl.isSupportedDownloadUrl()) {
             return DownloadEnqueueResult.UnsupportedFormat
         }
 
@@ -186,14 +191,14 @@ object DownloadsRepository {
             providerName = stream.addonName,
             providerAddonId = stream.addonId,
             sourceUrl = sourceUrl,
-            sourceHeaders = sanitizeRequestHeaders(stream.behaviorHints.proxyHeaders?.request),
-            sourceResponseHeaders = sanitizeResponseHeaders(stream.behaviorHints.proxyHeaders?.response),
+            sourceHeaders = if (playlistSource == null) sanitizeRequestHeaders(stream.behaviorHints.proxyHeaders?.request) else emptyMap(),
+            sourceResponseHeaders = if (playlistSource == null) sanitizeResponseHeaders(stream.behaviorHints.proxyHeaders?.response) else emptyMap(),
             subtitleRequests = if (folder != null) emptyList() else addonSubtitleRequests(
                 type = contentType,
                 videoId = videoId,
                 extras = SubtitleRequestExtras.from(stream.behaviorHints, sourceUrl),
             ),
-            sourceSubtitles = stream.externalSubtitles,
+            sourceSubtitles = if (playlistSource == null) stream.externalSubtitles else emptyList(),
             localFileUri = null,
             fileName = fileName,
             status = DownloadStatus.Downloading,
@@ -203,6 +208,7 @@ object DownloadsRepository {
             createdAtEpochMs = now,
             updatedAtEpochMs = now,
             folder = folder,
+            playlistSource = playlistSource,
         )
 
         currentItems.add(0, item)
@@ -329,6 +335,11 @@ object DownloadsRepository {
     }
 
     private fun startDownload(item: DownloadItem) {
+        if (item.playlistSource?.let { !playlistDownloadSourceAllowed(it) } == true) {
+            mutateItem(item.id) { it.copy(status = DownloadStatus.Failed,
+                errorMessage = runBlocking { getString(Res.string.playlist_download_unavailable) }, updatedAtEpochMs = DownloadsClock.nowEpochMs()) }
+            return
+        }
         val request = DownloadPlatformRequest(item)
 
         val handle = DownloadsPlatformDownloader.start(
