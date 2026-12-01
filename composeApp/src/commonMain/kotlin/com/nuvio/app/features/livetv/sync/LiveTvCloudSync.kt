@@ -6,12 +6,15 @@ import com.nuvio.app.core.auth.AuthState
 import com.nuvio.app.core.network.ServerConfigurationRepository
 import com.nuvio.app.core.network.SupabaseProvider
 import com.nuvio.app.features.addons.httpRequestRaw
+import com.nuvio.app.features.livetv.data.LiveTvCodec
+import com.nuvio.app.features.livetv.data.LiveTvKeys
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.exportForSync
 import com.nuvio.app.features.livetv.data.optInt
 import com.nuvio.app.features.livetv.data.optJSONObject
+import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.livetv.data.parseObject
 import com.nuvio.app.features.livetv.data.syncHasSources
 import com.nuvio.app.features.livetv.model.LiveTvClock
@@ -58,6 +61,20 @@ enum class CloudPrompt {
 }
 
 enum class CloudChoice { UseSaved, Combine, Later }
+
+internal fun mergeCloudSetup(
+    base: JsonObject?,
+    localFull: JsonObject,
+    local: JsonObject,
+    remote: JsonObject,
+    removedHere: Set<String>,
+): JsonObject {
+    val hasLocalChannelSources =
+        LiveTvCodec.decodePlaylists(localFull.optJSONObject(LiveTvKeys.playlists)?.optString("v")).isNotEmpty() ||
+            LiveTvCodec.decodeEpgs(localFull.optJSONObject(LiveTvKeys.epgs)?.optString("v")).isNotEmpty()
+    if (!hasLocalChannelSources && removedHere.isEmpty()) return remote
+    return LiveTvDriveSync.merge(base, local, remote, localWinsWithoutBase = false, removedHere = removedHere)
+}
 
 /**
  * Keeps the Live TV setup the same on every device signed in to the same Nuvio account (the TV app
@@ -415,7 +432,13 @@ internal object LiveTvCloudSync {
                 }
                 remote is Remote.Found && usable(remote.data) -> {
                     val remoteView = SyncParts.strip(remote.data)
-                    val merged = drive.merge(readBase(uid), SyncParts.freshen(local, remoteView), remoteView, false, removedHere)
+                    val merged = mergeCloudSetup(
+                        base = readBase(uid),
+                        localFull = localFull,
+                        local = SyncParts.freshen(local, remoteView),
+                        remote = remoteView,
+                        removedHere = removedHere,
+                    )
                     val changedHere = merged.toString() != local.toString()
                     if (changedHere) {
                         val keys = (merged.keys + local.keys).filter { merged[it] != local[it] }

@@ -200,9 +200,13 @@ data class LiveTvSportsRoute(override val title: String = "") : AppRoute {
 }
 
 @Serializable
-data class LiveTvSportsGameRoute(val eventId: String, override val title: String = "") : AppRoute {
+data class LiveTvSportsGameRoute(
+    val eventId: String,
+    override val title: String = "",
+    val destinationTabName: String? = null,
+) : AppRoute {
     override val preferredTabName: String
-        get() = "LiveTv"
+        get() = destinationTabName ?: "LiveTv"
 }
 
 @Serializable

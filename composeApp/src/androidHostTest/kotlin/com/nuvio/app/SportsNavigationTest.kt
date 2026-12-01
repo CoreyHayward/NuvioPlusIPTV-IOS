@@ -16,23 +16,29 @@ class SportsNavigationTest {
     fun sportsHasAStableNameAndSitsImmediatelyAfterLiveTv() {
         val tabs = AppScreenTab.entries
         assertEquals(AppScreenTab.Sports, tabs[tabs.indexOf(AppScreenTab.LiveTv) + 1])
+        assertEquals(AppScreenTab.LiveTv, AppScreenTab.fromName("LiveTv"))
+        assertEquals(AppScreenTab.LiveTv, AppScreenTab.fromName("livetv"))
         assertEquals(AppScreenTab.Sports, AppScreenTab.fromName("Sports"))
         assertEquals(AppScreenTab.Sports, AppScreenTab.fromName("sports"))
+        assertEquals(NativeNavigationTab.LiveTv, NativeNavigationTab.fromName("LiveTv"))
         assertEquals(NativeNavigationTab.Sports, NativeNavigationTab.fromName("Sports"))
         for (tab in tabs) assertEquals(tab, tab.toNativeNavigationTab().toAppScreenTab())
     }
 
     @Test
-    fun hidingSelectedSportsFallsBackToLiveTvOrHome() {
-        assertEquals(AppScreenTab.LiveTv, sportsNavigationFallback(AppScreenTab.Sports, false, true))
-        assertEquals(AppScreenTab.Home, sportsNavigationFallback(AppScreenTab.Sports, false, false))
-        assertEquals(AppScreenTab.Sports, sportsNavigationFallback(AppScreenTab.Sports, true, false))
+    fun hiddenLiveTvAndSportsSelectionsFallBackToAnotherVisibleRoot() {
+        assertEquals(AppScreenTab.LiveTv, rootTabVisibilityFallback(AppScreenTab.Sports, true, false))
+        assertEquals(AppScreenTab.Home, rootTabVisibilityFallback(AppScreenTab.Sports, false, false))
+        assertEquals(AppScreenTab.Sports, rootTabVisibilityFallback(AppScreenTab.Sports, false, true))
+        assertEquals(AppScreenTab.Sports, rootTabVisibilityFallback(AppScreenTab.LiveTv, false, true))
+        assertEquals(AppScreenTab.Home, rootTabVisibilityFallback(AppScreenTab.LiveTv, false, false))
+        assertEquals(AppScreenTab.LiveTv, rootTabVisibilityFallback(AppScreenTab.LiveTv, true, false))
     }
 
     @Test
-    fun hidingSportsDoesNotChangeOtherRootSelections() {
-        for (tab in AppScreenTab.entries.filter { it != AppScreenTab.Sports }) {
-            assertEquals(tab, sportsNavigationFallback(tab, false, false))
+    fun hidingLiveTvAndSportsDoesNotChangeOtherRootSelections() {
+        for (tab in AppScreenTab.entries.filter { it != AppScreenTab.Sports && it != AppScreenTab.LiveTv }) {
+            assertEquals(tab, rootTabVisibilityFallback(tab, false, false))
         }
     }
 
@@ -62,11 +68,18 @@ class SportsNavigationTest {
     }
 
     @Test
-    fun hiddenSportsAndNativeShellRetainLegacySportsAccess() {
-        for ((showSports, native) in listOf(false to false, true to true)) {
+    fun visibleNativeSportsOpensItsOwnRootAndHiddenSportsKeepsLegacyAccess() {
+        for (native in listOf(false, true)) {
             val nav = NuvioNavigator(NavBackStack<NavKey>(TabsRoute))
             var selected = AppScreenTab.Home
-            nav.openSportsRoot(showSports, native, "Sports") { selected = it }
+            nav.openSportsRoot(true, native, "Sports") { selected = it }
+            assertEquals(AppScreenTab.Sports, selected)
+            assertEquals(TabsRoute, nav.currentRoute)
+        }
+        for (native in listOf(false, true)) {
+            val nav = NuvioNavigator(NavBackStack<NavKey>(TabsRoute))
+            var selected = AppScreenTab.Home
+            nav.openSportsRoot(false, native, "Sports") { selected = it }
             assertEquals(AppScreenTab.LiveTv, selected)
             assertEquals(LiveTvSportsRoute("Sports"), nav.currentRoute)
         }
@@ -75,5 +88,16 @@ class SportsNavigationTest {
         nav.openSportsGameNotification("hidden", "Sports", false, false) { selected = it }
         assertEquals(AppScreenTab.LiveTv, selected)
         assertEquals(listOf(TabsRoute, LiveTvSportsGameRoute("hidden", "Sports")), nav.routes)
+    }
+
+    @Test
+    fun nativeSportsNotificationSelectsSportsAndTargetsItsStack() {
+        val nav = NuvioNavigator(NavBackStack<NavKey>(TabsRoute))
+        var selected = AppScreenTab.Home
+
+        nav.openSportsGameNotification("game", "Sports", true, true) { selected = it }
+
+        assertEquals(AppScreenTab.Sports, selected)
+        assertEquals("Sports", (nav.currentRoute as LiveTvSportsGameRoute).preferredTabName)
     }
 }

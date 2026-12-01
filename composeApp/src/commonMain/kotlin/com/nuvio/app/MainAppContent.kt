@@ -31,6 +31,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -70,6 +71,7 @@ import com.nuvio.app.core.sync.ProfileSettingsSync
 import com.nuvio.app.core.sync.SyncManager
 import com.nuvio.app.core.ui.DisintegrationRequestController
 import com.nuvio.app.core.ui.NativeTabBridge
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.core.ui.NuvioCardDepthSurface
 import com.nuvio.app.core.ui.NuvioContinueWatchingActionSheet
@@ -240,7 +242,7 @@ internal fun MainAppContent(
     onGoBack: (() -> Unit)? = null,
     onReplace: ((AppRoute) -> Unit)? = null,
     onActivate: ((AppScreenTab) -> Unit)? = null,
-    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String) -> Unit)? = null,
+    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String, liveTv: String, sports: String, showLiveTv: Boolean, showSports: Boolean) -> Unit)? = null,
     appGateController: AppGateController? = null,
     onRootContentReady: ((Boolean) -> Unit)? = null,
     onSwitchProfile: () -> Unit = {},
@@ -286,6 +288,7 @@ internal fun MainAppContent(
         val coroutineScope = rememberCoroutineScope()
         var liveChannelOpenJob by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
         var selectedTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
+        val latestSelectedTab by rememberUpdatedState(selectedTab)
         var searchFocusRequestCount by remember { mutableStateOf(0) }
         val homeScrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
         val searchScrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
@@ -392,6 +395,10 @@ internal fun MainAppContent(
     val nativeTabProfileTitle = stringResource(Res.string.compose_nav_profile)
     val nativeSwitchProfileTitle = stringResource(Res.string.compose_settings_root_switch_profile_title)
     val nativeAddProfileTitle = stringResource(Res.string.compose_profile_add_profile)
+    val nativeTabLiveTvTitle = stringResource(Res.string.livetv_title)
+    val nativeTabSportsTitle = stringResource(Res.string.livetv_sports)
+    val liveTvSettings by remember { LiveTvPreferences.settings }.collectAsStateWithLifecycle()
+    val sportsSettings by SportsRepository.settings.collectAsStateWithLifecycle()
     val homescreenSettingsTitle = stringResource(Res.string.compose_settings_page_homescreen)
     val metaScreenSettingsTitle = stringResource(Res.string.compose_settings_page_meta_screen)
     val continueWatchingSettingsTitle = stringResource(Res.string.compose_settings_page_continue_watching)
@@ -484,14 +491,20 @@ internal fun MainAppContent(
     ) {
         NativeTabBridge.requestedTabs.collectLatest { requestedTab ->
             val requestedAppTab = requestedTab.toAppScreenTab()
-            if (
-                useNativeNavigation &&
-                currentRoute is TabsRoute &&
-                requestedAppTab == selectedTab
-            ) {
-                handleRootTabClick(requestedAppTab)
+            if (useNativeNavigation) {
+                val selection = resolveNativeRootTabSelection(
+                    currentRouteIsRoot = currentRoute is TabsRoute,
+                    selectedTab = latestSelectedTab,
+                    requestedTab = requestedAppTab,
+                )
+                if (selection.isReselection) {
+                    if (initialTab == requestedAppTab) {
+                        handleRootTabClick(selection.selectedTab)
+                    }
+                } else if (selection.selectedTab != selectedTab) {
+                    selectedTab = selection.selectedTab
+                }
             } else if (
-                !useNativeNavigation &&
                 liquidGlassNativeTabBarSupported &&
                 liquidGlassNativeTabBarEnabled
             ) {
@@ -507,6 +520,10 @@ internal fun MainAppContent(
         nativeTabProfileTitle,
         nativeSwitchProfileTitle,
         nativeAddProfileTitle,
+        nativeTabLiveTvTitle,
+        nativeTabSportsTitle,
+        liveTvSettings.showInSidebar,
+        sportsSettings.showInSidebar,
         onTabTitles,
     ) {
         NativeTabBridge.publishTabTitles(
@@ -522,6 +539,10 @@ internal fun MainAppContent(
             nativeTabProfileTitle,
             nativeSwitchProfileTitle,
             nativeAddProfileTitle,
+            nativeTabLiveTvTitle,
+            nativeTabSportsTitle,
+            liveTvSettings.showInSidebar,
+            sportsSettings.showInSidebar,
         )
     }
 
