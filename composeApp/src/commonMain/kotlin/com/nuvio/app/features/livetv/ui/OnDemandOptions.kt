@@ -56,6 +56,8 @@ internal fun OnDemandOptionsDialog(onDismiss: () -> Unit, onManageGroups: (() ->
                 SettingsSwitchRow(title = stringResource(Res.string.livetv_vod_play_direct), description = stringResource(Res.string.livetv_vod_play_direct_description),
                     checked = settings.onDemandPlayDirect, isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(onDemandPlayDirect = on) } })
                 SettingsGroupDivider(isTablet = false)
+                OnDemandArtworkOptionsContent()
+                SettingsGroupDivider(isTablet = false)
                 SettingsSwitchRow(title = stringResource(Res.string.livetv_vod_search_live), description = null,
                     checked = settings.onDemandSearchLive, isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(onDemandSearchLive = on) } })
                 SettingsGroupDivider(isTablet = false)

@@ -206,7 +206,7 @@ internal fun LiveTvPreferencesStore.importFromSync(
     // Validate before native VPN restore or any preference changes.
     UsenetBackupCompatibility.validate(data)
     portable.forEach { (key, entry) ->
-        if (key in MobileSetupSettings.seekKeys || key.startsWith(MobileSetupSettings.PREFIX)) {
+        if (key == LiveTvKeys.onDemandArtworkSource || key in MobileSetupSettings.seekKeys || key.startsWith(MobileSetupSettings.PREFIX)) {
             require(entry is JsonObject && MobileSetupSettings.validEntry(key, entry)) { "Invalid mobile setup preference" }
         }
     }

@@ -118,7 +118,10 @@ internal object DeviceLocalSettingsBackup {
 internal fun LiveTvPreferencesStore.withDeviceSettingsBackup(data: JsonObject): JsonObject {
     val settings = currentSettings()
     val confirmed = (rawDevice.value["recording_retention_confirmed_days"] as? PrefValue.Int)?.value
-    return DeviceLocalSettingsBackup.export(data, rawData.value, settings.recordingOptimization,
+    val explicit = JsonObject(data + (LiveTvKeys.onDemandArtworkSource to buildJsonObject {
+        put("t", "str"); put("v", settings.onDemandArtworkSource)
+    }))
+    return DeviceLocalSettingsBackup.export(explicit, rawData.value, settings.recordingOptimization,
         settings.recordingKeepDays.takeIf { it == confirmed } ?: 0)
 }
 
