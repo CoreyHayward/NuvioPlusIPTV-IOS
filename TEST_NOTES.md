@@ -15,6 +15,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Guide (from bArKEr): rename a playlist from its heading's menu (no re-download); a channel's details can check which of its other feeds are working (Check alternatives)
 - Fixes (from bArKEr): some OpenVPN profiles that were refused now import; playback that stopped after the VPN dropped restarts once the VPN is back; some broken HLS channels now play; picture no longer squashed/stretched on some HD channels
 - Tablets (from bArKEr): extra Multiview layouts in landscape, and a pane can be made full size and back with Back
+- Live TV: a channel that freezes (no error, picture stuck) is reloaded after 15 s; if it freezes again within 3 minutes, or never starts twice, it moves to a backup feed of the same station (as on the TV). Needs Reconnect automatically on; the backup also needs the backup channel switch
+- Pause and rewind: live HLS channels are saved in the quality you were watching instead of always the top quality, so the saved copy keeps up on slower internet (as on the TV)
 
 ## Recordings
 - Catch-up saves that fail because the phone is out of space now say so straight away, instead of quietly trying again every half hour
@@ -36,3 +38,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - On Demand (from bArKEr): Tidy View (Trending, Popular, Top Rated, Genres, Directors) in On Demand Options; Artwork choice (TMDB / My addons / Provider); Shuffle sort that keeps its order while scrolling; choose where search looks and whether a title plays straight from your provider; Stalker movies and episodes can be downloaded
 - Home rows (from bArKEr): an existing Channels / Sports / On Demand row's source can be changed in its edit sheet
 - Backups (from bArKEr): exporting a setup keeps options like Clean On Demand group names; phone-only buffer choices aren't copied from a TV by sync
+- On Demand Tidy View: an Adult folder at the end of Genres (as on the TV), with a lock while parental controls lock adult content; the PIN opens it and also opens adult groups on the normal On Demand page until the app is closed. Hold it to hide it like the other folders
+- The new texts from bArKEr's phone PRs (and Adult) are translated into all the app's languages
