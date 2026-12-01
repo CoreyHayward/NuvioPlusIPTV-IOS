@@ -1769,7 +1769,7 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
             options = VodSort.entries.map { it to it.label },
             selected = VodSort.parse(settings.vodDefaultSort) ?: VodSort.DEFAULT,
             onDismiss = close,
-        ) { v -> update { it.copy(vodDefaultSort = v.name) } }
+        ) { v -> update { it.copy(vodDefaultSort = VodSort.encode(v)) } }
         LiveDialog.RecordPre -> ChoiceDialog(
             title = stringResource(Res.string.livetv_rec_padding_pre),
             options = PADDING_MINUTES.map { it to minutesLabel(it) },

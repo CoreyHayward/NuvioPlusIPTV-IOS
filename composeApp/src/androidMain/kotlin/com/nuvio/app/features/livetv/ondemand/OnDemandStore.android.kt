@@ -233,7 +233,7 @@ internal actual object OnDemandStore {
         return out
     }
 
-    actual fun items(kind: VodKind, category: VodCategory?, excludeCategories: Set<String>, limit: Int, offset: Int, sort: VodSort, merge: Boolean): List<VodItem> {
+    actual fun items(kind: VodKind, category: VodCategory?, excludeCategories: Set<String>, limit: Int, offset: Int, sort: VodSort, merge: Boolean, seed: Long): List<VodItem> {
         val where = StringBuilder("kind = ?")
         val args = arrayListOf(kind.key)
         if (category != null) {
@@ -248,7 +248,7 @@ internal actual object OnDemandStore {
             }
         }
         if (hideForeign) where.append(" AND fl IS NULL")
-        val order = sort.orderBy("rowid")
+        val order = sort.orderBy("rowid", seed)
         val group = if (merge) " GROUP BY $VOD_DUP_KEY" else ""
         val copies = if (merge) ", COUNT(*) AS copies" else ""
         // A fixed last tie-break: titles that sort the same must come back in the same order on
@@ -257,7 +257,7 @@ internal actual object OnDemandStore {
         return query("SELECT *$copies FROM items WHERE $where$group ORDER BY $order, $tieBreak LIMIT $limit OFFSET $offset", args)
     }
 
-    actual fun search(kind: VodKind, text: String, excludeCategories: Set<String>, limit: Int, sort: VodSort, merge: Boolean): List<VodItem> {
+    actual fun search(kind: VodKind, text: String, excludeCategories: Set<String>, limit: Int, sort: VodSort, merge: Boolean, seed: Long): List<VodItem> {
         val words = VodTitles.normalizeWords(text)
         if (words.isEmpty()) return emptyList()
         val result = runCatching {
@@ -278,7 +278,7 @@ internal actual object OnDemandStore {
             val first = if (sort == VodSort.DEFAULT && starts.isNotEmpty()) "(rowid IN (${starts.joinToString(",")})) DESC, " else ""
             val foreign = if (hideForeign) " AND fl IS NULL" else ""
             query(
-                "SELECT *$copies FROM items WHERE rowid IN (${ids.joinToString(",")})$foreign$group ORDER BY $first${sort.orderBy("length(name)")} LIMIT $limit",
+                "SELECT *$copies FROM items WHERE rowid IN (${ids.joinToString(",")})$foreign$group ORDER BY $first${sort.orderBy("length(name)", seed)} LIMIT $limit",
                 emptyList()
             )
         }.getOrElse {
@@ -289,7 +289,7 @@ internal actual object OnDemandStore {
             if (hideForeign) where.append(" AND fl IS NULL")
             val group = if (merge) " GROUP BY $VOD_DUP_KEY" else ""
             val copies = if (merge) ", COUNT(*) AS copies" else ""
-            query("SELECT *$copies FROM items WHERE $where$group ORDER BY ${sort.orderBy("length(name)")} LIMIT $limit", args)
+            query("SELECT *$copies FROM items WHERE $where$group ORDER BY ${sort.orderBy("length(name)", seed)} LIMIT $limit", args)
         }
         return result.filter { "${it.kind.key}:${it.playlistId}:${it.categoryId}" !in excludeCategories }
     }
