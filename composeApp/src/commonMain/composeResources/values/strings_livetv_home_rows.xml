@@ -105,4 +105,7 @@
     <string name="home_rows_recordings_title">Recordings</string>
     <string name="home_rows_pick_recordings_hint">Shows you’ve recorded from Live TV, newest first</string>
     <string name="home_rows_options_saved_subtitle">Saved row</string>
+
+    <string name="home_rows_source_unavailable">Saved source unavailable</string>
+    <string name="home_rows_source_unavailable_hint">Your saved source is kept until you choose another.</string>
 </resources>

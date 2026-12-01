@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -25,12 +26,16 @@ import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
+import androidx.compose.material3.RadioButtonDefaults
 import androidx.compose.material3.Switch
 import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -39,6 +44,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -50,14 +56,13 @@ import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.ChannelGroup
-import com.nuvio.app.features.livetv.ondemand.OnDemandGroups
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.ondemand.VodKind
 import com.nuvio.app.features.livetv.ondemand.VodCategory
 import com.nuvio.app.features.livetv.parental.ParentalControls
-import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.ui.LiveTvViewState
 import kotlinx.coroutines.launch
@@ -123,6 +128,8 @@ import nuvio.composeapp.generated.resources.home_rows_sort_ending
 import nuvio.composeapp.generated.resources.home_rows_sort_number
 import nuvio.composeapp.generated.resources.home_rows_sort_yours
 import nuvio.composeapp.generated.resources.home_rows_sports_heading
+import nuvio.composeapp.generated.resources.home_rows_source_unavailable
+import nuvio.composeapp.generated.resources.home_rows_source_unavailable_hint
 import nuvio.composeapp.generated.resources.home_rows_tap_full
 import nuvio.composeapp.generated.resources.home_rows_tap_guide
 import nuvio.composeapp.generated.resources.home_rows_tap_page
@@ -134,16 +141,37 @@ import nuvio.composeapp.generated.resources.home_rows_web_done
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 
-/** One thing a row can show, in a pick list. */
-private data class RowChoice(val source: String, val title: String, val detail: String? = null, val label: String = "", val heading: Boolean = false)
+private typealias RowChoice = HomeRowSourceChoice
 
 /** The lists that open from Add a row (and from a row's options, to change what it shows). */
-private enum class Picker { PLAYLIST_GROUP, MY_GROUP, SPORTS, VOD_GROUP, VOD_RECENT }
+private enum class Picker { PLAYLIST_GROUP, MY_GROUP, SPORTS, VOD_GROUP, VOD_RECENT, EDIT_CHANNELS, EDIT_SPORTS, EDIT_VOD }
+
+/** An old sheet must never save a copied row ID into the profile opened after it. */
+private class HomeRowSheetOwner(val profile: Int) {
+    var present = true
+    var closing = false
+    fun canEdit(): Boolean = present && !closing && profile > 0 && LiveTvPreferences.activeProfile.value == profile
+}
+
+@Composable
+private fun rememberHomeRowSheetOwner(onDismiss: () -> Unit): HomeRowSheetOwner {
+    val owner = remember { HomeRowSheetOwner(LiveTvPreferences.activeProfile.value) }
+    val activeProfile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    DisposableEffect(owner) { onDispose { owner.present = false } }
+    LaunchedEffect(activeProfile) {
+        if (activeProfile != owner.profile && owner.present) {
+            owner.closing = true
+            onDismiss()
+        }
+    }
+    return owner
+}
 
 /** Add a row: Live TV, Sports or On Demand. A pick adds the row to the top of Home. */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeRowAddSheet(onDismiss: () -> Unit) {
+    val owner = rememberHomeRowSheetOwner(onDismiss)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val tokens = MaterialTheme.nuvio
@@ -151,13 +179,18 @@ internal fun HomeRowAddSheet(onDismiss: () -> Unit) {
     // Live TV, Sports and On Demand rows only show while Live TV is on; Downloaded and Recordings always.
     val liveTvOn = LiveTvPreferences.settings.collectAsStateWithLifecycle().value.showInSidebar
     fun add(row: HomeLiveRow) {
-        HomeLiveRows.add(row)
+        if (!owner.canEdit()) return
+        HomeLiveRows.add(row, owner.profile)
+        owner.closing = true
         scope.launch {
             NuvioToastController.show(getString(Res.string.home_rows_added))
-            dismissNuvioBottomSheet(sheetState) { onDismiss() }
+            dismissNuvioBottomSheet(sheetState) { if (owner.present) onDismiss() }
         }
     }
-    NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
+    NuvioModalBottomSheet(onDismissRequest = {
+        if (owner.present && !owner.closing) { owner.closing = true; onDismiss() }
+    }, sheetState = sheetState) {
+        PlatformBackHandler(enabled = picker != null) { picker = null }
         val open = picker
         if (open != null) {
             RowPicker(open, onBack = { picker = null }) { choice ->
@@ -224,6 +257,7 @@ internal fun HomeRowAddSheet(onDismiss: () -> Unit) {
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
+    val owner = rememberHomeRowSheetOwner(onDismiss)
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val tokens = MaterialTheme.nuvio
@@ -232,12 +266,31 @@ internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
     var draft by remember(row.id) { mutableStateOf(row) }
     var picker by remember { mutableStateOf<Picker?>(null) }
     var sourceName by remember(row.id) { mutableStateOf<String?>(null) }
-    fun close(then: () -> Unit = {}) { scope.launch { dismissNuvioBottomSheet(sheetState) { onDismiss(); then() } } }
-    NuvioModalBottomSheet(onDismissRequest = { HomeLiveRows.update(draft); onDismiss() }, sheetState = sheetState) {
+    fun close(save: () -> Unit) {
+        if (!owner.canEdit()) return
+        owner.closing = true
+        scope.launch {
+            dismissNuvioBottomSheet(sheetState) {
+                if (owner.present) {
+                    if (LiveTvPreferences.activeProfile.value == owner.profile) save()
+                    onDismiss()
+                }
+            }
+        }
+    }
+    NuvioModalBottomSheet(onDismissRequest = {
+        if (owner.present && !owner.closing) {
+            owner.closing = true
+            if (LiveTvPreferences.activeProfile.value == owner.profile) HomeLiveRows.update(draft, owner.profile)
+            onDismiss()
+        }
+    }, sheetState = sheetState) {
+        // This handler belongs to the sheet's dialog, before Material/native dismissal hides it.
+        PlatformBackHandler(enabled = picker != null) { picker = null }
         val open = picker
         if (open != null) {
-            RowPicker(open, onBack = { picker = null }) { choice ->
-                draft = draft.copy(source = choice.source, label = choice.label.ifBlank { draft.label })
+            RowPicker(open, currentSource = draft.source, onBack = { picker = null }) { choice ->
+                draft = withHomeRowSource(draft, choice)
                 sourceName = choice.title
                 picker = null
             }
@@ -271,7 +324,7 @@ internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
                 HomeLiveRow.KIND_CHANNELS -> {
                     val from = sourceName ?: names[row.id]?.takeIf { draft.source == row.source } ?: draft.source.substringAfter("::")
                     ChoiceRow(stringResource(Res.string.home_rows_option_channels), from, more = true) {
-                        picker = if (draft.source.startsWith(ChannelGroup.CUSTOM_PREFIX)) Picker.MY_GROUP else Picker.PLAYLIST_GROUP
+                        picker = Picker.EDIT_CHANNELS
                     }
                     OptionChips(
                         stringResource(Res.string.home_rows_option_sort),
@@ -289,11 +342,11 @@ internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
                     SwitchRow(stringResource(Res.string.home_rows_option_hide_empty), stringResource(Res.string.home_rows_option_hide_empty_hint), draft.hidePlaceholders) {
                         draft = draft.copy(hidePlaceholders = it)
                     }
-                    PlaylistNamesSwitch(settings.homeRowPlaylistNames)
+                    PlaylistNamesSwitch(settings.homeRowPlaylistNames, owner::canEdit)
                 }
                 HomeLiveRow.KIND_SPORTS -> {
                     val from = sourceName ?: names[row.id]?.takeIf { draft.source == row.source && row.title.isBlank() } ?: produceSportsName(draft.source)
-                    ChoiceRow(stringResource(Res.string.home_rows_option_sports), from, more = true) { picker = Picker.SPORTS }
+                    ChoiceRow(stringResource(Res.string.home_rows_option_sports), from, more = true) { picker = Picker.EDIT_SPORTS }
                     OptionChips(
                         stringResource(Res.string.home_rows_option_tap),
                         listOf("page" to stringResource(Res.string.home_rows_tap_page), "play" to stringResource(Res.string.home_rows_tap_play)),
@@ -309,19 +362,19 @@ internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
                 else -> {
                     val from = sourceName ?: draft.label.ifBlank { names[row.id].orEmpty() }
                     ChoiceRow(stringResource(Res.string.home_rows_option_vod), from, more = true) {
-                        picker = if (draft.source.startsWith(HomeLiveRow.VOD_GROUP_PREFIX)) Picker.VOD_GROUP else Picker.VOD_RECENT
+                        picker = Picker.EDIT_VOD
                     }
-                    PlaylistNamesSwitch(settings.homeRowPlaylistNames)
+                    PlaylistNamesSwitch(settings.homeRowPlaylistNames, owner::canEdit)
                 }
             }
             Row(
                 Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
             ) {
-                TextButton(onClick = { close { HomeLiveRows.remove(row.id) } }, modifier = Modifier.weight(1f)) {
+                TextButton(onClick = { close { HomeLiveRows.remove(row.id, owner.profile) } }, modifier = Modifier.weight(1f)) {
                     Text(stringResource(Res.string.home_rows_option_remove), color = tokens.colors.danger)
                 }
-                TextButton(onClick = { val d = draft; close { HomeLiveRows.update(d) } }, modifier = Modifier.weight(1f)) {
+                TextButton(onClick = { val d = draft; close { HomeLiveRows.update(d, owner.profile) } }, modifier = Modifier.weight(1f)) {
                     Text(stringResource(Res.string.home_rows_web_done), color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold)
                 }
             }
@@ -336,9 +389,9 @@ private fun produceSportsName(source: String): String {
 }
 
 @Composable
-private fun PlaylistNamesSwitch(on: Boolean) {
+private fun PlaylistNamesSwitch(on: Boolean, canEdit: () -> Boolean) {
     SwitchRow(stringResource(Res.string.home_rows_playlist_names), stringResource(Res.string.home_rows_playlist_names_hint), on) { v ->
-        LiveTvPreferences.updateSettings { it.copy(homeRowPlaylistNames = v) }
+        if (canEdit()) LiveTvPreferences.updateSettings { it.copy(homeRowPlaylistNames = v) }
     }
 }
 
@@ -355,12 +408,12 @@ private fun ShapeChips(row: HomeLiveRow, onChange: (HomeLiveRow) -> Unit) {
 // ------------------------------------------------------------------ pick lists
 
 @Composable
-private fun RowPicker(picker: Picker, onBack: () -> Unit, onPick: (RowChoice) -> Unit) {
-    val tokens = MaterialTheme.nuvio
+private fun RowPicker(picker: Picker, currentSource: String? = null, onBack: () -> Unit, onPick: (RowChoice) -> Unit) {
     val list by LiveTvViewState.list.collectAsStateWithLifecycle()
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val unlocked by ParentalControls.unlocked.collectAsStateWithLifecycle()
     val sportsSettings by SportsRepository.settings.collectAsStateWithLifecycle()
     val version by OnDemandRepository.version.collectAsStateWithLifecycle()
     val moviesLabel = stringResource(Res.string.home_rows_vod_movies)
@@ -375,50 +428,51 @@ private fun RowPicker(picker: Picker, onBack: () -> Unit, onPick: (RowChoice) ->
             Picker.SPORTS -> Res.string.home_rows_pick_sports_one_title
             Picker.VOD_GROUP -> Res.string.home_rows_pick_vod_group_title
             Picker.VOD_RECENT -> Res.string.home_rows_pick_vod_recent
+            Picker.EDIT_CHANNELS -> Res.string.home_rows_option_channels
+            Picker.EDIT_SPORTS -> Res.string.home_rows_option_sports
+            Picker.EDIT_VOD -> Res.string.home_rows_option_vod
         },
     )
     val names = remember(playlists) { playlists.associate { it.id to it.name } }
     val vodCategories by produceState(emptyList<VodCategory>(), picker, version) {
-        value = if (picker == Picker.VOD_GROUP) VodKind.entries.flatMap { OnDemandRepository.categories(it) } else emptyList()
+        value = if (picker == Picker.VOD_GROUP || picker == Picker.EDIT_VOD) VodKind.entries.flatMap { OnDemandRepository.categories(it) } else emptyList()
     }
-    val vodChoices = remember(vodCategories, user, settings, moviesLabel, seriesLabel, playlists) {
-        val multi = playlists.size > 1
-        listOf(VodKind.MOVIE to moviesLabel, VodKind.SERIES to seriesLabel).flatMap { (kind, kindLabel) ->
-            OnDemandGroups.visible(vodCategories.filter { it.kind == kind }, user)
-                .filterNot { c -> ParentalControls.isLocked("vod:${c.uid}", c.name, settings, user.lockedGroups) }
-                .map { c ->
-                    RowChoice(
-                        source = HomeLiveRow.VOD_GROUP_PREFIX + c.uid,
-                        title = OnDemandGroups.name(c, user, settings),
-                        detail = listOfNotNull(kindLabel, names[c.playlistId]?.takeIf { multi }, c.count.toString()).joinToString(" · "),
-                        // Persist the provider name, so disabling cleanup restores it on Home.
-                        label = c.name,
-                    )
-                }
-        }
+    val vodChoices = remember(vodCategories, user, settings, unlocked, moviesLabel, seriesLabel, names) {
+        homeVodSourceChoices(vodCategories, user, settings, names, moviesLabel, seriesLabel)
     }
-    val choices: List<RowChoice> = when (picker) {
-        Picker.PLAYLIST_GROUP -> list.sections
-            .filter { !it.group.special && !it.group.locked && !it.group.id.startsWith(ChannelGroup.CUSTOM_PREFIX) }
-            .map { s -> RowChoice(s.group.id, s.group.title, listOfNotNull(s.group.sourceId?.let { names[it] }, s.channels.size.toString()).joinToString(" · ")) }
-        Picker.MY_GROUP -> list.sections
-            .filter { it.group.id.startsWith(ChannelGroup.CUSTOM_PREFIX) && !it.group.locked }
-            .map { s -> RowChoice(s.group.id, s.group.title, s.channels.size.toString()) }
-        Picker.SPORTS -> {
-            val leagues = SportsCatalog.ordered(sportsSettings).filter { SportsCatalog.shown(it, sportsSettings) }
-            val sports = leagues.map { it.sport }.distinct()
-            listOf(RowChoice("", sportsHeading, heading = true)) +
-                sports.map { RowChoice("sport:${it.name}", "${it.icon}  ${it.label}") } +
-                listOf(RowChoice("", leaguesHeading, heading = true)) +
-                leagues.map { RowChoice("league:${it.id}", "${it.sport.icon}  ${it.name}") }
-        }
+    val recentChoices = listOf(
+        RowChoice(HomeLiveRow.VOD_RECENT_MOVIES, moviesLabel),
+        RowChoice(HomeLiveRow.VOD_RECENT_SERIES, seriesLabel),
+        RowChoice(HomeLiveRow.VOD_CONTINUE, continueLabel),
+    )
+    val choices = keepUnavailableHomeSource(when (picker) {
+        Picker.PLAYLIST_GROUP -> homeChannelSourceChoices(list, names, customOnly = false)
+        Picker.MY_GROUP -> homeChannelSourceChoices(list, names, customOnly = true)
+        Picker.SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading)
         Picker.VOD_GROUP -> vodChoices
-        Picker.VOD_RECENT -> listOf(
-            RowChoice(HomeLiveRow.VOD_RECENT_MOVIES, moviesLabel),
-            RowChoice(HomeLiveRow.VOD_RECENT_SERIES, seriesLabel),
-            RowChoice(HomeLiveRow.VOD_CONTINUE, continueLabel),
-        )
-    }
+        Picker.VOD_RECENT -> recentChoices
+        Picker.EDIT_CHANNELS -> homeChannelSourceChoices(list, names,
+            favoritesLabel = stringResource(Res.string.home_rows_pick_favorites), recentLabel = stringResource(Res.string.home_rows_pick_recent))
+        Picker.EDIT_SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading,
+            stringResource(Res.string.home_rows_pick_sports_all))
+        Picker.EDIT_VOD -> recentChoices + vodChoices
+    }, currentSource, stringResource(Res.string.home_rows_source_unavailable), stringResource(Res.string.home_rows_source_unavailable_hint))
+    HomeRowSourcePanel(title, choices, currentSource,
+        stringResource(if (picker == Picker.VOD_GROUP) Res.string.home_rows_pick_vod_none else Res.string.home_rows_nothing_to_pick),
+        onBack, onPick)
+}
+
+/** Source selection is a nested page; Back leaves the draft source untouched. */
+@Composable
+internal fun HomeRowSourcePanel(
+    title: String,
+    choices: List<HomeRowSourceChoice>,
+    currentSource: String?,
+    emptyText: String,
+    onBack: () -> Unit,
+    onPick: (HomeRowSourceChoice) -> Unit,
+) {
+    val tokens = MaterialTheme.nuvio
     Column(Modifier.fillMaxWidth()) {
         Row(Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s4), verticalAlignment = Alignment.CenterVertically) {
             IconButton(onClick = onBack) {
@@ -428,19 +482,26 @@ private fun RowPicker(picker: Picker, onBack: () -> Unit, onPick: (RowChoice) ->
         }
         if (choices.isEmpty()) {
             Text(
-                stringResource(if (picker == Picker.VOD_GROUP) Res.string.home_rows_pick_vod_none else Res.string.home_rows_nothing_to_pick),
+                emptyText,
                 style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted,
                 modifier = Modifier.padding(NuvioTokens.Space.s16),
             )
         } else {
-            LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
-                items(choices, key = { if (picker == Picker.VOD_GROUP) it.source else it.source + "|" + it.title }) { c ->
-                    if (c.heading) SheetHeading(c.title)
-                    else ChoiceRow(c.title, c.detail, more = false) { onPick(c) }
-                }
-            }
+            HomeRowSourceList(choices, currentSource, onPick)
         }
         Spacer(Modifier.height(NuvioTokens.Space.s12))
+    }
+}
+
+/** The same touch list is used by the real sheet and its interaction regression tests. */
+@Composable
+internal fun HomeRowSourceList(choices: List<HomeRowSourceChoice>, currentSource: String?, onPick: (HomeRowSourceChoice) -> Unit) {
+    LazyColumn(Modifier.fillMaxWidth().heightIn(max = 560.dp)) {
+        items(choices, key = { if (it.heading) "heading:${it.title}" else "source:${it.source}" }) { choice ->
+            if (choice.heading) SheetHeading(choice.title)
+            else ChoiceRow(choice.title, choice.detail, more = false,
+                selected = currentSource?.let { it == choice.source }, enabled = choice.enabled) { onPick(choice) }
+        }
     }
 }
 
@@ -458,25 +519,29 @@ private fun SheetHeading(text: String) {
 }
 
 @Composable
-private fun ChoiceRow(title: String, detail: String?, more: Boolean, onClick: () -> Unit) {
+private fun ChoiceRow(title: String, detail: String?, more: Boolean, selected: Boolean? = null, enabled: Boolean = true, onClick: () -> Unit) {
     val tokens = MaterialTheme.nuvio
     Row(
-        Modifier.fillMaxWidth().heightIn(min = 56.dp).clickable(onClick = onClick)
+        Modifier.fillMaxWidth().heightIn(min = 56.dp)
+            .then(if (selected == null) Modifier.clickable(enabled = enabled, onClick = onClick)
+                else Modifier.selectable(selected = selected, enabled = enabled, role = Role.RadioButton, onClick = onClick))
             .padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
     ) {
         Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2)) {
-            Text(title, style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold,
+            Text(title, style = MaterialTheme.typography.bodyLarge, color = if (enabled) tokens.colors.textPrimary else tokens.colors.textMuted, fontWeight = FontWeight.SemiBold,
                 maxLines = 2, overflow = TextOverflow.Ellipsis)
             detail?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
-        Icon(
-            if (more) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.Add,
-            contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(NuvioTokens.Icon.md),
-        )
+        if (selected != null) RadioButton(selected = selected, onClick = null, enabled = enabled,
+            colors = RadioButtonDefaults.colors(selectedColor = tokens.colors.accent, unselectedColor = tokens.colors.textMuted))
+        else Icon(
+                if (more) Icons.AutoMirrored.Filled.KeyboardArrowRight else Icons.Filled.Add,
+                contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(NuvioTokens.Icon.md),
+            )
     }
 }
 

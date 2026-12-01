@@ -329,19 +329,25 @@ internal object HomeLiveRows {
         }
     }
 
-    fun add(row: HomeLiveRow) {
+    fun add(row: HomeLiveRow, expectedProfile: Int = prefs.activeProfile.value) {
         // A new row goes to the top of Home.
-        edit { it + row.copy(after = "") }
-        HomeCatalogSettingsRepository.placeAtTopWhenAdded(row.key)
+        if (edit(expectedProfile) { it + row.copy(after = "") }) {
+            HomeCatalogSettingsRepository.placeAtTopWhenAdded(row.key)
+        }
     }
 
-    fun update(row: HomeLiveRow) = edit { list -> list.map { if (it.id == row.id) row else it } }
+    fun update(row: HomeLiveRow, expectedProfile: Int = prefs.activeProfile.value) =
+        edit(expectedProfile) { list -> list.map { if (it.id == row.id) row else it } }
 
-    fun remove(id: String) = edit { list -> list.filterNot { it.id == id } }
+    fun remove(id: String, expectedProfile: Int = prefs.activeProfile.value) =
+        edit(expectedProfile) { list -> list.filterNot { it.id == id } }
 
     fun row(id: String): HomeLiveRow? = rows.value.firstOrNull { it.id == id }
 
     private fun edit(transform: (List<HomeLiveRow>) -> List<HomeLiveRow>) {
         prefs.editHomeRows { HomeLiveRow.encode(transform(HomeLiveRow.decode(it))) }
     }
+
+    private fun edit(expectedProfile: Int, transform: (List<HomeLiveRow>) -> List<HomeLiveRow>): Boolean =
+        prefs.editHomeRows(expectedProfile) { HomeLiveRow.encode(transform(HomeLiveRow.decode(it))) }
 }
