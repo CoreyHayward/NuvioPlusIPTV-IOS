@@ -288,10 +288,17 @@ class LiveTvBackupFileTest {
             put(LiveTvKeys.epgOffset, int(0))
             put(LiveTvKeys.catchupShift, int(0))
             put(LiveTvKeys.cleanVodGroupNames, bool(false))
-            // Explicit backups include the existing encoder choice even when untouched.
+            // Explicit backups also capture untouched device defaults; legacy TV keys above
+            // remain portable metadata and must not activate storage work on this phone.
             put("device_settings_v1", str(buildJsonObject {
                 put("version", 1)
-                put("liveTv", buildJsonObject { put(LiveTvKeys.recordingOptimization, str("OFF")) })
+                put("liveTv", buildJsonObject {
+                    put(LiveTvKeys.recordingOptimization, str("OFF"))
+                    put(LiveTvKeys.catchupCache, bool(false))
+                    put(LiveTvKeys.timeshiftEnabled, bool(false))
+                    put(LiveTvKeys.rewindAlways, bool(false))
+                    put(LiveTvKeys.timeshiftMinutes, int(10))
+                })
                 put("playback", JsonObject(emptyMap()))
             }.toString()))
         }

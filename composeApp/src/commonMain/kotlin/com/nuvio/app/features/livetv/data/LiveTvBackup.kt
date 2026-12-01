@@ -27,7 +27,7 @@ internal object LiveTvBackup {
      * and download status (last updated, errors, counts), which differs per device and changes
      * constantly.
      */
-    fun exportForSync(data: Map<String, PrefValue>): JsonObject = RecordingOptimizationBackup.forSync(buildJsonObject {
+    fun exportForSync(data: Map<String, PrefValue>): JsonObject = DeviceLocalSettingsBackup.forSync(buildJsonObject {
         data.forEach { (name, value) ->
             if (name in LiveTvKeys.SYNC_EXCLUDED) return@forEach
             val entry = when (value) {
@@ -84,7 +84,7 @@ internal object LiveTvBackup {
      * state: excluded keys stay as they are, and each source this device already had keeps its
      * download status. [Imported.changed] lists playlists whose address or login changed.
      */
-    fun importInto(local: Map<String, PrefValue>, data: JsonObject, restoreRecordingOptimization: Boolean = false): Imported {
+    fun importInto(local: Map<String, PrefValue>, data: JsonObject, restoreDeviceSettings: Boolean = false): Imported {
         UsenetBackupCompatibility.validate(data)
         val changed = HashSet<String>()
         val p = local.toMutableMap()
@@ -137,9 +137,7 @@ internal object LiveTvBackup {
                 }
             }
         }
-        if (restoreRecordingOptimization) RecordingOptimizationBackup.entries(data).forEach { (name, entry) ->
-            p[name] = (entry as JsonObject).optString("v")
-        }
+        if (restoreDeviceSettings) p.putAll(DeviceLocalSettingsBackup.values(data))
         return Imported(p, changed)
     }
 
@@ -202,9 +200,9 @@ internal fun LiveTvPreferencesStore.exportForSync(): JsonObject {
 internal fun LiveTvPreferencesStore.importFromSync(
     data: JsonObject,
     applyVpnBackup: Boolean = true,
-    restoreRecordingOptimization: Boolean = false,
+    restoreDeviceSettings: Boolean = false,
 ): Set<String> {
-    val portable = RecordingOptimizationBackup.forSync(data)
+    val portable = DeviceLocalSettingsBackup.forSync(data)
     // Validate before native VPN restore or any preference changes.
     UsenetBackupCompatibility.validate(data)
     portable.forEach { (key, entry) ->
@@ -217,12 +215,12 @@ internal fun LiveTvPreferencesStore.importFromSync(
     val preferences = if (usesPlatformVpnBackup && (nativeVpnRestored || !applyVpnBackup)) {
         JsonObject(portable.filterKeys { it != "vpn_profiles_v1" })
     } else portable
-    val incoming = if (restoreRecordingOptimization) JsonObject(preferences + RecordingOptimizationBackup.entries(data)) else preferences
+    val incoming = if (restoreDeviceSettings) JsonObject(preferences + DeviceLocalSettingsBackup.entries(data)) else preferences
     val fullSetup = LiveTvBackup.syncHasSources(preferences)
     var changed: Set<String> = emptySet()
     var nativeChoices = emptyMap<String, PrefValue>()
     editImported { p ->
-        val imported = LiveTvBackup.importInto(p, incoming, restoreRecordingOptimization)
+        val imported = LiveTvBackup.importInto(p, incoming, restoreDeviceSettings)
         changed = imported.changed
         val restored = imported.data.toMutableMap()
         for ((key, value) in imported.data) {
@@ -239,8 +237,8 @@ internal fun LiveTvPreferencesStore.importFromSync(
         }
         // A missing entry in an older backup is not a reset. Device-native preferences have
         // one owner; a platform that does not implement them can carry them opaquely.
-        nativeChoices = restored.filterKeys { it in preferences && !LiveTvKeys.isRecordingOptimizationKey(it) && ownsPlatformSetting(it) }
-        restored.keys.removeAll { !LiveTvKeys.isRecordingOptimizationKey(it) && ownsPlatformSetting(it) }
+        nativeChoices = restored.filterKeys { it in preferences && !LiveTvKeys.isDeviceLocalSettingKey(it) && ownsPlatformSetting(it) }
+        restored.keys.removeAll { !LiveTvKeys.isDeviceLocalSettingKey(it) && ownsPlatformSetting(it) }
         p.clear()
         p.putAll(restored)
         // A setup from an older version: its one-for-everything time shifts onto each source.

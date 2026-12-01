@@ -29,12 +29,12 @@ internal object MobileSetupSettings {
     fun isAppearanceKey(key: String): Boolean = key.startsWith(LAYOUT) || (key.startsWith(PREFIX) &&
         key.removePrefix(PREFIX).substringBefore("_profile_") in otherAppearance)
 
-    fun isPortableKey(key: String) = !LiveTvKeys.isRecordingOptimizationKey(key) &&
+    fun isPortableKey(key: String) = !LiveTvKeys.isDeviceLocalSettingKey(key) &&
         (key in seekKeys || key.startsWith(PREFIX) || key.startsWith("tv_setting_v1_"))
 
     /** An older client can carry an entry whose setting it doesn't implement. */
     fun hasChoices(data: JsonObject): Boolean = data.any { (key, item) ->
-        !LiveTvKeys.isRecordingOptimizationKey(key) && key != PREFIX + "update_channel" && (key != LAYOUT + LiveTvKeys.groupPlaylistHeadings ||
+        !LiveTvKeys.isDeviceLocalSettingKey(key) && key != PREFIX + "update_channel" && (key != LAYOUT + LiveTvKeys.groupPlaylistHeadings ||
             (item as? JsonObject)?.get("v") == JsonPrimitive(false)) &&
             (key in seekKeys || key.startsWith(PREFIX)) && item is JsonObject && validEntry(key, item)
     }
@@ -66,6 +66,6 @@ internal object MobileSetupSettings {
     fun isLocalLayout(key: String, defaults: Map<String, PrefValue>): Boolean {
         val base = key.replace(LiveTvKeys.PROFILE_SUFFIX, "")
         return base in defaults && base != LiveTvKeys.recordingStorage &&
-            !LiveTvKeys.isRecordingOptimizationKey(base) && SyncParts.partOf(base) == SyncPart.LOOK
+            !LiveTvKeys.isDeviceLocalSettingKey(base) && SyncParts.partOf(base) == SyncPart.LOOK
     }
 }
