@@ -49,7 +49,7 @@ internal object SportsChannelChecks {
     private var observers: Job? = null
     private var openingPlayback = 0
     private val queueState = lazy {
-        SportsProbeQueue(scope, SportsProbeHistory(), LiveTvClock::nowMs, { owner, channel -> authorized(owner, channel) },
+        SportsProbeQueue(scope, LiveChannelProbeEvidence.history, LiveTvClock::nowMs, { owner, channel -> authorized(owner, channel) },
             ::blocked, { preview?.channelKey }, ::check)
     }
     private val queue by queueState
@@ -102,20 +102,24 @@ internal object SportsChannelChecks {
     fun resume(eventId: String) { if (page?.eventId == eventId) queue.resume(eventId) }
 
     /** Ordinary live launches (including deep links) also get priority over a Sports preview. */
-    fun beginPlaybackOpen() { openingPlayback++ }
+    val previewActive: Boolean get() = preview != null
+    fun beginPlaybackOpen() { openingPlayback++; LiveChannelProbeLease.beginMediaOpen() }
     suspend fun awaitCheckClosure() {
-        if (!queueState.isInitialized()) return
-        val current = page
-        if (current != null) queue.stopAndJoin(current.eventId) else queue.pauseAndJoin()
+        if (queueState.isInitialized()) {
+            val current = page
+            if (current != null) queue.stopAndJoin(current.eventId) else queue.pauseAndJoin()
+        }
+        LiveChannelProbeLease.awaitClosure()
     }
     fun endPlaybackOpen(prepared: Boolean) {
         openingPlayback--
+        LiveChannelProbeLease.endMediaOpen()
         if (openingPlayback == 0 && !prepared) page?.let { resume(it.eventId) }
     }
 
     suspend fun pauseForPreview(eventId: String, channelKey: String) {
         preview = Preview(eventId, channelKey)
-        queue.pauseAndJoin()
+        LiveChannelProbeLease.withMediaReader { queue.pauseAndJoin() }
     }
 
     fun updatePreview(eventId: String, channelKey: String, ready: Boolean) {
@@ -146,7 +150,7 @@ internal object SportsChannelChecks {
     }
 
     private fun blocked(): Boolean {
-        if (openingPlayback > 0 || VideoPlaying.open.value > 0 || LiveTvRecorder.anyRecording()) return true
+        if (LiveChannelProbeLease.mediaBusy || openingPlayback > 0 || VideoPlaying.open.value > 0 || LiveTvRecorder.anyRecording()) return true
         val visiblePreview = preview ?: return false
         return visiblePreview.eventId != page?.eventId || !allowDuringPlayback || !visiblePreview.ready
     }
@@ -213,6 +217,16 @@ internal object SportsChannelChecks {
     }
 
     private suspend fun check(owner: SportsProbePage, channel: LiveChannel): SportsProbeResult {
+        val legacyAddon = channel.sourceId == SportsAddonSource.SOURCE_ID || com.nuvio.app.features.livetv.data.AddonChannels.isRef(channel.url)
+        // Existing addon JSON resolution uses a blocking upstream helper. Do not make normal
+        // playback wait for that legacy request: acquire strict ownership before media only.
+        if (legacyAddon) return checkOwned(owner, channel, leased = false)
+        return LiveChannelProbeLease.check(LiveChannelProbeOwner.Sports(owner.eventId, owner.profileId),
+            { authorized(owner, channel, strict = true) && !blocked() }) { checkOwned(owner, channel, leased = true) }
+            ?: SportsProbeResult(SportsProbeStatus.DEFERRED)
+    }
+
+    private suspend fun checkOwned(owner: SportsProbePage, channel: LiveChannel, leased: Boolean): SportsProbeResult {
         if (!authorized(owner, channel, strict = true) || blocked()) return SportsProbeResult(SportsProbeStatus.DEFERRED)
         if (channel.drm != null) return SportsProbeResult(SportsProbeStatus.PROTECTED)
         val started = TimeSource.Monotonic.markNow()
@@ -231,14 +245,25 @@ internal object SportsChannelChecks {
         if (request.streamType == "dash") return SportsProbeResult(SportsProbeStatus.UNVERIFIED)
         val remaining = budget - started.elapsedNow().inWholeMilliseconds
         if (remaining <= 0L) return SportsProbeResult(SportsProbeStatus.DEFERRED)
-        val first = probeSportsSource(SportsProbeSource(request.url, request.headers, request.streamType, request.mediaPolicy, remaining))
+        suspend fun probe(source: SportsProbeSource): SportsProbeResult {
+            suspend fun currentProbe(): SportsProbeResult {
+                currentCoroutineContext().ensureActive()
+                val left = budget - started.elapsedNow().inWholeMilliseconds
+                if (left <= 0 || !authorized(owner, channel, strict = true) || blocked()) return SportsProbeResult(SportsProbeStatus.DEFERRED)
+                return probeSportsSource(source.copy(checkTimeoutMs = minOf(left, source.checkTimeoutMs)))
+            }
+            return if (leased) currentProbe() else LiveChannelProbeLease.check(LiveChannelProbeOwner.Sports(owner.eventId, owner.profileId),
+                { authorized(owner, channel, strict = true) && !blocked() }) { currentProbe() }
+                ?: SportsProbeResult(SportsProbeStatus.DEFERRED)
+        }
+        val first = probe(SportsProbeSource(request.url, request.headers, request.streamType, request.mediaPolicy, remaining))
         // A link that doesn't say what kind of stream it is: tried as HLS too, like the player
         // does, instead of being reported as not working.
         if (first.detail != SPORTS_PROBE_UNKNOWN_FORMAT || request.streamType != null) return first
         val left = budget - started.elapsedNow().inWholeMilliseconds
         if (left < 1_500L) return first
         currentCoroutineContext().ensureActive()
-        val hls = probeSportsSource(SportsProbeSource(request.url, request.headers, "hls", request.mediaPolicy, left))
+        val hls = probe(SportsProbeSource(request.url, request.headers, "hls", request.mediaPolicy, left))
         return if (hls.detail == SPORTS_PROBE_UNKNOWN_FORMAT) first else hls
     }
 
@@ -267,6 +292,7 @@ internal object SportsChannelChecks {
         observers = scope.launch {
             fun <T> watch(flow: Flow<T>) = launch { flow.collect { queue.refresh() } }
             watch(VideoPlaying.open)
+            watch(LiveChannelProbeLease.mediaReaders)
             watch(LiveTvRecorder.recordings.map { recordings -> recordings.any { it.isRecording } }.distinctUntilChanged())
             watch(LiveTvPreferences.activeProfile)
             watch(ProfileRepository.state.map { it.activeProfile?.profileIndex }.distinctUntilChanged())

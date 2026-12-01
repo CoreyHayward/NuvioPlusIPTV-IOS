@@ -17,6 +17,7 @@ import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.nuvio.app.features.settings.AppIconPlatform
+import com.nuvio.app.features.livetv.sports.probe.LiveChannelProbeLease
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.Job
@@ -103,6 +104,7 @@ internal actual object RecordingPlatform {
 
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
     actual suspend fun download(url: String, headers: Map<String, String>, path: String, append: Boolean, shouldStop: () -> Boolean, mediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?, onProgress: (Long) -> Unit) =
+        LiveChannelProbeLease.withMediaReader {
         withContext(Dispatchers.IO) {
             val request = Request.Builder().url(url).apply { headers.forEach { (k, v) -> if (k.isNotBlank() && v.isNotBlank()) header(k, v) } }.get().build()
             val target = File(path)
@@ -173,11 +175,13 @@ internal actual object RecordingPlatform {
             } finally { cancellation?.dispose() }
         }
 
+        }
+
     private const val MAX_PLAYLIST_BYTES = 1024L * 1024
     private val HLS_TYPES = setOf("application/vnd.apple.mpegurl", "application/x-mpegurl", "application/mpegurl",
         "application/m3u8", "audio/mpegurl", "audio/x-mpegurl")
 
-    actual suspend fun fetchText(url: String, headers: Map<String, String>, mediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?): String = withContext(Dispatchers.IO) {
+    actual suspend fun fetchText(url: String, headers: Map<String, String>, mediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?): String = LiveChannelProbeLease.withMediaReader { withContext(Dispatchers.IO) {
         val request = Request.Builder().url(url).apply { headers.forEach { (k, v) -> if (k.isNotBlank() && v.isNotBlank()) header(k, v) } }.get().build()
         try {
             (mediaPolicy?.let(com.nuvio.app.features.livetv.stalker.StalkerMediaHttp::calls) ?: com.nuvio.vpn.android.VpnHttpClient.wrap(http)).newCall(request).execute().use { response ->
@@ -191,9 +195,9 @@ internal actual object RecordingPlatform {
         } catch (e: Exception) {
             throw IllegalStateException(describe(e), e)
         }
-    }
+    } }
 
-    actual suspend fun fetchTextAt(url: String, headers: Map<String, String>, mediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?): Pair<String, String> = withContext(Dispatchers.IO) {
+    actual suspend fun fetchTextAt(url: String, headers: Map<String, String>, mediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?): Pair<String, String> = LiveChannelProbeLease.withMediaReader { withContext(Dispatchers.IO) {
         val request = Request.Builder().url(url).apply { headers.forEach { (k, v) -> if (k.isNotBlank() && v.isNotBlank()) header(k, v) } }.get().build()
         try {
             (mediaPolicy?.let(com.nuvio.app.features.livetv.stalker.StalkerMediaHttp::calls) ?: com.nuvio.vpn.android.VpnHttpClient.wrap(http)).newCall(request).execute().use { response ->
@@ -208,7 +212,7 @@ internal actual object RecordingPlatform {
         } catch (e: Exception) {
             throw IllegalStateException(describe(e), e)
         }
-    }
+    } }
 
     private fun describe(e: Exception): String = when (e) {
         is UnknownHostException -> "Couldn't find the provider's server"

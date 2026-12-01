@@ -19,6 +19,14 @@ internal class GuideStations private constructor(
 ) {
     val isEmpty: Boolean get() = identities.isEmpty
 
+    /** Ranked original feeds only; visibility/lock eligibility is supplied by the current list. */
+    fun alternatives(key: String, visible: List<LiveChannel>, eligible: Set<String>): List<LiveChannel> {
+        val copies = identities.copiesFor(key).toHashSet()
+        if (copies.size < 2) return emptyList()
+        return visible.filter { it.key in copies && it.key in eligible }
+            .sortedBy { rankByFeed[it.key] ?: Int.MAX_VALUE }.distinctBy { it.key }
+    }
+
     /** [channels] with one row per station, at the place of the station's first row. */
     fun rows(channels: List<LiveChannel>, backupEligible: Set<String>): List<LiveChannel> {
         if (isEmpty || channels.size < 2) return channels
