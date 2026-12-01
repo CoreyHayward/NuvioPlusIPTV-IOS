@@ -223,6 +223,7 @@ fun MultiviewScreen(
         ProfileRepository.state.value.activeProfile?.profileIndex ?: ProfileRepository.activeProfileId,
     )
     val playbackActive = active && LocalScreenActive.current && profileIsCurrent() && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
+    val probeRetired = com.nuvio.app.features.livetv.ui.rememberLiveProbePlaybackAdmission(playbackActive)
     val audio = remember(session) { MultiviewAudioCoordinator() }
     var editingPane by remember(session) { mutableStateOf<Int?>(null) }
     var sportsControlsOpen by remember(session) { mutableStateOf(startOnSports) }
@@ -410,7 +411,7 @@ fun MultiviewScreen(
                             nowTitle = channel?.key?.let { nowShowing[it] },
                             focused = permittedSelection.focusedPane == pane,
                             overlaysShown = overlaysShown,
-                            playbackActive = playbackActive,
+                            playbackActive = playbackActive && probeRetired,
                             audio = audio,
                             mayPlayChannel = playerPermission,
                             // A game stream that failed: the button tries the game's next stream.
