@@ -3206,4 +3206,12 @@
     <string name="livetv_rec_move_action">Move to another location</string>
     <string name="livetv_rec_move_title">Move recordings to</string>
     <string name="livetv_rec_move_empty">No other managed storage is available.</string>
+    <string name="livetv_guide_check_action">Check alternatives</string>
+    <string name="livetv_guide_check_intro">Checks briefly use your provider connection.</string>
+    <string name="livetv_guide_check_limit">Up to %1$d feeds, in your channel order.</string>
+    <string name="livetv_guide_check_deferred">Checks wait until playback and recording are idle.</string>
+    <string name="livetv_guide_check_no_alternatives">This station needs at least two visible feeds.</string>
+    <string name="livetv_guide_check_working">Working</string>
+    <string name="livetv_guide_check_checking">Checking…</string>
+    <string name="livetv_guide_check_unchecked">Not checked</string>
 </resources>
