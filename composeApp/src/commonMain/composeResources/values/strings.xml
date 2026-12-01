@@ -3188,4 +3188,16 @@
     <string name="livetv_rec_optimization_progress">Converting to HEVC · %1$d%%</string>
     <string name="livetv_rec_optimization_cancel">Cancel conversion</string>
     <string name="livetv_rec_optimization_retry">Retry HEVC conversion</string>
+
+    <string name="sports_roster_age">Age %1$d</string>
+    <string name="sports_roster_height">Height %1$s</string>
+    <string name="sports_roster_other_players">Other notable players</string>
+    <string name="sports_roster_others">Other players</string>
+    <string name="sports_roster_players">Players</string>
+    <string name="sports_roster_profile">Player profile</string>
+    <string name="sports_roster_this_game">This game</string>
+    <string name="sports_roster_top_performer">Top performer</string>
+    <string name="sports_roster_top_players">Top Players</string>
+    <string name="sports_roster_unavailable">No player roster is available for this team right now.</string>
+    <string name="sports_roster_weight">Weight %1$s</string>
 </resources>

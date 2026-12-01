@@ -111,6 +111,7 @@ import com.nuvio.app.features.livetv.sports.ChannelPickerSearchResult
 import com.nuvio.app.features.livetv.sports.channelPickerSearchResults
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsEvent
+import com.nuvio.app.features.livetv.sports.SportsPlayer
 import com.nuvio.app.features.livetv.sports.SportsChannelRowInfo
 import androidx.compose.ui.draw.alpha
 import com.nuvio.app.features.livetv.sports.ChannelNameTags
@@ -155,6 +156,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
+import nuvio.composeapp.generated.resources.sports_roster_players
 import nuvio.composeapp.generated.resources.livetv_sports_fix_channel
 import nuvio.composeapp.generated.resources.livetv_sports_find_channels
 import nuvio.composeapp.generated.resources.livetv_sports_finding_channels
@@ -1380,10 +1382,29 @@ internal fun TeamSheet(team: TeamInfo, actions: SportsActions, onDismiss: () -> 
     val settings by repo.settings.collectAsStateWithLifecycle()
     val use24h = use24h()
     val now = LiveTvClock.nowMs()
-    var games by remember(team.key) { mutableStateOf<List<SportsEvent>?>(null) }
-    LaunchedEffect(team.key) { games = runCatching { repo.teamGames(team) }.getOrDefault(emptyList()) }
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    var showPlayers by remember(team, profile) { mutableStateOf(false) }
+    var selectedPlayer by remember(team, profile) { mutableStateOf<SportsPlayer?>(null) }
+    var games by remember(team, profile) { mutableStateOf<List<SportsEvent>?>(null) }
+    val gamesListState = androidx.compose.foundation.lazy.rememberLazyListState()
+    LaunchedEffect(team, profile) {
+        val loaded = try { repo.teamGames(team) } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled } catch (_: Exception) { emptyList() }
+        if (profile == LiveTvPreferences.activeProfile.value) {
+            games = loaded
+            val next = loaded.indexOfFirst { it.state != GameState.POST }.let { if (it < 0) (loaded.size - 3).coerceAtLeast(0) else (it - 1).coerceAtLeast(0) }
+            gamesListState.scrollToItem(next)
+        }
+    }
+    fun back() { when { selectedPlayer != null -> selectedPlayer = null; showPlayers -> showPlayers = false; else -> onDismiss() } }
     val followed = follows.followedTeam(team) != null
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState, fullHeight = true) {
+        // Handle nested Back before the dialog hides. Scrim/swipe/native dismissal has
+        // already removed the presentation, so its callback must release the whole owner.
+        com.nuvio.app.core.ui.PlatformBackHandler(enabled = showPlayers, onBack = ::back)
+        if (showPlayers) {
+            SportsTeamPlayers(team, selectedPlayer, onPick = { selectedPlayer = it }, onBack = ::back)
+            return@NuvioModalBottomSheet
+        }
         Row(
             modifier = Modifier
                 .fillMaxWidth()
@@ -1401,13 +1422,15 @@ internal fun TeamSheet(team: TeamInfo, actions: SportsActions, onDismiss: () -> 
             }
             Chip(label = if (followed) "Following" else "Follow", selected = followed, onClick = { repo.toggleTeam(team) })
         }
+        Row(Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8)) {
+            Chip(label = stringResource(Res.string.sports_roster_players), selected = false, onClick = { showPlayers = true })
+        }
         val list = games
         if (list == null) {
             NuvioLoadingIndicator(modifier = Modifier.padding(NuvioTokens.Space.s24).align(Alignment.CenterHorizontally))
         } else {
-            val startIndex = list.indexOfFirst { it.state != GameState.POST }.let { if (it < 0) (list.size - 3).coerceAtLeast(0) else (it - 1).coerceAtLeast(0) }
             LazyColumn(
-                state = androidx.compose.foundation.lazy.rememberLazyListState(initialFirstVisibleItemIndex = startIndex),
+                state = gamesListState,
                 modifier = Modifier.fillMaxWidth().heightIn(max = 600.dp),
                 contentPadding = PaddingValues(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8),
                 verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
