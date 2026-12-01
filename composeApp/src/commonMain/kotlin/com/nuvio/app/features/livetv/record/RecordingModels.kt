@@ -57,6 +57,13 @@ data class LiveTvRecording(
     val fileName: String = "recording.ts",
     /** Age-based retention never removes this recording; manual deletion remains explicit. */
     val keepForever: Boolean = false,
+    /** Descriptive backup metadata; a pending flag never authorizes work on this phone. */
+    val commercialScanPending: Boolean = false,
+    val detectedCommercials: String? = null,
+    val commercialBreakCount: Int = -1,
+    val commercialScanFailed: Boolean = false,
+    /** Phone-produced markers are ignored after a media replacement until explicitly rescanned. */
+    val commercialScanMedia: String? = null,
 ) {
     val isRecording: Boolean get() = status == RecordingStatus.RECORDING
 
@@ -73,10 +80,20 @@ data class LiveTvRecording(
         put("fromCatchup", fromCatchup)
         put("fileName", fileName)
         put("keepForever", keepForever)
+        put("commercialScanPending", commercialScanPending)
+        put("detectedCommercials", detectedCommercials ?: "")
+        put("commercialBreakCount", commercialBreakCount)
+        put("commercialScanFailed", commercialScanFailed)
+        commercialScanMedia?.let { put("phoneCommercialMediaName", it) }
     }
 
     companion object {
         fun fromJson(o: JsonObject, dir: String): LiveTvRecording? = runCatching {
+            val commercials = RecordingCommercialMetadata.fromObject(o)
+            val commercialMedia = o["phoneCommercialMediaName"]?.let { value ->
+                (value as? JsonPrimitive)?.takeIf { it.isString && it.content.length <= 255 &&
+                    RecordingCommercialMetadata.sidecarName(it.content) != null }?.content ?: "__unverified__"
+            }
             LiveTvRecording(
                 id = o.optString("id").ifBlank { return null },
                 channelKey = o.optString("channelKey"),
@@ -99,6 +116,11 @@ data class LiveTvRecording(
                 fromCatchup = o.optBoolean("fromCatchup", false),
                 fileName = o.optString("fileName").ifBlank { "recording.ts" },
                 keepForever = o.optBoolean("keepForever", false),
+                commercialScanPending = commercials.scanPending,
+                detectedCommercials = commercials.detectedEdl,
+                commercialBreakCount = commercials.breakCount,
+                commercialScanFailed = commercials.scanFailed,
+                commercialScanMedia = commercialMedia,
             )
         }.getOrNull()
     }

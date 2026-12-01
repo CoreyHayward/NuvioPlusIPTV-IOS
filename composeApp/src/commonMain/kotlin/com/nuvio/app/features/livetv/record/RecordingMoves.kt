@@ -73,7 +73,9 @@ internal object RecordingMoves {
         val task = scope.launch(start = CoroutineStart.LAZY) {
             var done = 0
             var message = "Move stopped; incomplete copies were discarded and originals kept"
+            RecordingCommercialDetection.beginMediaOpen()
             try {
+                RecordingCommercialDetection.awaitClosure()
                 NetworkUploads.withStorageLock {
                     for ((index, expected) in wanted.withIndex()) {
                         check(permitted(profile)) { "Move stopped; playback, profile or storage work changed" }
@@ -105,6 +107,7 @@ internal object RecordingMoves {
                 else "The recording could not be moved. Check the drive and free space; its original was kept"
                 message = if (done > 0) "Moved $done of ${wanted.size}; stopped: $problem. The rest were left where they were" else problem
             } finally {
+                RecordingCommercialDetection.endMediaOpen()
                 protectedIds = emptySet()
                 mutable.value = RecordingMoveState(message = message)
                 RecordingNotices.show(message)

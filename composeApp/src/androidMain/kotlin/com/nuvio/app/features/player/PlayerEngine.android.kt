@@ -198,7 +198,9 @@ actual fun PlatformPlayerSurface(
     }
     LaunchedEffect(sourceUrl, sourceAudioUrl, activeEngine, vpnRevision) {
         var held: VpnPlaybackProtection.NativeProxy? = null
+        com.nuvio.app.features.livetv.record.RecordingCommercialDetection.beginMediaOpen()
         try {
+            com.nuvio.app.features.livetv.record.RecordingCommercialDetection.awaitClosure()
             com.nuvio.app.core.vpn.awaitVpnForPlayback(vpnContext, sourceUrl)
             sourceAudioUrl?.let { com.nuvio.app.core.vpn.awaitVpnForPlayback(vpnContext, it) }
             if (activeEngine == ResolvedAndroidPlaybackEngine.Libmpv)
@@ -214,6 +216,7 @@ actual fun PlatformPlayerSurface(
             publishError(failure.message ?: "VPN connection could not be verified. Playback was not started.")
         } finally {
             held?.close()
+            com.nuvio.app.features.livetv.record.RecordingCommercialDetection.endMediaOpen()
         }
     }
     if (!vpnReady) {
@@ -1199,6 +1202,12 @@ private fun ExoPlayerSurface(
                 override fun seekTo(positionMs: Long) {
                     if (!timeshift.seekTo(positionMs)) exoPlayer.seekTo(positionMs.coerceAtLeast(0L))
                 }
+
+                override fun currentSeekPositionMs(requirePlaying: Boolean): Long? = runCatching {
+                    if (android.os.Looper.myLooper() == exoPlayer.applicationLooper &&
+                        exoPlayer.playbackState == Player.STATE_READY && exoPlayer.isCurrentMediaItemSeekable &&
+                        !exoPlayer.isPlayingAd && (!requirePlaying || exoPlayer.isPlaying)) exoPlayer.currentPosition.takeIf { it >= 0 } else null
+                }.getOrNull()
 
                 override fun seekBy(offsetMs: Long) {
                     val position = (exoPlayer.currentPosition + offsetMs).coerceAtLeast(0L)

@@ -10,6 +10,7 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import com.nuvio.app.features.livetv.record.RecordingCommercialDetection
 
 /** Guide ownership is a station/session identity, never a fabricated Sports event. */
 internal sealed interface LiveChannelProbeOwner {
@@ -30,6 +31,9 @@ internal open class ChannelProbeLease {
     val mediaBusy: Boolean get() = readers.value > 0
 
     suspend fun <T> check(owner: LiveChannelProbeOwner, permitted: () -> Boolean, work: suspend () -> T): T? = serial.withLock {
+        RecordingCommercialDetection.beginMediaOpen()
+        try {
+        RecordingCommercialDetection.awaitClosure()
         currentCoroutineContext().ensureActive()
         if (mediaBusy || !permitted()) return@withLock null
         val claim = Claim(owner, checkNotNull(currentCoroutineContext()[Job]))
@@ -40,6 +44,7 @@ internal open class ChannelProbeLease {
         } finally {
             synchronized(lock) { if (active === claim) active = null }
         }
+        } finally { RecordingCommercialDetection.endMediaOpen() }
     }
 
     fun cancel(owner: LiveChannelProbeOwner? = null) {
@@ -47,16 +52,19 @@ internal open class ChannelProbeLease {
     }
 
     fun beginMediaOpen() {
+        RecordingCommercialDetection.beginMediaOpen()
         val job = synchronized(lock) { readers.value += 1; active?.job }
         job?.cancel()
     }
     fun endMediaOpen() {
         synchronized(lock) { readers.value = (readers.value - 1).coerceAtLeast(0) }
+        RecordingCommercialDetection.endMediaOpen()
     }
 
     /** Caller reserves media admission or revokes the owner first. No timeout may let a new
      * provider reader overlap an unresolved probe; normal probe cancellation closes transport. */
     suspend fun awaitClosure() {
+        RecordingCommercialDetection.awaitClosure()
         val job = synchronized(lock) { active?.job }
         check(job == null || job !== currentCoroutineContext()[Job]) { "A probe cannot hand off to itself" }
         job?.cancelAndJoin()

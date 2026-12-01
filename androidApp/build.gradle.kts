@@ -99,6 +99,10 @@ android {
     }
 
     sourceSets.getByName("androidTest").assets.srcDir("../testFixtures")
+    // Native tasks in native/dvr/android.gradle.kts run before preBuild. AGP's
+    // SourceSet accepts a resolved directory, rather than a Provider instance.
+    sourceSets.getByName("main").jniLibs.directories.add(layout.buildDirectory.dir("generated/dvr/jniLibs").get().asFile.absolutePath)
+    sourceSets.getByName("main").assets.directories.add(rootProject.file("native/dvr/licenses").absolutePath)
     sourceSets.getByName("main").baselineProfiles.directories.add("src/main/generated/baselineProfiles")
 
     // The test app's own name ("Nuvio + IPTV Test"); only added for test builds.
@@ -175,6 +179,13 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 }
+
+extra["dvrSdk"] = localProps.getProperty("sdk.dir")
+    ?: System.getenv("ANDROID_HOME") ?: System.getenv("ANDROID_SDK_ROOT")
+    ?: error("Android SDK directory is not configured")
+extra["dvrNdk"] = android.ndkVersion
+extra["dvrMpvVersion"] = libs.versions.mpv.android.lib.get()
+apply(from = rootProject.file("native/dvr/android.gradle.kts"))
 
 androidComponents {
     if (isTestBuild) {

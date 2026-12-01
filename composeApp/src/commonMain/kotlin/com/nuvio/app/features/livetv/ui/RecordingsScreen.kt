@@ -966,6 +966,7 @@ private fun RecordingSheet(
                 )
             }
             if (rec.status == RecordingStatus.DONE && !NetworkUploads.isPending(rec)) {
+                RecordingCommercialActions(rec, onAccepted = { close() })
                 RecordingMoveAction(listOf(rec), onStarted = { close() })
             }
             val optimization by RecordingOptimization.state.collectAsStateWithLifecycle()
