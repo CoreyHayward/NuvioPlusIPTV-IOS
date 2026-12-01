@@ -465,6 +465,8 @@ data class LiveTvSettings(
     val onDemandSearchOnDemand: Boolean = true,
     /** Preserve direct-provider playback unless its source picker is selected. */
     val onDemandPlayDirect: Boolean = true,
+    /** Explicit phone artwork choice; legacy TV addon flags are not lookup consent. */
+    val onDemandArtworkSource: String = "TMDB",
     val showAllChannelsGroup: Boolean = true,
     /** When Live TV opens, start the last channel in the preview window and highlight it. */
     val resumeLastInPreview: Boolean = true,

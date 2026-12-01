@@ -71,7 +71,7 @@ import com.nuvio.app.features.livetv.ui.ChannelLogo
 import com.nuvio.app.features.livetv.ui.OnDemandSearchBridge
 import com.nuvio.app.features.livetv.ui.OnDemandTitleSheet
 import com.nuvio.app.features.livetv.ui.formatClock
-import com.nuvio.app.features.livetv.ui.rememberVodMatch
+import com.nuvio.app.features.livetv.ui.rememberVodArtworkCard
 import com.nuvio.app.features.livetv.ui.sports.LeagueMark
 import com.nuvio.app.features.livetv.ui.sports.SportsBadge
 import com.nuvio.app.features.livetv.ui.sports.SportsLiveRed
@@ -454,7 +454,8 @@ private fun VodRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier
         onViewAllClick = seeAll,
         key = { it.uid },
     ) { item ->
-        val match = rememberVodMatch(item)
+        val artwork = rememberVodArtworkCard(item)
+        val match = artwork.match
         val watched = remember(item.uid, match, watchedState.watchedKeys) { OnDemandPlayback.isWatched(item, match) }
         NuvioPosterCard(
             title = match?.title ?: item.displayTitle,
@@ -462,6 +463,7 @@ private fun VodRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier
             fallbackImageUrl = item.icon,
             detailLine = item.year?.toString(),
             isWatched = watched,
+            modifier = artwork.modifier,
             onClick = { selected = item },
             onLongClick = { selected = item },
         )

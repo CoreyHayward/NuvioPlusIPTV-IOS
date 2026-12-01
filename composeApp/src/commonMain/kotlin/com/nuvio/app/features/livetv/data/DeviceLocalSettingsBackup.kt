@@ -104,8 +104,13 @@ internal object DeviceLocalSettingsBackup {
     }
 }
 
-internal fun LiveTvPreferencesStore.withDeviceSettingsBackup(data: JsonObject): JsonObject =
-    DeviceLocalSettingsBackup.export(data, rawData.value, currentSettings().recordingOptimization)
+internal fun LiveTvPreferencesStore.withDeviceSettingsBackup(data: JsonObject): JsonObject {
+    val settings = currentSettings()
+    val explicit = JsonObject(data + (LiveTvKeys.onDemandArtworkSource to buildJsonObject {
+        put("t", "str"); put("v", settings.onDemandArtworkSource)
+    }))
+    return DeviceLocalSettingsBackup.export(explicit, rawData.value, settings.recordingOptimization)
+}
 
 internal fun LiveTvPreferencesStore.exportForBackup(): JsonObject = withDeviceSettingsBackup(exportForSync())
 

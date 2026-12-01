@@ -228,10 +228,11 @@ private fun TidyPoster(card: OnDemandTidyCard, onItem: (VodItem) -> Unit, modifi
     val watched by WatchedRepository.uiState.collectAsStateWithLifecycle()
     val pick = card.pick
     val match = pick?.let { VodMatch(it.poster.orEmpty(), it.title, it.tmdbId, 0) }
+    val artwork = rememberTidyArtworkCard(card.item, match)
     val isWatched = remember(card.item, match, watched.watchedKeys) { OnDemandPlayback.isWatched(card.item, match) }
-    NuvioPosterCard(title = match?.title ?: pick?.title ?: card.item.displayTitle,
-        imageUrl = match?.poster?.takeIf { it.isNotBlank() } ?: card.item.icon,
-        fallbackImageUrl = card.item.icon, detailLine = card.item.year?.toString(), modifier = modifier,
+    NuvioPosterCard(title = artwork.match?.title ?: pick?.title ?: card.item.displayTitle,
+        imageUrl = artwork.match?.poster?.takeIf { it.isNotBlank() } ?: card.item.icon,
+        fallbackImageUrl = card.item.icon, detailLine = card.item.year?.toString(), modifier = modifier.then(artwork.modifier),
         isWatched = isWatched, onClick = { onItem(card.item) }, onLongClick = { onItem(card.item) })
 }
 

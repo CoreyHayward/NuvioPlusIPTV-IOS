@@ -12,7 +12,11 @@ import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicReference
 
-internal actual suspend fun fetchScopedAddonCatalogText(url: String): String {
+internal actual suspend fun fetchScopedAddonCatalogText(url: String): String = scopedAddonText(url, API_RESPONSE_MAX_BYTES)
+
+internal actual suspend fun fetchScopedAddonArtworkText(url: String): String = scopedAddonText(url, ON_DEMAND_ARTWORK_RESPONSE_BYTES)
+
+private suspend fun scopedAddonText(url: String, maxBytes: Int): String {
     // Use the exact existing client, retaining its cache, DNS, proxy, redirects, interceptors
     // and platform/VPN routing. Only this owned call gets the catalog source's deadline.
     val call = AddonHttpClientProvider.get().newCall(Request.Builder().url(url).header("Accept", "application/json").build())
@@ -35,15 +39,16 @@ internal actual suspend fun fetchScopedAddonCatalogText(url: String): String {
                         if (!continuation.isActive) throw IOException("Catalog search was cancelled")
                         if (!response.isSuccessful) throw IOException("Catalog source returned HTTP ${response.code}")
                         val body = response.body ?: throw IOException("Catalog source returned no content")
+                        if (maxBytes < API_RESPONSE_MAX_BYTES && body.contentLength() > maxBytes) throw IOException("Catalog response is too large")
                         val bytes = ByteArrayOutputStream(16 * 1024)
                         body.byteStream().use { input ->
                             val buffer = ByteArray(8 * 1024)
                             while (true) {
                                 if (!continuation.isActive) throw IOException("Catalog search was cancelled")
-                                val count = input.read(buffer, 0, minOf(buffer.size, API_RESPONSE_MAX_BYTES + 1 - bytes.size()))
+                                val count = input.read(buffer, 0, minOf(buffer.size, maxBytes + 1 - bytes.size()))
                                 if (count < 0) break
                                 bytes.write(buffer, 0, count)
-                                if (bytes.size() > API_RESPONSE_MAX_BYTES) throw IOException("Catalog response is too large")
+                                if (bytes.size() > maxBytes) throw IOException("Catalog response is too large")
                             }
                         }
                         bytes.toByteArray().toString(body.contentType()?.charset(Charsets.UTF_8) ?: Charsets.UTF_8)

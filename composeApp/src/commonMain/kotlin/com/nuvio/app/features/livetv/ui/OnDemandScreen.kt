@@ -336,7 +336,8 @@ private fun VodRow(
         onViewAllClick = { onSeeAll(title) },
         key = { it.uid },
     ) { item ->
-        val match = if (lookupMetadata) rememberVodMatch(item) else null
+        val artwork = if (lookupMetadata) rememberVodArtworkCard(item) else OnDemandArtworkCard(null)
+        val match = artwork.match
         val watched = remember(item.uid, match, watchedState.watchedKeys) { OnDemandPlayback.isWatched(item, match) }
         NuvioPosterCard(
             title = match?.title ?: item.displayTitle,
@@ -344,6 +345,7 @@ private fun VodRow(
             fallbackImageUrl = item.icon,
             detailLine = item.year?.toString(),
             isWatched = watched,
+            modifier = artwork.modifier,
             onClick = { onItem(item) },
             onLongClick = { onItem(item) },
         )
@@ -353,6 +355,14 @@ private fun VodRow(
 /** The selected artwork for a title; its playback identity stays provider/TMDB-owned. */
 @Composable
 internal fun rememberVodMatch(item: VodItem): VodMatch? {
+    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    return if (com.nuvio.app.features.livetv.ondemand.OnDemandArtworkSource.of(settings.onDemandArtworkSource) ==
+        com.nuvio.app.features.livetv.ondemand.OnDemandArtworkSource.TMDB) rememberLegacyVodMatch(item)
+    else rememberOnDemandArtwork(item)
+}
+
+@Composable
+internal fun rememberLegacyVodMatch(item: VodItem): VodMatch? {
     // A Fix match pick (or going back to automatic) shows straight away.
     val fixes by com.nuvio.app.features.livetv.data.TitleMatchFixes.fixes.collectAsStateWithLifecycle()
     val pick = fixes[com.nuvio.app.features.livetv.data.TitleMatchFixes.vodKey(item.uid)]
@@ -516,11 +526,13 @@ private fun gridColumnsForWidth(width: Dp): Int = when {
 @Composable
 private fun VodTile(item: VodItem, watchedKeys: Set<String>, onClick: () -> Unit) {
     val tokens = MaterialTheme.nuvio
-    val match = rememberVodMatch(item)
+    val artwork = rememberVodArtworkCard(item)
+    val match = artwork.match
     val watched = remember(item.uid, match, watchedKeys) { OnDemandPlayback.isWatched(item, match) }
     val poster = match?.poster?.takeIf { it.isNotBlank() } ?: item.icon
     Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
         Box(
+            modifier = artwork.modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(NuvioTokens.Radius.md))

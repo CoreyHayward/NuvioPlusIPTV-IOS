@@ -26,22 +26,24 @@ internal object MobileSetupSettings {
     private val otherAppearance = setOf("selected_app_icon", "library_display_settings_payload",
         "season_view_mode", "show_addon_logo", "use_legacy_player_layout", "playback_brightness")
 
-    fun isAppearanceKey(key: String): Boolean = key.startsWith(LAYOUT) || (key.startsWith(PREFIX) &&
+    fun isAppearanceKey(key: String): Boolean = key == LiveTvKeys.onDemandArtworkSource || key.startsWith(LAYOUT) || (key.startsWith(PREFIX) &&
         key.removePrefix(PREFIX).substringBefore("_profile_") in otherAppearance)
 
     fun isPortableKey(key: String) = !LiveTvKeys.isDeviceLocalSettingKey(key) &&
-        (key in seekKeys || key.startsWith(PREFIX) || key.startsWith("tv_setting_v1_"))
+        (key == LiveTvKeys.onDemandArtworkSource || key in seekKeys || key.startsWith(PREFIX) || key.startsWith("tv_setting_v1_"))
 
     /** An older client can carry an entry whose setting it doesn't implement. */
     fun hasChoices(data: JsonObject): Boolean = data.any { (key, item) ->
-        !LiveTvKeys.isDeviceLocalSettingKey(key) && key != PREFIX + "update_channel" && (key != LAYOUT + LiveTvKeys.groupPlaylistHeadings ||
+        !LiveTvKeys.isDeviceLocalSettingKey(key) &&
+            key != PREFIX + "update_channel" && (key != LAYOUT + LiveTvKeys.groupPlaylistHeadings ||
             (item as? JsonObject)?.get("v") == JsonPrimitive(false)) &&
-            (key in seekKeys || key.startsWith(PREFIX)) && item is JsonObject && validEntry(key, item)
+            (key == LiveTvKeys.onDemandArtworkSource || key in seekKeys || key.startsWith(PREFIX)) && item is JsonObject && validEntry(key, item)
     }
 
     fun validEntry(key: String, entry: JsonObject): Boolean {
         val value = entry["v"] as? JsonPrimitive
         return when (key) {
+            LiveTvKeys.onDemandArtworkSource -> entry.optString("t") == "str" && value?.isString == true && value.content in LiveTvKeys.ARTWORK_SOURCES
             SEEK_ENABLED, SEEK_4K -> entry.optString("t") == "b" && value?.isString == false && value.booleanOrNull != null
             SEEK_WHEN -> entry.optString("t") == "str" && value?.isString == true && value.content in setOf("SEEKING", "WATCHING", "RIGHT_AWAY")
             SEEK_MB -> entry.optString("t") == "i" && value?.isString == false && value.intOrNull in setOf(50, 100, 250, 500)
@@ -65,7 +67,7 @@ internal object MobileSetupSettings {
     // entries, credentials, device grants and source lists can never become mobile layout.
     fun isLocalLayout(key: String, defaults: Map<String, PrefValue>): Boolean {
         val base = key.replace(LiveTvKeys.PROFILE_SUFFIX, "")
-        return base in defaults && base != LiveTvKeys.recordingStorage &&
+        return base in defaults && base != LiveTvKeys.recordingStorage && base != LiveTvKeys.onDemandArtworkSource &&
             !LiveTvKeys.isDeviceLocalSettingKey(base) && SyncParts.partOf(base) == SyncPart.LOOK
     }
 }

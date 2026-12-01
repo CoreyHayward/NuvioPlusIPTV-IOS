@@ -3235,4 +3235,12 @@
     <string name="livetv_vod_tidy_show_parts">Show in Tidy View</string>
     <string name="livetv_vod_tidy_top_rated">Top Rated</string>
     <string name="livetv_vod_tidy_trending">Trending</string>
+
+    <string name="livetv_vod_artwork_addons">My addons</string>
+    <string name="livetv_vod_artwork_addons_description">Artwork from your enabled addons for visible titles. Falls back to saved matches or provider images.</string>
+    <string name="livetv_vod_artwork_provider">Provider</string>
+    <string name="livetv_vod_artwork_provider_description">Provider images. No artwork metadata requests.</string>
+    <string name="livetv_vod_artwork_title">Artwork</string>
+    <string name="livetv_vod_artwork_tmdb">TMDB</string>
+    <string name="livetv_vod_artwork_tmdb_description">Use the app\'s existing TMDB artwork matching.</string>
 </resources>
