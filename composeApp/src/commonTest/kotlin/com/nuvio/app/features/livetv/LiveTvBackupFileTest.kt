@@ -371,10 +371,10 @@ class LiveTvBackupFileTest {
     fun applyReloadsOnlyWhenSomethingChanged() = runTest {
         val store = TestStore()
         val reloads = ArrayList<Set<String>>()
-        val first = LiveTvBackupApply.apply(tvData(), store) { reloads += it }
+        val first = LiveTvBackupApply.apply(tvData(), store, reload = { reloads += it })
         assertTrue(first.changedAnything)
         assertEquals(1, reloads.size)
-        val second = LiveTvBackupApply.apply(tvData(), store) { reloads += it }
+        val second = LiveTvBackupApply.apply(tvData(), store, reload = { reloads += it })
         assertFalse(second.changedAnything)
         assertEquals(1, reloads.size)
     }
