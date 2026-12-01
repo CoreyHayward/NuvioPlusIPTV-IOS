@@ -201,6 +201,43 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
         refreshTracks()
         switchToCaptionsWithText()
     }
+    // Freeze watcher (as on the TV): a channel stuck for 15 s is reloaded; a second freeze within
+    // 3 minutes tries a backup feed of the same station. Only with "Reconnect automatically" on.
+    val freezeWatch = androidx.compose.runtime.remember(activeVideoId) { LiveTvFreezeWatch() }
+    LaunchedEffect(freezeWatch, isContinuousLivePlayback) {
+        if (!isContinuousLivePlayback) return@LaunchedEffect
+        val clock = kotlin.time.TimeSource.Monotonic.markNow()
+        while (true) {
+            delay(1_000)
+            val snapshot = playbackSnapshot
+            val busy = errorMessage != null || snapshot.isEnded || credentialRefreshJob?.isActive == true ||
+                adaptiveBackupJob?.isActive == true || liveEndReconnectJob?.isActive == true ||
+                playbackSnapshotKey != activePlaybackKey || playerController?.liveTimeshiftState()?.starting == true
+            // Paused (by the user, the system or the app going to the background) isn't a freeze:
+            // a frozen channel is still loading, or says it's playing without moving.
+            val watching = LiveTvPreferences.settings.value.autoReconnect && shouldPlay && isContinuousLivePlayback && !busy &&
+                (snapshot.isPlaying || snapshot.isLoading)
+            val generation = livePlaybackGeneration
+            when (freezeWatch.observe(generation, snapshot, watching, clock.elapsedNow().inWholeMilliseconds)) {
+                LiveTvFreezeWatch.Action.RELOAD -> {
+                    com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(
+                        "Live TV: $activeStreamTitle " + (if (freezeWatch.wasStarted) "froze" else "never started (nothing came in for 15 s)") + "; reloading")
+                    reopenLiveSource()
+                }
+                LiveTvFreezeWatch.Action.BACKUP -> {
+                    val reload = {
+                        if (generation == livePlaybackGeneration) {
+                            com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Live TV: $activeStreamTitle kept freezing; no backup feed left, reloading")
+                            reopenLiveSource()
+                        }
+                    }
+                    if (LiveTvPreferences.settings.value.autoBackupChannel) { freezeWatch.switched(); tryFreezeBackup(reload) }
+                    else reload()
+                }
+                null -> Unit
+            }
+        }
+    }
     val isInPip = rememberIsInPictureInPicture()
     val openMultiview = LocalOpenMultiview.current
     val localBuffer = if (playbackSnapshot.isOpening && playerControllerSourceUrl != activeSourceUrl) null

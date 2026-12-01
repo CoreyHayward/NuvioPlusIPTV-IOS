@@ -1120,6 +1120,31 @@ internal fun PlayerScreenRuntime.tryAdaptiveLiveBackup(stillNeeded: () -> Boolea
     }
 }
 
+/**
+ * A channel that froze twice within 3 minutes (as on the TV): try a backup feed for the same
+ * station; with none left, [onNone] reloads the channel as before.
+ */
+internal fun PlayerScreenRuntime.tryFreezeBackup(onNone: () -> Unit) {
+    if (adaptiveBackupJob?.isActive == true) return
+    val fromUrl = activeSourceUrl
+    val fromKey = activeVideoId ?: return
+    fun current() = activeSourceUrl == fromUrl && activeVideoId == fromKey && shouldPlay && errorMessage == null &&
+        isContinuousLivePlayback && credentialRefreshJob?.isActive != true
+    adaptiveBackupJob = scope.launch {
+        val fallback = try {
+            LiveTvPlayback.backupForStalledChannel(fromUrl, fromKey, ::current, needsAdaptiveBuffer = false)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
+        catch (_: Exception) { null }
+        if (fallback == null) {
+            if (current()) onNone()
+            return@launch
+        }
+        com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(
+            "Live TV: ${fallback.switchedFrom?.name ?: "channel"} kept freezing; switched to ${fallback.channel.name}")
+        applyLiveFallback(fallback, 0L)
+    }
+}
+
 private suspend fun PlayerScreenRuntime.applyLiveFallback(fallback: LiveFallback, resumePosition: Long) {
     errorMessage = null
     activeSourceUrl = fallback.request.url

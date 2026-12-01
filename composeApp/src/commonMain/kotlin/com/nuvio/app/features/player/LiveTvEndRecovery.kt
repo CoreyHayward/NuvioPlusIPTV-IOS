@@ -133,3 +133,55 @@ internal fun PlayerScreenRuntime.handleLivePlaybackEnd(
         LiveTvLoadReport.add("Live TV: stopped after six reconnects without sustained playback")
     }
 }
+
+/**
+ * A live channel that stops moving without an error or an end (as on the TV): after 15 s it's
+ * reloaded; a second freeze within 3 minutes (or a channel that never started twice) asks for a
+ * backup feed of the same station instead.
+ */
+internal class LiveTvFreezeWatch {
+    enum class Action { RELOAD, BACKUP }
+
+    private var generation = Int.MIN_VALUE
+    private var lastPositionMs = Long.MIN_VALUE
+    private var lastProgressAtMs = Long.MIN_VALUE
+    private var started = false
+    private var neverStarted = 0
+    private val recentStalls = ArrayDeque<Long>()
+
+    fun observe(generation: Int, snapshot: PlayerPlaybackSnapshot, watching: Boolean, nowMs: Long): Action? {
+        if (generation != this.generation) {
+            this.generation = generation
+            lastPositionMs = Long.MIN_VALUE
+            lastProgressAtMs = nowMs
+            started = false
+        }
+        val moved = snapshot.isPlaying && snapshot.positionMs != lastPositionMs
+        lastPositionMs = snapshot.positionMs
+        if (!watching) { lastProgressAtMs = nowMs; return null }
+        if (moved && lastProgressAtMs != Long.MIN_VALUE) {
+            lastProgressAtMs = nowMs
+            if (!started && snapshot.videoHeight > 0) { started = true; neverStarted = 0 }
+            return null
+        }
+        if (nowMs - lastProgressAtMs < STALL_MS) return null
+        lastProgressAtMs = nowMs
+        if (started) {
+            recentStalls.addLast(nowMs)
+            while (recentStalls.isNotEmpty() && nowMs - recentStalls.first() > FREEZE_WINDOW_MS) recentStalls.removeFirst()
+            return if (recentStalls.size >= 2) Action.BACKUP else Action.RELOAD
+        }
+        neverStarted++
+        return if (neverStarted >= 2) Action.BACKUP else Action.RELOAD
+    }
+
+    /** After a switch to a backup: the next freeze reloads first again. */
+    fun switched() { recentStalls.clear(); neverStarted = 0 }
+
+    val wasStarted: Boolean get() = started
+
+    companion object {
+        const val STALL_MS = 15_000L
+        const val FREEZE_WINDOW_MS = 3 * 60_000L
+    }
+}

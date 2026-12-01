@@ -575,10 +575,14 @@ internal object LiveTvPlayback {
         addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
 
     /** The current feed still works. Resolve a distinct same-channel backup before handing it over. */
-    suspend fun backupForStalledChannel(sourceUrl: String, sourceKey: String, stillCurrent: () -> Boolean): LiveFallback? {
+    suspend fun backupForStalledChannel(
+        sourceUrl: String, sourceKey: String, stillCurrent: () -> Boolean,
+        // The freeze watcher (a channel that froze twice) needs only the backup channel switch.
+        needsAdaptiveBuffer: Boolean = true,
+    ): LiveFallback? {
         val settings = LiveTvPreferences.currentSettings()
         fun eligible(): Boolean = stillCurrent() && LiveTvPreferences.currentSettings().let {
-            it.autoBackupChannel && it.adaptiveLiveBufferEnabled
+            it.autoBackupChannel && (!needsAdaptiveBuffer || it.adaptiveLiveBufferEnabled)
         } && currentKey == sourceKey && isContinuousLive(PROVIDER_ID, sourceUrl)
         if (!eligible()) return null
         val from = synchronized(lock) { playing[sourceUrl]?.takeIf { it.key == sourceKey } } ?: return null
