@@ -91,7 +91,6 @@ import com.nuvio.app.features.player.PlayerLaunch
 import com.nuvio.app.features.streams.StreamLaunch
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.watched.WatchedRepository
-import kotlinx.coroutines.ensureActive
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.livetv_no_results
