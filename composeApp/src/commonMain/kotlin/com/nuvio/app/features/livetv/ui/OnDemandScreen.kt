@@ -515,6 +515,7 @@ private fun VodTile(item: VodItem, watchedKeys: Set<String>, onClick: () -> Unit
     val poster = match?.poster?.takeIf { it.isNotBlank() } ?: item.icon
     Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
         Box(
+            modifier = Modifier
                 .fillMaxWidth()
                 .aspectRatio(2f / 3f)
                 .clip(RoundedCornerShape(NuvioTokens.Radius.md))
