@@ -3242,5 +3242,5 @@
     <string name="livetv_vod_artwork_provider_description">Provider images. No artwork metadata requests.</string>
     <string name="livetv_vod_artwork_title">Artwork</string>
     <string name="livetv_vod_artwork_tmdb">TMDB</string>
-    <string name="livetv_vod_artwork_tmdb_description">Use the app\'s existing TMDB artwork matching.</string>
+    <string name="livetv_vod_artwork_tmdb_description">Use the app's existing TMDB artwork matching.</string>
 </resources>
