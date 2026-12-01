@@ -8,6 +8,9 @@ internal actual object RecordingCommercialPlatform {
     actual fun environmentReady(): Boolean = RecordingPlatform.context()?.let(RecordingCommercialProcess::ready) == true
     actual suspend fun markers(recording: LiveTvRecording, current: () -> Boolean): List<CommercialBreak> = withContext(Dispatchers.IO) {
         currentCoroutineContext().ensureActive()
+        if (recording.dir.startsWith("doc-")) {
+            return@withContext com.nuvio.app.features.livetv.record.documents.RecordingDocumentMarkers.read(recording, current)
+        }
         RecordingCommercialFiles.markers(recording, current).also { currentCoroutineContext().ensureActive() }
     }
     actual suspend fun scan(recording: LiveTvRecording, current: () -> Boolean, progress: (Int) -> Unit): RecordingCommercialPublication = withContext(Dispatchers.IO) {

@@ -45,6 +45,7 @@ internal actual object RecordingOptimizationPlatform {
 
     actual suspend fun convert(recording: LiveTvRecording, progress: (Int) -> Unit): RecordingOptimizationState = withContext(Dispatchers.IO) {
         val context = RecordingPlatform.context() ?: return@withContext skipped("Recording conversion is not ready on this device")
+        com.nuvio.app.features.livetv.record.documents.RecordingDocumentOptimization.convertIfDocument(recording, progress)?.let { return@withContext it }
         val dir = File(recording.dir).canonicalFile
         check(RecordingPlatform.ownsRecordingDirectory(recording.dir, recording.id)) { "Recording folder changed" }
         val transaction = RecordingOptimizationCommit()

@@ -19,9 +19,13 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.platform.LocalContext
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.livetv.record.documents.RecordingTreeGrants
+import com.nuvio.app.features.livetv.record.documents.RecordingTreeGrantGroups
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.playlist_download_folder_denied
 import nuvio.composeapp.generated.resources.playlist_download_picker_failed
@@ -59,8 +63,16 @@ internal actual fun rememberPlaylistDownloadFolderPicker(
             return@rememberLauncherForActivityResult
         }
         scope.launch {
+            var grantOwner: RecordingTreeGrantGroups.Token? = null
+            try {
             val selected = withContext(Dispatchers.IO) {
-                try { writableFolder(context, uri) } catch (_: Exception) { null }
+                try {
+                    grantOwner = RecordingTreeGrants.begin(context, uri)
+                    val request = currentCoroutineContext()
+                    writableFolder(context, uri) {
+                        checkNotNull(grantOwner).acquire { request.isActive && profileId == ProfileRepository.activeProfileId }
+                    }
+                } catch (_: Exception) { null }
             }
             if (profileId != ProfileRepository.activeProfileId) return@launch
             if (selected == null) NuvioToastController.show(denied) else {
@@ -69,6 +81,7 @@ internal actual fun rememberPlaylistDownloadFolderPicker(
                 folder = selected
             }
             callback(selected)
+            } finally { grantOwner?.close() }
         }
     }
     return PlaylistDownloadFolderPicker(folder) {
@@ -83,7 +96,7 @@ internal actual fun rememberPlaylistDownloadFolderPicker(
     }
 }
 
-private fun writableFolder(context: Context, uri: Uri): DownloadFolder? {
+private fun writableFolder(context: Context, uri: Uri, acquire: () -> Unit): DownloadFolder? {
     if (!DocumentsContract.isTreeUri(uri)) return null
     val treeId = DocumentsContract.getTreeDocumentId(uri)
     val root = DocumentsContract.buildDocumentUriUsingTree(uri, treeId)
@@ -92,7 +105,7 @@ private fun writableFolder(context: Context, uri: Uri): DownloadFolder? {
         if (!it.moveToFirst() || it.getInt(1) and Document.FLAG_DIR_SUPPORTS_CREATE == 0) return null
         it.getString(0)
     }?.takeIf { it.isNotBlank() } ?: return null
-    resolver.takePersistableUriPermission(uri, Intent.FLAG_GRANT_READ_URI_PERMISSION or Intent.FLAG_GRANT_WRITE_URI_PERMISSION)
+    acquire() // shared original-permission barrier, held through reference publication/cancel
     val volume = if (uri.authority == "com.android.externalstorage.documents") {
         val id = treeId.substringBefore(':')
         context.getSystemService(StorageManager::class.java)?.storageVolumes?.firstOrNull {

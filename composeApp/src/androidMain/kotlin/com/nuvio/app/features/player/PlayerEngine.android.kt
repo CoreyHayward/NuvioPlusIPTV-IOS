@@ -34,6 +34,9 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback
+import com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlaybackHandle
+import com.nuvio.app.features.livetv.record.documents.RecordingDocumentDataSourceFactory
 import com.nuvio.app.features.streams.redactedForLogs
 import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.*
@@ -155,7 +158,13 @@ actual fun PlatformPlayerSurface(
         useYoutubeChunkedPlayback,
         initialPositionRequestKey.orEmpty(),
     )
-    val requestedEngine = playbackEngine ?: playerSettings.androidPlaybackEngine
+    // Capture once: an expired document capability must never fall back to generic HTTP.
+    val recordingDocument = remember(sourceUrl) { RecordingDocumentPlayback.handle(sourceUrl) }
+    DisposableEffect(sourceUrl, recordingDocument) {
+        onDispose { if (recordingDocument != null) RecordingDocumentPlayback.releasePlayer(sourceUrl) }
+    }
+    val requestedEngine = if (recordingDocument != null) AndroidPlaybackEngine.ExoPlayer
+        else playbackEngine ?: playerSettings.androidPlaybackEngine
     val activeEngine by remember(playerSourceKey, requestedEngine) {
         mutableStateOf(requestedEngine.initialAndroidEngine())
     }
@@ -175,15 +184,16 @@ actual fun PlatformPlayerSurface(
         vpnRevision = VpnPlaybackProtection.settingsRevision()
         onDispose { subscription.close() }
     }
-    val surfaceRevision = vpnRevision
+    val documentOnly = recordingDocument != null && sourceAudioUrl.isNullOrBlank() && externalSubtitles.isEmpty()
+    val surfaceRevision = if (documentOnly) 0L else vpnRevision
     val vpnPlaybackPosition = remember(playerSourceKey, activeEngine, stalkerMediaPolicy, continuousLive) {
         VpnPlaybackPosition()
     }
     val vpnResumeMs = remember(vpnPlaybackPosition, surfaceRevision) {
         vpnPlaybackPosition.forReload(surfaceRevision)
     }
-    fun isCurrentVpnSurface() = surfaceRevision == VpnPlaybackProtection.settingsRevision() &&
-        !VpnPlaybackProtection.isRestoringProfiles()
+    fun isCurrentVpnSurface() = (recordingDocument == null || recordingDocument.isCurrent()) &&
+        (documentOnly || surfaceRevision == VpnPlaybackProtection.settingsRevision() && !VpnPlaybackProtection.isRestoringProfiles())
     fun publishSnapshot(snapshot: PlayerPlaybackSnapshot) {
         if (!isCurrentVpnSurface()) return
         if (!continuousLive) vpnPlaybackPosition.record(surfaceRevision, snapshot)
@@ -192,16 +202,17 @@ actual fun PlatformPlayerSurface(
     fun publishError(message: String?) {
         if (isCurrentVpnSurface()) onError(message)
     }
-    var vpnReady by remember(sourceUrl, sourceAudioUrl, activeEngine, vpnRevision) { mutableStateOf(false) }
-    var nativeVpnProxy by remember(sourceUrl, sourceAudioUrl, activeEngine, vpnRevision) {
+    var vpnReady by remember(sourceUrl, sourceAudioUrl, activeEngine, surfaceRevision) { mutableStateOf(false) }
+    var nativeVpnProxy by remember(sourceUrl, sourceAudioUrl, activeEngine, surfaceRevision) {
         mutableStateOf<VpnPlaybackProtection.NativeProxy?>(null)
     }
-    LaunchedEffect(sourceUrl, sourceAudioUrl, activeEngine, vpnRevision) {
+    LaunchedEffect(sourceUrl, sourceAudioUrl, activeEngine, surfaceRevision) {
         var held: VpnPlaybackProtection.NativeProxy? = null
         com.nuvio.app.features.livetv.record.RecordingCommercialDetection.beginMediaOpen()
         try {
             com.nuvio.app.features.livetv.record.RecordingCommercialDetection.awaitClosure()
-            com.nuvio.app.core.vpn.awaitVpnForPlayback(vpnContext, sourceUrl)
+            if (recordingDocument == null) com.nuvio.app.core.vpn.awaitVpnForPlayback(vpnContext, sourceUrl)
+            else check(recordingDocument.isCurrent()) { "The saved recording is no longer available" }
             sourceAudioUrl?.let { com.nuvio.app.core.vpn.awaitVpnForPlayback(vpnContext, it) }
             if (activeEngine == ResolvedAndroidPlaybackEngine.Libmpv)
                 held = com.nuvio.app.core.vpn.awaitNativeVpnProxy(vpnContext)
@@ -226,6 +237,7 @@ actual fun PlatformPlayerSurface(
 
     when (activeEngine) {
         ResolvedAndroidPlaybackEngine.ExoPlayer -> ExoPlayerSurface(
+            recordingDocument = recordingDocument,
             sourceUrl = sourceUrl,
             sourceAudioUrl = sourceAudioUrl,
             sourceHeaders = sourceHeaders,
@@ -293,6 +305,7 @@ private fun AndroidPlaybackEngine.initialAndroidEngine(): ResolvedAndroidPlaybac
 @androidx.annotation.OptIn(UnstableApi::class)
 @Composable
 private fun ExoPlayerSurface(
+    recordingDocument: RecordingDocumentPlaybackHandle?,
     sourceUrl: String,
     sourceAudioUrl: String?,
     sourceHeaders: Map<String, String>,
@@ -460,8 +473,11 @@ private fun ExoPlayerSurface(
             continuousLive || LiveTvPlayback.isCatchup(sourceUrl) -> nativeLiveReads
             else -> protectedDataSourceFactory
         }
-        val upstream = if (continuousLive) com.nuvio.app.features.livetv.player.LiveBufferTsRoute(sourceUrl, liveTsFeed::get, originalUpstream)
+        val liveUpstream = if (continuousLive) com.nuvio.app.features.livetv.player.LiveBufferTsRoute(sourceUrl, liveTsFeed::get, originalUpstream)
             else originalUpstream
+        val upstream = if (recordingDocument != null)
+            RecordingDocumentDataSourceFactory(sourceUrl, recordingDocument::isCurrent, liveUpstream)
+        else liveUpstream
         val mimeType = playbackMediaItemFromUrl(
             url = sourceUrl,
             responseHeaders = sanitizedSourceResponseHeaders,

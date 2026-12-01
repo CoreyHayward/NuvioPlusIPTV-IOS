@@ -3235,4 +3235,12 @@
     <string name="livetv_recording_commercial_auto_description">Skip each marked break once per viewing. You can rewind to play it.</string>
     <string name="livetv_recording_commercial_detect_title">Find commercials in new recordings</string>
     <string name="livetv_recording_commercial_detect_description">For recordings started on this device. Runs while the app is open, charging, cool and idle. The saved video is kept unchanged.</string>
+    <string name="livetv_recording_open_failed">Unable to open this recording. Check its storage and try again.</string>
+    <string name="livetv_rec_document_choose">Choose a folder</string>
+    <string name="livetv_rec_document_reconnect">Reconnect this folder</string>
+    <string name="livetv_rec_document_preparing">Checking this folder…</string>
+    <string name="livetv_rec_document_picker_unavailable">The folder picker is unavailable on this device.</string>
+    <string name="livetv_rec_document_folder_unsupported">Choose a writable local folder that supports recording and seeking.</string>
+    <string name="livetv_rec_document_folder_failed">Could not use this folder. Your existing recordings were kept.</string>
+    <string name="livetv_rec_document_missing">Custom folder needs reconnecting. New recordings use this device for now.</string>
 </resources>

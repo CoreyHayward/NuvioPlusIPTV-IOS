@@ -9,6 +9,7 @@ internal object RecordingStorageSelection {
         val raw = value.orEmpty()
         return when {
             raw.isEmpty() || raw == NETWORK -> raw
+            com.nuvio.app.features.livetv.record.documents.RecordingDocumentIds.root(raw) -> raw
             raw.startsWith("app-volume:") -> volumeId(raw.removePrefix("app-volume:")).orEmpty()
             else -> ""
         }

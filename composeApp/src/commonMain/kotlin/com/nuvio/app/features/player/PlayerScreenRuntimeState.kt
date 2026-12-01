@@ -122,7 +122,8 @@ internal class PlayerScreenRuntime(
     var playerControlsLocked by mutableStateOf(false)
     var activeSourceUrl by mutableStateOf(sourceUrl)
     val playingSavedPlaylistDocument by derivedStateOf {
-        isSavedPlaylistDocument(activeSourceUrl, DownloadsRepository.uiState.value.items)
+        isSavedPlaylistDocument(activeSourceUrl, DownloadsRepository.uiState.value.items) ||
+            com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.owns(activeSourceUrl)
     }
     var activeSourceAudioUrl by mutableStateOf(sourceAudioUrl)
     var activeSourceHeaders by mutableStateOf(sanitizePlaybackHeaders(sourceHeaders))
@@ -165,7 +166,6 @@ internal class PlayerScreenRuntime(
     var playbackSnapshot by mutableStateOf(PlayerPlaybackSnapshot())
     var playbackSnapshotKey by mutableStateOf<PlaybackKey?>(null)
     var playerController by mutableStateOf<PlayerEngineController?>(null)
-    var recordingCommercials by mutableStateOf<RecordingCommercialPlayerState?>(null)
     var playerControllerSourceUrl by mutableStateOf<String?>(null)
     var livePlaybackGeneration by mutableStateOf(0)
     val liveEndRecovery = LiveTvEndRecovery()
@@ -221,6 +221,7 @@ internal class PlayerScreenRuntime(
     val autoSkippedIntervals = mutableSetOf<SkipInterval>()
     var lastManualSkipSeekPositions by mutableStateOf<Pair<Long, Long>?>(null)
     var activeSkipInterval by mutableStateOf<SkipInterval?>(null)
+    var recordingCommercials by mutableStateOf<RecordingCommercialPlayerState?>(null)
     var skipIntervalDismissed by mutableStateOf(false)
     var parentalWarnings by mutableStateOf<List<ParentalWarning>>(emptyList())
     var showParentalGuide by mutableStateOf(false)

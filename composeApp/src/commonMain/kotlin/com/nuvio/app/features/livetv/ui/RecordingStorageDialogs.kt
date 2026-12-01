@@ -107,7 +107,7 @@ internal fun RecordingStorageSettingsRow(isTablet: Boolean) {
         selected == RecordingStorageSelection.NETWORK -> stringResource(Res.string.livetv_rec_storage_network)
         selected.isEmpty() -> stringResource(Res.string.livetv_rec_storage_device)
         else -> choices.firstOrNull { it.id == selected }?.let { storageLabel(it) }
-            ?: stringResource(Res.string.livetv_rec_storage_missing)
+            ?: stringResource(if (selected.startsWith("document-tree:")) Res.string.livetv_rec_document_missing else Res.string.livetv_rec_storage_missing)
     }
     SettingsNavigationRow(title = stringResource(Res.string.livetv_rec_storage_title), description = label,
         isTablet = isTablet, onClick = { if (active) openFor = LiveTvPreferences.activeProfile.value })
@@ -133,6 +133,12 @@ internal fun RecordingStorageSettingsRow(isTablet: Boolean) {
                                 owner.close(); openFor = null
                             }
                         })
+                }
+            }
+            RecordingDocumentFolderButtons(openedProfile,
+                selected.takeIf { selectedId -> selectedId.startsWith("document-tree:") && choices.none { choice -> choice.id == selectedId } }) { choice ->
+                if (choice.ready && owner.canAct() && LiveTvPreferences.setRecordingStorageChoice(openedProfile, choice.id, owner::canAct)) {
+                    owner.close(); openFor = null; LiveTvRecorder.refreshStorage()
                 }
             }
             DialogButtons { DialogButton(text = stringResource(Res.string.action_cancel), onClick = { owner.close(); openFor = null }) }
@@ -183,6 +189,13 @@ internal fun RecordingMoveAction(recordings: List<LiveTvRecording>, onStarted: (
                         val problem = RecordingMoves.start(wanted, target.id)
                         if (problem != null) NuvioToastController.show(problem) else { owner.close(); chooseFor = null; onStarted() }
                     })
+                }
+            }
+            RecordingDocumentFolderButtons(openedProfile, reconnectId = null) { choice ->
+                if (choice.ready && owner.canAct()) {
+                    val problem = RecordingMoves.start(recordings, choice.id)
+                    if (problem != null) NuvioToastController.show(problem)
+                    else { owner.close(); chooseFor = null; onStarted() }
                 }
             }
             DialogButtons { DialogButton(text = stringResource(Res.string.action_cancel), onClick = { owner.close(); chooseFor = null }) }
