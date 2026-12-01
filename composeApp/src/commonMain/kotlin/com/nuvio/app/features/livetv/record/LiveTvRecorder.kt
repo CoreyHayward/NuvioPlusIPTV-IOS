@@ -857,14 +857,24 @@ internal object LiveTvRecorder {
         fun free() = runCatching { RecordingPlatform.usableSpaceAt(location) }.getOrDefault(0L)
         if (free() >= MIN_FREE) return true
         if (settings().recordingSpaceRule != "DELETE_OLDEST") return false
-        val oldest = _recordings.value.filter { !it.isRecording && it.id != protect && !RecordingOptimization.pending(it) &&
+        val oldest = _recordings.value.filter { it.status == RecordingStatus.DONE && !it.keepForever && it.id != protect && !RecordingOptimization.pending(it) &&
+            VideoPlaying.open.value == 0 && !NetworkUploads.isPending(it) &&
+            !RecordingRetention.protectsPlayback(it, RecordingPlatform.readText("${it.dir}/${RecordingRetention.PLAYBACK_FILE}")) &&
             !RecordingMoves.protects(it.id) && RecordingPlatform.ownsRecordingDirectory(it.dir, it.id) &&
             RecordingPlatform.sameRecordingStorage(it.dir, location) }.sortedBy { it.startedAtMs }
         for (r in oldest) {
             if (free() >= MIN_FREE) break
-            RecordingNotices.show("Storage is low: deleted the oldest recording, \"${r.title}\"")
-            _recordings.value = _recordings.value.filterNot { it.id == r.id }
-            runCatching { RecordingPlatform.deleteDir(r.dir) }
+            fun admitted() = !stopping(protect) && VideoPlaying.open.value == 0 &&
+                _recordings.value.any { it === r && !it.keepForever && it.status == RecordingStatus.DONE } &&
+                !NetworkUploads.isPending(r) && !RecordingOptimization.pending(r) && !RecordingMoves.protects(r.id)
+            val deleted = runCatching {
+                if (!admitted()) false
+                else { RecordingPlatform.deleteDir(r.dir); !RecordingPlatform.exists("${r.dir}/info.json") }
+            }.getOrDefault(false)
+            if (deleted) {
+                _recordings.value = _recordings.value.filterNot { it === r }
+                RecordingNotices.show("Storage is low: deleted the oldest recording, \"${r.title}\"")
+            }
         }
         return free() >= MIN_FREE
     }
