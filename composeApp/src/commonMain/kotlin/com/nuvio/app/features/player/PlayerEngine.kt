@@ -95,6 +95,8 @@ expect fun PlatformPlayerSurface(
     /** Current source intent; URLs remembered from an earlier live launch are insufficient. */
     continuousLive: Boolean = false,
     movieOrEpisode: Boolean = false,
+    /** Brian IPTV's current channel/replay only; generic movies retain their stream's shape. */
+    correctIptvPixelAspect: Boolean = false,
     useYoutubeChunkedPlayback: Boolean = false,
     modifier: Modifier = Modifier,
     playWhenReady: Boolean = true,

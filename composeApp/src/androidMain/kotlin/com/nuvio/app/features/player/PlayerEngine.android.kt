@@ -53,6 +53,8 @@ import androidx.media3.exoplayer.hls.HlsMediaSource
 import com.nuvio.app.features.livetv.player.LiveCaptions
 import com.nuvio.app.features.livetv.player.LiveTvCaptions
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
+import com.nuvio.app.features.livetv.player.IptvPictureAspectBinding
+import com.nuvio.app.features.livetv.player.iptvDisplayAspect
 import androidx.media3.common.VideoSize
 import androidx.media3.common.text.Cue
 import androidx.media3.common.text.CueGroup
@@ -125,6 +127,7 @@ actual fun PlatformPlayerSurface(
     streamType: String?,
     continuousLive: Boolean,
     movieOrEpisode: Boolean,
+    correctIptvPixelAspect: Boolean,
     useYoutubeChunkedPlayback: Boolean,
     modifier: Modifier,
     playWhenReady: Boolean,
@@ -228,6 +231,7 @@ actual fun PlatformPlayerSurface(
             streamType = streamType,
             continuousLive = continuousLive,
             movieOrEpisode = movieOrEpisode,
+            correctIptvPixelAspect = correctIptvPixelAspect,
             useYoutubeChunkedPlayback = useYoutubeChunkedPlayback,
             modifier = modifier,
             playWhenReady = playWhenReady,
@@ -294,6 +298,7 @@ private fun ExoPlayerSurface(
     streamType: String?,
     continuousLive: Boolean,
     movieOrEpisode: Boolean,
+    correctIptvPixelAspect: Boolean,
     useYoutubeChunkedPlayback: Boolean,
     modifier: Modifier,
     playWhenReady: Boolean,
@@ -361,6 +366,14 @@ private fun ExoPlayerSurface(
     val ffmpegAudioRenderer = remember { AtomicReference<FfmpegAudioRenderer?>(null) }
     val latestExternalSubtitleMimeType = rememberUpdatedState(selectedExternalSubtitleMimeType)
     var playerViewRef by remember { mutableStateOf<PlayerView?>(null) }
+    val pictureAspectBinding = remember { IptvPictureAspectBinding() }
+    val latestCorrectIptvPixelAspect = rememberUpdatedState(correctIptvPixelAspect)
+    fun reshapeIptv(view: PlayerView) = view.post {
+        if (playerViewRef === view) {
+            pictureAspectBinding.apply(view, latestCorrectIptvPixelAspect.value)
+            view.syncLibassOverlayGeometry()
+        }
+    }
     var videoAspectRatio by remember(playerSourceKey) { mutableStateOf(0f) }
     val latestVideoAspectRatio = rememberUpdatedState(videoAspectRatio)
     var currentSubtitleStyle by remember { mutableStateOf(SubtitleStyleState.DEFAULT) }
@@ -750,7 +763,7 @@ private fun ExoPlayerSurface(
     // Player size outside PiP, so PiP subtitles keep the full-screen size relative to the video.
     var playerSizeOutsidePip by remember { mutableStateOf(IntSize.Zero) }
     val pipVideoHeightPx by rememberUpdatedState(
-        if (isInPip) displayedVideoHeightPx(playerSizeOutsidePip, exoPlayer.videoSize) ?: 0f else null,
+        if (isInPip) displayedVideoHeightPx(playerSizeOutsidePip, exoPlayer.videoSize, correctIptvPixelAspect) ?: 0f else null,
     )
 
     val sidecarController = remember(exoPlayer, coroutineScope) {
@@ -939,6 +952,7 @@ private fun ExoPlayerSurface(
             }
 
             override fun onRenderedFirstFrame() {
+                playerViewRef?.let(::reshapeIptv)
                 Log.i(
                     PLAYER_DIAGNOSTIC_TAG,
                     "firstFrame attempt=${playbackDiagnostics.attempt} " +
@@ -955,11 +969,10 @@ private fun ExoPlayerSurface(
             override fun onVideoSizeChanged(videoSize: VideoSize) {
                 latestOnSnapshot.value(exoPlayer.snapshot())
                 if (videoSize.width > 0 && videoSize.height > 0) {
-                    videoAspectRatio = videoSize.width.toFloat() / videoSize.height.toFloat()
+                    videoAspectRatio = if (latestCorrectIptvPixelAspect.value) iptvDisplayAspect(videoSize, true) ?: 0f
+                        else videoSize.width.toFloat() / videoSize.height
                 }
-                playerViewRef?.post {
-                    playerViewRef?.syncLibassOverlayGeometry()
-                }
+                playerViewRef?.let(::reshapeIptv)
             }
 
             override fun onTracksChanged(tracks: androidx.media3.common.Tracks) {
@@ -1401,6 +1414,13 @@ private fun ExoPlayerSurface(
         }
     }
 
+    LaunchedEffect(correctIptvPixelAspect, exoPlayer) {
+        val size = exoPlayer.videoSize
+        videoAspectRatio = if (correctIptvPixelAspect) iptvDisplayAspect(size, true) ?: 0f
+            else if (size.width > 0 && size.height > 0) size.width.toFloat() / size.height else 0f
+        playerViewRef?.let(::reshapeIptv)
+    }
+
     Box(modifier = modifier) {
         AndroidView(
             modifier = Modifier.fillMaxSize(),
@@ -1413,6 +1433,7 @@ private fun ExoPlayerSurface(
                     this.resizeMode = resizeMode.toExoResizeMode()
                     setShutterBackgroundColor(android.graphics.Color.BLACK)
                     playerViewRef = this
+                    reshapeIptv(this)
                     sidecarController.bindSubtitleView(this.subtitleView)
                     subtitleView?.addOnLayoutChangeListener { view, _, top, _, bottom, _, oldTop, _, oldBottom ->
                         if (bottom - top != oldBottom - oldTop && currentSubtitleStyle.liveVerticalOffsetPercent != 0) {
@@ -1442,6 +1463,7 @@ private fun ExoPlayerSurface(
                 playerView.useController = useNativeController
                 playerView.resizeMode = resizeMode.toExoResizeMode()
                 playerViewRef = playerView
+                reshapeIptv(playerView)
                 sidecarController.bindSubtitleView(playerView.subtitleView)
                 syncPlayerViewKeepScreenOn()
                 playerView.syncLibassOverlay(
@@ -2686,9 +2708,10 @@ private fun PlayerView.releaseLibassOverlay() {
 private const val PIP_FALLBACK_SUBTITLE_SCALE = 0.4f
 
 /** Height of a fitted video inside [viewSize], or null if either size is unknown. */
-private fun displayedVideoHeightPx(viewSize: IntSize, videoSize: VideoSize): Float? {
+private fun displayedVideoHeightPx(viewSize: IntSize, videoSize: VideoSize, correctIptvPixelAspect: Boolean = false): Float? {
     if (viewSize.width <= 0 || viewSize.height <= 0 || videoSize.width <= 0 || videoSize.height <= 0) return null
-    val videoAspect = videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height
+    val videoAspect = if (correctIptvPixelAspect) iptvDisplayAspect(videoSize, true) ?: return null
+        else videoSize.width * videoSize.pixelWidthHeightRatio / videoSize.height
     return minOf(viewSize.height.toFloat(), viewSize.width / videoAspect)
 }
 
