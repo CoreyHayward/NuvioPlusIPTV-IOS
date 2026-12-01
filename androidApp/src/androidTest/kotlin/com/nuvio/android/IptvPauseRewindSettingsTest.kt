@@ -1,0 +1,99 @@
+package com.nuvio.android
+
+import android.graphics.Bitmap
+import androidx.activity.compose.setContent
+import androidx.compose.ui.semantics.SemanticsProperties
+import androidx.compose.ui.state.ToggleableState
+import androidx.compose.ui.test.*
+import androidx.compose.ui.test.junit4.createAndroidComposeRule
+import androidx.test.ext.junit.runners.AndroidJUnit4
+import androidx.test.platform.app.InstrumentationRegistry
+import com.nuvio.app.MainActivity
+import com.nuvio.app.core.ui.NuvioTheme
+import com.nuvio.app.features.livetv.model.LiveTvSettings
+import com.nuvio.app.features.settings.SettingsScreen
+import java.io.File
+import org.junit.Assert.assertTrue
+import org.junit.Rule
+import org.junit.Test
+import org.junit.runner.RunWith
+
+/** Exercises the real phone settings host; preserves every choice it touches. */
+@RunWith(AndroidJUnit4::class)
+class IptvPauseRewindSettingsTest {
+    @get:Rule val compose = createAndroidComposeRule<MainActivity>()
+
+    private fun openSettings() = compose.runOnUiThread {
+        compose.activity.setContent { NuvioTheme { SettingsScreen(initialPageName = "LiveTv") } }
+    }
+
+    private fun toggle(title: String): SemanticsNodeInteraction {
+        compose.onNodeWithText(title).performScrollTo()
+        return compose.onNode(isToggleable() and hasAnyAncestor(hasText(title)))
+    }
+
+    private val livePreferences by lazy {
+        Class.forName("com.nuvio.app.features.livetv.data.LiveTvPreferences").getField("INSTANCE").get(null)
+    }
+
+    private fun storedToggle(title: String): Boolean {
+        val settings = livePreferences.javaClass.getMethod("currentSettings").invoke(livePreferences) as LiveTvSettings
+        return when (title) {
+            "Pause and rewind live TV" -> settings.timeshiftEnabled
+            else -> error("Unknown fixture toggle: $title")
+        }
+    }
+
+    private fun awaitToggle(title: String, expected: Boolean) {
+        val row = toggle(title)
+        val state = if (expected) ToggleableState.On else ToggleableState.Off
+        // The settings projection runs on Dispatchers.Default, outside Compose's idle tracking.
+        compose.waitUntil(5_000) {
+            storedToggle(title) == expected &&
+                row.fetchSemanticsNode().config[SemanticsProperties.ToggleableState] == state
+        }
+    }
+
+    private fun setToggle(title: String, expected: Boolean) {
+        awaitToggle(title, storedToggle(title))
+        if (storedToggle(title) != expected) toggle(title).performClick()
+        awaitToggle(title, expected)
+    }
+
+    @Test fun pauseControlsFollowTheirMasterAndKeepTheirChoiceAcrossReopeningSettings() {
+        openSettings()
+        val master = "Pause and rewind live TV"
+        val wasOn = storedToggle(master)
+        try {
+            setToggle(master, false)
+            toggle(master).assertIsOff()
+            toggle("Rewind from when I tuned in").assertIsNotEnabled()
+            screenshot("pause-controls-off.png")
+            toggle(master).performClick()
+            awaitToggle(master, true)
+            toggle(master).assertIsOn()
+            toggle("Rewind from when I tuned in").assertIsEnabled()
+            compose.onNodeWithText("Time to keep").performScrollTo().performClick()
+            compose.onNodeWithText("30 minutes").assertExists()
+            screenshot("rewind-duration.png")
+            InstrumentationRegistry.getInstrumentation().uiAutomation.performGlobalAction(android.accessibilityservice.AccessibilityService.GLOBAL_ACTION_BACK)
+            awaitToggle(master, true)
+            toggle(master).assertIsOn()
+            openSettings()
+            awaitToggle(master, true)
+            toggle(master).assertIsOn()
+        } finally {
+            setToggle(master, wasOn)
+        }
+    }
+
+    private fun screenshot(name: String) {
+        compose.waitForIdle()
+        val instrumentation = InstrumentationRegistry.getInstrumentation()
+        val directory = File(instrumentation.targetContext.getExternalFilesDir(null), "iptv-parity-tests").apply { mkdirs() }
+        instrumentation.uiAutomation.takeScreenshot().let { bitmap ->
+            File(directory, name).outputStream().use { bitmap.compress(Bitmap.CompressFormat.PNG, 100, it) }
+            bitmap.recycle()
+        }
+    }
+}

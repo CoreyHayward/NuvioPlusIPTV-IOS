@@ -19,10 +19,11 @@ import java.io.InputStream
 
 /** The built-in Live TV player keeps caption discovery and bounded manifest repairs together. */
 @OptIn(UnstableApi::class)
-internal fun createLiveTvHlsMediaSource(dataSource: DataSource.Factory, item: MediaItem): HlsMediaSource =
+internal fun createLiveTvHlsMediaSource(dataSource: DataSource.Factory, item: MediaItem, generatedTs: Boolean = false): HlsMediaSource =
     HlsMediaSource.Factory(dataSource)
         .setPlaylistParserFactory(LenientLiveHlsPlaylistParserFactory())
         .setExtractorFactory(LiveCaptions.Hls(DefaultHlsExtractorFactory()))
+        .apply { if (generatedTs) setPlaylistTrackerFactory(LocalTsPlaylistTracker.FACTORY) }
         .createMediaSource(item)
 
 /**

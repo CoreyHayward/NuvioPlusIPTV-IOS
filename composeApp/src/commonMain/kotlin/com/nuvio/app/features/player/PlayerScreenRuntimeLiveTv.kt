@@ -203,10 +203,16 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
     }
     val isInPip = rememberIsInPictureInPicture()
     val openMultiview = LocalOpenMultiview.current
+    val localBuffer = if (playbackSnapshot.isOpening && playerControllerSourceUrl != activeSourceUrl) null
+        else playerController?.liveTimeshiftState()
     LiveTvPlayerOverlay(
         currentKey = activeVideoId,
         controlsVisible = controlsVisible,
         enabled = !isInPip && !playerControlsLocked,
+        bufferStarting = localBuffer?.starting == true,
+        onGoLive = if (localBuffer?.canGoLive == true) ({
+            if (playerController?.goToLive() == true) shouldPlay = true
+        }) else null,
         matchCenterEnabled = !LiveTvPlayback.isCatchup(activeSourceUrl) && !LiveTvPlayback.isRecording(activeSourceUrl) &&
             !LiveTvPlayback.isSportsClip(activeSourceUrl),
         onPanelOpened = { controlsVisible = false },
@@ -218,6 +224,7 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
                 cancelLiveEndReconnect()
                 shouldPlay = false
                 playerController?.setMuted(true)
+                playerController?.discardLiveTimeshift()
                 playerController?.pause()
                 openMultiview(activeVideoId)
             }
