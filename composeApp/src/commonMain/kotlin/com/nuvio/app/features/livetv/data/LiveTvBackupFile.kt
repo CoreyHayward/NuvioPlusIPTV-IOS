@@ -109,7 +109,7 @@ internal suspend fun importBackupFile(
     val info = parseBackupFile(text).getOrThrow()
     val tvDeviceSettings = DeviceSettingsBackupCompatibility.containsValidSettings(info.data)
     val settingsOnly = !info.hasSources && (tvDeviceSettings || MobileSetupSettings.hasChoices(info.data) ||
-        RecordingOptimizationBackup.entries(info.data).isNotEmpty())
+        DeviceLocalSettingsBackup.entries(info.data).isNotEmpty())
     if (!info.hasSources && !settingsOnly) throw BackupFileException(BackupFileException.Reason.NO_SOURCES)
     val unavailable = prefs.rawData.value.filterValues { it is PrefValue.UnavailableBackupSecret }.keys
     // Explicit recovery: the file's copies (shape-validated above) replace the ones this phone
@@ -126,13 +126,13 @@ internal suspend fun importBackupFile(
         // A hardware-settings-only file must not clear this phone's existing source setup.
         val options = info.data.filterKeys {
             if (tvDeviceSettings) SyncParts.partOf(it) !in setOf(SyncPart.LOGINS, SyncPart.VPN) && !UsenetBackupCompatibility.isKey(it)
-            else MobileSetupSettings.isPortableKey(it) || LiveTvKeys.isRecordingOptimizationKey(it)
+            else MobileSetupSettings.isPortableKey(it) || it in DeviceLocalSettingsBackup.entries(info.data)
         }
         val merged = JsonObject(prefs.exportForSync() + options)
         val sources = prefs.importFromBackup(merged, applyVpnBackup = false)
         if (LiveTvBackup.changedKeys(before, prefs.exportForBackup()).isNotEmpty()) reload(sources)
         sources
-    } else LiveTvBackupApply.apply(info.data, prefs, reload, restoreRecordingOptimization = true).changedPlaylists
+    } else LiveTvBackupApply.apply(info.data, prefs, reload, restoreDeviceSettings = true).changedPlaylists
     ImportSummary(playlistCount = info.playlistCount, epgCount = info.epgCount, changedPlaylists = changed)
 }
 
@@ -163,11 +163,11 @@ internal object LiveTvBackupApply {
         data: JsonObject,
         prefs: LiveTvPreferencesStore = LiveTvPreferences,
         reload: (changedPlaylists: Set<String>) -> Unit = LiveTvRepository::reloadAfterSync,
-        restoreRecordingOptimization: Boolean = false,
+        restoreDeviceSettings: Boolean = false,
     ): Applied {
-        val before = if (restoreRecordingOptimization) prefs.exportForBackup() else prefs.exportForSync()
-        val changedPlaylists = if (restoreRecordingOptimization) prefs.importFromBackup(data) else prefs.importFromSync(data)
-        val after = if (restoreRecordingOptimization) prefs.exportForBackup() else prefs.exportForSync()
+        val before = if (restoreDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
+        val changedPlaylists = if (restoreDeviceSettings) prefs.importFromBackup(data) else prefs.importFromSync(data)
+        val after = if (restoreDeviceSettings) prefs.exportForBackup() else prefs.exportForSync()
         val applied = Applied(LiveTvBackup.changedKeys(before, after), changedPlaylists)
         if (applied.changedAnything) reload(changedPlaylists)
         return applied

@@ -2,7 +2,7 @@ package com.nuvio.app.features.livetv.sync
 
 import com.nuvio.app.features.livetv.data.LiveTvBackup
 import com.nuvio.app.features.livetv.data.LiveTvBackupApply
-import com.nuvio.app.features.livetv.data.RecordingOptimizationBackup
+import com.nuvio.app.features.livetv.data.DeviceLocalSettingsBackup
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -12,6 +12,7 @@ import com.nuvio.app.features.livetv.data.UsenetBackupCompatibility
 import com.nuvio.app.features.livetv.data.asString
 import com.nuvio.app.features.livetv.data.exportForSync
 import com.nuvio.app.features.livetv.data.exportForBackup
+import com.nuvio.app.features.livetv.data.withDeviceSettingsBackup
 import com.nuvio.app.features.livetv.data.importBackupFile
 import com.nuvio.app.features.livetv.data.liveTvJson
 import com.nuvio.app.features.livetv.data.optJSONArray
@@ -278,14 +279,14 @@ internal object LiveTvDriveSync {
                     data = merged
                 }
             }
-            data = if (explicitBackup) RecordingOptimizationBackup.export(data, prefs.rawData.value, prefs.currentSettings().recordingOptimization)
-                else RecordingOptimizationBackup.keepSaved(data, savedDeviceSettings)
+            data = if (explicitBackup) prefs.withDeviceSettingsBackup(data)
+                else DeviceLocalSettingsBackup.keepSaved(data, savedDeviceSettings)
             // No playlists and no guides here: never write that over the backup.
             if (!prefs.syncHasSources(data) && !explicitBackup) {
                 if (force) emptyRefused = true
                 return@runCatching false
             }
-            val hash = store.sha256(RecordingOptimizationBackup.forSync(data).toString())
+            val hash = store.sha256(DeviceLocalSettingsBackup.forSync(data).toString())
             val now = LiveTvClock.nowMs()
             val body = LiveTvBackup.envelope(data, now, deviceId, LiveTvFiles.deviceName).toString()
             val fileId = fileId(token)
@@ -355,7 +356,7 @@ internal object LiveTvDriveSync {
             applyLocally(data, explicitBackup)
             store.putLong(KEY_APPLIED_AT, savedAt)
             store.putLong(KEY_LAST_SYNC, LiveTvClock.nowMs())
-            store.putString(KEY_LAST_HASH, store.sha256(RecordingOptimizationBackup.forSync(remoteData).toString()))
+            store.putString(KEY_LAST_HASH, store.sha256(DeviceLocalSettingsBackup.forSync(remoteData).toString()))
             writeBase(remoteData)
             // Our own changes were kept on top: send the combined setup back up.
             if (data.toString() != remoteData.toString()) scope.launch { delay(2_000); runCatching { push(force = false) } }
@@ -416,9 +417,9 @@ internal object LiveTvDriveSync {
         remote: JsonObject,
         localWinsWithoutBase: Boolean,
         removedHere: Set<String>,
-    ): JsonObject = RecordingOptimizationBackup.forSync(mergePortable(
-        base?.let(RecordingOptimizationBackup::forSync), RecordingOptimizationBackup.forSync(local),
-        RecordingOptimizationBackup.forSync(remote), localWinsWithoutBase, removedHere,
+    ): JsonObject = DeviceLocalSettingsBackup.forSync(mergePortable(
+        base?.let(DeviceLocalSettingsBackup::forSync), DeviceLocalSettingsBackup.forSync(local),
+        DeviceLocalSettingsBackup.forSync(remote), localWinsWithoutBase, removedHere,
     ))
 
     private fun mergePortable(

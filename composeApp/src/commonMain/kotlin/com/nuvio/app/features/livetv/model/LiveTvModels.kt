@@ -441,7 +441,7 @@ data class LiveTvSettings(
      */
     val hideStrayEntries: Boolean = true,
     /** Catch-up replays saved to the device while they play, for instant skipping. */
-    val catchupCache: Boolean = true,
+    val catchupCache: Boolean = false,
     val channelSort: ChannelSort = ChannelSort.PLAYLIST,
     /** Show one row per station (its preferred feed) in the channel lists and guide; the other feeds stay in Backups. */
     val groupDuplicateChannels: Boolean = false,
@@ -639,7 +639,7 @@ data class LiveTvSettings(
     /** Group list order: "custom" (yours, from Reorder groups), "playlist" or "name" (A–Z). */
     val groupSort: String = "custom",
     /** Pause and rewind live TV (channels without catch-up): record while paused. */
-    val timeshiftEnabled: Boolean = true,
+    val timeshiftEnabled: Boolean = false,
     /** How much to keep, in minutes. */
     val timeshiftMinutes: Int = 10,
     /** Rewind anytime: a rolling buffer of the channel you watch full screen (not only after pausing). */

@@ -13,6 +13,7 @@ import com.nuvio.app.features.livetv.sync.LiveTvDriveSync
 import com.nuvio.app.features.livetv.sync.SyncPart
 import com.nuvio.app.features.livetv.sync.SyncParts
 import kotlinx.coroutines.test.runTest
+import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
@@ -43,7 +44,27 @@ class UsenetBackupCompatibilityTest {
         importBackupFile(incoming.toString(), phone) {}.getOrThrow()
         assertEquals(incoming[key], phone.exportForSync()[key])
         val exported = exportBackupFileText(phone, deviceId = "synthetic-phone", deviceName = "Phone", nowMs = 1L)
-        assertEquals(JsonObject(incoming + cleanupDefault), parseBackupFile(exported).getOrThrow().data)
+        val exportedData = parseBackupFile(exported).getOrThrow().data
+        assertEquals(incoming[key], exportedData[key], "The typed opaque Usenet payload stays byte-for-byte intact")
+        assertEquals(JsonObject(incoming + cleanupDefault),
+            JsonObject(exportedData - "device_settings_v1"))
+        // Explicit backups include untouched phone defaults; compare their JSON values rather
+        // than the order in which the nested device-settings string happened to be serialized.
+        val device = exportedData.getValue("device_settings_v1") as JsonObject
+        assertEquals(JsonPrimitive("str"), device["t"])
+        val expectedDevice = buildJsonObject {
+            put("version", 1)
+            put("liveTv", buildJsonObject {
+                put(LiveTvKeys.recordingOptimization, entry("OFF"))
+                for (name in listOf(LiveTvKeys.catchupCache, LiveTvKeys.timeshiftEnabled,
+                    LiveTvKeys.rewindAlways)) {
+                    put(name, buildJsonObject { put("t", "b"); put("v", false) })
+                }
+                put(LiveTvKeys.timeshiftMinutes, buildJsonObject { put("t", "i"); put("v", 10) })
+            })
+            put("playback", JsonObject(emptyMap()))
+        }
+        assertEquals(expectedDevice, Json.parseToJsonElement((device.getValue("v") as JsonPrimitive).content))
         assertTrue(LiveTvBackup.syncHasSources(data("""{"providers":[{"host":"news.example.test"}]}""")))
         assertTrue(LiveTvBackup.syncHasSources(data("""{"indexers":[{"apiUrl":"https://indexer.example.test"}]}""")))
         assertFalse(LiveTvBackup.syncHasSources(data("{}")))
