@@ -20,12 +20,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.staticCompositionLocalOf
 import com.nuvio.app.features.livetv.calendar.CalendarBellHost
 import com.nuvio.app.features.livetv.calendar.CalendarRepository
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CheckCircle
 import androidx.compose.material.icons.filled.CheckCircleOutline
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MoreHoriz
 import androidx.compose.material.icons.filled.Shuffle
 import androidx.compose.material3.Icon
@@ -54,6 +56,8 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.details_actions_menu_label
 import nuvio.composeapp.generated.resources.hero_add_to_library
+import nuvio.composeapp.generated.resources.home_download_episodes
+import nuvio.composeapp.generated.resources.home_download_movie
 import nuvio.composeapp.generated.resources.hero_mark_unwatched
 import nuvio.composeapp.generated.resources.hero_mark_watched
 import nuvio.composeapp.generated.resources.hero_remove_from_library
@@ -61,6 +65,11 @@ import nuvio.composeapp.generated.resources.playback_unavailable
 import nuvio.composeapp.generated.resources.random_episode_title
 import nuvio.composeapp.generated.resources.shuffle_stop
 import org.jetbrains.compose.resources.stringResource
+
+/** Download for the open title (a movie's sources, or a series' episode picker); null hides it. */
+class DetailDownloadAction(val isSeries: Boolean, val onClick: () -> Unit)
+
+val LocalDetailDownloadAction = staticCompositionLocalOf<DetailDownloadAction?> { null }
 
 data class DetailSecondaryAction(
     val label: String,
@@ -273,6 +282,7 @@ fun DetailActions(
     // The Calendar bell (Live TV): on = the show's new episodes are on your Calendar.
     val bellTarget by CalendarBellHost.target.collectAsState()
     val bellFollows by CalendarRepository.follows.collectAsState()
+    val downloadAction = LocalDetailDownloadAction.current
     val bellOn = bellTarget?.let { t -> bellFollows.any { it.id == t.id || it.imdbId == t.id || (t.imdb != null && (it.id == t.imdb || it.imdbId == t.imdb)) } } == true
     DetailActionButtons(
         playLabel = if (playEnabled) playLabel else stringResource(Res.string.playback_unavailable),
@@ -297,6 +307,17 @@ fun DetailActions(
                     onLongClick = onSaveLongClick,
                 ),
             )
+            downloadAction?.let { download ->
+                add(
+                    DetailSecondaryAction(
+                        label = stringResource(
+                            if (download.isSeries) Res.string.home_download_episodes else Res.string.home_download_movie,
+                        ),
+                        icon = Icons.Default.Download,
+                        onClick = download.onClick,
+                    ),
+                )
+            }
             bellTarget?.let { t ->
                 add(
                     DetailSecondaryAction(
