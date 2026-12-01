@@ -717,6 +717,8 @@ data class LiveUserState(
     val vodGroupNames: Map<String, String> = emptyMap(),
     /** On Demand: the sort you picked for a category (category uid -> VodSort name). */
     val vodSorts: Map<String, String> = emptyMap(),
+    val vodTidy: Boolean = false,
+    val vodTidyHidden: Set<String> = emptySet(),
     /** Playlists this profile doesn't show (their ids): no channels, On Demand or Sports from them. */
     val hiddenPlaylists: Set<String> = emptySet(),
     /** Groups you starred ("Add to favorite groups"): listed first. */

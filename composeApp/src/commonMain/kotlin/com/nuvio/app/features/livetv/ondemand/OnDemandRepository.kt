@@ -459,6 +459,86 @@ internal object OnDemandRepository {
         runCatching { OnDemandStore.categories(kind) }.getOrDefault(emptyList())
     }
 
+    /** Capture all policy inputs before a Tidy request; results are rejected after any change. */
+    suspend fun tidyScope(kind: VodKind, playlist: String?): OnDemandTidyScope = withContext(Dispatchers.Default) {
+        val profile = prefs.activeProfile.value
+        val version = _version.value
+        val settings = prefs.currentSettings()
+        val user = prefs.currentUserState()
+        val providers = importing(prefs.currentPlaylists()).filter { playlist == null || it.id == playlist }
+        val categories = categories(kind)
+        val excluded = categories.filter { c ->
+            c.playlistId !in providers.map { it.id } || user.hidesVodCategory(c.uid) ||
+                ParentalControls.isAdult(c.name) || ParentalControls.isLocked("vod:${c.uid}", c.name, settings, user.lockedGroups)
+        }.mapTo(HashSet()) { it.uid }
+        OnDemandTidyScope(profile, version, kind, playlist, providers, excluded, categories, settings, user, ParentalControls.unlocked.value)
+    }
+
+    private fun tidyCurrent(scope: OnDemandTidyScope): Boolean =
+        scope.profile == prefs.activeProfile.value && scope.version == _version.value &&
+            scope.settings == prefs.currentSettings() && scope.user == prefs.currentUserState() && scope.user.vodTidy &&
+            scope.unlocked == ParentalControls.unlocked.value &&
+            scope.providers == importing(prefs.currentPlaylists()).filter { scope.playlist == null || it.id == scope.playlist }
+
+    private fun tidyAllowed(item: VodItem, scope: OnDemandTidyScope): Boolean {
+        if (item.kind != scope.kind || item.playlistId !in scope.providers.map { it.id }) return false
+        val category = scope.categories.firstOrNull { it.playlistId == item.playlistId && it.id == item.categoryId } ?: return false
+        if (category.uid in scope.excluded || ParentalControls.isAdult(category.name) || ParentalControls.isAdult(item.name)) return false
+        val provider = playlist(item.playlistId) ?: return false
+        return provider.enabled && provider.importVod && (!provider.isStalker || item.stalker?.sourceIdentity == StalkerGateway.sourceIdentity(provider))
+    }
+
+    private var tidyGenreVersion = -1
+    private val tidyGenreAnswers = HashSet<String>()
+    private val tidyGenreMutex = Mutex()
+
+    val tidyCatalog: OnDemandTidyCatalog = object : OnDemandTidyCatalog {
+        override fun isCurrent(scope: OnDemandTidyScope) = tidyCurrent(scope)
+
+        override suspend fun inOrder(scope: OnDemandTidyScope, picks: List<OnDemandTidyPick>, limit: Int): List<OnDemandTidyCard> = withContext(Dispatchers.Default) {
+            if (!tidyCurrent(scope)) return@withContext emptyList()
+            val found = OnDemandStore.tidyInOrder(scope.kind, picks, scope.providers.mapTo(HashSet()) { it.id }, scope.excluded, limit)
+                .filter { tidyAllowed(it.second, scope) }
+            if (!tidyCurrent(scope)) return@withContext emptyList()
+            tidyGenreMutex.withLock {
+                if (tidyGenreVersion != scope.version) { tidyGenreVersion = scope.version; tidyGenreAnswers.clear() }
+                found.forEach { (index, item) ->
+                    val pick = picks[index]
+                    val id = item.tmdbId?.takeIf { it == pick.tmdbId } ?: return@forEach
+                    val key = "${scope.kind.key}:$id:${pick.genres}"
+                    if (pick.genres != 0 && key !in tidyGenreAnswers && tidyCurrent(scope)) {
+                        OnDemandStore.cacheTidyGenres(scope.kind, id, pick.genres)
+                        if (tidyGenreAnswers.size > 600) tidyGenreAnswers.clear()
+                        tidyGenreAnswers += key
+                    }
+                }
+            }
+            found.map { (index, item) -> OnDemandTidyCard(item, picks[index]) }.takeIf { tidyCurrent(scope) }.orEmpty()
+        }
+
+        override suspend fun genres(scope: OnDemandTidyScope): List<String> = withContext(Dispatchers.Default) {
+            if (!tidyCurrent(scope)) return@withContext emptyList()
+            val bits = OnDemandStore.tidyGenreKeys(scope.kind, scope.providers.mapTo(HashSet()) { it.id }, scope.excluded)
+            (OnDemandTidyGenres.all.filter { it.bit in bits }.map { it.key } + if (-1 in bits) listOf("__other") else emptyList())
+                .takeIf { tidyCurrent(scope) }.orEmpty()
+        }
+
+        override suspend fun genreItems(scope: OnDemandTidyScope, key: String, offset: Int, limit: Int): OnDemandTidySlice = withContext(Dispatchers.Default) {
+            if (!tidyCurrent(scope)) return@withContext OnDemandTidySlice()
+            val bit = if (key == "__other") -1 else OnDemandTidyGenres.byKey(key)?.bit ?: return@withContext OnDemandTidySlice()
+            val pageSize = limit.coerceIn(1, 60)
+            val raw = OnDemandStore.tidyGenreItems(scope.kind, bit, scope.providers.mapTo(HashSet()) { it.id }, scope.excluded, offset, pageSize)
+            val admitted = raw.filter { tidyAllowed(it, scope) }.map { OnDemandTidyCard(it) }
+            OnDemandTidySlice(admitted, offset + raw.size, raw.size < pageSize).takeIf { tidyCurrent(scope) } ?: OnDemandTidySlice()
+        }
+
+        override suspend fun sample(scope: OnDemandTidyScope, limit: Int): List<VodItem> = withContext(Dispatchers.Default) {
+            if (!tidyCurrent(scope) || scope.kind != VodKind.MOVIE) return@withContext emptyList()
+            OnDemandStore.tidyMovieSample(scope.providers.mapTo(HashSet()) { it.id }, scope.excluded, limit)
+                .filter { tidyAllowed(it, scope) }.takeIf { tidyCurrent(scope) }.orEmpty()
+        }
+    }
+
     /**
      * A page of titles. With "Hide Non-English Titles" on, titles in another language are never
      * in it: those already known are left out by the catalog itself, and titles on the page not

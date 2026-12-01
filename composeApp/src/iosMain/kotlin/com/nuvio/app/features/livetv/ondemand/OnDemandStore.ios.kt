@@ -6,14 +6,25 @@ internal actual object OnDemandStore {
     private val categories = HashMap<String, List<VodCategory>>()
     private val matches = HashMap<String, VodMatch>()
     private val prefixes = HashMap<String, Set<String>>()
+    private val tidyTmdb = HashMap<String, MutableSet<String>>()
+    private val tidyNames = HashMap<String, MutableSet<String>>()
+    private val tidyGenres = HashMap<Int, MutableSet<String>>()
 
     private fun key(pl: String, kind: VodKind) = "$pl|${kind.key}"
 
     actual fun replace(playlistId: String, kind: VodKind, categories: List<Pair<String, String>>, items: Sequence<VodItem>, publication: ((() -> Unit) -> Unit)?): Int {
         val incoming = items.toList()
         val publish = {
+            this.items.filterKeys { it.startsWith(key(playlistId, kind) + "|") }.forEach { (k, item) -> removeTidy(k, item) }
             this.items.keys.removeAll { k -> k.startsWith(key(playlistId, kind) + "|") }
-            incoming.forEach { this.items[key(playlistId, kind) + "|" + it.id] = it }
+            val names = categories.toMap()
+            incoming.forEach {
+                val k = key(playlistId, kind) + "|" + it.id
+                this.items[k] = it
+                tidyTmdb.getOrPut("${kind.key}:${it.tmdbId.orEmpty()}") { HashSet() } += k
+                tidyNames.getOrPut("${kind.key}:${VodTitles.normalize(it.name)}") { HashSet() } += k
+                addTidyGenres(k, OnDemandTidyGenres.fromText(it.genre) or OnDemandTidyGenres.fromText(names[it.categoryId]))
+            }
             this.categories[key(playlistId, kind)] = categories.map { (id, name) ->
                 VodCategory(playlistId, kind, id, name, incoming.count { it.categoryId == id })
             }
@@ -25,6 +36,7 @@ internal actual object OnDemandStore {
 
     actual fun removeExcept(keepPlaylistIds: Set<String>): Set<String> {
         val dropped = items.values.map { it.playlistId }.toSet() - keepPlaylistIds
+        items.filterValues { it.playlistId in dropped }.forEach { (k, item) -> removeTidy(k, item) }
         items.values.removeAll { it.playlistId in dropped }
         categories.keys.removeAll { k -> k.substringBefore('|') in dropped }
         return dropped
@@ -56,6 +68,55 @@ internal actual object OnDemandStore {
         val norm = VodTitles.normalize(title)
         if (norm.isBlank()) return emptyList()
         return items.values.filter { it.kind == kind && VodTitles.normalize(it.name) == norm }
+    }
+
+    private fun removeTidy(k: String, item: VodItem) {
+        tidyTmdb["${item.kind.key}:${item.tmdbId.orEmpty()}"]?.remove(k)
+        tidyNames["${item.kind.key}:${VodTitles.normalize(item.name)}"]?.remove(k)
+        tidyGenres.values.forEach { it.remove(k) }
+    }
+
+    private fun addTidyGenres(k: String, bits: Int) {
+        val found = OnDemandTidyGenres.all.filter { bits and it.mask != 0 }.map { it.bit }.ifEmpty { listOf(-1) }
+        if (bits != 0) tidyGenres[-1]?.remove(k)
+        found.forEach { tidyGenres.getOrPut(it) { HashSet() } += k }
+    }
+
+    private fun tidyAllowed(item: VodItem, providers: Set<String>, excluded: Set<String>): Boolean =
+        item.playlistId in providers && "${item.kind.key}:${item.playlistId}:${item.categoryId}" !in excluded &&
+            !com.nuvio.app.features.livetv.parental.ParentalControls.isAdult(item.name)
+
+    actual fun tidyInOrder(kind: VodKind, picks: List<OnDemandTidyPick>, providers: Set<String>, excluded: Set<String>, limit: Int): List<Pair<Int, VodItem>> {
+        val seen = HashSet<String>(); val out = ArrayList<Pair<Int, VodItem>>()
+        for ((index, pick) in picks.take(300).withIndex()) {
+            if (out.size >= limit.coerceIn(0, 60)) break
+            val norm = VodTitles.normalize(pick.title)
+            val keys = tidyTmdb["${kind.key}:${pick.tmdbId}"].orEmpty() + tidyNames["${kind.key}:$norm"].orEmpty()
+            val candidates = keys.asSequence().mapNotNull { items[it] }.filter { tidyAllowed(it, providers, excluded) }
+                .filter { it.tmdbId == pick.tmdbId || pick.year == null || it.year == null || kotlin.math.abs(it.year - pick.year) <= 1 }.take(40).toList()
+            val best = candidates.firstOrNull { it.tmdbId == pick.tmdbId } ?: candidates.firstOrNull() ?: continue
+            val identity = best.tmdbId?.let { "t$it" } ?: "n${VodTitles.normalize(best.name)}|${best.year}"
+            if (seen.add(identity)) out += index to best.copy(copies = candidates.size)
+        }
+        return out
+    }
+
+    actual fun tidyGenreKeys(kind: VodKind, providers: Set<String>, excluded: Set<String>): Set<Int> = tidyGenres.filterValues { keys ->
+        keys.any { k -> items[k]?.let { it.kind == kind && tidyAllowed(it, providers, excluded) } == true }
+    }.keys
+
+    actual fun tidyGenreItems(kind: VodKind, bit: Int, providers: Set<String>, excluded: Set<String>, offset: Int, limit: Int): List<VodItem> =
+        tidyGenres[bit].orEmpty().asSequence().mapNotNull { items[it] }.filter { it.kind == kind && tidyAllowed(it, providers, excluded) }
+            .sortedWith(compareByDescending<VodItem> { it.addedSec }.thenBy { it.uid }).distinctBy { VodTitles.languageKey(it) }
+            .drop(offset.coerceAtLeast(0)).take(limit.coerceIn(1, 180)).toList()
+
+    actual fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem> =
+        tidyTmdb.asSequence().filter { it.key.startsWith("movie:") && it.key != "movie:" }.flatMap { it.value.asSequence() }
+            .mapNotNull { items[it] }.filter { tidyAllowed(it, providers, excluded) }.take(96)
+            .sortedByDescending { it.addedSec }.distinctBy { it.tmdbId }.take(limit.coerceIn(0, 24)).toList()
+
+    actual fun cacheTidyGenres(kind: VodKind, tmdbId: String, bits: Int) {
+        if (bits != 0) tidyTmdb["${kind.key}:$tmdbId"].orEmpty().take(400).forEach { addTidyGenres(it, bits) }
     }
 
     actual fun versions(item: VodItem): List<VodItem> = listOf(item)

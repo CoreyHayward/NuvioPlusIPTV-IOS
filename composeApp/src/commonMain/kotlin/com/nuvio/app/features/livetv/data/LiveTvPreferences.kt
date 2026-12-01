@@ -200,6 +200,8 @@ internal object LiveTvKeys {
     const val recordPost = "record_post_minutes"
     const val recordSeriesKeep = "record_series_keep"
     const val vodSorts = "vod_sorts"
+    const val vodTidy = "vod_tidy"
+    const val vodTidyHidden = "vod_tidy_hidden"
     const val homeRowEnabled = "home_row_enabled"
     const val homeRowHiddenProfiles = "home_row_hidden_profiles"
     const val homeRowAboveContinueWatching = "home_row_above_cw"
@@ -706,11 +708,11 @@ internal open class LiveTvPreferencesStore {
     private val personalStringKeys: List<String> = listOf(
         LiveTvKeys.favorites, LiveTvKeys.recent, LiveTvKeys.lastChannel, LiveTvKeys.previousChannel, LiveTvKeys.lastGroup,
         LiveTvKeys.groupOrder, LiveTvKeys.customGroups, LiveTvKeys.channelOrder, LiveTvKeys.channelCopies, LiveTvKeys.reminders,
-        LiveTvKeys.vodGroupOrder, LiveTvKeys.vodSorts, LiveTvKeys.sportsMine, LiveTvKeys.homeRows
+        LiveTvKeys.vodGroupOrder, LiveTvKeys.vodSorts, LiveTvKeys.vodTidy, LiveTvKeys.sportsMine, LiveTvKeys.homeRows
     )
     private val personalSetKeys: List<String> = listOf(
         LiveTvKeys.hiddenChannels, LiveTvKeys.hiddenGroups, LiveTvKeys.vodHiddenCategories,
-        LiveTvKeys.favoriteGroups, LiveTvKeys.hiddenPlaylists
+        LiveTvKeys.favoriteGroups, LiveTvKeys.hiddenPlaylists, LiveTvKeys.vodTidyHidden
     )
 
     /**
@@ -727,7 +729,7 @@ internal open class LiveTvPreferencesStore {
     /** The choices matched profiles share (the same list as the TV app). */
     private val matchedKeys: Set<String> = setOf(
         LiveTvKeys.favorites, LiveTvKeys.groupOrder, LiveTvKeys.customGroups, LiveTvKeys.channelOrder,
-        LiveTvKeys.channelCopies, LiveTvKeys.vodGroupOrder, LiveTvKeys.vodSorts, LiveTvKeys.sportsMine, LiveTvKeys.homeRows,
+        LiveTvKeys.channelCopies, LiveTvKeys.vodGroupOrder, LiveTvKeys.vodSorts, LiveTvKeys.vodTidy, LiveTvKeys.vodTidyHidden, LiveTvKeys.sportsMine, LiveTvKeys.homeRows,
         LiveTvKeys.hiddenChannels, LiveTvKeys.hiddenGroups, LiveTvKeys.vodHiddenCategories,
         LiveTvKeys.favoriteGroups, LiveTvKeys.hiddenPlaylists,
         LiveTvKeys.calendarFollows, LiveTvKeys.calendarHiddenShows, LiveTvKeys.sideMenuHidden
@@ -1192,7 +1194,9 @@ internal open class LiveTvPreferencesStore {
             vodHiddenCategories = p.strSet(LiveTvKeys.vodHiddenCategories) ?: emptySet(),
             vodGroupOrder = LiveTvCodec.decodeStringList(p.str(LiveTvKeys.vodGroupOrder)),
             vodGroupNames = LiveTvCodec.decodeStringMap(p.str(LiveTvKeys.vodGroupNames)),
-            vodSorts = LiveTvCodec.decodeStringMap(p.str(LiveTvKeys.vodSorts))
+            vodSorts = LiveTvCodec.decodeStringMap(p.str(LiveTvKeys.vodSorts)),
+            vodTidy = p.str(LiveTvKeys.vodTidy) == "1",
+            vodTidyHidden = p.strSet(LiveTvKeys.vodTidyHidden) ?: emptySet(),
         )
     }
 
@@ -1706,6 +1710,14 @@ internal open class LiveTvPreferencesStore {
     fun setVodSorts(sorts: Map<String, String>) = edit { p -> p[my(LiveTvKeys.vodSorts)] = LiveTvCodec.encodeStringMap(sorts) }
 
     /** Manage VOD Groups: which groups show, their order and names, saved together (Done). */
+    fun setVodTidy(on: Boolean) = edit { p ->
+        if (on) p[my(LiveTvKeys.vodTidy)] = "1" else p.remove(my(LiveTvKeys.vodTidy))
+    }
+
+    fun setVodTidyHidden(hidden: Set<String>) = edit { p ->
+        if (hidden.isEmpty()) p.remove(my(LiveTvKeys.vodTidyHidden)) else p[my(LiveTvKeys.vodTidyHidden)] = hidden
+    }
+
     fun saveVodGroups(hidden: Set<String>, order: List<String>, names: Map<String, String>) = edit { p ->
         p[my(LiveTvKeys.vodHiddenCategories)] = hidden
         p[my(LiveTvKeys.vodGroupOrder)] = LiveTvCodec.encodeStringList(order)
