@@ -128,6 +128,17 @@ internal actual object OnDemandStore {
             .sortedWith(compareByDescending<VodItem> { it.addedSec }.thenBy { it.uid }).distinctBy { VodTitles.languageKey(it) }
             .drop(offset.coerceAtLeast(0)).take(limit.coerceIn(1, 180)).toList()
 
+    private fun tidyAdult(item: VodItem, kind: VodKind, providers: Set<String>, excluded: Set<String>) =
+        item.kind == kind && item.playlistId in providers && "${item.kind.key}:${item.playlistId}:${item.categoryId}" !in excluded && isAdult(item)
+
+    actual fun tidyAdultItems(kind: VodKind, providers: Set<String>, excluded: Set<String>, offset: Int, limit: Int): List<VodItem> =
+        items.values.asSequence().filter { tidyAdult(it, kind, providers, excluded) }
+            .sortedWith(compareByDescending<VodItem> { it.addedSec }.thenBy { it.uid }).distinctBy { VodTitles.languageKey(it) }
+            .drop(offset.coerceAtLeast(0)).take(limit.coerceIn(1, 180)).toList()
+
+    actual fun tidyHasAdult(kind: VodKind, providers: Set<String>, excluded: Set<String>): Boolean =
+        items.values.any { tidyAdult(it, kind, providers, excluded) }
+
     actual fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem> =
         tidyTmdb.asSequence().filter { it.key.startsWith("movie:") && it.key != "movie:" }.flatMap { it.value.asSequence() }
             .mapNotNull { items[it] }.filter { tidyAllowed(it, providers, excluded) }.take(96)

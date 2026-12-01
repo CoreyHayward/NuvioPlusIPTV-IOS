@@ -24,6 +24,7 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -122,21 +123,44 @@ internal fun OnDemandTidyContent(
     }
     // produceState can retain its old value until the new producer starts. Do not render it.
     val current = scope?.takeIf { OnDemandRepository.tidyCatalog.isCurrent(it) }
+    // Entering the PIN changes the scope (and restarts the session); the Adult folder opens after.
+    var openAfterUnlock by remember { mutableStateOf<String?>(null) }
     if (current == null) {
         LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { TidyMessage(Res.string.livetv_vod_tidy_loading) }
             providerGroups()
         }
     } else key(current) {
-        OnDemandTidySession(current, onItem, providerGroups, modifier)
+        OnDemandTidySession(current, onItem, providerGroups, modifier,
+            initialFolder = openAfterUnlock, onUnlockedFolder = { openAfterUnlock = it })
     }
 }
 
 @Composable
-private fun OnDemandTidySession(scope: OnDemandTidyScope, onItem: (VodItem) -> Unit, providerGroups: LazyListScope.() -> Unit, modifier: Modifier) {
+private fun OnDemandTidySession(
+    scope: OnDemandTidyScope, onItem: (VodItem) -> Unit, providerGroups: LazyListScope.() -> Unit, modifier: Modifier,
+    initialFolder: String? = null, onUnlockedFolder: (String?) -> Unit = {},
+) {
     var page by remember { mutableStateOf(OnDemandTidyPage(loading = true)) }
     val indexedGenres = rememberOnDemandGenreIndex(scope, page.genres)
-    var folder by remember { mutableStateOf<String?>(null) }
+    val adultLocked = OnDemandRepository.tidyAdultLocked(scope)
+    var folder by remember { mutableStateOf(initialFolder?.takeIf { !adultLocked }) }
+    LaunchedEffect(Unit) { if (initialFolder != null) onUnlockedFolder(null) }
+    var askPin by remember { mutableStateOf(false) }
+    if (askPin) {
+        ParentalPinDialog(
+            title = stringResource(Res.string.livetv_vod_tidy_adult) + " " + stringResource(Res.string.livetv_parental_is_locked),
+            onDismiss = { askPin = false },
+            onPin = { pin ->
+                val ok = ParentalControls.checkPin(pin, scope.settings)
+                if (ok) {
+                    onUnlockedFolder("genre:${OnDemandRepository.TIDY_ADULT}")
+                    ParentalControls.unlock(ParentalControls.ADULT_ON_DEMAND, pin, scope.settings)
+                }
+                ok
+            },
+        )
+    }
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(scope, lifecycle, indexedGenres.revision) {
         collectOnDemandTidyWhileStarted(lifecycle, OnDemandTidy.source, scope,
@@ -181,7 +205,10 @@ private fun OnDemandTidySession(scope: OnDemandTidyScope, onItem: (VodItem) -> U
         if (indexedGenres.genres.isNotEmpty()) item(key = "tidy:genres") {
             NuvioShelfSection(title = stringResource(Res.string.livetv_vod_tidy_genres), entries = indexedGenres.genres,
                 headerHorizontalPadding = 16.dp, rowContentPadding = PaddingValues(horizontal = 16.dp), key = { it }) { genre ->
-                TidyFolder(stringResource(tidyGenreLabel(genre)), null, { folder = "genre:$genre" }, { hideTidyFolder(scope, genre) })
+                val adult = genre == OnDemandRepository.TIDY_ADULT
+                TidyFolder(stringResource(tidyGenreLabel(genre)), null,
+                    onClick = { if (adult && adultLocked) askPin = true else folder = "genre:$genre" },
+                    onHide = { hideTidyFolder(scope, genre) }, locked = adult && adultLocked)
             }
         }
         if (page.directors.isNotEmpty()) item(key = "tidy:directors") {
@@ -211,13 +238,13 @@ private fun TidyMessage(resource: StringResource) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TidyFolder(title: String, image: String?, onClick: () -> Unit, onHide: () -> Unit) {
+private fun TidyFolder(title: String, image: String?, onClick: () -> Unit, onHide: () -> Unit, locked: Boolean = false) {
     val tokens = MaterialTheme.nuvio
     Column(Modifier.width(144.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.4f).clip(RoundedCornerShape(NuvioTokens.Radius.md))
             .background(tokens.colors.surface).combinedClickable(onClick = onClick, onLongClick = onHide), contentAlignment = Alignment.Center) {
             if (image != null) AsyncImage(model = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
-            else Icon(Icons.Filled.Folder, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(32.dp))
+            else Icon(if (locked) Icons.Filled.Lock else Icons.Filled.Folder, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(32.dp))
         }
         Text(title, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
@@ -308,5 +335,6 @@ private fun tidyGenreLabel(key: String): StringResource = when (key) {
     "western" -> Res.string.livetv_vod_tidy_genre_western
     "music" -> Res.string.livetv_vod_tidy_genre_music
     "reality" -> Res.string.livetv_vod_tidy_genre_reality
+    OnDemandRepository.TIDY_ADULT -> Res.string.livetv_vod_tidy_adult
     else -> Res.string.livetv_vod_tidy_other
 }

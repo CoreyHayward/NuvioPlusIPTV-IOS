@@ -50,6 +50,9 @@ internal expect object OnDemandStore {
     fun tidyGenreKeys(kind: VodKind, providers: Set<String>, excluded: Set<String>): Set<Int>
     fun tidyGenreItems(kind: VodKind, bit: Int, providers: Set<String>, excluded: Set<String>, offset: Int, limit: Int): List<VodItem>
     fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem>
+    /** A page of titles marked adult (Tidy's Adult folder), newest first, one card per title. */
+    fun tidyAdultItems(kind: VodKind, providers: Set<String>, excluded: Set<String>, offset: Int, limit: Int): List<VodItem>
+    fun tidyHasAdult(kind: VodKind, providers: Set<String>, excluded: Set<String>): Boolean
     /** Adds known TMDB genre bits to already-indexed provider copies of this id. */
     fun cacheTidyGenres(kind: VodKind, tmdbId: String, bits: Int)
 

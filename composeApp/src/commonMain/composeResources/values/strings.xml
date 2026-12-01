@@ -3284,6 +3284,7 @@
     <string name="livetv_vod_tidy_genres">Genres</string>
     <string name="livetv_vod_tidy_loading">Finding titles in your providers…</string>
     <string name="livetv_vod_tidy_other">Other</string>
+    <string name="livetv_vod_tidy_adult">Adult</string>
     <string name="livetv_vod_tidy_popular">Popular</string>
     <string name="livetv_vod_tidy_provider_groups">Provider groups</string>
     <string name="livetv_vod_tidy_restore_folders">Show hidden folders</string>

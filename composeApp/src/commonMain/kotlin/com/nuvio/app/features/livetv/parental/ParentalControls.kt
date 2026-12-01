@@ -16,6 +16,8 @@ import kotlinx.coroutines.flow.asStateFlow
 internal object ParentalControls {
     /** Bump when classification rules change: cached genre/adult derivations are replayed. */
     const val ADULT_RULE_VERSION = 1
+    /** Unlocked by the PIN on Tidy View's Adult folder; also opens adult-named On Demand groups. */
+    const val ADULT_ON_DEMAND = "vod:__adult"
     private val ADULT = Regex(
         """(?i)(\bxxx\b|\badults?\b|\bporn|\b18\s*\+|\+\s*18\b|\berotic|\bplayboy\b|\bhustler\b|\bbrazzers\b|\bredlight\b|\bsexy?\b|\bnsfw\b)"""
     )
@@ -46,7 +48,7 @@ internal object ParentalControls {
     /** Whether [id] (named [name]) needs the PIN right now. */
     fun isLocked(id: String, name: String, s: LiveTvSettings, lockedIds: Set<String>): Boolean {
         if (!enabled(s) || id in _unlocked.value) return false
-        return id in lockedIds || (s.lockAdultContent && isAdult(name))
+        return id in lockedIds || (s.lockAdultContent && isAdult(name) && !(id.startsWith("vod:") && ADULT_ON_DEMAND in _unlocked.value))
     }
 
     /** Whether the channel's group needs the PIN right now (the current settings). */

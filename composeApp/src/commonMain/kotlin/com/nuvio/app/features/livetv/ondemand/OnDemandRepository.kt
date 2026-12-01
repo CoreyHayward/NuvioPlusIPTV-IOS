@@ -488,6 +488,21 @@ internal object OnDemandRepository {
         return provider.enabled && provider.importVod && (!provider.isStalker || item.stalker?.sourceIdentity == StalkerGateway.sourceIdentity(provider))
     }
 
+    /** Tidy View's Adult folder (same id as the TV's). */
+    const val TIDY_ADULT = "__adult"
+
+    /** Adult titles stay behind the PIN while parental controls lock adult content. */
+    fun tidyAdultLocked(scope: OnDemandTidyScope): Boolean =
+        ParentalControls.enabled(scope.settings) && scope.settings.lockAdultContent && ParentalControls.ADULT_ON_DEMAND !in scope.unlocked
+
+    private fun tidyAdultAllowed(item: VodItem, scope: OnDemandTidyScope): Boolean {
+        if (item.kind != scope.kind || item.playlistId !in scope.providers.map { it.id }) return false
+        val category = scope.categories.firstOrNull { it.playlistId == item.playlistId && it.id == item.categoryId } ?: return false
+        if (category.uid in scope.excluded || !OnDemandStore.isAdult(item)) return false
+        val provider = playlist(item.playlistId) ?: return false
+        return provider.enabled && provider.importVod && (!provider.isStalker || item.stalker?.sourceIdentity == StalkerGateway.sourceIdentity(provider))
+    }
+
     private var tidyGenreVersion = -1
     private val tidyGenreAnswers = HashSet<String>()
     private val tidyGenreMutex = Mutex()
@@ -519,12 +534,23 @@ internal object OnDemandRepository {
         override suspend fun genres(scope: OnDemandTidyScope): List<String> = withContext(Dispatchers.Default) {
             if (!tidyCurrent(scope)) return@withContext emptyList()
             val bits = OnDemandStore.tidyGenreKeys(scope.kind, scope.providers.mapTo(HashSet()) { it.id }, scope.excluded)
-            (OnDemandTidyGenres.all.filter { it.bit in bits }.map { it.key } + if (-1 in bits) listOf("__other") else emptyList())
+            val providers = scope.providers.mapTo(HashSet()) { it.id }
+            // The Adult folder is always last (locked behind the PIN while adult content is locked).
+            val adult = runCatching { OnDemandStore.tidyHasAdult(scope.kind, providers, scope.excluded) }.getOrDefault(false)
+            (OnDemandTidyGenres.all.filter { it.bit in bits }.map { it.key } + (if (-1 in bits) listOf("__other") else emptyList()) +
+                (if (adult) listOf(TIDY_ADULT) else emptyList()))
                 .takeIf { tidyCurrent(scope) }.orEmpty()
         }
 
         override suspend fun genreItems(scope: OnDemandTidyScope, key: String, offset: Int, limit: Int): OnDemandTidySlice = withContext(Dispatchers.Default) {
             if (!tidyCurrent(scope)) return@withContext OnDemandTidySlice()
+            if (key == TIDY_ADULT) {
+                if (tidyAdultLocked(scope)) return@withContext OnDemandTidySlice()
+                val pageSize = limit.coerceIn(1, 60)
+                val raw = OnDemandStore.tidyAdultItems(scope.kind, scope.providers.mapTo(HashSet()) { it.id }, scope.excluded, offset, pageSize)
+                val admitted = raw.filter { tidyAdultAllowed(it, scope) }.map { OnDemandTidyCard(it) }
+                return@withContext OnDemandTidySlice(admitted, offset + raw.size, raw.size < pageSize).takeIf { tidyCurrent(scope) } ?: OnDemandTidySlice()
+            }
             val bit = if (key == "__other") -1 else OnDemandTidyGenres.byKey(key)?.bit ?: return@withContext OnDemandTidySlice()
             val pageSize = limit.coerceIn(1, 60)
             val raw = OnDemandStore.tidyGenreItems(scope.kind, bit, scope.providers.mapTo(HashSet()) { it.id }, scope.excluded, offset, pageSize)

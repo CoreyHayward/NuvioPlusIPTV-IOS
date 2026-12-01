@@ -423,6 +423,20 @@ internal actual object OnDemandStore {
         return query("SELECT i.*, COUNT(*) AS copies FROM tidy_genres g INDEXED BY tidy_genres_bit JOIN items i ON i.pl=g.pl AND i.kind=g.kind AND i.id=g.id WHERE g.kind=? AND g.bit=? AND ${tidyWhere(kind, providers, excluded, "i")} GROUP BY $VOD_DUP_KEY ORDER BY MAX(i.added) DESC, MIN(i.rowid) LIMIT ${limit.coerceIn(1, 180)} OFFSET ${offset.coerceAtLeast(0)}", listOf(kind.key, "$bit"))
     }
 
+    private fun tidyAdultWhere(kind: VodKind, providers: Set<String>, excluded: Set<String>) =
+        tidyWhere(kind, providers, excluded, "i").replaceFirst("i.ad=0", "i.ad!=0")
+
+    actual fun tidyAdultItems(kind: VodKind, providers: Set<String>, excluded: Set<String>, offset: Int, limit: Int): List<VodItem> {
+        if (providers.isEmpty()) return emptyList()
+        return query("SELECT i.*, COUNT(*) AS copies FROM items i WHERE i.kind=? AND ${tidyAdultWhere(kind, providers, excluded)} GROUP BY $VOD_DUP_KEY ORDER BY MAX(i.added) DESC, MIN(i.rowid) LIMIT ${limit.coerceIn(1, 180)} OFFSET ${offset.coerceAtLeast(0)}", listOf(kind.key))
+    }
+
+    actual fun tidyHasAdult(kind: VodKind, providers: Set<String>, excluded: Set<String>): Boolean {
+        val db = readable ?: return false
+        if (providers.isEmpty()) return false
+        return db.rawQuery("SELECT 1 FROM items i WHERE i.kind=? AND ${tidyAdultWhere(kind, providers, excluded)} LIMIT 1", arrayOf(kind.key)).use { it.moveToFirst() }
+    }
+
     actual fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem> {
         if (providers.isEmpty()) return emptyList()
         // A fixed newest window through items_added, never a GROUP BY across every movie.
