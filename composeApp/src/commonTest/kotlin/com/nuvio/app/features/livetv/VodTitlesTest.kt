@@ -70,7 +70,8 @@ class VodTitlesTest {
     @Test
     fun savedSortsReadBackIncludingTheTvShuffleForm() {
         assertEquals(VodSort.NAME_AZ, VodSort.parse("NAME_AZ"))
-        assertNull(VodSort.parse("SHUFFLE:1234"))
+        assertEquals(VodSort.SHUFFLE, VodSort.parse("SHUFFLE:1234"))
+        assertEquals(1234L, VodSort.seed("SHUFFLE:1234"))
         assertNull(VodSort.parse(""))
         assertNull(VodSort.parse("nonsense"))
     }
