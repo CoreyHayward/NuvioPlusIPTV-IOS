@@ -26,7 +26,7 @@ import kotlin.test.*
 @Config(sdk = [34], application = Application::class)
 class PlaylistStreamFormatRepositoryTest {
     private fun provider(id: String) = PlaylistSource(id, id, "", providerKind = "xtream",
-        xtreamServer = "https://$id.example.invalid", xtreamUsername = "fixture", xtreamPassword = "fixture")
+        xtreamServer = "https://$id.example.invalid", xtreamUsername = "fixture-$id", xtreamPassword = "fixture")
 
     private val providers = listOf(provider("one"), provider("two"), provider("three"))
     private val missingAddon = PlaylistSource("missing-addon", "Removed add-on", "https://addon.example.invalid/manifest.json",
