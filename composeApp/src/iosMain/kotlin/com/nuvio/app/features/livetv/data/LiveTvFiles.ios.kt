@@ -25,5 +25,7 @@ internal actual object LiveTvFiles {
     actual fun <T> readChunks(dir: String, name: String, block: (Sequence<String>) -> T): T? = null
     actual fun readSmall(dir: String, name: String): String? = null
     actual fun writeSmall(dir: String, name: String, text: String) {}
+    actual fun readSmallAtomic(dir: String, name: String, maxBytes: Int): String? = null
+    actual fun writeSmallAtomic(dir: String, name: String, text: String, canCommit: () -> Boolean): Boolean = false
     actual val deviceName: String get() = "iPhone"
 }

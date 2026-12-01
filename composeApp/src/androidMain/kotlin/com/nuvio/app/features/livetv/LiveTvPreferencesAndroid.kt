@@ -49,6 +49,7 @@ internal object LiveTvPreferencesAndroid {
             save = { data -> write(preferences, data) },
             loadDevice = { read(devicePreferences) },
             saveDevice = { data -> write(devicePreferences, data) },
+            saveAcknowledged = { data, current -> writeAcknowledged(preferences, data, current) },
         )
         com.nuvio.app.features.livetv.data.MobileSetupPreferencesAndroid(context, LiveTvPreferences).install()
         initialized = true
@@ -89,6 +90,65 @@ internal object LiveTvPreferencesAndroid {
             }
         } else validateReadable()
         return out
+    }
+
+    internal fun writeAcknowledged(
+        preferences: SharedPreferences,
+        data: Map<String, PrefValue>,
+        current: () -> Boolean,
+        protect: BackupPreferenceProtection = protectBackupPreference,
+    ): Boolean {
+        val previous = preferences.all.mapValues { (_, value) ->
+            if (value is Set<*>) value.toSet() else value
+        }
+        val prepared = data.mapValues { (key, value) ->
+            if (UsenetBackupCompatibility.isReserved(key)) {
+                require(UsenetBackupCompatibility.isKey(key) &&
+                    (value is PrefValue.Str || value is PrefValue.UnavailableBackupSecret)) { "Invalid Usenet backup entry" }
+            }
+            val protected = if (UsenetBackupCompatibility.isKey(key)) {
+                if (value is PrefValue.UnavailableBackupSecret) {
+                    check(value.stored == previous[key]) { "Saved TV source settings could not be opened" }
+                    PrefValue.Str(value.stored)
+                } else PrefValue.Str(protect(key, value, previous[key] as? String))
+            } else value
+            when (protected) {
+                is PrefValue.Bool -> protected.value
+                is PrefValue.Int -> protected.value
+                is PrefValue.Long -> protected.value
+                is PrefValue.Str -> protected.value
+                is PrefValue.StringSet -> protected.value.toSet()
+                is PrefValue.UnavailableBackupSecret -> error("Unavailable source settings cannot be written as a portable value")
+            }
+        }
+        fun editorFor(values: Map<String, *>): SharedPreferences.Editor {
+            val editor = preferences.edit().clear()
+            values.forEach { (key, value) ->
+                when (value) {
+                    is Boolean -> editor.putBoolean(key, value)
+                    is Int -> editor.putInt(key, value)
+                    is Long -> editor.putLong(key, value)
+                    is Float -> editor.putFloat(key, value)
+                    is String -> editor.putString(key, value)
+                    is Set<*> -> {
+                        check(value.all { it is String }) { "Invalid saved preference set" }
+                        editor.putStringSet(key, value.filterIsInstance<String>().toSet())
+                    }
+                    else -> error("Unsupported saved preference type")
+                }
+            }
+            return editor
+        }
+        val editor = editorFor(prepared)
+        if (!current()) return false
+        val committed = runCatching { editor.commit() }.getOrDefault(false)
+        if (committed && preferences.all == prepared && runCatching(current).getOrDefault(false)) return true
+        // commit(false) may already have replaced SharedPreferences' memory map. Restore both
+        // representations before reporting failure, including any opaque encrypted input.
+        check(runCatching { editorFor(previous).commit() }.getOrDefault(false) && preferences.all == previous) {
+            "Could not restore preferences after a failed Calendar save"
+        }
+        return false
     }
 
     internal fun write(preferences: SharedPreferences, data: Map<String, PrefValue>, protect: BackupPreferenceProtection = protectBackupPreference) {

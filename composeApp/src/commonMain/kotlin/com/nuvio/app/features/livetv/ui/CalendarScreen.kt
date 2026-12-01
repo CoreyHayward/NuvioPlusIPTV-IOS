@@ -800,6 +800,7 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                     }
                 }
             }
+            CalendarPhonePlansContent(e, ownerProfile, hits)
             val saved = remember(tick, hits) { CalendarRepository.savedChoice(e) }
             val forgottenText = stringResource(Res.string.livetv_ui_cal_forgotten)
             if (saved != null) {

@@ -34,6 +34,8 @@ internal actual object RecordingPlatform {
     actual suspend fun fetchTextAt(url: String, headers: Map<String, String>, mediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?): Pair<String, String> = error("Recording isn't available on this platform yet")
     actual fun keepAlive(active: Boolean) {}
     actual fun scheduleAlarm(id: String, atMs: Long) {}
+    actual fun scheduleCalendarAlarm(id: String, atMs: Long, current: () -> Boolean): Boolean = false
+
     actual fun cancelAlarm(id: String) {}
     actual fun canScheduleExact(): Boolean = false
     actual fun requestExactAlarms() {}

@@ -6,6 +6,8 @@ import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.model.Reminder
 import com.nuvio.app.features.livetv.record.RecordingPlatform
+import com.nuvio.app.features.livetv.calendar.CalendarPlanCommitResult
+import com.nuvio.app.features.livetv.calendar.CalendarPlanRejection
 import com.nuvio.app.features.livetv.sports.clockText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -114,6 +116,30 @@ internal object LiveTvReminders {
 
     fun isSet(channelKey: String, startMs: Long): Boolean =
         prefs.currentUserState().reminders.any { it.channelKey == channelKey && it.startMs == startMs }
+
+    /** New phone plans consume intent only after both the definition and its alarm are accepted. */
+    internal fun armCalendarPlan(reminder: Reminder, current: () -> Boolean): CalendarPlanCommitResult {
+        val id = idOf(reminder)
+        fun admitted() = current() && reminder.startMs > LiveTvClock.nowMs() &&
+            prefs.currentUserState().reminders.any { idOf(it) == id } && RecordingPlatform.notificationsAllowed()
+        if (!current()) return CalendarPlanCommitResult.Rejected(CalendarPlanRejection.STALE)
+        if (reminder.startMs <= LiveTvClock.nowMs()) return CalendarPlanCommitResult.Rejected(CalendarPlanRejection.PAST)
+        if (!RecordingPlatform.canScheduleExact() || !RecordingPlatform.notificationsAllowed())
+            return CalendarPlanCommitResult.Rejected(CalendarPlanRejection.PERMISSION)
+        if (!admitted()) return CalendarPlanCommitResult.Rejected(CalendarPlanRejection.STALE)
+        val at = fireTime(reminder.startMs, prefs.reminderLeadMinutes.value * MINUTE, LiveTvClock.nowMs())
+        val accepted = runCatching {
+            RecordingPlatform.scheduleCalendarAlarm(LiveTvAlarms.REMINDER + id, at, ::admitted)
+        }.getOrDefault(false)
+        if (!accepted) return CalendarPlanCommitResult.Rejected(when {
+            !RecordingPlatform.canScheduleExact() || !RecordingPlatform.notificationsAllowed() -> CalendarPlanRejection.PERMISSION
+            !current() -> CalendarPlanRejection.STALE
+            reminder.startMs <= LiveTvClock.nowMs() -> CalendarPlanRejection.PAST
+            else -> CalendarPlanRejection.UNAVAILABLE
+        })
+        kotlinx.atomicfu.locks.synchronized(lock) { armed[id] = at }
+        return CalendarPlanCommitResult.AlreadyPresent(id)
+    }
 
     private const val MINUTE = 60_000L
 }

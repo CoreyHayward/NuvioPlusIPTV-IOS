@@ -202,6 +202,9 @@ data class RecordingSchedule(
     val isNew: Boolean? = null,
     /** Exact guide database time. Zero is a custom time slot, null is an older schedule. */
     val guideStartMs: Long? = null,
+    /** Private phone Calendar ownership; never a portable TV plan or a general series rule. */
+    val calendarPlanOwner: String? = null,
+    val calendarPlanTag: String? = null,
 ) {
     val pre: Long get() = if (preMs >= 0) preMs else RecordingRules.PRE_MS
     val post: Long get() = if (postMs >= 0) postMs else RecordingRules.POST_MS
@@ -216,6 +219,8 @@ data class RecordingSchedule(
         stalkerSourceIdentity?.let { put("stalkerSourceIdentity", it) }
         isNew?.let { put("isNew", it) }
         guideStartMs?.let { put("guideStartMs", it) }
+        calendarPlanOwner?.let { put("calendarPlanOwner", it) }
+        calendarPlanTag?.let { put("calendarPlanTag", it) }
     }
 
     companion object {
@@ -237,6 +242,8 @@ data class RecordingSchedule(
             stalkerSourceIdentity = o.optString("stalkerSourceIdentity").ifBlank { null },
             isNew = if (o.containsKey("isNew")) o.optBoolean("isNew") else null,
             guideStartMs = if (o.containsKey("guideStartMs")) o.optLong("guideStartMs") else null,
+            calendarPlanOwner = o.optString("calendarPlanOwner").takeIf { it.isNotBlank() && it.length <= 256 },
+            calendarPlanTag = o.optString("calendarPlanTag").takeIf { it.isNotBlank() && it.length <= 512 },
         )
     }
 }

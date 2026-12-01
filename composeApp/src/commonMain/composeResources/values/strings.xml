@@ -3343,4 +3343,22 @@
     <string name="livetv_calendar_bell_unavailable">This listing is no longer available</string>
     <string name="livetv_calendar_country">Your Country</string>
     <string name="livetv_calendar_country_description">For Airing Today and movie release dates.</string>
+
+    <string name="livetv_calendar_phone_plans_cancelling">Stopping this plan</string>
+    <string name="livetv_calendar_phone_plans_description">While Calendar or its Home row is visible, match these plans against your current guide. No jobs are created by restoring settings.</string>
+    <string name="livetv_calendar_phone_plans_failed">Could not save this change. Try again.</string>
+    <string name="livetv_calendar_phone_plans_limit">Scheduling limit reached; plan kept</string>
+    <string name="livetv_calendar_phone_plans_past">Airing has started; plan kept</string>
+    <string name="livetv_calendar_phone_plans_permission">Waiting for alarm or notification permission</string>
+    <string name="livetv_calendar_phone_plans_reminder_note">Removing a completed reminder plan keeps its reminder. Cancel the reminder from its guide listing.</string>
+    <string name="livetv_calendar_phone_plans_remove">Remove this plan</string>
+    <string name="livetv_calendar_phone_plans_scheduled">Scheduled</string>
+    <string name="livetv_calendar_phone_plans_series">Record new episodes</string>
+    <string name="livetv_calendar_phone_plans_stale">Guide changed; waiting for a current match</string>
+    <string name="livetv_calendar_phone_plans_title">Plans on this phone</string>
+    <string name="livetv_calendar_phone_plans_unavailable">Scheduling is unavailable; plan kept</string>
+    <string name="livetv_calendar_phone_plans_wait_record">Record when listed</string>
+    <string name="livetv_calendar_phone_plans_wait_remind">Remind when listed</string>
+    <string name="livetv_calendar_phone_plans_waiting">Waiting for the guide</string>
+    <string name="livetv_calendar_phone_plans_write_failed">Could not save the job; plan kept</string>
 </resources>
