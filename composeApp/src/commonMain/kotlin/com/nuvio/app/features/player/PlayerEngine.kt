@@ -8,6 +8,8 @@ interface PlayerEngineController {
     fun play()
     fun pause()
     fun seekTo(positionMs: Long)
+    /** Fresh native position on the engine UI thread; null preserves unsupported/loading controls. */
+    fun currentSeekPositionMs(requirePlaying: Boolean = false): Long? = null
     fun seekBy(offsetMs: Long)
     fun retry()
     fun setPlaybackSpeed(speed: Float)

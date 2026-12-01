@@ -10,7 +10,7 @@ import com.nuvio.app.features.livetv.record.RecordingStorageSelection
 
 /** Hardware and local-storage choices travel only in a deliberate device-settings backup. */
 internal object DeviceLocalSettingsBackup {
-    private val booleans = setOf(LiveTvKeys.catchupCache, LiveTvKeys.timeshiftEnabled, LiveTvKeys.rewindAlways)
+    private val booleans = setOf(LiveTvKeys.catchupCache, LiveTvKeys.timeshiftEnabled, LiveTvKeys.rewindAlways, LiveTvKeys.showCommercialSkip, LiveTvKeys.autoSkipCommercials, LiveTvKeys.detectCommercials)
     private fun base(key: String) = key.replace(LiveTvKeys.PROFILE_SUFFIX, "")
     private fun valid(key: String, entry: Any?): Boolean {
         val value = entry as? JsonObject ?: return false

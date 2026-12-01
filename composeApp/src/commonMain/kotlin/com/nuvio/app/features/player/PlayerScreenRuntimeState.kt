@@ -165,6 +165,7 @@ internal class PlayerScreenRuntime(
     var playbackSnapshot by mutableStateOf(PlayerPlaybackSnapshot())
     var playbackSnapshotKey by mutableStateOf<PlaybackKey?>(null)
     var playerController by mutableStateOf<PlayerEngineController?>(null)
+    var recordingCommercials by mutableStateOf<RecordingCommercialPlayerState?>(null)
     var playerControllerSourceUrl by mutableStateOf<String?>(null)
     var livePlaybackGeneration by mutableStateOf(0)
     val liveEndRecovery = LiveTvEndRecovery()

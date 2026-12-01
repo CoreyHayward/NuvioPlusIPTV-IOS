@@ -294,6 +294,9 @@ class LiveTvBackupFileTest {
                 put("version", 1)
                 put("liveTv", buildJsonObject {
                     put(LiveTvKeys.recordingOptimization, str("OFF"))
+                    put(LiveTvKeys.showCommercialSkip, bool(false))
+                    put(LiveTvKeys.autoSkipCommercials, bool(false))
+                    put(LiveTvKeys.detectCommercials, bool(false))
                     put(LiveTvKeys.catchupCache, bool(false))
                     put(LiveTvKeys.timeshiftEnabled, bool(false))
                     put(LiveTvKeys.rewindAlways, bool(false))

@@ -139,6 +139,32 @@ internal object LiveTvRecorder {
     }
 
     /** Recording-only progress never enters Continue Watching or account/provider watch history. */
+    /** Recording-only progress never enters Continue Watching or account/provider watch history. */
+    internal fun openedRecording(videoId: String?, sourceUrl: String): LiveTvRecording? = synchronized(lock) {
+        val id = videoId?.takeIf { it.startsWith("recording:") }?.removePrefix("recording:") ?: return@synchronized null
+        val opened = retentionPlayback[id]?.takeIf { it.url == sourceUrl } ?: return@synchronized null
+        _recordings.value.firstOrNull { it.id == id && it.dir == opened.dir && it.startedAtMs == opened.startedAtMs && it.status == RecordingStatus.DONE }
+    }
+
+    /** Called on IO under NetworkUploads.withStorageLock. Patch fresh raw metadata before the
+     * exact current model changes; a stale scan cannot clobber title/retention/future fields. */
+    internal suspend fun publishCommercials(expected: LiveTvRecording, publication: RecordingCommercialPublication,
+        stillCurrent: () -> Boolean): Boolean {
+        val current = synchronized(lock) {
+            _recordings.value.firstOrNull { it == expected && it.status == RecordingStatus.DONE && writers.isEmpty() && stillCurrent() }
+        } ?: return false
+        fun unchanged() = synchronized(lock) { stillCurrent() && writers.isEmpty() && _recordings.value.any { it === current } }
+        if (!RecordingCommercialPlatform.commit(current, publication, ::unchanged)) return false
+        return synchronized(lock) {
+        if (!unchanged()) return@synchronized false
+        val info = publication.info
+        _recordings.value = _recordings.value.map { if (it === current) it.copy(commercialScanPending = info.scanPending,
+            detectedCommercials = info.detectedEdl, commercialBreakCount = info.breakCount, commercialScanFailed = info.scanFailed,
+            commercialScanMedia = current.fileName) else it }
+        true
+        }
+    }
+
     fun noteRetentionPlayback(videoId: String?, sourceUrl: String?, positionMs: Long, durationMs: Long, ended: Boolean): Job? {
         if (videoId?.startsWith("recording:") != true || !RecordingRetention.completed(positionMs, durationMs, ended)) return null
         val id = videoId.removePrefix("recording:")
@@ -238,6 +264,7 @@ internal object LiveTvRecorder {
         // Storage set to the network folder: recorded here, then copied there once it finishes.
         if (NetworkUploads.wanted()) NetworkUploads.mark(dir)
         update(rec)
+        RecordingCommercialDetection.started(rec)
         com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(
             (if (finite) "Saving catch-up \"$title\" on ${channel.name}" else "Recording \"$title\" on ${channel.name} until ${com.nuvio.app.core.format.formatLocalTime(stopAtMs)}") +
                 (if (fallbacks.isNotEmpty()) " (${fallbacks.size} other link(s) to try)" else "")
@@ -292,7 +319,7 @@ internal object LiveTvRecorder {
             problem = if (hasVideo) null else "Stopped before anything was recorded"
         )
         save(done); update(done)
-        RecordingOptimization.finished(done)
+        RecordingOptimization.finished(done); RecordingCommercialDetection.finished(done)
         NetworkUploads.finished(done)
         com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" was stuck; ended by hand: ${done.status}")
         synchronized(lock) {
@@ -316,6 +343,7 @@ internal object LiveTvRecorder {
 
     /** Deletes a recording (stopping it first if it's still going). */
     fun delete(id: String) {
+        RecordingCommercialDetection.cancel(id)
         if (!RecordingMoves.editWhenIdle {
         val rec = synchronized(lock) {
             val current = _recordings.value.firstOrNull { it.id == id }
@@ -381,6 +409,9 @@ internal object LiveTvRecorder {
     internal suspend fun sweepRetention(nowMs: Long = LiveTvClock.nowMs()): Int = withContext(Dispatchers.Default) {
         if (effectiveRetentionDays() <= 0 || !RecordingPlatform.available) return@withContext 0
         var removed = 0
+        RecordingCommercialDetection.beginMediaOpen()
+        try {
+        RecordingCommercialDetection.awaitClosure()
         NetworkUploads.withStorageLock {
             synchronized(lock) {
                 for (recording in _recordings.value.toList()) {
@@ -413,6 +444,7 @@ internal object LiveTvRecorder {
                 }
             }
         }
+        } finally { RecordingCommercialDetection.endMediaOpen() }
         removed
     }
 
@@ -595,7 +627,7 @@ internal object LiveTvRecorder {
                 else if (byHand) "Stopped before anything was recorded"
                 else (problem ?: latest.problem ?: "Nothing could be recorded from this channel ($NO_VIDEO_SHORT)")
             )
-            if (_recordings.value.any { it.id == done.id }) { save(done); update(done); RecordingOptimization.finished(done); NetworkUploads.finished(done) }
+            if (_recordings.value.any { it.id == done.id }) { save(done); update(done); RecordingOptimization.finished(done); RecordingCommercialDetection.finished(done); NetworkUploads.finished(done) }
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${done.title}\" finished: ${done.status}, ${(latest.durationSec / 60).toInt()} of ${(expectedSec / 60).toInt()} min" +
                 (if (byHand) ", stopped by hand" else "") + (done.problem?.let { " ($it)" } ?: ""))
             synchronized(lock) { jobs.remove(rec.id); stopRequested.remove(rec.id) }
@@ -858,7 +890,7 @@ internal object LiveTvRecorder {
         if (free() >= MIN_FREE) return true
         if (settings().recordingSpaceRule != "DELETE_OLDEST") return false
         val oldest = _recordings.value.filter { !it.isRecording && it.id != protect && !RecordingOptimization.pending(it) &&
-            !RecordingMoves.protects(it.id) && RecordingPlatform.ownsRecordingDirectory(it.dir, it.id) &&
+            !RecordingMoves.protects(it.id) && !RecordingCommercialDetection.protects(it.id) && RecordingPlatform.ownsRecordingDirectory(it.dir, it.id) &&
             RecordingPlatform.sameRecordingStorage(it.dir, location) }.sortedBy { it.startedAtMs }
         for (r in oldest) {
             if (free() >= MIN_FREE) break

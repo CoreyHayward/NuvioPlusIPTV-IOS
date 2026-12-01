@@ -561,6 +561,7 @@ private fun BoxScope.RenderPlaybackOverlays(
     p2pRebufferProgress: Float?,
     folded: Boolean,
 ) {
+    RecordingCommercialSkipOverlay(runtime)
     runtime.run {
         PlayerPlaybackOverlays(
             playerControlsLocked = playerControlsLocked,

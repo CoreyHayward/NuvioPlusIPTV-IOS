@@ -151,6 +151,13 @@ import nuvio.composeapp.generated.resources.livetv_rec_delete_after
 import nuvio.composeapp.generated.resources.livetv_rec_delete_after_description
 import nuvio.composeapp.generated.resources.livetv_rec_delete_never
 import nuvio.composeapp.generated.resources.livetv_rec_delete_days
+import com.nuvio.app.features.livetv.record.RecordingCommercialPlatform
+import nuvio.composeapp.generated.resources.livetv_recording_commercial_show_title
+import nuvio.composeapp.generated.resources.livetv_recording_commercial_show_description
+import nuvio.composeapp.generated.resources.livetv_recording_commercial_auto_title
+import nuvio.composeapp.generated.resources.livetv_recording_commercial_auto_description
+import nuvio.composeapp.generated.resources.livetv_recording_commercial_detect_title
+import nuvio.composeapp.generated.resources.livetv_recording_commercial_detect_description
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_section_help
 import nuvio.composeapp.generated.resources.livetv_report_title
@@ -1330,6 +1337,29 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     onClick = { dialog = LiveDialog.RecordOptimization },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
+                if (RecordingCommercialPlatform.available()) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.livetv_recording_commercial_show_title),
+                        description = stringResource(Res.string.livetv_recording_commercial_show_description),
+                        checked = settings.showCommercialSkip, isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(showCommercialSkip = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.livetv_recording_commercial_auto_title),
+                        description = stringResource(Res.string.livetv_recording_commercial_auto_description),
+                        checked = settings.autoSkipCommercials, isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(autoSkipCommercials = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.livetv_recording_commercial_detect_title),
+                        description = stringResource(Res.string.livetv_recording_commercial_detect_description),
+                        checked = settings.detectCommercials, isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(detectCommercials = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
                 SettingsNavigationRow(
                     title = stringResource(Res.string.livetv_rec_delete_after),
                     description = stringResource(Res.string.livetv_rec_delete_after_description),

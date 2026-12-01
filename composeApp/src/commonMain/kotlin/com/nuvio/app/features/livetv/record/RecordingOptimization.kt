@@ -75,6 +75,9 @@ internal object RecordingOptimization {
                 if (!canRun()) break
                 val rec = LiveTvRecorder.recordings.value.firstOrNull { pending(it) } ?: break
                 // The same lock protects conversion, metadata publication and the network publisher.
+                RecordingCommercialDetection.beginMediaOpen()
+                try {
+                RecordingCommercialDetection.awaitClosure()
                 NetworkUploads.withStorageLock {
                     if (!canRun() || !pending(rec)) return@withStorageLock
                     val job = scope.launch(start = CoroutineStart.LAZY) {
@@ -102,6 +105,7 @@ internal object RecordingOptimization {
                     }
                     try { job.join() } finally { withContext(NonCancellable) { job.cancelAndJoin() }; active = null; activeId = null; LiveTvRecorder.stopServiceIfIdle() }
                 }
+                } finally { RecordingCommercialDetection.endMediaOpen() }
             }
             NetworkUploads.kick(force = true)
         }

@@ -3212,4 +3212,15 @@
     <string name="livetv_guide_check_working">Working</string>
     <string name="livetv_guide_check_checking">Checking…</string>
     <string name="livetv_guide_check_unchecked">Not checked</string>
+    <string name="livetv_recording_skip_commercial">Skip commercial</string>
+    <string name="livetv_recording_commercial_find">Find commercials</string>
+    <string name="livetv_recording_commercial_cancel">Cancel commercial check</string>
+    <string name="livetv_recording_commercial_progress">Finding commercials: %1$d%%</string>
+    <string name="livetv_recording_commercial_waiting">Waiting for the app to be open, charging, cool and idle</string>
+    <string name="livetv_recording_commercial_show_title">Show commercial skip</string>
+    <string name="livetv_recording_commercial_show_description">Show Skip commercial for saved commercial markers.</string>
+    <string name="livetv_recording_commercial_auto_title">Skip commercials automatically</string>
+    <string name="livetv_recording_commercial_auto_description">Skip each marked break once per viewing. You can rewind to play it.</string>
+    <string name="livetv_recording_commercial_detect_title">Find commercials in new recordings</string>
+    <string name="livetv_recording_commercial_detect_description">For recordings started on this device. Runs while the app is open, charging, cool and idle. The saved video is kept unchanged.</string>
 </resources>

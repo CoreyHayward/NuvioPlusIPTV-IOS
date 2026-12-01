@@ -197,6 +197,9 @@ internal object LiveTvKeys {
     const val recordingStorage = "phone_recording_storage"
     const val recordingSpaceRule = "recording_space_rule"
     const val recordingOptimization = "recording_optimization"
+    const val showCommercialSkip = "phone_commercial_show_skip"
+    const val autoSkipCommercials = "phone_commercial_auto_skip"
+    const val detectCommercials = "phone_commercial_detect_new"
     const val recordingKeepDays = "phone_recording_keep_days"
     val RECORDING_RETENTION_DAYS = setOf(0, 3, 5, 7, 10, 14, 30)
     const val recordPre = "record_pre_minutes"
@@ -292,7 +295,7 @@ internal object LiveTvKeys {
     internal val PROFILE_SUFFIX = Regex("""_p\d+$""")
 
     /** These choices were previously unused on phones. New keys cannot inherit an old TV opt-in. */
-    private val PHONE_ONLY_SETTINGS = setOf(catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways, recordingKeepDays, recordingStorage, "recording_storage")
+    private val PHONE_ONLY_SETTINGS = setOf(catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways, recordingKeepDays, recordingStorage, "recording_storage", showCommercialSkip, autoSkipCommercials, detectCommercials)
     private fun nativeKey(key: String): String = key.replace(PROFILE_SUFFIX, "").substringBefore("_profile_")
         .removePrefix("mobile_setting_v1_layout_").removePrefix("mobile_setting_v1_")
         .removePrefix("tv_setting_v1_live_").removePrefix("tv_setting_v1_")
@@ -1097,6 +1100,9 @@ internal open class LiveTvPreferencesStore {
             recordingStorage = RecordingStorageSelection.normalize(p.str(LiveTvKeys.recordingStorage)),
             recordingSpaceRule = p.str(LiveTvKeys.recordingSpaceRule) ?: d.recordingSpaceRule,
             recordingOptimization = p.str(LiveTvKeys.recordingOptimization)?.takeIf { it == "HEVC" } ?: "OFF",
+            showCommercialSkip = p.bool(LiveTvKeys.showCommercialSkip) ?: false,
+            autoSkipCommercials = p.bool(LiveTvKeys.autoSkipCommercials) ?: false,
+            detectCommercials = p.bool(LiveTvKeys.detectCommercials) ?: false,
             recordingKeepDays = p.int(LiveTvKeys.recordingKeepDays)?.takeIf { it in LiveTvKeys.RECORDING_RETENTION_DAYS } ?: 0,
             recordPreMinutes = p.int(LiveTvKeys.recordPre) ?: d.recordPreMinutes,
             recordPostMinutes = p.int(LiveTvKeys.recordPost) ?: d.recordPostMinutes,
@@ -1296,10 +1302,15 @@ internal open class LiveTvPreferencesStore {
             val before = readSettings(p)
             val after = transform(before)
             if (before.copy(recordingOptimization = after.recordingOptimization,
+                    showCommercialSkip = after.showCommercialSkip, autoSkipCommercials = after.autoSkipCommercials,
+                    detectCommercials = after.detectCommercials,
                     recordingKeepDays = after.recordingKeepDays, recordingStorage = after.recordingStorage,
                     timeshiftEnabled = after.timeshiftEnabled, timeshiftMinutes = after.timeshiftMinutes,
                     rewindAlways = after.rewindAlways, catchupCache = after.catchupCache) == after) {
                 p[LiveTvKeys.recordingOptimization] = if (after.recordingOptimization == "HEVC") "HEVC" else "OFF"
+                p[LiveTvKeys.showCommercialSkip] = after.showCommercialSkip
+                p[LiveTvKeys.autoSkipCommercials] = after.autoSkipCommercials
+                p[LiveTvKeys.detectCommercials] = after.detectCommercials
                 p[LiveTvKeys.recordingKeepDays] = after.recordingKeepDays.takeIf { it in LiveTvKeys.RECORDING_RETENTION_DAYS } ?: 0
                 p[LiveTvKeys.recordingStorage] = RecordingStorageSelection.normalize(after.recordingStorage)
                 p[LiveTvKeys.timeshiftEnabled] = after.timeshiftEnabled
@@ -1435,6 +1446,9 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.recordingStorage] = RecordingStorageSelection.normalize(s.recordingStorage)
         p[LiveTvKeys.recordingSpaceRule] = s.recordingSpaceRule
         p[LiveTvKeys.recordingOptimization] = if (s.recordingOptimization == "HEVC") "HEVC" else "OFF"
+        p[LiveTvKeys.showCommercialSkip] = s.showCommercialSkip
+        p[LiveTvKeys.autoSkipCommercials] = s.autoSkipCommercials
+        p[LiveTvKeys.detectCommercials] = s.detectCommercials
         p[LiveTvKeys.recordingKeepDays] = s.recordingKeepDays.takeIf { it in LiveTvKeys.RECORDING_RETENTION_DAYS } ?: 0
         p[LiveTvKeys.recordPre] = s.recordPreMinutes
         p[LiveTvKeys.recordPost] = s.recordPostMinutes
