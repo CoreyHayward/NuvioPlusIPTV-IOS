@@ -17,6 +17,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Faster and lighter
 
 ## Sports
+- Game panel, goal pop-ups and Backups now know the game on channels with no guide when they're played from the game's page; channel list scores also show on add-on streams and on guide-less channels Sports lists under only one live game
 
 ## Other
 - New Home rows: **Downloaded** and **Recordings** (Settings › Homescreen › Add a row › Saved), the same rows as on the TV. Downloaded movies play from the row, shows open their episodes; recordings play where you left off, recorded shows open their folder. Back returns to Home. They stay on Home (and can be added) even when Live TV is off

@@ -103,6 +103,7 @@ import com.nuvio.app.features.livetv.sports.SportsAddonSource
 import com.nuvio.app.features.livetv.sports.ChannelRegions
 import com.nuvio.app.features.livetv.sports.GameExtras
 import com.nuvio.app.features.livetv.sports.GameState
+import com.nuvio.app.features.livetv.sports.SportsLive
 import com.nuvio.app.features.livetv.sports.LeagueKind
 import com.nuvio.app.features.livetv.sports.ScoringPlay
 import com.nuvio.app.features.livetv.sports.Side
@@ -411,7 +412,13 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
         }
     }
     val actions = gameActions.copy(
-        onPlay = { channel, title -> handOffPlayback { gameActions.onPlay(channel, title) } },
+        onPlay = { channel, title ->
+            handOffPlayback {
+                // The player knows which game this is, even for a stream with no guide.
+                SportsLive.picked.value = if (ev.state == GameState.POST) null else channel.key to ev.id
+                gameActions.onPlay(channel, title)
+            }
+        },
         onPlayCatchup = { channel, programme -> handOffPlayback { gameActions.onPlayCatchup(channel, programme) } },
         onOpenMultiview = { handOffPlayback(gameActions.onOpenMultiview) },
     )
