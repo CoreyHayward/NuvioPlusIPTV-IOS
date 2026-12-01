@@ -22,6 +22,7 @@ import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -32,6 +33,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -462,12 +464,21 @@ class OnDemandTidyTest {
             OnDemandTidyParts.DIRECTORS, OnDemandTidyParts.GENRES))
         val mode = AtomicInteger(0); val calls = AtomicInteger(); val active = AtomicInteger()
         val started = CompletableDeferred<Unit>(); val resumed = CompletableDeferred<Unit>()
+        val coldWave = 3 // Actual OnDemandTidySource semaphore admission, with two pages still queued.
+        val retireColdWave = CompletableDeferred<Unit>()
         val source = OnDemandTidySource(OnDemandRepository.tidyCatalog, request = { _, _ ->
-            calls.incrementAndGet(); active.incrementAndGet()
+            val cold = mode.get() == 0
+            val requestNumber = calls.incrementAndGet(); active.incrementAndGet()
             try {
-                if (mode.get() == 0) { started.complete(Unit); awaitCancellation() }
-                else "{\"results\":[{\"id\":1,\"title\":\"Film 1\"}]}"
-            } finally { active.decrementAndGet() }
+                if (cold) {
+                    if (requestNumber == coldWave) started.complete(Unit)
+                    awaitCancellation()
+                } else "{\"results\":[{\"id\":1,\"title\":\"Film 1\"}]}"
+            } finally {
+                // Hold all admitted permits until STOP has cancelled the queued pages too.
+                if (cold) withContext(NonCancellable) { retireColdWave.await() }
+                active.decrementAndGet()
+            }
         }, readCache = { null }, writeCache = {})
         val owner = object : LifecycleOwner {
             override val lifecycle = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.CREATED }
@@ -485,7 +496,9 @@ class OnDemandTidyTest {
                 assertEquals(0, calls.get())
                 owner.lifecycle.currentState = Lifecycle.State.STARTED
                 withTimeout(3_000) { started.await() }
+                assertEquals(coldWave, calls.get())
                 owner.lifecycle.currentState = Lifecycle.State.CREATED
+                retireColdWave.complete(Unit)
                 withTimeout(3_000) { while (active.get() != 0) delay(5) }
                 val stoppedCalls = calls.get()
                 delay(25)
@@ -496,6 +509,7 @@ class OnDemandTidyTest {
                 withTimeout(3_000) { resumed.await() }
                 assertEquals(stoppedCalls + 5, calls.get())
             } finally {
+                retireColdWave.complete(Unit)
                 owner.lifecycle.currentState = Lifecycle.State.DESTROYED
                 task.cancelAndJoin()
             }
