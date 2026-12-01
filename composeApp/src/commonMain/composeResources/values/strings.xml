@@ -3333,4 +3333,14 @@
     <string name="sports_roster_top_players">Top Players</string>
     <string name="sports_roster_unavailable">No player roster is available for this team right now.</string>
     <string name="sports_roster_weight">Weight %1$s</string>
+
+    <string name="livetv_calendar_bell_added">Added to Calendar</string>
+    <string name="livetv_calendar_bell_follow">Follow on Calendar</string>
+    <string name="livetv_calendar_bell_following">Following on Calendar</string>
+    <string name="livetv_calendar_bell_movie_add">Put this airing on Calendar</string>
+    <string name="livetv_calendar_bell_movie_remove">Remove this airing</string>
+    <string name="livetv_calendar_bell_removed">Removed from Calendar</string>
+    <string name="livetv_calendar_bell_unavailable">This listing is no longer available</string>
+    <string name="livetv_calendar_country">Your Country</string>
+    <string name="livetv_calendar_country_description">For Airing Today and movie release dates.</string>
 </resources>

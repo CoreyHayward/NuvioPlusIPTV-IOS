@@ -547,10 +547,13 @@ fun HomeScreen(
     // Live TV Calendar: new-episode cards and the Upcoming row for shows you follow.
     val calendarState by com.nuvio.app.features.livetv.calendar.CalendarRepository.state.collectAsStateWithLifecycle()
     val calendarSettings by com.nuvio.app.features.livetv.data.LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    com.nuvio.app.features.livetv.ui.CalendarGuideConsumer(
+        active = calendarSettings.calendarNewEpisodeCards || calendarSettings.calendarUpcomingRow,
+    )
     androidx.compose.runtime.LaunchedEffect(Unit) {
         kotlinx.coroutines.delay(6_000)
         com.nuvio.app.features.livetv.calendar.CalendarRepository.ensureLoaded()
-        if (com.nuvio.app.features.livetv.calendar.CalendarRepository.follows.value.isNotEmpty()) {
+        if (com.nuvio.app.features.livetv.calendar.CalendarRepository.follows.value.any { !it.isAiring }) {
             com.nuvio.app.features.livetv.calendar.CalendarRepository.refresh()
         }
     }

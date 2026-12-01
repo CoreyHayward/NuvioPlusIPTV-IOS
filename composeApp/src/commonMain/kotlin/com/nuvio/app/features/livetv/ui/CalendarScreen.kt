@@ -65,6 +65,7 @@ import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.features.livetv.calendar.CalendarEntry
+import com.nuvio.app.features.livetv.calendar.CalendarAirings
 import com.nuvio.app.features.livetv.calendar.CalendarFollow
 import com.nuvio.app.features.livetv.calendar.CalendarGames
 import com.nuvio.app.features.livetv.calendar.CalendarGuide
@@ -77,6 +78,8 @@ import com.nuvio.app.features.livetv.data.CivilTime
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
+import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.distinctUntilChanged
 import com.nuvio.app.features.livetv.data.LiveTvTimeZones
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.sports.GameState
@@ -86,6 +89,7 @@ import com.nuvio.app.features.livetv.ui.sports.GameCard
 import com.nuvio.app.features.livetv.ui.sports.use24h
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_calendar_bell_movie_remove
 import nuvio.composeapp.generated.resources.livetv_calendar
 import nuvio.composeapp.generated.resources.livetv_calendar_airing_empty
 import nuvio.composeapp.generated.resources.livetv_calendar_airing_tab
@@ -152,17 +156,23 @@ internal fun CalendarScreen(
     modifier: Modifier = Modifier,
 ) {
     val tokens = MaterialTheme.nuvio
+    CalendarGuideConsumer()
     val state by CalendarRepository.state.collectAsStateWithLifecycle()
     val airing by CalendarRepository.airing.collectAsStateWithLifecycle()
     val follows by CalendarRepository.follows.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val hasChannels by remember {
+        LiveTvRepository.displayChannels.map { it.isNotEmpty() }.distinctUntilChanged()
+    }.collectAsStateWithLifecycle(initialValue = LiveTvRepository.displayChannels.value.isNotEmpty())
     var tabName by rememberSaveable { mutableStateOf(CalTab.UPCOMING.name) }
     var filterName by rememberSaveable { mutableStateOf(CalFilter.ALL.name) }
     var viewName by rememberSaveable { mutableStateOf(settings.calendarView.uppercase().takeIf { v -> CalView.entries.any { it.name == v } } ?: CalView.LIST.name) }
     var selectedDay by rememberSaveable { mutableStateOf(SportsDates.dayStart(0)) }
     var weekOffset by rememberSaveable { mutableStateOf(0) }
     var monthOffset by rememberSaveable { mutableStateOf(0) }
-    var menuFor by remember { mutableStateOf<CalendarEntry?>(null) }
+    var menuFor by remember { mutableStateOf<Pair<Int, CalendarEntry>?>(null) }
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    LaunchedEffect(profile) { menuFor = null }
     val tab = CalTab.valueOf(tabName)
     val filter = CalFilter.valueOf(filterName)
     val view = CalView.valueOf(viewName)
@@ -171,7 +181,6 @@ internal fun CalendarScreen(
     val sportsSettings by SportsRepository.settings.collectAsStateWithLifecycle()
     val matches by SportsRepository.matches.collectAsStateWithLifecycle()
     val guideHits by CalendarGuide.hits.collectAsStateWithLifecycle()
-    val channels by LiveTvRepository.channels.collectAsStateWithLifecycle()
     val games = remember(known, sportsFollows, settings.calendarSports, sportsSettings.showInSidebar) {
         if (settings.calendarSports && sportsSettings.showInSidebar) CalendarGames.entries(known, sportsFollows, 0L) else emptyList()
     }
@@ -179,8 +188,6 @@ internal fun CalendarScreen(
         (state.entries + games).sortedWith(compareBy<CalendarEntry> { it.dayMs }.thenBy { it.airMs ?: Long.MAX_VALUE }.thenBy { it.title })
     }
     LaunchedEffect(Unit) { CalendarRepository.refresh() }
-    val picks by CalendarRepository.channelPicks.collectAsStateWithLifecycle()
-    LaunchedEffect(state.entries, channels.size, picks) { CalendarGuide.match(state.entries) }
     LaunchedEffect(tab) { if (tab == CalTab.AIRING) CalendarRepository.loadAiring() }
 
     val today = SportsDates.dayStart(0)
@@ -199,10 +206,10 @@ internal fun CalendarScreen(
     val open: (CalendarEntry) -> Unit = { e ->
         if (e.kind == CalendarKind.GAME) e.eventId?.let { LiveTvDeepLinks.handle(LiveTvDeepLinks.sportsGameUrl(it)) }
         // No page for a show TVmaze alone knows (many news shows): its options instead.
-        else if (e.contentId.startsWith("tvmaze:")) menuFor = e
+        else if (e.contentId.startsWith("tvmaze:") || (e.airingFollowId != null && e.contentId.startsWith("air|"))) menuFor = profile to e
         else onOpenTitle(e.type, e.contentId, e.title)
     }
-    val hold: (CalendarEntry) -> Unit = { e -> menuFor = e }
+    val hold: (CalendarEntry) -> Unit = { e -> menuFor = profile to e }
 
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
         NuvioScreenHeader(
@@ -231,7 +238,7 @@ internal fun CalendarScreen(
                 item { SmallChip(stringResource(Res.string.livetv_calendar_shows), filter == CalFilter.SHOWS) { filterName = CalFilter.SHOWS.name } }
                 item { SmallChip(stringResource(Res.string.livetv_calendar_movies), filter == CalFilter.MOVIES) { filterName = CalFilter.MOVIES.name } }
                 if (games.isNotEmpty()) item { SmallChip(stringResource(Res.string.livetv_calendar_sports), filter == CalFilter.SPORTS) { filterName = CalFilter.SPORTS.name } }
-                if (channels.isNotEmpty()) item { SmallChip(stringResource(Res.string.livetv_calendar_on_tv), filter == CalFilter.ON_TV) { filterName = CalFilter.ON_TV.name } }
+                if (hasChannels) item { SmallChip(stringResource(Res.string.livetv_calendar_on_tv), filter == CalFilter.ON_TV) { filterName = CalFilter.ON_TV.name } }
             }
         }
         if (tab == CalTab.UPCOMING) {
@@ -311,17 +318,20 @@ internal fun CalendarScreen(
                 onHideWatched = { on -> LiveTvPreferences.updateSettings { it.copy(calendarHideWatched = on) } },
                 open = open, hold = hold,
             )
-            CalTab.FOLLOWING -> FollowingTab(follows, state.entries, now, open = { f -> if (f.id.startsWith("tvmaze:")) menuFor = followAsEntry(f) else onOpenTitle(f.type, f.id, f.name) }, onHold = { f ->
-                menuFor = followAsEntry(f)
+            CalTab.FOLLOWING -> FollowingTab(follows, state.entries, now, open = { f -> if (f.isAiring || f.id.startsWith("tvmaze:")) menuFor = profile to followAsEntry(f) else onOpenTitle(f.type, f.id, f.name) }, onHold = { f ->
+                menuFor = profile to followAsEntry(f)
             })
         }
     }
-    menuFor?.let { e ->
-        EntrySheet(e, followed = CalendarRepository.isFollowed(e.contentId), hits = guideHits[e.key].orEmpty(), onDismiss = { menuFor = null }, onOpen = { open(e) })
+    menuFor?.takeIf { it.first == profile }?.let { (owner, e) ->
+        EntrySheet(e, ownerProfile = owner, followed = CalendarRepository.isFollowed(e), hits = guideHits[e.key].orEmpty(), onDismiss = { menuFor = null }, onOpen = { open(e) })
     }
 }
 
-private fun followAsEntry(f: CalendarFollow) = CalendarEntry(
+private fun followAsEntry(f: CalendarFollow) = if (f.isAiring) CalendarAirings.entries(listOf(f), 0L).firstOrNull() ?: CalendarEntry(
+    key = f.id, kind = CalendarKind.MOVIE, contentId = f.imdbId ?: f.id, type = "movie", title = f.name,
+    poster = f.poster, background = f.background, dayMs = 0L, airingFollowId = f.id,
+) else CalendarEntry(
     key = "follow|${f.id}", kind = if (f.type == "movie") CalendarKind.MOVIE else CalendarKind.EPISODE, contentId = f.id, type = f.type,
     title = f.name, poster = f.poster, background = f.background, addonBaseUrl = f.addonBaseUrl, dayMs = 0L,
 )
@@ -572,7 +582,7 @@ private fun FollowingTab(
         }
         selected?.let { f ->
             val ids = setOf(f.id, f.imdbId ?: f.id)
-            val mine = entries.filter { it.contentId in ids }
+            val mine = entries.filter { if (f.isAiring) it.airingFollowId == f.id else it.airingFollowId == null && it.contentId in ids }
             val next = mine.firstOrNull { (it.airMs ?: it.dayMs) >= now }
             val last = mine.lastOrNull { (it.airMs ?: it.dayMs) < now }
             val line = when {
@@ -721,7 +731,7 @@ private fun GameRow(e: CalendarEntry, onClick: (CalendarEntry) -> Unit) {
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
-private fun EntrySheet(e: CalendarEntry, followed: Boolean, hits: List<CalendarGuideHit>, onDismiss: () -> Unit, onOpen: () -> Unit) {
+private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, hits: List<CalendarGuideHit>, onDismiss: () -> Unit, onOpen: () -> Unit) {
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     var notice by remember { mutableStateOf<String?>(null) }
@@ -813,16 +823,16 @@ private fun EntrySheet(e: CalendarEntry, followed: Boolean, hits: List<CalendarG
             }
             NuvioBottomSheetDivider()
         }
-        if (!e.contentId.startsWith("tvmaze:")) NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_calendar_open), icon = Icons.Filled.Info, onClick = { close(onOpen) })
+        if (!e.contentId.startsWith("tvmaze:") && !e.contentId.startsWith("air|")) NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_calendar_open), icon = Icons.Filled.Info, onClick = { close(onOpen) })
         if (!isGame) {
             NuvioBottomSheetActionRow(
-                title = stringResource(if (followed) Res.string.livetv_calendar_unfollow else Res.string.livetv_calendar_follow),
+                title = stringResource(if (e.airingFollowId != null) Res.string.livetv_calendar_bell_movie_remove else if (followed) Res.string.livetv_calendar_unfollow else Res.string.livetv_calendar_follow),
                 icon = Icons.Filled.Notifications,
-                onClick = { CalendarRepository.toggleFollow(e); close() },
+                onClick = { CalendarRepository.toggleFollow(e, expectedProfile = ownerProfile); close() },
             )
             NuvioBottomSheetActionRow(
                 title = stringResource(Res.string.livetv_calendar_hide), icon = Icons.Filled.VisibilityOff,
-                onClick = { CalendarRepository.hide(e); close() },
+                onClick = { CalendarRepository.hide(e, expectedProfile = ownerProfile); close() },
             )
         }
     }

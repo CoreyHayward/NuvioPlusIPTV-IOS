@@ -10,6 +10,11 @@ import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
@@ -51,6 +56,8 @@ internal object CalendarRepository {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
     private val mutex = Mutex()
     private var job: Job? = null
+    private var airingJob: Job? = null
+    private var airingGeneration = 0L
 
     private val _state = MutableStateFlow(CalendarState())
     val state: StateFlow<CalendarState> = _state.asStateFlow()
@@ -62,38 +69,74 @@ internal object CalendarRepository {
     private val _airing = MutableStateFlow(AiringToday())
     val airing: StateFlow<AiringToday> = _airing.asStateFlow()
     private var listsLoaded = false
+    private val guidePublication = SynchronizedObject()
+    private val _guideSources = MutableStateFlow(CalendarGuideSources())
+    internal val guideSources: StateFlow<CalendarGuideSources> = _guideSources.asStateFlow()
+
+    private fun publishBase(profile: Int, state: CalendarState? = null, airing: AiringToday? = null) = synchronized(guidePublication) {
+        if (profile != LiveTvPreferences.activeProfile.value) return@synchronized
+        val previous = _guideSources.value.takeIf { it.profile == profile } ?: CalendarGuideSources(profile = profile)
+        if (state != null) _state.value = state
+        if (airing != null) _airing.value = airing
+        _guideSources.value = CalendarGuideSources(profile, previous.revision + 1,
+            state?.entries ?: previous.entries, airing?.entries ?: previous.airing, airing?.dayMs ?: previous.airingDay)
+        CalendarGuide.clear()
+    }
+
+    private fun clearGuideProfile() = synchronized(guidePublication) {
+        airingGeneration++
+        airingJob?.cancel()
+        airingJob = null
+        _guideSources.value = CalendarGuideSources(profile = LiveTvPreferences.activeProfile.value,
+            revision = _guideSources.value.revision + 1)
+        CalendarGuide.clear()
+        _state.value = CalendarState()
+        _airing.value = AiringToday()
+    }
+
+    internal fun publishGuide(request: CalendarGuideRequest, hits: Map<String, List<CalendarGuideHit>>) = synchronized(guidePublication) {
+        if (_guideSources.value !== request.source || !CalendarGuideSessions.isCurrent(request)) return@synchronized
+        CalendarGuide.publish(hits)
+        _state.value = _state.value.copy(entries = CalendarGuide.project(request.source.entries, hits))
+        if (_airing.value.dayMs == request.source.airingDay) {
+            _airing.value = _airing.value.copy(entries = CalendarGuide.project(request.source.airing, hits)
+                .sortedWith(compareBy<CalendarEntry> { it.streaming }.thenBy { it.airMs ?: Long.MAX_VALUE }.thenBy { it.title }))
+        }
+    }
+
+    internal fun beginAiring(day: Long, force: Boolean): CalendarAiringTicket? = synchronized(guidePublication) {
+        val current = _airing.value
+        if (!force && current.dayMs == day && (current.loading || current.entries.isNotEmpty())) return@synchronized null
+        val ticket = CalendarAiringTicket(LiveTvPreferences.activeProfile.value, day, ++airingGeneration)
+        publishBase(ticket.profile, airing = AiringToday(day, current.entries.takeIf { current.dayMs == day }.orEmpty(), loading = true))
+        ticket
+    }
+
+    internal fun finishAiring(ticket: CalendarAiringTicket, result: AiringToday): Boolean = synchronized(guidePublication) {
+        if (ticket.profile != LiveTvPreferences.activeProfile.value || ticket.generation != airingGeneration ||
+            _airing.value.dayMs != ticket.day) return@synchronized false
+        publishBase(ticket.profile, airing = result.copy(dayMs = ticket.day))
+        true
+    }
+
+    private fun savedAirings(): List<CalendarEntry> {
+        val hidden = _hidden.value.mapTo(HashSet()) { it.id }
+        return CalendarAirings.entries(_follows.value, LiveTvClock.nowMs()).filter { it.contentId !in hidden && it.airingFollowId !in hidden }
+    }
+
+    /** A movie bell changes only this projection; it never starts a metadata refresh. */
+    private fun publishMovieChoices(profile: Int) = synchronized(guidePublication) {
+        if (profile != LiveTvPreferences.activeProfile.value) return@synchronized
+        val source = _guideSources.value.takeIf { it.profile == profile } ?: CalendarGuideSources(profile = profile)
+        val entries = (source.entries.filter { it.airingFollowId == null } + savedAirings())
+            .sortedWith(compareBy<CalendarEntry> { it.dayMs }.thenBy { it.airMs ?: Long.MAX_VALUE }.thenBy { it.title })
+        publishBase(profile, state = _state.value.copy(entries = entries))
+    }
 
     private fun str(o: JsonObject, k: String) = o[k]?.let { runCatching { it.jsonPrimitive.contentOrNull }.getOrNull() }.orEmpty()
 
-    private fun decodeFollows(raw: String): List<CalendarFollow> = runCatching {
-        Json.parseToJsonElement(raw.ifBlank { "[]" }).jsonArray.mapNotNull { el ->
-            val o = el as? JsonObject ?: return@mapNotNull null
-            // A movie the TV put on the Calendar from its guide ("airing") is kept in the list but is TV-only.
-            if (str(o, "type") == "airing") return@mapNotNull null
-            val id = str(o, "id").ifBlank { return@mapNotNull null }
-            CalendarFollow(id, str(o, "type").ifBlank { "series" }, str(o, "name"), str(o, "poster").ifBlank { null },
-                str(o, "background").ifBlank { null }, str(o, "imdb").ifBlank { null }, str(o, "addon").ifBlank { null },
-                o["at"]?.jsonPrimitive?.longOrNull ?: 0L)
-        }
-    }.getOrDefault(emptyList())
-
-    private fun followJson(f: CalendarFollow): JsonObject = buildJsonObject {
-        put("id", f.id); put("type", f.type); put("name", f.name); put("poster", f.poster.orEmpty())
-        put("background", f.background.orEmpty()); put("imdb", f.imdbId.orEmpty()); put("addon", f.addonBaseUrl.orEmpty())
-        put("at", f.addedAt)
-    }
-
-    /** [mine] is the phone's view of the list; entries it doesn't show (the TV's "airing" ones, extra fields) stay as the TV saved them. */
-    private fun mergeFollows(raw: String, mine: List<CalendarFollow>): String {
-        val old = runCatching { Json.parseToJsonElement(raw.ifBlank { "[]" }).jsonArray }.getOrDefault(JsonArray(emptyList()))
-        val wanted = mine.map { it.id }.toSet()
-        val keep = old.filter { el ->
-            val o = el as? JsonObject ?: return@filter false
-            str(o, "type") == "airing" || str(o, "id") in wanted
-        }
-        val have = keep.mapNotNull { (it as? JsonObject)?.let { o -> str(o, "id") } }.toSet()
-        return JsonArray(keep + mine.filter { it.id !in have }.map(::followJson)).toString()
-    }
+    private fun decodeFollows(raw: String): List<CalendarFollow> = CalendarFollows.decode(raw)
+    private fun mergeFollows(raw: String, mine: List<CalendarFollow>): String = CalendarFollows.merge(raw, mine)
 
     private fun decodeHidden(raw: String): List<CalendarHidden> = runCatching {
         Json.parseToJsonElement(raw.ifBlank { "[]" }).jsonArray.mapNotNull { el ->
@@ -131,7 +174,7 @@ internal object CalendarRepository {
         // (its Library, watch history and bells), even when both profiles' bell lists happen to match.
         scope.launch {
             LiveTvPreferences.activeProfile.drop(1).distinctUntilChanged().collect {
-                mutex.withLock { _state.value = CalendarState() }
+                clearGuideProfile()
                 delay(500)
                 job?.cancel()
                 refresh(force = false)
@@ -140,7 +183,11 @@ internal object CalendarRepository {
         scope.launch {
             LiveTvPreferences.calendarFollows.collect { raw ->
                 val list = decodeFollows(raw)
-                if (list != _follows.value) { _follows.value = list; refresh(force = false) }
+                if (list != _follows.value) {
+                    val onlyAirings = list.filterNot { it.isAiring } == _follows.value.filterNot { it.isAiring }
+                    _follows.value = list
+                    if (onlyAirings) publishMovieChoices(LiveTvPreferences.activeProfile.value) else refresh(force = false)
+                }
             }
         }
         scope.launch {
@@ -151,37 +198,46 @@ internal object CalendarRepository {
         }
     }
 
-    private fun saveLists() {
-        val follows = _follows.value
+    private fun saveLists(expectedProfile: Int = LiveTvPreferences.activeProfile.value) {
         val hidden = _hidden.value
-        LiveTvPreferences.editCalendarFollows { raw -> mergeFollows(raw, follows) }
-        LiveTvPreferences.editCalendarHiddenShows { encodeHidden(hidden) }
+        LiveTvPreferences.editCalendarHiddenShows { raw ->
+            if (expectedProfile != LiveTvPreferences.activeProfile.value) raw else encodeHidden(hidden)
+        }
     }
 
     /** Reads the followed / hidden lists from disk (once). */
     fun ensureLoaded() = loadLists()
 
-    fun isFollowed(id: String): Boolean = _follows.value.any { it.id == id || it.imdbId == id }
+    fun isFollowed(id: String): Boolean = _follows.value.any { !it.isAiring && (it.id == id || it.imdbId == id) }
+    fun isFollowed(entry: CalendarEntry): Boolean = entry.airingFollowId?.let { id -> _follows.value.any { it.id == id } } ?: isFollowed(entry.contentId)
 
     /** Follows [e]'s show or movie if it isn't followed yet, otherwise stops following it. Returns whether it's followed now. */
-    fun toggleFollow(e: CalendarEntry): Boolean {
+    fun toggleFollow(e: CalendarEntry, expectedProfile: Int = LiveTvPreferences.activeProfile.value): Boolean {
+        if (expectedProfile != LiveTvPreferences.activeProfile.value) return false
         loadLists()
-        val existing = _follows.value.firstOrNull { it.id == e.contentId || it.imdbId == e.contentId }
-        val on = existing == null
-        _follows.value = if (existing != null) _follows.value - existing else _follows.value + CalendarFollow(
+        e.airingFollowId?.let { id ->
+            val existing = decodeFollows(LiveTvPreferences.calendarFollowsNow()).firstOrNull { it.id == id } ?: return false
+            return toggleFollow(existing, expectedProfile)
+        }
+        val existing = decodeFollows(LiveTvPreferences.calendarFollowsNow()).firstOrNull { !it.isAiring && (it.id == e.contentId || it.imdbId == e.contentId) }
+        return toggleFollow(existing ?: CalendarFollow(
             id = e.contentId, type = e.type, name = e.title, poster = e.poster, background = e.background,
             imdbId = e.contentId.takeIf { it.startsWith("tt") }, addonBaseUrl = e.addonBaseUrl, addedAt = LiveTvClock.nowMs(),
-        )
-        saveLists()
-        refresh(force = false)
-        return on
+        ), expectedProfile)
     }
 
-    fun toggleFollow(f: CalendarFollow) {
+    fun toggleFollow(f: CalendarFollow, expectedProfile: Int = LiveTvPreferences.activeProfile.value): Boolean {
         loadLists()
-        _follows.value = if (_follows.value.any { it.id == f.id }) _follows.value.filter { it.id != f.id } else _follows.value + f
-        saveLists()
-        refresh(force = false)
+        if (expectedProfile != LiveTvPreferences.activeProfile.value) return false
+        var on = false
+        LiveTvPreferences.editCalendarFollows { raw ->
+            if (expectedProfile != LiveTvPreferences.activeProfile.value) raw else CalendarFollows.toggle(raw, f).also { changed ->
+                on = decodeFollows(changed).any { it.id == f.id }
+            }
+        }
+        _follows.value = decodeFollows(LiveTvPreferences.calendarFollowsNow())
+        if (f.isAiring) publishMovieChoices(expectedProfile) else refresh(force = false)
+        return on
     }
 
     // ---- the bell on a show's page / in Live TV
@@ -189,16 +245,14 @@ internal object CalendarRepository {
     /** Is the show or movie with this id (Nuvio id or IMDb id) on your Calendar by bell? */
     fun isBellOn(id: String, imdb: String?): Boolean {
         loadLists()
-        return _follows.value.any { it.id == id || it.imdbId == id || (imdb != null && (it.id == imdb || it.imdbId == imdb)) }
+        return _follows.value.any { !it.isAiring && (it.id == id || it.imdbId == id || (imdb != null && (it.id == imdb || it.imdbId == imdb))) }
     }
 
     /** Rings or silences the bell. Returns whether it's on now. */
     fun toggleBell(id: String, type: String, name: String, poster: String?, background: String?, imdb: String?): Boolean {
         loadLists()
-        val existing = _follows.value.firstOrNull { it.id == id || it.imdbId == id || (imdb != null && (it.id == imdb || it.imdbId == imdb)) }
-        if (existing != null) toggleFollow(existing)
-        else toggleFollow(CalendarFollow(id, type, name, poster, background, imdb ?: id.takeIf { it.startsWith("tt") }, null, LiveTvClock.nowMs()))
-        return existing == null
+        val existing = decodeFollows(LiveTvPreferences.calendarFollowsNow()).firstOrNull { !it.isAiring && (it.id == id || it.imdbId == id || (imdb != null && (it.id == imdb || it.imdbId == imdb))) }
+        return toggleFollow(existing ?: CalendarFollow(id, type, name, poster, background, imdb ?: id.takeIf { it.startsWith("tt") }, null, LiveTvClock.nowMs()))
     }
 
     // ---- channels you told the Calendar to use ("Always use this channel")
@@ -263,12 +317,20 @@ internal object CalendarRepository {
     }
 
     /** Takes a show or movie off the Calendar (it's also dropped from Following). */
-    fun hide(e: CalendarEntry) {
+    fun hide(e: CalendarEntry, expectedProfile: Int = LiveTvPreferences.activeProfile.value) {
+        if (expectedProfile != LiveTvPreferences.activeProfile.value) return
         loadLists()
-        if (_hidden.value.none { it.id == e.contentId }) _hidden.value = _hidden.value + CalendarHidden(e.contentId, e.title)
-        _follows.value = _follows.value.filter { it.id != e.contentId && it.imdbId != e.contentId }
-        saveLists()
-        refresh(force = false)
+        val profile = expectedProfile
+        val hiddenId = e.airingFollowId ?: e.contentId
+        if (_hidden.value.none { it.id == hiddenId }) _hidden.value = _hidden.value + CalendarHidden(hiddenId, e.title)
+        LiveTvPreferences.editCalendarFollows { raw ->
+            if (profile != LiveTvPreferences.activeProfile.value) raw else CalendarFollows.merge(raw, decodeFollows(raw).filter { f ->
+                if (e.airingFollowId != null) f.id != e.airingFollowId else f.isAiring || (f.id != e.contentId && f.imdbId != e.contentId)
+            })
+        }
+        _follows.value = decodeFollows(LiveTvPreferences.calendarFollowsNow())
+        saveLists(profile)
+        if (e.airingFollowId != null) publishMovieChoices(profile) else refresh(force = false)
     }
 
     fun unhide(id: String) {
@@ -280,16 +342,17 @@ internal object CalendarRepository {
 
     /** Every show with a new episode on the day starting at [dayMs] (TV in your country, and streaming). */
     fun loadAiring(dayMs: Long = SportsDates.dayStart(0), force: Boolean = false) {
-        val cur = _airing.value
-        if (!force && cur.dayMs == dayMs && (cur.loading || cur.entries.isNotEmpty())) return
-        _airing.value = AiringToday(dayMs, cur.entries.takeIf { cur.dayMs == dayMs }.orEmpty(), loading = true)
-        scope.launch {
+        val ticket = beginAiring(dayMs, force) ?: return
+        airingJob?.cancel()
+        airingJob = scope.launch {
             loadLists()
             val s = LiveTvPreferences.settings.value
-            val list = runCatching { CalendarSources.airingOn(dayMs, s.calendarCountry.ifBlank { "US" }) }.getOrNull()
+            val list = try { CalendarSources.airingOn(dayMs, s.calendarCountry.ifBlank { "US" }) }
+                catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { null }
             if (list == null) {
+                currentCoroutineContext().ensureActive()
                 com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Calendar: couldn't get the shows airing that day")
-                _airing.value = AiringToday(dayMs, emptyList(), false, "Couldn't get today's shows. Check your connection.")
+                finishAiring(ticket, AiringToday(dayMs, emptyList(), false, "Couldn't get today's shows. Check your connection."))
                 return@launch
             }
             val followed = _follows.value.flatMap { listOfNotNull(it.id, it.imdbId) }.toSet()
@@ -301,7 +364,7 @@ internal object CalendarRepository {
                 .mapNotNull { (_, eps) ->
                     val (show, e) = eps.first()
                     val lastNumber = eps.maxOf { it.second.number }
-                    val local = CalendarAirTimes.local(e.airMs, show.zone, show.streaming)
+                    val local = CalendarAirTimes.local(e.airMs, show.zone, show.airTime, show.streaming)
                     val id = show.imdb ?: "tvmaze:${show.id}"
                     CalendarEntry(
                         key = "today|$id|${e.season}|${e.number}",
@@ -318,6 +381,7 @@ internal object CalendarRepository {
                         episodeImage = e.image,
                         description = e.summary.takeIf { eps.size == 1 },
                         airMs = local,
+                        listedAirMs = e.airMs, plainAirMs = local,
                         dayMs = local?.let { SportsDates.dayOf(it) } ?: e.dayMs ?: dayMs,
                         network = show.network,
                         streaming = show.streaming || e.airMs == null,
@@ -331,7 +395,8 @@ internal object CalendarRepository {
                 }
                 .distinctBy { it.key }
                 .sortedWith(compareBy<CalendarEntry> { it.streaming }.thenBy { it.airMs ?: Long.MAX_VALUE }.thenBy { it.title })
-            _airing.value = AiringToday(dayMs, entries, false, null)
+            currentCoroutineContext().ensureActive()
+            finishAiring(ticket, AiringToday(dayMs, entries, false, null))
         }
     }
 
@@ -400,7 +465,7 @@ internal object CalendarRepository {
                 }
             }
         }
-        for (f in _follows.value) {
+        for (f in _follows.value.filterNot { it.isAiring }) {
             add(Candidate(f.id, f.type, f.name, f.poster, f.background, f.imdbId ?: f.id.takeIf { it.startsWith("tt") }, tmdbOf(f.id),
                 f.addonBaseUrl, mutableSetOf(CalendarReason.BELL), null))
         }
@@ -470,13 +535,14 @@ internal object CalendarRepository {
     }
 
     private suspend fun build(fetch: Boolean, force: Boolean) = mutex.withLock {
-        runCatching { buildLocked(fetch, force) }.onFailure {
-            com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Calendar: couldn't be made (${it.message?.take(120) ?: it::class.simpleName})")
-            _state.value = _state.value.copy(loading = false, progress = null, problem = it.message)
+        try { buildLocked(fetch, force) } catch (cancelled: CancellationException) { throw cancelled } catch (error: Exception) {
+            com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Calendar: couldn't be made (${error.message?.take(120) ?: error::class.simpleName})")
+            _state.value = _state.value.copy(loading = false, progress = null, problem = error.message)
         }
     }
 
     private suspend fun buildLocked(fetch: Boolean, force: Boolean) {
+        val profile = LiveTvPreferences.activeProfile.value
         val s = LiveTvPreferences.settings.value
         val all = candidates()
         // What you're watching first, then your Library (newest first): a Library of hundreds of
@@ -495,6 +561,7 @@ internal object CalendarRepository {
         // The same show can come in twice under different ids: each show is only taken once.
         val usedShows = HashSet<Int>()
         for (c in shows) {
+            currentCoroutineContext().ensureActive()
             val tvmId = tvmazeOf(c.id) ?: if (fetch) CalendarSources.tvmazeId(c.imdb, c.tmdb, c.name) else CalendarSources.knownTvmazeId(c.imdb, c.tmdb)
             if (tvmId != null && !usedShows.add(tvmId)) { done++; continue }
             var data = tvmId?.let { CalendarSources.cachedShow(it) }
@@ -520,6 +587,7 @@ internal object CalendarRepository {
             }
         }
         for (m in movies) {
+            currentCoroutineContext().ensureActive()
             val dates = runCatching {
                 CalendarSources.movieDates(m.imdb, m.tmdb, s.calendarCountry.ifBlank { "US" }, cachedOnly = !fetch)
             }.getOrNull()
@@ -528,19 +596,21 @@ internal object CalendarRepository {
             entries += moviesOf(m, dates, seen[m.id] ?: m.imdb?.let { seen[it] }, fromMs, toMs)
         }
         CalendarSources.saveMovies()
+        entries += savedAirings()
         // Never the same entry twice (its reasons are put together).
         val merged = entries.groupBy { it.key }.map { (_, same) ->
             if (same.size == 1) same[0] else same[0].copy(reasons = same.flatMap { it.reasons }.toSet())
         }
         val sorted = merged.sortedWith(compareBy<CalendarEntry> { it.dayMs }.thenBy { it.airMs ?: Long.MAX_VALUE }.thenBy { it.title })
         if (fetch) com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Calendar: ${shows.size} shows and ${movies.size} movies, ${sorted.map { it.dayMs }.distinct().size} dates")
-        _state.value = CalendarState(
+        currentCoroutineContext().ensureActive()
+        publishBase(profile, state = CalendarState(
             entries = sorted,
             loading = false,
             progress = null,
             updatedAt = if (fetch) LiveTvClock.nowMs() else _state.value.updatedAt.takeIf { it > 0 } ?: LiveTvClock.nowMs(),
             showCount = shows.size + movies.size,
-        )
+        ))
     }
 
     private fun episodesOf(
@@ -580,7 +650,7 @@ internal object CalendarRepository {
                 tags += if (ended && last.season == lastSeason) CalendarTag.SERIES_FINALE else CalendarTag.SEASON_FINALE
             }
             // West Coast: the delayed airing's time (see CalendarAirTimes).
-            val local = CalendarAirTimes.local(e.airMs, d.show.zone, d.show.streaming)
+            val local = CalendarAirTimes.local(e.airMs, d.show.zone, d.show.airTime, d.show.streaming)
             val aired = (local ?: e.dayMs!!) <= now
             val pos = e.season to e.number
             val watched = seen != null && (pos in seen.watched || (seen.furthest != null && compare(pos, seen.furthest) < 0))
@@ -604,6 +674,7 @@ internal object CalendarRepository {
                 episodeImage = e.image,
                 description = e.summary.takeIf { g.size == 1 },
                 airMs = local,
+                listedAirMs = e.airMs, plainAirMs = local,
                 dayMs = local?.let { SportsDates.dayOf(it) } ?: e.dayMs!!,
                 network = d.show.network,
                 streaming = d.show.streaming || e.airMs == null,
