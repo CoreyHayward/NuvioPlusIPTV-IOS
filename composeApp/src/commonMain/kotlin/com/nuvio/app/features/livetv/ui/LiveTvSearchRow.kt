@@ -330,11 +330,10 @@ internal fun OnDemandSearchRows(
                     LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.padding(bottom = 12.dp)) {
                         items(items, key = { it.uid }) { item ->
-                            val artwork = rememberVodArtworkCard(item)
-                            val match = artwork.match
+                            val match = rememberVodMatch(item)
                             NuvioPosterCard(title = match?.title ?: item.displayTitle,
                                 imageUrl = match?.poster?.takeIf { it.isNotBlank() } ?: item.icon, fallbackImageUrl = item.icon,
-                                detailLine = item.year?.toString(), isWatched = false, modifier = artwork.modifier,
+                                detailLine = item.year?.toString(), isWatched = false, modifier = Modifier,
                                 onClick = { if (admitted()) selected = item }, onLongClick = { if (admitted()) selected = item })
                         }
                     }
