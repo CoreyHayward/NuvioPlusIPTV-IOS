@@ -20,6 +20,32 @@ class ParentalControlsTest {
     private val sexy = channel("sexy", "Sexy TV", "Entertainment")
     private val channels = listOf(news, adult, sportsCh, sexy)
 
+    @Test fun ordinaryAdultGenreLabelsDoNotBecomeExplicitContent() {
+        for (label in listOf("Adult Swim", "Adult Animation", "Adult Animations", "Animation (Adult)",
+            "Cartoons for Adults", "Young Adult", "New Adults", "Adult-Comedy")) {
+            assertFalse(ParentalControls.isAdult(label), label)
+        }
+        assertTrue(ParentalControls.isAdult("Adult Animation | XXX"))
+        assertTrue(ParentalControls.isAdult("Adult Swim | Porn"))
+    }
+
+    @Test fun titleHintsAreStricterAndKnownTitlesStillCannotEraseAnExplicitGenre() {
+        assertFalse(ParentalControls.isAdultTitle("Sex Education", "Drama"))
+        assertFalse(ParentalControls.isAdultTitle("Sexy Beast", "Thriller"))
+        assertTrue(ParentalControls.isAdultTitle("XXX", null))
+        assertFalse(ParentalControls.isAdultTitle("XXX", null, known = true))
+        assertTrue(ParentalControls.isAdultTitle("XXX", "Adult", known = true))
+        assertFalse(ParentalControls.isAdultTitle("Archer", "Adult Animation"))
+    }
+
+    @Test fun ordinaryLabelsPreserveManualLocksAndRealExplicitChannelNames() {
+        val settings = LiveTvSettings(parentalPin = "1234")
+        assertFalse(ParentalControls.isLocked("ordinary", "Adult Swim", settings, emptySet()))
+        assertTrue(ParentalControls.isLocked("ordinary", "Adult Swim", settings, setOf("ordinary")))
+        assertFalse(ParentalControls.isAdultChannel(channel("cartoons", "Archer", "Adult Animation")))
+        assertTrue(ParentalControls.isAdultChannel(channel("explicit", "XXX", "Adult Animation")))
+    }
+
     @Test
     fun adultNamesAreRecognised() {
         assertTrue(ParentalControls.isAdult("XXX Adults"))

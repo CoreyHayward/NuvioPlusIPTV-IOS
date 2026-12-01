@@ -22,6 +22,7 @@ import io.mockk.unmockkObject
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.cancelAndJoin
@@ -32,6 +33,7 @@ import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.test.resetMain
 import kotlinx.coroutines.test.setMain
 import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withContext
 import org.junit.After
 import org.junit.Before
 import org.junit.Rule
@@ -45,6 +47,7 @@ import java.io.File
 import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 /** Real production catalog SQL and Tidy flow; only the metadata HTTP boundary is substituted. */
@@ -99,6 +102,148 @@ class OnDemandTidyTest {
 
     private fun save(rows: List<VodItem>, provider: String = "provider", categories: List<Pair<String, String>> = listOf("films" to "Films")) {
         OnDemandStore.replace(provider, VodKind.MOVIE, categories, rows.asSequence())
+    }
+
+    private suspend fun refreshAdult(scope: OnDemandTidyScope) {
+        while (!OnDemandStore.refreshAdultMarks(scope) { OnDemandRepository.tidyCatalog.isCurrent(scope) }.done) Unit
+    }
+    private fun adultValue(id: String): Int = OnDemandStore.genreIndexDb().rawQuery("SELECT ad FROM items WHERE id=?", arrayOf(id)).use {
+        check(it.moveToFirst()); it.getInt(0)
+    }
+    private fun regularProofs(id: String): Long = OnDemandStore.genreIndexDb().compileStatement(
+        "SELECT COUNT(*) FROM tidy_genres WHERE id='$id' AND bit=${OnDemandAdultSql.REGULAR_PROOF_BIT} AND origin=1").use { it.simpleQueryForLong() }
+
+    @Test fun oldFalseAdultLabelsReclassifyWhileExplicitLocksAndRealAdultTitlesRemain() = runBlocking {
+        settings = settings.copy(parentalPin = "1234")
+        val archer = movie("1", "Archer", "animation", genre = "Adult Animation")
+        val education = movie("2", "Sex Education", genre = "Drama")
+        val explicit = movie("3", "XXX original", genre = "Adult")
+        save(listOf(archer, education, explicit), categories = listOf("films" to "Films", "animation" to "Adult Animation"))
+        OnDemandStore.genreIndexDb().execSQL("UPDATE items SET ad=1") // Existing pre-fix derived index.
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        refreshAdult(scope)
+        assertEquals(0, adultValue("1")); assertEquals(0, adultValue("2")); assertEquals(1, adultValue("3"))
+        assertFalse(OnDemandRepository.isAdult(archer)); assertFalse(OnDemandRepository.isAdult(education))
+        assertTrue(OnDemandRepository.isAdult(explicit))
+        user = user.copy(lockedGroups = setOf("vod:movie:provider:animation"))
+        val locked = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        assertTrue("movie:provider:animation" in locked.excluded)
+        assertTrue(OnDemandRepository.tidyCatalog.inOrder(locked, listOf(OnDemandTidyPick("1", "Archer")), 10).isEmpty())
+    }
+
+    @Test fun exactRegularProofRecoversAdultCategoryAndNeverLeaksAsAGenreOrOther() = runBlocking {
+        val regular = movie("1", "XXX", "adult", tmdb = "42", genre = "Comedy")
+        save(listOf(regular), categories = listOf("adult" to "Adult"))
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        val bit = OnDemandTidyGenres.byKey("comedy")!!.bit
+        val db = OnDemandStore.genreIndexDb()
+        assertTrue(OnDemandRepository.isAdult(regular))
+        assertEquals(1, OnDemandGenreSql(db).replace(scope, 1, sequenceOf(OnDemandGenreRow(VodKind.MOVIE, "42", 1 shl bit)), { true }, minRows = 1))
+        refreshAdult(scope)
+        assertEquals(1L, regularProofs("1")); assertFalse(OnDemandRepository.isAdult(regular))
+        db.rawQuery("SELECT origin FROM tidy_genres WHERE id='1' AND bit=?", arrayOf(bit.toString())).use {
+            assertTrue(it.moveToFirst()); assertEquals(0, it.getInt(0), "Identical provider genre provenance survives")
+        }
+        assertEquals(setOf(bit), OnDemandStore.tidyGenreKeys(VodKind.MOVIE, setOf("provider"), emptySet()))
+        assertEquals(listOf("1"), OnDemandStore.tidyGenreItems(VodKind.MOVIE, bit, setOf("provider"), emptySet(), 0, 60).map { it.id })
+        assertTrue(OnDemandStore.tidyGenreItems(VodKind.MOVIE, -1, setOf("provider"), emptySet(), 0, 60).isEmpty())
+        assertTrue(OnDemandStore.tidyGenreItems(VodKind.MOVIE, OnDemandAdultSql.REGULAR_PROOF_BIT, setOf("provider"), emptySet(), 0, 60).isEmpty())
+        assertEquals(listOf("1"), OnDemandStore.tidyMovieSample(setOf("provider"), emptySet(), 24).map { it.id })
+    }
+
+    @Test fun cancelledFeedAndSourceReplacementCannotKeepAStaleRegularProof() = runBlocking {
+        val regular = movie("1", "XXX", "adult", tmdb = "42")
+        save(listOf(regular), categories = listOf("adult" to "Adult"))
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        val sql = OnDemandGenreSql(OnDemandStore.genreIndexDb())
+        sql.replace(scope, 1, sequenceOf(OnDemandGenreRow(VodKind.MOVIE, "42", 1)), { true }, minRows = 1)
+        var current = true
+        val canceled = sequence { yield(OnDemandGenreRow(VodKind.MOVIE, "99", 1)); current = false }
+        assertFailsWith<kotlinx.coroutines.CancellationException> { sql.replace(scope, 2, canceled, { current }, minRows = 1) }
+        assertEquals(1L, regularProofs("1")); assertTrue(sql.applied(scope, 1)); assertFalse(sql.applied(scope, 2))
+        sql.replace(scope, 2, sequenceOf(OnDemandGenreRow(VodKind.MOVIE, "99", 1)), { true }, minRows = 1)
+        refreshAdult(scope)
+        assertEquals(0L, regularProofs("1")); assertTrue(OnDemandRepository.isAdult(regular)); assertEquals(1, adultValue("1"))
+        sql.replace(scope, 3, sequenceOf(OnDemandGenreRow(VodKind.MOVIE, "42", 1)), { true }, minRows = 1)
+        val sourceReplacement = regular.copy(url = "https://replacement.example.invalid/owned.mp4")
+        save(listOf(sourceReplacement), categories = listOf("adult" to "Adult"))
+        assertEquals(0L, regularProofs("1")); assertTrue(OnDemandRepository.isAdult(sourceReplacement))
+        save(listOf(regular.copy(tmdbId = "99")), categories = listOf("adult" to "Adult"))
+        assertEquals(0L, regularProofs("1")); assertTrue(OnDemandRepository.isAdult(regular.copy(tmdbId = "99")))
+        assertTrue(OnDemandRepository.isAdult(regular), "A captured item cannot adopt replacement metadata")
+    }
+
+    @Test fun exactRegularIdentityWithUnmappedGenresKeepsProviderFallbackAndNeverBecomesAFolder() = runBlocking {
+        val regular = movie("1", "XXX", "drama", tmdb = "42")
+        save(listOf(regular), categories = listOf("drama" to "Adult Drama"))
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        val rows = sequenceOf(OnDemandGenreRow(VodKind.MOVIE, "42", 0), OnDemandGenreRow(VodKind.MOVIE, "99", 1))
+        assertEquals(1, OnDemandGenreSql(OnDemandStore.genreIndexDb()).replace(scope, 1, rows, { true }, minRows = 1))
+        refreshAdult(scope)
+        assertEquals(1L, regularProofs("1")); assertFalse(OnDemandRepository.isAdult(regular))
+        val drama = OnDemandTidyGenres.byKey("drama")!!.bit
+        assertEquals(setOf(drama), OnDemandStore.tidyGenreKeys(VodKind.MOVIE, setOf("provider"), emptySet()))
+        assertEquals(listOf("1"), OnDemandStore.tidyGenreItems(VodKind.MOVIE, drama, setOf("provider"), emptySet(), 0, 60).map { it.id })
+    }
+
+    @Test fun adultReindexUsesBoundedResumableTransactionsAndRollsBackRevocation() = runBlocking {
+        save((1..3).map { movie("$it", "Sex Education $it", genre = "Drama") })
+        val db = OnDemandStore.genreIndexDb(); db.execSQL("UPDATE items SET ad=1")
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        val index = OnDemandAdultSql(db)
+        var checks = 0
+        assertFailsWith<kotlinx.coroutines.CancellationException> { index.step(scope, { ++checks < 6 }, batchSize = 2) }
+        assertEquals(listOf(1, 1, 1), (1..3).map { adultValue("$it") })
+        val first = index.step(scope, { true }, batchSize = 2)
+        assertFalse(first.done); assertEquals(2, first.changed)
+        assertEquals(2, (1..3).count { adultValue("$it") == 0 })
+        val second = index.step(scope, { true }, batchSize = 2)
+        assertTrue(second.done); assertEquals(1, second.changed)
+        assertEquals(OnDemandAdultProgress(true), index.step(scope, { true }, batchSize = 2))
+    }
+
+    @Test fun authoritativeAdultRecoveryStillExcludesHiddenLockedAndOtherProviders() = runBlocking {
+        settings = settings.copy(parentalPin = "1234")
+        user = user.copy(vodHiddenCategories = setOf("movie:provider:hidden"), lockedGroups = setOf("vod:movie:provider:locked"))
+        val categories = listOf("adult" to "Adult", "hidden" to "Adult hidden", "locked" to "Adult locked")
+        save(listOf(movie("1", "XXX", "adult", "42"), movie("2", "XXX", "hidden", "42"), movie("3", "XXX", "locked", "42")), categories = categories)
+        save(listOf(movie("4", "XXX", "adult", "42", provider = "other")), "other", categories)
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        assertEquals(setOf("movie:provider:hidden", "movie:provider:locked", "movie:other:adult"), scope.excluded)
+        OnDemandGenreSql(OnDemandStore.genreIndexDb()).replace(scope, 1, sequenceOf(OnDemandGenreRow(VodKind.MOVIE, "42", 1)), { true }, minRows = 1)
+        assertEquals(1L, regularProofs("1")); for (id in listOf("2", "3", "4")) assertEquals(0L, regularProofs(id))
+    }
+
+    @Test fun cachedCuratedRowsAreReprojectedAfterTheAdultIndexChangesWithoutNewRequests() = runBlocking {
+        save(listOf(movie("1", "XXX", "adult", "42")), categories = listOf("adult" to "Adult"))
+        val calls = AtomicInteger()
+        val source = OnDemandTidySource(OnDemandRepository.tidyCatalog, request = { _, _ ->
+            calls.incrementAndGet(); "{\"results\":[{\"id\":42,\"title\":\"XXX\"}]}"
+        }, readCache = { null }, writeCache = {})
+        val hidden = setOf(OnDemandTidyParts.of(OnDemandTidyList.TRENDING), OnDemandTidyParts.of(OnDemandTidyList.TOP_RATED), OnDemandTidyParts.DIRECTORS)
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        assertTrue(source.pages(scope, hidden).toList().last().rows.values.flatten().isEmpty())
+        val before = calls.get()
+        OnDemandGenreSql(OnDemandStore.genreIndexDb()).replace(scope, 1, sequenceOf(OnDemandGenreRow(VodKind.MOVIE, "42", 1)), { true }, minRows = 1)
+        refreshAdult(scope)
+        assertEquals(listOf("1"), source.pages(scope, hidden).toList().last().rows.values.flatten().map { it.item.id })
+        assertEquals(before, calls.get())
+    }
+
+    @Test fun hiddenGenreSectionRepairsActualStoredMarksWithoutStartingTheBulkGenreWorker() = runBlocking {
+        save(listOf(movie("1", "Sex Education", genre = "Drama")))
+        OnDemandStore.genreIndexDb().execSQL("UPDATE items SET ad=1")
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null)
+        mockkObject(com.nuvio.app.features.profiles.ProfileRepository, OnDemandGenreIndexPlatform, com.nuvio.app.features.livetv.data.VideoPlaying)
+        try {
+            every { com.nuvio.app.features.profiles.ProfileRepository.activeProfileId } returns 1
+            every { OnDemandGenreIndexPlatform.available } returns true
+            every { com.nuvio.app.features.livetv.data.VideoPlaying.open } returns MutableStateFlow(0)
+            io.mockk.coEvery { OnDemandGenreIndexPlatform.ensure(any(), any()) } answers { error("Genre worker must stay disabled") }
+            OnDemandGenreIndex.ensure(scope, { true }, includeGenres = false)
+            assertEquals(0, adultValue("1"))
+            io.mockk.coVerify(exactly = 0) { OnDemandGenreIndexPlatform.ensure(any(), any()) }
+        } finally { unmockkObject(com.nuvio.app.features.livetv.data.VideoPlaying, OnDemandGenreIndexPlatform, com.nuvio.app.features.profiles.ProfileRepository) }
     }
 
     private fun legacyDatabase(block: (SQLiteDatabase) -> Unit) {
@@ -319,12 +464,21 @@ class OnDemandTidyTest {
             OnDemandTidyParts.DIRECTORS, OnDemandTidyParts.GENRES))
         val mode = AtomicInteger(0); val calls = AtomicInteger(); val active = AtomicInteger()
         val started = CompletableDeferred<Unit>(); val resumed = CompletableDeferred<Unit>()
+        val coldWave = 3 // Actual OnDemandTidySource semaphore admission, with two pages still queued.
+        val retireColdWave = CompletableDeferred<Unit>()
         val source = OnDemandTidySource(OnDemandRepository.tidyCatalog, request = { _, _ ->
-            calls.incrementAndGet(); active.incrementAndGet()
+            val cold = mode.get() == 0
+            val requestNumber = calls.incrementAndGet(); active.incrementAndGet()
             try {
-                if (mode.get() == 0) { started.complete(Unit); awaitCancellation() }
-                else "{\"results\":[{\"id\":1,\"title\":\"Film 1\"}]}"
-            } finally { active.decrementAndGet() }
+                if (cold) {
+                    if (requestNumber == coldWave) started.complete(Unit)
+                    awaitCancellation()
+                } else "{\"results\":[{\"id\":1,\"title\":\"Film 1\"}]}"
+            } finally {
+                // Hold all admitted permits until STOP has cancelled the queued pages too.
+                if (cold) withContext(NonCancellable) { retireColdWave.await() }
+                active.decrementAndGet()
+            }
         }, readCache = { null }, writeCache = {})
         val owner = object : LifecycleOwner {
             override val lifecycle = LifecycleRegistry.createUnsafe(this).apply { currentState = Lifecycle.State.CREATED }
@@ -342,7 +496,9 @@ class OnDemandTidyTest {
                 assertEquals(0, calls.get())
                 owner.lifecycle.currentState = Lifecycle.State.STARTED
                 withTimeout(3_000) { started.await() }
+                assertEquals(coldWave, calls.get())
                 owner.lifecycle.currentState = Lifecycle.State.CREATED
+                retireColdWave.complete(Unit)
                 withTimeout(3_000) { while (active.get() != 0) delay(5) }
                 val stoppedCalls = calls.get()
                 delay(25)
@@ -353,6 +509,7 @@ class OnDemandTidyTest {
                 withTimeout(3_000) { resumed.await() }
                 assertEquals(stoppedCalls + 5, calls.get())
             } finally {
+                retireColdWave.complete(Unit)
                 owner.lifecycle.currentState = Lifecycle.State.DESTROYED
                 task.cancelAndJoin()
             }

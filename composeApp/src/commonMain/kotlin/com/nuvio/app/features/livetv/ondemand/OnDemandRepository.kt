@@ -469,7 +469,7 @@ internal object OnDemandRepository {
         val categories = categories(kind)
         val excluded = categories.filter { c ->
             c.playlistId !in providers.map { it.id } || user.hidesVodCategory(c.uid) ||
-                ParentalControls.isAdult(c.name) || ParentalControls.isLocked("vod:${c.uid}", c.name, settings, user.lockedGroups)
+                (ParentalControls.enabled(settings) && "vod:${c.uid}" in user.lockedGroups && "vod:${c.uid}" !in ParentalControls.unlocked.value)
         }.mapTo(HashSet()) { it.uid }
         OnDemandTidyScope(profile, version, kind, playlist, providers, excluded, categories, settings, user, ParentalControls.unlocked.value)
     }
@@ -483,7 +483,7 @@ internal object OnDemandRepository {
     private fun tidyAllowed(item: VodItem, scope: OnDemandTidyScope): Boolean {
         if (item.kind != scope.kind || item.playlistId !in scope.providers.map { it.id }) return false
         val category = scope.categories.firstOrNull { it.playlistId == item.playlistId && it.id == item.categoryId } ?: return false
-        if (category.uid in scope.excluded || ParentalControls.isAdult(category.name) || ParentalControls.isAdult(item.name)) return false
+        if (category.uid in scope.excluded || OnDemandStore.isAdult(item)) return false
         val provider = playlist(item.playlistId) ?: return false
         return provider.enabled && provider.importVod && (!provider.isStalker || item.stalker?.sourceIdentity == StalkerGateway.sourceIdentity(provider))
     }
@@ -700,13 +700,9 @@ internal object OnDemandRepository {
             out
         }
 
-    /** Adult titles (by their own name or their category's name), which never go in Continue watching. */
+    /** Current adult classification; exact regular-TMDB evidence prevents false progress suppression. */
     suspend fun isAdult(item: VodItem): Boolean {
-        if (ParentalControls.isAdult(item.name)) return true
-        val cat = withContext(Dispatchers.Default) {
-            runCatching { OnDemandStore.categoryNames(item.playlistId, item.kind)[item.categoryId] }.getOrNull()
-        }
-        return cat != null && ParentalControls.isAdult(cat)
+        return withContext(Dispatchers.Default) { runCatching { OnDemandStore.isAdult(item) }.getOrDefault(true) }
     }
 
     /** Takes adult On Demand titles out of Continue watching (ones saved before they were kept out). */
