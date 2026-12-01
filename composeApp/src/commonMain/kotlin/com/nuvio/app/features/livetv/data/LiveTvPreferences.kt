@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.data
 
+import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.stalker.StalkerConfig
 import com.nuvio.stalker.StalkerException
 import com.nuvio.stalker.StalkerError
