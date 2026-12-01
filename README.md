@@ -2,16 +2,14 @@
 
 # Nuvio + IPTV Mobile
 
-**Everything in Nuvio Mobile, plus everything IPTV: a Live TV guide, Multiview, a Sports hub that finds every game on your own channels with a live game panel, a Calendar of your shows, movies and games, pause and rewind, catch-up, recordings that skip the commercials, your provider's movies and series in a tidy Nuvio-style view, downloads to watch offline, and a built-in VPN for your playback, all in one app for Android phones and tablets. Your Live TV setup follows your Nuvio account, so it's the same on your phone and on your TV.**
+**Everything in Nuvio Mobile, plus everything IPTV: a Live TV guide, Multiview, a Sports hub that finds every game on your own channels with a live game panel, a Calendar of your shows, movies and games, pause and rewind, catch-up, recordings that skip the commercials, your provider's movies and series in a tidy Nuvio-style view, downloads to watch offline, and a built-in VPN for your playback. This repo includes the Android app and a Kotlin Multiplatform iOS build. Your Live TV setup follows your Nuvio account, so it's the same on your phone and on your TV.**
 
-[![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV-Mobile?include_prereleases&label=latest&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)
-[![Downloads](https://img.shields.io/github/downloads/homelessbrian/NuvioPlusIPTV-Mobile/total?style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![Based on Nuvio Mobile](https://img.shields.io/badge/based%20on-NuvioMedia%2FNuvioMobile-8A2BE2?style=for-the-badge)](https://github.com/NuvioMedia/NuvioMobile)
-[![Discord](https://img.shields.io/badge/chat-Discord-5865F2?style=for-the-badge&logo=discord&logoColor=white)](https://discord.gg/QjrhNt3pK5)
-[![Support on Ko-fi](https://img.shields.io/badge/support-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/homelessbrian)
 
-[What's new](#-new-in-this-update) · [Multiview](#-multiview) · [Sports hub](#-sports-hub) · [On Demand](#-on-demand) · [Calendar](#-calendar) · [VPN](#-built-in-vpn) · [Sync](#-one-setup-every-screen) · [Download](#-installation) · [Features](#-features) · [Setup](#-getting-started) · [Report a bug](#-bug-reports-feature-requests--league-requests) · [Discord](https://discord.gg/QjrhNt3pK5) · [Support](#-support-the-project) · [TV app](https://github.com/homelessbrian/NuvioPlusIPTV)
+[What's new](#-new-in-this-update) · [Multiview](#-multiview) · [Sports hub](#-sports-hub) · [On Demand](#-on-demand) · [Calendar](#-calendar) · [VPN](#-built-in-vpn) · [Sync](#-one-setup-every-screen) · [Download](#-installation) · [Features](#-features) · [Setup](#-getting-started) · [iOS build and sideload](docs/ios-unsigned-ipa.md) · [Support](#-bug-reports-feature-requests--league-requests)
+
+**Fork setup:** Add verified release, support and privacy links for this fork before public distribution. None are set here.
 
 > ### 🙌 Big thanks to [ghbarker](https://github.com/ghbarker)
 > The **built-in VPN**, **Multiview** and **Stalker / Ministra portals** are his work, and this app is built on his original phone port. Thank you!
@@ -53,7 +51,7 @@ Watch several channels, or several games, at the same time.
 ## 📱 One setup, every screen
 
 - **Setup Sync (Nuvio Account Sync):** sign in to Nuvio and your playlists, guides, favorites, Calendar follows, VPN profiles, behavior and options come back by themselves, on your phone, tablet and TV. Change something on one and it shows up on the others. You can **choose what to sync**.
-- **Works with the TV app:** [Nuvio + IPTV](https://github.com/homelessbrian/NuvioPlusIPTV) for Google TV, Android TV and Fire TV uses the same setup. Set it up once, on whichever screen is easier.
+- **Works with the TV app:** Nuvio + IPTV for Google TV, Android TV and Fire TV uses the same setup. Set it up once, on whichever screen is easier.
 - **Encrypted:** your saved setup (which includes your IPTV logins) is encrypted before it's stored.
 - **A new phone in minutes:** sign in and your settings and seek previews come back. Choices that depend on the device (Include 4K, buffer and cache sizes, brightness) stay on each phone.
 - **Seek preview** remembers the on/off switch, when to make previews and the storage limit across Android phones, tablets and TVs. **Include 4K** stays on each device. Setup Sync can restore preferences even before you add a playlist. Each device generates its own preview images.
@@ -120,7 +118,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **Allow LAN access:** a switch on each profile so local add-ons and devices on your home network still work.
 - **Updates too:** playlist and guide updates go through the VPN as well.
 - **Comes with your setup:** your VPN profiles are carried to your other devices by Setup Sync and encrypted on each one.
-- The same VPN is in the [TV app](https://github.com/homelessbrian/NuvioPlusIPTV).
+- The same VPN is in the TV app.
 
 ---
 
@@ -210,8 +208,22 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 
 ## 📥 Installation
 
-1. Open the **[latest release](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)**.
-2. Download the APK for your device:
+### iOS (unsigned IPA)
+
+This repo's iOS build creates an unsigned arm64 IPA for testing. The Actions workflow uploads a seven-day artifact with a checksum and the license files currently inventoried here. It does not publish a GitHub Release. The workflow embeds no app keys, so optional services that need them will not work in its IPA.
+
+1. When the fork owner publishes a release, download its IPA and `SHA256SUMS` from the verified release page.
+2. On macOS, check the file with `shasum -a 256 -c SHA256SUMS`.
+3. Sign the IPA for your device with your own Apple signing setup and a sideloading tool you trust. iOS will not install this unsigned IPA as-is.
+4. Install it by following that tool's current instructions. This repo does not include a signing identity, provisioning profile or signing secret.
+
+The current iOS build has not been installed or tested on a physical device. See [iOS build and sideload](docs/ios-unsigned-ipa.md) for build steps and limits. See [fork release readiness](docs/fork-release-readiness.md) before planning a public release.
+
+### Android
+
+The release page for this fork is not set yet. Add its verified link before public distribution.
+
+1. Download the APK for your device from the fork's release page.
 
    | Device | APK |
    |---|---|
@@ -225,7 +237,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 
 Requires **Android 7.0 or newer**. It installs **alongside** the official Nuvio app and other Nuvio IPTV apps.
 
-**Updating:** updates appear **inside the app**.
+**Updating:** updates appear **inside the app** when the fork maintainer configures its update service.
 
 ---
 
@@ -243,7 +255,7 @@ Requires **Android 7.0 or newer**. It installs **alongside** the official Nuvio 
 
 ## 🐞 Bug Reports, Feature Requests & League Requests
 
-**All bug reports, feature requests, league requests and questions go on our [Discord](https://discord.gg/QjrhNt3pK5), in the #support channel.** Have a quick look there first, in case someone has already asked.
+**Support contact:** this fork has no verified support channel yet. The fork owner must add one before public distribution. Do not send fork-specific reports to NuvioMedia.
 
 When you report a problem, please include:
 - **What happened,** and what you expected instead
@@ -315,16 +327,14 @@ WireGuard configs and OpenVPN profiles that contain everything in one file (the 
 <details>
 <summary><b>What does Nuvio Account Sync store, and where?</b></summary>
 
-Your Live TV setup, encrypted, linked to your Nuvio account. Nothing is written to Nuvio's own servers. See the [privacy policy](https://homelessbrian.github.io/privacy.html).
+Review the service and data flow used by this fork before enabling Setup Sync. This fork has no verified privacy policy yet. Its maintainer must document what data the configured services receive and add the correct policy link before public distribution.
 </details>
 
 ---
 
-## ☕ Support the project
+## 🧭 Fork maintenance
 
-Nuvio + IPTV is free. If it's made your phone or TV better and you'd like to say thanks, you can buy me a coffee on **[Ko-fi](https://ko-fi.com/homelessbrian)**. It's completely optional, and every bit helps keep updates coming.
-
-[![Support me on Ko-fi](https://img.shields.io/badge/Buy%20me%20a%20coffee-Ko--fi-FF5E5B?style=for-the-badge&logo=ko-fi&logoColor=white)](https://ko-fi.com/homelessbrian)
+The maintainer, release page, support contact and privacy policy for this fork are not known yet. Set and review those details before publishing a release.
 
 ---
 
@@ -334,14 +344,14 @@ Nuvio + IPTV is free. If it's made your phone or TV better and you'd like to say
 - **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the detector used for finding commercials in recordings. The detector uses [Argtable3](https://github.com/argtable/argtable3) and the [FFmpeg](https://ffmpeg.org/) libraries shipped with Nuvio's player.
 - **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project. His [port of Nuvio Mobile with IPTV](https://github.com/ghbarker/NuvioMobile-IPTV) is also what this app is built on, with his permission.
 - **[Nuvio Arc](https://github.com/Ysosrs123)** by Ysosrs123: thanks for the ideas behind best-quality source sorting and auto-play and fast seek thumbnails.
-- Live TV and Sports come from **[Nuvio + IPTV](https://github.com/homelessbrian/NuvioPlusIPTV)** for TV.
+- Live TV and Sports also appear in the Nuvio + IPTV TV app.
 - Sports data from **ESPN**'s public feed, **[TheSportsDB](https://www.thesportsdb.com)**, **HockeyTech** and **MLB**'s stats service. Pictures and logos from **[TMDB](https://www.themoviedb.org)**. Nuvio + IPTV isn't affiliated with any of them, and team and league names and logos belong to their owners.
 - Built with Kotlin Multiplatform and Compose Multiplatform.
 
-Nuvio + IPTV Mobile is unofficial and is **not affiliated with or endorsed by NuvioMedia**. Please report issues on our [Discord](https://discord.gg/QjrhNt3pK5), not to the Nuvio team.
+Nuvio + IPTV Mobile is unofficial and is **not affiliated with or endorsed by NuvioMedia**. Fork-specific support must use a channel maintained by this fork; none is set yet.
 
 ## ⚖️ Legal
 
 This app is a client-side player. It does not host, store or distribute any media, and it ships with no channels, playlists or content sources. Only use sources you own or are authorized to access.
 
-Licensed under the **GNU General Public License v3.0**, like upstream Nuvio. See [LICENSE](LICENSE).
+Licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) and the current [third-party notice inventory](THIRD_PARTY_NOTICES.md). The iOS dependency inventory still needs review before a public binary release.

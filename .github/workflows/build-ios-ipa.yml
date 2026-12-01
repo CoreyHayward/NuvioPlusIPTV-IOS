@@ -1,0 +1,134 @@
+name: Build unsigned iOS IPA
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: unsigned-ios-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    env:
+      NUVIO_IOS_DISTRIBUTION: full
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Check Android SDK
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$sdk_root" ] || [ ! -d "$sdk_root" ]; then
+            echo "::error::The macOS runner needs an Android SDK for Gradle configuration."
+            exit 1
+          fi
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+
+      - name: Prepare the pinned Nuvio Engine framework
+        run: ./scripts/prepare-ios-dependencies.sh
+
+      - name: Resolve Xcode packages
+        run: xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp
+
+      - name: Build full iOS app without signing
+        shell: bash
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("gradle.properties")
+          text = path.read_text()
+          values = {
+              "org.gradle.jvmargs": "-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
+              "kotlin.daemon.jvmargs": "-Xmx5120M",
+              "org.gradle.workers.max": "3",
+          }
+          for key, value in values.items():
+              pattern = rf"(?m)^{re.escape(key)}=.*$"
+              line = f"{key}={value}"
+              if re.search(pattern, text):
+                  text = re.sub(pattern, lambda _: line, text, count=1)
+              else:
+                  text += f"\n{line}"
+          path.write_text(text)
+          PY
+          xcodebuild -quiet \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ios-derived-data" \
+            CODE_SIGNING_ALLOWED=NO build
+
+      - name: Package and validate IPA
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/ios-derived-data/Build/Products/Release-iphoneos/Nuvio.app"
+          artifact_dir="$RUNNER_TEMP/unsigned-ios-artifact"
+          ipa_name="Nuvio-full-unsigned-arm64.ipa"
+          ipa="$artifact_dir/$ipa_name"
+          test -d "$app"
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          [ "$bundle_id" = "com.nuvio.app" ] || { echo "::error::Unexpected app bundle ID."; exit 1; }
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          architectures=$(xcrun lipo -archs "$app/$executable")
+          case " $architectures " in
+            *" arm64 "*) ;;
+            *) echo "::error::The app binary has no arm64 slice."; exit 1 ;;
+          esac
+          if /usr/bin/codesign -dv "$app" >/dev/null 2>&1; then
+            echo "::error::The app unexpectedly has a code signature."
+            exit 1
+          fi
+
+          mkdir -p "$artifact_dir/Payload"
+          ditto "$app" "$artifact_dir/Payload/Nuvio.app"
+          (cd "$artifact_dir" && ditto -c -k --sequesterRsrc --keepParent Payload "$ipa")
+          unzip -tq "$ipa"
+          unzip -Z1 "$ipa" > "$RUNNER_TEMP/ipa-files.txt"
+          grep -Fxq 'Payload/Nuvio.app/Info.plist' "$RUNNER_TEMP/ipa-files.txt"
+          rm -rf "$artifact_dir/Payload"
+
+          cp LICENSE "$artifact_dir/LICENSE"
+          cp THIRD_PARTY_NOTICES.md "$artifact_dir/THIRD_PARTY_NOTICES.md"
+          license_root="$artifact_dir/third-party-license-files"
+          mkdir -p "$license_root"
+          for source in \
+            native/dvr/licenses/Argtable-LICENSE \
+            native/dvr/licenses/Comskip-LICENSE \
+            androidApp/src/main/cpp/seekthumb/ffmpeg/COPYING.LGPLv2.1 \
+            vpn-android/native/internal/netstack/LICENSE \
+            composeApp/src/androidMain/assets/licenses/react-native-jelly-tabs.txt; do
+            test -f "$source"
+            mkdir -p "$license_root/$(dirname "$source")"
+            cp "$source" "$license_root/$source"
+          done
+          mkdir -p "$license_root/vpn-android/src/main/assets"
+          cp -R vpn-android/src/main/assets/vpn-licenses \
+            "$license_root/vpn-android/src/main/assets/vpn-licenses"
+          (cd "$artifact_dir" && ditto -c -k --keepParent \
+            third-party-license-files THIRD_PARTY_LICENSE_FILES.zip)
+          rm -rf "$license_root"
+          (cd "$artifact_dir" && shasum -a 256 "$ipa_name" > SHA256SUMS)
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ios-ipa-${{ github.run_number }}
+          path: ${{ runner.temp }}/unsigned-ios-artifact/
+          if-no-files-found: error
+          retention-days: 7

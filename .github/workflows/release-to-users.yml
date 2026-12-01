@@ -194,5 +194,5 @@ jobs:
           cd "$RUNNER_TEMP/readme"
           git checkout origin/dev -- README.md
           if git diff --cached --quiet; then echo "README on main is already the newest."; exit 0; fi
-          git -c user.name=homelessbrian -c user.email=briansmithhb@gmail.com commit -m "README: newest from dev"
+          git -c user.name='github-actions[bot]' -c user.email='41898283+github-actions[bot]@users.noreply.github.com' commit -m "README: newest from dev"
           git push origin HEAD:main
