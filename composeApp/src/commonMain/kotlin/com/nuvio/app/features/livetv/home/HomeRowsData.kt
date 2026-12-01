@@ -10,9 +10,12 @@ import com.nuvio.app.features.livetv.model.ChannelGroup
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.model.LiveTvSettings
+import com.nuvio.app.features.livetv.model.LiveUserState
 import com.nuvio.app.features.livetv.ondemand.OnDemandGroups
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.ondemand.VodItem
+import com.nuvio.app.features.livetv.ondemand.VodCategory
 import com.nuvio.app.features.livetv.ondemand.VodKind
 import com.nuvio.app.features.livetv.ondemand.VodSort
 import com.nuvio.app.features.livetv.parental.ParentalControls
@@ -41,6 +44,12 @@ import kotlinx.coroutines.launch
 
 /** A channel card: the channel, what's on now and what's on next (guide offset applied). */
 internal data class HomeChannelEntry(val channel: LiveChannel, val now: EpgProgram?, val next: EpgProgram?)
+
+/** A provider-group Home row uses the same saved sort and seed as its On Demand shelf. */
+internal suspend fun homeVodCategoryItems(category: VodCategory, hidden: Set<String>, user: LiveUserState, settings: LiveTvSettings): List<VodItem> =
+    OnDemandRepository.items(category.kind, category, hidden, HomeLiveRowsData.VOD_TITLES, 0,
+        OnDemandGroups.sortFor(category.uid, user, settings), settings.vodMergeDuplicates,
+        seed = OnDemandGroups.seedFor(category.uid, user, settings))
 
 /**
  * What each Home row shows: its channels with what's on, its sport's games when nothing with a
@@ -154,7 +163,7 @@ internal object HomeLiveRowsData {
                                     val uid = row.source.removePrefix(HomeLiveRow.VOD_GROUP_PREFIX)
                                     val cat = cats.firstOrNull { it.uid == uid }
                                     if (cat == null || uid in hidden) emptyList()
-                                    else OnDemandRepository.items(cat.kind, cat, hidden, VOD_TITLES, 0, OnDemandGroups.sortFor(uid, user, settings), settings.vodMergeDuplicates)
+                                    else homeVodCategoryItems(cat, hidden, user, settings)
                                 }
                             }
                         }.getOrDefault(emptyList())

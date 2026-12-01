@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.ui
 
+import kotlinx.coroutines.ensureActive
 import com.nuvio.app.features.livetv.ondemand.vodHidden
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
@@ -257,6 +258,7 @@ internal fun OnDemandScreen(
                     VodRow(
                         title = OnDemandGroups.name(c, user, settings),
                         kind = vodKind, category = c, sort = OnDemandGroups.sortFor(c.uid, user, settings),
+                        seed = OnDemandGroups.seedFor(c.uid, user, settings),
                         hidden = hiddenOrLocked, merge = settings.vodMergeDuplicates, version = version,
                         lookupMetadata = !user.vodTidy,
                         onSeeAll = { actions.onSeeAll(vodKind, c.uid, it) },
@@ -322,9 +324,10 @@ private fun VodRow(
     onSeeAll: (String) -> Unit,
     onItem: (VodItem) -> Unit,
     lookupMetadata: Boolean = true,
+    seed: Long = 1L,
 ) {
-    val items by produceState(emptyList<VodItem>(), kind, category?.uid, sort, hidden, merge, version) {
-        value = OnDemandRepository.items(kind, category, hidden, ROW_LIMIT, 0, sort, merge)
+    val items by produceState(emptyList<VodItem>(), kind, category?.uid, sort, seed, hidden, merge, version) {
+        value = OnDemandRepository.items(kind, category, hidden, ROW_LIMIT, 0, sort, merge, seed)
     }
     if (items.isEmpty()) return
     val watchedState by WatchedRepository.uiState.collectAsStateWithLifecycle()
@@ -390,6 +393,7 @@ internal fun OnDemandSeeAllScreen(
     val categories by produceState(emptyList<VodCategory>(), kind, version) { value = OnDemandRepository.categories(kind) }
     val category = categories.firstOrNull { it.uid == categoryUid }
     val sort = OnDemandGroups.sortFor(categoryUid, user, settings)
+    val seed = OnDemandGroups.seedFor(categoryUid, user, settings)
     // "All" (Recently added) leaves locked categories out too.
     val unlockedNow by ParentalControls.unlocked.collectAsStateWithLifecycle()
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
@@ -408,16 +412,16 @@ internal fun OnDemandSeeAllScreen(
     val gridState = rememberLazyGridState()
 
     // Pages load as the grid nears its end; a new sort or import starts again from the top.
-    LaunchedEffect(kind, categoryUid, sort, version, hiddenOrLocked, settings.vodMergeDuplicates, categories.isEmpty()) {
+    LaunchedEffect(kind, categoryUid, sort, seed, version, hiddenOrLocked, settings.vodMergeDuplicates, categories.isEmpty()) {
         if (categoryUid != null && category == null) return@LaunchedEffect
         items = emptyList(); exhausted = false; wanted = PAGE
     }
-    LaunchedEffect(wanted, items.size, exhausted, category, sort, version, hiddenOrLocked, settings.vodMergeDuplicates) {
+    LaunchedEffect(wanted, items.size, exhausted, category, sort, seed, version, hiddenOrLocked, settings.vodMergeDuplicates) {
         if (exhausted || items.size >= wanted) return@LaunchedEffect
         if (categoryUid != null && category == null) return@LaunchedEffect
         loading = true
         try {
-            val page = OnDemandRepository.items(kind, category, hiddenOrLocked, PAGE, items.size, sort, settings.vodMergeDuplicates)
+            val page = OnDemandRepository.items(kind, category, hiddenOrLocked, PAGE, items.size, sort, settings.vodMergeDuplicates, seed)
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
             items = (items + page).distinctBy { it.uid }
             if (page.size < PAGE) exhausted = true
@@ -463,8 +467,9 @@ internal fun OnDemandSeeAllScreen(
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                 VodSort.entries.forEach { s ->
                     DialogOption(text = s.label, selected = s == sort, onClick = {
-                        if (categoryUid != null) LiveTvPreferences.setVodSort(categoryUid, s.name)
-                        else LiveTvPreferences.updateSettings { it.copy(vodDefaultSort = s.name) }
+                        val saved = VodSort.encode(s)
+                        if (categoryUid != null) LiveTvPreferences.setVodSort(categoryUid, saved)
+                        else LiveTvPreferences.updateSettings { it.copy(vodDefaultSort = saved) }
                         sortDialog = false
                     })
                 }

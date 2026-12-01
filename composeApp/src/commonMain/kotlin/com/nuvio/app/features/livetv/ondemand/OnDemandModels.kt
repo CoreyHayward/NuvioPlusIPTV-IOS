@@ -29,10 +29,11 @@ enum class VodSort(val label: String) {
     NEWEST("Newest release"),
     OLDEST("Oldest release"),
     RECENTLY_ADDED("Recently added"),
-    RATING("Highest rated");
+    RATING("Highest rated"),
+    SHUFFLE("Shuffle");
 
     /** The SQL order. Titles with no year (or no rating) go at the end, so they don't fill the top. */
-    internal fun orderBy(fallback: String): String = when (this) {
+    internal fun orderBy(fallback: String, seed: Long = 1L): String = when (this) {
         DEFAULT -> fallback
         NAME_AZ -> "norm ASC"
         NAME_ZA -> "norm DESC"
@@ -40,15 +41,22 @@ enum class VodSort(val label: String) {
         OLDEST -> "year IS NULL, year ASC, added ASC"
         RECENTLY_ADDED -> "added DESC"
         RATING -> "(rating IS NULL OR rating = '' OR CAST(rating AS REAL) <= 0), CAST(rating AS REAL) DESC, norm ASC"
+        SHUFFLE -> "((rowid * 1103515245 + ${seed.coerceIn(1L, 2_000_000_000L)}) % 2147483647)"
     }
 
     companion object {
-        /** A saved choice ("NAME_AZ", or the TV's "SHUFFLE:<seed>", which has no order here). */
+        /** A saved choice, including the TV's stable "SHUFFLE:<seed>" order. */
         fun parse(saved: String?): VodSort? {
             if (saved.isNullOrBlank()) return null
             val name = saved.substringBefore(':')
             return entries.firstOrNull { it.name == name }
         }
+
+        fun seed(saved: String?): Long = saved?.substringAfter(':', "")?.toLongOrNull()?.coerceIn(1L, 2_000_000_000L) ?: 1L
+
+        fun encode(sort: VodSort): String = if (sort == SHUFFLE) {
+            "SHUFFLE:" + kotlin.random.Random.nextLong(1L, 2_000_000_001L)
+        } else sort.name
     }
 }
 

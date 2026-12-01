@@ -49,12 +49,13 @@ internal actual object OnDemandStore {
     actual fun categories(kind: VodKind): List<VodCategory> =
         categories.values.flatten().filter { it.kind == kind && it.count > 0 }
 
-    actual fun items(kind: VodKind, category: VodCategory?, excludeCategories: Set<String>, limit: Int, offset: Int, sort: VodSort, merge: Boolean): List<VodItem> =
+    actual fun items(kind: VodKind, category: VodCategory?, excludeCategories: Set<String>, limit: Int, offset: Int, sort: VodSort, merge: Boolean, seed: Long): List<VodItem> =
         items.values.filter { it.kind == kind && (category == null || (it.playlistId == category.playlistId && it.categoryId == category.id)) }
             .filter { "${it.kind.key}:${it.playlistId}:${it.categoryId}" !in excludeCategories }
+            .let { rows -> if (sort == VodSort.SHUFFLE) rows.sortedBy { ((it.uid.hashCode().toLong() and 0x7fffffff) * 1103515245 + seed.coerceIn(1L, 2_000_000_000L)) % 2147483647 } else rows }
             .drop(offset).take(limit)
 
-    actual fun search(kind: VodKind, text: String, excludeCategories: Set<String>, limit: Int, sort: VodSort, merge: Boolean): List<VodItem> {
+    actual fun search(kind: VodKind, text: String, excludeCategories: Set<String>, limit: Int, sort: VodSort, merge: Boolean, seed: Long): List<VodItem> {
         val q = VodTitles.normalize(text)
         if (q.isEmpty()) return emptyList()
         return items.values.filter { it.kind == kind && VodTitles.normalize(it.name).contains(q) }

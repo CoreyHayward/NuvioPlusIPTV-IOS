@@ -544,9 +544,9 @@ internal object OnDemandRepository {
      * in it: those already known are left out by the catalog itself, and titles on the page not
      * checked yet are checked first (a short wait, once per title) and the page read again.
      */
-    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, limit: Int, offset: Int, sort: VodSort, merge: Boolean): List<VodItem> =
+    suspend fun items(kind: VodKind, category: VodCategory?, hidden: Set<String>, limit: Int, offset: Int, sort: VodSort, merge: Boolean, seed: Long = 1L): List<VodItem> =
         withContext(Dispatchers.Default) {
-            fun read() = runCatching { OnDemandStore.items(kind, category, hidden, limit, offset, sort, merge) }.getOrDefault(emptyList())
+            fun read() = runCatching { OnDemandStore.items(kind, category, hidden, limit, offset, sort, merge, seed) }.getOrDefault(emptyList())
             var page = read()
             if (hideForeign && page.isNotEmpty()) {
                 repeat(2) {

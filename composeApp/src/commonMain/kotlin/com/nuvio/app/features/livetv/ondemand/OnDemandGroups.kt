@@ -30,6 +30,9 @@ internal object OnDemandGroups {
     fun sortFor(uid: String?, user: LiveUserState, settings: LiveTvSettings): VodSort =
         uid?.let { VodSort.parse(user.vodSorts[it]) } ?: VodSort.parse(settings.vodDefaultSort) ?: VodSort.DEFAULT
 
+    fun seedFor(uid: String?, user: LiveUserState, settings: LiveTvSettings): Long =
+        VodSort.seed(uid?.let { user.vodSorts[it]?.takeIf { saved -> VodSort.parse(saved) != null } } ?: settings.vodDefaultSort)
+
     fun hide(uid: String) = LiveTvPreferences.updateVodHiddenCategories(show = emptySet(), hide = setOf(uid))
     fun show(uid: String) = LiveTvPreferences.updateVodHiddenCategories(show = setOf(uid), hide = emptySet())
 }

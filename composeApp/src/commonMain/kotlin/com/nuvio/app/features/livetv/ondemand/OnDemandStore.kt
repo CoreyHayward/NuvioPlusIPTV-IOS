@@ -34,10 +34,10 @@ internal expect object OnDemandStore {
     fun categories(kind: VodKind): List<VodCategory>
 
     /** A page of titles: in one category, or across all of [kind] (hidden categories left out). */
-    fun items(kind: VodKind, category: VodCategory?, excludeCategories: Set<String>, limit: Int, offset: Int, sort: VodSort, merge: Boolean): List<VodItem>
+    fun items(kind: VodKind, category: VodCategory?, excludeCategories: Set<String>, limit: Int, offset: Int, sort: VodSort, merge: Boolean, seed: Long = 1L): List<VodItem>
 
     /** Titles matching [text]: those starting with it first, then those with every word anywhere in the name. */
-    fun search(kind: VodKind, text: String, excludeCategories: Set<String>, limit: Int, sort: VodSort, merge: Boolean): List<VodItem>
+    fun search(kind: VodKind, text: String, excludeCategories: Set<String>, limit: Int, sort: VodSort, merge: Boolean, seed: Long = 1L): List<VodItem>
 
     /** Every title of [kind] the provider matched to this TMDB id. */
     fun byTmdb(kind: VodKind, tmdbId: String): List<VodItem>
