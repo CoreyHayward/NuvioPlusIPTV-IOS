@@ -364,6 +364,23 @@ internal object LiveTvRepository {
         }
     }
 
+    /** A global format choice updates fresh stored sources and refreshes them together. */
+    fun setXtreamStreamFormat(format: String) {
+        if (format !in listOf("auto", "ts", "m3u8")) return
+        val liveIds = HashSet<String>()
+        prefs.updatePlaylists { list ->
+            list.map { current ->
+                if (!current.isXtream || current.streamFormat == format) current
+                else current.copy(streamFormat = format).also { if (it.liveEnabled) liveIds += it.id }
+            }
+        }
+        if (liveIds.isEmpty()) return
+        scope.launch {
+            runCatching { mutex.withLock { rebuildLocked() } }
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = liveIds) }
+        }
+    }
+
     /** Only the label changes. Current provider/cache fields stay intact; nothing is downloaded. */
     fun renamePlaylist(expected: PlaylistSource, name: String): Boolean {
         var changed = false
