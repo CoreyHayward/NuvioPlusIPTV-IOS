@@ -79,14 +79,16 @@ internal object PlayerPlaybackNetworking {
         useLongReadTimeout: Boolean = false,
         stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null,
         recordDiagnostics: Boolean = true,
+        recordVpnMedia: Boolean = true,
     ): DataSource.Factory {
         val requestHeaders = sanitizeHeaders(defaultHeaders)
         if (stalkerMediaPolicy != null) {
             val safeHeaders = requestHeaders.filterKeys { !it.equals("Authorization", true) && !it.equals("Cookie", true) }
-            return OkHttpDataSource.Factory(com.nuvio.app.features.livetv.stalker.StalkerMediaHttp.calls(stalkerMediaPolicy)).apply {
+            val factory = OkHttpDataSource.Factory(com.nuvio.app.features.livetv.stalker.StalkerMediaHttp.calls(stalkerMediaPolicy)).apply {
                 setDefaultRequestProperties(safeHeaders)
                 if (safeHeaders.headerValue("User-Agent") == null) setUserAgent(DEFAULT_USER_AGENT)
             }
+            return if (recordVpnMedia) com.nuvio.vpn.android.VpnDataSources.observe(factory) else factory
         }
         val baseClient = if (useLongReadTimeout) loopbackPlaybackHttpClient else playbackHttpClient
         val scopedClient = if (recordDiagnostics) baseClient else baseClient.newBuilder().apply {
@@ -109,12 +111,14 @@ internal object PlayerPlaybackNetworking {
                 .build()
         } ?: scopedClient
 
-        return OkHttpDataSource.Factory(com.nuvio.vpn.android.VpnHttpClient.wrap(client)).apply {
+        val factory = OkHttpDataSource.Factory(com.nuvio.vpn.android.VpnHttpClient.wrap(client)).apply {
             setDefaultRequestProperties(requestHeaders)
             if (requestHeaders.headerValue("User-Agent") == null) {
                 setUserAgent(DEFAULT_USER_AGENT)
             }
         }
+        // recordDiagnostics controls Sentry breadcrumbs; Multiview still needs VPN media counters.
+        return if (recordVpnMedia) com.nuvio.vpn.android.VpnDataSources.observe(factory) else factory
     }
 
     fun createDataSourceFactory(
