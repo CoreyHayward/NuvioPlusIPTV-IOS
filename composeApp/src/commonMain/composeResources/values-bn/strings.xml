@@ -2618,10 +2618,11 @@
     <string name="livetv_vod_search_providers">আমার প্রদানকারীর মুভি ও সিরিজ</string>
     <string name="livetv_vod_search_sources">কোথায় খুঁজবেন বাছুন</string>
     <string name="livetv_vod_tidy">সাজানো ভিউ</string>
-    <string name="livetv_vod_tidy_cached">সংরক্ষিত তালিকা দেখানো হচ্ছে। আপনার প্রদানকারীর গ্রুপ এখনও পাওয়া যায়।</string>
+    <string name="livetv_vod_tidy_cached">সংরক্ষিত তালিকা দেখানো হচ্ছে।</string>
     <string name="livetv_vod_tidy_description">জনপ্রিয়তা, ধরন ও পরিচালক অনুযায়ী আপনার শিরোনাম দেখুন।</string>
     <string name="livetv_vod_tidy_directors">পরিচালক</string>
-    <string name="livetv_vod_tidy_empty">এখনও কোনো মিল নেই। নিচে প্রদানকারীর গ্রুপ দেখুন।</string>
+    <string name="livetv_vod_tidy_empty">এখনও কোনো মিল নেই।</string>
+    <string name="livetv_vod_tidy_turn_off">সাজানো ভিউ বন্ধ করুন</string>
     <string name="livetv_vod_tidy_genre_action">অ্যাকশন ও অ্যাডভেঞ্চার</string>
     <string name="livetv_vod_tidy_genre_animation">অ্যানিমেশন</string>
     <string name="livetv_vod_tidy_genre_comedy">কমেডি</string>

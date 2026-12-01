@@ -3260,10 +3260,11 @@
     <string name="livetv_vod_search_sources">Choose where to search</string>
 
     <string name="livetv_vod_tidy">Tidy View</string>
-    <string name="livetv_vod_tidy_cached">Showing saved lists. Your provider groups are still available.</string>
+    <string name="livetv_vod_tidy_cached">Showing saved lists.</string>
     <string name="livetv_vod_tidy_description">Browse your available titles by popularity, genre and director.</string>
     <string name="livetv_vod_tidy_directors">Directors</string>
-    <string name="livetv_vod_tidy_empty">No curated matches yet. Browse your provider groups below.</string>
+    <string name="livetv_vod_tidy_empty">No curated matches yet.</string>
+    <string name="livetv_vod_tidy_turn_off">Turn off Tidy View</string>
     <string name="livetv_vod_tidy_genre_action">Action &amp; Adventure</string>
     <string name="livetv_vod_tidy_genre_animation">Animation</string>
     <string name="livetv_vod_tidy_genre_comedy">Comedy</string>

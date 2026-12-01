@@ -2632,10 +2632,11 @@
     <string name="livetv_vod_search_providers">我的提供商的电影和剧集</string>
     <string name="livetv_vod_search_sources">选择搜索位置</string>
     <string name="livetv_vod_tidy">整理视图</string>
-    <string name="livetv_vod_tidy_cached">正在显示已保存的列表。你的提供商分组仍可使用。</string>
+    <string name="livetv_vod_tidy_cached">正在显示已保存的列表。</string>
     <string name="livetv_vod_tidy_description">按热度、类型和导演浏览你的影片。</string>
     <string name="livetv_vod_tidy_directors">导演</string>
-    <string name="livetv_vod_tidy_empty">暂无匹配。请浏览下方的提供商分组。</string>
+    <string name="livetv_vod_tidy_empty">暂无匹配。</string>
+    <string name="livetv_vod_tidy_turn_off">关闭整理视图</string>
     <string name="livetv_vod_tidy_genre_action">动作与冒险</string>
     <string name="livetv_vod_tidy_genre_animation">动画</string>
     <string name="livetv_vod_tidy_genre_comedy">喜剧</string>

@@ -2670,10 +2670,11 @@
     <string name="livetv_vod_search_providers">Filmes e séries do meu provedor</string>
     <string name="livetv_vod_search_sources">Escolher onde buscar</string>
     <string name="livetv_vod_tidy">Visão organizada</string>
-    <string name="livetv_vod_tidy_cached">Mostrando listas salvas. Os grupos do provedor continuam disponíveis.</string>
+    <string name="livetv_vod_tidy_cached">Mostrando listas salvas.</string>
     <string name="livetv_vod_tidy_description">Navegue pelos seus títulos por popularidade, gênero e diretor.</string>
     <string name="livetv_vod_tidy_directors">Diretores</string>
-    <string name="livetv_vod_tidy_empty">Ainda sem correspondências. Navegue pelos grupos do provedor abaixo.</string>
+    <string name="livetv_vod_tidy_empty">Ainda sem correspondências.</string>
+    <string name="livetv_vod_tidy_turn_off">Desativar Visão organizada</string>
     <string name="livetv_vod_tidy_genre_action">Ação e aventura</string>
     <string name="livetv_vod_tidy_genre_animation">Animação</string>
     <string name="livetv_vod_tidy_genre_comedy">Comédia</string>

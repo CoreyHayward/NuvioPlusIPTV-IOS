@@ -15,7 +15,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -38,6 +37,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,8 +108,7 @@ internal fun OnDemandTidyOptionsContent() {
 
 @Composable
 internal fun OnDemandTidyContent(
-    kind: VodKind, playlist: String?, onItem: (VodItem) -> Unit,
-    providerGroups: LazyListScope.() -> Unit, modifier: Modifier = Modifier,
+    kind: VodKind, playlist: String?, onItem: (VodItem) -> Unit, modifier: Modifier = Modifier,
 ) {
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -123,29 +122,53 @@ internal fun OnDemandTidyContent(
     }
     // produceState can retain its old value until the new producer starts. Do not render it.
     val current = scope?.takeIf { OnDemandRepository.tidyCatalog.isCurrent(it) }
-    // Entering the PIN changes the scope (and restarts the session); the Adult folder opens after.
-    var openAfterUnlock by remember { mutableStateOf<String?>(null) }
+    // The open folder lives out here so switching Movies/Series (or entering the PIN, which
+    // rebuilds the scope) keeps it open. Directors are movies only, so Series closes them.
+    var folder by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(kind) { if (kind == VodKind.SERIES && folder?.startsWith("dir") == true) folder = null }
     if (current == null) {
-        LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        val open = folder
+        if (open != null) {
+            PlatformBackHandler(enabled = true) { folder = null }
+            Column(modifier) {
+                TidyFolderHeader(tidyFolderTitle(open, null), onBack = { folder = null })
+                Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { NuvioLoadingIndicator() }
+            }
+        } else LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { TidyMessage(Res.string.livetv_vod_tidy_loading) }
-            providerGroups()
         }
     } else key(current) {
-        OnDemandTidySession(current, onItem, providerGroups, modifier,
-            initialFolder = openAfterUnlock, onUnlockedFolder = { openAfterUnlock = it })
+        OnDemandTidySession(current, onItem, modifier, folder = folder, onFolder = { folder = it })
+    }
+}
+
+@Composable
+private fun TidyFolderHeader(title: String, onBack: () -> Unit) {
+    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+        IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_back)) }
+        Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+    }
+}
+
+/** Folder page title; [directorName] is only known once the page has loaded. */
+@Composable
+private fun tidyFolderTitle(id: String, directorName: String?): String {
+    val list = OnDemandTidyList.entries.firstOrNull { "list:${it.id}" == id }
+    return when {
+        list != null -> stringResource(tidyListLabel(list))
+        id.startsWith("genre:") -> stringResource(tidyGenreLabel(id.removePrefix("genre:")))
+        else -> directorName.orEmpty()
     }
 }
 
 @Composable
 private fun OnDemandTidySession(
-    scope: OnDemandTidyScope, onItem: (VodItem) -> Unit, providerGroups: LazyListScope.() -> Unit, modifier: Modifier,
-    initialFolder: String? = null, onUnlockedFolder: (String?) -> Unit = {},
+    scope: OnDemandTidyScope, onItem: (VodItem) -> Unit, modifier: Modifier,
+    folder: String?, onFolder: (String?) -> Unit,
 ) {
     var page by remember { mutableStateOf(OnDemandTidyPage(loading = true)) }
     val indexedGenres = rememberOnDemandGenreIndex(scope, page.genres)
     val adultLocked = OnDemandRepository.tidyAdultLocked(scope)
-    var folder by remember { mutableStateOf(initialFolder?.takeIf { !adultLocked }) }
-    LaunchedEffect(Unit) { if (initialFolder != null) onUnlockedFolder(null) }
     var askPin by remember { mutableStateOf(false) }
     if (askPin) {
         ParentalPinDialog(
@@ -154,7 +177,8 @@ private fun OnDemandTidySession(
             onPin = { pin ->
                 val ok = ParentalControls.checkPin(pin, scope.settings)
                 if (ok) {
-                    onUnlockedFolder("genre:${OnDemandRepository.TIDY_ADULT}")
+                    // Opens once the unlock rebuilds the scope (until then it still reads as locked).
+                    onFolder("genre:${OnDemandRepository.TIDY_ADULT}")
                     ParentalControls.unlock(ParentalControls.ADULT_ON_DEMAND, pin, scope.settings)
                 }
                 ok
@@ -167,25 +191,21 @@ private fun OnDemandTidySession(
             onPage = { page = it }, onFailure = { page = page.copy(loading = false) })
     }
     val openItem: (VodItem) -> Unit = { if (OnDemandRepository.tidyCatalog.isCurrent(scope)) onItem(it) }
-    val id = folder
-    PlatformBackHandler(enabled = id != null) { folder = null }
+    val id = folder?.takeIf { !(adultLocked && it == "genre:${OnDemandRepository.TIDY_ADULT}") }
+    PlatformBackHandler(enabled = id != null) { onFolder(null) }
     if (id != null) {
         val list = OnDemandTidyList.entries.firstOrNull { "list:${it.id}" == id }
         val director = page.directors.firstOrNull { "dir${it.id}" == id }
         val genre = id.takeIf { it.startsWith("genre:") }?.removePrefix("genre:")
-        val title = when {
-            list != null -> stringResource(tidyListLabel(list))
-            director != null -> director.name
-            genre != null -> stringResource(tidyGenreLabel(genre))
-            else -> ""
-        }
         Column(modifier) {
-            Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
-                IconButton(onClick = { folder = null }) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_back)) }
-                Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            TidyFolderHeader(tidyFolderTitle(id, director?.name), onBack = { onFolder(null) })
+            when {
+                genre != null -> key(scope, genre, indexedGenres.revision) { TidyGenreGrid(scope, genre, openItem, Modifier.weight(1f)) }
+                list != null -> page.rows[list].orEmpty().let { TidyGrid(it, openItem, Modifier.weight(1f), loading = page.loading && it.isEmpty()) }
+                director != null -> TidyGrid(director.items, openItem, Modifier.weight(1f))
+                // A director's folder waits for the page that knows their films.
+                else -> TidyGrid(emptyList(), openItem, Modifier.weight(1f), loading = page.loading)
             }
-            if (genre != null) key(scope, genre, indexedGenres.revision) { TidyGenreGrid(scope, genre, openItem, Modifier.weight(1f)) }
-            else TidyGrid(if (list != null) page.rows[list].orEmpty() else director?.items.orEmpty(), openItem, Modifier.weight(1f))
         }
         return
     }
@@ -193,13 +213,21 @@ private fun OnDemandTidySession(
         contentPadding = PaddingValues(top = 8.dp, bottom = nuvioSafeBottomPadding(16.dp))) {
         if (page.loading) item(key = "tidy:loading") { TidyMessage(Res.string.livetv_vod_tidy_loading) }
         if (page.saved) item(key = "tidy:cached") { TidyMessage(Res.string.livetv_vod_tidy_cached) }
-        if (!page.loading && !page.hasCurated && indexedGenres.genres.isEmpty()) item(key = "tidy:empty") { TidyMessage(Res.string.livetv_vod_tidy_empty) }
+        // Nothing to tidy (no network or no matches): say so and offer the normal group rows.
+        if (!page.loading && !page.hasCurated && indexedGenres.genres.isEmpty()) item(key = "tidy:empty") {
+            Column {
+                TidyMessage(Res.string.livetv_vod_tidy_empty)
+                TextButton(onClick = { LiveTvPreferences.setVodTidy(false) }, modifier = Modifier.padding(horizontal = 4.dp)) {
+                    Text(stringResource(Res.string.livetv_vod_tidy_turn_off))
+                }
+            }
+        }
         OnDemandTidyList.entries.forEach { which ->
             val cards = page.rows[which].orEmpty()
             if (cards.isNotEmpty()) item(key = "tidy:${which.id}") {
                 NuvioShelfSection(title = stringResource(tidyListLabel(which)), entries = cards.take(24),
                     headerHorizontalPadding = 16.dp, rowContentPadding = PaddingValues(horizontal = 16.dp),
-                    onViewAllClick = { folder = "list:${which.id}" }, key = { it.item.uid }) { TidyPoster(it, openItem) }
+                    onViewAllClick = { onFolder("list:${which.id}") }, key = { it.item.uid }) { TidyPoster(it, openItem) }
             }
         }
         if (indexedGenres.genres.isNotEmpty()) item(key = "tidy:genres") {
@@ -207,22 +235,16 @@ private fun OnDemandTidySession(
                 headerHorizontalPadding = 16.dp, rowContentPadding = PaddingValues(horizontal = 16.dp), key = { it }) { genre ->
                 val adult = genre == OnDemandRepository.TIDY_ADULT
                 TidyFolder(stringResource(tidyGenreLabel(genre)), null,
-                    onClick = { if (adult && adultLocked) askPin = true else folder = "genre:$genre" },
+                    onClick = { if (adult && adultLocked) askPin = true else onFolder("genre:$genre") },
                     onHide = { hideTidyFolder(scope, genre) }, locked = adult && adultLocked)
             }
         }
         if (page.directors.isNotEmpty()) item(key = "tidy:directors") {
             NuvioShelfSection(title = stringResource(Res.string.livetv_vod_tidy_directors), entries = page.directors,
                 headerHorizontalPadding = 16.dp, rowContentPadding = PaddingValues(horizontal = 16.dp), key = { it.id }) { director ->
-                TidyFolder(director.name, director.photo, { folder = "dir${director.id}" }, { hideTidyFolder(scope, "dir${director.id}") })
+                TidyFolder(director.name, director.photo, { onFolder("dir${director.id}") }, { hideTidyFolder(scope, "dir${director.id}") })
             }
         }
-        // The established group browser remains reachable even with no network or TMDB matches.
-        item(key = "tidy:provider-groups") {
-            Text(stringResource(Res.string.livetv_vod_tidy_provider_groups), style = MaterialTheme.typography.titleLarge,
-                modifier = Modifier.padding(horizontal = 16.dp))
-        }
-        providerGroups()
     }
 }
 

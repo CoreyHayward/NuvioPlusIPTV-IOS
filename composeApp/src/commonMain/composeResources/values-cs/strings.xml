@@ -2389,10 +2389,11 @@
     <string name="livetv_vod_search_providers">Filmy a seriály mého poskytovatele</string>
     <string name="livetv_vod_search_sources">Vybrat, kde hledat</string>
     <string name="livetv_vod_tidy">Uspořádané zobrazení</string>
-    <string name="livetv_vod_tidy_cached">Zobrazují se uložené seznamy. Skupiny poskytovatele jsou stále k dispozici.</string>
+    <string name="livetv_vod_tidy_cached">Zobrazují se uložené seznamy.</string>
     <string name="livetv_vod_tidy_description">Procházejte tituly podle oblíbenosti, žánru a režiséra.</string>
     <string name="livetv_vod_tidy_directors">Režiséři</string>
-    <string name="livetv_vod_tidy_empty">Zatím žádné shody. Procházejte níže skupiny poskytovatele.</string>
+    <string name="livetv_vod_tidy_empty">Zatím žádné shody.</string>
+    <string name="livetv_vod_tidy_turn_off">Vypnout uspořádané zobrazení</string>
     <string name="livetv_vod_tidy_genre_action">Akční a dobrodružné</string>
     <string name="livetv_vod_tidy_genre_animation">Animované</string>
     <string name="livetv_vod_tidy_genre_comedy">Komedie</string>

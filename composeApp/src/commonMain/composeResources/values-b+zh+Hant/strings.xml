@@ -2680,10 +2680,11 @@
     <string name="livetv_vod_search_providers">我的供應商的電影和影集</string>
     <string name="livetv_vod_search_sources">選擇搜尋位置</string>
     <string name="livetv_vod_tidy">整理檢視</string>
-    <string name="livetv_vod_tidy_cached">正在顯示已儲存的清單。你的供應商群組仍可使用。</string>
+    <string name="livetv_vod_tidy_cached">正在顯示已儲存的清單。</string>
     <string name="livetv_vod_tidy_description">依熱門程度、類型和導演瀏覽你的影片。</string>
     <string name="livetv_vod_tidy_directors">導演</string>
-    <string name="livetv_vod_tidy_empty">尚無相符項目。請瀏覽下方的供應商群組。</string>
+    <string name="livetv_vod_tidy_empty">尚無相符項目。</string>
+    <string name="livetv_vod_tidy_turn_off">關閉整理檢視</string>
     <string name="livetv_vod_tidy_genre_action">動作與冒險</string>
     <string name="livetv_vod_tidy_genre_animation">動畫</string>
     <string name="livetv_vod_tidy_genre_comedy">喜劇</string>

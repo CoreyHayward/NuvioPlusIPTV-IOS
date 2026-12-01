@@ -2679,10 +2679,11 @@
     <string name="livetv_vod_search_providers">Фільми й серіали мого провайдера</string>
     <string name="livetv_vod_search_sources">Де шукати</string>
     <string name="livetv_vod_tidy">Упорядкований вигляд</string>
-    <string name="livetv_vod_tidy_cached">Показано збережені списки. Групи провайдера й надалі доступні.</string>
+    <string name="livetv_vod_tidy_cached">Показано збережені списки.</string>
     <string name="livetv_vod_tidy_description">Переглядайте свої фільми за популярністю, жанром і режисером.</string>
     <string name="livetv_vod_tidy_directors">Режисери</string>
-    <string name="livetv_vod_tidy_empty">Збігів поки немає. Перегляньте групи провайдера нижче.</string>
+    <string name="livetv_vod_tidy_empty">Збігів поки немає.</string>
+    <string name="livetv_vod_tidy_turn_off">Вимкнути впорядкований вигляд</string>
     <string name="livetv_vod_tidy_genre_action">Бойовик і пригоди</string>
     <string name="livetv_vod_tidy_genre_animation">Анімація</string>
     <string name="livetv_vod_tidy_genre_comedy">Комедія</string>

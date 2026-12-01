@@ -2564,10 +2564,11 @@
     <string name="livetv_vod_search_providers">Филми и сериали от моя доставчик</string>
     <string name="livetv_vod_search_sources">Избор къде да се търси</string>
     <string name="livetv_vod_tidy">Подреден изглед</string>
-    <string name="livetv_vod_tidy_cached">Показват се запазени списъци. Групите на доставчика остават достъпни.</string>
+    <string name="livetv_vod_tidy_cached">Показват се запазени списъци.</string>
     <string name="livetv_vod_tidy_description">Разглеждайте заглавията си по популярност, жанр и режисьор.</string>
     <string name="livetv_vod_tidy_directors">Режисьори</string>
-    <string name="livetv_vod_tidy_empty">Все още няма съвпадения. Разгледайте групите на доставчика по-долу.</string>
+    <string name="livetv_vod_tidy_empty">Все още няма съвпадения.</string>
+    <string name="livetv_vod_tidy_turn_off">Изключи подредения изглед</string>
     <string name="livetv_vod_tidy_genre_action">Екшън и приключения</string>
     <string name="livetv_vod_tidy_genre_animation">Анимация</string>
     <string name="livetv_vod_tidy_genre_comedy">Комедия</string>

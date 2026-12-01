@@ -2035,10 +2035,11 @@
     <string name="livetv_vod_search_providers">Filme și seriale de la furnizorul meu</string>
     <string name="livetv_vod_search_sources">Alege unde să cauți</string>
     <string name="livetv_vod_tidy">Vizualizare ordonată</string>
-    <string name="livetv_vod_tidy_cached">Se afișează listele salvate. Grupurile furnizorului sunt încă disponibile.</string>
+    <string name="livetv_vod_tidy_cached">Se afișează listele salvate.</string>
     <string name="livetv_vod_tidy_description">Răsfoiește titlurile după popularitate, gen și regizor.</string>
     <string name="livetv_vod_tidy_directors">Regizori</string>
-    <string name="livetv_vod_tidy_empty">Încă nu există potriviri. Răsfoiește mai jos grupurile furnizorului.</string>
+    <string name="livetv_vod_tidy_empty">Încă nu există potriviri.</string>
+    <string name="livetv_vod_tidy_turn_off">Dezactivează vizualizarea ordonată</string>
     <string name="livetv_vod_tidy_genre_action">Acțiune și aventură</string>
     <string name="livetv_vod_tidy_genre_animation">Animație</string>
     <string name="livetv_vod_tidy_genre_comedy">Comedie</string>

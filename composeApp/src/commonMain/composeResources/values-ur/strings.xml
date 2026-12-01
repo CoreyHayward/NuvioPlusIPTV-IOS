@@ -2481,10 +2481,11 @@
     <string name="livetv_vod_search_providers">میرے فراہم کنندہ کی فلمیں اور سیریز</string>
     <string name="livetv_vod_search_sources">تلاش کی جگہ چنیں</string>
     <string name="livetv_vod_tidy">منظم منظر</string>
-    <string name="livetv_vod_tidy_cached">محفوظ فہرستیں دکھائی جا رہی ہیں۔ آپ کے فراہم کنندہ کے گروپس اب بھی دستیاب ہیں۔</string>
+    <string name="livetv_vod_tidy_cached">محفوظ فہرستیں دکھائی جا رہی ہیں۔</string>
     <string name="livetv_vod_tidy_description">مقبولیت، صنف اور ہدایت کار کے لحاظ سے اپنے عنوانات دیکھیں۔</string>
     <string name="livetv_vod_tidy_directors">ہدایت کار</string>
-    <string name="livetv_vod_tidy_empty">ابھی کوئی میل نہیں۔ نیچے فراہم کنندہ کے گروپس دیکھیں۔</string>
+    <string name="livetv_vod_tidy_empty">ابھی کوئی میل نہیں۔</string>
+    <string name="livetv_vod_tidy_turn_off">منظم منظر بند کریں</string>
     <string name="livetv_vod_tidy_genre_action">ایکشن اور ایڈونچر</string>
     <string name="livetv_vod_tidy_genre_animation">اینیمیشن</string>
     <string name="livetv_vod_tidy_genre_comedy">کامیڈی</string>

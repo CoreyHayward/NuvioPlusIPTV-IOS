@@ -2618,10 +2618,11 @@
     <string name="livetv_vod_search_providers">Ταινίες και σειρές του παρόχου μου</string>
     <string name="livetv_vod_search_sources">Επιλογή πού γίνεται αναζήτηση</string>
     <string name="livetv_vod_tidy">Τακτοποιημένη προβολή</string>
-    <string name="livetv_vod_tidy_cached">Εμφανίζονται αποθηκευμένες λίστες. Οι ομάδες του παρόχου είναι ακόμη διαθέσιμες.</string>
+    <string name="livetv_vod_tidy_cached">Εμφανίζονται αποθηκευμένες λίστες.</string>
     <string name="livetv_vod_tidy_description">Περιηγηθείτε στους τίτλους σας κατά δημοτικότητα, είδος και σκηνοθέτη.</string>
     <string name="livetv_vod_tidy_directors">Σκηνοθέτες</string>
-    <string name="livetv_vod_tidy_empty">Δεν υπάρχουν ακόμη αντιστοιχίες. Δείτε παρακάτω τις ομάδες του παρόχου.</string>
+    <string name="livetv_vod_tidy_empty">Δεν υπάρχουν ακόμη αντιστοιχίες.</string>
+    <string name="livetv_vod_tidy_turn_off">Απενεργοποίηση Τακτοποιημένης προβολής</string>
     <string name="livetv_vod_tidy_genre_action">Δράση &amp; Περιπέτεια</string>
     <string name="livetv_vod_tidy_genre_animation">Κινούμενα σχέδια</string>
     <string name="livetv_vod_tidy_genre_comedy">Κωμωδία</string>

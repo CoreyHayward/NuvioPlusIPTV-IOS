@@ -2651,10 +2651,11 @@
     <string name="livetv_vod_search_providers">プロバイダーの映画とシリーズ</string>
     <string name="livetv_vod_search_sources">検索先を選択</string>
     <string name="livetv_vod_tidy">整理ビュー</string>
-    <string name="livetv_vod_tidy_cached">保存済みのリストを表示しています。プロバイダーのグループも引き続き利用できます。</string>
+    <string name="livetv_vod_tidy_cached">保存済みのリストを表示しています。</string>
     <string name="livetv_vod_tidy_description">人気、ジャンル、監督でタイトルを探せます。</string>
     <string name="livetv_vod_tidy_directors">監督</string>
-    <string name="livetv_vod_tidy_empty">まだ一致がありません。下のプロバイダーのグループを見てください。</string>
+    <string name="livetv_vod_tidy_empty">まだ一致がありません。</string>
+    <string name="livetv_vod_tidy_turn_off">整理ビューをオフにする</string>
     <string name="livetv_vod_tidy_genre_action">アクション &amp; アドベンチャー</string>
     <string name="livetv_vod_tidy_genre_animation">アニメーション</string>
     <string name="livetv_vod_tidy_genre_comedy">コメディ</string>

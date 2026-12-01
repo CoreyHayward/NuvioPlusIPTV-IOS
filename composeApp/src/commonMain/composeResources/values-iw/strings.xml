@@ -2666,10 +2666,11 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="livetv_vod_search_providers">סרטים וסדרות של הספק שלי</string>
     <string name="livetv_vod_search_sources">בחירת מקום החיפוש</string>
     <string name="livetv_vod_tidy">תצוגה מסודרת</string>
-    <string name="livetv_vod_tidy_cached">מוצגות רשימות שמורות. קבוצות הספק שלך עדיין זמינות.</string>
+    <string name="livetv_vod_tidy_cached">מוצגות רשימות שמורות.</string>
     <string name="livetv_vod_tidy_description">עיינו בכותרים לפי פופולריות, ז'אנר ובמאי.</string>
     <string name="livetv_vod_tidy_directors">במאים</string>
-    <string name="livetv_vod_tidy_empty">אין עדיין התאמות. עיינו בקבוצות הספק למטה.</string>
+    <string name="livetv_vod_tidy_empty">אין עדיין התאמות.</string>
+    <string name="livetv_vod_tidy_turn_off">כבה את התצוגה המסודרת</string>
     <string name="livetv_vod_tidy_genre_action">אקשן והרפתקאות</string>
     <string name="livetv_vod_tidy_genre_animation">אנימציה</string>
     <string name="livetv_vod_tidy_genre_comedy">קומדיה</string>

@@ -1359,10 +1359,11 @@
     <string name="livetv_vod_search_providers">Filme und Serien meines Anbieters</string>
     <string name="livetv_vod_search_sources">Wählen, wo gesucht wird</string>
     <string name="livetv_vod_tidy">Aufgeräumte Ansicht</string>
-    <string name="livetv_vod_tidy_cached">Gespeicherte Listen werden angezeigt. Die Gruppen deines Anbieters sind weiter verfügbar.</string>
+    <string name="livetv_vod_tidy_cached">Gespeicherte Listen werden angezeigt.</string>
     <string name="livetv_vod_tidy_description">Durchsuche deine Titel nach Beliebtheit, Genre und Regie.</string>
     <string name="livetv_vod_tidy_directors">Regie</string>
-    <string name="livetv_vod_tidy_empty">Noch keine Treffer. Durchsuche unten die Gruppen deines Anbieters.</string>
+    <string name="livetv_vod_tidy_empty">Noch keine Treffer.</string>
+    <string name="livetv_vod_tidy_turn_off">Aufgeräumte Ansicht ausschalten</string>
     <string name="livetv_vod_tidy_genre_action">Action &amp; Abenteuer</string>
     <string name="livetv_vod_tidy_genre_animation">Animation</string>
     <string name="livetv_vod_tidy_genre_comedy">Komödie</string>

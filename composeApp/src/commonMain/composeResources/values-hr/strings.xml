@@ -2575,10 +2575,11 @@
     <string name="livetv_vod_search_providers">Filmovi i serije mog pružatelja</string>
     <string name="livetv_vod_search_sources">Odaberi gdje tražiti</string>
     <string name="livetv_vod_tidy">Uredan prikaz</string>
-    <string name="livetv_vod_tidy_cached">Prikazuju se spremljeni popisi. Grupe pružatelja i dalje su dostupne.</string>
+    <string name="livetv_vod_tidy_cached">Prikazuju se spremljeni popisi.</string>
     <string name="livetv_vod_tidy_description">Pregledavajte naslove po popularnosti, žanru i redatelju.</string>
     <string name="livetv_vod_tidy_directors">Redatelji</string>
-    <string name="livetv_vod_tidy_empty">Još nema podudaranja. Pregledajte grupe pružatelja u nastavku.</string>
+    <string name="livetv_vod_tidy_empty">Još nema podudaranja.</string>
+    <string name="livetv_vod_tidy_turn_off">Isključi uredan prikaz</string>
     <string name="livetv_vod_tidy_genre_action">Akcija i avantura</string>
     <string name="livetv_vod_tidy_genre_animation">Animirani</string>
     <string name="livetv_vod_tidy_genre_comedy">Komedija</string>

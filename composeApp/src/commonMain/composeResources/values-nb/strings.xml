@@ -2414,10 +2414,11 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="livetv_vod_search_providers">Filmer og serier fra leverandøren min</string>
     <string name="livetv_vod_search_sources">Velg hvor det skal søkes</string>
     <string name="livetv_vod_tidy">Ryddig visning</string>
-    <string name="livetv_vod_tidy_cached">Viser lagrede lister. Leverandørgruppene dine er fortsatt tilgjengelige.</string>
+    <string name="livetv_vod_tidy_cached">Viser lagrede lister.</string>
     <string name="livetv_vod_tidy_description">Bla gjennom titlene dine etter popularitet, sjanger og regissør.</string>
     <string name="livetv_vod_tidy_directors">Regissører</string>
-    <string name="livetv_vod_tidy_empty">Ingen treff ennå. Bla gjennom leverandørgruppene nedenfor.</string>
+    <string name="livetv_vod_tidy_empty">Ingen treff ennå.</string>
+    <string name="livetv_vod_tidy_turn_off">Slå av ryddig visning</string>
     <string name="livetv_vod_tidy_genre_action">Action og eventyr</string>
     <string name="livetv_vod_tidy_genre_animation">Animasjon</string>
     <string name="livetv_vod_tidy_genre_comedy">Komedie</string>

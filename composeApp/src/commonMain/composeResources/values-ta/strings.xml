@@ -95,10 +95,11 @@
     <string name="livetv_vod_search_providers">என் வழங்குநரின் திரைப்படங்களும் தொடர்களும்</string>
     <string name="livetv_vod_search_sources">எங்கு தேடுவது என்பதைத் தேர்ந்தெடு</string>
     <string name="livetv_vod_tidy">ஒழுங்கான காட்சி</string>
-    <string name="livetv_vod_tidy_cached">சேமித்த பட்டியல்கள் காட்டப்படுகின்றன. உங்கள் வழங்குநர் குழுக்கள் இன்னும் கிடைக்கும்.</string>
+    <string name="livetv_vod_tidy_cached">சேமித்த பட்டியல்கள் காட்டப்படுகின்றன.</string>
     <string name="livetv_vod_tidy_description">பிரபலம், வகை, இயக்குநர் வாரியாக உங்கள் தலைப்புகளைப் பாருங்கள்.</string>
     <string name="livetv_vod_tidy_directors">இயக்குநர்கள்</string>
-    <string name="livetv_vod_tidy_empty">இன்னும் பொருத்தம் இல்லை. கீழே வழங்குநர் குழுக்களைப் பாருங்கள்.</string>
+    <string name="livetv_vod_tidy_empty">இன்னும் பொருத்தம் இல்லை.</string>
+    <string name="livetv_vod_tidy_turn_off">ஒழுங்கான காட்சியை முடக்கு</string>
     <string name="livetv_vod_tidy_genre_action">அதிரடி &amp; சாகசம்</string>
     <string name="livetv_vod_tidy_genre_animation">அனிமேஷன்</string>
     <string name="livetv_vod_tidy_genre_comedy">நகைச்சுவை</string>

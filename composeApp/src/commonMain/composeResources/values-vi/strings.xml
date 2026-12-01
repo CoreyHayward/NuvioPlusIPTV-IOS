@@ -2692,10 +2692,11 @@
     <string name="livetv_vod_search_providers">Phim và phim bộ của nhà cung cấp của tôi</string>
     <string name="livetv_vod_search_sources">Chọn nơi tìm kiếm</string>
     <string name="livetv_vod_tidy">Chế độ xem gọn gàng</string>
-    <string name="livetv_vod_tidy_cached">Đang hiển thị danh sách đã lưu. Các nhóm của nhà cung cấp vẫn khả dụng.</string>
+    <string name="livetv_vod_tidy_cached">Đang hiển thị danh sách đã lưu.</string>
     <string name="livetv_vod_tidy_description">Duyệt các tựa phim theo độ phổ biến, thể loại và đạo diễn.</string>
     <string name="livetv_vod_tidy_directors">Đạo diễn</string>
-    <string name="livetv_vod_tidy_empty">Chưa có kết quả khớp. Hãy duyệt các nhóm của nhà cung cấp bên dưới.</string>
+    <string name="livetv_vod_tidy_empty">Chưa có kết quả khớp.</string>
+    <string name="livetv_vod_tidy_turn_off">Tắt Chế độ xem gọn gàng</string>
     <string name="livetv_vod_tidy_genre_action">Hành động &amp; Phiêu lưu</string>
     <string name="livetv_vod_tidy_genre_animation">Hoạt hình</string>
     <string name="livetv_vod_tidy_genre_comedy">Hài</string>

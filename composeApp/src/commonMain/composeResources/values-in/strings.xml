@@ -1580,10 +1580,11 @@
     <string name="livetv_vod_search_providers">Film dan serial dari penyedia saya</string>
     <string name="livetv_vod_search_sources">Pilih tempat mencari</string>
     <string name="livetv_vod_tidy">Tampilan Rapi</string>
-    <string name="livetv_vod_tidy_cached">Menampilkan daftar tersimpan. Grup penyedia Anda masih tersedia.</string>
+    <string name="livetv_vod_tidy_cached">Menampilkan daftar tersimpan.</string>
     <string name="livetv_vod_tidy_description">Jelajahi judul Anda berdasarkan popularitas, genre, dan sutradara.</string>
     <string name="livetv_vod_tidy_directors">Sutradara</string>
-    <string name="livetv_vod_tidy_empty">Belum ada yang cocok. Jelajahi grup penyedia Anda di bawah.</string>
+    <string name="livetv_vod_tidy_empty">Belum ada yang cocok.</string>
+    <string name="livetv_vod_tidy_turn_off">Matikan Tampilan Rapi</string>
     <string name="livetv_vod_tidy_genre_action">Aksi &amp; Petualangan</string>
     <string name="livetv_vod_tidy_genre_animation">Animasi</string>
     <string name="livetv_vod_tidy_genre_comedy">Komedi</string>

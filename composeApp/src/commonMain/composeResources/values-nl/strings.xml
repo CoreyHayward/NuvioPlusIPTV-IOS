@@ -2652,10 +2652,11 @@
     <string name="livetv_vod_search_providers">Films en series van mijn provider</string>
     <string name="livetv_vod_search_sources">Kiezen waar gezocht wordt</string>
     <string name="livetv_vod_tidy">Opgeruimde weergave</string>
-    <string name="livetv_vod_tidy_cached">Opgeslagen lijsten worden getoond. De groepen van je provider zijn nog beschikbaar.</string>
+    <string name="livetv_vod_tidy_cached">Opgeslagen lijsten worden getoond.</string>
     <string name="livetv_vod_tidy_description">Blader door je titels op populariteit, genre en regisseur.</string>
     <string name="livetv_vod_tidy_directors">Regisseurs</string>
-    <string name="livetv_vod_tidy_empty">Nog geen overeenkomsten. Blader hieronder door de groepen van je provider.</string>
+    <string name="livetv_vod_tidy_empty">Nog geen overeenkomsten.</string>
+    <string name="livetv_vod_tidy_turn_off">Opgeruimde weergave uitzetten</string>
     <string name="livetv_vod_tidy_genre_action">Actie &amp; avontuur</string>
     <string name="livetv_vod_tidy_genre_animation">Animatie</string>
     <string name="livetv_vod_tidy_genre_comedy">Komedie</string>

@@ -184,6 +184,7 @@ internal fun OnDemandScreen(
             title = stringResource(Res.string.livetv_on_demand),
             includeStatusBarPadding = false,
             onBack = onBack,
+            singleLineTitle = true,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
             actions = {
                 IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
@@ -277,8 +278,7 @@ internal fun OnDemandScreen(
                 }
                 }
                 if (user.vodTidy) {
-                    OnDemandTidyContent(vodKind, playlistId, onItem = { selected = it }, providerGroups = providerRows,
-                        modifier = Modifier.fillMaxSize())
+                    OnDemandTidyContent(vodKind, playlistId, onItem = { selected = it }, modifier = Modifier.fillMaxSize())
                 } else LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),

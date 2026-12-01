@@ -2622,10 +2622,11 @@
     <string name="livetv_vod_search_providers">أفلام ومسلسلات مزوّدي</string>
     <string name="livetv_vod_search_sources">اختيار مكان البحث</string>
     <string name="livetv_vod_tidy">العرض المرتب</string>
-    <string name="livetv_vod_tidy_cached">تُعرض القوائم المحفوظة. ما زالت مجموعات مزوّدك متاحة.</string>
+    <string name="livetv_vod_tidy_cached">تُعرض القوائم المحفوظة.</string>
     <string name="livetv_vod_tidy_description">تصفّح عناوينك حسب الشعبية والنوع والمخرج.</string>
     <string name="livetv_vod_tidy_directors">المخرجون</string>
-    <string name="livetv_vod_tidy_empty">لا توجد مطابقات بعد. تصفّح مجموعات مزوّدك أدناه.</string>
+    <string name="livetv_vod_tidy_empty">لا توجد مطابقات بعد.</string>
+    <string name="livetv_vod_tidy_turn_off">إيقاف العرض المرتب</string>
     <string name="livetv_vod_tidy_genre_action">أكشن ومغامرة</string>
     <string name="livetv_vod_tidy_genre_animation">رسوم متحركة</string>
     <string name="livetv_vod_tidy_genre_comedy">كوميديا</string>

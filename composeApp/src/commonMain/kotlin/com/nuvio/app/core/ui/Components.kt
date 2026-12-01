@@ -9,6 +9,9 @@ import androidx.compose.animation.slideInVertically
 import androidx.compose.animation.slideOutVertically
 import androidx.compose.animation.togetherWith
 import androidx.compose.foundation.background
+import androidx.compose.ui.unit.sp
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -139,6 +142,7 @@ fun NuvioScreenHeader(
     includeStatusBarPadding: Boolean = true,
     topPadding: Dp? = null,
     onBack: (() -> Unit)? = null,
+    singleLineTitle: Boolean = false,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
@@ -194,7 +198,19 @@ fun NuvioScreenHeader(
                     transitionSpec = { fadeIn() togetherWith fadeOut() },
                     label = "screen_header_title",
                 ) { currentTitle ->
-                    Text(
+                    if (singleLineTitle) {
+                        // Shrinks to fit beside the action buttons instead of wrapping onto a second line.
+                        val style = MaterialTheme.typography.displayLarge
+                        BasicText(
+                            text = currentTitle,
+                            modifier = Modifier.fillMaxWidth(),
+                            style = style.copy(color = tokens.colors.textPrimary, textAlign = TextAlign.Start),
+                            maxLines = 1,
+                            softWrap = false,
+                            overflow = TextOverflow.Ellipsis,
+                            autoSize = TextAutoSize.StepBased(minFontSize = 18.sp, maxFontSize = style.fontSize),
+                        )
+                    } else Text(
                         text = currentTitle,
                         modifier = Modifier.fillMaxWidth(),
                         style = MaterialTheme.typography.displayLarge,

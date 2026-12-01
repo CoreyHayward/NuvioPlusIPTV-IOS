@@ -2692,10 +2692,11 @@
     <string name="livetv_vod_search_providers">A szolgáltatóm filmjei és sorozatai</string>
     <string name="livetv_vod_search_sources">Hol keressen</string>
     <string name="livetv_vod_tidy">Rendezett nézet</string>
-    <string name="livetv_vod_tidy_cached">Mentett listák láthatók. A szolgáltatói csoportok továbbra is elérhetők.</string>
+    <string name="livetv_vod_tidy_cached">Mentett listák láthatók.</string>
     <string name="livetv_vod_tidy_description">Böngésszen népszerűség, műfaj és rendező szerint.</string>
     <string name="livetv_vod_tidy_directors">Rendezők</string>
-    <string name="livetv_vod_tidy_empty">Még nincs találat. Böngéssze lent a szolgáltatói csoportokat.</string>
+    <string name="livetv_vod_tidy_empty">Még nincs találat.</string>
+    <string name="livetv_vod_tidy_turn_off">Rendezett nézet kikapcsolása</string>
     <string name="livetv_vod_tidy_genre_action">Akció és kaland</string>
     <string name="livetv_vod_tidy_genre_animation">Animáció</string>
     <string name="livetv_vod_tidy_genre_comedy">Vígjáték</string>

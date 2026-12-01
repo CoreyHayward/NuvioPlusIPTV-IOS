@@ -2381,10 +2381,11 @@
     <string name="livetv_vod_search_providers">Фильмы и сериалы моего провайдера</string>
     <string name="livetv_vod_search_sources">Где искать</string>
     <string name="livetv_vod_tidy">Упорядоченный вид</string>
-    <string name="livetv_vod_tidy_cached">Показаны сохранённые списки. Группы провайдера по-прежнему доступны.</string>
+    <string name="livetv_vod_tidy_cached">Показаны сохранённые списки.</string>
     <string name="livetv_vod_tidy_description">Просматривайте свои фильмы по популярности, жанру и режиссёру.</string>
     <string name="livetv_vod_tidy_directors">Режиссёры</string>
-    <string name="livetv_vod_tidy_empty">Совпадений пока нет. Просмотрите группы провайдера ниже.</string>
+    <string name="livetv_vod_tidy_empty">Совпадений пока нет.</string>
+    <string name="livetv_vod_tidy_turn_off">Выключить упорядоченный вид</string>
     <string name="livetv_vod_tidy_genre_action">Боевик и приключения</string>
     <string name="livetv_vod_tidy_genre_animation">Анимация</string>
     <string name="livetv_vod_tidy_genre_comedy">Комедия</string>

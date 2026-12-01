@@ -2687,10 +2687,11 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="livetv_vod_search_providers">Sağlayıcımın filmleri ve dizileri</string>
     <string name="livetv_vod_search_sources">Nerede aranacağını seç</string>
     <string name="livetv_vod_tidy">Düzenli görünüm</string>
-    <string name="livetv_vod_tidy_cached">Kaydedilmiş listeler gösteriliyor. Sağlayıcı gruplarınız hâlâ kullanılabilir.</string>
+    <string name="livetv_vod_tidy_cached">Kaydedilmiş listeler gösteriliyor.</string>
     <string name="livetv_vod_tidy_description">Başlıklarınıza popülerlik, tür ve yönetmene göre göz atın.</string>
     <string name="livetv_vod_tidy_directors">Yönetmenler</string>
-    <string name="livetv_vod_tidy_empty">Henüz eşleşme yok. Aşağıda sağlayıcı gruplarınıza göz atın.</string>
+    <string name="livetv_vod_tidy_empty">Henüz eşleşme yok.</string>
+    <string name="livetv_vod_tidy_turn_off">Düzenli görünümü kapat</string>
     <string name="livetv_vod_tidy_genre_action">Aksiyon ve Macera</string>
     <string name="livetv_vod_tidy_genre_animation">Animasyon</string>
     <string name="livetv_vod_tidy_genre_comedy">Komedi</string>
