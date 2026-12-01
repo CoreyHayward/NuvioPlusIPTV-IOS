@@ -9,6 +9,20 @@ import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 class MultiviewSessionTest {
+    @Test fun alternateArrangementKeepsChannelAudioAndNativeOwnerIdentity() {
+        val original = (0 until 4).fold(MultiviewSelection(layout = MultiviewLayout.QUAD)) { selection, pane ->
+            selection.assign(pane, channel("channel-$pane"))
+        }.focus(2)
+        for (layout in listOf(MultiviewLayout.QUAD_WIDE_TOP, MultiviewLayout.TRIPLE_BIG_LEFT, MultiviewLayout.TRIPLE_WIDE_TOP)) {
+            val changed = original.withLayout(layout)
+            assertEquals(original.channels, changed.channels)
+            assertEquals(original.paneIds, changed.paneIds)
+            assertEquals(original.nextPaneId, changed.nextPaneId)
+            assertEquals(original.focusedOwnerId, changed.focusedOwnerId)
+            assertEquals(2, changed.focusedPane)
+        }
+    }
+
     @Test
     fun layoutsHaveTheRequestedRowsWithoutDuplicatePanes() {
         assertEquals(listOf(listOf(0)), MultiviewLayout.SINGLE.rows)

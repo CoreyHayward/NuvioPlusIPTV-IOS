@@ -7,7 +7,10 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
 
 enum class MultiviewLayout(val paneCount: Int, val title: String) {
-    SINGLE(1, "Single"), DUAL(2, "Dual"), TRIPLE(3, "Triple"), QUAD(4, "Quad");
+    // Keep the original four first: pane-count changes choose their first matching entry.
+    SINGLE(1, "Single"), DUAL(2, "Dual"), TRIPLE(3, "Triple"), QUAD(4, "Quad"),
+    DUAL_STACKED(2, "2 · Stacked"), TRIPLE_WIDE_TOP(3, "3 · Large top"),
+    TRIPLE_BIG_LEFT(3, "3 · Large left"), QUAD_WIDE_TOP(4, "4 · Large top");
 
     /** Rows on a screen wider than it is tall: Dual side by side. */
     val rows: List<List<Int>>
@@ -16,11 +19,12 @@ enum class MultiviewLayout(val paneCount: Int, val title: String) {
             DUAL -> listOf(listOf(0, 1))
             TRIPLE -> listOf(listOf(0, 1), listOf(2))
             QUAD -> listOf(listOf(0, 1), listOf(2, 3))
+            else -> entries.first { it.paneCount == paneCount }.rows
         }
 
     /** A screen taller than it is wide (phone held upright) stacks Dual and Triple one above the other. */
     fun rowsFor(tall: Boolean): List<List<Int>> = when {
-        tall && (this == DUAL || this == TRIPLE) -> (0 until paneCount).map { listOf(it) }
+        tall && paneCount in 2..3 -> (0 until paneCount).map { listOf(it) }
         else -> rows
     }
 }

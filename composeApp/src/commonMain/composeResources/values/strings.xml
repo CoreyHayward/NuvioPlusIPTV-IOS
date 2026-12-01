@@ -3307,4 +3307,10 @@
     <string name="livetv_reconnect_automatically_description">Try the stream again if it disconnects or stops unexpectedly.</string>
     <string name="livetv_logos_prefer_epg">Logos: prefer guide</string>
     <string name="livetv_logos_prefer_playlist">Logos: prefer playlist</string>
+    <string name="livetv_mv_two_stacked">2 · Stacked</string>
+    <string name="livetv_mv_three_top">3 · Large top</string>
+    <string name="livetv_mv_three_left">3 · Large left</string>
+    <string name="livetv_mv_four_top">4 · Large top</string>
+    <string name="livetv_mv_expand_pane">Expand this pane</string>
+    <string name="livetv_mv_show_all_panes">Show all panes</string>
 </resources>
