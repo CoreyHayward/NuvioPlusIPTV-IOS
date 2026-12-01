@@ -6,6 +6,7 @@ import platform.UserNotifications.UNAuthorizationOptionAlert
 import platform.UserNotifications.UNAuthorizationOptionBadge
 import platform.UserNotifications.UNAuthorizationOptionSound
 import platform.UserNotifications.UNAuthorizationStatusAuthorized
+import platform.UserNotifications.UNAuthorizationStatusEphemeral
 import platform.UserNotifications.UNAuthorizationStatusProvisional
 import platform.UserNotifications.UNUserNotificationCenter
 import kotlin.concurrent.Volatile
@@ -54,5 +55,7 @@ internal object IosNotificationAuthorization {
     }
 
     private fun isAllowedStatus(status: platform.UserNotifications.UNAuthorizationStatus?): Boolean =
-        status == UNAuthorizationStatusAuthorized || status == UNAuthorizationStatusProvisional
+        status == UNAuthorizationStatusAuthorized ||
+            status == UNAuthorizationStatusProvisional ||
+            status == UNAuthorizationStatusEphemeral
 }
