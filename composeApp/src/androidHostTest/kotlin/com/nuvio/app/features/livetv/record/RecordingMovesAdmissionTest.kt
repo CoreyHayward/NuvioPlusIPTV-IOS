@@ -119,6 +119,14 @@ class RecordingMovesAdmissionTest {
         }
     }
 
+    @Test fun `a document delete reservation blocks moves until its one idempotent retirement`() = runBlocking(Dispatchers.Default) {
+        val retire = assertNotNull(RecordingMoves.reserveDocumentDelete())
+        try {
+            assertNotNull(RecordingMoves.start(listOf(item), "app-volume:ABCD-1234"))
+            coVerify(exactly = 0) { RecordingPlatform.moveRecording(any(), any(), any(), any(), any()) }
+        } finally { retire(); retire() }
+        withHeldMove { current -> assertTrue(current()) } // no sign-in is required for local usage
+    }
 
     private suspend fun withHeldMove(block: (current: () -> Boolean) -> Unit) {
         val entered = CompletableDeferred<() -> Boolean>()

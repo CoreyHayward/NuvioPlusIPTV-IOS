@@ -253,6 +253,10 @@ internal fun MainAppContent(
         val navBackStack = rememberNavBackStack(navigationSavedStateConfiguration, initialRoute)
         val coroutineScope = rememberCoroutineScope()
         val pendingLiveTvLaunch = remember(coroutineScope) { PendingLiveTvLaunch(coroutineScope) }
+        val pendingRecordingLaunch = remember(coroutineScope) {
+            com.nuvio.app.features.livetv.record.documents.RecordingPlaybackCommand(coroutineScope)
+        }
+        DisposableEffect(pendingRecordingLaunch) { onDispose { pendingRecordingLaunch.cancel() } }
         val posterNavigation = remember { PosterNavigationState() }
         val posterTransitionEnabled by remember {
             MetaScreenSettingsRepository.ensureLoaded()
@@ -738,11 +742,18 @@ internal fun MainAppContent(
     }
     var resumePromptItem by remember { mutableStateOf<ContinueWatchingItem?>(null) }
     var lastExternalPlayerLaunch by remember { mutableStateOf<PlayerLaunch?>(null) }
+    val recordingExternalPlayback = remember {
+        com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.externalOwner()
+    }
     val activePlaybackProfileId = activeProfileIndex ?: ProfileRepository.activeProfileId
+    val recordingProfileSnapshot = ProfileRepository.state.value
+    val recordingProfileGeneration = com.nuvio.app.features.livetv.data.LiveTvPreferences.activeProfileGeneration
+    LaunchedEffect(activePlaybackProfileId, currentRoute, ownsAppRuntime) { pendingRecordingLaunch.cancel() }
     LaunchedEffect(activePlaybackProfileId) { pendingLiveTvLaunch.cancel() }
     val multiviewSession = remember(activePlaybackProfileId) { MultiviewSession(activePlaybackProfileId) }
     var sportsMultiviewSession by remember(activePlaybackProfileId) { mutableStateOf(MultiviewSession(activePlaybackProfileId)) }
     val launchExternalPlayer = rememberExternalPlayerLauncher { result ->
+        recordingExternalPlayback?.finish()
         if (result != null) {
             val fallbackSession = lastExternalPlayerLaunch?.externalPlaybackSession()
             coroutineScope.launch {
@@ -851,13 +862,23 @@ internal fun MainAppContent(
             }
         }
 
+        suspend fun launchPreparedExternalPlayer(
+            launch: PlayerLaunch,
+            intent: ExternalPlayerIntentResult.Success,
+        ): Boolean {
+            val open = {
+                lastExternalPlayerLaunch = launch
+                launchExternalPlayer(intent)
+            }
+            return recordingExternalPlayback?.launch(launch.sourceUrl, open) ?: open()
+        }
+
         suspend fun openExternalPlayback(launch: PlayerLaunch): Boolean {
             if (launch.stalkerMediaPolicy != null) {
                 NuvioToastController.show(com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.ENGINE)
                 return false
             }
             pendingLiveTvLaunch.cancel()
-            lastExternalPlayerLaunch = launch
 
             val bingeGroup = launch.bingeGroup
             if (bingeGroup != null && launch.parentMetaId.isNotBlank()) {
@@ -893,7 +914,7 @@ internal fun MainAppContent(
                 )
             ) {
                 is ExternalPlayerIntentResult.Success -> {
-                    val launched = launchExternalPlayer(intentResult)
+                    val launched = launchPreparedExternalPlayer(launch, intentResult)
                     if (!launched) {
                         NuvioToastController.show(externalPlayerFailedText)
                     }
@@ -992,32 +1013,53 @@ internal fun MainAppContent(
 
         androidx.compose.runtime.SideEffect { com.nuvio.app.features.livetv.ui.OnDemandSearchBridge.actions = onDemandActions }
 
-        fun openRecording(rec: LiveTvRecording) { coroutineScope.launch {
-            // The poster Recordings showed (already found there, so no wait), not the channel's logo.
-            val poster = withTimeoutOrNull(1_500) { runCatching { com.nuvio.app.features.livetv.ui.recordingPosterFor(rec) }.getOrNull() }
-            val playerLaunch = PlayerLaunch(
-                profileId = activePlaybackProfileId,
-                title = rec.title,
-                sourceUrl = LiveTvRecorder.playUrl(rec),
-                // Network recordings and their offline copies both play through an HLS playlist.
-                streamType = if (com.nuvio.app.features.livetv.record.NetworkLibrary.isNetwork(rec) ||
-                    rec.fileName.endsWith(".m3u8", ignoreCase = true)) "hls" else null,
-                logo = rec.channelLogo,
-                poster = poster ?: rec.channelLogo,
-                streamTitle = rec.title,
-                streamSubtitle = rec.channelName,
-                pauseDescription = rec.description,
-                providerName = rec.channelName,
-                providerAddonId = LiveTvPlayback.PROVIDER_ID + "-recording",
-                contentType = LiveTvPlayback.CONTENT_TYPE,
-                videoId = "recording:" + rec.id,
-                parentMetaId = "recording:" + rec.id,
-                parentMetaType = LiveTvPlayback.CONTENT_TYPE,
-                sourceFilename = rec.fileName,
+        fun openRecording(rec: LiveTvRecording) {
+            val expectedProfile = activePlaybackProfileId
+            val expectedState = recordingProfileSnapshot
+            val expectedGeneration = recordingProfileGeneration
+            val origin = navController.currentRoute
+            pendingRecordingLaunch.start(rec,
+                current = {
+                    ownsAppRuntime && navController.currentRoute === origin &&
+                        ProfileRepository.activeProfileId == expectedProfile && ProfileRepository.state.value === expectedState &&
+                        com.nuvio.app.features.livetv.data.LiveTvPreferences.activeProfile.value == expectedProfile &&
+                        com.nuvio.app.features.livetv.data.LiveTvPreferences.activeProfileGeneration == expectedGeneration
+                },
+                createLaunch = { recordingUrl ->
+                    // Use the poster already found by Recordings, with a bounded lookup.
+                    val poster = withTimeoutOrNull(1_500) {
+                        runCatching { com.nuvio.app.features.livetv.ui.recordingPosterFor(rec) }.getOrNull()
+                    }
+                    PlayerLaunch(
+                        profileId = expectedProfile,
+                        title = rec.title,
+                        sourceUrl = recordingUrl,
+                        // Network recordings and their offline copies both use HLS.
+                        streamType = if (com.nuvio.app.features.livetv.record.NetworkLibrary.isNetwork(rec) ||
+                            rec.fileName.endsWith(".m3u8", ignoreCase = true)) "hls" else null,
+                        logo = rec.channelLogo,
+                        poster = poster ?: rec.channelLogo,
+                        streamTitle = rec.title,
+                        streamSubtitle = rec.channelName,
+                        pauseDescription = rec.description,
+                        providerName = rec.channelName,
+                        providerAddonId = LiveTvPlayback.PROVIDER_ID + "-recording",
+                        contentType = LiveTvPlayback.CONTENT_TYPE,
+                        videoId = "recording:" + rec.id,
+                        parentMetaId = "recording:" + rec.id,
+                        parentMetaType = LiveTvPlayback.CONTENT_TYPE,
+                        sourceFilename = rec.fileName,
+                    )
+                },
+                navigate = { playerLaunch ->
+                    val launchId = PlayerLaunchStore.put(playerLaunch)
+                    navController.navigate(PlayerRoute(launchId = launchId, title = rec.title))
+                },
+                onError = { error -> coroutineScope.launch {
+                    NuvioToastController.show(error.message ?: getString(Res.string.livetv_recording_open_failed))
+                } },
             )
-            val launchId = PlayerLaunchStore.put(playerLaunch)
-            navController.navigate(PlayerRoute(launchId = launchId, title = rec.title))
-        } }
+        }
 
         fun openLiveCatchup(channel: LiveChannel, program: EpgProgram) {
             pendingLiveTvLaunch.start(
@@ -1936,8 +1978,7 @@ internal fun MainAppContent(
                         externalPlayerId = playerSettingsUiState.externalPlayerId,
                         externalPlayerNotConfiguredText = externalPlayerNotConfiguredText,
                         externalPlayerFailedText = externalPlayerFailedText,
-                        onExternalPlayerLaunch = { launch -> lastExternalPlayerLaunch = launch },
-                        launchExternalPlayer = launchExternalPlayer,
+                        launchPreparedExternalPlayer = ::launchPreparedExternalPlayer,
                         openExternalStreamUrl = ::openExternalStreamUrl,
                         onOpenPartyMedia = ::openPartyMedia,
                     )

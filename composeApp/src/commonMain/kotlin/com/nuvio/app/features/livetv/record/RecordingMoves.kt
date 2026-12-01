@@ -34,6 +34,14 @@ internal object RecordingMoves {
     private var job: Job? = null
     private var protectedIds = emptySet<String>()
     private val admission = SynchronizedObject()
+    private var documentDeletes = 0
+    internal fun reserveDocumentDelete(): (() -> Unit)? = synchronized(admission) {
+        if (busy) return@synchronized null
+        documentDeletes++
+        var released = false
+        val release: () -> Unit = { synchronized(admission) { if (!released) { released = true; documentDeletes-- } } }
+        release
+    }
     fun protects(id: String): Boolean = busy && id in protectedIds
     internal fun publishAllowed(id: String): Boolean = protects(id) && permitted(ownerProfile.value)
     fun cancel() { stopped.value = true; job?.cancel() }
@@ -56,6 +64,7 @@ internal object RecordingMoves {
     }
     private fun startLocked(recordings: List<LiveTvRecording>, destinationId: String): String? {
         if (busy) return "A recording move is already in progress"
+        if (documentDeletes != 0) return "Wait for recording deletion to finish before moving"
         val profile = LiveTvPreferences.activeProfile.value
         ownerGeneration.value = LiveTvPreferences.activeProfileGeneration
         ownerUser = (AuthRepository.state.value as? AuthState.Authenticated)?.userId

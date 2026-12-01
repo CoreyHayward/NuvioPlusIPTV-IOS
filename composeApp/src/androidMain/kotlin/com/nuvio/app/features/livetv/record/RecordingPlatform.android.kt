@@ -31,6 +31,7 @@ import java.net.SocketTimeoutException
 import java.net.UnknownHostException
 import java.text.Normalizer
 import java.util.concurrent.TimeUnit
+import com.nuvio.app.features.livetv.record.documents.*
 
 internal actual object RecordingPlatform {
     actual fun composeUnicode(text: String): String = Normalizer.normalize(text, Normalizer.Form.NFC)
@@ -69,22 +70,29 @@ internal actual object RecordingPlatform {
     actual val available: Boolean get() = appContext != null
 
     actual fun recordingsRoot(): String = root()?.absolutePath.orEmpty()
-    actual fun storageChoices(): List<RecordingStorageChoice> = appContext?.let(AndroidRecordingStorage::choices).orEmpty()
-    actual fun usableSpaceAt(path: String): Long = storage()?.free(path) ?: 0
-    actual fun sameRecordingStorage(a: String, b: String): Boolean = storage()?.sameRoot(a, b) == true
+    actual fun storageChoices(): List<RecordingStorageChoice> = appContext?.let(AndroidRecordingStorage::choices).orEmpty() +
+        RecordingDocumentsAndroid.readyChoices()
+    actual fun usableSpaceAt(path: String): Long = if (RecordingDocumentFiles.attempt(path)) RecordingDocumentFiles.free(path) else storage()?.free(path) ?: 0
+    actual fun sameRecordingStorage(a: String, b: String): Boolean = if (RecordingDocumentFiles.attempt(a) || RecordingDocumentFiles.attempt(b))
+        RecordingDocumentFiles.sameRoot(a, b) else storage()?.sameRoot(a, b) == true
     actual suspend fun moveRecording(recording: LiveTvRecording, destinationId: String, current: () -> Boolean,
         progress: (Long, Long) -> Unit, publish: (String) -> Boolean): RecordingMoveResult = withContext(Dispatchers.IO) {
-        ManagedRecordingMove(checkNotNull(storage())).move(recording, destinationId, current, progress, publish)
+        if (RecordingDocumentFiles.attempt(recording.dir) || RecordingDocumentIds.root(destinationId))
+            RecordingDocumentMoves.move(context = checkNotNull(appContext), recording, destinationId, current, progress, publish)
+        else ManagedRecordingMove(checkNotNull(storage())).move(recording, destinationId, current, progress, publish)
     }
 
-    actual fun listRecordingDirs(): List<String> = storage()?.directories().orEmpty()
+    actual fun listRecordingDirs(): List<String> = storage()?.directories().orEmpty() +
+        if (appContext != null) RecordingDocumentFiles.directories() else emptyList()
 
     actual fun ownsRecordingDirectory(path: String, id: String): Boolean =
-        storage()?.owns(path, id) == true
+        if (RecordingDocumentFiles.attempt(path)) RecordingDocumentFiles.owns(path, id) else storage()?.owns(path, id) == true
 
-    actual fun readText(path: String): String? = File(path).takeIf { it.isFile }?.let { runCatching { it.readText() }.getOrNull() }
+    actual fun readText(path: String): String? = if (RecordingDocumentFiles.attempt(path)) RecordingDocumentFiles.readText(path)
+        else File(path).takeIf { it.isFile }?.let { runCatching { it.readText() }.getOrNull() }
 
     actual fun writeText(path: String, text: String) {
+        if (RecordingDocumentFiles.attempt(path)) { RecordingDocumentFiles.writeText(path, text); return }
         val f = File(path)
         f.parentFile?.mkdirs()
         val tmp = File(f.parentFile, f.name + ".tmp")
@@ -93,6 +101,7 @@ internal actual object RecordingPlatform {
     }
 
     actual fun replaceText(path: String, expected: String, text: String) {
+        if (RecordingDocumentFiles.attempt(path)) { RecordingDocumentFiles.writeText(path, text, expected); return }
         val file = File(path)
         val temp = File.createTempFile(".info-rename-", ".tmp", file.parentFile)
         try {
@@ -104,28 +113,35 @@ internal actual object RecordingPlatform {
         } finally { temp.delete() }
     }
 
-    actual fun exists(path: String): Boolean = File(path).exists()
+    actual fun exists(path: String): Boolean = if (RecordingDocumentFiles.attempt(path)) RecordingDocumentFiles.exists(path) else File(path).exists()
 
     actual fun deleteDir(path: String) {
+        if (RecordingDocumentFiles.attempt(path)) { check(RecordingDocumentFiles.delete(path, false) { true }); return }
         check(storage()?.owns(path, File(path).name) == true) { "Recording directory is not owned by this device" }
         File(path).deleteRecursively()
     }
 
-    actual fun dirSize(path: String): Long = runCatching { File(path).listFiles()?.sumOf { it.length() } ?: 0L }.getOrDefault(0L)
+    actual fun dirSize(path: String): Long = if (RecordingDocumentFiles.attempt(path)) RecordingDocumentFiles.dirSize(path)
+        else runCatching { File(path).listFiles()?.sumOf { it.length() } ?: 0L }.getOrDefault(0L)
 
-    actual fun fileSize(path: String): Long = File(path).takeIf { it.isFile }?.length() ?: 0L
+    actual fun fileSize(path: String): Long = if (RecordingDocumentFiles.attempt(path)) RecordingDocumentFiles.fileSize(path) else File(path).takeIf { it.isFile }?.length() ?: 0L
 
-    actual fun usableSpace(): Long = runCatching { (root() ?: appContext?.filesDir)?.usableSpace ?: Long.MAX_VALUE }.getOrDefault(Long.MAX_VALUE)
+    actual fun usableSpace(): Long {
+        val selected = com.nuvio.app.features.livetv.data.LiveTvPreferences.currentSettings().recordingStorage
+        if (RecordingDocumentIds.root(selected)) return RecordingDocumentsAndroid.cachedChoice(selected)?.takeIf { it.ready }?.freeBytes ?: 0
+        return runCatching { (root() ?: appContext?.filesDir)?.usableSpace ?: Long.MAX_VALUE }.getOrDefault(Long.MAX_VALUE)
+    }
 
-    actual fun playUrl(path: String): String = File(path).toURI().toString()
+    actual fun playUrl(path: String): String { check(!RecordingDocumentFiles.attempt(path)) { "Prepare this recording before playback" }; return File(path).toURI().toString() }
 
     @OptIn(kotlinx.coroutines.InternalCoroutinesApi::class)
     actual suspend fun download(url: String, headers: Map<String, String>, path: String, append: Boolean, shouldStop: () -> Boolean, mediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?, onProgress: (Long) -> Unit) =
         LiveChannelProbeLease.withMediaReader {
         withContext(Dispatchers.IO) {
+            val document = RecordingDocumentFiles.attempt(path)
+            if (document) RecordingDocumentCapturePlatform.check(path.substringBeforeLast('/'))
             val request = Request.Builder().url(url).apply { headers.forEach { (k, v) -> if (k.isNotBlank() && v.isNotBlank()) header(k, v) } }.get().build()
-            val target = File(path)
-            target.parentFile?.mkdirs()
+            val target = if (document) null else File(path).also { it.parentFile?.mkdirs() }
             val call = (mediaPolicy?.let(com.nuvio.app.features.livetv.stalker.StalkerMediaHttp::calls)
                 ?: com.nuvio.vpn.android.VpnHttpClient.wrap(http)).newCall(request)
             // The IO job owns its call through body consumption; cancellation must interrupt read().
@@ -164,9 +180,10 @@ internal actual object RecordingPlatform {
                             else "The provider returned an error page instead of video")
                     }
                     body.byteStream().use { input ->
-                        FileOutputStream(target, append).buffered(256 * 1024).use { out ->
+                        (if (document) RecordingDocumentCapturePlatform.output(path, append)
+                            else FileOutputStream(checkNotNull(target), append)).buffered(256 * 1024).use { out ->
                             val buf = ByteArray(64 * 1024)
-                            var total = if (append) target.length() else 0L
+                            var total = if (append) fileSize(path) else 0L
                             while (!shouldStop()) {
                                 val n = input.read(buf)
                                 if (n < 0) break
@@ -191,7 +208,6 @@ internal actual object RecordingPlatform {
                 throw IllegalStateException(describe(e), e)
             } finally { cancellation?.dispose() }
         }
-
         }
 
     private const val MAX_PLAYLIST_BYTES = 1024L * 1024
@@ -256,6 +272,7 @@ internal actual object RecordingPlatform {
             else am.setAndAllowWhileIdle(AlarmManager.RTC_WAKEUP, atMs, pending(context, id))
         }
     }
+
 
     actual fun cancelAlarm(id: String) {
         val context = appContext ?: return

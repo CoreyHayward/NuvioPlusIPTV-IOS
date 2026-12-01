@@ -31,6 +31,10 @@
         android:localeConfig="@xml/locale_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Nuvio">
+        <service
+            android:name="com.nuvio.app.features.livetv.record.documents.RecordingDocumentReadService"
+            android:exported="false"
+            android:foregroundServiceType="mediaPlayback" />
         <meta-data
             android:name="io.sentry.auto-init"
             android:value="false" />
