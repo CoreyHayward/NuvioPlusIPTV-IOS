@@ -1,7 +1,10 @@
 package com.nuvio.app.features.livetv.record
 
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.CPointer
+import kotlinx.cinterop.addressOf
 import kotlinx.cinterop.convert
+import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.delay
@@ -10,11 +13,8 @@ import kotlinx.coroutines.launch
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHTTPURLResponse
-import platform.Foundation.NSMutableData
 import platform.Foundation.NSMutableURLRequest
 import platform.Foundation.NSOperationQueue
-import platform.Foundation.NSString
-import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.NSURL
 import platform.Foundation.NSURLRequestReloadIgnoringLocalCacheData
 import platform.Foundation.NSURLResponse
@@ -31,6 +31,7 @@ import platform.posix.fclose
 import platform.posix.fflush
 import platform.posix.fopen
 import platform.posix.fwrite
+import platform.posix.memcpy
 import kotlin.concurrent.Volatile
 
 private const val RECORDING_CONNECT_TIMEOUT_SECONDS = 20.0
@@ -42,6 +43,7 @@ private const val STALKER_MEDIA_USER_AGENT =
     "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG250 stbapp ver: 2 rev: 250 Safari/533.3"
 private val STALKER_MEDIA_HEADERS = listOf("Authorization", "Cookie", "SN", "X-User-Agent", "Origin", "Referer")
 
+@OptIn(ExperimentalForeignApi::class)
 internal object IosRecordingHttp {
     suspend fun download(
         url: String,
@@ -101,7 +103,8 @@ private class IosRecordingTransfer(
     private val onProgress: (Long) -> Unit,
 ) : NSObject(), NSURLSessionDataDelegateProtocol {
     private val result = CompletableDeferred<IosRecordingTransferResult>()
-    private val textData = NSMutableData()
+    private val textChunks = mutableListOf<ByteArray>()
+    private var textLength = 0L
     private var session: NSURLSession? = null
     private var task: NSURLSessionDataTask? = null
     private var outputFile: CPointer<FILE>? = null
@@ -191,12 +194,19 @@ private class IosRecordingTransfer(
         if (requestError != null || fileError != null) return
         val count = didReceiveData.length.toLong()
         if (targetPath == null) {
-            if (textData.length.toLong() + count > MAX_PLAYLIST_BYTES) {
+            if (textLength + count > MAX_PLAYLIST_BYTES) {
                 fileError = IllegalStateException("The provider playlist is too large to read")
                 dataTask.cancel()
                 return
             }
-            textData.appendData(didReceiveData)
+            val chunk = ByteArray(count.toInt())
+            if (chunk.isNotEmpty()) {
+                chunk.usePinned { pinned ->
+                    memcpy(pinned.addressOf(0), didReceiveData.bytes, count.convert())
+                }
+                textChunks += chunk
+            }
+            textLength += count
             return
         }
 
@@ -261,7 +271,8 @@ private class IosRecordingTransfer(
             responseCode == null -> result.completeExceptionally(IllegalStateException("The provider did not return a response"))
             else -> {
                 val text = if (targetPath == null) {
-                    NSString.create(data = textData, encoding = NSUTF8StringEncoding) as? String
+                    runCatching { concatenate(textChunks).decodeToString(throwOnInvalidSequence = true) }
+                        .getOrNull()
                         ?: run {
                             result.completeExceptionally(IllegalStateException("The provider playlist could not be read"))
                             return
@@ -328,6 +339,16 @@ private fun sameOrigin(first: String, second: String): Boolean {
     val firstPort = firstUrl.port?.longLongValue ?: if (firstScheme == "https") 443L else 80L
     val secondPort = secondUrl.port?.longLongValue ?: if (secondScheme == "https") 443L else 80L
     return firstScheme == secondScheme && firstHost == secondHost && firstPort == secondPort
+}
+
+private fun concatenate(chunks: List<ByteArray>): ByteArray {
+    val result = ByteArray(chunks.sumOf { it.size })
+    var offset = 0
+    chunks.forEach { chunk ->
+        chunk.copyInto(result, offset)
+        offset += chunk.size
+    }
+    return result
 }
 
 private fun describe(error: platform.Foundation.NSError): String =

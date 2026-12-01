@@ -31,6 +31,7 @@ import platform.sqlite3.SQLITE_ROW
 import platform.sqlite3.sqlite3_bind_double
 import platform.sqlite3.sqlite3_bind_int64
 import platform.sqlite3.sqlite3_bind_null
+import platform.sqlite3.sqlite3_bind_text
 import platform.sqlite3.sqlite3_changes
 import platform.sqlite3.sqlite3_column_count
 import platform.sqlite3.sqlite3_column_double
@@ -48,7 +49,6 @@ import platform.sqlite3.sqlite3_prepare_v2
 import platform.sqlite3.sqlite3_reset
 import platform.sqlite3.sqlite3_step
 import platform.sqlite3.sqlite3_clear_bindings
-import platform.sqlite3.nuvio_sqlite3_bind_text_transient
 import platform.posix.memcpy
 
 @OptIn(ExperimentalForeignApi::class)
@@ -217,6 +217,8 @@ internal class IosSqliteSession(private val db: CPointer<sqlite3>) {
 internal class IosSqliteStatement(
     internal val pointer: CPointer<sqlite3_stmt>,
 ) {
+    private val textBuffers = mutableListOf<CPointer<ByteVar>>()
+
     fun bindAll(values: List<Any?>) {
         values.forEachIndexed { index, value -> bind(index + 1, value) }
     }
@@ -227,11 +229,14 @@ internal class IosSqliteStatement(
             is String -> {
                 val bytes = value.encodeToByteArray()
                 val native = nativeHeap.allocArray<ByteVar>(bytes.size.coerceAtLeast(1))
+                var retained = false
                 try {
                     if (bytes.isNotEmpty()) bytes.usePinned { memcpy(native, it.addressOf(0), bytes.size.toULong()) }
-                    nuvio_sqlite3_bind_text_transient(pointer, index, native.reinterpret(), bytes.size)
+                    textBuffers += native
+                    retained = true
+                    sqlite3_bind_text(pointer, index, native.reinterpret(), bytes.size, null)
                 } finally {
-                    nativeHeap.free(native.rawValue)
+                    if (!retained) nativeHeap.free(native.rawValue)
                 }
             }
             is Byte -> sqlite3_bind_int64(pointer, index, value.toLong())
@@ -258,6 +263,8 @@ internal class IosSqliteStatement(
 
     fun clearBindings() {
         val result = sqlite3_clear_bindings(pointer)
+        textBuffers.forEach { nativeHeap.free(it.rawValue) }
+        textBuffers.clear()
         if (result != SQLITE_OK && result != SQLITE_MISUSE) error("SQLite clear bindings failed ($result)")
     }
 }

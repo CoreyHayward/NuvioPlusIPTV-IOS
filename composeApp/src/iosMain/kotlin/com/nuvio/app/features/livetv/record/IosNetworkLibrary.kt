@@ -32,10 +32,12 @@ import platform.Foundation.NSNetService
 import platform.Foundation.NSNetServiceBrowser
 import platform.Foundation.NSNetServiceBrowserDelegateProtocol
 import platform.Foundation.NSNetServiceDelegateProtocol
-import platform.Foundation.NSObject
+import platform.darwin.NSObject
 import kotlin.concurrent.Volatile
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.seconds
+
+private class NetworkFolderException(message: String) : IllegalStateException(message)
 
 internal object IosNetworkLibrary {
     private val smb = IosSmbConnection()
@@ -456,7 +458,7 @@ internal object IosNetworkLibrary {
                     credentials = if (config.username.isBlank()) SmbCredentials.Anonymous else SmbCredentials(
                         username = config.username.trim(),
                         password = config.password,
-                        domain = config.domain.ifBlank { null },
+                        domain = config.domain.ifBlank { "" },
                     ),
                     config = smbConfig,
                 )
