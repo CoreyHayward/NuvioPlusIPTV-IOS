@@ -288,6 +288,12 @@ class LiveTvBackupFileTest {
             put(LiveTvKeys.epgOffset, int(0))
             put(LiveTvKeys.catchupShift, int(0))
             put(LiveTvKeys.cleanVodGroupNames, bool(false))
+            // Explicit backups include the existing encoder choice even when untouched.
+            put("device_settings_v1", str(buildJsonObject {
+                put("version", 1)
+                put("liveTv", buildJsonObject { put(LiveTvKeys.recordingOptimization, str("OFF")) })
+                put("playback", JsonObject(emptyMap()))
+            }.toString()))
         }
         assertEquals(canonical.keys, exported.keys)
         for (k in canonical.keys) {
@@ -297,7 +303,8 @@ class LiveTvBackupFileTest {
             if (k == LiveTvKeys.playlists) continue
             val va = a["v"]!!
             val vb = b["v"]!!
-            if (va is JsonArray) assertEquals(va.map { it.jsonPrimitive.content }.toSet(), (vb as JsonArray).map { it.jsonPrimitive.content }.toSet(), "set $k")
+            if (k == "device_settings_v1") assertEquals(parseObject(va.jsonPrimitive.content), parseObject(vb.jsonPrimitive.content), "device settings values")
+            else if (va is JsonArray) assertEquals(va.map { it.jsonPrimitive.content }.toSet(), (vb as JsonArray).map { it.jsonPrimitive.content }.toSet(), "set $k")
             else assertEquals(va, vb, "value of $k")
         }
         for (k in listOf("hidden_channels", "hidden_channels_p3", "sports", "sports_mine", "sports_mine_p3", "profile_seeded_p3", "parental_pin")) {
