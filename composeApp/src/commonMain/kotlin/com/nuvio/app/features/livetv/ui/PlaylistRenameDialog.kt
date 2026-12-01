@@ -25,7 +25,7 @@ import com.nuvio.app.features.profiles.ProfileState
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.action_save
-import nuvio.composeapp.generated.resources.livetv_calendar_phone_plans_failed
+import nuvio.composeapp.generated.resources.livetv_playlist_rename_error
 import nuvio.composeapp.generated.resources.livetv_field_name
 import nuvio.composeapp.generated.resources.livetv_rec_rename
 import org.jetbrains.compose.resources.stringResource
@@ -78,7 +78,7 @@ internal fun PlaylistRenameDialog(request: PlaylistRenameRequest, onDismiss: () 
     fun close() { request.present = false; onDismiss() }
     DialogSurface(onDismissRequest = ::close, title = stringResource(Res.string.livetv_rec_rename) + ": " + request.choice.name) {
         NuvioInputField(value = name, onValueChange = { name = it; failed = false }, placeholder = stringResource(Res.string.livetv_field_name))
-        if (failed) Text(stringResource(Res.string.livetv_calendar_phone_plans_failed),
+        if (failed) Text(stringResource(Res.string.livetv_playlist_rename_error),
             style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.danger)
         DialogButtons {
             DialogButton(text = stringResource(Res.string.action_cancel), onClick = ::close)

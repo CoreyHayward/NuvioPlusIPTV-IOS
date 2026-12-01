@@ -3188,4 +3188,5 @@
     <string name="livetv_rec_optimization_progress">Converting to HEVC · %1$d%%</string>
     <string name="livetv_rec_optimization_cancel">Cancel conversion</string>
     <string name="livetv_rec_optimization_retry">Retry HEVC conversion</string>
+    <string name="livetv_playlist_rename_error">Couldn't rename this playlist. Please try again.</string>
 </resources>
