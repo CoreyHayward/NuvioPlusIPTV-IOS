@@ -1608,6 +1608,17 @@ internal open class LiveTvPreferencesStore {
         p[my(LiveTvKeys.homeRows, id)] = transform(profileView(p, id).str(LiveTvKeys.homeRows))
     }
 
+    fun editHomeRows(expectedProfile: Int, transform: (String?) -> String): Boolean {
+        var accepted = false
+        edit { p ->
+            if (expectedProfile <= 0 || currentProfile != expectedProfile) return@edit
+            val destination = my(LiveTvKeys.homeRows, expectedProfile, groupsOf(p))
+            p[destination] = transform(profileView(p, expectedProfile).str(LiveTvKeys.homeRows))
+            accepted = true
+        }
+        return accepted
+    }
+
     // ---------- parental controls, reminders, quality, On Demand ----------
 
     fun setGroupLocked(groupId: String, locked: Boolean) = edit { p ->
