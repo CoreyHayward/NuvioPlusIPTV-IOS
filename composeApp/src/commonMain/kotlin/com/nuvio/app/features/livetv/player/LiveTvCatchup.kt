@@ -28,14 +28,15 @@ internal data class CatchupPlan(
  *  - the link asks for more than the show itself (up to [CONTINUE_MS] past its end, but not past
  *    what has aired), so a show that runs over keeps playing and the next show follows on;
  *  - Xtream links ask for HLS first unless this provider's HLS replays failed within the last
- *    week ([HLS_RETRY_MS]), in which case TS is asked for straight away.
+ *    day ([HLS_RETRY_MS]), in which case TS is asked for straight away; a catch-up format picked
+ *    for the playlist (Always HLS / Always TS) wins over both.
  */
 internal object LiveTvCatchup {
     /** How far past the end of a show a replay keeps going (into the next shows). */
     const val CONTINUE_MS = 3L * 60 * 60 * 1000
 
     /** How long catch-up sticks to TS on a provider whose HLS replays failed, before trying HLS again. */
-    const val HLS_RETRY_MS = 7L * 24 * 3_600_000L
+    const val HLS_RETRY_MS = 24L * 3_600_000L
 
     /** Whether [program] on [channel] can be replayed at [now] (it has started and is still in the archive). */
     fun isReplayable(channel: LiveChannel, program: EpgProgram, now: Long): Boolean =
@@ -66,9 +67,12 @@ internal object LiveTvCatchup {
             settings.epgOffsetMinutes * 60_000L - settings.catchupShiftMinutes * 60_000L -
             (playlist?.catchupShiftMinutes ?: 0) * 60_000L
 
-    /** Ask for HLS: the setting is on and this provider's HLS replays haven't failed lately. */
-    fun preferHls(settings: LiveTvSettings, playlist: PlaylistSource?, now: Long): Boolean =
-        settings.catchupPreferHls && now - (playlist?.catchupNoHlsSince ?: 0L) > HLS_RETRY_MS
+    /** Ask for HLS: the playlist's picked catch-up format, else the setting is on and this provider's HLS replays haven't failed lately. */
+    fun preferHls(settings: LiveTvSettings, playlist: PlaylistSource?, now: Long): Boolean = when (playlist?.catchupFormat) {
+        "hls" -> true
+        "ts" -> false
+        else -> settings.catchupPreferHls && now - (playlist?.catchupNoHlsSince ?: 0L) > HLS_RETRY_MS
+    }
 
     /** The replay window for [program] starting [offsetMs] into it: its start (plus the offset) to [CONTINUE_MS] past its end, never past what has aired. */
     fun window(program: EpgProgram, offsetMs: Long, now: Long): Pair<Long, Long> {

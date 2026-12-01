@@ -9,6 +9,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 - VPN (from bArKEr): playlist, guide and On Demand updates (manual and scheduled, Xtream, M3U and add-on lists) now go through the VPN when it covers your streams, like on the TV. If the VPN can't connect, the update stops instead of going around it
+- Catch-up no longer gets stuck loading slowly on some providers: one failed replay no longer switches a provider to its slower kind of link for good, and the app keeps trying the faster kind. Each playlist's menu in Live TV settings has a new Catch-up format option (Automatic / Always HLS / Always TS), and switching Prefer HLS on makes every playlist try HLS again
 
 ## Recordings
 - Catch-up saves that fail because the phone is out of space now say so straight away, instead of quietly trying again every half hour

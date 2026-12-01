@@ -404,6 +404,7 @@ internal object LiveTvCodec {
                     serverTimezone = o.optString("serverTimezone"),
                     catchupTimezone = o.optString("catchupTimezone"),
                     catchupNoHlsSince = o.optLong("catchupNoHlsSince", 0L),
+                    catchupFormat = o.optString("catchupFormat"),
                     logoSource = o.optString("logoSource").ifBlank { "playlist" },
                     guideShiftMinutes = o.optInt("guideShiftMinutes"),
                     catchupShiftMinutes = o.optInt("catchupShiftMinutes"),
@@ -446,6 +447,7 @@ internal object LiveTvCodec {
                 put("serverTimezone", s.serverTimezone)
                 put("catchupTimezone", s.catchupTimezone)
                 put("catchupNoHlsSince", s.catchupNoHlsSince)
+                if (s.catchupFormat.isNotBlank()) put("catchupFormat", s.catchupFormat)
                 put("logoSource", s.logoSource)
                 put("guideShiftMinutes", s.guideShiftMinutes)
                 put("catchupShiftMinutes", s.catchupShiftMinutes)
@@ -651,6 +653,15 @@ internal open class LiveTvPreferencesStore {
         runCatching { seedProfile(_profile.value) }
         runCatching { turnOnPlaylistGroupsOnce() }
         runCatching { moveTimeShiftsToSources() }
+        // Once, after updating: forget the "HLS doesn't work here" learned before (one failed
+        // replay was enough, and it never wore off), so stuck devices get HLS back.
+        runCatching {
+            val relearn = "catchup_hls_relearn_1"
+            if (_device.value.bool(relearn) != true) {
+                forgetLearnedCatchupHls(null)
+                editDevice { it[relearn] = true }
+            }
+        }
     }
 
     /**
@@ -1644,6 +1655,25 @@ internal open class LiveTvPreferencesStore {
             if (m[playlistId] == form) return@editDevice
             m[playlistId] = form
             p[CATCHUP_LINKS_KEY] = LiveTvCodec.encodeStringMap(m)
+        }
+    }
+
+    /**
+     * Forgets what was learned about HLS catch-up (the "HLS failed here" time and a remembered
+     * plain HLS/TS link kind) for one playlist, or every playlist when [playlistId] is null.
+     * Other link kinds (php, other clock…) are kept: they're about how the provider's links look.
+     */
+    fun forgetLearnedCatchupHls(playlistId: String?) {
+        editDevice { p ->
+            val m = LiveTvCodec.decodeStringMap(p.str(CATCHUP_LINKS_KEY)).toMutableMap()
+            val drop = m.filter { (id, form) -> (playlistId == null || id == playlistId) && (form.startsWith("hls") || form.startsWith("ts")) }.keys
+            if (drop.isNotEmpty()) {
+                drop.forEach { m.remove(it) }
+                p[CATCHUP_LINKS_KEY] = LiveTvCodec.encodeStringMap(m)
+            }
+        }
+        if (currentPlaylists().any { (playlistId == null || it.id == playlistId) && it.catchupNoHlsSince != 0L }) updatePlaylists { l ->
+            l.map { if ((playlistId == null || it.id == playlistId) && it.catchupNoHlsSince != 0L) it.copy(catchupNoHlsSince = 0L) else it }
         }
     }
 

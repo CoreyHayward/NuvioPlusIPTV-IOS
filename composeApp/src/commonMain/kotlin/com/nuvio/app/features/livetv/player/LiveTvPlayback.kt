@@ -111,6 +111,9 @@ internal object LiveTvPlayback {
     /** TS catch-up links being tried because the HLS one failed: URL -> playlist id. */
     private val hlsFailedOn = HashMap<String, String>()
 
+    /** Playlist id -> the shows HLS catch-up failed on (while TS worked) in this app run. */
+    private val hlsFailedShows = HashMap<String, MutableSet<String>>()
+
     /** Playlists already told this run that their server's time zone is unknown (one notice each). */
     private val zoneWarned = HashSet<String>()
 
@@ -383,7 +386,11 @@ internal object LiveTvPlayback {
         // The kind of link that worked last time on this provider goes first, so a skip or a
         // second replay doesn't wait on links the provider never answers.
         loadCatchupForms()
-        val links = CatchupUrlBuilder.preferForm(plan.url, plan.fallbacks, synchronized(lock) { catchupForms[channel.sourceId] })
+        // A remembered plain TS link never goes ahead of HLS when HLS is wanted: that kept
+        // providers on (often much slower) TS for good after one failed HLS replay.
+        val remembered = synchronized(lock) { catchupForms[channel.sourceId] }
+            ?.takeUnless { it.startsWith("ts") && LiveTvCatchup.isHlsTimeshift(plan.url) }
+        val links = CatchupUrlBuilder.preferForm(plan.url, plan.fallbacks, remembered)
         val req = catchupRequest(channel, links.first())
         synchronized(lock) {
             backupTried.clear()
@@ -449,11 +456,27 @@ internal object LiveTvPlayback {
         }
         if (LiveTvCatchup.isTsTimeshift(url)) {
             val failedHls = synchronized(lock) { hlsFailedOn.remove(url) } != null
-            if (failedHls) {
-                val now = LiveTvClock.nowMs()
-                LiveTvPreferences.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = now) else it } }
+            // Only after HLS failed on two different shows: one failure (a hiccup, the provider
+            // turning away a second connection while a catch-up recording downloads) used to switch
+            // the provider to TS, which some providers send far slower. Never when the playlist's
+            // catch-up format is picked.
+            val auto = LiveTvPreferences.currentPlaylists().firstOrNull { it.id == sourceId }?.catchupFormat.isNullOrBlank()
+            if (failedHls && auto) {
+                val second = synchronized(lock) {
+                    val shows = hlsFailedShows.getOrPut(sourceId) { HashSet() }
+                    shows += ctx.program.title
+                    (shows.size >= 2).also { if (it) shows.clear() }
+                }
+                if (second) {
+                    com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Catch-up: this provider doesn't do HLS replays; using TS for the next day")
+                    val now = LiveTvClock.nowMs()
+                    LiveTvPreferences.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = now) else it } }
+                } else {
+                    com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Catch-up: HLS didn't work for this replay; played as TS (HLS still tried first next time)")
+                }
             }
         } else if (LiveTvCatchup.isHlsTimeshift(url)) {
+            synchronized(lock) { hlsFailedShows.remove(sourceId) }
             if (LiveTvPreferences.currentPlaylists().any { it.id == sourceId && it.catchupNoHlsSince > 0L }) {
                 LiveTvPreferences.updatePlaylists { l -> l.map { if (it.id == sourceId) it.copy(catchupNoHlsSince = 0L) else it } }
             }

@@ -49,10 +49,17 @@ data class PlaylistSource(
     val catchupTimezone: String = "",
     /**
      * Xtream: when catch-up as HLS (.m3u8) last failed on this provider while TS worked (0: HLS
-     * fine). For a week after, catch-up asks for TS straight away (saves a failed try on every
-     * replay); then HLS is tried again, in case the provider has added it.
+     * fine). Set only after HLS failed on two different replays. For a day after, catch-up asks
+     * for TS straight away (saves a failed try on every replay); then HLS is tried again.
+     * Not used when [catchupFormat] is picked.
      */
     val catchupNoHlsSince: Long = 0L,
+    /**
+     * The kind of catch-up link picked for this playlist in its settings: "" = Automatic (the app
+     * works it out), "hls" = always HLS first, "ts" = always TS. Picking one clears what the app
+     * had worked out ([catchupNoHlsSince], the remembered link kind).
+     */
+    val catchupFormat: String = "",
     /**
      * Where channel logos come from: "playlist" (the playlist's own, the guide's when the
      * playlist has none) or "epg" (the guide's, the playlist's when the guide has none).

@@ -172,6 +172,8 @@ import nuvio.composeapp.generated.resources.livetv_catchup_prefer_hls_descriptio
 import nuvio.composeapp.generated.resources.livetv_catchup_shift
 import nuvio.composeapp.generated.resources.livetv_catchup_shift_description
 import nuvio.composeapp.generated.resources.livetv_catchup_shift_none
+import nuvio.composeapp.generated.resources.livetv_catchup_format
+import nuvio.composeapp.generated.resources.livetv_catchup_format_always
 import nuvio.composeapp.generated.resources.livetv_catchup_zone
 import nuvio.composeapp.generated.resources.livetv_catchup_zone_automatic
 import nuvio.composeapp.generated.resources.livetv_catchup_zone_description
@@ -1016,7 +1018,11 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     description = stringResource(Res.string.livetv_catchup_prefer_hls_description),
                     checked = settings.catchupPreferHls,
                     isTablet = isTablet,
-                    onCheckedChange = { on -> update { it.copy(catchupPreferHls = on) } },
+                    onCheckedChange = { on ->
+                        update { it.copy(catchupPreferHls = on) }
+                        // On: every playlist tries HLS again on its next replay.
+                        if (on) LiveTvPreferences.forgetLearnedCatchupHls(null)
+                    },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 // Catch-up and guide time shifts are set on each playlist and guide (their menus).
@@ -1583,6 +1589,19 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                 // Portal archives use provider programme IDs; their date parsing uses the portal configuration's time zone.
                 if (d.source.isStalker || d.source.isAddon) null else
                     stringResource(Res.string.livetv_catchup_zone) + ": " + catchupZoneLabel(d.source) to { dialog = LiveDialog.CatchupZone(d.source) },
+                // Which kind of replay link to ask for: Automatic (the app works it out), or HLS / TS
+                // always, for when the app gets it wrong. Picking one starts it fresh.
+                if (d.source.isStalker || d.source.isAddon) null else
+                    stringResource(Res.string.livetv_catchup_format) + ": " + when (d.source.catchupFormat) {
+                        "hls" -> stringResource(Res.string.livetv_catchup_format_always, "HLS")
+                        "ts" -> stringResource(Res.string.livetv_catchup_format_always, "TS")
+                        else -> stringResource(Res.string.livetv_catchup_zone_automatic)
+                    } to {
+                        val next = when (d.source.catchupFormat) { "" -> "hls"; "hls" -> "ts"; else -> "" }
+                        LiveTvPreferences.updatePlaylists { l -> l.map { if (it.id == d.source.id) it.copy(catchupFormat = next) else it } }
+                        LiveTvPreferences.forgetLearnedCatchupHls(d.source.id)
+                        close()
+                    },
                 // Add-on lists: their channels get listings by channel name; off when the matches are wrong.
                 if (!d.source.isAddon) null else
                     stringResource(if (d.source.guideNameMatch) Res.string.livetv_addon_guide_matching_on else Res.string.livetv_addon_guide_matching_off) to {

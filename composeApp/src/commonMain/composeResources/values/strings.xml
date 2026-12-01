@@ -2813,6 +2813,8 @@
     <string name="livetv_catchup_shift_description">If replays start the show before (or after) the one you picked, move the time asked for by that much. Example: it plays the show an hour earlier, set +1 h.</string>
     <string name="livetv_catchup_shift_none">None</string>
     <string name="livetv_catchup_zone">Catch-up time zone</string>
+    <string name="livetv_catchup_format">Catch-up format</string>
+    <string name="livetv_catchup_format_always">Always %1$s</string>
     <string name="livetv_catchup_zone_description">The clock %1$s keeps its replays on. Automatic finds it from the provider. If replays play a different show, pick the time zone whose clock matches the provider's.</string>
     <string name="livetv_catchup_zone_automatic">Automatic</string>
     <string name="livetv_catchup_zone_found">Automatic (%1$s)</string>

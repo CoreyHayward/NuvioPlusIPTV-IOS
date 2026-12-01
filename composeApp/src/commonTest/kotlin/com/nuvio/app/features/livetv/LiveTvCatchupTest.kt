@@ -84,13 +84,16 @@ class LiveTvCatchupTest {
     }
 
     @Test
-    fun hlsIsSkippedForAWeekAfterItFailedOnAProvider() {
+    fun hlsIsSkippedForADayAfterItFailedOnAProvider() {
         val s = LiveTvSettings(catchupPreferHls = true)
         val pl = PlaylistSource(id = "pl", name = "P", url = "", xtreamServer = "http://host")
         assertTrue(LiveTvCatchup.preferHls(s, pl, now))
-        assertFalse(LiveTvCatchup.preferHls(s, pl.copy(catchupNoHlsSince = now - day), now))
-        assertTrue(LiveTvCatchup.preferHls(s, pl.copy(catchupNoHlsSince = now - 8 * day), now))
+        assertFalse(LiveTvCatchup.preferHls(s, pl.copy(catchupNoHlsSince = now - day / 2), now))
+        assertTrue(LiveTvCatchup.preferHls(s, pl.copy(catchupNoHlsSince = now - 2 * day), now))
         assertFalse(LiveTvCatchup.preferHls(s.copy(catchupPreferHls = false), pl, now))
+        // A picked catch-up format wins over both.
+        assertTrue(LiveTvCatchup.preferHls(s.copy(catchupPreferHls = false), pl.copy(catchupFormat = "hls", catchupNoHlsSince = now), now))
+        assertFalse(LiveTvCatchup.preferHls(s, pl.copy(catchupFormat = "ts"), now))
     }
 
     @Test
