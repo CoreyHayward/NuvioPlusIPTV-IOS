@@ -143,6 +143,9 @@ internal fun OnDemandScreen(
     var browseOptions by remember { mutableStateOf(false) }
     var selected by remember { mutableStateOf<VodItem?>(null) }
     val listState = rememberLazyListState()
+    // Tidy View's open folder (genre, director, list); kept here so the Movies/Series chips can follow it.
+    var tidyFolder by rememberSaveable { mutableStateOf<String?>(null) }
+    LaunchedEffect(user.vodTidy) { if (!user.vodTidy) tidyFolder = null }
 
     val categories by produceState(emptyList<VodCategory>(), vodKind, version) {
         value = OnDemandRepository.categories(vodKind)
@@ -199,7 +202,12 @@ internal fun OnDemandScreen(
                 }
             },
         )
-        Row(
+        // Inside a Tidy folder the switch only shows when that folder has both movies and series.
+        val folderOpen = tidyFolder.takeIf { user.vodTidy }
+        val folderKinds by produceState<Set<VodKind>?>(null, folderOpen, playlistId, version, user, settings, unlocked) {
+            value = folderOpen?.let { tidyFolderKinds(it, playlistId) }
+        }
+        if (folderOpen == null || (folderKinds?.size ?: 0) > 1) Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s6),
             horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
         ) {
@@ -278,7 +286,8 @@ internal fun OnDemandScreen(
                 }
                 }
                 if (user.vodTidy) {
-                    OnDemandTidyContent(vodKind, playlistId, onItem = { selected = it }, modifier = Modifier.fillMaxSize())
+                    OnDemandTidyContent(vodKind, playlistId, onItem = { selected = it },
+                        folder = tidyFolder, onFolder = { tidyFolder = it }, modifier = Modifier.fillMaxSize())
                 } else LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),

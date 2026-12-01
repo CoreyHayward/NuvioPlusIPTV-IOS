@@ -37,7 +37,6 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -108,7 +107,8 @@ internal fun OnDemandTidyOptionsContent() {
 
 @Composable
 internal fun OnDemandTidyContent(
-    kind: VodKind, playlist: String?, onItem: (VodItem) -> Unit, modifier: Modifier = Modifier,
+    kind: VodKind, playlist: String?, onItem: (VodItem) -> Unit,
+    folder: String?, onFolder: (String?) -> Unit, modifier: Modifier = Modifier,
 ) {
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -122,23 +122,21 @@ internal fun OnDemandTidyContent(
     }
     // produceState can retain its old value until the new producer starts. Do not render it.
     val current = scope?.takeIf { OnDemandRepository.tidyCatalog.isCurrent(it) }
-    // The open folder lives out here so switching Movies/Series (or entering the PIN, which
-    // rebuilds the scope) keeps it open. Directors are movies only, so Series closes them.
-    var folder by rememberSaveable { mutableStateOf<String?>(null) }
-    LaunchedEffect(kind) { if (kind == VodKind.SERIES && folder?.startsWith("dir") == true) folder = null }
+    // The open folder is kept by the screen, so switching Movies/Series (or entering the PIN,
+    // which rebuilds the scope) keeps it open.
     if (current == null) {
         val open = folder
         if (open != null) {
-            PlatformBackHandler(enabled = true) { folder = null }
+            PlatformBackHandler(enabled = true) { onFolder(null) }
             Column(modifier) {
-                TidyFolderHeader(tidyFolderTitle(open, null), onBack = { folder = null })
+                TidyFolderHeader(tidyFolderTitle(open, null), onBack = { onFolder(null) })
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { NuvioLoadingIndicator() }
             }
         } else LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
             item { TidyMessage(Res.string.livetv_vod_tidy_loading) }
         }
     } else key(current) {
-        OnDemandTidySession(current, onItem, modifier, folder = folder, onFolder = { folder = it })
+        OnDemandTidySession(current, onItem, modifier, folder = folder, onFolder = onFolder)
     }
 }
 
@@ -148,6 +146,20 @@ private fun TidyFolderHeader(title: String, onBack: () -> Unit) {
         IconButton(onClick = onBack) { Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.action_back)) }
         Text(title, style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
+}
+
+/**
+ * Which of Movies/Series an open Tidy folder has, so the screen only offers the switch when
+ * both exist: directors are movies only; a genre needs titles of that kind in the picked playlists.
+ */
+internal suspend fun tidyFolderKinds(folder: String, playlist: String?): Set<VodKind> = when {
+    folder.startsWith("dir") -> setOf(VodKind.MOVIE)
+    folder.startsWith("genre:") -> folder.removePrefix("genre:").let { key ->
+        VodKind.entries.filterTo(HashSet()) { k ->
+            runCatching { key in OnDemandRepository.tidyCatalog.genres(OnDemandRepository.tidyScope(k, playlist)) }.getOrDefault(false)
+        }
+    }
+    else -> VodKind.entries.toSet()
 }
 
 /** Folder page title; [directorName] is only known once the page has loaded. */
