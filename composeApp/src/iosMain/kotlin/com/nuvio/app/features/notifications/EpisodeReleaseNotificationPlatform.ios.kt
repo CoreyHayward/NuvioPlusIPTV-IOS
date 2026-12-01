@@ -50,9 +50,9 @@ internal actual object EpisodeReleaseNotificationPlatform {
     actual suspend fun notificationsAuthorized(): Boolean = suspendCancellableCoroutine { continuation ->
         UNUserNotificationCenter.currentNotificationCenter().getNotificationSettingsWithCompletionHandler { settings ->
             val status = settings?.authorizationStatus
-            continuation.resume(
-                status == UNAuthorizationStatusAuthorized || status == UNAuthorizationStatusProvisional,
-            )
+            val allowed = status == UNAuthorizationStatusAuthorized || status == UNAuthorizationStatusProvisional
+            com.nuvio.app.features.livetv.record.IosRecordingNotifications.updateAuthorization(allowed)
+            continuation.resume(allowed)
         }
     }
 
@@ -60,6 +60,7 @@ internal actual object EpisodeReleaseNotificationPlatform {
         UNUserNotificationCenter.currentNotificationCenter().requestAuthorizationWithOptions(
             options = UNAuthorizationOptionAlert or UNAuthorizationOptionSound or UNAuthorizationOptionBadge,
         ) { granted, _ ->
+            com.nuvio.app.features.livetv.record.IosRecordingNotifications.updateAuthorization(granted)
             continuation.resume(granted)
         }
     }
