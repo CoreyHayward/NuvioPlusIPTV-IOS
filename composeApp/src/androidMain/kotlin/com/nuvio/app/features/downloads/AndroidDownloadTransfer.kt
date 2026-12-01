@@ -15,6 +15,8 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.Response
 import okhttp3.HttpUrl.Companion.toHttpUrl
+import com.nuvio.app.features.livetv.ondemand.PlaylistDownloadTarget
+import com.nuvio.app.features.livetv.ondemand.resolvePlaylistDownloadTarget
 
 internal val downloadHttpClient = OkHttpClient.Builder()
     .connectTimeout(60, TimeUnit.SECONDS)
@@ -55,8 +57,12 @@ internal suspend fun transferDownloadBytes(
 ): Long = coroutineScope {
     val activeCall = AtomicReference<Call?>()
     val transfer = async(Dispatchers.IO) {
+        var target: PlaylistDownloadTarget? = null
         try {
-            val http: Call.Factory = if (item.folder != null) {
+            target = resolvePlaylistDownloadTarget(item)
+            val sourceUrl = target?.url ?: item.sourceUrl
+            val sourceHeaders = target?.headers ?: item.sourceHeaders
+            val http: Call.Factory = target?.calls ?: if (item.folder != null) {
                 com.nuvio.vpn.android.VpnHttpClient.wrap(playlistDownloadClient(client, item))
             } else client
             var offset = if (item.folder != null && validator == null) 0L else existingBytes
@@ -64,8 +70,9 @@ internal suspend fun transferDownloadBytes(
 
             while (true) {
                 ensureActive()
-                val request = Request.Builder().url(item.sourceUrl).apply {
-                    item.sourceHeaders.forEach { (key, value) ->
+                target?.checkCurrent()
+                val request = Request.Builder().url(sourceUrl).apply {
+                    sourceHeaders.forEach { (key, value) ->
                         if (!key.equals("Range", true) && !key.equals("If-Range", true) &&
                             !key.equals("Accept-Encoding", true)) header(key, value)
                     }
@@ -105,8 +112,10 @@ internal suspend fun transferDownloadBytes(
                             val buffer = ByteArray(64 * 1024)
                             while (true) {
                                 ensureActive()
+                                target?.checkCurrent()
                                 val size = input.read(buffer)
                                 if (size == -1) break
+                                target?.checkCurrent()
                                 output.write(buffer, 0, size)
                                 downloaded += size
                                 onProgress(downloaded, totalBytes)
@@ -115,6 +124,7 @@ internal suspend fun transferDownloadBytes(
                         }
                     }
                     ensureActive()
+                    target?.checkCurrent()
                     if (totalBytes != null && downloaded != totalBytes) {
                         throw IOException("Download ended before all bytes were received")
                     }
@@ -126,7 +136,10 @@ internal suspend fun transferDownloadBytes(
         } catch (error: Exception) {
             // Closing a cancelled HTTP call throws IOException from its blocking read.
             ensureActive()
+            target?.checkCurrent()
             throw error
+        } finally {
+            target?.close()
         }
     }
     try {

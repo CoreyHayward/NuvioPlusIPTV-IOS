@@ -128,7 +128,6 @@ internal fun OnDemandTitleSheet(item: VodItem, actions: OnDemandActions, onDismi
     val watched = remember(item.uid, match, watchedState.watchedKeys) { OnDemandPlayback.isWatched(item, match) }
     val episodes = info?.episodes.orEmpty()
     val download = rememberPlaylistDownloadAction(item.uid, title, poster)
-        ?.takeIf { item.stalker == null && OnDemandRepository.playlist(item.playlistId)?.isStalker == false }
     val seasons = remember(episodes) { episodes.map { it.season }.distinct().sorted() }
     val shownSeason = season ?: seasons.firstOrNull()
 
@@ -211,7 +210,7 @@ internal fun OnDemandTitleSheet(item: VodItem, actions: OnDemandActions, onDismi
                                 val e = shown[i]
                                 val seen = remember(e, match, watchedState.watchedKeys) { OnDemandPlayback.isWatched(item, match, e) }
                                 EpisodeRow(e, seen, onPlay = { play(item, e) },
-                                    onDownload = if (download != null && e.stalker == null) ({ download(item.uid, e.id) }) else null,
+                                    onDownload = if (download != null) ({ download(item.uid, e.id) }) else null,
                                     onToggleWatched = { OnDemandPlayback.toggleWatched(item, match, e, LiveTvClock.nowMs()) })
                             }
                         }

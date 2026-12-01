@@ -601,7 +601,7 @@ internal object OnDemandRepository {
                     out += OnDemandSource(pl.name + if (ext.isNotBlank()) " · ${ext.uppercase()}" else "", url, headers,
                         item.displayTitle, item.year, pl.name, ext, providerTitle = item.name,
                         stalkerSourceId = pl.id.takeIf { pl.isStalker }, stalkerStream = item.stalker,
-                        downloadItemUid = item.uid.takeUnless { pl.isStalker })
+                        downloadItemUid = item.uid.takeIf { !pl.isStalker || playlistPortalDownloadsSupported() })
                 } else if (season != null && episode != null) {
                     val episodes = runCatching { info(item) }
                         .onFailure { if (it is kotlinx.coroutines.CancellationException) throw it }.getOrNull()?.episodes.orEmpty()
@@ -613,7 +613,7 @@ internal object OnDemandRepository {
                         episodeTag = "S" + season.toString().padStart(2, '0') + "E" + episode.toString().padStart(2, '0'),
                         providerTitle = item.name,
                         stalkerSourceId = pl.id.takeIf { pl.isStalker }, stalkerStream = ep.stalker,
-                        downloadItemUid = item.uid.takeUnless { pl.isStalker }, downloadEpisodeId = ep.id,
+                        downloadItemUid = item.uid.takeIf { !pl.isStalker || playlistPortalDownloadsSupported() }, downloadEpisodeId = ep.id,
                     )
                 }
             }
