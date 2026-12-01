@@ -35,9 +35,18 @@ internal data class LiveTvListState(
     val lockedGroupIds: Set<String> = emptySet(),
     private val guideStations: GuideStations? = null,
     private val backupEligible: Set<String> = emptySet(),
+    private val stationDisplay: List<LiveChannel>? = null,
+    private val stationRaw: List<LiveChannel>? = null,
 ) {
     fun guideRows(channels: List<LiveChannel>): List<LiveChannel> =
         guideStations?.rows(channels, backupEligible) ?: channels
+
+    /** Real grouped station membership, not name matching or a Sports-event surrogate. */
+    fun stationAlternatives(key: String): List<LiveChannel> =
+        guideStations?.alternatives(key, visible, backupEligible).orEmpty()
+
+    fun hasStationSources(display: List<LiveChannel>, raw: List<LiveChannel>): Boolean =
+        stationDisplay === display && stationRaw === raw
 }
 
 /**
@@ -98,6 +107,8 @@ internal object LiveTvViewState {
                 if (rows === sec.channels) sec else sec.copy(channels = rows, group = sec.group.copy(count = rows.size))
             },
             guideStations = st,
+            stationDisplay = display,
+            stationRaw = raw,
             backupEligible = backupEligible,
         )
     }

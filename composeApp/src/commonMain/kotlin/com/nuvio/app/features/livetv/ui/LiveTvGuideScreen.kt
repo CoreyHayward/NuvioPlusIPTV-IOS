@@ -111,6 +111,7 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_guide_check_action
 import nuvio.composeapp.generated.resources.action_close
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.livetv_guide
@@ -329,6 +330,7 @@ fun LiveTvGuideScreen(
         }
     }
     var detail by remember { mutableStateOf<Pair<LiveChannel, EpgProgram>?>(null) }
+    var stationToCheck by remember { mutableStateOf<LiveChannel?>(null) }
     LaunchedEffect(scheduledPrograms, programs, guideReadComplete, now) {
         val (channel, open) = detail ?: return@LaunchedEffect
         if (open.eventScheduleEstimatedEnd != null &&
@@ -536,7 +538,15 @@ fun LiveTvGuideScreen(
             },
             onReplay = if (LiveTvCatchup.isReplayable(channel, program, now)) ({ detail = null; onPlayCatchup(channel, program) }) else null,
             onOpenTitle = onOpenTitle?.let { open -> { type, id, name -> detail = null; open(type, id, name) } },
+            onCheckAlternatives = if (CurrentGuideStationProbeHost(channel.key).channels().size >= 2)
+                ({ detail = null; stationToCheck = channel }) else null,
         )
+    }
+    stationToCheck?.let { station ->
+        GuideStationChecksDialog(station, onDismiss = { stationToCheck = null }, onPlay = { selected ->
+            stationToCheck = null
+            onPlayChannel(selected, programs[selected.key]?.firstOrNull { it.isLive(now) }?.title)
+        })
     }
 }
 
@@ -895,6 +905,7 @@ internal fun ProgramDetailsDialog(
     onReplay: (() -> Unit)? = null,
     /** Find in Nuvio: opens the show's movie or series page ("movie"/"series", TMDB id, name). */
     onOpenTitle: ((type: String, tmdbId: Int, title: String) -> Unit)? = null,
+    onCheckAlternatives: (() -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val fromSchedule = program.eventScheduleEstimatedEnd != null
@@ -1035,6 +1046,7 @@ internal fun ProgramDetailsDialog(
         }
         DialogButtons {
             DialogButton(text = stringResource(Res.string.action_close), onClick = onDismiss)
+            if (onCheckAlternatives != null) DialogButton(text = stringResource(Res.string.livetv_guide_check_action), onClick = onCheckAlternatives)
             if (onReplay != null) {
                 DialogButton(
                     text = stringResource(if (program.isLive(now)) Res.string.livetv_watch_from_start else Res.string.livetv_replay),

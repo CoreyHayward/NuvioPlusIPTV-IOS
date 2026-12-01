@@ -3188,4 +3188,12 @@
     <string name="livetv_rec_optimization_progress">Converting to HEVC · %1$d%%</string>
     <string name="livetv_rec_optimization_cancel">Cancel conversion</string>
     <string name="livetv_rec_optimization_retry">Retry HEVC conversion</string>
+    <string name="livetv_guide_check_action">Check alternatives</string>
+    <string name="livetv_guide_check_intro">Checks briefly use your provider connection.</string>
+    <string name="livetv_guide_check_limit">Up to %1$d feeds, in your channel order.</string>
+    <string name="livetv_guide_check_deferred">Checks wait until playback and recording are idle.</string>
+    <string name="livetv_guide_check_no_alternatives">This station needs at least two visible feeds.</string>
+    <string name="livetv_guide_check_working">Working</string>
+    <string name="livetv_guide_check_checking">Checking…</string>
+    <string name="livetv_guide_check_unchecked">Not checked</string>
 </resources>
