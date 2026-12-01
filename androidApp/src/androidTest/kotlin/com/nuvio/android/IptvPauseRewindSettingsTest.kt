@@ -13,6 +13,8 @@ import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.settings.SettingsScreen
 import java.io.File
+import java.util.UUID
+import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Rule
 import org.junit.Test
@@ -84,6 +86,49 @@ class IptvPauseRewindSettingsTest {
             toggle(master).assertIsOn()
         } finally {
             setToggle(master, wasOn)
+        }
+    }
+
+    @Test fun realAndroidPlaylistReplacementKeepsConcurrentReadersOnCompleteVersions() {
+        val context = InstrumentationRegistry.getInstrumentation().targetContext
+        val base = File(context.cacheDir, "iptv-playlist-${UUID.randomUUID()}").apply { check(mkdir()) }
+        val target = File(base, "index.m3u8")
+        val old = "#EXTM3U\n" + "#EXTINF:2.000,\nold.ts\n".repeat(100)
+        val next = "#EXTM3U\n" + "#EXTINF:2.000,\nnew.ts\n".repeat(100)
+        val writer = Class.forName("com.nuvio.app.features.livetv.player.LivePlaylistWriter")
+        val instance = writer.getField("INSTANCE").get(null)
+        val write = writer.getDeclaredMethod("write", File::class.java, kotlin.jvm.functions.Function1::class.java)
+        fun publish(text: String) {
+            val content: (java.io.Writer) -> Unit = { it.write(text) }
+            write.invoke(instance, target, content)
+        }
+        val running = java.util.concurrent.atomic.AtomicBoolean(true)
+        val failure = java.util.concurrent.atomic.AtomicReference<Throwable?>()
+        val reads = java.util.concurrent.atomic.AtomicInteger()
+        val started = java.util.concurrent.CountDownLatch(1)
+        publish(old)
+        val reader = Thread({
+            try {
+                while (running.get()) {
+                    val text = target.readText()
+                    check(text == old || text == next) { "Reader observed a partial playlist" }
+                    reads.incrementAndGet(); started.countDown()
+                }
+            } catch (error: Throwable) { failure.set(error); started.countDown() }
+        }, "owned-playlist-reader").apply { isDaemon = true; start() }
+        try {
+            assertTrue(started.await(3, java.util.concurrent.TimeUnit.SECONDS))
+            repeat(100) { publish(if (it % 2 == 0) next else old) }
+            running.set(false); reader.join(3_000)
+            assertFalse(reader.isAlive)
+            failure.get()?.let { throw AssertionError("Native playlist reader failed", it) }
+            assertTrue(reads.get() > 0)
+            assertTrue(target.readText() == old)
+        } finally {
+            running.set(false); reader.join(3_000)
+            check(!reader.isAlive)
+            check(base.parentFile.canonicalFile == context.cacheDir.canonicalFile)
+            base.deleteRecursively()
         }
     }
 
