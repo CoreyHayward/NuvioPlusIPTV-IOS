@@ -6,6 +6,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
+import com.nuvio.app.features.livetv.record.RecordingStorageSelection
 
 /** Hardware and local-storage choices travel only in a deliberate device-settings backup. */
 internal object DeviceLocalSettingsBackup {
@@ -16,8 +17,12 @@ internal object DeviceLocalSettingsBackup {
         val raw = value["v"] as? JsonPrimitive ?: return false
         return when (base(key)) {
             LiveTvKeys.recordingOptimization -> value["t"] == JsonPrimitive("str") && raw.isString && raw.content in setOf("OFF", "HEVC")
+            LiveTvKeys.recordingStorage -> key == LiveTvKeys.recordingStorage && value["t"] == JsonPrimitive("str") &&
+                raw.isString && RecordingStorageSelection.normalize(raw.content) == raw.content
             in booleans -> value["t"] == JsonPrimitive("b") && !raw.isString && raw.booleanOrNull != null
             LiveTvKeys.timeshiftMinutes -> value["t"] == JsonPrimitive("i") && !raw.isString && raw.intOrNull?.let { it in 1..30 } == true
+            LiveTvKeys.recordingKeepDays -> key == LiveTvKeys.recordingKeepDays && value["t"] == JsonPrimitive("i") &&
+                !raw.isString && raw.intOrNull in LiveTvKeys.RECORDING_RETENTION_DAYS
             else -> false
         }
     }
@@ -79,7 +84,7 @@ internal object DeviceLocalSettingsBackup {
             ("liveTv" to JsonObject(payload.optJSONObject("liveTv")!! + prior))))))
     }
 
-    fun export(data: JsonObject, local: Map<String, PrefValue>, mode: String): JsonObject {
+    fun export(data: JsonObject, local: Map<String, PrefValue>, mode: String, retentionDays: Int = 0): JsonObject {
         val payload = container(data) ?: buildJsonObject {
             put("version", 1); put("liveTv", JsonObject(emptyMap())); put("playback", JsonObject(emptyMap()))
         }
@@ -91,21 +96,31 @@ internal object DeviceLocalSettingsBackup {
                 is PrefValue.Int -> buildJsonObject { put("t", "i"); put("v", value.value) }
                 else -> null
             }
-            if (valid(key, encoded)) live[key] = encoded!!
+            if (key != LiveTvKeys.recordingKeepDays && valid(key, encoded)) live[key] = encoded!!
         }
         // Defaults must be explicit so restoring Off/Never disables an enabled receiving device.
         live[LiveTvKeys.recordingOptimization] = buildJsonObject { put("t", "str"); put("v", mode) }
+        live[LiveTvKeys.recordingStorage] = buildJsonObject {
+            put("t", "str"); put("v", RecordingStorageSelection.normalize((local[LiveTvKeys.recordingStorage] as? PrefValue.Str)?.value))
+        }
         for (key in booleans) live[key] = buildJsonObject { put("t", "b"); put("v", (local[key] as? PrefValue.Bool)?.value ?: false) }
         live[LiveTvKeys.timeshiftMinutes] = buildJsonObject {
             put("t", "i"); put("v", ((local[LiveTvKeys.timeshiftMinutes] as? PrefValue.Int)?.value ?: 10).coerceIn(1, 30))
+        }
+        live[LiveTvKeys.recordingKeepDays] = buildJsonObject {
+            put("t", "i"); put("v", retentionDays.takeIf { it in LiveTvKeys.RECORDING_RETENTION_DAYS } ?: 0)
         }
         return JsonObject(data + (DeviceSettingsBackupCompatibility.KEY to entry(JsonObject(payload +
             ("liveTv" to JsonObject(live))))))
     }
 }
 
-internal fun LiveTvPreferencesStore.withDeviceSettingsBackup(data: JsonObject): JsonObject =
-    DeviceLocalSettingsBackup.export(data, rawData.value, currentSettings().recordingOptimization)
+internal fun LiveTvPreferencesStore.withDeviceSettingsBackup(data: JsonObject): JsonObject {
+    val settings = currentSettings()
+    val confirmed = (rawDevice.value["recording_retention_confirmed_days"] as? PrefValue.Int)?.value
+    return DeviceLocalSettingsBackup.export(data, rawData.value, settings.recordingOptimization,
+        settings.recordingKeepDays.takeIf { it == confirmed } ?: 0)
+}
 
 internal fun LiveTvPreferencesStore.exportForBackup(): JsonObject = withDeviceSettingsBackup(exportForSync())
 

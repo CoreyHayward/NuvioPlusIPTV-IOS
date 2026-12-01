@@ -19,9 +19,18 @@ internal expect object RecordingPlatform {
 
     /** The folder recordings live in (each in a folder of its own). Empty when the platform has none. */
     fun recordingsRoot(): String
+    /** Mounted app-managed destinations; network capture still uses internal staging. */
+    fun storageChoices(): List<RecordingStorageChoice>
+    fun usableSpaceAt(path: String): Long
+    fun sameRecordingStorage(a: String, b: String): Boolean
+    suspend fun moveRecording(recording: LiveTvRecording, destinationId: String, current: () -> Boolean,
+        progress: (Long, Long) -> Unit, publish: (String) -> Boolean): RecordingMoveResult
 
     /** Every recording folder under the root (absolute paths). */
     fun listRecordingDirs(): List<String>
+
+    /** A real owned child of this device's recording root, never an offline/shared/linked folder. */
+    fun ownsRecordingDirectory(path: String, id: String): Boolean
 
     fun readText(path: String): String?
     fun writeText(path: String, text: String)

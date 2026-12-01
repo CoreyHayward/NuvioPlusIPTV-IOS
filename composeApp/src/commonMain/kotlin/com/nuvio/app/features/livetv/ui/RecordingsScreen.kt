@@ -8,6 +8,11 @@ import com.nuvio.app.features.livetv.record.OfflineRecordings
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.verticalScroll
 import com.nuvio.app.features.livetv.record.RecordingOptimization
+import com.nuvio.app.features.livetv.record.RecordingMoves
+import androidx.compose.material.icons.filled.Bookmark
+import nuvio.composeapp.generated.resources.livetv_rec_keep_forever
+import nuvio.composeapp.generated.resources.livetv_rec_kept_forever
+import nuvio.composeapp.generated.resources.livetv_rec_keep_error
 import nuvio.composeapp.generated.resources.livetv_rec_optimization_progress
 import nuvio.composeapp.generated.resources.livetv_rec_optimization_cancel
 import nuvio.composeapp.generated.resources.livetv_rec_optimization_retry
@@ -211,6 +216,8 @@ internal fun RecordingsScreen(
     onOpenSettings: () -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
+    RememberRecordingStorageScreen()
+    val moveState by RecordingMoves.state.collectAsStateWithLifecycle()
     val recordings by remember { LiveTvRecordingScheduler.start(); LiveTvRecorder.recordings }.collectAsStateWithLifecycle()
     val schedules by LiveTvRecordingScheduler.schedules.collectAsStateWithLifecycle()
     val series by LiveTvRecordingScheduler.series.collectAsStateWithLifecycle()
@@ -303,7 +310,7 @@ internal fun RecordingsScreen(
             poster = rememberRecordingPoster(openShow.title, newest.channelName),
             statusLines = sourceLines.mapNotNull { (key, value) -> value?.let { key to it } }.toMap(),
             networkWarning = awayText.takeIf { netAway && openShow.episodes.any { NetworkLibrary.isNetwork(it) && entryFor(it).source !in downloads.ready } },
-            deleteEnabled = !deletingShow,
+            deleteEnabled = !deletingShow && !moveState.active,
             modifier = modifier,
             onPlay = ::play,
             onMenu = { sheet = it },
@@ -330,6 +337,7 @@ internal fun RecordingsScreen(
                 }
             },
         )
+        RecordingMoveProgress()
         // The network folder can't be reached: said even when its recordings were never listed
         // here (a blank list looked like the folder was empty).
         if (netAway) {
@@ -887,6 +895,8 @@ private fun RecordingSheet(
     val tokens = MaterialTheme.nuvio
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
+    var savingKeep by remember(rec.id) { mutableStateOf(false) }
+    val keepError = stringResource(Res.string.livetv_rec_keep_error)
     fun close(then: () -> Unit = {}) { scope.launch { dismissNuvioBottomSheet(sheetState) { onDismiss(); then() } } }
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12)) {
@@ -939,6 +949,25 @@ private fun RecordingSheet(
                 })
             }
         } else {
+            if (!rec.isRecording) {
+                NuvioBottomSheetActionRow(
+                    title = stringResource(if (rec.keepForever) Res.string.livetv_rec_kept_forever else Res.string.livetv_rec_keep_forever),
+                    icon = Icons.Filled.Bookmark,
+                    onClick = {
+                        if (!savingKeep) {
+                            savingKeep = true
+                            scope.launch {
+                                val problem = LiveTvRecorder.setKeepForever(rec, !rec.keepForever)
+                                savingKeep = false
+                                if (problem == null) close() else NuvioToastController.show("$keepError: $problem")
+                            }
+                        }
+                    },
+                )
+            }
+            if (rec.status == RecordingStatus.DONE && !NetworkUploads.isPending(rec)) {
+                RecordingMoveAction(listOf(rec), onStarted = { close() })
+            }
             val optimization by RecordingOptimization.state.collectAsStateWithLifecycle()
             val conversion = optimization[rec.id]
             conversion?.message?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8)) }
@@ -950,7 +979,8 @@ private fun RecordingSheet(
             if (rec.isRecording) {
                 NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_stop), icon = Icons.Filled.Stop, onClick = { LiveTvRecorder.stop(rec.id); close() })
             }
-            NuvioBottomSheetActionRow(title = stringResource(Res.string.action_delete), icon = Icons.Filled.Delete, onClick = { LiveTvRecorder.delete(rec.id); close() })
+            val move by RecordingMoves.state.collectAsStateWithLifecycle()
+            if (!move.active) NuvioBottomSheetActionRow(title = stringResource(Res.string.action_delete), icon = Icons.Filled.Delete, onClick = { LiveTvRecorder.delete(rec.id); close() })
         }
         Spacer(Modifier.height(NuvioTokens.Space.s12))
     }

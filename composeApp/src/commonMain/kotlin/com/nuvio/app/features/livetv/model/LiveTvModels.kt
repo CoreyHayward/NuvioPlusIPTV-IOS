@@ -611,6 +611,7 @@ data class LiveTvSettings(
     val recordingSpaceRule: String = "STOP",
     /** Post-recording compression, OFF unless explicitly selected. */
     val recordingOptimization: String = "OFF",
+    val recordingKeepDays: Int = 0,
     /** Recordings start this many minutes before the show and keep going this many after. */
     val recordPreMinutes: Int = 2,
     val recordPostMinutes: Int = 5,

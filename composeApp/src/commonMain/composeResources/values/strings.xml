@@ -3190,4 +3190,20 @@
     <string name="livetv_rec_optimization_progress">Converting to HEVC · %1$d%%</string>
     <string name="livetv_rec_optimization_cancel">Cancel conversion</string>
     <string name="livetv_rec_optimization_retry">Retry HEVC conversion</string>
+    <string name="livetv_rec_keep_forever">Keep forever</string>
+    <string name="livetv_rec_kept_forever">Kept forever</string>
+    <string name="livetv_rec_keep_error">Could not change this recording. The original is unchanged.</string>
+    <string name="livetv_rec_delete_after">Delete recordings after</string>
+    <string name="livetv_rec_delete_after_description">Only on this phone, after you choose a limit. Keeps protected, unfinished and partially watched recordings; shared recordings are never removed.</string>
+    <string name="livetv_rec_delete_never">Never</string>
+    <string name="livetv_rec_delete_days">%1$d days</string>
+    <string name="livetv_rec_storage_device">This device</string>
+    <string name="livetv_rec_storage_external">External storage</string>
+    <string name="livetv_rec_storage_network">Network folder</string>
+    <string name="livetv_rec_storage_missing">Drive unavailable — new recordings use this device</string>
+    <string name="livetv_rec_storage_title">Save new recordings to</string>
+    <string name="livetv_rec_move_stop">Stop moving</string>
+    <string name="livetv_rec_move_action">Move to another location</string>
+    <string name="livetv_rec_move_title">Move recordings to</string>
+    <string name="livetv_rec_move_empty">No other managed storage is available.</string>
 </resources>

@@ -16,6 +16,7 @@ import com.nuvio.app.features.watchprogress.WatchProgressPlaybackSession
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import com.nuvio.app.features.watchprogress.buildPlaybackVideoId
 import com.nuvio.app.features.watching.domain.isShortPlaceholderDuration
+import com.nuvio.app.features.livetv.record.LiveTvRecorder
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -44,6 +45,7 @@ internal fun PlayerScreenRuntime.updatePlaybackSnapshot(
     }
     playbackSnapshotKey = playbackKey
     playbackSnapshotMark = TimeSource.Monotonic.markNow()
+    if (playbackSnapshot.isEnded) noteRecordingRetentionProgress()
     val targetPositionMs = scrubbingPositionMs ?: return true
     if (!isScrubbingTimeline && (
             !snapshot.isLoading || snapshot.isEnded ||
@@ -420,6 +422,7 @@ internal fun PlayerScreenRuntime.resendAddonPlayerStateAfterSeek() {
 internal fun PlayerScreenRuntime.flushWatchProgress(
     scrobbleAction: TrackingScrobbleAction = TrackingScrobbleAction.STOP,
 ) {
+    noteRecordingRetentionProgress()
     when (scrobbleAction) {
         TrackingScrobbleAction.PAUSE -> emitTrackingScrobblePause()
         TrackingScrobbleAction.STOP -> emitStopScrobbleForCurrentProgress()
@@ -494,11 +497,19 @@ internal fun PlayerScreenRuntime.persistPlaybackProgressTick() {
     val now = WatchProgressClock.nowEpochMs()
     if (now - lastProgressPersistEpochMs < PlaybackProgressPersistIntervalMs) return
     lastProgressPersistEpochMs = now
+    noteRecordingRetentionProgress()
     WatchProgressRepository.upsertPlaybackProgress(
         session = playbackSession,
         snapshot = playbackSnapshot,
         syncRemote = false,
     )
+}
+
+/** Kept separate from Live TV's intentionally disabled account/provider watch progress. */
+private fun PlayerScreenRuntime.noteRecordingRetentionProgress() {
+    if (activeVideoId?.startsWith("recording:") != true) return
+    LiveTvRecorder.noteRetentionPlayback(activeVideoId, activeSourceUrl, playbackSnapshot.positionMs,
+        playbackSnapshot.durationMs, playbackSnapshot.isEnded)
 }
 
 internal val AndroidPlaybackEngine.switchTarget: AndroidPlaybackEngine

@@ -32,6 +32,8 @@ import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.flow.stateIn
+import com.nuvio.app.features.livetv.record.RecordingStorageSelection
+import com.nuvio.app.features.livetv.record.NetworkFolderConfig
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -192,9 +194,11 @@ internal object LiveTvKeys {
     const val backupQualityOrder = "backup_quality_order"
     const val backupGroupOrder = "backup_group_order"
     const val vodDefaultSort = "vod_default_sort"
-    const val recordingStorage = "recording_storage"
+    const val recordingStorage = "phone_recording_storage"
     const val recordingSpaceRule = "recording_space_rule"
     const val recordingOptimization = "recording_optimization"
+    const val recordingKeepDays = "phone_recording_keep_days"
+    val RECORDING_RETENTION_DAYS = setOf(0, 3, 5, 7, 10, 14, 30)
     const val recordPre = "record_pre_minutes"
     const val recordPost = "record_post_minutes"
     const val recordSeriesKeep = "record_series_keep"
@@ -288,12 +292,13 @@ internal object LiveTvKeys {
     internal val PROFILE_SUFFIX = Regex("""_p\d+$""")
 
     /** These choices were previously unused on phones. New keys cannot inherit an old TV opt-in. */
-    private val PHONE_ONLY_SETTINGS = setOf(catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways)
+    private val PHONE_ONLY_SETTINGS = setOf(catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways, recordingKeepDays, recordingStorage, "recording_storage")
     private fun nativeKey(key: String): String = key.replace(PROFILE_SUFFIX, "").substringBefore("_profile_")
         .removePrefix("mobile_setting_v1_layout_").removePrefix("mobile_setting_v1_")
         .removePrefix("tv_setting_v1_live_").removePrefix("tv_setting_v1_")
     fun isRecordingOptimizationKey(key: String): Boolean = nativeKey(key) == recordingOptimization
-    fun isDeviceLocalSettingKey(key: String): Boolean = nativeKey(key) in PHONE_ONLY_SETTINGS || isRecordingOptimizationKey(key)
+    fun isRecordingRetentionConsentKey(key: String): Boolean = nativeKey(key) == "recording_retention_confirmed_days"
+    fun isDeviceLocalSettingKey(key: String): Boolean = nativeKey(key) in PHONE_ONLY_SETTINGS || isRecordingOptimizationKey(key) || isRecordingRetentionConsentKey(key)
     /** Also matches each profile's own copy ("recent_p2"). */
     val SYNC_EXCLUDED: Set<String> = object : AbstractSet<String>() {
         override val size get() = SYNC_EXCLUDED_BASE.size
@@ -649,6 +654,14 @@ internal open class LiveTvPreferencesStore {
             saveDevicePersisted = saveDevice
             _data.value = load()?.toMap() ?: emptyMap()
             _device.value = loadDevice()?.toMap() ?: emptyMap()
+        }
+        // Preserve the network destination already used by an older phone installation.
+        // Only local disk loading can do this: a shared folder alone or a restored TV drive
+        // choice cannot opt the phone into a new destination.
+        edit { p ->
+            if (!p.containsKey(LiveTvKeys.recordingStorage) && p.str("recording_storage") == RecordingStorageSelection.NETWORK &&
+                NetworkFolderConfig.fromJson(p.str(LiveTvKeys.networkFolderOwn)) != null
+            ) p[LiveTvKeys.recordingStorage] = RecordingStorageSelection.NETWORK
         }
         val migratedLayout = "mobile_setup_layout_migrated"
         if (_device.value.bool(migratedLayout) != true) {
@@ -1092,9 +1105,10 @@ internal open class LiveTvPreferencesStore {
             backupQualityOrder = p.str(LiveTvKeys.backupQualityOrder) ?: d.backupQualityOrder,
             backupGroupOrder = p.str(LiveTvKeys.backupGroupOrder) ?: d.backupGroupOrder,
             vodDefaultSort = p.str(LiveTvKeys.vodDefaultSort) ?: d.vodDefaultSort,
-            recordingStorage = p.str(LiveTvKeys.recordingStorage) ?: d.recordingStorage,
+            recordingStorage = RecordingStorageSelection.normalize(p.str(LiveTvKeys.recordingStorage)),
             recordingSpaceRule = p.str(LiveTvKeys.recordingSpaceRule) ?: d.recordingSpaceRule,
             recordingOptimization = p.str(LiveTvKeys.recordingOptimization)?.takeIf { it == "HEVC" } ?: "OFF",
+            recordingKeepDays = p.int(LiveTvKeys.recordingKeepDays)?.takeIf { it in LiveTvKeys.RECORDING_RETENTION_DAYS } ?: 0,
             recordPreMinutes = p.int(LiveTvKeys.recordPre) ?: d.recordPreMinutes,
             recordPostMinutes = p.int(LiveTvKeys.recordPost) ?: d.recordPostMinutes,
             recordSeriesKeep = p.int(LiveTvKeys.recordSeriesKeep) ?: d.recordSeriesKeep,
@@ -1293,15 +1307,32 @@ internal open class LiveTvPreferencesStore {
             val before = readSettings(p)
             val after = transform(before)
             if (before.copy(recordingOptimization = after.recordingOptimization,
+                    recordingKeepDays = after.recordingKeepDays, recordingStorage = after.recordingStorage,
                     timeshiftEnabled = after.timeshiftEnabled, timeshiftMinutes = after.timeshiftMinutes,
                     rewindAlways = after.rewindAlways, catchupCache = after.catchupCache) == after) {
                 p[LiveTvKeys.recordingOptimization] = if (after.recordingOptimization == "HEVC") "HEVC" else "OFF"
+                p[LiveTvKeys.recordingKeepDays] = after.recordingKeepDays.takeIf { it in LiveTvKeys.RECORDING_RETENTION_DAYS } ?: 0
+                p[LiveTvKeys.recordingStorage] = RecordingStorageSelection.normalize(after.recordingStorage)
                 p[LiveTvKeys.timeshiftEnabled] = after.timeshiftEnabled
                 p[LiveTvKeys.timeshiftMinutes] = after.timeshiftMinutes.coerceIn(1, 30)
                 p[LiveTvKeys.rewindAlways] = after.rewindAlways
                 p[LiveTvKeys.catchupCache] = after.catchupCache
             } else writeSettings(p, after)
         }
+    }
+
+    /** Only an explicit choice on this phone can activate a recording destination. */
+    fun setRecordingStorageChoice(value: String) = edit { p ->
+        p[LiveTvKeys.recordingStorage] = RecordingStorageSelection.normalize(value)
+    }
+
+    /** A queued folder-picker result cannot change another profile's global device choice. */
+    fun setRecordingStorageChoice(expectedProfile: Int, value: String, current: () -> Boolean = { true }): Boolean = synchronized(lock) {
+        if (expectedProfile <= 0 || _profile.value != expectedProfile || !runCatching(current).getOrDefault(false)) return@synchronized false
+        val normalized = RecordingStorageSelection.normalize(value)
+        if (value.isNotEmpty() && normalized.isEmpty()) return@synchronized false
+        edit { p -> p[LiveTvKeys.recordingStorage] = normalized }
+        true
     }
 
     internal val settingDefaults by lazy { mutableMapOf<String, PrefValue>().also { writeSettings(it, LiveTvSettings()) }.toMap() }
@@ -1412,9 +1443,10 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.backupQualityOrder] = s.backupQualityOrder
         p[LiveTvKeys.backupGroupOrder] = s.backupGroupOrder
         p[LiveTvKeys.vodDefaultSort] = s.vodDefaultSort
-        p[LiveTvKeys.recordingStorage] = s.recordingStorage
+        p[LiveTvKeys.recordingStorage] = RecordingStorageSelection.normalize(s.recordingStorage)
         p[LiveTvKeys.recordingSpaceRule] = s.recordingSpaceRule
         p[LiveTvKeys.recordingOptimization] = if (s.recordingOptimization == "HEVC") "HEVC" else "OFF"
+        p[LiveTvKeys.recordingKeepDays] = s.recordingKeepDays.takeIf { it in LiveTvKeys.RECORDING_RETENTION_DAYS } ?: 0
         p[LiveTvKeys.recordPre] = s.recordPreMinutes
         p[LiveTvKeys.recordPost] = s.recordPostMinutes
         p[LiveTvKeys.recordSeriesKeep] = s.recordSeriesKeep

@@ -128,6 +128,8 @@ internal fun RecordedShowPage(
     Column(modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
         NuvioScreenHeader(title = show.title, includeStatusBarPadding = false, onBack = onClose,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8))
+        RecordingMoveProgress()
+        RecordingGroupMoveAction(show.episodes)
         key(show.key) {
             val listState = rememberLazyListState()
             LazyColumn(

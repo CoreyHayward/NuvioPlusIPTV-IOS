@@ -330,7 +330,7 @@ internal object NetworkLibrary {
         LiveTvPreferences.setNetworkFolderJson(c?.toJson() ?: "")
         // No folder any more: new recordings stay on this phone.
         if (c == null && LiveTvPreferences.currentSettings().recordingStorage == NetworkUploads.STORAGE_ID) {
-            LiveTvPreferences.updateSettings { it.copy(recordingStorage = "") }
+            LiveTvPreferences.setRecordingStorageChoice("")
         }
         start()
         if (c != null) NetworkUploads.kick(force = true)
@@ -467,7 +467,7 @@ internal object NetworkUploads {
      * opening, Recordings opening, a recording finishing). Not more than every minute unless [force].
      */
     fun kick(force: Boolean = false) {
-        if (!NetworkLibraryPlatform.available) return
+        if (!NetworkLibraryPlatform.available || RecordingMoves.busy) return
         val now = LiveTvClock.nowMs()
         if (!force && now - lastTryAt < 60_000L) return
         lastTryAt = now

@@ -56,11 +56,13 @@ class UsenetBackupCompatibilityTest {
             put("version", 1)
             put("liveTv", buildJsonObject {
                 put(LiveTvKeys.recordingOptimization, entry("OFF"))
+                put(LiveTvKeys.recordingStorage, entry(""))
                 for (name in listOf(LiveTvKeys.catchupCache, LiveTvKeys.timeshiftEnabled,
                     LiveTvKeys.rewindAlways)) {
                     put(name, buildJsonObject { put("t", "b"); put("v", false) })
                 }
                 put(LiveTvKeys.timeshiftMinutes, buildJsonObject { put("t", "i"); put("v", 10) })
+                put(LiveTvKeys.recordingKeepDays, buildJsonObject { put("t", "i"); put("v", 0) })
             })
             put("playback", JsonObject(emptyMap()))
         }
