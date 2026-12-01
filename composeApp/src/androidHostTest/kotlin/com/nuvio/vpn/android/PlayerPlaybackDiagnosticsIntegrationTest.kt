@@ -5,6 +5,7 @@ package com.nuvio.vpn.android
 import android.app.Application
 import android.net.Uri
 import androidx.media3.common.ByteBufferDataReader
+import androidx.media3.common.NuvioEngineConfig
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import com.nuvio.app.features.livetv.data.ForkDns
@@ -51,6 +52,7 @@ import kotlin.test.assertTrue
 @Config(sdk = [34], application = Application::class)
 class PlayerPlaybackDiagnosticsIntegrationTest {
     private val profile = "bb6c6284-1068-444a-a239-70090a64771b"
+    private val originalEngineConfig = NuvioEngineConfig.get()
     private val context get() = RuntimeEnvironment.getApplication()
     private lateinit var playbackDns: Dns
     private lateinit var providerDns: Dns
@@ -76,39 +78,58 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
     }
 
     @After fun cleanup() {
-        set(VpnConnectionService::class.java, "running", false)
-        VpnPlaybackProtection.settings()
-        unmockkObject(playbackDns, providerDns)
+        try {
+            set(VpnConnectionService::class.java, "running", false)
+            VpnPlaybackProtection.settings()
+        } finally {
+            NuvioEngineConfig.set(originalEngineConfig)
+            unmockkObject(playbackDns, providerDns)
+        }
     }
 
     @Test fun ordinaryAndMultiviewScopedFactoriesCountExactlyOneActualBodyAndPreserveHeaders() = runBlocking(Dispatchers.IO) {
         mode(ProtectionMode.APP_WIDE)
-        for (breadcrumbs in listOf(true, false)) MockWebServer().use { server ->
-            resetWindow()
-            val bytes = byteArrayOf(0, 1, 2, 3, 127, -1)
-            server.enqueue(MockResponse().setHeader("X-Response", "one").setBody(Buffer().write(bytes)))
-            val url = server.url("/live/synthetic-user/synthetic-password/7.ts?token=private").newBuilder()
-                .host("media.fixture.invalid").build()
-            val source = PlayerPlaybackNetworking.createHttpDataSourceFactory(
-                defaultHeaders = mapOf("User-Agent" to "synthetic-player", "X-Stream" to "one", "Authorization" to "Bearer synthetic"),
-                recordDiagnostics = breadcrumbs,
-            ).createDataSource()
-            assertContentEquals(bytes, readDirect(source, url.toString()) {
-                assertEquals("one", source.responseHeaders.entries.first { it.key.equals("X-Response", true) }.value.single())
-            })
-            val request = assertNotNull(server.takeRequest(3, TimeUnit.SECONDS))
-            assertEquals("synthetic-player", request.getHeader("User-Agent"))
-            assertEquals("one", request.getHeader("X-Stream"))
-            assertEquals("Bearer synthetic", request.getHeader("Authorization"))
-            assertEquals(1, server.requestCount)
-            val line = assertNotNull(nextSample())
-            assertTrue(line.contains("media_opens=1"), line)
-            assertTrue(line.contains("media_bytes=${bytes.size}"), line)
-            assertTrue(line.contains("media_sources=0"), line)
-            assertTrue(line.contains("media_opening=0"), line)
-            assertTrue(line.contains("media_eof=1"), line)
-            assertFalse(line.contains("synthetic-password") || line.contains("Bearer") || line.contains("fixture.invalid"), line)
-        }
+        val savedEngineConfig = NuvioEngineConfig.get()
+        try {
+            for (pipeline in listOf(NuvioEngineConfig.DataPipelineMode.STOCK, NuvioEngineConfig.DataPipelineMode.ZERO_COPY)) {
+                // The actual player selects this pure-Java configuration. Preserve its other settings.
+                NuvioEngineConfig.set(NuvioEngineConfig.Builder()
+                    .setAllocationMode(savedEngineConfig.allocationMode)
+                    .setDataPipelineMode(pipeline)
+                    .setExtractorScratchSize(savedEngineConfig.extractorScratchSize)
+                    .build())
+                val direct = pipeline == NuvioEngineConfig.DataPipelineMode.ZERO_COPY
+                assertEquals(direct, NuvioEngineConfig.get().isZeroCopyEnabled)
+                for (breadcrumbs in listOf(true, false)) MockWebServer().use { server ->
+                    resetWindow()
+                    val bytes = byteArrayOf(0, 1, 2, 3, 127, -1)
+                    server.enqueue(MockResponse().setHeader("X-Response", "one").setBody(Buffer().write(bytes)))
+                    val url = server.url("/live/synthetic-user/synthetic-password/7.ts?token=private").newBuilder()
+                        .host("media.fixture.invalid").build()
+                    val source = PlayerPlaybackNetworking.createHttpDataSourceFactory(
+                        defaultHeaders = mapOf("User-Agent" to "synthetic-player", "X-Stream" to "one", "Authorization" to "Bearer synthetic"),
+                        recordDiagnostics = breadcrumbs,
+                    ).createDataSource()
+                    val opened = {
+                        assertEquals("one", source.responseHeaders.entries.first { it.key.equals("X-Response", true) }.value.single())
+                    }
+                    assertContentEquals(bytes, if (direct) readDirect(source, url.toString(), opened)
+                        else read(source, url.toString(), opened))
+                    val request = assertNotNull(server.takeRequest(3, TimeUnit.SECONDS))
+                    assertEquals("synthetic-player", request.getHeader("User-Agent"))
+                    assertEquals("one", request.getHeader("X-Stream"))
+                    assertEquals("Bearer synthetic", request.getHeader("Authorization"))
+                    assertEquals(1, server.requestCount)
+                    val line = assertNotNull(nextSample())
+                    assertTrue(line.contains("media_opens=1"), line)
+                    assertTrue(line.contains("media_bytes=${bytes.size}"), line)
+                    assertTrue(line.contains("media_sources=0"), line)
+                    assertTrue(line.contains("media_opening=0"), line)
+                    assertTrue(line.contains("media_eof=1"), line)
+                    assertFalse(line.contains("synthetic-password") || line.contains("Bearer") || line.contains("fixture.invalid"), line)
+                }
+            }
+        } finally { NuvioEngineConfig.set(savedEngineConfig) }
     }
 
     @Test fun httpOnlyHttpsUsesTheSameHostTlsPolicyWithoutCountingDirectTraffic() = runBlocking(Dispatchers.IO) {
@@ -172,7 +193,7 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
         try {
             source.open(DataSpec(Uri.parse(url)))
             assertTrue(source is ByteBufferDataReader)
-            assertTrue(source.supportsByteBufferRead())
+            assertEquals(NuvioEngineConfig.get().isZeroCopyEnabled, source.supportsByteBufferRead())
             opened()
             val out = java.io.ByteArrayOutputStream()
             val buffer = ByteArray(32)
