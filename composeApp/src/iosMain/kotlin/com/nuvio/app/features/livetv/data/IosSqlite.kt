@@ -9,11 +9,11 @@ import kotlinx.cinterop.CPointerVar
 import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.alloc
-import kotlinx.cinterop.interpretCPointer
 import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.toKString
+import kotlinx.cinterop.toCPointer
 import kotlinx.cinterop.value
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
@@ -48,7 +48,8 @@ import platform.sqlite3.sqlite3_reset
 import platform.sqlite3.sqlite3_step
 import platform.sqlite3.sqlite3_clear_bindings
 
-private val SQLITE_TRANSIENT: CPointer<CFunction<(COpaquePointer?) -> Unit>>? = interpretCPointer(-1L)
+@OptIn(ExperimentalForeignApi::class)
+private val SQLITE_TRANSIENT: CPointer<CFunction<(COpaquePointer?) -> Unit>>? = (-1L).toCPointer()
 
 @OptIn(ExperimentalForeignApi::class)
 internal object IosLiveTvPaths {
