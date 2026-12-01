@@ -3,19 +3,17 @@ package com.nuvio.app.features.livetv.data
 import cnames.structs.sqlite3
 import cnames.structs.sqlite3_stmt
 import kotlinx.cinterop.ByteVar
+import kotlinx.cinterop.CFunction
 import kotlinx.cinterop.CPointer
 import kotlinx.cinterop.CPointerVar
+import kotlinx.cinterop.COpaquePointer
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.alloc
-import kotlinx.cinterop.allocArray
-import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.interpretCPointer
 import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.nativeHeap
 import kotlinx.cinterop.ptr
-import kotlinx.cinterop.rawValue
 import kotlinx.cinterop.reinterpret
 import kotlinx.cinterop.toKString
-import kotlinx.cinterop.usePinned
 import kotlinx.cinterop.value
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
@@ -49,7 +47,8 @@ import platform.sqlite3.sqlite3_prepare_v2
 import platform.sqlite3.sqlite3_reset
 import platform.sqlite3.sqlite3_step
 import platform.sqlite3.sqlite3_clear_bindings
-import platform.posix.memcpy
+
+private val SQLITE_TRANSIENT: CPointer<CFunction<(COpaquePointer?) -> Unit>>? = interpretCPointer(-1L)
 
 @OptIn(ExperimentalForeignApi::class)
 internal object IosLiveTvPaths {
@@ -217,8 +216,6 @@ internal class IosSqliteSession(private val db: CPointer<sqlite3>) {
 internal class IosSqliteStatement(
     internal val pointer: CPointer<sqlite3_stmt>,
 ) {
-    private val textBuffers = mutableListOf<CPointer<ByteVar>>()
-
     fun bindAll(values: List<Any?>) {
         values.forEachIndexed { index, value -> bind(index + 1, value) }
     }
@@ -228,16 +225,7 @@ internal class IosSqliteStatement(
             null -> sqlite3_bind_null(pointer, index)
             is String -> {
                 val bytes = value.encodeToByteArray()
-                val native = nativeHeap.allocArray<ByteVar>(bytes.size.coerceAtLeast(1))
-                var retained = false
-                try {
-                    if (bytes.isNotEmpty()) bytes.usePinned { memcpy(native, it.addressOf(0), bytes.size.toULong()) }
-                    textBuffers += native
-                    retained = true
-                    sqlite3_bind_text(pointer, index, native.reinterpret(), bytes.size, null)
-                } finally {
-                    if (!retained) nativeHeap.free(native.rawValue)
-                }
+                sqlite3_bind_text(pointer, index, value, bytes.size, SQLITE_TRANSIENT)
             }
             is Byte -> sqlite3_bind_int64(pointer, index, value.toLong())
             is Short -> sqlite3_bind_int64(pointer, index, value.toLong())
@@ -263,8 +251,6 @@ internal class IosSqliteStatement(
 
     fun clearBindings() {
         val result = sqlite3_clear_bindings(pointer)
-        textBuffers.forEach { nativeHeap.free(it.rawValue) }
-        textBuffers.clear()
         if (result != SQLITE_OK && result != SQLITE_MISUSE) error("SQLite clear bindings failed ($result)")
     }
 }
