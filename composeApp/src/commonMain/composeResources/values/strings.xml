@@ -3214,4 +3214,14 @@
     <string name="livetv_guide_check_working">Working</string>
     <string name="livetv_guide_check_checking">Checking…</string>
     <string name="livetv_guide_check_unchecked">Not checked</string>
+    <string name="livetv_pause_rewind">Pause and rewind live TV</string>
+    <string name="livetv_pause_rewind_description">Save live TV on this phone when paused. Android built-in player only; supported streams require free storage.</string>
+    <string name="livetv_rewind_anytime">Rewind from when I tuned in</string>
+    <string name="livetv_rewind_anytime_description">Keep a rolling local copy while watching, so you can rewind without pausing first.</string>
+    <string name="livetv_rewind_minutes">Time to keep</string>
+    <string name="livetv_rewind_minutes_description">The available rewind time also depends on free storage and stream size.</string>
+    <string name="livetv_catchup_cache_local">Cache catch-up on this phone</string>
+    <string name="livetv_catchup_cache_local_description">Keep a temporary local copy while playing supported catch-up streams with the Android built-in player.</string>
+    <string name="livetv_player_go_live">Go live</string>
+    <string name="livetv_player_buffer_starting">Preparing live buffer…</string>
 </resources>

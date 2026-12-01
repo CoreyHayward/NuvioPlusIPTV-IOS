@@ -109,6 +109,8 @@ import nuvio.composeapp.generated.resources.livetv_backups_quality_other
 import nuvio.composeapp.generated.resources.livetv_backups_same_channel
 import nuvio.composeapp.generated.resources.livetv_ui_this_game
 import nuvio.composeapp.generated.resources.livetv_sports_match_center
+import nuvio.composeapp.generated.resources.livetv_player_go_live
+import nuvio.composeapp.generated.resources.livetv_player_buffer_starting
 
 private const val HOUR_MS = 60L * 60L * 1000L
 private const val SLOT_MS = 30L * 60L * 1000L
@@ -133,6 +135,8 @@ internal fun LiveTvPlayerOverlay(
     onSwitch: (LiveChannel, nowTitle: String?) -> Unit,
     onOpenMultiview: (() -> Unit)? = null,
     matchCenterEnabled: Boolean = false,
+    bufferStarting: Boolean = false,
+    onGoLive: (() -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val state by remember { LiveTvRepository.ensureLoaded(); LiveTvViewState.list }.collectAsStateWithLifecycle()
@@ -309,6 +313,11 @@ internal fun LiveTvPlayerOverlay(
             modifier = Modifier.align(Alignment.CenterEnd).safeDrawingPadding().padding(end = NuvioTokens.Space.s16),
         ) {
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
+                if (bufferStarting) {
+                    Text(stringResource(Res.string.livetv_player_buffer_starting), style = MaterialTheme.typography.labelMedium,
+                        color = Color.White, modifier = Modifier.background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(8.dp)).padding(8.dp))
+                }
+                if (onGoLive != null) OverlayAction(Icons.Filled.LiveTv, stringResource(Res.string.livetv_player_go_live), onGoLive)
                 if (matchId != null) {
                     OverlayAction(Icons.Filled.Scoreboard, stringResource(Res.string.livetv_sports_match_center)) {
                         openedMatchId = matchId

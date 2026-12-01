@@ -153,6 +153,14 @@ import nuvio.composeapp.generated.resources.livetv_rec_delete_after_description
 import nuvio.composeapp.generated.resources.livetv_rec_delete_never
 import nuvio.composeapp.generated.resources.livetv_rec_delete_days
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_pause_rewind
+import nuvio.composeapp.generated.resources.livetv_pause_rewind_description
+import nuvio.composeapp.generated.resources.livetv_rewind_anytime
+import nuvio.composeapp.generated.resources.livetv_rewind_anytime_description
+import nuvio.composeapp.generated.resources.livetv_rewind_minutes
+import nuvio.composeapp.generated.resources.livetv_rewind_minutes_description
+import nuvio.composeapp.generated.resources.livetv_catchup_cache_local
+import nuvio.composeapp.generated.resources.livetv_catchup_cache_local_description
 import nuvio.composeapp.generated.resources.livetv_section_help
 import nuvio.composeapp.generated.resources.livetv_report_title
 import nuvio.composeapp.generated.resources.livetv_report_description
@@ -588,6 +596,7 @@ private sealed interface LiveDialog {
     data object BackupOrder : LiveDialog
     data object SubtitleSize : LiveDialog
     data object SubtitlePosition : LiveDialog
+    data object RewindMinutes : LiveDialog
     data class CatchupZone(val source: PlaylistSource) : LiveDialog
     data class PlaylistGuideShift(val source: PlaylistSource) : LiveDialog
     data class PlaylistCatchupShift(val source: PlaylistSource) : LiveDialog
@@ -979,6 +988,40 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                         checked = settings.adaptiveLiveBufferEnabled,
                         isTablet = isTablet,
                         onCheckedChange = { on -> update { it.copy(adaptiveLiveBufferEnabled = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.livetv_pause_rewind),
+                        description = stringResource(Res.string.livetv_pause_rewind_description),
+                        checked = settings.timeshiftEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(timeshiftEnabled = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.livetv_rewind_anytime),
+                        description = stringResource(Res.string.livetv_rewind_anytime_description),
+                        checked = settings.rewindAlways,
+                        enabled = settings.timeshiftEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(rewindAlways = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.livetv_rewind_minutes),
+                        description = stringResource(Res.string.livetv_rewind_minutes_description),
+                        enabled = settings.timeshiftEnabled,
+                        isTablet = isTablet,
+                        trailingContent = { ValueLabel(minutesLabel(settings.timeshiftMinutes)) },
+                        onClick = { dialog = LiveDialog.RewindMinutes },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.livetv_catchup_cache_local),
+                        description = stringResource(Res.string.livetv_catchup_cache_local_description),
+                        checked = settings.catchupCache,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(catchupCache = on) } },
                     )
                     SettingsGroupDivider(isTablet = isTablet)
                 }
@@ -1791,6 +1834,12 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
             selected = VodSort.parse(settings.vodDefaultSort) ?: VodSort.DEFAULT,
             onDismiss = close,
         ) { v -> update { it.copy(vodDefaultSort = v.name) } }
+        LiveDialog.RewindMinutes -> ChoiceDialog(
+            title = stringResource(Res.string.livetv_rewind_minutes),
+            options = listOf(1, 2, 5, 10, 15, 20, 30).map { it to minutesLabel(it) },
+            selected = settings.timeshiftMinutes,
+            onDismiss = close,
+        ) { v -> update { it.copy(timeshiftMinutes = v) } }
         LiveDialog.RecordPre -> ChoiceDialog(
             title = stringResource(Res.string.livetv_rec_padding_pre),
             options = PADDING_MINUTES.map { it to minutesLabel(it) },

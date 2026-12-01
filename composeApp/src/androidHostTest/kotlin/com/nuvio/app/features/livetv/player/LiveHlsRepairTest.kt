@@ -130,6 +130,40 @@ class LiveHlsRepairTest {
         assertEquals(1, reads)
     }
 
+    @Test fun `production local TS HLS source refreshes a rolling seek window and finite end tag`() {
+        val file = File(temporary.newFolder(), "index.m3u8")
+        fun publish(sequence: Int, durations: List<Double>, ended: Boolean = false) = LivePlaylistWriter.write(file) { writer ->
+            writer.write("#EXTM3U\n#EXT-X-TARGETDURATION:20\n#EXT-X-MEDIA-SEQUENCE:$sequence\n")
+            durations.forEachIndexed { index, duration -> writer.write(LivePlaylistWriter.entry(duration, "seg${sequence + index}.ts", false)) }
+            if (ended) writer.write("#EXT-X-ENDLIST\n")
+        }
+        publish(0, listOf(2.0, 6.0))
+        val source = createLiveTvHlsMediaSource(DataSource.Factory { FileDataSource() },
+            MediaItem.Builder().setUri(Uri.fromFile(file)).setMimeType(MimeTypes.APPLICATION_M3U8).build(), generatedTs = true)
+        var window: Timeline.Window? = null
+        val caller = MediaSource.MediaSourceCaller { _, timeline -> if (!timeline.isEmpty) window = timeline.getWindow(0, Timeline.Window()) }
+        fun await(predicate: () -> Boolean) {
+            val deadline = System.nanoTime() + TimeUnit.SECONDS.toNanos(5)
+            while (!predicate() && System.nanoTime() < deadline) {
+                shadowOf(Looper.getMainLooper()).idleFor(Duration.ofMillis(50))
+                source.maybeThrowSourceInfoRefreshError()
+                Thread.sleep(2)
+            }
+            assertTrue("Local HLS window did not refresh", predicate())
+        }
+        source.prepareSource(caller, null, PlayerId.UNSET)
+        try {
+            await { window?.durationUs == 8_000_000L }
+            assertTrue(window!!.isDynamic)
+            assertTrue(window!!.isSeekable)
+            publish(1, listOf(6.0, 6.0))
+            await { window?.durationUs == 12_000_000L }
+            publish(1, listOf(6.0, 6.0), ended = true)
+            await { window?.isDynamic == false }
+            assertEquals(12_000_000L, window!!.durationUs)
+        } finally { source.releaseSource(caller) }
+    }
+
     @Test fun `oversized purported manifest has a bounded read`() {
         var reads = 0
         val prefix = "#EXTM3U\n".toByteArray()

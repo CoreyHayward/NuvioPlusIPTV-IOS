@@ -3,6 +3,9 @@ package com.nuvio.app.features.player
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 
+/** Available only while the Android built-in Live TV engine owns a local, usable buffer. */
+data class LiveTimeshiftState(val starting: Boolean, val canSeek: Boolean, val canGoLive: Boolean)
+
 interface PlayerEngineController {
     val playbackEngine: AndroidPlaybackEngine? get() = null
     fun play()
@@ -15,6 +18,10 @@ interface PlayerEngineController {
     fun userPlaybackSpeed(currentSpeed: Float): Float = currentSpeed
     /** One recovery signal from the active engine; the predicate expires as soon as playback recovers. */
     fun takeAdaptiveLiveBackupRequest(): (() -> Boolean)? = null
+    fun liveTimeshiftState(): LiveTimeshiftState? = null
+    fun goToLive(): Boolean = false
+    /** Navigation to another playback owner must not turn a pause into a capture request. */
+    fun discardLiveTimeshift() {}
     fun setMuted(muted: Boolean) {}
     fun getAudioTracks(): List<AudioTrack>
     fun getSubtitleTracks(): List<SubtitleTrack>
