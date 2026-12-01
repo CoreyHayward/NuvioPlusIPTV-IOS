@@ -645,7 +645,10 @@ internal object LiveTvRecordingScheduler {
                     // tried again while the provider still keeps the show.
                     val offline = !RecordingPlatform.online() || looksOffline(rec.problem)
                     val keptUntil = s.stopMs + (catchup?.days ?: 1).coerceAtLeast(1) * 24 * 60 * 60_000L - 60 * 60_000L
-                    val retryable = offline || s.attempts < RecordingRules.MAX_TRIES
+                    // A full drive is still full in half an hour: say why it failed now instead of
+                    // quietly going round again.
+                    val hopeless = !offline && storageProblem(rec.problem)
+                    val retryable = !hopeless && (offline || s.attempts < RecordingRules.MAX_TRIES)
                     if (retryable && LiveTvClock.nowMs() < keptUntil) {
                         LiveTvRecorder.delete(rec.id)
                         val retry = s.copy(attempts = if (offline) s.attempts else s.attempts + 1, nextTryMs = LiveTvClock.nowMs() + RecordingRules.RETRY_MS)
@@ -684,6 +687,12 @@ internal object LiveTvRecordingScheduler {
     private const val QUEUE_WAIT_MS = 60_000L
 
     /** Failures that mean "no connection at all", not "the provider said no". */
+    /** Failures a later try can't fix by itself: no room left to save to. */
+    private fun storageProblem(problem: String?): Boolean {
+        val p = problem?.lowercase() ?: return false
+        return listOf("not enough storage space", "no space left", "enospc").any { it in p }
+    }
+
     private fun looksOffline(problem: String?): Boolean {
         val p = problem?.lowercase() ?: return false
         return listOf("unable to resolve host", "unknownhost", "failed to connect", "network is unreachable",
