@@ -62,6 +62,7 @@ import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.ondemand.rememberPlaylistDownloadAction
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.ondemand.OnDemandPlayback
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.ondemand.VodEpisode
@@ -114,6 +115,11 @@ internal fun OnDemandTitleSheet(item: VodItem, actions: OnDemandActions, onDismi
     fun play(target: VodItem, episode: VodEpisode?) {
         scope.launch {
             val adult = OnDemandRepository.isAdult(target) || OnDemandRepository.isAdult(item)
+            if (!adult && !LiveTvPreferences.currentSettings().onDemandPlayDirect) {
+                val selection = OnDemandPlayback.streamSelection(target, episode, match, profileId)
+                if (selection == null) NuvioToastController.show(playFailed) else close { actions.onOpenStreams(selection) }
+                return@launch
+            }
             val launch = try { OnDemandPlayback.launch(target, episode, match, profileId, adult) }
             catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
             catch (failure: com.nuvio.app.features.livetv.stalker.StalkerRoutingException) { NuvioToastController.show(failure.message.orEmpty()); return@launch }

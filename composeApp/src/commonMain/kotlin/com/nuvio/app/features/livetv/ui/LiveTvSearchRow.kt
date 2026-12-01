@@ -18,10 +18,14 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.collectAsState
+import androidx.compose.runtime.key
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -32,6 +36,9 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import coil3.compose.AsyncImage
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -39,12 +46,21 @@ import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.model.LiveTvSettings
+import com.nuvio.app.features.livetv.model.LiveUserState
+import com.nuvio.app.features.livetv.model.PlaylistSource
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.ondemand.VodItem
 import com.nuvio.app.features.livetv.ondemand.VodKind
 import com.nuvio.app.features.livetv.parental.ParentalControls
+import com.nuvio.app.features.livetv.stalker.StalkerGateway
 import androidx.compose.runtime.produceState
 import com.nuvio.app.core.ui.NuvioPosterCard
+import com.nuvio.app.core.ui.LocalScreenActive
+import com.nuvio.app.features.profiles.ProfileRepository
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_search_row_title
@@ -214,6 +230,32 @@ internal object OnDemandSearchBridge {
     var actions: OnDemandActions? = null
 }
 
+private data class ProviderSearchPolicy(
+    val enabled: Boolean,
+    val parentalPin: String,
+    val lockAdult: Boolean,
+    val merge: Boolean,
+    val hiddenCategories: Set<String>,
+    val hiddenPlaylists: Set<String>,
+    val lockedGroups: Set<String>,
+    val unlocked: Set<String>,
+    val providers: List<PlaylistSource>,
+)
+
+private fun providerSearchPolicy(settings: LiveTvSettings, user: LiveUserState, providers: List<PlaylistSource>, unlocked: Set<String>) =
+    ProviderSearchPolicy(settings.onDemandEnabled, settings.parentalPin, settings.lockAdultContent,
+        settings.vodMergeDuplicates, user.vodHiddenCategories, user.hiddenPlaylists, user.lockedGroups, unlocked,
+        providers.filter { it.enabled && it.importVod })
+
+private class ProviderSearchOwner { var present = true }
+
+private fun providerSearchItemCurrent(item: VodItem, providers: Map<String, PlaylistSource>): Boolean {
+    val provider = providers[item.playlistId] ?: return false
+    if (!provider.isStalker) return item.stalker == null
+    val identity = item.stalker?.sourceIdentity?.takeIf { it.isNotBlank() } ?: return false
+    return identity == runCatching { StalkerGateway.sourceIdentity(provider) }.getOrNull()
+}
+
 /** "On Demand: Movies" / "On Demand: Series" rows in Search: matches from your providers. */
 @Composable
 internal fun OnDemandSearchRows(
@@ -224,50 +266,82 @@ internal fun OnDemandSearchRows(
     if (q.length < 2) return
     val actions = OnDemandSearchBridge.actions ?: return
     val version by OnDemandRepository.version.collectAsStateWithLifecycle()
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val unlocked by ParentalControls.unlocked.collectAsStateWithLifecycle()
-    var selected by remember { mutableStateOf<VodItem?>(null) }
-
-    Column(modifier = modifier.fillMaxWidth()) {
-        for (kind in listOf(VodKind.MOVIE, VodKind.SERIES)) {
-            val items by produceState(emptyList<VodItem>(), kind, q, version, user.vodHiddenCategories, user.hiddenPlaylists, unlocked) {
-                delay(300)
-                val cats = OnDemandRepository.categories(kind)
-                val locked = cats.filter { c ->
-                    ParentalControls.isLocked("vod:${c.uid}", c.name, settings, user.lockedGroups)
-                }.mapTo(HashSet()) { it.uid }
-                value = OnDemandRepository.search(kind, q, user.vodHidden(cats) + locked, limit = 40, merge = settings.vodMergeDuplicates)
-            }
-            if (items.isNotEmpty()) {
-                Text(
-                    text = stringResource(
-                        if (kind == VodKind.MOVIE) Res.string.livetv_search_ondemand_movies else Res.string.livetv_search_ondemand_series,
-                    ),
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.SemiBold,
-                    modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
-                )
-                LazyRow(
-                    contentPadding = PaddingValues(horizontal = 16.dp),
-                    horizontalArrangement = Arrangement.spacedBy(10.dp),
-                    modifier = Modifier.padding(bottom = 12.dp),
-                ) {
-                    items(items, key = { it.uid }) { item ->
-                        val match = rememberVodMatch(item)
-                        NuvioPosterCard(
-                            title = match?.title ?: item.displayTitle,
-                            imageUrl = match?.poster?.takeIf { it.isNotBlank() } ?: item.icon,
-                            fallbackImageUrl = item.icon,
-                            detailLine = item.year?.toString(),
-                            isWatched = false,
-                            onClick = { selected = item },
-                            onLongClick = { selected = item },
-                        )
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val lifecycleState by lifecycle.currentStateFlow.collectAsState()
+    val active = LocalScreenActive.current
+    val policy = providerSearchPolicy(settings, user, playlists, unlocked)
+    // Retained callbacks belong to this request, including before a switch recomposes it.
+    val requestProfile = profile
+    val requestVersion = version
+    val request = listOf(q, requestVersion, requestProfile, policy)
+    val currentRequest by rememberUpdatedState(request)
+    val currentActive by rememberUpdatedState(active)
+    // A new profile/query/permission request owns fresh results and its own title sheet.
+    key(request) {
+        val owner = remember { ProviderSearchOwner() }
+        DisposableEffect(owner) { onDispose { owner.present = false } }
+        var selected by remember { mutableStateOf<VodItem?>(null) }
+        fun admitted(): Boolean = owner.present && currentActive && currentRequest == request &&
+            lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) &&
+            requestProfile == LiveTvPreferences.activeProfile.value && requestProfile == ProfileRepository.activeProfileId &&
+            requestVersion == OnDemandRepository.version.value && policy.enabled && policy == providerSearchPolicy(
+                LiveTvPreferences.currentSettings(), LiveTvPreferences.currentUserState(), LiveTvPreferences.currentPlaylists(), ParentalControls.unlocked.value)
+        val guardedActions = remember(actions, owner) {
+            OnDemandActions(
+                onPlay = { if (admitted()) actions.onPlay(it) },
+                onOpenDetails = { type, id, title -> if (admitted()) actions.onOpenDetails(type, id, title) },
+                onSeeAll = { kind, id, title -> if (admitted()) actions.onSeeAll(kind, id, title) },
+                onOpenStreams = { if (admitted()) actions.onOpenStreams(it) },
+                onOpenCatalog = { if (admitted()) actions.onOpenCatalog(it) },
+            )
+        }
+        Column(modifier = modifier.fillMaxWidth()) {
+            for (kind in listOf(VodKind.MOVIE, VodKind.SERIES)) {
+                val items by produceState(emptyList<VodItem>(), kind, lifecycle, active) {
+                    value = emptyList()
+                    if (!active || !policy.enabled) return@produceState
+                    lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
+                        value = emptyList()
+                        try {
+                            delay(300)
+                            val cats = OnDemandRepository.categories(kind)
+                            val providers = policy.providers.associateBy { it.id }
+                            val excluded = user.vodHidden(cats) + cats.filter { c -> c.playlistId !in providers ||
+                                ParentalControls.isLocked("vod:${c.uid}", c.name, settings, user.lockedGroups)
+                            }.map { it.uid }
+                            val found = OnDemandRepository.search(kind, q, excluded, limit = 40, merge = policy.merge)
+                            currentCoroutineContext().ensureActive()
+                            if (admitted()) value = found.filter { providerSearchItemCurrent(it, providers) && "${it.kind.key}:${it.playlistId}:${it.categoryId}" !in excluded }
+                        } catch (cancelled: CancellationException) { throw cancelled }
+                        catch (_: Exception) { value = emptyList() }
+                    }
+                }
+                if (active && lifecycleState.isAtLeast(Lifecycle.State.STARTED) && items.isNotEmpty()) {
+                    Text(
+                        text = stringResource(if (kind == VodKind.MOVIE) Res.string.livetv_search_ondemand_movies else Res.string.livetv_search_ondemand_series),
+                        style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
+                        modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+                    )
+                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        modifier = Modifier.padding(bottom = 12.dp)) {
+                        items(items, key = { it.uid }) { item ->
+                            val match = rememberVodMatch(item)
+                            NuvioPosterCard(title = match?.title ?: item.displayTitle,
+                                imageUrl = match?.poster?.takeIf { it.isNotBlank() } ?: item.icon, fallbackImageUrl = item.icon,
+                                detailLine = item.year?.toString(), isWatched = false, modifier = Modifier,
+                                onClick = { if (admitted()) selected = item }, onLongClick = { if (admitted()) selected = item })
+                        }
                     }
                 }
             }
         }
+        if (active && lifecycleState.isAtLeast(Lifecycle.State.STARTED)) {
+            selected?.let { item -> OnDemandTitleSheet(item, guardedActions) { selected = null } }
+        }
     }
-    selected?.let { item -> OnDemandTitleSheet(item = item, actions = actions, onDismiss = { selected = null }) }
 }

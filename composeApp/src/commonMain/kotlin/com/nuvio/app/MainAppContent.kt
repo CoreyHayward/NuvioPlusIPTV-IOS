@@ -1007,6 +1007,11 @@ internal fun MainAppContent(
 
         val onDemandActions = OnDemandActions(
             onPlay = ::openOnDemandLaunch,
+            onOpenStreams = { launch ->
+                val id = StreamLaunchStore.put(launch)
+                navController.navigate(StreamRoute(launchId = id, title = launch.title))
+            },
+            onOpenCatalog = { meta -> navController.navigate(DetailRoute(type = meta.type, id = meta.id, title = meta.name)) },
             onOpenDetails = { type, tmdbId, title -> navController.navigate(DetailRoute(type = type, id = "tmdb:$tmdbId", title = title)) },
             onSeeAll = { kind, categoryUid, title -> navController.navigate(LiveTvOnDemandSeeAllRoute(kind = kind.key, categoryUid = categoryUid, title = title)) },
         )

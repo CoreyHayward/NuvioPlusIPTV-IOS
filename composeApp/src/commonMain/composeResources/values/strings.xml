@@ -3243,4 +3243,19 @@
     <string name="livetv_rec_document_folder_unsupported">Choose a writable local folder that supports recording and seeking.</string>
     <string name="livetv_rec_document_folder_failed">Could not use this folder. Your existing recordings were kept.</string>
     <string name="livetv_rec_document_missing">Custom folder needs reconnecting. New recordings use this device for now.</string>
+
+    <string name="livetv_search_from_guide">Searching from the TV guide</string>
+    <string name="livetv_search_move_down">Move %1$s down</string>
+    <string name="livetv_search_move_up">Move %1$s up</string>
+    <string name="livetv_search_options">Search options</string>
+    <string name="livetv_search_options_description">Choose guide search sources and result order. If all sources are off, search uses available sources.</string>
+    <string name="livetv_search_result_order">Result order across search</string>
+    <string name="livetv_vod_options">On Demand Options</string>
+    <string name="livetv_vod_play_direct">Play straight from my provider</string>
+    <string name="livetv_vod_play_direct_description">Off: choose from available sources when you press Play.</string>
+    <string name="livetv_vod_search_catalog">Installed addons and media servers</string>
+    <string name="livetv_vod_search_disabled">Choose where to search in On Demand Options.</string>
+    <string name="livetv_vod_search_live">Live TV channels and guide</string>
+    <string name="livetv_vod_search_providers">My provider movies and series</string>
+    <string name="livetv_vod_search_sources">Choose where to search</string>
 </resources>

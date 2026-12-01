@@ -362,19 +362,29 @@ fun LiveTvScreen(
                 }
             }
 
-            if (!state.hasSources) {
+            val guideSearchSources = liveTvSearchSources(settings, LiveTvSearchOrigin.GUIDE)
+            val nonLiveSearch = searching && query.isNotBlank() && guideSearchSources.any { it != LiveTvSearchSource.LIVE }
+            if (!state.hasSources && !nonLiveSearch) {
                 item { EmptyLiveTv(onOpenSettings) }
             } else if (searching && query.isNotBlank()) {
-                if (searchResults.isEmpty()) {
-                    item {
-                        Text(stringResource(Res.string.livetv_no_results), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16))
+                guideSearchSources.forEach { source ->
+                    when (source) {
+                        LiveTvSearchSource.LIVE -> {
+                            if (searchResults.isEmpty()) item {
+                                Text(stringResource(Res.string.livetv_no_results), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16))
+                            }
+                            items(searchResults.size, key = { "s:" + searchResults[it].key }) { i ->
+                                val c = searchResults[i]
+                                ChannelRow(c, nowNext[c.key], now, c.key in state.favoriteKeys, onClick = { onPlayChannel(c, nowNext[c.key]?.now?.title) }, onLongClick = {
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetChannel = c
+                                })
+                            }
+                        }
+                        LiveTvSearchSource.ON_DEMAND -> item(key = "guide-search-providers") { OnDemandSearchRows(query) }
+                        LiveTvSearchSource.CATALOG -> item(key = "guide-search-catalog") {
+                            OnDemandSearchBridge.actions?.let { OnDemandCatalogSearchRows(query, kind = null, actions = it) }
+                        }
                     }
-                }
-                items(searchResults.size, key = { "s:" + searchResults[it].key }) { i ->
-                    val c = searchResults[i]
-                    ChannelRow(c, nowNext[c.key], now, c.key in state.favoriteKeys, onClick = { onPlayChannel(c, nowNext[c.key]?.now?.title) }, onLongClick = {
-                        haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetChannel = c
-                    })
                 }
             } else {
                 if (sections.isEmpty() && !status.loading) {

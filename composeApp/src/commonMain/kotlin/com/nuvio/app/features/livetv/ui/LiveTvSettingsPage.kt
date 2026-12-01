@@ -950,6 +950,8 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
 
         SettingsSection(title = stringResource(Res.string.livetv_section_watching), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
+                LiveTvSearchOptionsRow(isTablet = isTablet)
+                SettingsGroupDivider(isTablet = isTablet)
                 SettingsNavigationRow(
                     title = stringResource(Res.string.livetv_subtitle_size),
                     description = stringResource(Res.string.livetv_subtitle_size_description),
@@ -1093,6 +1095,8 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
 
         SettingsSection(title = stringResource(Res.string.livetv_section_on_demand), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
+                OnDemandOptionsRow(isTablet = isTablet)
+                SettingsGroupDivider(isTablet = isTablet)
                 playlists.forEachIndexed { i, pl ->
                     if (i > 0) SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
