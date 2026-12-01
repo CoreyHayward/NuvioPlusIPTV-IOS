@@ -4,6 +4,7 @@ package com.nuvio.vpn.android
 
 import android.app.Application
 import android.net.Uri
+import androidx.media3.common.ByteBufferDataReader
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import com.nuvio.app.features.livetv.data.ForkDns
@@ -31,6 +32,7 @@ import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import org.robolectric.shadows.ShadowSystemClock
 import java.net.InetAddress
+import java.nio.ByteBuffer
 import java.time.Duration
 import java.util.concurrent.ExecutorService
 import java.util.concurrent.TimeUnit
@@ -91,7 +93,7 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
                 defaultHeaders = mapOf("User-Agent" to "synthetic-player", "X-Stream" to "one", "Authorization" to "Bearer synthetic"),
                 recordDiagnostics = breadcrumbs,
             ).createDataSource()
-            assertContentEquals(bytes, read(source, url.toString()) {
+            assertContentEquals(bytes, readDirect(source, url.toString()) {
                 assertEquals("one", source.responseHeaders.entries.first { it.key.equals("X-Response", true) }.value.single())
             })
             val request = assertNotNull(server.takeRequest(3, TimeUnit.SECONDS))
@@ -169,6 +171,8 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
     private fun read(source: DataSource, url: String, opened: () -> Unit = {}): ByteArray {
         try {
             source.open(DataSpec(Uri.parse(url)))
+            assertTrue(source is ByteBufferDataReader)
+            assertTrue(source.supportsByteBufferRead())
             opened()
             val out = java.io.ByteArrayOutputStream()
             val buffer = ByteArray(32)
@@ -178,6 +182,30 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
                 if (count > 0) out.write(buffer, 0, count)
             }
             assertEquals(-1, source.read(buffer, 0, buffer.size))
+            return out.toByteArray()
+        } finally { source.close() }
+    }
+
+    private fun readDirect(source: DataSource, url: String, opened: () -> Unit = {}): ByteArray {
+        try {
+            source.open(DataSpec(Uri.parse(url)))
+            assertTrue(source is ByteBufferDataReader)
+            assertTrue(source.supportsByteBufferRead())
+            opened()
+            val out = java.io.ByteArrayOutputStream()
+            val buffer = ByteBuffer.allocateDirect(32)
+            while (true) {
+                buffer.clear()
+                val count = source.read(buffer, buffer.remaining())
+                if (count < 0) break
+                if (count > 0) {
+                    assertEquals(count, buffer.position())
+                    buffer.flip()
+                    out.write(ByteArray(count).also { buffer.get(it) })
+                }
+            }
+            buffer.clear()
+            assertEquals(-1, source.read(buffer, buffer.remaining()))
             return out.toByteArray()
         } finally { source.close() }
     }

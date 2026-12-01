@@ -88,7 +88,7 @@ internal object PlayerPlaybackNetworking {
                 setDefaultRequestProperties(safeHeaders)
                 if (safeHeaders.headerValue("User-Agent") == null) setUserAgent(DEFAULT_USER_AGENT)
             }
-            return if (recordVpnMedia) com.nuvio.vpn.android.VpnDataSources.observe(factory) else factory
+            return if (recordVpnMedia) com.nuvio.vpn.android.VpnByteBufferDataSources.observe(factory) else factory
         }
         val baseClient = if (useLongReadTimeout) loopbackPlaybackHttpClient else playbackHttpClient
         val scopedClient = if (recordDiagnostics) baseClient else baseClient.newBuilder().apply {
@@ -118,7 +118,7 @@ internal object PlayerPlaybackNetworking {
             }
         }
         // recordDiagnostics controls Sentry breadcrumbs; Multiview still needs VPN media counters.
-        return if (recordVpnMedia) com.nuvio.vpn.android.VpnDataSources.observe(factory) else factory
+        return if (recordVpnMedia) com.nuvio.vpn.android.VpnByteBufferDataSources.observe(factory) else factory
     }
 
     fun createDataSourceFactory(

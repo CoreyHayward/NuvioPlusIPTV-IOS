@@ -43,7 +43,9 @@ public final class VpnDataSources {
             @Override public HttpDataSource createDataSource() { return new Routed(baseline.createDataSource(), httpOnly.createDataSource()); }
         };
     }
-    private static final class Routed implements HttpDataSource {
+    // Package-local so a host can preserve optional reader capabilities from its Media3 fork.
+    // This module deliberately compiles against the stock HttpDataSource interface.
+    static class Routed implements HttpDataSource {
         private final HttpDataSource baseline, httpOnly;
         private final boolean routeRequests;
         private HttpDataSource active;
@@ -52,6 +54,7 @@ public final class VpnDataSources {
         Routed(HttpDataSource baseline, HttpDataSource httpOnly, boolean routeRequests) {
             this.baseline = baseline; this.httpOnly = httpOnly; this.routeRequests = routeRequests; active = baseline;
         }
+        final VpnPlaybackDiagnostics.Transfer observedTransfer() { return transfer; }
         @Override public long open(DataSpec spec) throws HttpDataSourceException {
             if (transfer != null) { transfer.close(); transfer = null; }
             long gateStarted = SystemClock.elapsedRealtime();
