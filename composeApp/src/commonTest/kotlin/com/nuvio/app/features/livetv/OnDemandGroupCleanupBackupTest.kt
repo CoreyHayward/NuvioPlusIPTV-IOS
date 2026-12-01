@@ -2,6 +2,7 @@ package com.nuvio.app.features.livetv
 
 import com.nuvio.app.features.livetv.data.LiveTvKeys
 import com.nuvio.app.features.livetv.data.LiveTvPreferencesStore
+import com.nuvio.app.features.livetv.data.MobileSetupSettings
 import com.nuvio.app.features.livetv.data.PrefValue
 import com.nuvio.app.features.livetv.data.exportForSync
 import com.nuvio.app.features.livetv.data.importBackupFile
@@ -21,6 +22,25 @@ import kotlin.test.assertTrue
 
 class OnDemandGroupCleanupBackupTest {
     private fun store() = LiveTvPreferencesStore().apply { installPersistence(load = { null }, save = {}) }
+
+    @Test fun actualPlatformChoicesCannotOverwriteAnExplicitLiveOptionWithAnInjectedDefault() {
+        val platform = mapOf(MobileSetupSettings.REMEMBER_PROFILE to PrefValue.Bool(true))
+        val untouched = store().apply { readPlatformSettings = { platform } }
+        assertFalse(untouched.rawData.value.containsKey(LiveTvKeys.cleanVodGroupNames))
+        assertEquals("false", untouched.exportForSync()[LiveTvKeys.cleanVodGroupNames]!!.jsonObject["v"]!!.jsonPrimitive.content)
+
+        val original = store().apply {
+            updateSettings { it.copy(cleanVodGroupNames = true, nameRemovals = "UK, HD") }
+            edit { it[MobileSetupSettings.REMEMBER_PROFILE] = PrefValue.Bool(false) }
+            readPlatformSettings = { platform }
+        }
+        val exported = original.exportForSync()
+        assertEquals("true", exported[LiveTvKeys.cleanVodGroupNames]!!.jsonObject["v"]!!.jsonPrimitive.content)
+        assertEquals("true", exported[MobileSetupSettings.REMEMBER_PROFILE]!!.jsonObject["v"]!!.jsonPrimitive.content)
+        val restored = store().apply { importFromSync(exported) }
+        assertTrue(restored.currentSettings().cleanVodGroupNames)
+        assertEquals("UK, HD", restored.currentSettings().nameRemovals)
+    }
 
     @Test fun toggleAndSharedWordsSurvivePortableBackupForAllProfiles() {
         val original = store()
