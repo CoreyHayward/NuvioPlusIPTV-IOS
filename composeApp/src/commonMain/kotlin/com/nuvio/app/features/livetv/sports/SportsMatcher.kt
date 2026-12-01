@@ -6,6 +6,7 @@ import com.nuvio.app.features.livetv.data.EpgStore
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.player.LiveTvCatchup
 import com.nuvio.app.features.livetv.sports.SportsCatalog.hasWord
 import com.nuvio.app.features.livetv.sports.SportsCatalog.norm
 import kotlin.concurrent.Volatile
@@ -458,7 +459,14 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                         how = f.how,
                         program = f.program,
                         quality = quality(ch).label.ifEmpty { null },
-                        catchup = ch.catchup != null && CatchupUrlBuilder.isAvailable(ch.catchup, f.program?.startMs ?: ev.startMs, input.now)
+                        catchup = if (ch.stalker != null) {
+                            // The Sports action only uses the guide program when it covers this
+                            // start; a synthetic event program has no portal archive identity.
+                            f.program?.takeIf { it.startMs <= ev.startMs + 30 * MINUTE }
+                                ?.let { LiveTvCatchup.isReplayable(ch, it, input.now) } == true
+                        } else {
+                            ch.catchup != null && CatchupUrlBuilder.isAvailable(ch.catchup, f.program?.startMs ?: ev.startMs, input.now)
+                        }
                     )
                 }
             if (list.isEmpty()) continue
