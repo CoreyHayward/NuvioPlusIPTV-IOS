@@ -2263,7 +2263,7 @@ internal object SportsRepository {
     // ------------------------------------------------------------------ your choices
 
     fun updateSettings(transform: (SportsSettings) -> SportsSettings) {
-        prefs.editSportsSettings { raw -> transform(SportsSettings.fromJson(raw)).toJson() }
+        prefs.editSportsSettings { raw -> editSportsSettingsJson(raw, transform) }
     }
 
     /** Turn a league on or off for All Events (Edit League List); a league just turned on is fetched right away. */

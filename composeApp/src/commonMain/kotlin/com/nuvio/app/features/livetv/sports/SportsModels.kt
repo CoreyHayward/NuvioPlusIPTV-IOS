@@ -1,7 +1,9 @@
 package com.nuvio.app.features.livetv.sports
 
+import com.nuvio.app.features.livetv.data.liveTvJson
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
+import kotlinx.serialization.json.JsonObject
 
 /** The sports the Sports page sorts everything into (the chips and the Pick Your Teams list). */
 enum class Sport(val label: String, val icon: String) {
@@ -296,6 +298,13 @@ data class SportsSettings(
             }.getOrDefault(SportsSettings())
         }
     }
+}
+
+/** Edit the phone's known settings without dropping TV-only or newer synced fields. */
+internal fun editSportsSettingsJson(raw: String?, transform: (SportsSettings) -> SportsSettings): String {
+    val saved = raw?.let { runCatching { liveTvJson.parseToJsonElement(it) as? JsonObject }.getOrNull() }
+    val updated = liveTvJson.parseToJsonElement(transform(SportsSettings.fromJson(raw)).toJson()) as JsonObject
+    return JsonObject(saved.orEmpty() + updated).toString()
 }
 
 /** A team you follow, with enough saved to show it before the feeds have loaded. */
