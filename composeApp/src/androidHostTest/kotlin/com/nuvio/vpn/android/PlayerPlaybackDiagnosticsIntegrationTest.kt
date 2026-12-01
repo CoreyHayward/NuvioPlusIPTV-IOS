@@ -70,18 +70,17 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
         VpnPlaybackProtection.setActiveUserProfile(1)
         set(VpnConnectionService::class.java, "running", true)
         set(VpnConnectionService::class.java, "requestedProfile", profile)
-        mode(ProtectionMode.APP_WIDE)
         resetWindow()
     }
 
     @After fun cleanup() {
         set(VpnConnectionService::class.java, "running", false)
-        AndroidVpnSettings(context).save(VpnPreferences.defaults())
         VpnPlaybackProtection.settings()
         unmockkObject(playbackDns, providerDns)
     }
 
     @Test fun ordinaryAndMultiviewScopedFactoriesCountExactlyOneActualBodyAndPreserveHeaders() = runBlocking(Dispatchers.IO) {
+        mode(ProtectionMode.APP_WIDE)
         for (breadcrumbs in listOf(true, false)) MockWebServer().use { server ->
             resetWindow()
             val bytes = byteArrayOf(0, 1, 2, 3, 127, -1)
@@ -124,6 +123,7 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
     }
 
     @Test fun explicitMetadataOptOutPreservesRealHttpTransportWithoutMediaCounters() = runBlocking(Dispatchers.IO) {
+        mode(ProtectionMode.APP_WIDE)
         MockWebServer().use { server ->
             server.enqueue(MockResponse().setBody("synthetic licence"))
             val url = server.url("/licence").newBuilder().host("media.fixture.invalid").build()
@@ -135,6 +135,7 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
     }
 
     @Test fun stalkerFactoryStillScopesCredentialsPerHopAndCountsTheFinalMediaBodyOnce() = runBlocking(Dispatchers.IO) {
+        mode(ProtectionMode.APP_WIDE)
         MockWebServer().use { portal -> MockWebServer().use { cdn ->
             val portalUrl = portal.url("/portal.php").newBuilder().host("portal.fixture.invalid").build().toString()
             val bodyUrl = cdn.url("/piece.ts").newBuilder().host("cdn.fixture.invalid").build()
@@ -182,6 +183,8 @@ class PlayerPlaybackDiagnosticsIntegrationTest {
     }
 
     private fun mode(mode: ProtectionMode) {
+        // As in VpnConnectionReadinessTest, seed each Robolectric fixture once:
+        // modern AtomicFile replacement follows Linux semantics that Windows lacks.
         AndroidVpnSettings(context).save(VpnPreferences(mode, profile))
         VpnPlaybackProtection.settings()
         set(VpnConnectionService::class.java, "requestedMode", mode)
