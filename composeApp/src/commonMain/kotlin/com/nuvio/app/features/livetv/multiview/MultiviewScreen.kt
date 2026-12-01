@@ -50,6 +50,13 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.SideEffect
+import androidx.compose.foundation.Canvas
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.ui.geometry.CornerRadius
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.semantics.Role
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -149,6 +156,10 @@ import nuvio.composeapp.generated.resources.livetv_ui_mv_tip_sports
 import nuvio.composeapp.generated.resources.livetv_ui_mv_unavailable
 import nuvio.composeapp.generated.resources.livetv_ui_pane
 import nuvio.composeapp.generated.resources.livetv_ui_retry
+import nuvio.composeapp.generated.resources.livetv_mv_two_stacked
+import nuvio.composeapp.generated.resources.livetv_mv_three_top
+import nuvio.composeapp.generated.resources.livetv_mv_three_left
+import nuvio.composeapp.generated.resources.livetv_mv_four_top
 import nuvio.composeapp.generated.resources.livetv_ui_sports
 import nuvio.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
@@ -218,6 +229,8 @@ fun MultiviewScreen(
         }
     }
     val permittedSelection = remember(selection, allowed) { selection.retainAllowed(allowed) }
+    val zoom = remember(session) { MultiviewZoomState() }
+    val zoomedPane = zoom.pane(permittedSelection)
     LaunchedEffect(session, allowed) { session.retainAllowed(allowed) }
     fun profileIsCurrent(): Boolean = session.isForProfile(
         ProfileRepository.state.value.activeProfile?.profileIndex ?: ProfileRepository.activeProfileId,
@@ -225,6 +238,7 @@ fun MultiviewScreen(
     val playbackActive = active && LocalScreenActive.current && profileIsCurrent() && lifecycleState.isAtLeast(Lifecycle.State.RESUMED)
     val audio = remember(session) { MultiviewAudioCoordinator() }
     var editingPane by remember(session) { mutableStateOf<Int?>(null) }
+    var expandedLayoutWindow by remember { mutableStateOf(false) }
     var sportsControlsOpen by remember(session) { mutableStateOf(startOnSports) }
     var sportsTargetPane by remember(session) {
         mutableIntStateOf((0 until selection.layout.paneCount).firstOrNull { selection.channels[it] == null }
@@ -333,6 +347,7 @@ fun MultiviewScreen(
         return true
     }
     PlatformBackHandler(enabled = sportsControlsOpen) { sportsControlsOpen = false }
+    MultiviewZoomBackHandler(zoom, permittedSelection, enabled = playbackActive && !sportsControlsOpen)
 
     LaunchedEffect(audio, playbackActive, permittedSelection.focusedOwnerId) {
         audio.focus(permittedSelection.focusedOwnerId.takeIf { playbackActive })
@@ -376,7 +391,7 @@ fun MultiviewScreen(
         }
     }
 
-    Box(
+    BoxWithConstraints(
         modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding()
             .liveTvSideInsets().padding(bottom = nuvioSafeBottomPadding())
             .pointerInput(session) {
@@ -388,53 +403,50 @@ fun MultiviewScreen(
                 }
             },
     ) {
+        // The games strip may reduce the video height; it does not turn a tablet into a phone.
+        val expandedLandscape = maxWidth > maxHeight && minOf(maxWidth, maxHeight) >= 600.dp
+        SideEffect { expandedLayoutWindow = expandedLandscape }
         Box(Modifier.fillMaxSize()) {
-            BoxWithConstraints(
-                Modifier.fillMaxSize()
+            MultiviewVideoGrid(
+                selection = permittedSelection,
+                zoomedPane = zoomedPane,
+                expandedLandscape = expandedLandscape,
+                modifier = Modifier.fillMaxSize()
                     .padding(bottom = if (sportsStripOpen) sportsStripHeight else 0.dp)
                     .padding(NuvioTokens.Space.s4),
-            ) {
-                val layoutRows = permittedSelection.layout.rowsFor(tall = maxHeight > maxWidth)
-                for (pane in 0 until permittedSelection.layout.paneCount) {
-                    val rowIndex = layoutRows.indexOfFirst { pane in it }
-                    val row = layoutRows[rowIndex]
-                    val columnIndex = row.indexOf(pane)
-                    val paneWidth = maxWidth / row.size
-                    val paneHeight = maxHeight / layoutRows.size
-                    key(permittedSelection.paneIds[pane]) {
-                        val channel = permittedSelection.channels[pane]
-                        MultiviewPane(
-                            ownerId = permittedSelection.paneIds[pane],
-                            pane = pane,
-                            channel = channel,
-                            nowTitle = channel?.key?.let { nowShowing[it] },
-                            focused = permittedSelection.focusedPane == pane,
-                            overlaysShown = overlaysShown,
-                            playbackActive = playbackActive,
-                            audio = audio,
-                            mayPlayChannel = playerPermission,
-                            // A game stream that failed: the button tries the game's next stream.
-                            nextStream = { nextStreams(pane)?.second?.firstOrNull()?.channel?.name },
-                            onNextStream = {
-                                val (eventId, candidates) = nextStreams(pane) ?: return@MultiviewPane
-                                if (candidates.none { playMatch(pane, eventId, it.channel.key) }) {
-                                    NuvioToastController.show(noOtherStreamText)
-                                }
-                            },
-                            onFocus = {
-                                session.focus(pane)
-                                // Re-selecting the same pane retries lost system audio focus.
-                                audio.focus(permittedSelection.paneIds[pane])
-                                // With the games open, a tap also picks the pane they fill.
-                                if (showingSports && sportsControlsOpen) openSportsPane(pane)
-                            },
-                            onEdit = { openPicker(pane) },
-                            onBackup = { failed, tried -> switchToBackup(pane, failed, tried) },
-                            modifier = Modifier.offset(x = paneWidth * columnIndex, y = paneHeight * rowIndex)
-                                .width(paneWidth).height(paneHeight).padding(NuvioTokens.Space.s4),
-                        )
-                    }
-                }
+            ) { pane, paneModifier ->
+                val channel = permittedSelection.channels[pane]
+                MultiviewPane(
+                    ownerId = permittedSelection.paneIds[pane],
+                    pane = pane,
+                    channel = channel,
+                    nowTitle = channel?.key?.let { nowShowing[it] },
+                    focused = permittedSelection.focusedPane == pane,
+                    overlaysShown = overlaysShown,
+                    playbackActive = playbackActive,
+                    audio = audio,
+                    mayPlayChannel = playerPermission,
+                    // A game stream that failed: the button tries the game's next stream.
+                    nextStream = { nextStreams(pane)?.second?.firstOrNull()?.channel?.name },
+                    onNextStream = {
+                        val (eventId, candidates) = nextStreams(pane) ?: return@MultiviewPane
+                        if (candidates.none { playMatch(pane, eventId, it.channel.key) }) {
+                            NuvioToastController.show(noOtherStreamText)
+                        }
+                    },
+                    onFocus = {
+                        session.focus(pane)
+                        // Re-selecting the same pane retries lost system audio focus.
+                        audio.focus(permittedSelection.paneIds[pane])
+                        // With the games open, a tap also picks the pane they fill.
+                        if (showingSports && sportsControlsOpen) openSportsPane(pane)
+                    },
+                    onEdit = { openPicker(pane) },
+                    onExpand = if (channel != null && permittedSelection.layout.paneCount > 1) ({ zoom.toggle(permittedSelection, pane) }) else null,
+                    expanded = zoomedPane == pane,
+                    onBackup = { failed, tried -> switchToBackup(pane, failed, tried) },
+                    modifier = paneModifier.padding(NuvioTokens.Space.s4),
+                )
             }
             if (showingSports && sportsControlsOpen && sports != null) {
             val target = sportsTargetPane.coerceIn(0, permittedSelection.layout.paneCount - 1)
@@ -506,7 +518,7 @@ fun MultiviewScreen(
                 Modifier.fillMaxWidth().padding(NuvioTokens.Space.s12),
                 horizontalArrangement = Arrangement.SpaceBetween,
             ) {
-                MultiviewCornerButton(onClick = onBack) {
+                MultiviewCornerButton(onClick = { if (zoomedPane != null) zoom.collapse() else onBack() }) {
                     Icon(Icons.AutoMirrored.Filled.ArrowBack, contentDescription = stringResource(Res.string.livetv_ui_back), tint = tokens.colors.textPrimary)
                 }
                 MultiviewCornerButton(onClick = { openPicker(permittedSelection.focusedPane ?: sportsTargetPane.takeIf { showingSports } ?: 0) }) {
@@ -542,6 +554,7 @@ fun MultiviewScreen(
                 },
                 onClear = { sportsEvents.remove(it); session.assign(it, null) },
                 onDismiss = { editingPane = null },
+                expandedLandscapeWindow = expandedLayoutWindow,
             )
         }
     }
@@ -566,6 +579,8 @@ private fun MultiviewPane(
     onNextStream: () -> Unit,
     onFocus: () -> Unit,
     onEdit: () -> Unit,
+    onExpand: (() -> Unit)?,
+    expanded: Boolean,
     onBackup: (failed: LiveChannel, tried: Set<String>) -> Boolean,
     modifier: Modifier,
 ) {
@@ -711,6 +726,7 @@ private fun MultiviewPane(
                     overflow = TextOverflow.Ellipsis,
                 )
             }
+            onExpand?.let { MultiviewExpandButton(expanded, it) }
             IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
                 Icon(
                     Icons.Filled.MoreVert,
@@ -749,6 +765,8 @@ internal fun MultiviewControlsSheet(
     onGroup: (String?) -> Unit = {},
     /** Switches this Multiview to the Sports games for the pane (null: no Sports button). */
     onSports: ((Int) -> Unit)? = null,
+    /** The actual screen window; modal content may be capped to 640dp on a wide tablet. */
+    expandedLandscapeWindow: Boolean = false,
 ) {
     val tokens = MaterialTheme.nuvio
     var targetPane by remember { mutableStateOf(initialPane) }
@@ -789,7 +807,7 @@ internal fun MultiviewControlsSheet(
                 if (mergedToolbar) {
                     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
                         Box(Modifier.weight(1f)) {
-                            MultiviewPickerControls(selection, target, singleRow = true, onTarget = { targetPane = it }, onLayout = onLayout, showTitle = true,
+                            MultiviewPickerControls(selection, target, singleRow = true, onTarget = { targetPane = it }, onLayout = onLayout, showTitle = true, expandedLandscape = expandedLandscapeWindow,
                                 groups = groups, group = group, onGroup = onGroup, onSports = onSports?.let { open -> { open(target) } })
                         }
                         actions()
@@ -810,7 +828,7 @@ internal fun MultiviewControlsSheet(
                         )
                         actions()
                     }
-                    MultiviewPickerControls(selection, target, singleRow = singleControlRow, onTarget = { targetPane = it }, onLayout = onLayout,
+                    MultiviewPickerControls(selection, target, singleRow = singleControlRow, onTarget = { targetPane = it }, onLayout = onLayout, expandedLandscape = expandedLandscapeWindow,
                         groups = groups, group = group, onGroup = onGroup, onSports = onSports?.let { open -> { open(target) } })
                 }
                 Box(Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s12, vertical = if (mergedToolbar) 0.dp else NuvioTokens.Space.s4)) {
@@ -860,6 +878,7 @@ private fun MultiviewPickerControls(
     onTarget: (Int) -> Unit,
     onLayout: (MultiviewLayout) -> Unit,
     showTitle: Boolean = false,
+    expandedLandscape: Boolean = false,
     groups: List<MultiviewPickerGroup> = emptyList(),
     group: String? = null,
     onGroup: (String?) -> Unit = {},
@@ -892,8 +911,8 @@ private fun MultiviewPickerControls(
     val hasSources = onSports != null || groups.isNotEmpty()
     val layouts: @Composable () -> Unit = {
         Text(stringResource(Res.string.livetv_ui_layout), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
-        MultiviewLayout.entries.filter { it.paneCount > 1 }.forEach { layout ->
-            LayoutChip(layout, selected = selection.layout == layout, onClick = { onLayout(layout) })
+        tabletMultiviewChoices(expandedLandscape).forEach { layout ->
+            LayoutChip(layout, selected = effectiveMultiviewLayout(selection.layout, expandedLandscape, false) == layout, onClick = { onLayout(layout) })
         }
     }
     val panes: @Composable () -> Unit = {
@@ -946,20 +965,30 @@ private fun LayoutChip(layout: MultiviewLayout, selected: Boolean, onClick: () -
         Modifier.clip(shape)
             .background(if (selected) tokens.colors.overlaySelected else androidx.compose.ui.graphics.Color.Transparent)
             .border(tokens.borders.thin, if (selected) tokens.colors.borderSelected else tokens.colors.borderStrong, shape)
-            .clickable(onClick = onClick)
+            .selectable(selected = selected, role = Role.RadioButton, onClick = onClick)
             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s6),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
     ) {
-        Column(Modifier.size(width = 26.dp, height = 18.dp), verticalArrangement = Arrangement.spacedBy(2.dp)) {
-            layout.rows.forEach { row ->
-                Row(Modifier.weight(1f).fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(2.dp)) {
-                    row.forEach { _ -> Box(Modifier.weight(1f).fillMaxHeight().clip(RoundedCornerShape(2.dp)).background(color)) }
-                }
+        Canvas(Modifier.size(width = 26.dp, height = 18.dp)) {
+            val gap = 1.dp.toPx()
+            layout.paneBounds(tall = false, expandedLandscape = true).forEach { pane ->
+                drawRoundRect(color = color, topLeft = Offset(size.width * pane.left + gap / 2, size.height * pane.top + gap / 2),
+                    size = Size((size.width * (pane.right - pane.left) - gap).coerceAtLeast(0f), (size.height * (pane.bottom - pane.top) - gap).coerceAtLeast(0f)),
+                    cornerRadius = CornerRadius(2.dp.toPx()))
             }
         }
-        Text(layout.title, style = MaterialTheme.typography.labelLarge, color = color)
+        Text(multiviewLayoutLabel(layout), style = MaterialTheme.typography.labelLarge, color = color)
     }
+}
+
+@Composable
+private fun multiviewLayoutLabel(layout: MultiviewLayout): String = when (layout) {
+    MultiviewLayout.DUAL_STACKED -> stringResource(Res.string.livetv_mv_two_stacked)
+    MultiviewLayout.TRIPLE_WIDE_TOP -> stringResource(Res.string.livetv_mv_three_top)
+    MultiviewLayout.TRIPLE_BIG_LEFT -> stringResource(Res.string.livetv_mv_three_left)
+    MultiviewLayout.QUAD_WIDE_TOP -> stringResource(Res.string.livetv_mv_four_top)
+    else -> layout.title
 }
 
 private const val RECONNECT_MARK_AFTER_MS = 4_000L
