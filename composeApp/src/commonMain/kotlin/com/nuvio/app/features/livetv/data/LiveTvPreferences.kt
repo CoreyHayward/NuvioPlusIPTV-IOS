@@ -192,6 +192,7 @@ internal object LiveTvKeys {
     const val backupQualityOrder = "backup_quality_order"
     const val backupGroupOrder = "backup_group_order"
     const val vodDefaultSort = "vod_default_sort"
+    const val onDemandPlayDirect = "on_demand_play_direct"
     const val recordingStorage = "recording_storage"
     const val recordingSpaceRule = "recording_space_rule"
     const val recordingOptimization = "recording_optimization"
@@ -616,6 +617,9 @@ internal open class LiveTvPreferencesStore {
     private val _data = MutableStateFlow<Map<String, PrefValue>>(emptyMap())
     private val _device = MutableStateFlow<Map<String, PrefValue>>(emptyMap())
     private val _profile = MutableStateFlow(1)
+    private val _profileGeneration = MutableStateFlow(0L)
+    internal val activeProfileGeneration: Long get() = _profileGeneration.value
+    internal val activeProfileGenerationFlow: StateFlow<Long> = _profileGeneration.asStateFlow()
 
     /** Everything in the main store, by key (for sync and tests). */
     val rawData: StateFlow<Map<String, PrefValue>> = _data.asStateFlow()
@@ -784,9 +788,10 @@ internal open class LiveTvPreferencesStore {
     }
 
     /** Tells the store which Nuvio profile is active now (the first profile is 1). */
-    fun onProfileChanged(id: Int) {
-        if (_profile.value == id) return
+    fun onProfileChanged(id: Int) = synchronized(lock) {
+        if (_profile.value == id) return@synchronized
         runCatching { seedProfile(id) }
+        _profileGeneration.value += 1
         _profile.value = id
     }
 
@@ -1011,6 +1016,7 @@ internal open class LiveTvPreferencesStore {
             onDemandSearchLive = p.bool(LiveTvKeys.vodSearchLive) ?: d.onDemandSearchLive,
             onDemandSearchCatalog = p.bool(LiveTvKeys.vodSearchCatalog) ?: d.onDemandSearchCatalog,
             onDemandSearchOnDemand = p.bool(LiveTvKeys.vodSearchOnDemand) ?: d.onDemandSearchOnDemand,
+            onDemandPlayDirect = p.bool(LiveTvKeys.onDemandPlayDirect) ?: d.onDemandPlayDirect,
             showAllChannelsGroup = p.bool(LiveTvKeys.showAllGroup) ?: d.showAllChannelsGroup,
             resumeLastInPreview = p.bool(LiveTvKeys.resumeInPreview) ?: d.resumeLastInPreview,
             showGroupCounts = p.bool(LiveTvKeys.showGroupCounts) ?: d.showGroupCounts,
@@ -1326,6 +1332,7 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.vodSearchLive] = s.onDemandSearchLive
         p[LiveTvKeys.vodSearchCatalog] = s.onDemandSearchCatalog
         p[LiveTvKeys.vodSearchOnDemand] = s.onDemandSearchOnDemand
+        p[LiveTvKeys.onDemandPlayDirect] = s.onDemandPlayDirect
         p[LiveTvKeys.showAllGroup] = s.showAllChannelsGroup
         p[LiveTvKeys.resumeInPreview] = s.resumeLastInPreview
         p[LiveTvKeys.showGroupCounts] = s.showGroupCounts
