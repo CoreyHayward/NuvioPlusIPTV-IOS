@@ -118,7 +118,7 @@ internal object IosNetworkLibrary {
             check(isCurrent()) { RecordingRename.FOLDER_CHANGED }
             check(readSmallText(share, infoPath) == before) { RecordingRename.CHANGED }
             check(isCurrent()) { RecordingRename.FOLDER_CHANGED }
-            share.rename(temporary, infoPath, replaceExisting = true)
+            share.rename(temporary, infoPath, replaceIfExists = true)
         } finally {
             runCatching { if (share.exists(temporary)) share.deleteFile(temporary) }
         }
