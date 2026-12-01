@@ -3313,4 +3313,12 @@
     <string name="livetv_mv_four_top">4 · Large top</string>
     <string name="livetv_mv_expand_pane">Expand this pane</string>
     <string name="livetv_mv_show_all_panes">Show all panes</string>
+
+    <string name="livetv_sports_preferred_groups">Preferred Channel Groups</string>
+    <string name="livetv_sports_preferred_groups_channels">Channels: %1$d</string>
+    <string name="livetv_sports_preferred_groups_description">Move matching channels from these groups to the top. Other groups remain available.</string>
+    <string name="livetv_sports_preferred_groups_empty">No channel groups found.</string>
+    <string name="livetv_sports_preferred_groups_search">Search groups</string>
+    <string name="livetv_sports_preferred_groups_summary">%1$d selected. Matching channels from these groups appear first.</string>
+    <string name="livetv_sports_preferred_groups_unavailable">Not in your current channel list. This saved preference is kept.</string>
 </resources>

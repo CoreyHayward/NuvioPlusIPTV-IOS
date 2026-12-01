@@ -99,6 +99,7 @@ import com.nuvio.app.features.livetv.record.RecordingRules
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.SportsScoreDelay
 import com.nuvio.app.features.livetv.sports.probe.sportsProbeSupported
+import com.nuvio.app.features.livetv.ui.sports.SportsPreferredGroupsRow
 import com.nuvio.app.features.livetv.ui.sports.GameAlertsRow
 import com.nuvio.app.features.livetv.ui.sports.GameAlertsSheet
 import com.nuvio.app.features.livetv.parental.ParentalControls
@@ -1197,6 +1198,8 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     isTablet = isTablet,
                     onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(bestChannelFirst = on) } },
                 )
+                SettingsGroupDivider(isTablet = isTablet)
+                SportsPreferredGroupsRow(settings = sports, isTablet = isTablet)
                 if (sportsProbeSupported) {
                     SettingsGroupDivider(isTablet = isTablet)
                     val mode = sportsChannelCheckMode(sports.autoCheckChannels, sports.checkChannelsDuringPlayback)
