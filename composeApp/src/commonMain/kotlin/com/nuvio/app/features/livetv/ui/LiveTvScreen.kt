@@ -218,6 +218,7 @@ fun LiveTvScreen(
     // Groups start collapsed; tapping a header opens it. Kept across the trip to the player.
     val expanded = remember { mutableStateOf(LiveTvListMemory.expanded) }
     var sheetChannel by remember { mutableStateOf<LiveChannel?>(null) }
+    var sheetChannelGroupId by remember { mutableStateOf<String?>(null) }
     var pickFavoritesFor by remember { mutableStateOf<LiveGroupSection?>(null) }
     var sheetGroup by remember { mutableStateOf<ChannelGroup?>(null) }
     var unlockGroup by remember { mutableStateOf<ChannelGroup?>(null) }
@@ -376,7 +377,7 @@ fun LiveTvScreen(
                             items(searchResults.size, key = { "s:" + searchResults[it].key }) { i ->
                                 val c = searchResults[i]
                                 ChannelRow(c, nowNext[c.key], now, c.key in state.favoriteKeys, onClick = { onPlayChannel(c, nowNext[c.key]?.now?.title) }, onLongClick = {
-                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetChannel = c
+                                    haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetChannelGroupId = c.groupId; sheetChannel = c
                                 })
                             }
                         }
@@ -419,7 +420,7 @@ fun LiveTvScreen(
                                 LiveTvListMemory.saveScroll(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
                                 onPlayChannel(c, nowNext[c.key]?.now?.title)
                             }, onLongClick = {
-                                haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetChannel = c
+                                haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetChannelGroupId = id; sheetChannel = c
                             }, modifier = Modifier.padding(start = NuvioTokens.Space.s12))
                         }
                     }
@@ -465,6 +466,7 @@ fun LiveTvScreen(
             channel = channel,
             isFavorite = channel.key in state.favoriteKeys,
             customGroups = state.customGroups,
+            currentGroupId = sheetChannelGroupId,
             onDismiss = { sheetChannel = null },
             onPlay = { onPlayChannel(channel, nowNext[channel.key]?.now?.title) },
             onWatchFromStart = nowNext[channel.key]?.now
