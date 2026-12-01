@@ -181,9 +181,12 @@ internal object LiveTvBackup {
 
 /** This device's Live TV setup for sync (see [LiveTvBackup.exportForSync]). */
 internal fun LiveTvPreferencesStore.exportForSync(): JsonObject {
-    val data = LiveTvBackup.exportForSync(rawData.value).toMutableMap()
+    val combined = rawData.value.toMutableMap()
     val mobile = readPlatformSettings()
-    data.putAll(LiveTvBackup.exportForSync(mobile.entries.sortedBy { it.key }.associate { it.toPair() }))
+    combined.putAll(mobile.entries.sortedBy { it.key }.associate { it.toPair() })
+    // Export defaults once, after combining actual owners. A platform-only export
+    // must not replace a saved Live TV choice with an injected untouched default.
+    val data = LiveTvBackup.exportForSync(combined).toMutableMap()
     if (usesPlatformVpnBackup) exportVpnBackup(data["vpn_profiles_v1"]?.let { (it as? JsonObject)?.optString("v") })?.let { native ->
         // Android owns the encrypted native copy; migrate then remove any older plaintext preference.
         if (rawData.value.containsKey("vpn_profiles_v1")) edit { it.remove("vpn_profiles_v1") }
