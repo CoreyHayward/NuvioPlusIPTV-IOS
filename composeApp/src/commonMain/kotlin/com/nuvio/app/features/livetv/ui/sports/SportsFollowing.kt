@@ -477,6 +477,8 @@ internal fun SportsSettingsSheet(settings: SportsSettings, onDismiss: () -> Unit
             SettingsGroupDivider(isTablet = false)
             SettingsNavigationRow(title = stringResource(Res.string.livetv_sports_channels_from), description = ChannelRegions.name(settings.channelRegion), isTablet = false, onClick = { pickChannels = true })
             SettingsGroupDivider(isTablet = false)
+            SportsPreferredGroupsRow(settings = settings, isTablet = false)
+            SettingsGroupDivider(isTablet = false)
             GameAlertsRow(isTablet = false, onClick = { showAlerts = true })
             SettingsGroupDivider(isTablet = false)
             SettingsNavigationRow(title = stringResource(Res.string.livetv_sports_clear_fixes), description = stringResource(Res.string.livetv_sports_clear_fixes_description), isTablet = false, onClick = { repo.clearFixes(); onDismiss() })

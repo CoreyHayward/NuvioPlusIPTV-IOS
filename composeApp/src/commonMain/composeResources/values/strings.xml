@@ -3188,4 +3188,12 @@
     <string name="livetv_rec_optimization_progress">Converting to HEVC · %1$d%%</string>
     <string name="livetv_rec_optimization_cancel">Cancel conversion</string>
     <string name="livetv_rec_optimization_retry">Retry HEVC conversion</string>
+
+    <string name="livetv_sports_preferred_groups">Preferred Channel Groups</string>
+    <string name="livetv_sports_preferred_groups_channels">Channels: %1$d</string>
+    <string name="livetv_sports_preferred_groups_description">Move matching channels from these groups to the top. Other groups remain available.</string>
+    <string name="livetv_sports_preferred_groups_empty">No channel groups found.</string>
+    <string name="livetv_sports_preferred_groups_search">Search groups</string>
+    <string name="livetv_sports_preferred_groups_summary">%1$d selected. Matching channels from these groups appear first.</string>
+    <string name="livetv_sports_preferred_groups_unavailable">Not in your current channel list. This saved preference is kept.</string>
 </resources>
