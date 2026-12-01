@@ -618,6 +618,9 @@ internal open class LiveTvPreferencesStore {
     private val _data = MutableStateFlow<Map<String, PrefValue>>(emptyMap())
     private val _device = MutableStateFlow<Map<String, PrefValue>>(emptyMap())
     private val _profile = MutableStateFlow(1)
+    private val _profileGeneration = MutableStateFlow(0L)
+    internal val activeProfileGeneration: Long get() = _profileGeneration.value
+    internal val activeProfileGenerationFlow: StateFlow<Long> = _profileGeneration.asStateFlow()
 
     /** Everything in the main store, by key (for sync and tests). */
     val rawData: StateFlow<Map<String, PrefValue>> = _data.asStateFlow()
@@ -795,9 +798,10 @@ internal open class LiveTvPreferencesStore {
     }
 
     /** Tells the store which Nuvio profile is active now (the first profile is 1). */
-    fun onProfileChanged(id: Int) {
-        if (_profile.value == id) return
+    fun onProfileChanged(id: Int) = synchronized(lock) {
+        if (_profile.value == id) return@synchronized
         runCatching { seedProfile(id) }
+        _profileGeneration.value += 1
         _profile.value = id
     }
 

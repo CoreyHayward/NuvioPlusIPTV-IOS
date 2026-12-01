@@ -4,9 +4,14 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.Dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.Lifecycle
+import com.nuvio.app.core.ui.LocalScreenActive
 import com.nuvio.app.core.ui.NuvioPosterCard
 import com.nuvio.app.core.ui.NuvioShelfSection
 import com.nuvio.app.core.ui.NuvioToastController
@@ -29,6 +34,9 @@ import com.nuvio.app.features.livetv.record.RecordingStatus
 import com.nuvio.app.features.livetv.record.SingleRecording
 import com.nuvio.app.features.livetv.record.groupRecorded
 import com.nuvio.app.features.livetv.record.recordingAiredMs
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.profiles.ProfileState
 import com.nuvio.app.features.livetv.ui.RecordingEntry
 import com.nuvio.app.features.livetv.ui.recordingEntries
 import com.nuvio.app.features.livetv.ui.rememberRecordingPoster
@@ -49,6 +57,41 @@ import nuvio.composeapp.generated.resources.livetv_rec_episodes
 import nuvio.composeapp.generated.resources.livetv_ui_rec_away
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.pluralStringResource
+
+/** A retained or queued card belongs to the profile that actually rendered it. */
+internal class HomeSavedRowOwner(private val allowed: () -> Boolean) {
+    var present = true
+    fun perform(action: () -> Unit) { if (present && allowed()) action() }
+}
+
+/** ProfileState is a data class; a fresh equal snapshot must still retire old callbacks. */
+private class HomeSavedProfileKey(private val value: ProfileState) {
+    override fun equals(other: Any?) = other is HomeSavedProfileKey && other.value === value
+    override fun hashCode() = 0
+}
+
+@Composable
+internal fun rememberHomeSavedRowOwner(): HomeSavedRowOwner {
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    val state by ProfileRepository.state.collectAsStateWithLifecycle()
+    val snapshot = state.let { ProfileRepository.state.value }
+    val generation = LiveTvPreferences.activeProfileGeneration
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val active by rememberUpdatedState(LocalScreenActive.current)
+    val owner = remember(profile, HomeSavedProfileKey(snapshot), generation, lifecycle) {
+        val expectedProfile = profile
+        val expectedSnapshot = snapshot
+        val expectedGeneration = generation
+        HomeSavedRowOwner {
+            active && lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) && expectedProfile > 0 &&
+                LiveTvPreferences.activeProfile.value == expectedProfile && ProfileRepository.activeProfileId == expectedProfile &&
+                LiveTvPreferences.activeProfileGeneration == expectedGeneration &&
+                ProfileRepository.state.value === expectedSnapshot
+        }
+    }
+    DisposableEffect(owner) { onDispose { owner.present = false } }
+    return owner
+}
 
 /**
  * What Home's Downloaded and Recordings rows show (same rows and ids as the TV): this profile's
@@ -116,7 +159,7 @@ internal object HomeSavedRowsData {
     /** Plays a recording: the copy saved on this phone, else from the network folder when it can be reached. */
     fun play(rec: LiveTvRecording) {
         val state = recordings.value
-        val entry = state.byRecording[rec] ?: RecordingEntry(rec)
+        val entry = state.byRecording[rec] ?: return
         val playable = entry.playable(state.offline.ready, state.networkAway)
         if (playable != null) HomeLiveRowActions.playRecording?.invoke(playable)
         else scope.launch { NuvioToastController.show(getString(Res.string.livetv_ui_rec_away)) }
@@ -127,6 +170,7 @@ internal object HomeSavedRowsData {
 
 @Composable
 internal fun DownloadsHomeRow(title: String, sectionPadding: Dp, modifier: Modifier) {
+    val owner = rememberHomeSavedRowOwner()
     val entries by HomeSavedRowsData.downloads.collectAsStateWithLifecycle()
     if (entries.isEmpty()) return
     val pattern = rememberLibraryPosterPattern()
@@ -136,7 +180,7 @@ internal fun DownloadsHomeRow(title: String, sectionPadding: Dp, modifier: Modif
         modifier = modifier,
         headerHorizontalPadding = sectionPadding,
         rowContentPadding = PaddingValues(horizontal = sectionPadding),
-        onViewAllClick = HomeLiveRowActions.openDownloads,
+        onViewAllClick = HomeLiveRowActions.openDownloads?.let { action -> { owner.perform(action) } },
         key = { it.key },
     ) { entry ->
         val item: DownloadItem = when (entry) {
@@ -156,15 +200,18 @@ internal fun DownloadsHomeRow(title: String, sectionPadding: Dp, modifier: Modif
             detailLine = (entry as? DownloadedEntry.Show)?.let { s ->
                 pluralStringResource(Res.plurals.livetv_rec_episodes, s.episodes.size, s.episodes.size)
             },
-            onClick = open,
+            onClick = { owner.perform {
+                if (DownloadsRepository.uiState.value.items.any { it == item }) open()
+            } },
             // Hold: the Downloads page (remove, and the rest of its options).
-            onLongClick = { HomeLiveRowActions.openDownloads?.invoke() },
+            onLongClick = { owner.perform { HomeLiveRowActions.openDownloads?.invoke() } },
         )
     }
 }
 
 @Composable
 internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modifier) {
+    val owner = rememberHomeSavedRowOwner()
     val recorded by HomeSavedRowsData.recordings.collectAsStateWithLifecycle()
     val entries = recorded.entries
     if (entries.isEmpty()) return
@@ -174,7 +221,7 @@ internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modi
         modifier = modifier,
         headerHorizontalPadding = sectionPadding,
         rowContentPadding = PaddingValues(horizontal = sectionPadding),
-        onViewAllClick = { HomeLiveRowActions.openRecordings?.invoke(null) },
+        onViewAllClick = { owner.perform { HomeLiveRowActions.openRecordings?.invoke(null) } },
         key = { it.key },
     ) { entry ->
         when (entry) {
@@ -186,8 +233,8 @@ internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modi
                     fallbackImageUrl = newest.channelLogo,
                     detailLine = pluralStringResource(Res.plurals.livetv_rec_episodes, entry.episodes.size, entry.episodes.size),
                     // A show opens its folder on Recordings.
-                    onClick = { HomeLiveRowActions.openRecordings?.invoke(entry.key) },
-                    onLongClick = { HomeLiveRowActions.openRecordings?.invoke(entry.key) },
+                    onClick = { owner.perform { HomeLiveRowActions.openRecordings?.invoke(entry.key) } },
+                    onLongClick = { owner.perform { HomeLiveRowActions.openRecordings?.invoke(entry.key) } },
                 )
             }
             is SingleRecording -> {
@@ -198,8 +245,8 @@ internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modi
                     fallbackImageUrl = r.channelLogo,
                     detailLine = r.episode ?: r.channelName,
                     // Plays where you left off; hold opens Recordings (its options).
-                    onClick = { HomeSavedRowsData.play(r) },
-                    onLongClick = { HomeLiveRowActions.openRecordings?.invoke(null) },
+                    onClick = { owner.perform { HomeSavedRowsData.play(r) } },
+                    onLongClick = { owner.perform { HomeLiveRowActions.openRecordings?.invoke(null) } },
                 )
             }
         }
