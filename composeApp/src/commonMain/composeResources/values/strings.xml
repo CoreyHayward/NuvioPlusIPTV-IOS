@@ -3321,4 +3321,16 @@
     <string name="livetv_sports_preferred_groups_search">Search groups</string>
     <string name="livetv_sports_preferred_groups_summary">%1$d selected. Matching channels from these groups appear first.</string>
     <string name="livetv_sports_preferred_groups_unavailable">Not in your current channel list. This saved preference is kept.</string>
+
+    <string name="sports_roster_age">Age %1$d</string>
+    <string name="sports_roster_height">Height %1$s</string>
+    <string name="sports_roster_other_players">Other notable players</string>
+    <string name="sports_roster_others">Other players</string>
+    <string name="sports_roster_players">Players</string>
+    <string name="sports_roster_profile">Player profile</string>
+    <string name="sports_roster_this_game">This game</string>
+    <string name="sports_roster_top_performer">Top performer</string>
+    <string name="sports_roster_top_players">Top Players</string>
+    <string name="sports_roster_unavailable">No player roster is available for this team right now.</string>
+    <string name="sports_roster_weight">Weight %1$s</string>
 </resources>

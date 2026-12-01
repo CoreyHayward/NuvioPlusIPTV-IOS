@@ -10,7 +10,15 @@ package com.nuvio.app.features.livetv.sports
 data class StatLine(val label: String, val away: String, val home: String, val awayValue: Double?, val homeValue: Double?)
 
 /** A game's leader: "PASSING · Patrick Mahomes · 22/31, 236 YDS, 1 TD". [teamId]: whose (for the dot's colour). */
-data class Performer(val category: String, val name: String, val line: String, val teamId: String?)
+data class Performer(
+    val category: String, val name: String, val line: String, val teamId: String?,
+    val athleteId: String? = null, val photo: String? = null, val jersey: String? = null,
+    val position: String? = null, val value: Double? = null,
+)
+
+/** Other notable box-score players, from the same delayed summary as the leaders. */
+data class Standout(val name: String, val line: String, val teamId: String?, val athleteId: String? = null,
+    val photo: String? = null, val jersey: String? = null, val position: String? = null)
 
 /** A team's last results, newest last ("W", "L", "D"). */
 data class FormRow(val teamId: String?, val team: String, val results: List<String>)
@@ -50,7 +58,8 @@ data class GameExtras(
     val winHistory: List<Float> = emptyList(),
     val lineups: List<Lineup> = emptyList(),
     /** The feed's reported match events in playing order, oldest first. */
-    val incidents: List<MatchIncident> = emptyList()
+    val incidents: List<MatchIncident> = emptyList(),
+    val standouts: List<Standout> = emptyList(),
 ) {
     val hasMatchInfo: Boolean get() = venue != null || tempF != null || referee != null || attendance != null
     val hasOdds: Boolean get() = homeWin != null && awayWin != null
@@ -85,6 +94,7 @@ internal object SportsExtras {
         return GameExtras(
             stats = runCatching { stats(root, sport, homeId) }.getOrDefault(emptyList()),
             performers = runCatching { performers(root) }.getOrDefault(emptyList()),
+            standouts = runCatching { standouts(root) }.getOrDefault(emptyList()),
             form = runCatching { form(root, ::nameOf) }.getOrDefault(emptyList()),
             meetings = runCatching { meetings(root, ::nameOf) }.getOrDefault(emptyList()),
             lineups = runCatching { lineups(root, ::nameOf) }.getOrDefault(emptyList()),
@@ -132,22 +142,50 @@ internal object SportsExtras {
         val perTeam = root.optJSONArray("leaders").objs()
         if (perTeam.isEmpty()) return emptyList()
         // [{team, leaders: [{displayName, leaders: [{displayValue, athlete}]}]}], one per team.
-        val byTeam = perTeam.map { t ->
+        val byTeam = perTeam.take(2).map { t ->
             val teamId = t.optJSONObject("team")?.s("id")
-            t.optJSONArray("leaders").objs().mapNotNull { cat ->
+            t.optJSONArray("leaders").objs().take(5).mapNotNull { cat ->
                 val top = cat.optJSONArray("leaders").objs().firstOrNull() ?: return@mapNotNull null
-                val name = top.optJSONObject("athlete")?.let { it.s("displayName") ?: it.s("shortName") } ?: return@mapNotNull null
+                val athlete = top.optJSONObject("athlete") ?: return@mapNotNull null
+                val name = athlete.s("displayName") ?: athlete.s("shortName") ?: return@mapNotNull null
+                val shown = top.s("displayValue").orEmpty()
                 Performer(
                     (cat.s("shortDisplayName") ?: cat.s("displayName") ?: cat.s("name") ?: "").uppercase()
                         .replace(" YARDS", "").replace("YARDS", "").trim(),
-                    name, top.s("displayValue") ?: "", teamId
+                    name, shown, teamId, athlete.s("id"), sportsPlayerPhoto(athlete.optJSONObject("headshot")?.s("href")),
+                    athlete.s("jersey"), athlete.optJSONObject("position")?.let { it.s("abbreviation") ?: it.s("displayName") },
+                    top.optDouble("value", Double.NaN).takeIf { it.isFinite() } ?: num(shown)
                 )
+            }.distinctBy { it.category }
+        }
+        // Every available kind (at most five), each team's leader in turn.
+        val out = ArrayList<Performer>()
+        for (i in 0 until 5) for (list in byTeam) list.getOrNull(i)?.let { out += it }
+        return out.distinctBy { "${it.teamId}|${it.athleteId ?: it.name}|${it.category}" }
+    }
+
+    private fun standouts(root: JSONObject): List<Standout> {
+        data class Row(val athlete: Standout, val points: Double)
+        val rows = root.optJSONObject("boxscore")?.optJSONArray("players").objs().take(2).flatMap { team ->
+            val teamId = team.optJSONObject("team")?.s("id")
+            val group = team.optJSONArray("statistics").objs().firstOrNull() ?: return@flatMap emptyList()
+            val labels = (group.optJSONArray("labels") ?: group.optJSONArray("names"))?.let { a ->
+                (0 until minOf(a.length(), 64)).map { a.optString(it).uppercase() }
+            }.orEmpty()
+            val pointsIndex = labels.indexOf("PTS").takeIf { it >= 0 } ?: return@flatMap emptyList()
+            val shown = listOf("PTS", "REB", "AST").map { it to labels.indexOf(it) }.filter { it.second >= 0 }
+            group.optJSONArray("athletes").objs().take(150).mapNotNull { row ->
+                if (row.optBoolean("didNotPlay", false)) return@mapNotNull null
+                val stats = row.optJSONArray("stats") ?: return@mapNotNull null
+                val athlete = row.optJSONObject("athlete") ?: return@mapNotNull null
+                val name = athlete.s("displayName") ?: athlete.s("shortName") ?: return@mapNotNull null
+                val points = num(stats.optString(pointsIndex)) ?: return@mapNotNull null
+                val line = shown.mapNotNull { (label, index) -> stats.optString(index).takeIf { it.isNotBlank() && it != "--" }?.let { "$it $label" } }.joinToString(" · ")
+                Row(Standout(name, line, teamId, athlete.s("id"), sportsPlayerPhoto(athlete.optJSONObject("headshot")?.s("href")),
+                    athlete.s("jersey"), athlete.optJSONObject("position")?.let { it.s("abbreviation") ?: it.s("displayName") }), points)
             }
         }
-        // Both teams' first two kinds (passing, then rushing…), each team's leader in turn.
-        val out = ArrayList<Performer>()
-        for (i in 0 until 3) for (list in byTeam) list.getOrNull(i)?.let { out += it }
-        return out.distinctBy { it.name + it.category }.take(4)
+        return rows.sortedByDescending { it.points }.distinctBy { "${it.athlete.teamId}|${it.athlete.athleteId ?: it.athlete.name}" }.take(8).map { it.athlete }
     }
 
     // ---- last five

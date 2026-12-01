@@ -33,6 +33,9 @@ import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.Side
 import com.nuvio.app.features.livetv.sports.SportsDates
 import com.nuvio.app.features.livetv.sports.SportsEvent
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.sports_roster_top_players
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 /*
@@ -46,7 +49,9 @@ internal fun LazyListScope.gameExtrasItems(ev: SportsEvent, x: GameExtras, sides
     val away = sides.firstOrNull { !it.home }
     val home = sides.firstOrNull { it.home }
     if (!pre && x.stats.isNotEmpty() && !hideScores) item(key = "x:stats") { Panel("Team stats") { StatsPanel(x, away, home) } }
-    if (!pre && x.performers.isNotEmpty() && !hideScores) item(key = "x:lead") { Panel("Top performers") { LeadersPanel(x, away, home) } }
+    if (!pre && (x.performers.isNotEmpty() || x.standouts.isNotEmpty()) && !hideScores) item(key = "x:lead") {
+        Panel(stringResource(Res.string.sports_roster_top_players)) { SportsTopPlayers(x, sides) }
+    }
     if (x.lineups.isNotEmpty()) item(key = "x:lineups") { Panel("Line-ups") { LineupsPanel(x) } }
     if (!hideScores && x.form.isNotEmpty()) item(key = "x:form") { Panel("Form") { FormPanel(x) } }
     if (!hideScores && x.meetings.isNotEmpty()) item(key = "x:meet") { Panel("Earlier meetings") { MeetingsPanel(x) } }
@@ -67,10 +72,10 @@ internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras, sides: List<Side>, h
     val pre = ev.state == GameState.PRE
     val away = sides.firstOrNull { !it.home }
     val home = sides.firstOrNull { it.home }
-    val stats = if (!pre && !hideScores && (x.stats.isNotEmpty() || x.performers.isNotEmpty())) GameTab("Stats") {
+    val stats = if (!pre && !hideScores && (x.stats.isNotEmpty() || x.performers.isNotEmpty() || x.standouts.isNotEmpty())) GameTab("Stats") {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
             if (x.stats.isNotEmpty()) Panel("Team stats") { StatsPanel(x, away, home) }
-            if (x.performers.isNotEmpty()) Panel("Top performers") { LeadersPanel(x, away, home) }
+            if (x.performers.isNotEmpty() || x.standouts.isNotEmpty()) Panel(stringResource(Res.string.sports_roster_top_players)) { SportsTopPlayers(x, sides) }
         }
     } else null
     val lineups = if (x.lineups.isNotEmpty()) GameTab("Line-ups") { Panel("Line-ups") { LineupsPanel(x) } } else null
@@ -117,22 +122,6 @@ internal fun StatsPanel(x: GameExtras, away: Side?, home: Side?) {
             Row(modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp))) {
                 Box(Modifier.weight((a / total).toFloat().coerceAtLeast(0.02f)).fillMaxHeight().background(ac))
                 Box(Modifier.weight((h / total).toFloat().coerceAtLeast(0.02f)).fillMaxHeight().background(hc))
-            }
-        }
-    }
-}
-
-@Composable
-private fun LeadersPanel(x: GameExtras, away: Side?, home: Side?) {
-    val tokens = MaterialTheme.nuvio
-    x.performers.forEach { p ->
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
-            val c = when (p.teamId) { away?.team?.id -> teamColor(away?.team); home?.team?.id -> teamColor(home?.team); else -> tokens.colors.textMuted }
-            Box(Modifier.size(8.dp).clip(RoundedCornerShape(4.dp)).background(c))
-            Text(p.category, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(72.dp), maxLines = 1)
-            Column(modifier = Modifier.weight(1f)) {
-                Text(p.name, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                Text(p.line, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
     }
