@@ -26,12 +26,14 @@ import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
 import com.nuvio.app.features.player.PlayerPlaybackNetworking
 import com.nuvio.vpn.android.VpnHttpClient
+import com.nuvio.vpn.android.VpnPlaybackProtection
 import io.sentry.Breadcrumb
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.awaitCancellation
 import kotlinx.coroutines.runBlocking
 import kotlinx.coroutines.withContext
+import kotlinx.coroutines.flow.MutableStateFlow
 import io.sentry.NoOpTransportFactory
 import io.sentry.Sentry
 import okhttp3.Call
@@ -304,6 +306,62 @@ class MultiviewAndroidPlayerTest {
             } finally {
                 player.release()
             }
+        }
+    }
+
+    @Test
+    fun recoveredVpnRetriesOnlyStoppedCurrentPermittedTilesAndClosesItsSubscription() {
+        val context = RuntimeEnvironment.getApplication()
+        var allowed = true
+        var preparations = 0
+        val player = AndroidMultiviewPlayer(context, mayPlayChannel = { allowed }, beforePrepare = {
+            preparations++
+            false // Count admission without making any provider or VPN request.
+        })
+        val state = ReflectionHelpers.getField<MutableStateFlow<MultiviewTileState>>(player, "mutableState")
+        fun recovered() {
+            ReflectionHelpers.callStaticMethod<Void>(VpnPlaybackProtection::class.java, "connectionRecovered")
+            drainMain()
+        }
+        try {
+            player.setLifecycleStarted(true)
+            player.attachSurface(MultiviewVideoView(context))
+            player.play(channel("https://stream.example.invalid/live.m3u8"))
+            drainMain()
+            assertEquals(1, preparations)
+            state.value = MultiviewTileState(error = "The stream stopped.", failed = true)
+            recovered()
+            assertEquals(2, preparations)
+
+            state.value = MultiviewTileState(isPlaying = true)
+            recovered()
+            assertEquals(2, preparations)
+            state.value = MultiviewTileState() // A stalled pane with no terminal error also retries.
+            recovered()
+            assertEquals(3, preparations)
+
+            state.value = MultiviewTileState(error = "The stream stopped.", failed = true)
+            allowed = false // Includes a profile/parental permission change before Compose updates.
+            recovered()
+            assertEquals(3, preparations)
+            allowed = true
+            player.setPaused(true)
+            recovered()
+            assertEquals(3, preparations)
+
+            player.setLifecycleStarted(false)
+            player.setPaused(false)
+            recovered()
+            assertEquals(3, preparations)
+            // An event already queued before release must not reopen this old session.
+            ReflectionHelpers.callStaticMethod<Void>(VpnPlaybackProtection::class.java, "connectionRecovered")
+            player.release()
+            drainMain()
+            recovered()
+            assertEquals(3, preparations)
+        } finally {
+            player.release()
+            drainMain()
         }
     }
 

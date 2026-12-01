@@ -31,6 +31,8 @@ Profiles are encrypted with the device’s Android Keystore. HomelessBrian’s S
 
 Keep `vpn-core` and `vpn-android` source in sync across the two repositories. The Java core owns route selection, profile preflight, encryption envelopes and versioned settings. Android owns the Keystore, playback gate, settings UI, private playback proxy and app-scoped VPN service. Host adapters connect these to the players and Setup Sync.
 
+While a player is open, a previously flowing but quiet tunnel receives a bounded stall check. Several consecutive failures are required before losing verified readiness; quiet menus do not trigger checks. A connection that becomes verified again emits a separate playback-recovery event so current, permitted Multiview panes that stopped can retry. This event is separate from Full app metadata-search recovery and does not change the protection scope or consent policy.
+
 Use JDK 21, Go 1.27.3, NDK 29.0.14206865 and SDK CMake 3.22.1. `NUVIO_GO` selects a non-default Go executable. The Go module pins WireGuard and its private IP stack. CMake builds OpenVPN 3 Core 3.11.8 with pinned mbed TLS, Asio and LZ4 sources. The OpenVPN 2 compatibility process is built separately from pinned OpenVPN, OpenSSL, LZO and LZ4 sources. Its management socket carries protected transport and app-owned TUN descriptors; profiles and service credentials are passed in memory. It must authenticate and pass the same tunneled HTTPS probe before playback is ready. Refused socket protection, unsupported pushed DNS requirements and unknown tunnel requests stop the connection. Dependency notices ship in the APK. Build the standalone module and its host sequentially within each checkout.
 
 ```sh
