@@ -15,6 +15,7 @@ enum class CalendarTag(val label: String) {
     IN_THEATERS("In theaters"),
     AT_HOME("At home"),
     ON_DISC("On disc"),
+    ON_TV("On TV"),
 }
 
 /** Why an entry is on your Calendar. */
@@ -59,6 +60,14 @@ data class CalendarEntry(
     val description: String? = null,
     /** Games: the Sports event id (the row is drawn as a Sports game card). */
     val eventId: String? = null,
+    /** The unmodified TVmaze instant, kept when display follows a selected guide channel. */
+    val listedAirMs: Long? = null,
+    /** The local delayed-feed fallback to restore when the guide no longer contains it. */
+    val plainAirMs: Long? = null,
+    /** Exact portable movie-airing follow identity; separate from its movie metadata id. */
+    val airingFollowId: String? = null,
+    val airingChannelKey: String? = null,
+    val airingStopMs: Long? = null,
 ) {
     val followed: Boolean get() = CalendarReason.BELL in reasons
 
@@ -85,7 +94,19 @@ data class CalendarFollow(
     val imdbId: String? = null,
     val addonBaseUrl: String? = null,
     val addedAt: Long = 0L,
-)
+    val channelKey: String? = null,
+    val channelName: String? = null,
+    val startMs: Long = 0L,
+    val stopMs: Long = 0L,
+) {
+    val isAiring: Boolean get() = type == "airing"
+    companion object {
+        fun airingId(channelKey: String, startMs: Long) = "air|$channelKey|$startMs"
+    }
+}
+
+internal val CalendarEntry.sourceAirMs: Long? get() = listedAirMs ?: airMs
+internal val CalendarEntry.noGuideAirMs: Long? get() = plainAirMs ?: airMs
 
 /** A show taken off the Calendar. */
 data class CalendarHidden(val id: String, val name: String)
@@ -122,11 +143,11 @@ object CalendarAirTimes {
     private const val HOUR = 3_600_000L
 
     /** Hours to take off the listed clock time (0 = Pacific or further west, 1 = Mountain), or null: no change. */
-    fun westShiftHours(now: Long): Int? {
+    fun westShiftHours(now: Long, deviceZone: String = LiveTvTimeZones.SYSTEM): Int? {
         // The standard (winter) offset of the phone's zone: the smaller of its January and July offsets.
-        val t = CivilTime.at(now, LiveTvTimeZones.SYSTEM)
-        val jan = LiveTvTimeZones.offsetMs(LiveTvTimeZones.SYSTEM, CivilTime.toEpochMs(t.year, 1, 15, 12, 0, 0, LiveTvTimeZones.UTC))
-        val jul = LiveTvTimeZones.offsetMs(LiveTvTimeZones.SYSTEM, CivilTime.toEpochMs(t.year, 7, 15, 12, 0, 0, LiveTvTimeZones.UTC))
+        val t = CivilTime.at(now, deviceZone)
+        val jan = LiveTvTimeZones.offsetMs(deviceZone, CivilTime.toEpochMs(t.year, 1, 15, 12, 0, 0, LiveTvTimeZones.UTC))
+        val jul = LiveTvTimeZones.offsetMs(deviceZone, CivilTime.toEpochMs(t.year, 7, 15, 12, 0, 0, LiveTvTimeZones.UTC))
         val std = minOf(jan, jul) / HOUR
         return when {
             std in -11L..-8L -> 0
@@ -139,14 +160,21 @@ object CalendarAirTimes {
      * The time [listedMs] airs here: the same clock time (less the west shift) when the show is on
      * an East Coast network, otherwise [listedMs] as it is.
      */
-    fun local(listedMs: Long?, networkZone: String?, streaming: Boolean): Long? {
+    fun local(listedMs: Long?, networkZone: String?, streaming: Boolean): Long? = local(listedMs, networkZone, null, streaming)
+
+    fun local(listedMs: Long?, networkZone: String?, scheduleTime: String?, streaming: Boolean,
+        deviceZone: String = LiveTvTimeZones.SYSTEM): Long? {
         if (listedMs == null || streaming) return listedMs
-        val shift = westShiftHours(listedMs) ?: return listedMs
-        val zone = networkZone ?: return listedMs
-        if (!zone.startsWith("America/") || !LiveTvTimeZones.isKnown(zone)) return listedMs
-        // Same offset as New York at that moment: an East Coast network.
-        if (LiveTvTimeZones.offsetMs(zone, listedMs) != LiveTvTimeZones.offsetMs(EASTERN, listedMs)) return listedMs
+        val shift = westShiftHours(listedMs, deviceZone) ?: return listedMs
         val east = CivilTime.at(listedMs, EASTERN)
-        return CivilTime.toEpochMs(east.year, east.month, east.day, east.hour - shift, east.minute, east.second, LiveTvTimeZones.SYSTEM)
+        val isEast = if (!networkZone.isNullOrBlank()) {
+            networkZone.startsWith("America/") && LiveTvTimeZones.isKnown(networkZone) &&
+                LiveTvTimeZones.offsetMs(networkZone, listedMs) == LiveTvTimeZones.offsetMs(EASTERN, listedMs)
+        } else {
+            val parts = scheduleTime?.split(':')
+            parts?.size == 2 && parts[0].toIntOrNull() == east.hour && parts[1].toIntOrNull() == east.minute
+        }
+        if (!isEast) return listedMs
+        return CivilTime.toEpochMs(east.year, east.month, east.day, east.hour - shift, east.minute, east.second, deviceZone)
     }
 }

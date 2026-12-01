@@ -55,6 +55,8 @@ internal object CalendarSources {
         val zone: String? = null,
         /** TVmaze's kind of show ("Scripted", "Talk Show", "News"…). */
         val type: String = "",
+        /** TVmaze's scheduled clock, used only when the network's zone is missing. */
+        val airTime: String? = null,
     )
 
     data class Episode(
@@ -309,6 +311,7 @@ internal object CalendarSources {
             image = o.obj("image")?.let { it.str("original").ifBlank { it.str("medium") } }?.ifBlank { null }?.https(),
             imdb = o.obj("externals")?.str("imdb")?.ifBlank { null },
             zone = network?.obj("country")?.str("timezone")?.ifBlank { null },
+            airTime = o.obj("schedule")?.str("time")?.ifBlank { null },
             backdrop = o.obj("_embedded")?.arr("images")?.let { arr ->
                 val bgs = arr.mapNotNull { it as? JsonObject }.filter { it.str("type") == "background" }
                 val best = bgs.firstOrNull { it["main"]?.jsonPrimitive?.contentOrNull == "true" } ?: bgs.firstOrNull()
@@ -350,6 +353,7 @@ internal object CalendarSources {
             put("id", d.show.id); put("name", d.show.name); put("status", d.show.status)
             put("network", d.show.network.orEmpty()); put("streaming", d.show.streaming); put("image", d.show.image.orEmpty())
             put("imdb", d.show.imdb.orEmpty()); put("bg", d.show.backdrop.orEmpty()); put("tz", d.show.zone.orEmpty()); put("type", d.show.type)
+            put("time", d.show.airTime.orEmpty())
         })
         put("episodes", buildJsonArray {
             for (e in d.episodes) add(buildJsonObject {
@@ -367,6 +371,7 @@ internal object CalendarSources {
             network = s.str("network").ifBlank { null }, streaming = s["streaming"]?.jsonPrimitive?.contentOrNull == "true",
             image = s.str("image").ifBlank { null }, imdb = s.str("imdb").ifBlank { null },
             backdrop = s.str("bg").ifBlank { null }, zone = s.str("tz").ifBlank { null }, type = s.str("type"),
+            airTime = s.str("time").ifBlank { null },
         )
         val eps = (o.arr("episodes") ?: JsonArray(emptyList())).mapNotNull { el ->
             val e = el as? JsonObject ?: return@mapNotNull null

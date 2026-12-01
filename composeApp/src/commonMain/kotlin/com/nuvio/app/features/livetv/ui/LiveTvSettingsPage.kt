@@ -148,6 +148,8 @@ import nuvio.composeapp.generated.resources.livetv_stalker_language
 import nuvio.composeapp.generated.resources.livetv_stalker_optional_login
 import nuvio.composeapp.generated.resources.livetv_stalker_device_binding
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_calendar_country_description
+import nuvio.composeapp.generated.resources.livetv_calendar_country
 import nuvio.composeapp.generated.resources.livetv_section_help
 import nuvio.composeapp.generated.resources.livetv_report_title
 import nuvio.composeapp.generated.resources.livetv_report_description
@@ -546,6 +548,13 @@ private val PADDING_MINUTES = listOf(0, 1, 2, 3, 5, 10, 15, 30)
 private val KEEP_COUNTS = listOf(0, 1, 2, 3, 5, 10, 20)
 private val REMINDER_LEADS = listOf(0, 1, 2, 5, 10, 15, 30)
 
+private val CALENDAR_COUNTRIES = listOf(
+    "US" to "United States", "CA" to "Canada", "GB" to "United Kingdom", "IE" to "Ireland", "AU" to "Australia",
+    "NZ" to "New Zealand", "DE" to "Germany", "FR" to "France", "ES" to "Spain", "IT" to "Italy", "NL" to "Netherlands",
+    "BE" to "Belgium", "SE" to "Sweden", "NO" to "Norway", "DK" to "Denmark", "FI" to "Finland", "BR" to "Brazil",
+    "MX" to "Mexico", "AR" to "Argentina", "IN" to "India", "JP" to "Japan", "KR" to "South Korea", "ZA" to "South Africa",
+)
+
 /** "+1 h", "−1 h 30 min" or [none] for 0. */
 internal fun offsetLabel(min: Int, none: String): String {
     if (min == 0) return none
@@ -561,6 +570,7 @@ internal fun hoursLabel(h: Int): String = when {
 }
 
 private sealed interface LiveDialog {
+    data object CalendarCountry : LiveDialog
     data object AddM3u : LiveDialog
     data object Dns : LiveDialog
     data object AddXtream : LiveDialog
@@ -1232,6 +1242,14 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
 
         SettingsSection(title = stringResource(Res.string.livetv_ui_calendar), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_calendar_country),
+                    description = stringResource(Res.string.livetv_calendar_country_description),
+                    isTablet = isTablet,
+                    trailingContent = { ValueLabel(CALENDAR_COUNTRIES.firstOrNull { it.first == settings.calendarCountry }?.second ?: settings.calendarCountry) },
+                    onClick = { dialog = LiveDialog.CalendarCountry },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_ui_cal_upcoming_row),
                     description = stringResource(Res.string.livetv_ui_cal_upcoming_row_desc),
@@ -1770,6 +1788,18 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
             selected = VodSort.parse(settings.vodDefaultSort) ?: VodSort.DEFAULT,
             onDismiss = close,
         ) { v -> update { it.copy(vodDefaultSort = v.name) } }
+        LiveDialog.CalendarCountry -> ChoiceDialog(
+            title = stringResource(Res.string.livetv_calendar_country),
+            options = CALENDAR_COUNTRIES,
+            selected = settings.calendarCountry,
+            onDismiss = close,
+        ) { country ->
+            if (country != settings.calendarCountry) {
+                update { it.copy(calendarCountry = country) }
+                CalendarRepository.loadAiring(force = true)
+                CalendarRepository.refresh(force = true)
+            }
+        }
         LiveDialog.RecordPre -> ChoiceDialog(
             title = stringResource(Res.string.livetv_rec_padding_pre),
             options = PADDING_MINUTES.map { it to minutesLabel(it) },
