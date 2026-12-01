@@ -34,15 +34,21 @@ val dvrBuilds = dvrAbis.map { abi ->
         inputs.dir(dvrExtracted.map { it.dir("jni/$abi") })
         inputs.file(dvrToolchain)
         outputs.file(output)
+        // Copied into locals so the configuration cache doesn't have to store the build script.
+        val execOps = dvrExecution
+        val cmake = File(dvrBin, "cmake$dvrSuffix")
+        val ninja = File(dvrBin, "ninja$dvrSuffix")
+        val source = dvrSource
+        val toolchain = dvrToolchain
+        val mpvLibs = dvrExtracted.map { it.dir("jni") }
         doLast {
-            val cmake = File(dvrBin, "cmake$dvrSuffix")
-            dvrExecution.exec {
-                commandLine(cmake, "-S", dvrSource, "-B", build.get().asFile, "-G", "Ninja",
-                    "-DCMAKE_MAKE_PROGRAM=${File(dvrBin, "ninja$dvrSuffix")}", "-DCMAKE_TOOLCHAIN_FILE=$dvrToolchain",
+            execOps.exec {
+                commandLine(cmake, "-S", source, "-B", build.get().asFile, "-G", "Ninja",
+                    "-DCMAKE_MAKE_PROGRAM=$ninja", "-DCMAKE_TOOLCHAIN_FILE=$toolchain",
                     "-DANDROID_ABI=$abi", "-DANDROID_PLATFORM=android-24", "-DANDROID_STL=c++_static",
-                    "-DCMAKE_BUILD_TYPE=Release", "-DMPV_LIBS=${dvrExtracted.get().dir("jni").asFile}")
+                    "-DCMAKE_BUILD_TYPE=Release", "-DMPV_LIBS=${mpvLibs.get().asFile}")
             }.assertNormalExitValue()
-            dvrExecution.exec {
+            execOps.exec {
                 commandLine(cmake, "--build", build.get().asFile, "--target", "dvr", "-j", "2")
             }.assertNormalExitValue()
             val destination = output.get().asFile
