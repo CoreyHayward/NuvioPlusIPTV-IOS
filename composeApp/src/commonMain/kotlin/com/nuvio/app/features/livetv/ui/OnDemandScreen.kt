@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.ui
 
+import kotlinx.coroutines.ensureActive
 import com.nuvio.app.features.livetv.ondemand.vodHidden
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.foundation.ExperimentalFoundationApi
