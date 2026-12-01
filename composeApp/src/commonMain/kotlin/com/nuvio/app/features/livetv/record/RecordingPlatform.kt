@@ -61,6 +61,8 @@ internal expect object RecordingPlatform {
 
     /** Wakes the app at [atMs] to start the schedule with this id (exact when allowed). */
     fun scheduleAlarm(id: String, atMs: Long)
+    fun scheduleCalendarAlarm(id: String, atMs: Long, current: () -> Boolean): Boolean
+
     fun cancelAlarm(id: String)
 
     /** Whether exact alarms are allowed (Android 12+ asks the person first). */

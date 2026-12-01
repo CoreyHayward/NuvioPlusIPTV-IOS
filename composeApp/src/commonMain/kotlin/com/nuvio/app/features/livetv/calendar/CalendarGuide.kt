@@ -217,6 +217,11 @@ internal object CalendarGuide {
 
     private fun clean(t: String): String = LiveTvRepository.normalize(t.replace(trailingYear, "").replace(Regex("(?i)\\b(new|live)\\b"), ""))
 
+    /** Automatic phone plans cannot treat a saved channel's unrelated current row as a match. */
+    internal fun admitsPhonePlan(entry: CalendarEntry, program: EpgProgram): Boolean =
+        CalendarPhonePlan.eligible(entry) && sameShow(program.title, entry.title) &&
+            sameEpisode(program.episode, entry.season, entry.episode, entry.episode, entry.episodeTitle, strict = true) != false
+
     private fun sameShow(guideTitle: String, showTitle: String): Boolean {
         val g = clean(guideTitle.substringBefore(": "))
         val s = clean(showTitle)

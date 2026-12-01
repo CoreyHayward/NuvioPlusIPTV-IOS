@@ -17,6 +17,8 @@ import com.nuvio.app.features.livetv.model.Reminder
 import com.nuvio.app.features.livetv.model.ZapMode
 import com.nuvio.app.features.livetv.model.matchFrameRate
 import com.nuvio.app.features.livetv.sports.retainMeasuredSportsFrameRate
+import com.nuvio.app.features.livetv.calendar.CalendarPlanCommitResult
+import com.nuvio.app.features.livetv.calendar.CalendarPlanRejection
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.coroutines.CoroutineScope
@@ -628,6 +630,7 @@ internal open class LiveTvPreferencesStore {
 
     private var savePersisted: ((Map<String, PrefValue>) -> Unit)? = null
     private var saveDevicePersisted: ((Map<String, PrefValue>) -> Unit)? = null
+    private var saveAcknowledged: ((Map<String, PrefValue>, () -> Boolean) -> Boolean)? = null
 
     /**
      * Installs how the two maps are loaded and saved. Loading happens right away (the stored
@@ -638,10 +641,12 @@ internal open class LiveTvPreferencesStore {
         save: (Map<String, PrefValue>) -> Unit,
         loadDevice: () -> Map<String, PrefValue>? = { null },
         saveDevice: (Map<String, PrefValue>) -> Unit = {},
+        saveAcknowledged: ((Map<String, PrefValue>, () -> Boolean) -> Boolean)? = null,
     ) {
         synchronized(lock) {
             savePersisted = save
             saveDevicePersisted = saveDevice
+            this.saveAcknowledged = saveAcknowledged
             _data.value = load()?.toMap() ?: emptyMap()
             _device.value = loadDevice()?.toMap() ?: emptyMap()
         }
@@ -1602,6 +1607,57 @@ internal open class LiveTvPreferencesStore {
     fun setGroupLocked(groupId: String, locked: Boolean) = edit { p ->
         val cur = p.strSet(LiveTvKeys.lockedGroups) ?: emptySet()
         p[LiveTvKeys.lockedGroups] = if (locked) cur + groupId else cur - groupId
+    }
+
+    internal fun ensureCalendarReminder(
+        expectedProfile: Int,
+        reminder: Reminder,
+        current: () -> Boolean,
+    ): CalendarPlanCommitResult = synchronized(lock) {
+        fun rejected(reason: CalendarPlanRejection) = CalendarPlanCommitResult.Rejected(reason)
+        fun isCurrent() = expectedProfile > 0 && _profile.value == expectedProfile &&
+            runCatching(current).getOrDefault(false)
+        if (!isCurrent()) return@synchronized rejected(CalendarPlanRejection.STALE)
+        if (reminder.channelKey.isBlank() || reminder.channelKey.length > 8192 ||
+            reminder.channelName.isBlank() || reminder.channelName.length > 2048 ||
+            reminder.title.isBlank() || reminder.title.length > 4096
+        ) return@synchronized rejected(CalendarPlanRejection.UNAVAILABLE)
+        if (reminder.startMs <= LiveTvClock.nowMs()) return@synchronized rejected(CalendarPlanRejection.PAST)
+        val data = _data.value
+        val key = my(LiveTvKeys.reminders, expectedProfile, groupsOf(data))
+        val raw = data.str(key)
+        if ((raw?.length ?: 0) > 4 * 1024 * 1024) return@synchronized rejected(CalendarPlanRejection.LIMIT)
+        // Preserve unknown fields in existing entries. A corrupt list must not be decoded as
+        // an empty list and replaced by this one reminder.
+        val entries = runCatching {
+            if (raw.isNullOrBlank()) emptyList() else parseArray(raw).map { element ->
+                val entry = element as JsonObject
+                check((entry["k"] as? JsonPrimitive)?.isString == true && entry.optString("k").isNotBlank())
+                val at = (entry["s"] as? JsonPrimitive)?.takeUnless { it.isString }?.content?.toLongOrNull()
+                check(at != null && at > 0)
+                entry
+            }
+        }.getOrElse { return@synchronized rejected(CalendarPlanRejection.WRITE_FAILED) }
+        val persist = saveAcknowledged ?: return@synchronized rejected(CalendarPlanRejection.UNAVAILABLE)
+        val id = "${reminder.channelKey}|${reminder.startMs}"
+        if (entries.any { it.optString("k") == reminder.channelKey && it.optLong("s") == reminder.startMs }) {
+            // Direct reminders and sync use apply(). An existing definition still needs this
+            // operation's disk acknowledgment before a plan can arm it and consume its intent.
+            return@synchronized if (runCatching { persist(data, ::isCurrent) }.getOrDefault(false)) {
+                CalendarPlanCommitResult.AlreadyPresent(id)
+            } else rejected(CalendarPlanRejection.WRITE_FAILED)
+        }
+        if (entries.size >= 4096) return@synchronized rejected(CalendarPlanRejection.LIMIT)
+        val entry = buildJsonObject {
+            put("k", reminder.channelKey); put("c", reminder.channelName)
+            put("t", reminder.title); put("s", reminder.startMs)
+        }
+        val candidate = data + (key to PrefValue.Str(JsonArray((entries + entry).sortedBy { it.optLong("s") }).toString()))
+        if (!runCatching { persist(candidate, ::isCurrent) }.getOrDefault(false)) {
+            return@synchronized rejected(CalendarPlanRejection.WRITE_FAILED)
+        }
+        _data.value = candidate
+        CalendarPlanCommitResult.Created(id)
     }
 
     fun addReminder(r: Reminder) = edit { p ->

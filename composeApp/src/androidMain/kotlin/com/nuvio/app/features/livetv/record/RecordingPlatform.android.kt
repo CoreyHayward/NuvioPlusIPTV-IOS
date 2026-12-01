@@ -236,6 +236,9 @@ internal actual object RecordingPlatform {
         }
     }
 
+    actual fun scheduleCalendarAlarm(id: String, atMs: Long, current: () -> Boolean): Boolean =
+        appContext?.let { CalendarRecordingAlarm.schedule(it, id, atMs, current) } ?: false
+
     actual fun cancelAlarm(id: String) {
         val context = appContext ?: return
         val am = context.getSystemService(Context.ALARM_SERVICE) as? AlarmManager ?: return

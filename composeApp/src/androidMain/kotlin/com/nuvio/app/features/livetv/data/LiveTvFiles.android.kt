@@ -309,6 +309,12 @@ internal actual object LiveTvFiles {
         }
     }
 
+    actual fun readSmallAtomic(dir: String, name: String, maxBytes: Int): String? =
+        appContext?.let { LiveTvAtomicSmallFile(it.filesDir).read(dir, name, maxBytes) }
+
+    actual fun writeSmallAtomic(dir: String, name: String, text: String, canCommit: () -> Boolean): Boolean =
+        appContext?.let { LiveTvAtomicSmallFile(it.filesDir).write(dir, name, text, canCommit) } ?: false
+
     actual val deviceName: String
         get() = Build.MODEL?.takeIf { it.isNotBlank() } ?: "Android phone"
 }

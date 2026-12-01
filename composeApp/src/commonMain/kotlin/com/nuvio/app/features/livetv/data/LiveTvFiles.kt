@@ -60,6 +60,11 @@ internal expect object LiveTvFiles {
     fun readSmall(dir: String, name: String): String?
     fun writeSmall(dir: String, name: String, text: String)
 
+    /** Acknowledged private scheduling state; unsupported platforms return null/false. */
+    fun readSmallAtomic(dir: String, name: String, maxBytes: Int = 4 * 1024 * 1024): String?
+    /** Flush staged bytes, recheck admission before publication, then verify the committed file. */
+    fun writeSmallAtomic(dir: String, name: String, text: String, canCommit: () -> Boolean = { true }): Boolean
+
     /** A name for this device shown in backups ("Pixel 8"). */
     val deviceName: String
 }

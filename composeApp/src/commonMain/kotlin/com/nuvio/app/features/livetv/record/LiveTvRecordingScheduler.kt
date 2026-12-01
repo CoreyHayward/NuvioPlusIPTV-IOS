@@ -14,6 +14,13 @@ import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.player.LiveTvCatchup
 import com.nuvio.app.features.livetv.stalker.StalkerGateway
 import com.nuvio.stalker.StalkerContentKind
+import com.nuvio.app.features.livetv.calendar.CalendarGuideSessions
+import com.nuvio.app.features.livetv.calendar.CalendarPlanCommitResult
+import com.nuvio.app.features.livetv.calendar.CalendarPlanRejection
+import com.nuvio.app.features.livetv.data.optString
+import com.nuvio.app.features.profiles.ProfileRepository
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -66,6 +73,9 @@ internal object LiveTvRecordingScheduler {
 
     private var started = false
     private var loadedOnce = false
+    private data class CalendarReceipt(val tag: String, val scheduleId: String)
+    private var calendarReceipts = emptyList<CalendarReceipt>()
+    private var calendarStateReadable = true
 
     /** Loads the schedules and sets their alarms (called when the app starts, or by an alarm). */
     fun start() {
@@ -181,6 +191,99 @@ internal object LiveTvRecordingScheduler {
         val (s, message) = prepare(channel, program, seriesId, guideStartMs)
         if (s != null) scope.launch { insert(s) }
         return message
+    }
+
+    /** No immediate capture or provider resolution: only an admitted future airing can commit. */
+    internal suspend fun ensureCalendarPlan(expectedProfile: Int, owner: String, tag: String,
+        channel: LiveChannel, program: EpgProgram, guideStartMs: Long,
+        current: () -> Boolean): CalendarPlanCommitResult = withContext(Dispatchers.Default) {
+        val context = currentCoroutineContext()
+        fun admitted(): Boolean = context.isActive && current() && expectedProfile > 0 &&
+            expectedProfile == LiveTvPreferences.activeProfile.value && expectedProfile == ProfileRepository.activeProfileId &&
+            RecordingPlatform.available && RecordingPlatform.canScheduleExact() &&
+            program.startMs > LiveTvClock.nowMs() && program.stopMs > program.startMs && guideStartMs > 0 &&
+            CalendarGuideSessions.currentChannel(channel.key) == channel
+        if (owner.isBlank() || owner.length > 256 || tag.isBlank() || tag.length > 512)
+            return@withContext CalendarPlanCommitResult.Rejected(CalendarPlanRejection.LIMIT)
+        if (!RecordingPlatform.available) return@withContext CalendarPlanCommitResult.Rejected(CalendarPlanRejection.UNAVAILABLE)
+        if (!RecordingPlatform.canScheduleExact()) return@withContext CalendarPlanCommitResult.Rejected(CalendarPlanRejection.PERMISSION)
+        mutex.withLock {
+            loadLocked()
+            if (!calendarStateReadable) return@withLock CalendarPlanCommitResult.Rejected(CalendarPlanRejection.WRITE_FAILED)
+            if (program.startMs <= LiveTvClock.nowMs()) return@withLock CalendarPlanCommitResult.Rejected(CalendarPlanRejection.PAST)
+            if (!admitted()) return@withLock CalendarPlanCommitResult.Rejected(CalendarPlanRejection.STALE)
+            calendarReceipts.firstOrNull { it.tag == tag }?.let { receipt ->
+                val queued = _schedules.value.firstOrNull { it.id == receipt.scheduleId }
+                if (queued != null) {
+                    if (queued.calendarPlanOwner != owner || queued.calendarPlanTag != tag)
+                        return@withLock CalendarPlanCommitResult.Rejected(CalendarPlanRejection.STALE)
+                    calendarArmFailure(queued, ::admitted)?.let { return@withLock it }
+                }
+                return@withLock CalendarPlanCommitResult.AlreadyPresent(receipt.scheduleId)
+            }
+            _schedules.value.firstOrNull { it.calendarPlanTag == tag ||
+                it.channel.key == channel.key && (it.startMs == program.startMs || it.guideStartMs == guideStartMs) }?.let {
+                if (it.calendarPlanTag == tag && it.calendarPlanOwner != owner)
+                    return@withLock CalendarPlanCommitResult.Rejected(CalendarPlanRejection.STALE)
+                if (it.calendarPlanOwner == owner && it.calendarPlanTag == tag)
+                    calendarArmFailure(it, ::admitted)?.let { failure -> return@withLock failure }
+                return@withLock CalendarPlanCommitResult.AlreadyPresent(it.id)
+            }
+            if (_schedules.value.size >= 4096) return@withLock CalendarPlanCommitResult.Rejected(CalendarPlanRejection.LIMIT)
+            val prepared = prepare(channel, program, null, guideStartMs, startImmediately = false).first
+                ?: return@withLock CalendarPlanCommitResult.Rejected(CalendarPlanRejection.PAST)
+            val futurePre = (program.startMs - LiveTvClock.nowMs() - 1_000L).coerceAtLeast(0L)
+            val queued = prepared.copy(preMs = minOf(prepared.preMs, futurePre), calendarPlanOwner = owner, calendarPlanTag = tag)
+            val schedules = (_schedules.value + queued).sortedBy { it.startMs }
+            val receipts = (calendarReceipts + CalendarReceipt(tag, queued.id)).takeLast(100)
+            if (!LiveTvFiles.writeSmallAtomic(LiveTvDirs.STATE, FILE, encodedState(schedules, receipts), ::admitted)) {
+                val reason = when {
+                    program.startMs <= LiveTvClock.nowMs() -> CalendarPlanRejection.PAST
+                    !RecordingPlatform.canScheduleExact() -> CalendarPlanRejection.PERMISSION
+                    !current() -> CalendarPlanRejection.STALE
+                    else -> CalendarPlanRejection.WRITE_FAILED
+                }
+                return@withLock CalendarPlanCommitResult.Rejected(reason)
+            }
+            calendarReceipts = receipts
+            _schedules.value = schedules
+            // Unlike arm(), this path can never open the provider inline if the clock passes
+            // the clamped lead point during persistence. The normal alarm owns that work.
+            calendarArmFailure(queued, ::admitted)?.let { return@withLock it }
+            CalendarPlanCommitResult.Created(queued.id)
+        }
+    }
+
+    private fun calendarArmFailure(schedule: RecordingSchedule, current: () -> Boolean): CalendarPlanCommitResult.Rejected? {
+        if (!RecordingPlatform.canScheduleExact()) return CalendarPlanCommitResult.Rejected(CalendarPlanRejection.PERMISSION)
+        if (!current()) return CalendarPlanCommitResult.Rejected(CalendarPlanRejection.STALE)
+        val at = maxOf(RecordingRules.fireTime(schedule), LiveTvClock.nowMs() + 1_000L)
+        val armed = runCatching { RecordingPlatform.scheduleCalendarAlarm(schedule.id, at, current) }.getOrDefault(false)
+        return if (armed) null else CalendarPlanCommitResult.Rejected(
+            if (RecordingPlatform.canScheduleExact()) CalendarPlanRejection.UNAVAILABLE else CalendarPlanRejection.PERMISSION)
+    }
+
+    /** Removing a Calendar series plan cannot cancel a user's unrelated or already-started job. */
+    internal suspend fun cancelCalendarPlan(owner: String, current: () -> Boolean): Boolean = withContext(Dispatchers.Default) {
+        val context = currentCoroutineContext()
+        mutex.withLock {
+            loadLocked()
+            if (!calendarStateReadable) return@withLock false
+            if (!context.isActive || !current()) return@withLock false
+            val now = LiveTvClock.nowMs()
+            val gone = _schedules.value.filter { it.calendarPlanOwner == owner && it.startMs > now &&
+                RecordingRules.fireTime(it) > now && LiveTvRecorder.activeFor(it.channel.key) == null }
+            if (gone.isEmpty()) return@withLock true
+            val remaining = _schedules.value - gone.toSet()
+            if (!LiveTvFiles.writeSmallAtomic(LiveTvDirs.STATE, FILE, encodedState(remaining),
+                    { context.isActive && current() && gone.all {
+                        it in _schedules.value && it.startMs > LiveTvClock.nowMs() &&
+                            RecordingRules.fireTime(it) > LiveTvClock.nowMs() && LiveTvRecorder.activeFor(it.channel.key) == null
+                    } })) return@withLock false
+            _schedules.value = remaining
+            gone.forEach { RecordingPlatform.cancelAlarm(it.id) }
+            true
+        }
     }
 
     private suspend fun resolveGuide(s: RecordingSchedule): RecordingSchedule =
@@ -755,25 +858,41 @@ internal object LiveTvRecordingScheduler {
 
     private fun save() {
         runCatching {
-            val o = buildJsonObject {
-                put("schedules", buildJsonArray { _schedules.value.forEach { add(it.toJson()) } })
-                put("series", buildJsonArray { _series.value.forEach { add(it.toJson()) } })
-                put("repeats", buildJsonArray { _repeats.value.forEach { add(it.toJson()) } })
-            }
-            LiveTvFiles.writeSmall(LiveTvDirs.STATE, FILE, o.toString())
+            LiveTvFiles.writeSmall(LiveTvDirs.STATE, FILE, encodedState())
         }
     }
+
+    private fun encodedState(schedules: List<RecordingSchedule> = _schedules.value,
+        receipts: List<CalendarReceipt> = calendarReceipts): String = buildJsonObject {
+        put("schedules", buildJsonArray { schedules.forEach { add(it.toJson()) } })
+        put("series", buildJsonArray { _series.value.forEach { add(it.toJson()) } })
+        put("repeats", buildJsonArray { _repeats.value.forEach { add(it.toJson()) } })
+        if (receipts.isNotEmpty()) put("phoneCalendarReceipts", buildJsonArray { receipts.takeLast(100).forEach {
+            add(buildJsonObject { put("tag", it.tag); put("id", it.scheduleId) })
+        } })
+    }.toString()
 
     private suspend fun load() = mutex.withLock { loadLocked() }
 
     private fun loadLocked() {
         if (loadedOnce) return
         loadedOnce = true
-        val text = LiveTvFiles.readSmall(LiveTvDirs.STATE, FILE) ?: return
-        val o = runCatching { parseObject(text) }.getOrNull() ?: return
+        val atomic = LiveTvFiles.readSmallAtomic(LiveTvDirs.STATE, FILE)
+        calendarStateReadable = atomic != null || listOf(FILE, "$FILE.bak", "$FILE.new").none { LiveTvFiles.exists(LiveTvDirs.STATE, it) }
+        // Preserve the legacy scheduler's ordinary read behavior for larger state. The new
+        // acknowledged plan path refuses to rewrite state it could not verify atomically.
+        val text = atomic ?: LiveTvFiles.readSmall(LiveTvDirs.STATE, FILE) ?: return
+        val o = runCatching { parseObject(text) }.getOrNull() ?: run { calendarStateReadable = false; return }
+        calendarStateReadable = calendarStateReadable && CalendarScheduleState.readable(o)
         _schedules.value = o.optJSONArray("schedules")?.mapNotNull { e -> (e as? JsonObject)?.let { runCatching { RecordingSchedule.fromJson(it) }.getOrNull() } }
             .orEmpty().sortedBy { it.startMs }
         _series.value = o.optJSONArray("series")?.mapNotNull { e -> (e as? JsonObject)?.let { runCatching { SeriesRule.fromJson(it) }.getOrNull() } }.orEmpty()
         _repeats.value = o.optJSONArray("repeats")?.mapNotNull { e -> (e as? JsonObject)?.let { runCatching { RepeatRule.fromJson(it) }.getOrNull() } }.orEmpty()
+        calendarReceipts = o.optJSONArray("phoneCalendarReceipts")?.takeLast(100)?.mapNotNull { element ->
+            val receipt = element as? JsonObject ?: return@mapNotNull null
+            val tag = receipt.optString("tag").takeIf { it.isNotBlank() && it.length <= 512 } ?: return@mapNotNull null
+            val id = receipt.optString("id").takeIf { it.isNotBlank() && it.length <= 160 } ?: return@mapNotNull null
+            CalendarReceipt(tag, id)
+        }.orEmpty()
     }
 }
