@@ -458,6 +458,7 @@ kotlin {
             defaultSourceSet.kotlin.srcDir(project.file(iosDistributionSourceDir))
             defaultSourceSet.dependencies {
                 implementation(libs.ktor.client.darwin)
+                implementation("com.sorrowblue.kmcifs:kmcifs-client:0.2.0")
                 if (iosDistribution == "full") {
                     implementation(libs.quickjs.kt)
                     implementation(libs.ksoup)
