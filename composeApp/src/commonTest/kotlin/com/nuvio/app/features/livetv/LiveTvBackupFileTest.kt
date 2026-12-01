@@ -298,6 +298,8 @@ class LiveTvBackupFileTest {
                     put(LiveTvKeys.timeshiftEnabled, bool(false))
                     put(LiveTvKeys.rewindAlways, bool(false))
                     put(LiveTvKeys.timeshiftMinutes, int(10))
+                    put(LiveTvKeys.recordingStorage, str(""))
+                    put(LiveTvKeys.recordingKeepDays, int(0))
                 })
                 put("playback", JsonObject(emptyMap()))
             }.toString()))

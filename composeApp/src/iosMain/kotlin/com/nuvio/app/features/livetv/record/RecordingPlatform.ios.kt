@@ -9,7 +9,14 @@ internal actual object RecordingPlatform {
 
     actual val available: Boolean get() = false
     actual fun recordingsRoot(): String = ""
+    actual fun storageChoices(): List<RecordingStorageChoice> = emptyList()
+    actual fun usableSpaceAt(path: String): Long = 0
+    actual fun sameRecordingStorage(a: String, b: String): Boolean = false
+    actual suspend fun moveRecording(recording: LiveTvRecording, destinationId: String, current: () -> Boolean,
+        progress: (Long, Long) -> Unit, publish: (String) -> Boolean): RecordingMoveResult =
+        error("Recording moves are not supported on this platform")
     actual fun listRecordingDirs(): List<String> = emptyList()
+    actual fun ownsRecordingDirectory(path: String, id: String): Boolean = false
     actual fun readText(path: String): String? = null
     actual fun writeText(path: String, text: String) {}
     actual fun replaceText(path: String, expected: String, text: String): Unit =

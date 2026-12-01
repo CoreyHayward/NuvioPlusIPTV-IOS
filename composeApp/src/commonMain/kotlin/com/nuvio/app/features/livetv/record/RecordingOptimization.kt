@@ -108,10 +108,12 @@ internal object RecordingOptimization {
     }
 
     internal fun canRun(): Boolean = LiveTvPreferences.currentSettings().recordingOptimization == "HEVC" &&
-        launching.value == 0L && VideoPlaying.open.value == 0 && !LiveTvRecorder.anyRecording() && LiveTvRecorder.writerCount.value == 0 && RecordingOptimizationPlatform.foreground.value
+        launching.value == 0L && VideoPlaying.open.value == 0 && !LiveTvRecorder.anyRecording() && LiveTvRecorder.writerCount.value == 0 &&
+        !RecordingMoves.busy && RecordingOptimizationPlatform.foreground.value
 
     /** Protects a URL already handed to the player before its screen enters composition. */
     fun playbackOpening() {
+        RecordingMoves.cancel()
         val stamp = LiveTvClock.nowMs().coerceAtLeast(1L)
         launching.value = stamp
         scope.launch { delay(10_000); if (launching.value == stamp) launching.value = 0L }
@@ -135,7 +137,9 @@ internal object RecordingOptimization {
     }
 
     fun pending(rec: LiveTvRecording): Boolean = rec.status == RecordingStatus.DONE &&
-        !NetworkLibrary.isNetwork(rec) && _state.value[rec.id]?.pending == true
+        !NetworkLibrary.isNetwork(rec) && _state.value[rec.id]?.pending == true &&
+        LiveTvRecorder.recordings.value.any { it.id == rec.id && it.dir == rec.dir &&
+            it.startedAtMs == rec.startedAtMs && it.fileName == rec.fileName }
 
     fun holdsUpload(rec: LiveTvRecording): Boolean = LiveTvPreferences.currentSettings().recordingOptimization == "HEVC" && pending(rec)
 

@@ -54,7 +54,10 @@ class LocalRecordingRenameTest {
         info = dir.resolve("info.json").apply { writeText(JsonObject(rec.toJson() + ("unknown" to JsonPrimitive("retained"))).toString()) }
         media = dir.resolve(rec.fileName).apply { writeBytes(byteArrayOf(0x47, 1, 2, 3)) }
         state.value = listOf(rec)
-        mockkObject(RecordingPlatform)
+        // Writer/metadata ownership is under test; the separate optimizer worker is not.
+        // Keep NetworkUploads real, including the actual mutex rejection case below.
+        mockkObject(RecordingPlatform, RecordingOptimization)
+        every { RecordingOptimization.finished(any()) } just Runs
         every { RecordingPlatform.available } returns true
         every { RecordingPlatform.keepAlive(any()) } just Runs
         every { RecordingPlatform.replaceText(any(), any(), any()) } answers {
@@ -67,7 +70,7 @@ class LocalRecordingRenameTest {
         }
     }
 
-    @After fun restoreStore() { state.value = previous; unmockkObject(RecordingPlatform) }
+    @After fun restoreStore() { state.value = previous; unmockkObject(RecordingOptimization, RecordingPlatform) }
 
     @Test fun persistedTitleAndListedTitleAgreeWithoutChangingMediaOrSeriesIdentity() = runBlocking {
         val bytes = media.readBytes()

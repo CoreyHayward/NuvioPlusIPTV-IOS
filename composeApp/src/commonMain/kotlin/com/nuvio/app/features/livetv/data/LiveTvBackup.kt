@@ -241,6 +241,11 @@ internal fun LiveTvPreferencesStore.importFromSync(
         // A setup from an older version: its one-for-everything time shifts onto each source.
         moveTimeShifts(p)
     }
+    if (restoreDeviceSettings) {
+        (DeviceLocalSettingsBackup.values(data)[LiveTvKeys.recordingKeepDays] as? PrefValue.Int)?.let { restored ->
+            editDevice { it["recording_retention_confirmed_days"] = restored }
+        }
+    }
     restorePlatformSettings(nativeChoices)
     return changed
 }

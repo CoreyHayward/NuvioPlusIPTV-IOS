@@ -55,6 +55,8 @@ data class LiveTvRecording(
     val fromCatchup: Boolean = false,
     /** The file the video is in, inside [dir] ("recording.ts" or "recording.mp4"). */
     val fileName: String = "recording.ts",
+    /** Age-based retention never removes this recording; manual deletion remains explicit. */
+    val keepForever: Boolean = false,
 ) {
     val isRecording: Boolean get() = status == RecordingStatus.RECORDING
 
@@ -70,6 +72,7 @@ data class LiveTvRecording(
         put("seriesId", seriesId ?: "")
         put("fromCatchup", fromCatchup)
         put("fileName", fileName)
+        put("keepForever", keepForever)
     }
 
     companion object {
@@ -95,6 +98,7 @@ data class LiveTvRecording(
                 seriesId = o.optString("seriesId").ifBlank { null },
                 fromCatchup = o.optBoolean("fromCatchup", false),
                 fileName = o.optString("fileName").ifBlank { "recording.ts" },
+                keepForever = o.optBoolean("keepForever", false),
             )
         }.getOrNull()
     }

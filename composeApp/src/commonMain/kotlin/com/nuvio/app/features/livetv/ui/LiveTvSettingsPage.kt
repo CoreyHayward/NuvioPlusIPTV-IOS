@@ -147,6 +147,10 @@ import nuvio.composeapp.generated.resources.livetv_stalker_timezone
 import nuvio.composeapp.generated.resources.livetv_stalker_language
 import nuvio.composeapp.generated.resources.livetv_stalker_optional_login
 import nuvio.composeapp.generated.resources.livetv_stalker_device_binding
+import nuvio.composeapp.generated.resources.livetv_rec_delete_after
+import nuvio.composeapp.generated.resources.livetv_rec_delete_after_description
+import nuvio.composeapp.generated.resources.livetv_rec_delete_never
+import nuvio.composeapp.generated.resources.livetv_rec_delete_days
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_section_help
 import nuvio.composeapp.generated.resources.livetv_report_title
@@ -594,6 +598,7 @@ private sealed interface LiveDialog {
     data object RecordKeep : LiveDialog
     data object RecordSpaceRule : LiveDialog
     data object RecordOptimization : LiveDialog
+    data object RecordRetentionDays : LiveDialog
     data object ConfirmRestore : LiveDialog
     /** A backup file was picked and read: confirm before it replaces this device's setup. */
     data class ConfirmImportFile(val text: String, val info: BackupFileInfo) : LiveDialog
@@ -1311,6 +1316,8 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
         }
 
         SettingsSection(title = stringResource(Res.string.livetv_section_recordings), isTablet = isTablet) {
+            val retentionDays by LiveTvRecorder.retentionDays.collectAsStateWithLifecycle()
+            LaunchedEffect(Unit) { LiveTvRecorder.ensureLoaded() }
             val conversionUnavailable by produceState<String?>(null) {
                 value = withContext(Dispatchers.Default) { RecordingOptimizationPlatform.unavailableReason() }
             }
@@ -1321,6 +1328,14 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     isTablet = isTablet,
                     trailingContent = { ValueLabel(if (settings.recordingOptimization == "HEVC") "HEVC" else stringResource(Res.string.livetv_rec_optimization_off)) },
                     onClick = { dialog = LiveDialog.RecordOptimization },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_rec_delete_after),
+                    description = stringResource(Res.string.livetv_rec_delete_after_description),
+                    isTablet = isTablet,
+                    trailingContent = { ValueLabel(if (retentionDays == 0) stringResource(Res.string.livetv_rec_delete_never) else stringResource(Res.string.livetv_rec_delete_days, retentionDays)) },
+                    onClick = { dialog = LiveDialog.RecordRetentionDays },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsNavigationRow(
@@ -1347,21 +1362,7 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     onClick = { dialog = LiveDialog.RecordKeep },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
-                // Where new recordings go: this phone, or the network folder (recorded here, then copied there).
-                val toNetwork = NetworkLibraryPlatform.available && settings.recordingStorage == NetworkUploads.STORAGE_ID &&
-                    NetworkFolderConfig.fromJson(networkFolderJson) != null
-                SettingsNavigationRow(
-                    title = stringResource(Res.string.livetv_rec_storage),
-                    description = stringResource(if (toNetwork) Res.string.livetv_rec_storage_network_description else Res.string.livetv_rec_storage_description),
-                    isTablet = isTablet,
-                    trailingContent = {
-                        ValueLabel(
-                            if (toNetwork) stringResource(Res.string.livetv_rec_network_folder)
-                            else stringResource(Res.string.livetv_rec_this_device) + " · " + RecordingRules.sizeLabel(LiveTvRecorder.freeBytes())
-                        )
-                    },
-                    onClick = { if (NetworkLibraryPlatform.available) dialog = LiveDialog.RecordStorage },
-                )
+                RecordingStorageSettingsRow(isTablet = isTablet)
                 // The network folder (its address kept on this phone only): set up or changed here.
                 if (NetworkLibraryPlatform.available) {
                     SettingsGroupDivider(isTablet = isTablet)
@@ -1790,6 +1791,18 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                 selected = settings.recordSeriesKeep,
                 onDismiss = close,
             ) { v -> update { it.copy(recordSeriesKeep = v) } }
+        }
+        LiveDialog.RecordRetentionDays -> {
+            val days by LiveTvRecorder.retentionDays.collectAsStateWithLifecycle()
+            ChoiceDialog(
+                title = stringResource(Res.string.livetv_rec_delete_after),
+                message = stringResource(Res.string.livetv_rec_delete_after_description),
+                options = LiveTvKeys.RECORDING_RETENTION_DAYS.sorted().map {
+                    it to if (it == 0) stringResource(Res.string.livetv_rec_delete_never) else stringResource(Res.string.livetv_rec_delete_days, it)
+                },
+                selected = days,
+                onDismiss = close,
+            ) { value -> LiveTvRecorder.configureRetention(value) }
         }
         LiveDialog.RecordOptimization -> ChoiceDialog(
             title = stringResource(Res.string.livetv_rec_optimization),

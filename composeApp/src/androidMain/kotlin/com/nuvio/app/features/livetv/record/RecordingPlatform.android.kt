@@ -59,13 +59,27 @@ internal actual object RecordingPlatform {
             .build()
     }
 
-    private fun root(): File? = appContext?.let { File(File(it.filesDir, "livetv"), "recordings").also { d -> d.mkdirs() } }
+    private fun storage(): ManagedRecordingStorage? = appContext?.let { context ->
+        ManagedRecordingStorage { AndroidRecordingStorage.choices(context) }
+    }
+    private fun root(): File? = runCatching { storage()?.captureRoot(
+        com.nuvio.app.features.livetv.data.LiveTvPreferences.currentSettings().recordingStorage) }.getOrNull()
 
     actual val available: Boolean get() = appContext != null
 
     actual fun recordingsRoot(): String = root()?.absolutePath.orEmpty()
+    actual fun storageChoices(): List<RecordingStorageChoice> = appContext?.let(AndroidRecordingStorage::choices).orEmpty()
+    actual fun usableSpaceAt(path: String): Long = storage()?.free(path) ?: 0
+    actual fun sameRecordingStorage(a: String, b: String): Boolean = storage()?.sameRoot(a, b) == true
+    actual suspend fun moveRecording(recording: LiveTvRecording, destinationId: String, current: () -> Boolean,
+        progress: (Long, Long) -> Unit, publish: (String) -> Boolean): RecordingMoveResult = withContext(Dispatchers.IO) {
+        ManagedRecordingMove(checkNotNull(storage())).move(recording, destinationId, current, progress, publish)
+    }
 
-    actual fun listRecordingDirs(): List<String> = root()?.listFiles()?.filter { it.isDirectory }?.map { it.absolutePath }.orEmpty()
+    actual fun listRecordingDirs(): List<String> = storage()?.directories().orEmpty()
+
+    actual fun ownsRecordingDirectory(path: String, id: String): Boolean =
+        storage()?.owns(path, id) == true
 
     actual fun readText(path: String): String? = File(path).takeIf { it.isFile }?.let { runCatching { it.readText() }.getOrNull() }
 
@@ -91,7 +105,10 @@ internal actual object RecordingPlatform {
 
     actual fun exists(path: String): Boolean = File(path).exists()
 
-    actual fun deleteDir(path: String) { runCatching { File(path).deleteRecursively() } }
+    actual fun deleteDir(path: String) {
+        check(storage()?.owns(path, File(path).name) == true) { "Recording directory is not owned by this device" }
+        File(path).deleteRecursively()
+    }
 
     actual fun dirSize(path: String): Long = runCatching { File(path).listFiles()?.sumOf { it.length() } ?: 0L }.getOrDefault(0L)
 
@@ -352,4 +369,48 @@ internal actual object RecordingPlatform {
         val n = cm.activeNetwork ?: return@runCatching false
         cm.getNetworkCapabilities(n)?.hasCapability(NetworkCapabilities.NET_CAPABILITY_INTERNET) == true
     }.getOrDefault(true)
+}
+
+/** Prove the direct child's real identity without following a recording/root link. */
+internal fun recordingDirectoryOwnedBy(root: File, path: String, id: String): Boolean = runCatching {
+    if (id.isBlank() || id == "." || id == ".." || id.any { it == '/' || it == '\\' || it.code < 32 }) return@runCatching false
+    val base = root.absoluteFile
+    val directory = File(path).absoluteFile
+    // Exact lexical identity also rejects traversal before any filesystem resolution. In
+    // particular, normalizing "linked-parent/../id" first could change the actual target.
+    if (directory != File(base, id)) return@runCatching false
+    val androidRuntime = System.getProperty("java.vm.name").orEmpty().equals("Dalvik", ignoreCase = true)
+    if (androidRuntime && Build.VERSION.SDK_INT < 26) {
+        RecordingDirectoryLegacy.owns(base, directory, id)
+    } else RecordingDirectoryNio.owns(base, directory, id)
+}.getOrDefault(false)
+
+/** NIO is also used by JVM host checks, where File.canonicalFile may retain a Windows link. */
+private object RecordingDirectoryNio {
+    @androidx.annotation.RequiresApi(26)
+    fun owns(base: File, directory: File, id: String): Boolean {
+        val basePath = base.toPath()
+        val directoryPath = directory.toPath()
+        val noFollow = java.nio.file.LinkOption.NOFOLLOW_LINKS
+        val baseAttributes = java.nio.file.Files.readAttributes(basePath, java.nio.file.attribute.BasicFileAttributes::class.java, noFollow)
+        val attributes = java.nio.file.Files.readAttributes(directoryPath, java.nio.file.attribute.BasicFileAttributes::class.java, noFollow)
+        if (!baseAttributes.isDirectory || baseAttributes.isSymbolicLink || !attributes.isDirectory || attributes.isSymbolicLink ||
+            java.nio.file.Files.isSymbolicLink(basePath) || java.nio.file.Files.isSymbolicLink(directoryPath)) return false
+        val realBase = basePath.toRealPath()
+        val realDirectory = directoryPath.toRealPath()
+        return realDirectory.parent == realBase && realDirectory == realBase.resolve(id)
+    }
+}
+
+/** API 24/25 reject links with lstat before Android's canonical path resolution. */
+private object RecordingDirectoryLegacy {
+    fun owns(base: File, directory: File, id: String): Boolean {
+        val rootMode = android.system.Os.lstat(base.path).st_mode
+        val mode = android.system.Os.lstat(directory.path).st_mode
+        if (!android.system.OsConstants.S_ISDIR(rootMode) || android.system.OsConstants.S_ISLNK(rootMode) ||
+            !android.system.OsConstants.S_ISDIR(mode) || android.system.OsConstants.S_ISLNK(mode)) return false
+        val realBase = base.canonicalFile
+        val realDirectory = directory.canonicalFile
+        return realDirectory.parentFile == realBase && realDirectory == File(realBase, id)
+    }
 }

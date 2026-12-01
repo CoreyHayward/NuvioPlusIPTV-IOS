@@ -46,8 +46,7 @@ internal actual object RecordingOptimizationPlatform {
     actual suspend fun convert(recording: LiveTvRecording, progress: (Int) -> Unit): RecordingOptimizationState = withContext(Dispatchers.IO) {
         val context = RecordingPlatform.context() ?: return@withContext skipped("Recording conversion is not ready on this device")
         val dir = File(recording.dir).canonicalFile
-        val root = File(RecordingPlatform.recordingsRoot()).canonicalFile
-        check(dir.parentFile == root && dir.isDirectory) { "Recording folder changed" }
+        check(RecordingPlatform.ownsRecordingDirectory(recording.dir, recording.id)) { "Recording folder changed" }
         val transaction = RecordingOptimizationCommit()
         if (transaction.recover(recording)) return@withContext RecordingOptimizationState("DONE", 100, "Converted to HEVC")
         val source = File(dir, recording.fileName).canonicalFile
