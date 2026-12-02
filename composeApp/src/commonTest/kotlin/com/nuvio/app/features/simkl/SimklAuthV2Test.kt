@@ -1,6 +1,5 @@
 package com.nuvio.app.features.simkl
 
-import com.nuvio.app.appDeepLinkScheme
 import io.ktor.http.Url
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -20,19 +19,20 @@ class SimklAuthV2Test {
     }
 
     @Test
-    fun `default redirect uri uses the app scheme for the current platform`() {
-        assertEquals("$appDeepLinkScheme://auth/simkl", simklAuthRedirectUri)
+    fun `empty redirect setting uses the registered legacy Nuvio callback`() {
+        assertEquals("nuvio://auth/simkl", resolveSimklRedirectUri(""))
+        assertEquals(resolveSimklRedirectUri(SimklConfig.REDIRECT_URI), simklAuthRedirectUri)
     }
 
     @Test
-    fun `configured Nuvio redirect uri follows the current app scheme`() {
+    fun `configured Nuvio redirect uri uses the registered legacy scheme`() {
         assertEquals(
-            "nuvioiptv://auth/simkl",
-            resolveSimklRedirectUri("nuvio://auth/simkl", "nuvioiptv"),
+            "nuvio://auth/simkl",
+            resolveSimklRedirectUri("nuvio://auth/simkl"),
         )
         assertEquals(
             "nuvio://auth/simkl",
-            resolveSimklRedirectUri("nuvioiptv://auth/simkl", "nuvio"),
+            resolveSimklRedirectUri("nuvioiptv://auth/simkl"),
         )
     }
 

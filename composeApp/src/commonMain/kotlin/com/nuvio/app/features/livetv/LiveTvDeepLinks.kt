@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv
 
 import com.nuvio.app.appDeepLinkScheme
+import com.nuvio.app.isSupportedAppDeepLinkScheme
 import io.ktor.http.Url
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -37,7 +38,7 @@ internal object LiveTvDeepLinks {
 
     fun parse(url: String): LiveTvLink? {
         val u = runCatching { Url(url.trim()) }.getOrNull() ?: return null
-        if (u.protocol.name.lowercase() != appDeepLinkScheme || u.host.lowercase() != HOST) return null
+        if (!isSupportedAppDeepLinkScheme(u.protocol.name) || u.host.lowercase() != HOST) return null
         val segments = u.pathSegments.map { it.trim() }.filter { it.isNotBlank() }
         return when (segments.firstOrNull()) {
             "channel" -> u.parameters["key"]?.takeIf { it.isNotBlank() }?.let { LiveTvLink.Channel(it) }

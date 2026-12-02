@@ -1,6 +1,7 @@
 package com.nuvio.app.core.deeplink
 
 import com.nuvio.app.appDeepLinkScheme
+import com.nuvio.app.isIos
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.LiveTvLink
 import kotlin.test.Test
@@ -35,10 +36,18 @@ class AppUrlBridgeTest {
     }
 
     @Test
-    fun `rejects links registered to the other Nuvio app`() {
-        val otherScheme = if (appDeepLinkScheme == "nuvio") "nuvioiptv" else "nuvio"
+    fun `accepts the platform scheme and the legacy Nuvio scheme`() {
+        val expectedLegacy = if (isIos || appDeepLinkScheme == "nuvio") AppDeepLink.Downloads else null
+        assertEquals(expectedLegacy, parseAppDeepLink("nuvio://downloads"))
+        assertEquals(AppDeepLink.Downloads, parseAppDeepLink("${appDeepLinkScheme}://downloads"))
+        val unsupportedScheme = if (appDeepLinkScheme == "nuvio") "nuvioiptv" else "unknownnuvio"
+        assertNull(parseAppDeepLink("$unsupportedScheme://downloads"))
+    }
 
-        assertNull(parseAppDeepLink("$otherScheme://downloads"))
+    @Test
+    fun `live tv links accept the platform scheme and the legacy Nuvio scheme`() {
+        val expectedLegacy = if (isIos || appDeepLinkScheme == "nuvio") LiveTvLink.Sports else null
+        assertEquals(expectedLegacy, LiveTvDeepLinks.parse("nuvio://livetv/sports"))
     }
 
     @Test
