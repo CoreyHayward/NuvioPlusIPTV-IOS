@@ -1,13 +1,13 @@
 # iOS release readiness
 
-This repository is the shared mobile source for the **official iOS port of the Nuvio + IPTV fork**. The changes in this branch prepare local release workflows and notices only. They do not create a repository, change a remote, publish a release, sign an app, or contact media providers.
+This is the public native fork `CoreyHayward/NuvioPlusIPTV-Mobile`, the shared mobile source for the **official iOS port of the Nuvio + IPTV fork**. This guide covers its iOS IPA workflows, accepted scope decisions, and release-readiness status.
 
 ## Workflow flow
 
 1. **Build IPA Artifact** is a manual `workflow_dispatch` with a branch input defaulting to `dev`. It calls the same-repository reusable IPA build workflow, passes the selected branch as its checkout `ref`, builds an unsigned full-distribution arm64 IPA, and uploads only that IPA as a seven-day Actions artifact. It creates no tag or GitHub Release and does not push source.
 2. Review and test the changes on `dev`, then merge the approved source to `main` under the repository's branch protection rules.
 3. **Release iOS IPA to Users** can be dispatched only from `main`; it calls the same-repository reusable IPA build workflow with the dispatch's exact `github.sha` as its checkout `ref`, then creates a separate GitHub Release. Configure the GitHub `ios-release` environment with required reviewers and limit its deployment branches to `main` before enabling releases.
-4. The Release workflow packages the unsigned IPA, checksum, GPL license, third-party notices, dated dependency inventory, CycloneDX SBOM, source notice, and checked-in license texts. It requires the user-confirmed license-review approval and checks that incomplete inventory, SBOM, source, notice, and privacy items carry the user-approved ACCEPTED_OUT_OF_SCOPE disposition. It does not relabel them complete.
+4. The Release workflow packages the unsigned IPA, checksum, GPL license, third-party notices, dated dependency inventory, CycloneDX SBOM, source notice, and checked-in license texts. It requires the user-confirmed license-review approval and checks that incomplete inventory, SBOM, source, notice, privacy, and security-contact items carry the user-approved ACCEPTED_OUT_OF_SCOPE disposition. It does not relabel them complete.
 5. **Merge Nuvio Update** continues to merge upstream updates into `dev`.
 
 There are no Android APK build or release workflows, artifacts, or release assets in this mobile distribution path. The shared source still contains Android code, but these release workflows build only iOS.
@@ -45,4 +45,4 @@ There are no Android APK build or release workflows, artifacts, or release asset
 - `IOS_SOURCE_NOTICE.md`
 - `THIRD_PARTY_LICENSE_FILES.zip`
 
-License-review approval is user-confirmed. Dependency inventory, SBOM, notices, corresponding-source, privacy publication, and security-contact evidence retain their factual incomplete/not-provided statuses with ACCEPTED_OUT_OF_SCOPE dispositions; these accepted items do not block the release workflow. Main-branch, version, and configured release-environment requirements still apply.
+License-review approval is user-confirmed. The user closed the dependency inventory, SBOM, notice, corresponding-source, privacy-policy extension, and separate security-contact gaps as out of scope for this release. Their factual incomplete/not-published/not-provided statuses remain unchanged; these accepted scope decisions do not block the release workflow. Main-branch, version, and configured release-environment requirements still apply.
