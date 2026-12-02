@@ -1,6 +1,7 @@
 package com.nuvio.app.features.player
 
 import com.nuvio.app.appDeepLinkScheme
+import com.nuvio.app.isSupportedAppDeepLinkScheme
 import com.nuvio.app.features.watchprogress.WatchProgressPlaybackSession
 import io.ktor.http.Url
 import io.ktor.http.encodeURLParameter
@@ -57,7 +58,7 @@ internal class InfusePlaybackCallbacks(
 
     fun handleUrl(value: String): Boolean {
         val url = runCatching { Url(value) }.getOrNull() ?: return false
-        if (url.protocol.name != appDeepLinkScheme || url.host != "external-player") return false
+        if (!isSupportedAppDeepLinkScheme(url.protocol.name) || url.host != "external-player") return false
         val path = url.pathSegments.filter(String::isNotEmpty)
         if (path.size != 3 || path[0] != "infuse") return false
         val session = storedSession() ?: return true

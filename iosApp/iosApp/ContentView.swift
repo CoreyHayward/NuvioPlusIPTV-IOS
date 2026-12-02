@@ -709,8 +709,8 @@ final class AppNavigationCoordinator: ObservableObject {
 
     func selectTab(_ tab: NuvioAppTab) {
         guard visibleTabs.contains(tab) else { return }
-        if tab == .profile {
-            settingsCoordinator.popToRoot()
+        if tab == .sports || tab == .profile {
+            coordinator(for: tab).popToRoot()
         }
         selectedTab = tab
     }
@@ -1091,7 +1091,6 @@ private extension View {
     }
 }
 
-@available(iOS 26.0, *)
 private struct NativeProfileItem: Identifiable, Equatable {
     let id: Int32
     let name: String
@@ -1114,7 +1113,6 @@ private struct NativeProfileItem: Identifiable, Equatable {
     }
 }
 
-@available(iOS 26.0, *)
 @MainActor
 private final class NativeProfileSwitcherViewModel: ObservableObject {
     @Published private(set) var profiles: [NativeProfileItem] = []
@@ -1200,7 +1198,6 @@ private final class NativeProfileSwitcherViewModel: ObservableObject {
     }
 }
 
-@available(iOS 26.0, *)
 private struct NativeProfileAvatarView: View {
     let profile: NativeProfileItem
 
@@ -1237,7 +1234,7 @@ private struct NativeProfileAvatarView: View {
     }
 }
 
-@available(iOS 26.0, *)
+@available(iOS 16.0, *)
 private struct NativeProfileSwitcherView: View {
     @Environment(\.dismiss) private var dismiss
     @StateObject private var model: NativeProfileSwitcherViewModel
@@ -1260,6 +1257,26 @@ private struct NativeProfileSwitcherView: View {
     }
 
     var body: some View {
+        presentedContent
+            .onAppear(perform: model.startObserving)
+            .onDisappear(perform: model.stopObserving)
+    }
+
+    @ViewBuilder
+    private var presentedContent: some View {
+        if #available(iOS 18.0, *) {
+            profileSwitcherContent
+                .presentationCompactAdaptation(.popover)
+                .presentationSizing(.fitted)
+        } else if #available(iOS 16.4, *) {
+            profileSwitcherContent
+                .presentationCompactAdaptation(.popover)
+        } else {
+            profileSwitcherContent
+        }
+    }
+
+    private var profileSwitcherContent: some View {
         VStack(alignment: .leading, spacing: 14) {
             Text(title)
                 .font(.headline)
@@ -1354,11 +1371,12 @@ private struct NativeProfileSwitcherView: View {
         }
         .padding(18)
         .frame(minWidth: 250, idealWidth: 330, maxWidth: 360)
-        .presentationCompactAdaptation(.popover)
-        .presentationSizing(.fitted)
-        .onAppear(perform: model.startObserving)
-        .onDisappear(perform: model.stopObserving)
     }
+}
+
+@available(iOS 16.0, *)
+func shouldPresentNativeProfileSwitcher(for tab: NuvioAppTab, appReady: Bool) -> Bool {
+    tab == .profile && appReady
 }
 
 @available(iOS 16.0, *)
@@ -1461,7 +1479,7 @@ struct NativeNavContentView: View {
         .simultaneousGesture(
             LongPressGesture(minimumDuration: 0.45)
                 .onEnded { _ in
-                    guard #available(iOS 26.0, *), tab == .profile, appCoordinator.isAppReady else { return }
+                    guard shouldPresentNativeProfileSwitcher(for: tab, appReady: appCoordinator.isAppReady) else { return }
                     suppressProfileTabSelection = true
                     appCoordinator.isProfileSwitcherPresented = true
                 }
@@ -1478,19 +1496,17 @@ struct NativeNavContentView: View {
             attachmentAnchor: .rect(.bounds),
             arrowEdge: .bottom
         ) {
-            if #available(iOS 26.0, *) {
-                NativeProfileSwitcherView(
-                    controller: appCoordinator.profileSwitcherController,
-                    title: appCoordinator.localizedSwitchProfileTitle,
-                    addProfileTitle: appCoordinator.localizedAddProfileTitle,
-                    onManageProfiles: appCoordinator.openProfileManagement
-                )
-            }
+            NativeProfileSwitcherView(
+                controller: appCoordinator.profileSwitcherController,
+                title: appCoordinator.localizedSwitchProfileTitle,
+                addProfileTitle: appCoordinator.localizedAddProfileTitle,
+                onManageProfiles: appCoordinator.openProfileManagement
+            )
         }
     }
 
-    private var legacyTabs: some View {
-        TabView(selection: tabSelection) {
+    private var tabContentHost: some View {
+        ZStack {
             ForEach(appCoordinator.visibleTabs, id: \.self) { tab in
                 TabContentView(
                     tab: tab,
@@ -1499,87 +1515,12 @@ struct NativeNavContentView: View {
                     coordinator: appCoordinator.coordinator(for: tab),
                     appCoordinator: appCoordinator
                 )
-                .tabItem {
-                    Label {
-                        Text(appCoordinator.title(for: tab))
-                    } icon: {
-                        Image(
-                            uiImage: iconStore.image(
-                                for: tab,
-                                selected: appCoordinator.selectedTab == tab
-                            )
-                        )
-                        .id(
-                            "\(tab.rawValue)-\(iconStore.revision)-" +
-                                "\(appCoordinator.selectedTab == tab)"
-                        )
-                    }
-                }
-                .tag(tab)
+                .opacity(appCoordinator.selectedTab == tab ? 1 : 0)
+                .allowsHitTesting(appCoordinator.selectedTab == tab)
+                .accessibilityHidden(appCoordinator.selectedTab != tab)
+                .zIndex(appCoordinator.selectedTab == tab ? 1 : 0)
             }
         }
-        .tint(Color(uiColor: iconStore.accentColor))
-    }
-
-    @available(iOS 26.0, *)
-    private var nativeTabs: some View {
-        TabView(selection: tabSelection) {
-            ForEach(appCoordinator.visibleTabs, id: \.self) { tab in
-                if tab == .profile {
-                    Tab(value: tab) {
-                        TabContentView(
-                            tab: tab,
-                            usesNativeTabBar: usesNativeTabBar,
-                            usesTabletFloatingTabBar: usesTabletFloatingTabBar,
-                            coordinator: appCoordinator.coordinator(for: tab),
-                            appCoordinator: appCoordinator
-                        )
-                    } label: {
-                        Label {
-                            Text(appCoordinator.title(for: tab))
-                        } icon: {
-                            Image(
-                                uiImage: iconStore.image(
-                                    for: tab,
-                                    selected: appCoordinator.selectedTab == tab
-                                )
-                            )
-                            .id(
-                                "\(tab.rawValue)-\(iconStore.revision)-" +
-                                    "\(appCoordinator.selectedTab == tab)"
-                            )
-                        }
-                    }
-                } else {
-                    Tab(value: tab) {
-                        TabContentView(
-                            tab: tab,
-                            usesNativeTabBar: usesNativeTabBar,
-                            usesTabletFloatingTabBar: usesTabletFloatingTabBar,
-                            coordinator: appCoordinator.coordinator(for: tab),
-                            appCoordinator: appCoordinator
-                        )
-                    } label: {
-                        Label {
-                            Text(appCoordinator.title(for: tab))
-                        } icon: {
-                            Image(
-                                uiImage: iconStore.image(
-                                    for: tab,
-                                    selected: appCoordinator.selectedTab == tab
-                                )
-                            )
-                            .id(
-                                "\(tab.rawValue)-\(iconStore.revision)-" +
-                                    "\(appCoordinator.selectedTab == tab)"
-                            )
-                        }
-                    }
-                }
-            }
-        }
-        .tint(Color(uiColor: iconStore.accentColor))
-        .tabBarMinimizeBehavior(.automatic)
     }
 
     @ViewBuilder
@@ -1587,11 +1528,7 @@ struct NativeNavContentView: View {
         ZStack {
             Group {
                 if appCoordinator.isMainContentMounted {
-                    if #available(iOS 26.0, *), usesNativeTabBar {
-                        nativeTabs
-                    } else {
-                        legacyTabs
-                    }
+                    tabContentHost
                 } else {
                     Color(uiColor: nuvioBackgroundColor)
                         .ignoresSafeArea(.all)

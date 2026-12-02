@@ -27,16 +27,31 @@ internal object CloudPreferencePatch {
 
     fun onlyChoices(data: JsonObject): JsonObject = JsonObject(data.filter { (key, value) -> isChoice(key, value as? JsonObject) })
 
+    fun onlyExplicitChoices(data: JsonObject): JsonObject = JsonObject(data.filter { (key, raw) ->
+        val entry = raw as? JsonObject ?: return@filter false
+        val name = key.replace(profileSuffix, "")
+        if (!isChoice(key, entry) || name == "profile_seeded") return@filter false
+        val value = entry["v"]
+        val isLong = entry["t"] == JsonPrimitive("l") && value is JsonPrimitive && !value.isString && value.longOrNull != null
+        if (!isLong && !MobileSetupSettings.validEntry(key, entry)) return@filter false
+        when (name) {
+            "mobile_setting_v1_update_channel" -> false
+            "group_playlist_headings", "mobile_setting_v1_layout_group_playlist_headings" -> value == JsonPrimitive(false)
+            else -> true
+        }
+    })
+
     fun hasChoices(data: JsonObject, includeInitialValues: Boolean = true): Boolean =
         data.keys.any { key ->
             val entry = data[key] as? JsonObject ?: return@any false
-            if (!isChoice(key, entry) || key.replace(profileSuffix, "") == "profile_seeded") return@any false
+            val name = key.replace(profileSuffix, "")
+            if (!isChoice(key, entry) || name == "profile_seeded") return@any false
             val value = entry["v"]
             val isLong = entry["t"] == JsonPrimitive("l") && value is JsonPrimitive && !value.isString && value.longOrNull != null
             if (!isLong && !MobileSetupSettings.validEntry(key, entry)) return@any false
             if (includeInitialValues) return@any true
             // These two choices can be written by startup before the person opens Settings.
-            when (key) {
+            when (name) {
                 "mobile_setting_v1_update_channel" -> false
                 "group_playlist_headings", "mobile_setting_v1_layout_group_playlist_headings" ->
                     value == JsonPrimitive(false)

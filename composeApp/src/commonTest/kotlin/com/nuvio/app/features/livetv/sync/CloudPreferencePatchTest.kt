@@ -36,6 +36,7 @@ class CloudPreferencePatchTest {
     fun cleanInstallMarkersAndMalformedEntriesDoNotTriggerFirstTimeConflict() {
         val defaults = data("""{"group_playlist_headings":{"t":"b","v":true},"mobile_setting_v1_update_channel":{"t":"str","v":"stable"},"profile_seeded_p2":{"t":"b","v":true},"mobile_setting_v1_layout_group_playlist_headings":{"t":"b","v":true},"seek_thumbs_enabled":{"t":"b","v":"wrong type"}}""")
         assertFalse(CloudPreferencePatch.hasChoices(defaults, false))
+        assertTrue(CloudPreferencePatch.onlyExplicitChoices(defaults).isEmpty())
         assertTrue(CloudPreferencePatch.hasChoices(data("""{"group_playlist_headings":{"t":"b","v":false}}"""), false))
     }
 }

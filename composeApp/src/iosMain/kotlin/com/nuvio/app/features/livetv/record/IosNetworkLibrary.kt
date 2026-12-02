@@ -520,6 +520,7 @@ internal object IosNetworkLibrary {
         private val onFound: (String, String?) -> Unit,
     ) : NSObject(), NSNetServiceBrowserDelegateProtocol {
         private val resolvers = mutableListOf<IosSmbServiceResolver>()
+        private val services = mutableListOf<NSNetService>()
 
         override fun netServiceBrowser(
             browser: NSNetServiceBrowser,
@@ -528,11 +529,17 @@ internal object IosNetworkLibrary {
         ) {
             val resolver = IosSmbServiceResolver(didFindService.name, onFound)
             resolvers += resolver
+            services += didFindService
             didFindService.delegate = resolver
             didFindService.resolveWithTimeout(3.0)
         }
 
         fun stop() {
+            services.forEach {
+                it.delegate = null
+                it.stop()
+            }
+            services.clear()
             resolvers.clear()
         }
     }

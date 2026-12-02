@@ -1,6 +1,7 @@
 package com.nuvio.app.core.deeplink
 
 import com.nuvio.app.appDeepLinkScheme
+import com.nuvio.app.isSupportedAppDeepLinkScheme
 import com.nuvio.app.core.tracking.ensureTrackingProvidersRegistered
 import com.nuvio.app.features.party.PARTY_CODE_LENGTH
 import com.nuvio.app.features.party.normalizePartyCode
@@ -84,7 +85,7 @@ internal fun parseAppDeepLink(url: String): AppDeepLink? {
     if (scheme == "https") {
         return if (host == "nuvio.tv" && pathSegments.firstOrNull() == "party") partyDeepLink(pathSegments.getOrNull(1)) else null
     }
-    if (scheme != appDeepLinkScheme) return null
+    if (!isSupportedAppDeepLinkScheme(scheme)) return null
 
     return when (host) {
         "meta" -> {

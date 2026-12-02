@@ -6,12 +6,17 @@ The unsigned iOS Actions artifact includes the root `LICENSE`, this inventory, a
 
 ## Notices found in this checkout
 
+- `third-party-license-files/kmcifs-client-0.2.0-Apache-2.0.txt`
 - `native/dvr/licenses/Argtable-LICENSE`
 - `native/dvr/licenses/Comskip-LICENSE`
 - `androidApp/src/main/cpp/seekthumb/ffmpeg/COPYING.LGPLv2.1`
 - `vpn-android/native/internal/netstack/LICENSE`
 - `vpn-android/src/main/assets/vpn-licenses/`
 - `composeApp/src/androidMain/assets/licenses/react-native-jelly-tabs.txt`
+
+## Verified dependency license
+
+`com.sorrowblue.kmcifs:kmcifs-client:0.2.0` is licensed under Apache License 2.0, as stated in its published POM. Its license file is listed above and included in the unsigned iOS release asset.
 
 ## Before public binary distribution
 

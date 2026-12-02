@@ -43,6 +43,16 @@ class InfusePlaybackTest {
     }
 
     @Test
+    fun legacyNuvioCallbackUpdatesThePendingPlaybackSession() {
+        val callbacks = callbacks()
+        val launch = Url(callbacks.prepare(request))
+        val legacyCallback = success(launch, "1800").replaceFirst("$appDeepLinkScheme://", "nuvio://")
+
+        assertTrue(callbacks.handleUrl(legacyCallback))
+        assertEquals(1_800_000L, callbacks.results.value?.returnedPositionMs)
+    }
+
+    @Test
     fun returnedPositionRetainsVideoAndProfileAfterAppRestart() {
         val launch = Url(callbacks().prepare(request))
         val restored = callbacks()

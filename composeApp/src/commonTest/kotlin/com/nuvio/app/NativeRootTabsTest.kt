@@ -30,7 +30,17 @@ class NativeRootTabsTest {
     @Test
     fun profileTabOpensSettingsRootAndSettingsLeavesKeepTheirBackPath() {
         assertEquals(AppScreenTab.Settings, AppScreenTab.fromName("Settings"))
-        assertFalse(AppScreenTab.entries.any { it.name == "More" })
+        assertEquals(
+            listOf(
+                AppScreenTab.Home,
+                AppScreenTab.Search,
+                AppScreenTab.Library,
+                AppScreenTab.LiveTv,
+                AppScreenTab.Sports,
+                AppScreenTab.Settings,
+            ),
+            AppScreenTab.entries,
+        )
         assertEquals(null, SettingsPage.Root.previousPage())
         assertEquals(SettingsPage.Root, SettingsPage.Account.previousPage())
     }

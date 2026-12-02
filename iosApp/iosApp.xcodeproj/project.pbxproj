@@ -739,8 +739,8 @@
 			isa = XCRemoteSwiftPackageReference;
 			repositoryURL = "https://github.com/NuvioMedia/MPVKit.git";
 			requirement = {
-				branch = Nuvio;
-				kind = branch;
+				revision = 1671d3016195f8a703cc21296121ea6b988325a8;
+				kind = revision;
 			};
 		};
 /* End XCRemoteSwiftPackageReference section */
