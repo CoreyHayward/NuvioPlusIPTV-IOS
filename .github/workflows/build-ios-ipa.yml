@@ -15,7 +15,7 @@ permissions:
 
 concurrency:
   group: build-ios-ipa-${{ inputs.branch }}
-  cancel-in-progress: true
+  queue: max
 
 jobs:
   build:
