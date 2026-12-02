@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv
 
+import com.nuvio.app.appDeepLinkScheme
 import io.ktor.http.Url
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -16,20 +17,16 @@ internal sealed interface LiveTvLink {
     data object Sports : LiveTvLink
 }
 
-/**
- * Live TV's own links ("nuvio://livetv/channel?key=…", "nuvio://livetv/sports?event=…"), used by
- * reminder and game notifications. The app's URL handler hands matching links here; the main
- * screen watches [pending] and acts on it.
- */
+/** Live TV reminder links. The app URL handler hands matching links here. */
 internal object LiveTvDeepLinks {
     private const val HOST = "livetv"
 
     private val _pending = MutableStateFlow<LiveTvLink?>(null)
     val pending: StateFlow<LiveTvLink?> = _pending.asStateFlow()
 
-    fun channelUrl(key: String): String = "nuvio://$HOST/channel?key=" + key.encodeURLParameter()
-    fun sportsGameUrl(eventId: String): String = "nuvio://$HOST/sports?event=" + eventId.encodeURLParameter()
-    fun sportsUrl(): String = "nuvio://$HOST/sports"
+    fun channelUrl(key: String): String = "$appDeepLinkScheme://$HOST/channel?key=" + key.encodeURLParameter()
+    fun sportsGameUrl(eventId: String): String = "$appDeepLinkScheme://$HOST/sports?event=" + eventId.encodeURLParameter()
+    fun sportsUrl(): String = "$appDeepLinkScheme://$HOST/sports"
 
     /** True when [url] is one of ours (and it's now pending). */
     fun handle(url: String): Boolean {
@@ -40,7 +37,7 @@ internal object LiveTvDeepLinks {
 
     fun parse(url: String): LiveTvLink? {
         val u = runCatching { Url(url.trim()) }.getOrNull() ?: return null
-        if (u.protocol.name.lowercase() != "nuvio" || u.host.lowercase() != HOST) return null
+        if (u.protocol.name.lowercase() != appDeepLinkScheme || u.host.lowercase() != HOST) return null
         val segments = u.pathSegments.map { it.trim() }.filter { it.isNotBlank() }
         return when (segments.firstOrNull()) {
             "channel" -> u.parameters["key"]?.takeIf { it.isNotBlank() }?.let { LiveTvLink.Channel(it) }

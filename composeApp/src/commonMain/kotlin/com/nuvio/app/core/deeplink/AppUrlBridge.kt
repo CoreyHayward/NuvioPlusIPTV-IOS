@@ -1,5 +1,6 @@
 package com.nuvio.app.core.deeplink
 
+import com.nuvio.app.appDeepLinkScheme
 import com.nuvio.app.core.tracking.ensureTrackingProvidersRegistered
 import com.nuvio.app.features.party.PARTY_CODE_LENGTH
 import com.nuvio.app.features.party.normalizePartyCode
@@ -60,13 +61,13 @@ fun buildMetaDeepLinkUrl(
     type: String,
     id: String,
 ): String = buildString {
-    append("nuvio://meta?type=")
+    append("$appDeepLinkScheme://meta?type=")
     append(type.trim().encodeURLParameter())
     append("&id=")
     append(id.trim().encodeURLParameter())
 }
 
-fun buildDownloadsDeepLinkUrl(): String = "nuvio://downloads"
+fun buildDownloadsDeepLinkUrl(): String = "$appDeepLinkScheme://downloads"
 
 internal fun parseAppDeepLink(url: String): AppDeepLink? {
     val parsedUrl = runCatching { Url(url) }.getOrNull() ?: return null
@@ -83,7 +84,7 @@ internal fun parseAppDeepLink(url: String): AppDeepLink? {
     if (scheme == "https") {
         return if (host == "nuvio.tv" && pathSegments.firstOrNull() == "party") partyDeepLink(pathSegments.getOrNull(1)) else null
     }
-    if (scheme != "nuvio") return null
+    if (scheme != appDeepLinkScheme) return null
 
     return when (host) {
         "meta" -> {

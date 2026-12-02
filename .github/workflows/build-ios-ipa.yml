@@ -139,7 +139,11 @@ jobs:
           ipa="$artifact_dir/$ipa_name"
           test -d "$app"
           bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
-          [ "$bundle_id" = "com.nuvio.app" ] || { echo "::error::Unexpected app bundle ID."; exit 1; }
+          [ "$bundle_id" = "com.nuvio.iptv.app" ] || { echo "::error::Unexpected app bundle ID."; exit 1; }
+          widget="$app/PlugIns/DownloadsWidgetExtension.appex"
+          test -d "$widget"
+          widget_bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")
+          [ "$widget_bundle_id" = "com.nuvio.iptv.app.DownloadsWidgetExtension" ] || { echo "::error::Unexpected widget bundle ID."; exit 1; }
           app_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
           build_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
           [[ "$app_version" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::The app version cannot form a safe release tag."; exit 1; }

@@ -33,7 +33,8 @@ final class SubtitlePlaybackTests: XCTestCase {
             pauseDescription: nil, providerName: "Local", providerAddonId: nil, contentType: nil, videoId: nil,
             parentMetaId: "subtitle-test", parentMetaType: "movie", torrentInfoHash: nil, torrentFileIdx: nil,
             torrentFilename: nil, torrentTrackers: [], initialPositionMs: 0, initialProgressFraction: nil,
-            contentLanguage: "en", subtitleExtras: nil, sourceFilename: nil, stream: nil
+            contentLanguage: "en", subtitleExtras: nil, sourceFilename: nil, stream: nil,
+            stalkerMediaPolicy: nil, sourceFromLinkCache: false, sourceAutoSelected: false
         )
         let launchId = PlayerLaunchStore.shared.put(launch: launch)
         let window = try XCTUnwrap(UIApplication.shared.connectedScenes.compactMap { $0 as? UIWindowScene }.first?.windows.first)
@@ -104,7 +105,8 @@ final class SubtitlePlaybackTests: XCTestCase {
             outlineColor: 0xFF00000000000000, outlineEnabled: outline, outlineWidth: 2,
             bold: false, fontSizeSp: 28, bottomOffset: 20, stripSdh: false,
             useForcedSubtitles: false, showOnlyPreferredLanguages: false,
-            appearance: SubtitleAppearance(fontId: font, backgroundRadius: radius, shadowEnabled: true, shadowOpacity: 80, shadowSize: 3)
+            appearance: SubtitleAppearance(fontId: font, backgroundRadius: radius, shadowEnabled: true, shadowOpacity: 80, shadowSize: 3),
+            liveVerticalOffsetPercent: 0
         )
     }
 
@@ -136,6 +138,45 @@ private final class RecordingPlayerFactory: NSObject, NuvioPlayerBridgeCreator {
         let bridge = MPVPlayerBridgeImpl()
         self.bridge = bridge
         return bridge
+    }
+}
+
+@MainActor
+final class ProfileRootNavigationTests: XCTestCase {
+    func testRootTabsKeepSportsAndProfileWithoutMoreHub() {
+        XCTAssertEqual(
+            NuvioAppTab.rootTabs(showLiveTv: true, showSports: true),
+            [.home, .search, .library, .liveTv, .sports, .profile]
+        )
+    }
+
+    func testProfileTabSelectionClearsSettingsPathAndReturnsToSettingsRoot() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.settingsCoordinator.push(
+            SettingsPageRoute(pageName: "More", title: "More"),
+            launchSingleTop: false
+        )
+        coordinator.settingsCoordinator.push(
+            SettingsPageRoute(pageName: "Settings", title: "Settings"),
+            launchSingleTop: false
+        )
+
+        coordinator.selectTab(.profile)
+
+        XCTAssertEqual(coordinator.selectedTab, .profile)
+        XCTAssertTrue(
+            coordinator.settingsCoordinator.path.isEmpty,
+            "Selecting Profile must show Settings at the NavigationStack root with no More page behind it."
+        )
+
+        coordinator.settingsCoordinator.push(
+            SettingsPageRoute(pageName: "Account", title: "Account"),
+            launchSingleTop: false
+        )
+        XCTAssertEqual(coordinator.settingsCoordinator.path.count, 1)
+        coordinator.settingsCoordinator.pop()
+        XCTAssertTrue(coordinator.settingsCoordinator.path.isEmpty)
     }
 }
 

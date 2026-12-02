@@ -1,5 +1,6 @@
 package com.nuvio.app.features.simkl
 
+import com.nuvio.app.appDeepLinkScheme
 import io.ktor.http.Url
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.json.Json
@@ -16,6 +17,23 @@ class SimklAuthV2Test {
         ignoreUnknownKeys = true
         encodeDefaults = true
         explicitNulls = false
+    }
+
+    @Test
+    fun `default redirect uri uses the app scheme for the current platform`() {
+        assertEquals("$appDeepLinkScheme://auth/simkl", simklAuthRedirectUri)
+    }
+
+    @Test
+    fun `configured Nuvio redirect uri follows the current app scheme`() {
+        assertEquals(
+            "nuvioiptv://auth/simkl",
+            resolveSimklRedirectUri("nuvio://auth/simkl", "nuvioiptv"),
+        )
+        assertEquals(
+            "nuvio://auth/simkl",
+            resolveSimklRedirectUri("nuvioiptv://auth/simkl", "nuvio"),
+        )
     }
 
     @Test

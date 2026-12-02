@@ -5,7 +5,7 @@
   "apps": [
     {
       "name": "Nuvio",
-      "bundleIdentifier": "com.nuvio.app",
+      "bundleIdentifier": "com.nuvio.iptv.app",
       "developerName": "REPLACE WITH VERIFIED FORK DEVELOPER NAME",
       "iconURL": "https://raw.githubusercontent.com/OWNER/REPO/main/iosApp/iosApp/Assets.xcassets/AppIcon.appiconset/app-icon-1024.png",
       "category": "entertainment",

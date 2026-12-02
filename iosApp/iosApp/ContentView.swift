@@ -702,9 +702,17 @@ final class AppNavigationCoordinator: ObservableObject {
         guard let tab = NuvioAppTab.from(kotlinName: tabName) else { return }
         guard visibleTabs.contains(tab) else { return }
         if tab == .home || isAppReady {
-            selectedTab = tab
+            selectTab(tab)
             NativeTabBridgeKt.nativeTabSelect(tabName: tab.rawValue)
         }
+    }
+
+    func selectTab(_ tab: NuvioAppTab) {
+        guard visibleTabs.contains(tab) else { return }
+        if tab == .profile {
+            settingsCoordinator.popToRoot()
+        }
+        selectedTab = tab
     }
 
     func title(for tab: NuvioAppTab) -> String {
@@ -1376,11 +1384,12 @@ struct NativeNavContentView: View {
                     return
                 }
                 if newTab == appCoordinator.selectedTab {
+                    appCoordinator.selectTab(newTab)
                     NativeTabBridgeKt.nativeTabSelect(tabName: newTab.rawValue)
                     return
                 }
                 if appCoordinator.isAppReady || newTab == .home {
-                    appCoordinator.selectedTab = newTab
+                    appCoordinator.selectTab(newTab)
                     NativeTabBridgeKt.nativeTabSelect(tabName: newTab.rawValue)
                 }
             }

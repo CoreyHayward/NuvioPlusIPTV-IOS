@@ -154,7 +154,7 @@ object SimklAuthRepository : TrackingAuthProvider {
 
     override fun handleAuthCallback(url: String): Boolean {
         ensureLoaded()
-        return when (val callback = parseSimklAuthCallback(url, SimklConfig.REDIRECT_URI)) {
+        return when (val callback = parseSimklAuthCallback(url, simklAuthRedirectUri)) {
             SimklAuthCallback.NotSimkl -> false
             SimklAuthCallback.Invalid -> {
                 clearPendingAuthorization()
@@ -346,7 +346,7 @@ object SimklAuthRepository : TrackingAuthProvider {
                     clientId = SimklConfig.CLIENT_ID,
                     code = callback.code,
                     codeVerifier = verifier,
-                    redirectUri = SimklConfig.REDIRECT_URI,
+                    redirectUri = simklAuthRedirectUri,
                 ),
             )
             val token = when (result) {
@@ -493,7 +493,7 @@ object SimklAuthRepository : TrackingAuthProvider {
     private fun authorizationUrl(material: SimklPkceMaterial): String =
         buildSimklAuthorizationUrl(
             clientId = SimklConfig.CLIENT_ID,
-            redirectUri = SimklConfig.REDIRECT_URI,
+            redirectUri = simklAuthRedirectUri,
             material = material,
         )
 }

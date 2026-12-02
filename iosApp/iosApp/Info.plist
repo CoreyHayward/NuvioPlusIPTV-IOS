@@ -43,10 +43,10 @@
 			<key>CFBundleTypeRole</key>
 			<string>Editor</string>
 			<key>CFBundleURLName</key>
-			<string>com.nuvio.app.auth</string>
+			<string>com.nuvio.iptv.app.auth</string>
 			<key>CFBundleURLSchemes</key>
 			<array>
-				<string>nuvio</string>
+				<string>nuvioiptv</string>
 				<string>stremio</string>
 			</array>
 		</dict>
