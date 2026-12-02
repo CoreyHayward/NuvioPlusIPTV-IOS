@@ -210,12 +210,14 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 
 ### iOS (unsigned IPA)
 
-This repo's iOS build creates an unsigned arm64 IPA for testing. The Actions workflow needs the fork's `NUVIO_BACKEND_URL`, `NUVIO_BACKEND_KEY` and `LIVETV_APP_KEY` secrets, then uploads a seven-day artifact with a checksum and the license files currently inventoried here. It does not publish a GitHub Release or sign the app. Other optional services may need their own settings.
+This repo's iOS build creates an unsigned arm64 IPA for testing. The Actions workflow needs the fork's `NUVIO_BACKEND_URL`, `NUVIO_BACKEND_KEY` and `LIVETV_APP_KEY` secrets, then uploads a seven-day artifact with a checksum and the license files currently inventoried here. A separate, manually enabled workflow job can attach those files to a GitHub Release after the maintainer confirms the license review. Releases stay off by default. Other optional services may need their own settings.
 
-1. When the fork owner publishes a release, download its IPA and `SHA256SUMS` from the verified release page.
+1. When the fork owner publishes a release, open the fork's **Releases** page and download its IPA and `SHA256SUMS`.
 2. On macOS, check the file with `shasum -a 256 -c SHA256SUMS`.
 3. Sign the IPA for your device with your own Apple signing setup and a sideloading tool you trust. iOS will not install this unsigned IPA as-is.
 4. Install it by following that tool's current instructions. This repo does not include a signing identity, provisioning profile or signing secret.
+
+For repeat updates through a signing app, see the [Feather source template](docs/feather-source-template.json). The source only lists releases; each user still needs a compatible signing identity and provisioning profile. The template is not ready for AltStore Classic until the app and widget permission inventory is complete.
 
 The current iOS build has not been installed or tested on a physical device. See [iOS build and sideload](docs/ios-unsigned-ipa.md) for build steps and limits. See [fork release readiness](docs/fork-release-readiness.md) before planning a public release.
 

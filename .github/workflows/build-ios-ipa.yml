@@ -2,6 +2,22 @@ name: Build unsigned iOS IPA
 
 on:
   workflow_dispatch:
+    inputs:
+      publish_release:
+        description: Create a GitHub Release after the build
+        required: true
+        type: boolean
+        default: false
+      license_review_complete:
+        description: Confirm the shipped dependency and license review is complete
+        required: true
+        type: boolean
+        default: false
+      prerelease:
+        description: Mark the GitHub Release as a pre-release
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -14,10 +30,16 @@ jobs:
   build:
     runs-on: macos-15
     timeout-minutes: 90
+    outputs:
+      app_version: ${{ steps.package.outputs.app_version }}
+      build_version: ${{ steps.package.outputs.build_version }}
+      release_tag: ${{ steps.package.outputs.release_tag }}
     env:
       NUVIO_IOS_DISTRIBUTION: full
     steps:
       - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
 
       - uses: actions/setup-java@v4
         with:
@@ -107,6 +129,7 @@ jobs:
           PY
 
       - name: Package and validate IPA
+        id: package
         shell: bash
         run: |
           set -euo pipefail
@@ -117,6 +140,13 @@ jobs:
           test -d "$app"
           bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
           [ "$bundle_id" = "com.nuvio.app" ] || { echo "::error::Unexpected app bundle ID."; exit 1; }
+          app_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
+          build_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
+          [[ "$app_version" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::The app version cannot form a safe release tag."; exit 1; }
+          [[ "$build_version" =~ ^[0-9]+([.][0-9]+){0,2}$ ]] || { echo "::error::The build version cannot form a safe release tag."; exit 1; }
+          echo "app_version=$app_version" >> "$GITHUB_OUTPUT"
+          echo "build_version=$build_version" >> "$GITHUB_OUTPUT"
+          echo "release_tag=ios-v${app_version}-build${build_version}" >> "$GITHUB_OUTPUT"
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
           architectures=$(xcrun lipo -archs "$app/$executable")
           case " $architectures " in
@@ -164,3 +194,63 @@ jobs:
           path: ${{ runner.temp }}/unsigned-ios-artifact/
           if-no-files-found: error
           retention-days: 7
+
+  publish-release:
+    if: ${{ inputs.publish_release && inputs.license_review_complete }}
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          name: unsigned-ios-ipa-${{ github.run_number }}
+          path: release-assets
+
+      - name: Check release metadata and assets
+        shell: bash
+        env:
+          APP_VERSION: ${{ needs.build.outputs.app_version }}
+          BUILD_VERSION: ${{ needs.build.outputs.build_version }}
+        run: |
+          set -euo pipefail
+          [[ "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
+            echo "::error::Apple requires a three-part numeric CFBundleShortVersionString before release publication."
+            exit 1
+          }
+          [[ "$BUILD_VERSION" =~ ^[0-9]+([.][0-9]+){0,2}$ ]] || {
+            echo "::error::CFBundleVersion must use one to three numeric components."
+            exit 1
+          }
+          test -s release-assets/Nuvio-full-unsigned-arm64.ipa
+          test -s release-assets/SHA256SUMS
+          test -s release-assets/LICENSE
+          test -s release-assets/THIRD_PARTY_NOTICES.md
+          test -s release-assets/THIRD_PARTY_LICENSE_FILES.zip
+          (cd release-assets && sha256sum -c SHA256SUMS)
+
+      - name: Publish GitHub Release
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+          APP_VERSION: ${{ needs.build.outputs.app_version }}
+          BUILD_VERSION: ${{ needs.build.outputs.build_version }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          release_args=()
+          if [[ "$PRERELEASE" == "true" ]]; then
+            release_args+=(--prerelease)
+          fi
+          gh release create "$RELEASE_TAG" \
+            release-assets/Nuvio-full-unsigned-arm64.ipa \
+            release-assets/SHA256SUMS \
+            release-assets/LICENSE \
+            release-assets/THIRD_PARTY_NOTICES.md \
+            release-assets/THIRD_PARTY_LICENSE_FILES.zip \
+            --target "$GITHUB_SHA" \
+            --title "Nuvio iOS $APP_VERSION (build $BUILD_VERSION)" \
+            --generate-notes \
+            "${release_args[@]}"
