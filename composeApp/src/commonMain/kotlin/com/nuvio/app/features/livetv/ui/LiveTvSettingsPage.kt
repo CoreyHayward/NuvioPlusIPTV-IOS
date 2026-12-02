@@ -176,6 +176,8 @@ import nuvio.composeapp.generated.resources.livetv_logos_prefer_playlist
 import nuvio.composeapp.generated.resources.livetv_calendar_country_description
 import nuvio.composeapp.generated.resources.livetv_calendar_country
 import nuvio.composeapp.generated.resources.livetv_section_help
+import nuvio.composeapp.generated.resources.livetv_crash_report_title
+import nuvio.composeapp.generated.resources.livetv_crash_report_description
 import nuvio.composeapp.generated.resources.livetv_report_title
 import nuvio.composeapp.generated.resources.livetv_report_description
 import nuvio.composeapp.generated.resources.action_cancel
@@ -638,6 +640,7 @@ private sealed interface LiveDialog {
     data class ConfirmImportFile(val text: String, val info: BackupFileInfo) : LiveDialog
     data object ConfirmSignOut : LiveDialog
     data object StartUpReport : LiveDialog
+    data object CrashReport : LiveDialog
     data object ParentalMenu : LiveDialog
     data object ParentalSetPin : LiveDialog
     /** Asks the current PIN, then [then]. */
@@ -1643,6 +1646,16 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     isTablet = isTablet,
                     onClick = { dialog = LiveDialog.StartUpReport },
                 )
+                if (CrashReportPlatform.supported) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.livetv_crash_report_title),
+                        description = stringResource(Res.string.livetv_crash_report_description),
+                        icon = Icons.Filled.Info,
+                        isTablet = isTablet,
+                        onClick = { dialog = LiveDialog.CrashReport },
+                    )
+                }
             }
         }
         }
@@ -1659,6 +1672,7 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
         LiveDialog.AddFromAddon -> AddFromAddonDialog(playlists, onDismiss = close)
         LiveDialog.AddEpg -> EpgForm(null, onDismiss = close)
         LiveDialog.StartUpReport -> StartUpReportDialog(onDismiss = close)
+        LiveDialog.CrashReport -> CrashReportDialog(onDismiss = close)
         is LiveDialog.EditPlaylist -> when {
             d.source.isStalker -> StalkerForm(d.source, onDismiss = close)
             d.source.isXtream -> XtreamForm(d.source, onDismiss = close)
