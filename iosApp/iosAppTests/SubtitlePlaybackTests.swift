@@ -143,7 +143,7 @@ private final class RecordingPlayerFactory: NSObject, NuvioPlayerBridgeCreator {
 
 @MainActor
 final class ProfileRootNavigationTests: XCTestCase {
-    func testRootTabsKeepSportsAndProfileWithoutMoreHub() {
+    func testRootTabsKeepSportsAndProfileVisible() {
         XCTAssertEqual(
             NuvioAppTab.rootTabs(showLiveTv: true, showSports: true),
             [.home, .search, .library, .liveTv, .sports, .profile]
@@ -154,11 +154,7 @@ final class ProfileRootNavigationTests: XCTestCase {
         let coordinator = AppNavigationCoordinator()
         coordinator.updateAppReady(true)
         coordinator.settingsCoordinator.push(
-            SettingsPageRoute(pageName: "More", title: "More"),
-            launchSingleTop: false
-        )
-        coordinator.settingsCoordinator.push(
-            SettingsPageRoute(pageName: "Settings", title: "Settings"),
+            SettingsPageRoute(pageName: "Account", title: "Account"),
             launchSingleTop: false
         )
 
@@ -167,7 +163,7 @@ final class ProfileRootNavigationTests: XCTestCase {
         XCTAssertEqual(coordinator.selectedTab, .profile)
         XCTAssertTrue(
             coordinator.settingsCoordinator.path.isEmpty,
-            "Selecting Profile must show Settings at the NavigationStack root with no More page behind it."
+            "Selecting Profile must show Settings at the NavigationStack root."
         )
 
         coordinator.settingsCoordinator.push(
@@ -224,6 +220,12 @@ final class AddonSubtitleBeforeFileLoadTests: XCTestCase {
 @available(iOS 16.0, *)
 @MainActor
 final class NativeRootTabTests: XCTestCase {
+    func testProfileSwitcherLongPressCanOpenOnSupportedPhones() {
+        XCTAssertTrue(shouldPresentNativeProfileSwitcher(for: .profile, appReady: true))
+        XCTAssertFalse(shouldPresentNativeProfileSwitcher(for: .profile, appReady: false))
+        XCTAssertFalse(shouldPresentNativeProfileSwitcher(for: .home, appReady: true))
+    }
+
     func testLiveTvAndSportsNamesMapToNativeRootTabs() {
         XCTAssertEqual(NuvioAppTab.from(kotlinName: "LiveTv"), .liveTv)
         XCTAssertEqual(NuvioAppTab.from(kotlinName: "Sports"), .sports)
@@ -247,7 +249,7 @@ final class NativeRootTabTests: XCTestCase {
 
         XCTAssertEqual(Array(tabs.suffix(2)), [.sports, .profile])
         XCTAssertEqual(NuvioAppTab.from(kotlinName: "Profile"), .profile)
-        XCTAssertNil(NuvioAppTab.from(kotlinName: "More"))
+        XCTAssertNil(NuvioAppTab.from(kotlinName: "Unknown"))
     }
 
     func testKotlinSelectionAndHiddenTabFallbackStayInSync() {
@@ -304,7 +306,7 @@ final class NativeRootTabTests: XCTestCase {
         XCTAssertTrue(coordinator.visibleTabs.contains(.profile))
     }
 
-    func testProfileTabStartsAtSettingsRootWithoutMoreDestination() {
+    func testProfileTabStartsAtSettingsRoot() {
         let coordinator = AppNavigationCoordinator()
         coordinator.updateAppReady(true)
         coordinator.updateTabTitles(
@@ -324,6 +326,33 @@ final class NativeRootTabTests: XCTestCase {
         XCTAssertEqual(coordinator.selectedTab, .profile)
         XCTAssertEqual(NuvioAppTab.profile.rawValue, "Settings")
         XCTAssertTrue(coordinator.coordinator(for: .profile).path.isEmpty)
-        XCTAssertNil(NuvioAppTab.from(kotlinName: "More"))
+    }
+
+    func testSportsTabSelectionClearsUnexpectedRouteBeforeShowingRoot() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.sportsCoordinator.push(
+            SettingsPageRoute(pageName: "Account", title: "Account"),
+            launchSingleTop: false
+        )
+
+        coordinator.selectTab(.sports)
+
+        XCTAssertEqual(coordinator.selectedTab, .sports)
+        XCTAssertTrue(coordinator.sportsCoordinator.path.isEmpty)
+    }
+
+    func testProfileTabSelectionClearsUnexpectedRouteBeforeShowingRoot() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.settingsCoordinator.push(
+            SettingsPageRoute(pageName: "Account", title: "Account"),
+            launchSingleTop: false
+        )
+
+        coordinator.selectTab(.profile)
+
+        XCTAssertEqual(coordinator.selectedTab, .profile)
+        XCTAssertTrue(coordinator.settingsCoordinator.path.isEmpty)
     }
 }

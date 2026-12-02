@@ -18,6 +18,8 @@ import kotlinx.cinterop.value
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
 import platform.Foundation.NSRecursiveLock
+import platform.Foundation.NSURL
+import platform.Foundation.NSURLIsExcludedFromBackupKey
 import platform.sqlite3.SQLITE_DONE
 import platform.sqlite3.SQLITE_MISUSE
 import platform.sqlite3.SQLITE_NULL
@@ -58,6 +60,7 @@ internal object IosLiveTvPaths {
 
     fun directory(name: String): String {
         requireComponent(name)
+        ensureDirectory(base)
         val path = "$base/$name"
         ensureDirectory(path)
         return path
@@ -66,19 +69,36 @@ internal object IosLiveTvPaths {
     fun file(directory: String, name: String): String {
         requireComponent(directory)
         requireComponent(name)
-        return "${this.directory(directory)}/$name"
+        return "${this.directory(directory)}/$name".also(::protectFile)
     }
 
     fun database(name: String): String {
         requireComponent(name)
         ensureDirectory(base)
-        return "$base/$name"
+        return "$base/$name".also(::protectFile)
     }
 
     fun ensureDirectory(path: String) {
         if (!fileManager.fileExistsAtPath(path)) {
             check(fileManager.createDirectoryAtPath(path, true, null, null)) { "Couldn't create Live TV storage" }
         }
+        check(fileManager.setAttributes(
+            mapOf("NSFileProtectionKey" to "NSFileProtectionCompleteUntilFirstUserAuthentication"),
+            ofItemAtPath = path,
+            error = null,
+        )) { "Couldn't protect Live TV storage" }
+        check(NSURL.fileURLWithPath(path).setResourceValue(true, forKey = NSURLIsExcludedFromBackupKey, error = null)) {
+            "Couldn't exclude Live TV storage from device backups"
+        }
+    }
+
+    fun protectFile(path: String) {
+        if (!fileManager.fileExistsAtPath(path)) return
+        check(fileManager.setAttributes(
+            mapOf("NSFileProtectionKey" to "NSFileProtectionCompleteUntilFirstUserAuthentication"),
+            ofItemAtPath = path,
+            error = null,
+        )) { "Couldn't protect Live TV file storage" }
     }
 
     private fun requireComponent(value: String) {
@@ -144,7 +164,13 @@ internal class IosSqliteDatabase(fileName: String) {
                 db?.let(::sqlite3_closeQuietly)
                 error("Couldn't open Live TV storage${detail.takeIf { it.isNotBlank() }?.let { ": $it" }.orEmpty()}")
             }
-            db
+            try {
+                IosLiveTvPaths.protectFile(path)
+                db
+            } catch (error: Throwable) {
+                sqlite3_closeQuietly(db)
+                throw error
+            }
     }
 }
 

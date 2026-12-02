@@ -46,8 +46,16 @@ private val liveTvHttp by lazy {
 internal actual object LiveTvFiles {
     private val files = NSFileManager.defaultManager
     private val atomicSmallLock = NSRecursiveLock()
-    private val atomicSmallNames = setOf("recording_schedules.json", "calendar_phone_plans_v1.json")
-    private val maxAtomicSmallBytes = 4 * 1024 * 1024
+    private val baseFiles = setOf("cloud_base.json", "drive_base.json")
+    private val atomicSmallNames = setOf(
+        "recording_schedules.json",
+        "calendar_phone_plans_v1.json",
+        "live_tv_preferences_v1.json",
+        "live_tv_device_preferences_v1.json",
+        "cloud_base.json",
+        "drive_base.json",
+    )
+    private val maxAtomicSmallBytes = 16 * 1024 * 1024
 
     actual fun exists(dir: String, name: String): Boolean =
         files.fileExistsAtPath(IosLiveTvPaths.file(dir, name))
@@ -254,8 +262,15 @@ internal actual object LiveTvFiles {
     }
 
     actual fun writeSmall(dir: String, name: String, text: String) {
+        if (dir == LiveTvDirs.STATE && name in baseFiles) {
+            check(writeSmallAtomic(dir, name, text)) { "Couldn't save Live TV sync data" }
+            return
+        }
+        val target = IosLiveTvPaths.file(dir, name)
         runCatching {
-            NSString.create(string = text).writeToFile(IosLiveTvPaths.file(dir, name), true, NSUTF8StringEncoding, null)
+            val written = NSString.create(string = text).writeToFile(target, true, NSUTF8StringEncoding, null)
+            check(written) { "Couldn't save Live TV file" }
+            IosLiveTvPaths.protectFile(target)
         }
     }
 
@@ -298,6 +313,7 @@ internal actual object LiveTvFiles {
             output.sync()
             output.close()
             output = null
+            IosLiveTvPaths.protectFile(staged)
             if (!canCommit() || rename(staged, target) != 0) return@withLock false
             size(dir, name) == bytes.size.toLong() && readSmallAtomic(dir, name, maxAtomicSmallBytes) == text
         } catch (_: Throwable) {

@@ -10,6 +10,7 @@ import com.nuvio.app.features.livetv.data.exportForSync
 import com.nuvio.app.features.livetv.data.importFromSync
 import com.nuvio.app.features.livetv.data.syncHasSources
 import com.nuvio.app.features.livetv.sync.mergeCloudSetup
+import com.nuvio.app.features.livetv.sync.sourceFreeLocalHasPreferenceEdits
 import com.nuvio.app.features.livetv.model.EpgSource
 import com.nuvio.app.features.livetv.model.PlaylistSource
 import kotlinx.serialization.json.JsonArray
@@ -106,7 +107,6 @@ class LiveTvBackupTest {
         val local = JsonObject(emptyMap())
         val merged = mergeCloudSetup(
             base = saved,
-            localFull = local,
             local = local,
             remote = saved,
             removedHere = emptySet(),
@@ -116,12 +116,110 @@ class LiveTvBackupTest {
     }
 
     @Test
+    fun sourceFreePhoneKeepsLocalPreferenceEditsDuringReconcile() {
+        val saved = tvExport()
+        val local = buildJsonObject {
+            put(LiveTvKeys.epgOffset, entry("i", JsonPrimitive(0)))
+        }
+        val merged = mergeCloudSetup(
+            base = saved,
+            local = local,
+            remote = saved,
+            removedHere = emptySet(),
+        )
+
+        assertEquals(JsonPrimitive(0), merged.value(LiveTvKeys.epgOffset))
+        assertEquals(saved.value(LiveTvKeys.playlists), merged.value(LiveTvKeys.playlists))
+        assertEquals(saved.value(LiveTvKeys.favorites), merged.value(LiveTvKeys.favorites))
+    }
+
+    @Test
+    fun sourceFreePhoneStartupDefaultsDoNotReplaceSavedChoices() {
+        val saved = buildJsonObject {
+            tvExport().forEach { (key, value) -> put(key, value) }
+            put("group_playlist_headings", entry("b", JsonPrimitive(false)))
+            put("mobile_setting_v1_update_channel", entry("str", JsonPrimitive("beta")))
+            put("profile_seeded_p2", entry("b", JsonPrimitive(false)))
+        }
+        val local = buildJsonObject {
+            put("group_playlist_headings", entry("b", JsonPrimitive(true)))
+            put("mobile_setting_v1_update_channel", entry("str", JsonPrimitive("stable")))
+            put("profile_seeded_p2", entry("b", JsonPrimitive(true)))
+        }
+        val merged = mergeCloudSetup(
+            base = saved,
+            local = local,
+            remote = saved,
+            removedHere = emptySet(),
+        )
+
+        assertEquals(JsonPrimitive(false), merged.value("group_playlist_headings"))
+        assertEquals(JsonPrimitive("beta"), merged.value("mobile_setting_v1_update_channel"))
+        assertEquals(JsonPrimitive(false), merged.value("profile_seeded_p2"))
+        assertEquals(saved.value(LiveTvKeys.playlists), merged.value(LiveTvKeys.playlists))
+        assertEquals(saved.value(LiveTvKeys.favorites), merged.value(LiveTvKeys.favorites))
+    }
+
+    @Test
+    fun sourceFreePhoneWithNoBaselineKeepsExplicitChoicesButNotStartupDefaults() {
+        val saved = buildJsonObject {
+            tvExport().forEach { (key, value) -> put(key, value) }
+            put("group_playlist_headings", entry("b", JsonPrimitive(false)))
+        }
+        val local = buildJsonObject {
+            put(LiveTvKeys.epgOffset, entry("i", JsonPrimitive(0)))
+            put("group_playlist_headings", entry("b", JsonPrimitive(true)))
+        }
+        val merged = mergeCloudSetup(
+            base = null,
+            local = local,
+            remote = saved,
+            removedHere = emptySet(),
+            localWinsWithoutBase = sourceFreeLocalHasPreferenceEdits(local),
+        )
+
+        assertEquals(JsonPrimitive(0), merged.value(LiveTvKeys.epgOffset))
+        assertEquals(JsonPrimitive(false), merged.value("group_playlist_headings"))
+        assertEquals(saved.value(LiveTvKeys.playlists), merged.value(LiveTvKeys.playlists))
+        assertEquals(saved.value(LiveTvKeys.favorites), merged.value(LiveTvKeys.favorites))
+    }
+
+    @Test
+    fun sourceFreeCombineKeepsExplicitLocalChoicesWithoutApplyingStartupDefaults() {
+        val saved = buildJsonObject {
+            tvExport().forEach { (key, value) -> put(key, value) }
+            put("group_playlist_headings", entry("b", JsonPrimitive(false)))
+            put("mobile_setting_v1_update_channel", entry("str", JsonPrimitive("beta")))
+            put("profile_seeded_p2", entry("b", JsonPrimitive(false)))
+        }
+        val local = buildJsonObject {
+            put(LiveTvKeys.epgOffset, entry("i", JsonPrimitive(0)))
+            put("group_playlist_headings", entry("b", JsonPrimitive(true)))
+            put("mobile_setting_v1_update_channel", entry("str", JsonPrimitive("stable")))
+            put("profile_seeded_p2", entry("b", JsonPrimitive(true)))
+        }
+        val merged = mergeCloudSetup(
+            base = null,
+            local = local,
+            remote = saved,
+            removedHere = emptySet(),
+            localWinsWithoutBase = true,
+        )
+
+        assertEquals(JsonPrimitive(0), merged.value(LiveTvKeys.epgOffset))
+        assertEquals(JsonPrimitive(false), merged.value("group_playlist_headings"))
+        assertEquals(JsonPrimitive("beta"), merged.value("mobile_setting_v1_update_channel"))
+        assertEquals(JsonPrimitive(false), merged.value("profile_seeded_p2"))
+        assertEquals(saved.value(LiveTvKeys.playlists), merged.value(LiveTvKeys.playlists))
+        assertEquals(saved.value(LiveTvKeys.favorites), merged.value(LiveTvKeys.favorites))
+    }
+
+    @Test
     fun aConfiguredPhoneCanStillRemoveItsSavedFavorites() {
         val saved = tvExport()
         val local = JsonObject(saved + (LiveTvKeys.favorites to entry("str", JsonPrimitive("[]"))))
         val merged = mergeCloudSetup(
             base = saved,
-            localFull = local,
             local = local,
             remote = saved,
             removedHere = emptySet(),

@@ -179,7 +179,8 @@ jobs:
             native/dvr/licenses/Comskip-LICENSE \
             androidApp/src/main/cpp/seekthumb/ffmpeg/COPYING.LGPLv2.1 \
             vpn-android/native/internal/netstack/LICENSE \
-            composeApp/src/androidMain/assets/licenses/react-native-jelly-tabs.txt; do
+            composeApp/src/androidMain/assets/licenses/react-native-jelly-tabs.txt \
+            third-party-license-files/kmcifs-client-0.2.0-Apache-2.0.txt; do
             test -f "$source"
             mkdir -p "$license_root/$(dirname "$source")"
             cp "$source" "$license_root/$source"

@@ -6,7 +6,6 @@
       "kind" : "remoteSourceControl",
       "location" : "https://github.com/NuvioMedia/MPVKit.git",
       "state" : {
-        "branch" : "Nuvio",
         "revision" : "1671d3016195f8a703cc21296121ea6b988325a8"
       }
     }
