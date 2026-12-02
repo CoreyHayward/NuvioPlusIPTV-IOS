@@ -2,14 +2,16 @@
 
 # Nuvio + IPTV Mobile
 
-**Everything in Nuvio Mobile, plus everything IPTV: a Live TV guide, Multiview, a Sports hub that finds every game on your own channels with a live game panel, a Calendar of your shows, movies and games, pause and rewind, catch-up, recordings that skip the commercials, your provider's movies and series in a tidy Nuvio-style view, downloads to watch offline, and a built-in VPN for your playback. This repo includes the Android app and a Kotlin Multiplatform iOS build. Your Live TV setup follows your Nuvio account, so it's the same on your phone and on your TV.**
+**The shared mobile source for the official iOS port of the Nuvio + IPTV fork. It contains the Android app and a Kotlin Multiplatform iOS app. It adds Live TV, Multiview, Sports, Calendar, provider On Demand, downloads, and recording features to Nuvio Mobile. Features vary by platform: VPN and recording commercial processing are Android-only; the full iOS build includes plugins and peer-to-peer playback.**
 
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
+[![Official iOS port of Nuvio + IPTV](https://img.shields.io/badge/official%20iOS%20port-Nuvio%20%2B%20IPTV-blue?style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile)
 [![Based on Nuvio Mobile](https://img.shields.io/badge/based%20on-NuvioMedia%2FNuvioMobile-8A2BE2?style=for-the-badge)](https://github.com/NuvioMedia/NuvioMobile)
 
-[What's new](#-new-in-this-update) · [Multiview](#-multiview) · [Sports hub](#-sports-hub) · [On Demand](#-on-demand) · [Calendar](#-calendar) · [VPN](#-built-in-vpn) · [Sync](#-one-setup-every-screen) · [Download](#-installation) · [Features](#-features) · [Setup](#-getting-started) · [iOS build and sideload](docs/ios-unsigned-ipa.md) · [Support](#-bug-reports-feature-requests--league-requests)
+[What's new](#-new-in-this-update) · [Multiview](#-multiview) · [Sports hub](#-sports-hub) · [On Demand](#-on-demand) · [Calendar](#-calendar) · [Android VPN](#-built-in-vpn-android) · [Sync](#-one-setup-every-screen) · [Download](#-installation) · [Features](#-features) · [Setup](#-getting-started) · [iOS build and sideload](docs/ios-unsigned-ipa.md) · [Support](#-bug-reports-feature-requests--league-requests)
 
-**Fork setup:** Add verified release, support and privacy links for this fork before public distribution. None are set here.
+**Support:** [Discord `#support`](https://discord.gg/QjrhNt3pK5) · [Ko-fi](https://ko-fi.com/homelessbrian) · [PayPal](https://paypal.me/coreyhayward)<br>
+**Privacy:** [Current policy](https://homelessbrian.github.io/privacy.html) (Android-only; iOS policy expansion is accepted out of scope for this release, so the page is not represented as covering iOS). See the [proposed iOS supplement](docs/ios-privacy-policy-proposed-update.md).
 
 > ### 🙌 Big thanks to [ghbarker](https://github.com/ghbarker)
 > The **built-in VPN**, **Multiview** and **Stalker / Ministra portals** are his work, and this app is built on his original phone port. Thank you!
@@ -50,9 +52,9 @@ Watch several channels, or several games, at the same time.
 
 ## 📱 One setup, every screen
 
-- **Setup Sync (Nuvio Account Sync):** sign in to Nuvio and your playlists, guides, favorites, Calendar follows, VPN profiles, behavior and options come back by themselves, on your phone, tablet and TV. Change something on one and it shows up on the others. You can **choose what to sync**.
+- **Setup Sync (Nuvio Account Sync):** sign in to Nuvio and supported playlists, guides, favorites, Calendar follows, and preferences can sync across phones, tablets, and TVs. Available settings vary by platform; VPN profiles are Android-only. You can **choose what to sync**.
 - **Works with the TV app:** Nuvio + IPTV for Google TV, Android TV and Fire TV uses the same setup. Set it up once, on whichever screen is easier.
-- **Encrypted:** your saved setup (which includes your IPTV logins) is encrypted before it's stored by Setup Sync. On iOS, local Live TV files use iOS file protection and are excluded from Apple device backups; use Setup Sync or a Live TV backup to restore them.
+- **Setup Sync:** selected settings and profile data sync to the backend configured for the build. Provider credentials use a separate sync request; the iOS client code does not encrypt those sync payloads before sending them. On iOS, Live TV files use iOS file protection and are excluded from Apple device backups. Review the [privacy policy](https://homelessbrian.github.io/privacy.html) and its [proposed iOS supplement](docs/ios-privacy-policy-proposed-update.md).
 - **A new phone in minutes:** sign in and your settings and seek previews come back. Choices that depend on the device (Include 4K, buffer and cache sizes, brightness) stay on each phone.
 - **Seek preview** remembers the on/off switch, when to make previews and the storage limit across Android phones, tablets and TVs. **Include 4K** stays on each device. Setup Sync can restore preferences even before you add a playlist. Each device generates its own preview images.
 - **Look and layout** carries mobile choices such as Channel Display to your other Android phones and tablets. TV layout has its own saved preferences.
@@ -106,7 +108,7 @@ See what's coming for the things you care about: new episodes of the shows you f
 
 ---
 
-## 🔐 Built-in VPN
+## 🔐 Built-in VPN (Android)
 
 Protect what you watch without installing a separate VPN app. **Settings → VPN** imports a **WireGuard** or **OpenVPN** profile from your VPN provider and uses it for your playback.
 
@@ -117,7 +119,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **One choice for every profile,** or a separate one for just the Nuvio profile you're using.
 - **Allow LAN access:** a switch on each profile so local add-ons and devices on your home network still work.
 - **Updates too:** playlist and guide updates go through the VPN as well.
-- **Comes with your setup:** your VPN profiles are carried to your other devices by Setup Sync and encrypted on each one.
+- **Comes with your setup:** VPN profiles can sync with your account on supported devices. Treat them as sensitive credentials; the linked privacy policy needs to document their handling.
 - The same VPN is in the TV app.
 
 ---
@@ -206,40 +208,31 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 
 ---
 
+## 📱 Platform support
+
+| Feature | iOS | Android |
+|---|---|---|
+| Minimum supported version | iOS 16.1 | Android 7.0 |
+| VPN profiles | Not available | Available |
+| Recording commercial detection/optimization | Not available | Available |
+| Full-build plugins and peer-to-peer playback | Included in full IPA | Available in full app |
+| Scheduled recording while the app is backgrounded | Not available | Platform-dependent |
+
 ## 📥 Installation
 
 ### iOS (unsigned IPA)
 
-This repo's iOS build creates an unsigned arm64 IPA for testing. The Actions workflow needs the fork's `NUVIO_BACKEND_URL`, `NUVIO_BACKEND_KEY` and `LIVETV_APP_KEY` secrets, then uploads a seven-day artifact with a checksum and the license files currently inventoried here. A separate, manually enabled workflow job can attach those files to a GitHub Release after the maintainer confirms the license review. Releases stay off by default. Other optional services may need their own settings.
+The manual **Build IPA Artifact** workflow accepts a branch (default `dev`) and uploads an unsigned arm64 IPA as a seven-day Actions artifact. It does not publish a GitHub Release. Public Releases use a separate main-only workflow. License-review approval is user-confirmed; inventory, SBOM, notice, corresponding-source, privacy-policy, and security-contact gaps remain explicitly incomplete or not provided but are accepted out of scope for this release. The build needs repository secrets `NUVIO_BACKEND_URL`, `NUVIO_BACKEND_KEY`, and `LIVETV_APP_KEY`.
 
-1. When the fork owner publishes a release, open the fork's **Releases** page and download its IPA and `SHA256SUMS`.
-2. On macOS, check the file with `shasum -a 256 -c SHA256SUMS`.
-3. Sign the IPA for your device with your own Apple signing setup and a sideloading tool you trust. iOS will not install this unsigned IPA as-is.
-4. Install it by following that tool's current instructions. This repo does not include a signing identity, provisioning profile or signing secret.
+An unsigned IPA cannot be installed as-is. Users need a compatible Apple signing identity, provisioning profile, and sideloading tool; publishing the unsigned IPA itself does not require signing. This repository does not provide signing credentials. A numeric three-part marketing version and increased build number are required before a public Release, but not for the manual artifact.
 
 For repeat updates through a signing app, see the [Feather source template](docs/feather-source-template.json). The source only lists releases; each user still needs a compatible signing identity and provisioning profile. The template is not ready for AltStore Classic until the app and widget permission inventory is complete.
 
-The current iOS build has not been installed or tested on a physical device. See [iOS build and sideload](docs/ios-unsigned-ipa.md) for build steps and limits. See [fork release readiness](docs/fork-release-readiness.md) before planning a public release.
+See [iOS build and sideload](docs/ios-unsigned-ipa.md) for build steps and limits, and [iOS release readiness](docs/fork-release-readiness.md) for the current publication gates.
 
 ### Android
 
-The release page for this fork is not set yet. Add its verified link before public distribution.
-
-1. Download the APK for your device from the fork's release page.
-
-   | Device | APK |
-   |---|---|
-   | Almost every phone and tablet from the last several years | `arm64-v8a` |
-   | Older or budget phones | `armeabi-v7a` |
-   | Chromebooks and emulators | `x86_64` |
-
-   Not sure? Pick `arm64-v8a`. If it won't install, try `armeabi-v7a`.
-
-3. Open the downloaded file and tap **Install**, allowing installs from unknown sources when asked.
-
-Requires **Android 7.0 or newer**. It installs **alongside** the official Nuvio app and other Nuvio IPTV apps.
-
-**Updating:** updates appear **inside the app** when the fork maintainer configures its update service.
+The shared repository still contains Android source, but this iOS port's release workflows do not build or publish Android packages. No APK download is provided here.
 
 ---
 
@@ -251,13 +244,13 @@ Requires **Android 7.0 or newer**. It installs **alongside** the official Nuvio 
 4. Open **Live TV**, **Sports** or **On Demand**. The first load can take a minute with big providers.
 5. In **Sports**, follow your teams and leagues. Set your region, reminders and Game Alerts in Sports settings.
 6. Open **Calendar** and follow the shows you watch.
-7. Optional: import a WireGuard or OpenVPN profile under **Settings → VPN** to protect your playback.
+7. On Android, you can optionally import a WireGuard or OpenVPN profile under **Settings → VPN**. VPN profiles are not available in the iOS app.
 
 ---
 
 ## 🐞 Bug Reports, Feature Requests & League Requests
 
-**Support contact:** this fork has no verified support channel yet. The fork owner must add one before public distribution. Do not send fork-specific reports to NuvioMedia.
+**Support:** ask questions or report bugs in the fork's [Discord `#support`](https://discord.gg/QjrhNt3pK5). The project also has [Ko-fi](https://ko-fi.com/homelessbrian) and [PayPal](https://paypal.me/coreyhayward) support links. A separate security-disclosure contact/process has not been published; do not post sensitive security reports or credentials in the public support channel.
 
 When you report a problem, please include:
 - **What happened,** and what you expected instead
@@ -329,14 +322,14 @@ WireGuard configs and OpenVPN profiles that contain everything in one file (the 
 <details>
 <summary><b>What does Nuvio Account Sync store, and where?</b></summary>
 
-Review the service and data flow used by this fork before enabling Setup Sync. This fork has no verified privacy policy yet. Its maintainer must document what data the configured services receive and add the correct policy link before public distribution.
+Setup Sync can send settings, profile and viewing data, and provider credentials to the configured backend. The linked [privacy policy](https://homelessbrian.github.io/privacy.html) currently covers Android platforms only and does not state iOS coverage. The user accepted extending it as out of scope for this release; see the [source-based iOS policy draft](docs/ios-privacy-policy-proposed-update.md) and [release-readiness notes](docs/fork-release-readiness.md).
 </details>
 
 ---
 
 ## 🧭 Fork maintenance
 
-The maintainer, release page, support contact and privacy policy for this fork are not known yet. Set and review those details before publishing a release.
+This repository is the shared mobile source for the official iOS port of the Nuvio + IPTV fork. Support is in Discord `#support`; the existing privacy policy is Android-only, and iOS policy expansion is accepted out of scope for this release. No separate security-disclosure process has been provided; that gap is accepted out of scope and Discord is not a sensitive-report channel. See [release readiness](docs/fork-release-readiness.md).
 
 ---
 
@@ -350,10 +343,10 @@ The maintainer, release page, support contact and privacy policy for this fork a
 - Sports data from **ESPN**'s public feed, **[TheSportsDB](https://www.thesportsdb.com)**, **HockeyTech** and **MLB**'s stats service. Pictures and logos from **[TMDB](https://www.themoviedb.org)**. Nuvio + IPTV isn't affiliated with any of them, and team and league names and logos belong to their owners.
 - Built with Kotlin Multiplatform and Compose Multiplatform.
 
-Nuvio + IPTV Mobile is unofficial and is **not affiliated with or endorsed by NuvioMedia**. Fork-specific support must use a channel maintained by this fork; none is set yet.
+This repository contains the official iOS port of the Nuvio + IPTV fork. For this fork's support, use Discord `#support`; security reports need a separately published contact/process.
 
 ## ⚖️ Legal
 
 This app is a client-side player. It does not host, store or distribute any media, and it ships with no channels, playlists or content sources. Only use sources you own or are authorized to access.
 
-Licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE) and the current [third-party notice inventory](THIRD_PARTY_NOTICES.md). The iOS dependency inventory still needs review before a public binary release.
+Licensed under the **GNU General Public License v3.0**. See [LICENSE](LICENSE), [third-party notices](THIRD_PARTY_NOTICES.md), the [dated iOS dependency inventory](docs/ios-dependency-inventory-2026-12-02.md), and its [CycloneDX SBOM](docs/ios-dependency-sbom.cdx.json). License-review approval is user-confirmed. Inventory, SBOM, corresponding-source, privacy-policy, and security-contact records remain incomplete or not provided but are explicitly accepted out of scope for this release; none is labeled complete.

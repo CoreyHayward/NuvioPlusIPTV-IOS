@@ -1,42 +1,48 @@
-# Fork release readiness
+# iOS release readiness
 
-This branch prepares local, fork-safe iOS distribution files. It does not create a GitHub repository, change a remote, or publish a release.
+This repository is the shared mobile source for the **official iOS port of the Nuvio + IPTV fork**. The changes in this branch prepare local release workflows and notices only. They do not create a repository, change a remote, publish a release, sign an app, or contact media providers.
 
-## Build and download path
+## Workflow flow
 
-Run **Build unsigned iOS IPA** by hand from a trusted branch. It needs the fork's `NUVIO_BACKEND_URL`, `NUVIO_BACKEND_KEY`, and `LIVETV_APP_KEY` secrets. It checks generated config without printing values, builds the full iOS app without signing, checks the bundle ID and arm64 slice, and saves a seven-day Actions artifact with:
+1. **Build IPA Artifact** is a manual `workflow_dispatch` with a branch input defaulting to `dev`. It calls the same-repository reusable IPA build workflow, passes the selected branch as its checkout `ref`, builds an unsigned full-distribution arm64 IPA, and uploads only that IPA as a seven-day Actions artifact. It creates no tag or GitHub Release and does not push source.
+2. Review and test the changes on `dev`, then merge the approved source to `main` under the repository's branch protection rules.
+3. **Release iOS IPA to Users** can be dispatched only from `main`; it calls the same-repository reusable IPA build workflow with the dispatch's exact `github.sha` as its checkout `ref`, then creates a separate GitHub Release. Configure the GitHub `ios-release` environment with required reviewers and limit its deployment branches to `main` before enabling releases.
+4. The Release workflow packages the unsigned IPA, checksum, GPL license, third-party notices, dated dependency inventory, CycloneDX SBOM, source notice, and checked-in license texts. It requires the user-confirmed license-review approval and checks that incomplete inventory, SBOM, source, notice, and privacy items carry the user-approved ACCEPTED_OUT_OF_SCOPE disposition. It does not relabel them complete.
+5. **Merge Nuvio Update** continues to merge upstream updates into `dev`.
 
-- the unsigned IPA and `SHA256SUMS`;
-- the GPL `LICENSE` and `THIRD_PARTY_NOTICES.md`;
-- a ZIP of third-party license files found in this checkout.
+There are no Android APK build or release workflows, artifacts, or release assets in this mobile distribution path. The shared source still contains Android code, but these release workflows build only iOS.
 
-For a stable download page, use a GitHub Release. The workflow has a separate `publish-release` job, and it only runs when both `publish_release` and `license_review_complete` are checked at dispatch. The build job keeps `contents: read`; only the release job gets `contents: write`. The release job checks the SHA-256 file and required notice assets, and blocks publication while `CFBundleShortVersionString` is not three numeric dot-separated parts. This local workflow has not been run against GitHub.
+## Accepted scope decisions and remaining operational requirements
 
-The current third-party notice inventory is incomplete for the iOS binary. Do not check `license_review_complete` until the release owner has completed the dependency and license review and confirmed any source obligations.
+- The dependency inventory, SBOM, third-party notice, and corresponding-source notice remain technically INCOMPLETE. The user accepted these gaps as out of scope for this release. The root Gradle model remains unresolved because the host stopped at an unaccepted Android NDK license guard; no SDK/NDK terms were accepted. MPVKit binary provenance and notices, FFmpeg effective flags, and Engine archive-to-source attestation are still unverified. The workflow packages these records with their incomplete labels and checks the user-approved disposition instead of requiring false COMPLETE markers.
+- [`ios-privacy-policy-proposed-update.md`](ios-privacy-policy-proposed-update.md) remains an unpublished draft. The existing [privacy policy](https://homelessbrian.github.io/privacy.html) describes Android platforms and does not name iOS. The user accepted iOS policy expansion as out of scope for this release; no claim is made that the current policy covers iOS, and the external page is unchanged.
+- `MARKETING_VERSION` is currently `1.1.0-beta.3`, build `161`. The manual artifact workflow accepts this beta version and does not require a version/build bump. Before a public IPA Release, set a three-number numeric `MARKETING_VERSION` and increase `CURRENT_PROJECT_VERSION`.
+- The intended public release asset is an unsigned arm64 IPA. Publishing that file does not require code signing. The build sets `CODE_SIGNING_ALLOWED=NO`; installation on a device requires signing with a compatible Apple identity and provisioning profile. App ID is `com.nuvio.iptv.app`, widget ID is `com.nuvio.iptv.app.DownloadsWidgetExtension`, and minimum iOS is 16.1.
+- Protect `main` with the project's review and CI rules. The release workflow's `ios-release` environment needs required reviewers and a `main` branch deployment rule; this repository file cannot configure those GitHub settings.
+- The current iOS scheme has no testables in its `TestAction`, and the existing Live TV check is an Android host workflow. This task did not run builds or tests. Ensure the release candidate receives appropriate iOS validation and approval on `main` before dispatch.
+- Support links: [Discord `#support`](https://discord.gg/QjrhNt3pK5), [Ko-fi](https://ko-fi.com/homelessbrian), and [PayPal](https://paypal.me/coreyhayward). No separate security-disclosure process/contact was specified; the user accepted this gap as out of scope for this release. Discord is not a sensitive security-report route.
+
+## Identity and public-facing links
+
+- Project identity: official iOS port of the Nuvio + IPTV fork. Do not describe it as an unofficial port of the base Nuvio app.
+- Support: Discord invite above, questions and bug reports in `#support`; Ko-fi and PayPal support links are also listed above.
+- Privacy: the external policy remains Android-only; iOS extension is accepted out of scope for this release. Do not claim that the existing URL covers iOS.
+- Security: no separate published security channel/process was found; the user accepted this gap as out of scope. Avoid directing sensitive reports to the public support channel.
 
 ## Feather source template
 
-[`feather-source-template.json`](feather-source-template.json) follows [AltStore's source format](https://github.com/altstoreio/FAQ/blob/main/developers/make-a-source.md), which Feather [supports](https://github.com/claration/feather). Replace `OWNER/REPO`, the `main` branch path if needed, and the developer name, then update the version, build, size, and release URL from each published IPA. Host the JSON at one stable URL in the fork (for example, `https://raw.githubusercontent.com/OWNER/REPO/main/docs/feather-source-template.json`) and put the newest entry first so Feather can find updates.
+[`feather-source-template.json`](feather-source-template.json) is a placeholder feed. Replace its repository URLs and developer information, then populate its version, build, size, and release URL from an actual published IPA. The source is only a download feed; it does not sign or install the app. Complete the app/widget entitlement and privacy-usage audit before claiming AltStore Classic compatibility.
 
-This is only a metadata and download feed. It cannot install or sign the IPA. Feather signs with Apple Developer Program certificates. Users need their own signing identity and a matching profile; Apple's [development profile setup](https://developer.apple.com/help/account/provisioning-profiles/create-a-development-provisioning-profile/) calls for an App ID, development certificate, and registered device. The current template has no `appPermissions` inventory: Feather's [parser treats these fields as optional](https://github.com/claration/feather/blob/main/AltSourceKit/Sources/AltSourceKit/Models/ASRepository.swift), but AltStore Classic requires a complete list of entitlements and privacy usage strings that match the IPA. Audit the app and its widget before adding those fields or claiming AltStore Classic support. No Feather or AltStore install was tested.
+## Required release asset set
 
-For installation, each user still needs a trusted signing app and a valid signing identity and provisioning profile that match the app ID, device, and entitlements. Updates also need a compatible signing identity and a higher build number. A static JSON feed does not remove those requirements.
+- Unsigned arm64 IPA
+- `SHA256SUMS`
+- Root GPL `LICENSE`
+- `THIRD_PARTY_NOTICES.md`
+- `IOS_DEPENDENCY_INVENTORY.md`
+- `IOS_GRADLE_DEPENDENCY_GRAPH.txt`
+- `IOS_DEPENDENCY_SBOM.cdx.json`
+- `IOS_SOURCE_NOTICE.md`
+- `THIRD_PARTY_LICENSE_FILES.zip`
 
-## Version and bundle ID
-
-The separate release build uses app bundle ID `com.nuvio.iptv.app`, widget ID `com.nuvio.iptv.app.DownloadsWidgetExtension`, and the app-specific `nuvioiptv://` scheme. The earlier configured test IPA used `com.nuvio.app` and remains available only from its earlier local host. The current source version is `1.1.0-beta.3`, build `161`. Apple's [`CFBundleShortVersionString` reference](https://developer.apple.com/documentation/BundleResources/Information-Property-List/CFBundleShortVersionString) requires three numeric components, so normalize the marketing version to a value such as `1.1.0` before a release build. Mark beta releases as pre-releases on GitHub and in the release notes. Continue to raise the numeric build number for each release.
-
-The chosen IDs make this a separate install alongside other Nuvio apps. Keep the `nuvio` scheme available for the other Nuvio app; this build uses `nuvioiptv` for its iOS links and widget link. Android keeps its existing `nuvio` scheme. A separate bundle ID creates a separate app container and does not inherit another app's private data. No collision check was made against the Apple developer account or other apps outside this checkout.
-
-## Before a fork publishes
-
-1. Choose whether the fork will update Nuvio or coexist as a separate app. If it must coexist, select a fork-owned app and widget bundle ID before building releases.
-2. Change the release version to three numeric components and advance the build number.
-3. Audit every dependency shipped in the exact iOS build. Complete `THIRD_PARTY_NOTICES.md`, check GPL and other license terms, and provide corresponding source where required. The Release workflow includes the existing `LICENSE`, notice file, and license-file ZIP; those do not replace this review.
-4. Set the verified fork name, developer name, support route, privacy policy, and release page. Those values remain unknown and are not guessed here.
-5. Review data flows and decide which optional service settings the fork owns. The workflow includes only the Nuvio backend and Live TV settings listed above; other optional settings may be absent.
-6. Inspect the app and widget entitlements and every privacy usage string. Fill `appPermissions` before using the source with AltStore Classic.
-7. Test a signed install and update on supported devices. Confirm Profile navigation and the reported post-profile-creation startup issue before describing those flows as tested.
-8. After publication, verify the uploaded `SHA256SUMS`, the license assets, and the stable Feather source URL.
-
-The inherited `build-test-app.yml` and `test-app-steps.yml` workflows are removed; they sent APKs to the original owner's private test repository. No private test-repository target remains in the workflow files. The manual `merge-nuvio-update.yml` workflow still fetches release tags from the public `NuvioMedia/NuvioMobile` upstream and pushes the merge to this repository's `dev` branch. The existing `release-to-users.yml` workflow publishes Android releases to this repository. Neither workflow ran during this local preparation, and neither publishes the iOS IPA.
+License-review approval is user-confirmed. Dependency inventory, SBOM, notices, corresponding-source, privacy publication, and security-contact evidence retain their factual incomplete/not-provided statuses with ACCEPTED_OUT_OF_SCOPE dispositions; these accepted items do not block the release workflow. Main-branch, version, and configured release-environment requirements still apply.

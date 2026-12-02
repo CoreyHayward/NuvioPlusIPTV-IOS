@@ -1,0 +1,217 @@
+name: Build Unsigned iOS IPA
+
+on:
+  workflow_call:
+    inputs:
+      ref:
+        description: Branch or commit to build
+        required: true
+        type: string
+      artifact_name:
+        description: Actions artifact name
+        required: true
+        type: string
+      release_candidate:
+        description: Require an App Store-compatible numeric version
+        required: false
+        type: boolean
+        default: false
+    secrets:
+      NUVIO_BACKEND_URL:
+        required: true
+      NUVIO_BACKEND_KEY:
+        required: true
+      LIVETV_APP_KEY:
+        required: true
+    outputs:
+      app_version:
+        description: CFBundleShortVersionString read from Version.xcconfig
+        value: ${{ jobs.build.outputs.app_version }}
+      build_version:
+        description: CFBundleVersion read from Version.xcconfig
+        value: ${{ jobs.build.outputs.build_version }}
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    runs-on: macos-15
+    timeout-minutes: 90
+    outputs:
+      app_version: ${{ steps.metadata.outputs.app_version }}
+      build_version: ${{ steps.metadata.outputs.build_version }}
+    env:
+      NUVIO_IOS_DISTRIBUTION: full
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.ref }}
+          persist-credentials: false
+
+      - name: Validate selected ref
+        shell: bash
+        env:
+          BUILD_REF: ${{ inputs.ref }}
+        run: |
+          set -euo pipefail
+          if [[ "$BUILD_REF" =~ ^[0-9a-fA-F]{40}$ ]]; then
+            git rev-parse --verify "$BUILD_REF^{commit}" >/dev/null
+          else
+            git check-ref-format --branch "$BUILD_REF" >/dev/null
+          fi
+
+      - name: Read and validate iOS version
+        id: metadata
+        shell: bash
+        env:
+          RELEASE_CANDIDATE: ${{ inputs.release_candidate }}
+        run: |
+          set -euo pipefail
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+          import sys
+
+          values = {}
+          for line in Path("iosApp/Configuration/Version.xcconfig").read_text().splitlines():
+              if "=" in line and not line.lstrip().startswith("#"):
+                  key, value = (part.strip() for part in line.split("=", 1))
+                  values.setdefault(key, value)
+          app_version = values.get("MARKETING_VERSION", "")
+          build_version = values.get("CURRENT_PROJECT_VERSION", "")
+          if not re.fullmatch(r"[A-Za-z0-9._-]+", app_version):
+              sys.exit("MARKETING_VERSION is missing or contains unsafe characters.")
+          if not re.fullmatch(r"[0-9]+", build_version):
+              sys.exit("CURRENT_PROJECT_VERSION must be a numeric build number.")
+          if os.environ["RELEASE_CANDIDATE"].lower() == "true" and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", app_version):
+              sys.exit("Public IPA releases require a three-part numeric MARKETING_VERSION; update Version.xcconfig first.")
+          with open(os.environ["GITHUB_OUTPUT"], "a") as output:
+              output.write(f"app_version={app_version}\n")
+              output.write(f"build_version={build_version}\n")
+          PY
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: Check Android SDK availability for Gradle configuration
+        shell: bash
+        run: |
+          set -euo pipefail
+          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
+          if [ -z "$sdk_root" ] || [ ! -d "$sdk_root" ]; then
+            echo "::error::The macOS runner needs its preinstalled Android SDK for Gradle configuration."
+            exit 1
+          fi
+          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
+          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
+
+      - name: Prepare the pinned Nuvio Engine framework
+        run: ./scripts/prepare-ios-dependencies.sh
+
+      - name: Resolve pinned Xcode packages
+        run: xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp
+
+      - name: Build full iOS app without signing
+        shell: bash
+        env:
+          NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+          NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+        run: |
+          set -euo pipefail
+          for name in NUVIO_SUPABASE_URL NUVIO_SUPABASE_ANON_KEY LIVETV_APP_KEY; do
+            if [ -z "${!name:-}" ]; then
+              echo "::error::Required app setting $name is empty. Configure the matching repository secret."
+              exit 1
+            fi
+          done
+          python3 - <<'PY'
+          from pathlib import Path
+          import re
+
+          path = Path("gradle.properties")
+          text = path.read_text()
+          values = {
+              "org.gradle.jvmargs": "-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
+              "kotlin.daemon.jvmargs": "-Xmx5120M",
+              "org.gradle.workers.max": "3",
+          }
+          for key, value in values.items():
+              pattern = rf"(?m)^{re.escape(key)}=.*$"
+              line = f"{key}={value}"
+              text = re.sub(pattern, lambda _: line, text, count=1) if re.search(pattern, text) else text + f"\n{line}"
+          path.write_text(text)
+          PY
+          chmod +x gradlew
+          xcodebuild -quiet \
+            -project iosApp/iosApp.xcodeproj \
+            -scheme iosApp \
+            -configuration Release \
+            -destination 'generic/platform=iOS' \
+            -derivedDataPath "$RUNNER_TEMP/ios-derived-data" \
+            CODE_SIGNING_ALLOWED=NO build
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+          import sys
+
+          root = Path("composeApp/build/generated/runtime-config/kotlin")
+          expected = [
+              ("SupabaseConfig.kt", "URL", "NUVIO_SUPABASE_URL"),
+              ("SupabaseConfig.kt", "ANON_KEY", "NUVIO_SUPABASE_ANON_KEY"),
+              ("UpdateConfig.kt", "APP_KEY", "LIVETV_APP_KEY"),
+          ]
+          for filename, constant, env_name in expected:
+              matches = list(root.rglob(filename))
+              if len(matches) != 1:
+                  sys.exit(f"Expected one generated {filename} for {env_name}.")
+              match = re.search(rf'const val {constant} = "(.*?)"', matches[0].read_text())
+              if not match or match.group(1) != os.environ[env_name]:
+                  sys.exit(f"Generated {filename}.{constant} does not match {env_name}.")
+          print("Required app settings reached generated runtime config.")
+          PY
+
+      - name: Package and validate unsigned IPA
+        id: package
+        shell: bash
+        run: |
+          set -euo pipefail
+          app="$RUNNER_TEMP/ios-derived-data/Build/Products/Release-iphoneos/Nuvio.app"
+          artifact_dir="$RUNNER_TEMP/unsigned-ios-artifact"
+          ipa="$artifact_dir/Nuvio-full-unsigned-arm64.ipa"
+          test -d "$app"
+          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
+          [ "$bundle_id" = "com.nuvio.iptv.app" ] || { echo "::error::Unexpected app bundle ID."; exit 1; }
+          widget="$app/PlugIns/DownloadsWidgetExtension.appex"
+          test -d "$widget"
+          widget_bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")
+          [ "$widget_bundle_id" = "com.nuvio.iptv.app.DownloadsWidgetExtension" ] || { echo "::error::Unexpected widget bundle ID."; exit 1; }
+          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
+          architectures=$(xcrun lipo -archs "$app/$executable")
+          case " $architectures " in
+            *" arm64 "*) ;;
+            *) echo "::error::The app binary has no arm64 slice."; exit 1 ;;
+          esac
+          if /usr/bin/codesign -dv "$app" >/dev/null 2>&1; then
+            echo "::error::The app unexpectedly has a code signature."
+            exit 1
+          fi
+
+          mkdir -p "$artifact_dir/Payload"
+          ditto "$app" "$artifact_dir/Payload/Nuvio.app"
+          (cd "$artifact_dir" && ditto -c -k --sequesterRsrc --keepParent Payload "$ipa")
+          unzip -tq "$ipa"
+          unzip -Z1 "$ipa" | grep -Fxq 'Payload/Nuvio.app/Info.plist'
+          mv "$ipa" "$RUNNER_TEMP/Nuvio-full-unsigned-arm64.ipa"
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: ${{ runner.temp }}/Nuvio-full-unsigned-arm64.ipa
+          if-no-files-found: error
+          retention-days: 7

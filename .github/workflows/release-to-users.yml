@@ -1,198 +1,191 @@
-name: Release to Users
+name: Release iOS IPA to Users
 
-# Publishes the phone app to users from the main branch (what was tested and approved), whichever
-# branch is picked in the Run workflow menu. Unfinished work on dev is never released.
-# The version number is picked automatically: Nuvio Mobile 1.1.0-beta.2 -> 1.1.0-beta.2-iptv.1, .2, ...
-# The app's built-in updater offers each new release.
 on:
   workflow_dispatch:
     inputs:
       notes:
-        description: "What changed (leave empty to use RELEASE_NOTES.md)"
+        description: Optional release notes
         required: false
         type: string
+      license_review_complete:
+        description: Confirm the documented user-approved license review; does not claim inventory/source evidence is complete
+        required: true
+        type: boolean
+        default: true
+      prerelease:
+        description: Mark this GitHub Release as a pre-release
+        required: true
+        type: boolean
+        default: false
 
 permissions:
-  contents: write
-
-env:
-  APP_NAME: NuvioMobilePlusIPTV
+  contents: read
 
 concurrency:
-  group: release-to-users
+  group: release-ios-ipa
   cancel-in-progress: false
 
 jobs:
-  build:
+  gate:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
-          fetch-depth: 0
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - name: Work out the version number
-        id: ver
+      - name: Require main, user-confirmed license approval, and recorded out-of-scope dispositions
+        shell: bash
         env:
-          GH_TOKEN: ${{ github.token }}
+          LICENSE_REVIEW_COMPLETE: ${{ inputs.license_review_complete }}
         run: |
-          BASE=$(sed -nE 's/^[[:space:]]*MARKETING_VERSION[[:space:]]*=[[:space:]]*([^[:space:]#]+).*$/\1/p' iosApp/Configuration/Version.xcconfig | head -1)
-          NUM=$(sed -nE 's/^[[:space:]]*CURRENT_PROJECT_VERSION[[:space:]]*=[[:space:]]*([0-9]+).*$/\1/p' iosApp/Configuration/Version.xcconfig | head -1)
-          if [ -z "$BASE" ] || [ -z "$NUM" ]; then echo "::error::Couldn't read the Nuvio Mobile version"; exit 1; fi
-          # 0.6.12-beta -> 0.6.12-beta-iptv.N, 1.1.0-beta.2 -> 1.1.0-beta.2-iptv.N, 1.0.0 -> 1.0.0-iptv.N
-          PREFIX="$BASE-iptv."
-          LAST=$(gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' \
-            | grep -F "$PREFIX" | sed "s/^$(printf '%s' "$PREFIX" | sed 's/[.[\*^$/]/\\&/g')//" \
-            | grep -E '^[0-9]+$' | sort -n | tail -1 || true)
-          N=$(( ${LAST:-0} + 1 ))
-          if [ "$N" -gt 99 ]; then echo "::error::Too many releases on one Nuvio Mobile version (max 99)"; exit 1; fi
-          TAG="$PREFIX$N"
-          echo "Nuvio Mobile $BASE -> release $TAG (version code $((NUM * 100 + N)))"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "code=$((NUM * 100 + N))" >> "$GITHUB_OUTPUT"
-
-      # The release text: what's typed in the "What changed" box, or else RELEASE_NOTES.md from main
-      # (its first line becomes "# Nuvio + IPTV Mobile <version>"). Stops before building if the file
-      # hasn't changed since the last release, so old notes are never published again.
-      - name: Release notes
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.ver.outputs.tag }}
-          TYPED: ${{ inputs.notes }}
-        run: |
-          mkdir -p out
-          if [ -n "$(printf '%s' "$TYPED" | tr -d '[:space:]')" ]; then
-            printf '%s\n' "$TYPED" > out/release-notes.md
-            echo "Using the notes typed in the box."
-          else
-            if [ ! -s RELEASE_NOTES.md ]; then echo "::error::RELEASE_NOTES.md is missing or empty, and no notes were typed."; exit 1; fi
-            LAST_TAG=$(gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName -q '.[].tagName' | grep -vx downloader | head -1 || true)
-            if [ -n "$LAST_TAG" ] && git rev-parse -q --verify "refs/tags/$LAST_TAG" >/dev/null \
-                && git diff --quiet "$LAST_TAG" HEAD -- RELEASE_NOTES.md; then
-              echo "::error::RELEASE_NOTES.md hasn't changed since $LAST_TAG. Update it on main, or type the notes in the box."
-              exit 1
-            fi
-            { echo "# Nuvio + IPTV Mobile $TAG"; sed '1{/^# /d}' RELEASE_NOTES.md; } > out/release-notes.md
-            echo "Using RELEASE_NOTES.md."
+          set -euo pipefail
+          if [[ "$GITHUB_REF" != "refs/heads/main" ]]; then
+            echo "::error::Release to Users must be dispatched from main."
+            exit 1
           fi
-          cat out/release-notes.md
-
-      - uses: actions/setup-go@v5
-        with:
-          go-version: "1.27.3"
-          cache-dependency-path: vpn-android/native/go.sum
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-          cache: gradle
-
-      - name: Make sure CMake 3.22.1 is installed
-        run: |
-          if [ ! -x "$ANDROID_HOME/cmake/3.22.1/bin/cmake" ]; then
-            yes | "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" --install "cmake;3.22.1" || test "${PIPESTATUS[1]}" = 0
+          if [[ "$LICENSE_REVIEW_COMPLETE" != "true" ]]; then
+            echo "::error::Confirm the documented license-review approval for this release."
+            exit 1
           fi
-          "$ANDROID_HOME/cmake/3.22.1/bin/cmake" --version
+          license_approval_status=$(python3 - <<'PY'
+          import re
+          from pathlib import Path
+          text = Path("docs/ios-dependency-inventory-2026-12-02.md").read_text()
+          match = re.search(r"^License review approval status: (.+)$", text, re.MULTILINE)
+          status = match.group(1) if match else ""
+          if not re.fullmatch(r"COMPLETE \(user-confirmed \d{4}-\d{2}-\d{2}; component-level evidence unchanged\)", status):
+              raise SystemExit("License approval status is not documented as user-confirmed.")
+          print(status)
+          PY
+          )
+          if [[ "$license_approval_status" != COMPLETE* ]]; then
+            echo "::error::The documented license-review approval is not complete."
+            exit 1
+          fi
+          disposition_status=$(python3 - <<'PY'
+          from pathlib import Path
+          import sys
 
-      - name: Write app keys
-        uses: ./.github/actions/app-keys
+          accepted = "ACCEPTED_OUT_OF_SCOPE (user-confirmed 2026-12-02)"
+          checks = [
+              ("docs/ios-dependency-inventory-2026-12-02.md", "Dependency inventory disposition"),
+              ("docs/ios-dependency-inventory-2026-12-02.md", "SBOM disposition"),
+              ("docs/ios-dependency-inventory-2026-12-02.md", "Corresponding-source disposition"),
+              ("docs/ios-dependency-inventory-2026-12-02.md", "Security contact/process disposition"),
+              ("docs/ios-source-notice.md", "Corresponding-source disposition"),
+              ("THIRD_PARTY_NOTICES.md", "iOS notice disposition"),
+              ("docs/ios-privacy-policy-proposed-update.md", "Privacy policy disposition"),
+          ]
+          for filename, label in checks:
+              expected = f"{label}: {accepted}"
+              if expected not in Path(filename).read_text().splitlines():
+                  sys.exit(f"Missing user-approved scope disposition: {label} in {filename}")
+          print("ACCEPTED_OUT_OF_SCOPE")
+          PY
+          )
+          if [[ "$disposition_status" != "ACCEPTED_OUT_OF_SCOPE" ]]; then
+            echo "::error::The user-approved out-of-scope dispositions are incomplete."
+            exit 1
+          fi
+
+  build:
+    needs: gate
+    uses: ./.github/workflows/ios-build-ipa.yml
+    with:
+      ref: ${{ github.sha }}
+      artifact_name: ios-release-ipa-${{ github.run_number }}
+      release_candidate: true
+    secrets:
+      NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+      NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+      LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+
+  publish:
+    needs: [gate, build]
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    environment: ios-release
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v4
         with:
-          backend_url: ${{ secrets.NUVIO_BACKEND_URL }}
-          backend_key: ${{ secrets.NUVIO_BACKEND_KEY }}
-          tmdb_api_key: ${{ secrets.TMDB_API_KEY }}
-          trakt_client_id: ${{ secrets.TRAKT_CLIENT_ID }}
-          trakt_client_secret: ${{ secrets.TRAKT_CLIENT_SECRET }}
-          simkl_client_id: ${{ secrets.SIMKL_CLIENT_ID }}
-          simkl_app_name: ${{ secrets.SIMKL_APP_NAME }}
-          mdblist_client_id: ${{ secrets.MDBLIST_CLIENT_ID }}
-          google_drive_client_id: ${{ secrets.GOOGLE_DRIVE_CLIENT_ID }}
-          google_drive_client_secret: ${{ secrets.GOOGLE_DRIVE_CLIENT_SECRET }}
-          premiumize_client_id: ${{ secrets.PREMIUMIZE_CLIENT_ID }}
-          imdb_ratings_api_base_url: ${{ secrets.IMDB_RATINGS_API_BASE_URL }}
-          imdb_tapframe_api_base_url: ${{ secrets.IMDB_TAPFRAME_API_BASE_URL }}
-          introdb_api_url: ${{ secrets.INTRODB_API_URL }}
+          ref: ${{ github.sha }}
+          persist-credentials: false
 
-      - name: Signing
-        env:
-          KEYSTORE_BASE64: ${{ secrets.NUVIO_RELEASE_KEYSTORE_BASE64 }}
-          STORE_PASSWORD: ${{ secrets.NUVIO_RELEASE_STORE_PASSWORD }}
-          KEY_ALIAS: ${{ secrets.NUVIO_RELEASE_KEY_ALIAS }}
-          KEY_PASSWORD: ${{ secrets.NUVIO_RELEASE_KEY_PASSWORD }}
+      - uses: actions/download-artifact@v4
+        with:
+          name: ios-release-ipa-${{ github.run_number }}
+          path: release-assets
+
+      - name: Package notice statuses, license texts, and checksum
+        shell: bash
         run: |
-          printf '%s' "$KEYSTORE_BASE64" | base64 --decode > "$RUNNER_TEMP/release.jks"
+          set -euo pipefail
+          test -s release-assets/Nuvio-full-unsigned-arm64.ipa
+          cp LICENSE release-assets/LICENSE
+          cp THIRD_PARTY_NOTICES.md release-assets/THIRD_PARTY_NOTICES.md
+          cp docs/ios-dependency-inventory-2026-12-02.md release-assets/IOS_DEPENDENCY_INVENTORY.md
+          cp docs/ios-gradle-dependency-graph-2026-12-02.txt release-assets/IOS_GRADLE_DEPENDENCY_GRAPH.txt
+          cp docs/ios-dependency-sbom.cdx.json release-assets/IOS_DEPENDENCY_SBOM.cdx.json
+          cp docs/ios-source-notice.md release-assets/IOS_SOURCE_NOTICE.md
           {
-            echo "NUVIO_RELEASE_STORE_FILE=$RUNNER_TEMP/release.jks"
-            echo "NUVIO_RELEASE_STORE_PASSWORD=$STORE_PASSWORD"
-            echo "NUVIO_RELEASE_KEY_ALIAS=$KEY_ALIAS"
-            echo "NUVIO_RELEASE_KEY_PASSWORD=$KEY_PASSWORD"
-          } >> local.properties
+            echo
+            echo '## Exact application source for this release'
+            echo "Repository: https://github.com/${GITHUB_REPOSITORY}"
+            echo "Commit: ${GITHUB_SHA}"
+            echo "Source tree: https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_SHA}"
+          } >> release-assets/IOS_SOURCE_NOTICE.md
+          mkdir -p release-assets/license-files
+          cp -R third-party-license-files/ios release-assets/license-files/ios
+          cp third-party-license-files/kmcifs-client-0.2.0-Apache-2.0.txt release-assets/license-files/
+          cp iosApp/iosApp/Resources/Fonts/OFL.txt release-assets/license-files/ios/NotoSans-OFL.txt
+          (cd release-assets && zip -qr THIRD_PARTY_LICENSE_FILES.zip license-files)
+          rm -rf release-assets/license-files
+          (cd release-assets && sha256sum Nuvio-full-unsigned-arm64.ipa > SHA256SUMS)
+          (cd release-assets && sha256sum -c SHA256SUMS)
 
-      - name: Build APK
-        env:
-          TAG: ${{ steps.ver.outputs.tag }}
-          CODE: ${{ steps.ver.outputs.code }}
-          # The app key for cloud sync and the sports files (same as APP_KEY in the Worker).
-          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
-        run: |
-          [ -n "$LIVETV_APP_KEY" ] || { echo "::error::Add the LIVETV_APP_KEY secret first (cloud sync and Sports need it)."; exit 1; }
-          chmod +x gradlew
-          # Upstream's gradle.properties asks for 12 GB + 8 GB on a 16 GB runner; the VM gets
-          # killed at the packaging peak. Fit the build into the runner.
-          sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m/; s/^kotlin\.daemon\.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5120M/' gradle.properties
-          echo 'org.gradle.workers.max=3' >> gradle.properties
-          ./gradlew :androidApp:assembleFullRelease -Pnuvio.app.versionName="$TAG" -Pnuvio.app.versionCode="$CODE" --stacktrace
-
-      - name: Package OpenVPN 2 corresponding source
-        run: |
-          python3 vpn-android/ci/package-openvpn2-sources.py --output out/openvpn2-corresponding-source.tar.gz
-
-      - name: Collect APKs
-        env:
-          TAG: ${{ steps.ver.outputs.tag }}
-        run: |
-          mkdir -p out
-          for f in $(find androidApp/build/outputs/apk/full/release -name "*.apk"); do
-            name=$(basename "$f" .apk)
-            cp "$f" "out/$APP_NAME-$TAG-${name#androidApp-full-}.apk"
-          done
-          ls -la out
-
-      - name: Publish release
-        uses: softprops/action-gh-release@v2
-        with:
-          tag_name: ${{ steps.ver.outputs.tag }}
-          target_commitish: main
-          name: Nuvio Mobile + IPTV ${{ steps.ver.outputs.tag }}
-          prerelease: true
-          files: |
-            out/*.apk
-            out/openvpn2-corresponding-source.tar.gz
-          body_path: out/release-notes.md
-
-      - name: Update the Downloader link
+      - name: Create GitHub Release from main
+        shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
+          APP_VERSION: ${{ needs.build.outputs.app_version }}
+          BUILD_VERSION: ${{ needs.build.outputs.build_version }}
+          SOURCE_SHA: ${{ github.sha }}
+          TYPED_NOTES: ${{ inputs.notes }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
-          APK=$(ls out/*arm64-v8a*.apk 2>/dev/null | head -1)
-          [ -z "$APK" ] && APK=$(ls out/*.apk | head -1)
-          mkdir -p dl && cp "$APK" "dl/$APP_NAME.apk"
-          gh release view downloader -R "$GITHUB_REPOSITORY" >/dev/null 2>&1 || \
-            gh release create downloader -R "$GITHUB_REPOSITORY" --title "$APP_NAME (always the newest version)" \
-              --notes "Replaced with the newest build every release." --latest=false --prerelease
-          gh release upload downloader "dl/$APP_NAME.apk" out/openvpn2-corresponding-source.tar.gz -R "$GITHUB_REPOSITORY" --clobber
+          set -euo pipefail
+          release_tag="ios-v${APP_VERSION}-build${BUILD_VERSION}"
+          notes_file="$RUNNER_TEMP/ios-release-notes.md"
+          if [ -n "$(printf '%s' "$TYPED_NOTES" | tr -d '[:space:]')" ]; then
+            printf '%s\n' "$TYPED_NOTES" > "$notes_file"
+          else
+            cat > "$notes_file" <<EOF
+          # Nuvio + IPTV iOS ${APP_VERSION}
 
-      # Brings the README from dev onto main, so the front page shows the newest one. Only the README
-      # changes on main; the app that was just released is untouched.
-      - name: Update the README on main
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          git fetch --no-tags origin dev main
-          # A separate folder, so files changed by the build above are never touched.
-          git worktree add --detach "$RUNNER_TEMP/readme" origin/main
-          cd "$RUNNER_TEMP/readme"
-          git checkout origin/dev -- README.md
-          if git diff --cached --quiet; then echo "README on main is already the newest."; exit 0; fi
-          git -c user.name='github-actions[bot]' -c user.email='41898283+github-actions[bot]@users.noreply.github.com' commit -m "README: newest from dev"
-          git push origin HEAD:main
+          Unsigned iOS IPA built from main commit ${SOURCE_SHA}.
+
+          This IPA requires signing with a compatible Apple identity and provisioning profile before installation.
+          The release assets include the dependency inventory, SBOM, source notice, license notices, and SHA-256 checksum.
+          EOF
+          fi
+          release_args=()
+          if [[ "$PRERELEASE" == "true" ]]; then
+            release_args+=(--prerelease)
+          fi
+          gh release create "$release_tag" \
+            release-assets/Nuvio-full-unsigned-arm64.ipa \
+            release-assets/SHA256SUMS \
+            release-assets/LICENSE \
+            release-assets/THIRD_PARTY_NOTICES.md \
+            release-assets/IOS_DEPENDENCY_INVENTORY.md \
+            release-assets/IOS_GRADLE_DEPENDENCY_GRAPH.txt \
+            release-assets/IOS_DEPENDENCY_SBOM.cdx.json \
+            release-assets/IOS_SOURCE_NOTICE.md \
+            release-assets/THIRD_PARTY_LICENSE_FILES.zip \
+            --target "$SOURCE_SHA" \
+            --title "Nuvio + IPTV iOS ${APP_VERSION} (build ${BUILD_VERSION})" \
+            --notes-file "$notes_file" \
+            "${release_args[@]}"

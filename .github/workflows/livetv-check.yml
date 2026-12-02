@@ -1,8 +1,8 @@
 name: Live TV check
 
 # Compile and unit-test the shared code on every push to a livetv/* branch, and on
-# demand (run by hand it checks dev, whichever branch "Use workflow from" is set to). Faster than
-# a full APK build, and needs no PR.
+# demand (run by hand it checks dev, whichever branch "Use workflow from" is set to). It does not
+# package a mobile app and needs no PR.
 on:
   push:
     branches: ["livetv/**"]

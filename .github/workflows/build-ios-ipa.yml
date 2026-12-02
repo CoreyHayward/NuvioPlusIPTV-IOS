@@ -1,261 +1,30 @@
-name: Build unsigned iOS IPA
+name: Build IPA Artifact
+run-name: Build unsigned iOS IPA from ${{ inputs.branch }}
 
 on:
   workflow_dispatch:
     inputs:
-      publish_release:
-        description: Create a GitHub Release after the build
+      branch:
+        description: Branch to build (dev is the development branch)
         required: true
-        type: boolean
-        default: false
-      license_review_complete:
-        description: Confirm the shipped dependency and license review is complete
-        required: true
-        type: boolean
-        default: false
-      prerelease:
-        description: Mark the GitHub Release as a pre-release
-        required: true
-        type: boolean
-        default: false
+        type: string
+        default: dev
 
 permissions:
   contents: read
 
 concurrency:
-  group: unsigned-ios-${{ github.ref }}
+  group: build-ios-ipa-${{ inputs.branch }}
   cancel-in-progress: true
 
 jobs:
   build:
-    runs-on: macos-15
-    timeout-minutes: 90
-    outputs:
-      app_version: ${{ steps.package.outputs.app_version }}
-      build_version: ${{ steps.package.outputs.build_version }}
-      release_tag: ${{ steps.package.outputs.release_tag }}
-    env:
-      NUVIO_IOS_DISTRIBUTION: full
-    steps:
-      - uses: actions/checkout@v4
-        with:
-          persist-credentials: false
-
-      - uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: "17"
-
-      - name: Check Android SDK
-        shell: bash
-        run: |
-          set -euo pipefail
-          sdk_root="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-}}"
-          if [ -z "$sdk_root" ] || [ ! -d "$sdk_root" ]; then
-            echo "::error::The macOS runner needs an Android SDK for Gradle configuration."
-            exit 1
-          fi
-          echo "ANDROID_HOME=$sdk_root" >> "$GITHUB_ENV"
-          echo "ANDROID_SDK_ROOT=$sdk_root" >> "$GITHUB_ENV"
-
-      - name: Prepare the pinned Nuvio Engine framework
-        run: ./scripts/prepare-ios-dependencies.sh
-
-      - name: Resolve Xcode packages
-        run: xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp
-
-      - name: Build full iOS app without signing
-        shell: bash
-        env:
-          NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
-          NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
-          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
-        run: |
-          set -euo pipefail
-          for name in NUVIO_SUPABASE_URL NUVIO_SUPABASE_ANON_KEY LIVETV_APP_KEY; do
-            if [ -z "${!name:-}" ]; then
-              echo "::error::Required app setting $name is empty. Configure the matching fork secret."
-              exit 1
-            fi
-          done
-          python3 - <<'PY'
-          from pathlib import Path
-          import re
-
-          path = Path("gradle.properties")
-          text = path.read_text()
-          values = {
-              "org.gradle.jvmargs": "-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
-              "kotlin.daemon.jvmargs": "-Xmx5120M",
-              "org.gradle.workers.max": "3",
-          }
-          for key, value in values.items():
-              pattern = rf"(?m)^{re.escape(key)}=.*$"
-              line = f"{key}={value}"
-              if re.search(pattern, text):
-                  text = re.sub(pattern, lambda _: line, text, count=1)
-              else:
-                  text += f"\n{line}"
-          path.write_text(text)
-          PY
-          xcodebuild -quiet \
-            -project iosApp/iosApp.xcodeproj \
-            -scheme iosApp \
-            -configuration Release \
-            -destination 'generic/platform=iOS' \
-            -derivedDataPath "$RUNNER_TEMP/ios-derived-data" \
-            CODE_SIGNING_ALLOWED=NO build
-          python3 - <<'PY'
-          from pathlib import Path
-          import os
-          import re
-          import sys
-
-          root = Path("composeApp/build/generated/runtime-config/kotlin")
-          expected = [
-              ("SupabaseConfig.kt", "URL", "NUVIO_SUPABASE_URL"),
-              ("SupabaseConfig.kt", "ANON_KEY", "NUVIO_SUPABASE_ANON_KEY"),
-              ("UpdateConfig.kt", "APP_KEY", "LIVETV_APP_KEY"),
-          ]
-          for filename, constant, env_name in expected:
-              matches = list(root.rglob(filename))
-              if len(matches) != 1:
-                  sys.exit(f"Expected one generated {filename} for {env_name}.")
-              text = matches[0].read_text()
-              match = re.search(rf'const val {constant} = "(.*?)"', text)
-              if not match or match.group(1) != os.environ[env_name]:
-                  sys.exit(f"Generated {filename}.{constant} does not match {env_name}.")
-          print("Required app settings reached generated runtime config.")
-          PY
-
-      - name: Package and validate IPA
-        id: package
-        shell: bash
-        run: |
-          set -euo pipefail
-          app="$RUNNER_TEMP/ios-derived-data/Build/Products/Release-iphoneos/Nuvio.app"
-          artifact_dir="$RUNNER_TEMP/unsigned-ios-artifact"
-          ipa_name="Nuvio-full-unsigned-arm64.ipa"
-          ipa="$artifact_dir/$ipa_name"
-          test -d "$app"
-          bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
-          [ "$bundle_id" = "com.nuvio.iptv.app" ] || { echo "::error::Unexpected app bundle ID."; exit 1; }
-          widget="$app/PlugIns/DownloadsWidgetExtension.appex"
-          test -d "$widget"
-          widget_bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")
-          [ "$widget_bundle_id" = "com.nuvio.iptv.app.DownloadsWidgetExtension" ] || { echo "::error::Unexpected widget bundle ID."; exit 1; }
-          app_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$app/Info.plist")
-          build_version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$app/Info.plist")
-          [[ "$app_version" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::The app version cannot form a safe release tag."; exit 1; }
-          [[ "$build_version" =~ ^[0-9]+([.][0-9]+){0,2}$ ]] || { echo "::error::The build version cannot form a safe release tag."; exit 1; }
-          echo "app_version=$app_version" >> "$GITHUB_OUTPUT"
-          echo "build_version=$build_version" >> "$GITHUB_OUTPUT"
-          echo "release_tag=ios-v${app_version}-build${build_version}" >> "$GITHUB_OUTPUT"
-          executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
-          architectures=$(xcrun lipo -archs "$app/$executable")
-          case " $architectures " in
-            *" arm64 "*) ;;
-            *) echo "::error::The app binary has no arm64 slice."; exit 1 ;;
-          esac
-          if /usr/bin/codesign -dv "$app" >/dev/null 2>&1; then
-            echo "::error::The app unexpectedly has a code signature."
-            exit 1
-          fi
-
-          mkdir -p "$artifact_dir/Payload"
-          ditto "$app" "$artifact_dir/Payload/Nuvio.app"
-          (cd "$artifact_dir" && ditto -c -k --sequesterRsrc --keepParent Payload "$ipa")
-          unzip -tq "$ipa"
-          unzip -Z1 "$ipa" > "$RUNNER_TEMP/ipa-files.txt"
-          grep -Fxq 'Payload/Nuvio.app/Info.plist' "$RUNNER_TEMP/ipa-files.txt"
-          rm -rf "$artifact_dir/Payload"
-
-          cp LICENSE "$artifact_dir/LICENSE"
-          cp THIRD_PARTY_NOTICES.md "$artifact_dir/THIRD_PARTY_NOTICES.md"
-          license_root="$artifact_dir/third-party-license-files"
-          mkdir -p "$license_root"
-          for source in \
-            native/dvr/licenses/Argtable-LICENSE \
-            native/dvr/licenses/Comskip-LICENSE \
-            androidApp/src/main/cpp/seekthumb/ffmpeg/COPYING.LGPLv2.1 \
-            vpn-android/native/internal/netstack/LICENSE \
-            composeApp/src/androidMain/assets/licenses/react-native-jelly-tabs.txt \
-            third-party-license-files/kmcifs-client-0.2.0-Apache-2.0.txt; do
-            test -f "$source"
-            mkdir -p "$license_root/$(dirname "$source")"
-            cp "$source" "$license_root/$source"
-          done
-          mkdir -p "$license_root/vpn-android/src/main/assets"
-          cp -R vpn-android/src/main/assets/vpn-licenses \
-            "$license_root/vpn-android/src/main/assets/vpn-licenses"
-          (cd "$artifact_dir" && ditto -c -k --keepParent \
-            third-party-license-files THIRD_PARTY_LICENSE_FILES.zip)
-          rm -rf "$license_root"
-          (cd "$artifact_dir" && shasum -a 256 "$ipa_name" > SHA256SUMS)
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: unsigned-ios-ipa-${{ github.run_number }}
-          path: ${{ runner.temp }}/unsigned-ios-artifact/
-          if-no-files-found: error
-          retention-days: 7
-
-  publish-release:
-    if: ${{ inputs.publish_release && inputs.license_review_complete }}
-    needs: build
-    runs-on: ubuntu-latest
-    timeout-minutes: 15
-    permissions:
-      contents: write
-    steps:
-      - uses: actions/download-artifact@v4
-        with:
-          name: unsigned-ios-ipa-${{ github.run_number }}
-          path: release-assets
-
-      - name: Check release metadata and assets
-        shell: bash
-        env:
-          APP_VERSION: ${{ needs.build.outputs.app_version }}
-          BUILD_VERSION: ${{ needs.build.outputs.build_version }}
-        run: |
-          set -euo pipefail
-          [[ "$APP_VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]] || {
-            echo "::error::Apple requires a three-part numeric CFBundleShortVersionString before release publication."
-            exit 1
-          }
-          [[ "$BUILD_VERSION" =~ ^[0-9]+([.][0-9]+){0,2}$ ]] || {
-            echo "::error::CFBundleVersion must use one to three numeric components."
-            exit 1
-          }
-          test -s release-assets/Nuvio-full-unsigned-arm64.ipa
-          test -s release-assets/SHA256SUMS
-          test -s release-assets/LICENSE
-          test -s release-assets/THIRD_PARTY_NOTICES.md
-          test -s release-assets/THIRD_PARTY_LICENSE_FILES.zip
-          (cd release-assets && sha256sum -c SHA256SUMS)
-
-      - name: Publish GitHub Release
-        shell: bash
-        env:
-          GH_TOKEN: ${{ github.token }}
-          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
-          APP_VERSION: ${{ needs.build.outputs.app_version }}
-          BUILD_VERSION: ${{ needs.build.outputs.build_version }}
-          PRERELEASE: ${{ inputs.prerelease }}
-        run: |
-          set -euo pipefail
-          release_args=()
-          if [[ "$PRERELEASE" == "true" ]]; then
-            release_args+=(--prerelease)
-          fi
-          gh release create "$RELEASE_TAG" \
-            release-assets/Nuvio-full-unsigned-arm64.ipa \
-            release-assets/SHA256SUMS \
-            release-assets/LICENSE \
-            release-assets/THIRD_PARTY_NOTICES.md \
-            release-assets/THIRD_PARTY_LICENSE_FILES.zip \
-            --target "$GITHUB_SHA" \
-            --title "Nuvio iOS $APP_VERSION (build $BUILD_VERSION)" \
-            --generate-notes \
-            "${release_args[@]}"
+    uses: ./.github/workflows/ios-build-ipa.yml
+    with:
+      ref: ${{ inputs.branch }}
+      artifact_name: unsigned-ios-ipa-${{ github.run_number }}
+      release_candidate: false
+    secrets:
+      NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+      NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+      LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}

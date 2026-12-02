@@ -1,6 +1,6 @@
-# Merge a Nuvio Mobile release into the dev branch by hand, keeping the fork's side wherever both
-# changed the same lines. Then fix anything the update broke, run "Live TV check" and verify a local
-# build. Review the Android publishing workflow before enabling it on a fork.
+# Merge a Nuvio Mobile release into dev by hand, keeping this fork's side wherever both changed the
+# same lines. Repair and review the update on dev; build a manual IPA artifact there, then merge the
+# approved result to main before using the main-only IPA release workflow.
 name: Merge Nuvio Update
 
 on:
