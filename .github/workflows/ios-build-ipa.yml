@@ -141,6 +141,7 @@ jobs:
         shell: bash
         env:
           GRADLE_OPTS: -Dfile.encoding=UTF-8
+          NUVIO_IOS_LOW_MEMORY_LINK: 'true'
           NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
           NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
@@ -173,6 +174,17 @@ jobs:
           path.write_text(text)
           PY
           chmod +x gradlew
+          if [[ "$IOS_CONFIGURATION" == "Release" ]]; then
+            (
+              while sleep 60; do
+                date -u
+                /usr/sbin/sysctl -n vm.swapusage
+                ps -axo pid,rss,comm | awk '$3 ~ /(^|\/)(java|xcodebuild)$/ { print "pid=" $1, "rss_kib=" $2, $3 }'
+              done
+            ) &
+            monitor_pid=$!
+            trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
+          fi
           xcodebuild -quiet \
             -jobs 2 \
             -project iosApp/iosApp.xcodeproj \

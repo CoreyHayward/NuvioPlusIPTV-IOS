@@ -9,6 +9,7 @@ import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+import org.jetbrains.kotlin.gradle.plugin.mpp.NativeBuildType
 import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
@@ -301,6 +302,7 @@ val iosDistributionSourceDir = if (iosDistribution == "full") {
     "src/iosAppStore/kotlin"
 }
 val iosFrameworkBundleId = "com.nuvio.media"
+val useLowMemoryIosLink = providers.environmentVariable("NUVIO_IOS_LOW_MEMORY_LINK").orNull == "true"
 val nuvioEngineAppleFramework = rootProject.file(
     "build/ios-dependencies/nuvio-engine/platform/apple/NuvioEngine.xcframework"
 )
@@ -470,6 +472,10 @@ kotlin {
             baseName = "ComposeApp"
             isStatic = true
             freeCompilerArgs += listOf("-Xbinary=bundleId=$iosFrameworkBundleId")
+            if (useLowMemoryIosLink && iosTarget.name == "iosArm64" && buildType == NativeBuildType.RELEASE) {
+                // KT-76047: the whole-program devirtualization graph can exhaust the compiler heap.
+                freeCompilerArgs += "-Xdisable-phases=DevirtualizationAnalysis,DCEPhase"
+            }
             if (iosDistribution == "full") {
                 linkerOpts(
                     "-lc++",
