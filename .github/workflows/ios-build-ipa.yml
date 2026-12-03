@@ -36,7 +36,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15
+    runs-on: macos-15-intel
     timeout-minutes: 90
     outputs:
       app_version: ${{ steps.metadata.outputs.app_version }}
