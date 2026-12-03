@@ -8,8 +8,8 @@ on:
         required: true
         type: string
       artifact_name:
-        description: Actions artifact name
-        required: true
+        description: Override the Actions artifact name
+        required: false
         type: string
       configuration:
         description: Xcode build configuration
@@ -101,9 +101,16 @@ jobs:
               sys.exit("CURRENT_PROJECT_VERSION must be a numeric build number.")
           if os.environ["RELEASE_CANDIDATE"].lower() == "true" and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", app_version):
               sys.exit("Public IPA releases require a three-part numeric MARKETING_VERSION; update Version.xcconfig first.")
+          if os.environ["RELEASE_CANDIDATE"].lower() == "true":
+              # The publish workflow uses this filename in its release asset URLs.
+              ipa_basename = "Nuvio-full-unsigned-arm64"
+          else:
+              configuration = os.environ["IOS_CONFIGURATION"].lower()
+              ipa_basename = f"NuvioPlusIptv-{app_version}-b{build_version}-{configuration}-ios-arm64-unsigned"
           with open(os.environ["GITHUB_OUTPUT"], "a") as output:
               output.write(f"app_version={app_version}\n")
               output.write(f"build_version={build_version}\n")
+              output.write(f"ipa_basename={ipa_basename}\n")
           PY
 
       - uses: actions/setup-java@v4
@@ -231,11 +238,13 @@ jobs:
       - name: Package and validate unsigned IPA
         id: package
         shell: bash
+        env:
+          IPA_BASENAME: ${{ steps.metadata.outputs.ipa_basename }}
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/ios-derived-data/Build/Products/${IOS_CONFIGURATION}-iphoneos/Nuvio.app"
           artifact_dir="$RUNNER_TEMP/unsigned-ios-artifact"
-          ipa="$artifact_dir/Nuvio-full-unsigned-arm64.ipa"
+          ipa="$RUNNER_TEMP/$IPA_BASENAME.ipa"
           test -d "$app"
           bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$app/Info.plist")
           [ "$bundle_id" = "com.nuvio.iptv.app" ] || { echo "::error::Unexpected app bundle ID."; exit 1; }
@@ -269,11 +278,10 @@ jobs:
           (cd "$artifact_dir" && ditto -c -k --sequesterRsrc --keepParent Payload "$ipa")
           unzip -tq "$ipa"
           unzip -Z1 "$ipa" | grep -Fxq 'Payload/Nuvio.app/Info.plist'
-          mv "$ipa" "$RUNNER_TEMP/Nuvio-full-unsigned-arm64.ipa"
 
       - uses: actions/upload-artifact@v4
         with:
-          name: ${{ inputs.artifact_name }}
-          path: ${{ runner.temp }}/Nuvio-full-unsigned-arm64.ipa
+          name: ${{ inputs.artifact_name || steps.metadata.outputs.ipa_basename }}
+          path: ${{ runner.temp }}/${{ steps.metadata.outputs.ipa_basename }}.ipa
           if-no-files-found: error
           retention-days: 7

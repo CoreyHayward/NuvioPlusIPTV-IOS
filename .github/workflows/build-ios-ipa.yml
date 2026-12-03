@@ -30,7 +30,6 @@ jobs:
     uses: ./.github/workflows/ios-build-ipa.yml
     with:
       ref: ${{ inputs.branch }}
-      artifact_name: unsigned-ios-ipa-${{ github.run_number }}
       configuration: ${{ inputs.configuration }}
       release_candidate: false
     secrets:
