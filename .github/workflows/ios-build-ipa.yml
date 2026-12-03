@@ -41,8 +41,8 @@ permissions:
 
 jobs:
   build:
-    runs-on: ${{ inputs.configuration == 'Debug' && 'xcode-27' || 'macos-15-intel' }}
-    timeout-minutes: 90
+    runs-on: xcode-27
+    timeout-minutes: ${{ inputs.configuration == 'Release' && 120 || 90 }}
     outputs:
       app_version: ${{ steps.metadata.outputs.app_version }}
       build_version: ${{ steps.metadata.outputs.build_version }}
@@ -111,8 +111,7 @@ jobs:
           distribution: temurin
           java-version: "17"
 
-      - name: Select Xcode 27.1 for the Debug IPA
-        if: inputs.configuration == 'Debug'
+      - name: Select Xcode 27.1
         shell: bash
         run: |
           export DEVELOPER_DIR=/Applications/Xcode_27.1.app/Contents/Developer
@@ -155,13 +154,15 @@ jobs:
           done
           python3 - <<'PY'
           from pathlib import Path
+          import os
           import re
 
           path = Path("gradle.properties")
           text = path.read_text()
+          gradle_heap = "12g" if os.environ["IOS_CONFIGURATION"] == "Release" else "9g"
           values = {
-              # Kotlin/Native links in the Gradle daemon. Leave room for Xcode and macOS.
-              "org.gradle.jvmargs": "-Xmx9g -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
+              # Kotlin/Native links in the Gradle daemon. Release matches upstream's heap ceiling.
+              "org.gradle.jvmargs": f"-Xmx{gradle_heap} -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
               "kotlin.daemon.jvmargs": "-Xmx5120M",
               "org.gradle.workers.max": "1",
           }
