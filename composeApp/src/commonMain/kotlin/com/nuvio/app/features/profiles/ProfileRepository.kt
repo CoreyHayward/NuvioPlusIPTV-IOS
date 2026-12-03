@@ -226,15 +226,16 @@ object ProfileRepository {
         }
     }
 
+    /** Creates a profile and returns its number, or null when it could not be created. */
     suspend fun createProfile(
         name: String,
         avatarColorHex: String,
         avatarId: String? = null,
         avatarUrl: String? = null,
         usesPrimaryAddons: Boolean = false,
-    ) {
+    ): Int? {
         val existing = _state.value.profiles
-        val nextIndex = ((1..MAX_PROFILES).toSet() - existing.map { it.profileIndex }.toSet()).minOrNull() ?: return
+        val nextIndex = ((1..MAX_PROFILES).toSet() - existing.map { it.profileIndex }.toSet()).minOrNull() ?: return null
 
         val allPayloads = existing.map { profile ->
             ProfilePushPayload(
@@ -258,6 +259,7 @@ object ProfileRepository {
         )
 
         pushProfiles(allPayloads)
+        return nextIndex.takeIf { index -> _state.value.profiles.any { it.profileIndex == index } }
     }
 
     suspend fun updateProfile(
@@ -333,6 +335,10 @@ object ProfileRepository {
 
     private suspend fun onProfileRemoved(profileIndex: Int) {
         com.nuvio.app.features.watchstats.WatchStatsRepository.clear(profileIndex)
+        // The profile is gone: it stops matching and its own Live TV choices go with it,
+        // the same as deleting a profile on the TV app.
+        runCatching { LiveTvPreferences.stopMatching(profileIndex, keepCopy = false) }
+            .onFailure { log.e(it) { "Failed to take out Live TV choices for removed profile $profileIndex" } }
         ProfileStorage.onProfileRemoved(profileIndex)
     }
 

@@ -1198,7 +1198,7 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     description = stringResource(Res.string.livetv_sports_show_description),
                     checked = sports.showInSidebar,
                     isTablet = isTablet,
-                    onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(showInSidebar = on) } },
+                    onCheckedChange = { on -> SportsRepository.setShowInSidebar(on) },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
