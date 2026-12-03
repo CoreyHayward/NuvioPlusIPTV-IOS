@@ -41,7 +41,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: macos-15-intel
+    runs-on: ${{ inputs.configuration == 'Debug' && 'xcode-27' || 'macos-15-intel' }}
     timeout-minutes: 90
     outputs:
       app_version: ${{ steps.metadata.outputs.app_version }}
@@ -110,6 +110,15 @@ jobs:
         with:
           distribution: temurin
           java-version: "17"
+
+      - name: Select Xcode 27.1 for the Debug IPA
+        if: inputs.configuration == 'Debug'
+        shell: bash
+        run: |
+          export DEVELOPER_DIR=/Applications/Xcode_27.1.app/Contents/Developer
+          xcodebuild -version
+          xcrun --sdk iphoneos --show-sdk-version
+          echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
 
       - name: Check Android SDK availability for Gradle configuration
         shell: bash
