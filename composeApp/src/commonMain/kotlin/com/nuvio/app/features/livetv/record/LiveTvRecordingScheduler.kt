@@ -8,6 +8,7 @@ import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.data.ServerZones
 import com.nuvio.app.features.livetv.data.optJSONArray
 import com.nuvio.app.features.livetv.data.parseObject
+import com.nuvio.app.features.livetv.model.ChannelPlacement
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
@@ -118,7 +119,7 @@ internal object LiveTvRecordingScheduler {
 
     fun seriesFor(channelKey: String, title: String): SeriesRule? {
         val n = RecordingRules.normalizeTitle(title)
-        return _series.value.firstOrNull { !it.matchKeyword && it.channel.key == channelKey && it.norm == n }
+        return _series.value.firstOrNull { !it.matchKeyword && it.channel.key == ChannelPlacement.baseKeyOf(channelKey) && it.norm == n }
     }
 
     /** A recording set by hand: [title] from [startMs] to [stopMs] on [channel]. Recorded like a show from the guide. */
@@ -222,7 +223,7 @@ internal object LiveTvRecordingScheduler {
                 return@withLock CalendarPlanCommitResult.AlreadyPresent(receipt.scheduleId)
             }
             _schedules.value.firstOrNull { it.calendarPlanTag == tag ||
-                it.channel.key == channel.key && (it.startMs == program.startMs || it.guideStartMs == guideStartMs) }?.let {
+                it.channel.key == ChannelPlacement.baseKeyOf(channel.key) && (it.startMs == program.startMs || it.guideStartMs == guideStartMs) }?.let {
                 if (it.calendarPlanTag == tag && it.calendarPlanOwner != owner)
                     return@withLock CalendarPlanCommitResult.Rejected(CalendarPlanRejection.STALE)
                 if (it.calendarPlanOwner == owner && it.calendarPlanTag == tag)
@@ -375,7 +376,7 @@ internal object LiveTvRecordingScheduler {
     fun cancel(channelKey: String, startMs: Long) {
         scope.launch {
             mutex.withLock {
-                val gone = _schedules.value.filter { it.channel.key == channelKey && it.startMs == startMs }
+                val gone = _schedules.value.filter { it.channel.key == ChannelPlacement.baseKeyOf(channelKey) && it.startMs == startMs }
                 gone.forEach { markSeenLocked(it) }
                 gone.forEach { RecordingPlatform.cancelAlarm(it.id) }
                 _schedules.value = _schedules.value - gone.toSet()
@@ -433,7 +434,7 @@ internal object LiveTvRecordingScheduler {
         if (rule.keyword.isEmpty()) return@withContext KeywordRecordingResult.INVALID
         mutex.withLock {
             loadLocked()
-            if (_series.value.any { it.matchKeyword && it.channel.key == channel.key && it.keyword == rule.keyword }) {
+            if (_series.value.any { it.matchKeyword && it.channel.key == ChannelPlacement.baseKeyOf(channel.key) && it.keyword == rule.keyword }) {
                 return@withContext KeywordRecordingResult.ALREADY_EXISTS
             }
             _series.value = _series.value + rule

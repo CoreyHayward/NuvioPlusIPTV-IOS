@@ -58,6 +58,7 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.model.CustomGroup
+import com.nuvio.app.features.livetv.model.ChannelPlacement
 import com.nuvio.app.features.livetv.model.EpgAssignment
 import com.nuvio.app.features.livetv.model.LiveChannel
 import kotlinx.coroutines.launch
@@ -153,7 +154,8 @@ internal fun ChannelActionsSheet(
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_assign_epg), icon = Icons.Filled.Schedule, onClick = { dialog = ChannelDialog.AssignEpg })
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_move_to_group), icon = Icons.Filled.FolderOpen, onClick = { dialog = ChannelDialog.MoveToGroup })
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_action_copy_to_group), icon = Icons.Filled.ContentCopy, onClick = { dialog = ChannelDialog.CopyToGroup })
-            if (currentGroupId != null && channel.key in user.channelCopies[currentGroupId].orEmpty()) {
+            if (currentGroupId != null && (channel.key in user.channelCopies[currentGroupId].orEmpty() ||
+            ChannelPlacement.keyFor(channel.key, currentGroupId) in user.channelCopies[currentGroupId].orEmpty())) {
                 NuvioBottomSheetActionRow(
                     title = stringResource(Res.string.livetv_action_remove_copy), icon = Icons.Filled.DeleteOutline,
                     onClick = { close { if (mayEdit()) LiveTvPreferences.removeChannelCopy(currentGroupId, channel.key) } },
@@ -175,7 +177,7 @@ internal fun ChannelActionsSheet(
             onDismiss = { dialog = null; onDismiss() },
             onSave = { number ->
                 if (mayEdit()) {
-                    val original = LiveTvRepository.channels.value.firstOrNull { it.key == channel.key }?.number
+                    val original = LiveTvRepository.channels.value.firstOrNull { it.key == ChannelPlacement.baseKeyOf(channel.key) }?.number
                     LiveTvPreferences.setChannelNumber(channel.key, number?.takeIf { it != original })
                 }
             },
@@ -224,7 +226,7 @@ private fun MoveToGroupDialog(channel: LiveChannel, customGroups: List<CustomGro
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.livetv_action_move_to_group)) {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
             customGroups.forEach { g ->
-                val inGroup = channel.key in g.channelKeys
+                val inGroup = channel.key in g.channelKeys || ChannelPlacement.keyFor(channel.key, g.id) in g.channelKeys
                 DialogOption(
                     text = g.name,
                     selected = inGroup,
@@ -268,8 +270,8 @@ private fun AssignEpgDialog(channel: LiveChannel, onDismiss: () -> Unit) {
         onDispose { LiveTvRepository.releaseSourceLists() }
     }
     var query by remember { mutableStateOf("") }
-    val current = user.epgOverrides[channel.key]
-    val matched = auto[channel.key]
+    val current = user.epgOverrides[channel.key] ?: user.epgOverrides[ChannelPlacement.baseKeyOf(channel.key)]
+    val matched = auto[channel.key] ?: auto[ChannelPlacement.baseKeyOf(channel.key)]
     val entries = remember(sources, query) {
         val q = query.trim().lowercase()
         // Only the guides switched on for this channel's playlist (its Guides settings).

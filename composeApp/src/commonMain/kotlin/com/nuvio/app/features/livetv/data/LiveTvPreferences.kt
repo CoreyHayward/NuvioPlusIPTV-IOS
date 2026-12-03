@@ -5,6 +5,7 @@ import com.nuvio.stalker.StalkerConfig
 import com.nuvio.stalker.StalkerException
 import com.nuvio.stalker.StalkerError
 import com.nuvio.app.features.livetv.model.ChannelGroup
+import com.nuvio.app.features.livetv.model.ChannelPlacement
 import com.nuvio.app.features.livetv.model.ChannelSort
 import com.nuvio.app.features.livetv.model.CustomGroup
 import com.nuvio.app.features.livetv.model.EpgAssignment
@@ -1189,10 +1190,15 @@ internal open class LiveTvPreferencesStore {
             val hiddenGroups = v.strSet(LiveTvKeys.hiddenGroups) ?: emptySet()
             // Channels this profile still shows somewhere else: in Favorites, in a group of its
             // own, or copied into another group. Their own group being hidden doesn't hide them.
+            // Kept by the original channel's tag: listings are stored per original channel.
             val kept = HashSet<String>()
-            kept += LiveTvCodec.decodeStringList(v.str(LiveTvKeys.favorites))
-            LiveTvCodec.decodeCustomGroups(v.str(LiveTvKeys.customGroups)).forEach { g -> if (g.id !in hiddenGroups) kept += g.channelKeys }
-            LiveTvCodec.decodeListMap(v.str(LiveTvKeys.channelCopies)).forEach { (groupId, keys) -> if (groupId !in hiddenGroups) kept += keys }
+            LiveTvCodec.decodeStringList(v.str(LiveTvKeys.favorites)).forEach { kept += ChannelPlacement.baseKeyOf(it) }
+            LiveTvCodec.decodeCustomGroups(v.str(LiveTvKeys.customGroups)).forEach { g ->
+                if (g.id !in hiddenGroups) g.channelKeys.forEach { kept += ChannelPlacement.baseKeyOf(it) }
+            }
+            LiveTvCodec.decodeListMap(v.str(LiveTvKeys.channelCopies)).forEach { (groupId, keys) ->
+                if (groupId !in hiddenGroups) keys.forEach { kept += ChannelPlacement.baseKeyOf(it) }
+            }
             HiddenView(v.strSet(LiveTvKeys.hiddenChannels) ?: emptySet(), hiddenGroups, kept)
         })
     }.distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, HiddenEverywhere(emptyList()))
@@ -1580,21 +1586,25 @@ internal open class LiveTvPreferencesStore {
     fun deleteCustomGroup(groupId: String) = updateCustomGroups { list -> list.filterNot { it.id == groupId } }
 
     fun addToCustomGroup(groupId: String, key: String) = updateCustomGroups { list ->
-        list.map { if (it.id == groupId && key !in it.channelKeys) it.copy(channelKeys = it.channelKeys + key) else it }
+        // A channel in one of your own groups is a spot of its own, with its own tag.
+        val spot = ChannelPlacement.keyFor(key, groupId)
+        list.map { if (it.id == groupId && spot !in it.channelKeys) it.copy(channelKeys = it.channelKeys + spot) else it }
     }
 
     fun removeFromCustomGroup(groupId: String, key: String) = updateCustomGroups { list ->
-        list.map { if (it.id == groupId) it.copy(channelKeys = it.channelKeys - key) else it }
+        val spot = ChannelPlacement.keyFor(key, groupId)
+        list.map { if (it.id == groupId) it.copy(channelKeys = it.channelKeys - spot - key) else it }
     }
 
     fun moveInCustomGroup(groupId: String, key: String, delta: Int) = updateCustomGroups { list ->
         list.map { g ->
             if (g.id != groupId) return@map g
             val keys = g.channelKeys.toMutableList()
-            val i = keys.indexOf(key)
+            val spot = ChannelPlacement.keyFor(key, groupId)
+            val i = keys.indexOf(spot).takeIf { it >= 0 } ?: keys.indexOf(key)
             if (i < 0) return@map g
-            keys.removeAt(i)
-            keys.add((i + delta).coerceIn(0, keys.size), key)
+            val moved = keys.removeAt(i)
+            keys.add((i + delta).coerceIn(0, keys.size), moved)
             g.copy(channelKeys = keys)
         }
     }
@@ -1610,7 +1620,9 @@ internal open class LiveTvPreferencesStore {
 
     /** [shapeName] "AUTO" forgets the channel's pick. */
     fun setPictureShape(key: String, shapeName: String) = editStringMap(LiveTvKeys.pictureShapes) { m ->
-        if (shapeName == "AUTO") m.remove(key) else m[key] = shapeName
+        // A stream choice, shared by every spot the channel appears in: kept on the original.
+        val base = ChannelPlacement.baseKeyOf(key)
+        if (shapeName == "AUTO") m.remove(base) else m[base] = shapeName
     }
 
     // ---------- Network folder (set up on a TV, for recordings) ----------
@@ -1702,6 +1714,8 @@ internal open class LiveTvPreferencesStore {
         reminder: Reminder,
         current: () -> Boolean,
     ): CalendarPlanCommitResult = synchronized(lock) {
+        // A reminder is about the show on the stream, whichever spot it was set from.
+        val reminder = reminder.copy(channelKey = ChannelPlacement.baseKeyOf(reminder.channelKey))
         fun rejected(reason: CalendarPlanRejection) = CalendarPlanCommitResult.Rejected(reason)
         fun isCurrent() = expectedProfile > 0 && _profile.value == expectedProfile &&
             runCatching(current).getOrDefault(false)
@@ -1749,13 +1763,16 @@ internal open class LiveTvPreferencesStore {
     }
 
     fun addReminder(r: Reminder) = edit { p ->
-        val cur = LiveTvCodec.decodeReminders(p.str(my(LiveTvKeys.reminders))).filterNot { it.channelKey == r.channelKey && it.startMs == r.startMs }
-        p[my(LiveTvKeys.reminders)] = LiveTvCodec.encodeReminders((cur + r).sortedBy { it.startMs })
+        // A reminder is about the show on the stream, whichever spot it was set from.
+        val base = r.copy(channelKey = ChannelPlacement.baseKeyOf(r.channelKey))
+        val cur = LiveTvCodec.decodeReminders(p.str(my(LiveTvKeys.reminders))).filterNot { it.channelKey == base.channelKey && it.startMs == base.startMs }
+        p[my(LiveTvKeys.reminders)] = LiveTvCodec.encodeReminders((cur + base).sortedBy { it.startMs })
     }
 
     fun removeReminder(channelKey: String, startMs: Long) = edit { p ->
+        val base = ChannelPlacement.baseKeyOf(channelKey)
         p[my(LiveTvKeys.reminders)] = LiveTvCodec.encodeReminders(
-            LiveTvCodec.decodeReminders(p.str(my(LiveTvKeys.reminders))).filterNot { it.channelKey == channelKey && it.startMs == startMs }
+            LiveTvCodec.decodeReminders(p.str(my(LiveTvKeys.reminders))).filterNot { it.channelKey == base && it.startMs == startMs }
         )
     }
 
@@ -1774,7 +1791,9 @@ internal open class LiveTvPreferencesStore {
 
     /** The audio track picked on a channel, used every time it plays (null forgets it). */
     fun setChannelAudio(key: String, audio: String?) = editStringMap(LiveTvKeys.channelAudio) { m ->
-        if (audio == null) m.remove(key) else m[key] = audio
+        // A stream choice, shared by every spot the channel appears in: kept on the original.
+        val base = ChannelPlacement.baseKeyOf(key)
+        if (audio == null) m.remove(base) else m[base] = audio
     }
 
     /**
@@ -1822,14 +1841,16 @@ internal open class LiveTvPreferencesStore {
      * this device's speakers or headphones as much as on the provider.
      */
     fun channelAudioSyncMs(channelKey: String): Int? =
-        runCatching { LiveTvCodec.decodeStringMap(_device.value.str(AUDIO_SYNC_KEY))[channelKey]?.toIntOrNull() }.getOrNull()
+        runCatching { LiveTvCodec.decodeStringMap(_device.value.str(AUDIO_SYNC_KEY))[ChannelPlacement.baseKeyOf(channelKey)]?.toIntOrNull() }.getOrNull()
 
     fun setChannelAudioSync(channelKey: String, ms: Int) {
+        // A stream choice, shared by every spot the channel appears in: kept on the original.
+        val base = ChannelPlacement.baseKeyOf(channelKey)
         editDevice { p ->
             val m = LiveTvCodec.decodeStringMap(p.str(AUDIO_SYNC_KEY)).toMutableMap()
-            if (ms == 0) { if (m.remove(channelKey) == null) return@editDevice } else {
-                if (m[channelKey] == ms.toString()) return@editDevice
-                m[channelKey] = ms.toString()
+            if (ms == 0) { if (m.remove(base) == null) return@editDevice } else {
+                if (m[base] == ms.toString()) return@editDevice
+                m[base] = ms.toString()
             }
             p[AUDIO_SYNC_KEY] = LiveTvCodec.encodeStringMap(m)
         }
@@ -1843,14 +1864,16 @@ internal open class LiveTvPreferencesStore {
     private val AUDIO_SYNC_KEY = "channel_audio_sync"
 
     fun setChannelQuality(key: String, quality: String) {
+        // A stream choice, shared by every spot the channel appears in: kept on the original.
+        val base = ChannelPlacement.baseKeyOf(key)
         // Older versions kept these in the main settings: move them over once.
         val legacy = _data.value.str(LiveTvKeys.channelQuality)
         if (legacy != null) edit { it.remove(LiveTvKeys.channelQuality) }
         editDevice { p ->
             val m = LiveTvCodec.decodeStringMap(p.str(LiveTvKeys.channelQuality) ?: legacy).toMutableMap()
-            val saved = retainMeasuredSportsFrameRate(m[key], quality)
-            if (m[key] == saved && p[LiveTvKeys.channelQuality] != null) return@editDevice
-            m[key] = saved
+            val saved = retainMeasuredSportsFrameRate(m[base], quality)
+            if (m[base] == saved && p[LiveTvKeys.channelQuality] != null) return@editDevice
+            m[base] = saved
             p[LiveTvKeys.channelQuality] = LiveTvCodec.encodeStringMap(m)
         }
     }
@@ -1940,13 +1963,16 @@ internal open class LiveTvPreferencesStore {
     fun copyChannel(groupId: String, key: String) = edit { p ->
         val m = LiveTvCodec.decodeListMap(p.str(my(LiveTvKeys.channelCopies))).toMutableMap()
         val cur = m[groupId].orEmpty()
-        if (key !in cur) m[groupId] = cur + key
+        // The copy gets its own tag for its spot in this group (see ChannelPlacement).
+        val spot = ChannelPlacement.keyFor(key, groupId)
+        if (spot !in cur) m[groupId] = cur + spot
         p[my(LiveTvKeys.channelCopies)] = LiveTvCodec.encodeListMap(m)
     }
 
     fun removeChannelCopy(groupId: String, key: String) = edit { p ->
         val m = LiveTvCodec.decodeListMap(p.str(my(LiveTvKeys.channelCopies))).toMutableMap()
-        m[groupId] = m[groupId].orEmpty() - key
+        val spot = ChannelPlacement.keyFor(key, groupId)
+        m[groupId] = m[groupId].orEmpty() - spot - key
         if (m[groupId].isNullOrEmpty()) m.remove(groupId)
         p[my(LiveTvKeys.channelCopies)] = LiveTvCodec.encodeListMap(m)
     }
@@ -2066,23 +2092,23 @@ internal open class LiveTvPreferencesStore {
 
     fun setRenamedChannelsChecked() = editDevice { it[LiveTvKeys.renamedChannelsChecked] = true }
 
-    /** Every channel key something is saved for (see above). */
+    /** Every channel key something is saved for (see above). Copies count as their original. */
     fun channelKeysInUse(): Set<String> {
         val out = HashSet<String>()
         fun collect(p: Map<String, PrefValue>) = p.forEach { (k, v) ->
             val base = k.replace(LiveTvKeys.PROFILE_SUFFIX, "")
             if (v is PrefValue.StringSet) {
-                if (base == LiveTvKeys.hiddenChannels) out += v.value
+                if (base == LiveTvKeys.hiddenChannels) v.value.forEach { out += ChannelPlacement.baseKeyOf(it) }
                 return@forEach
             }
             val raw = (v as? PrefValue.Str)?.value ?: return@forEach
             when (base) {
-                in keyLists -> out += LiveTvCodec.decodeStringList(raw)
-                in keySingles -> raw.takeIf { it.isNotEmpty() }?.let { out += it }
-                LiveTvKeys.customGroups -> LiveTvCodec.decodeCustomGroups(raw).forEach { out += it.channelKeys }
-                in keyListMaps -> LiveTvCodec.decodeListMap(raw).values.forEach { out += it }
-                LiveTvKeys.reminders -> LiveTvCodec.decodeReminders(raw).forEach { out += it.channelKey }
-                in keyMaps -> out += LiveTvCodec.decodeStringMap(raw).keys
+                in keyLists -> LiveTvCodec.decodeStringList(raw).forEach { out += ChannelPlacement.baseKeyOf(it) }
+                in keySingles -> raw.takeIf { it.isNotEmpty() }?.let { out += ChannelPlacement.baseKeyOf(it) }
+                LiveTvKeys.customGroups -> LiveTvCodec.decodeCustomGroups(raw).forEach { g -> g.channelKeys.forEach { out += ChannelPlacement.baseKeyOf(it) } }
+                in keyListMaps -> LiveTvCodec.decodeListMap(raw).values.forEach { list -> list.forEach { out += ChannelPlacement.baseKeyOf(it) } }
+                LiveTvKeys.reminders -> LiveTvCodec.decodeReminders(raw).forEach { out += ChannelPlacement.baseKeyOf(it.channelKey) }
+                in keyMaps -> LiveTvCodec.decodeStringMap(raw).keys.forEach { out += ChannelPlacement.baseKeyOf(it) }
             }
         }
         collect(_data.value)
@@ -2096,34 +2122,40 @@ internal open class LiveTvPreferencesStore {
      */
     fun moveChannelKeys(moves: Map<String, String>) {
         if (moves.isEmpty()) return
-        fun m(k: String) = moves[k] ?: k
+        // A copy's tag moves with its original: same spot, new original tag.
+        fun m(k: String): String {
+            val group = ChannelPlacement.groupOf(k)
+            return if (group != null) moves[ChannelPlacement.baseKeyOf(k)]?.let { ChannelPlacement.keyFor(it, group) } ?: k
+                else moves[k] ?: k
+        }
+        fun movedKey(k: String): Boolean = m(k) != k
         fun <V> moveMap(map: Map<String, V>): Map<String, V> {
             val out = LinkedHashMap<String, V>()
-            map.forEach { (k, v) -> if (k !in moves) out[k] = v }
-            map.forEach { (k, v) -> moves[k]?.let { nk -> if (nk !in out) out[nk] = v } }
+            map.forEach { (k, v) -> if (!movedKey(k)) out[k] = v }
+            map.forEach { (k, v) -> if (movedKey(k)) { val nk = m(k); if (nk !in out) out[nk] = v } }
             return out
         }
         fun moveIn(p: MutableMap<String, PrefValue>) {
             p.entries.toList().forEach { (k, v) ->
                 val base = k.replace(LiveTvKeys.PROFILE_SUFFIX, "")
                 if (v is PrefValue.StringSet) {
-                    if (base != LiveTvKeys.hiddenChannels || v.value.none { it in moves }) return@forEach
+                    if (base != LiveTvKeys.hiddenChannels || v.value.none { movedKey(it) }) return@forEach
                     p[k] = v.value.mapTo(LinkedHashSet(), ::m)
                     return@forEach
                 }
                 val raw = (v as? PrefValue.Str)?.value ?: return@forEach
                 // Only saved again when one of the moved keys is really in it.
                 val moved: String? = when (base) {
-                    in keyLists -> LiveTvCodec.decodeStringList(raw).takeIf { l -> l.any { it in moves } }
+                    in keyLists -> LiveTvCodec.decodeStringList(raw).takeIf { l -> l.any { movedKey(it) } }
                         ?.let { l -> LiveTvCodec.encodeStringList(l.map(::m).distinct()) }
-                    in keySingles -> moves[raw]
-                    LiveTvKeys.customGroups -> LiveTvCodec.decodeCustomGroups(raw).takeIf { l -> l.any { g -> g.channelKeys.any { it in moves } } }
+                    in keySingles -> raw.takeIf { movedKey(it) }?.let { m(it) }
+                    LiveTvKeys.customGroups -> LiveTvCodec.decodeCustomGroups(raw).takeIf { l -> l.any { g -> g.channelKeys.any { movedKey(it) } } }
                         ?.let { l -> LiveTvCodec.encodeCustomGroups(l.map { g -> g.copy(channelKeys = g.channelKeys.map(::m).distinct()) }) }
-                    in keyListMaps -> LiveTvCodec.decodeListMap(raw).takeIf { mp -> mp.values.any { l -> l.any { it in moves } } }
+                    in keyListMaps -> LiveTvCodec.decodeListMap(raw).takeIf { mp -> mp.values.any { l -> l.any { movedKey(it) } } }
                         ?.let { mp -> LiveTvCodec.encodeListMap(mp.mapValues { (_, l) -> l.map(::m).distinct() }) }
-                    LiveTvKeys.reminders -> LiveTvCodec.decodeReminders(raw).takeIf { l -> l.any { it.channelKey in moves } }
+                    LiveTvKeys.reminders -> LiveTvCodec.decodeReminders(raw).takeIf { l -> l.any { movedKey(it.channelKey) } }
                         ?.let { l -> LiveTvCodec.encodeReminders(l.map { it.copy(channelKey = m(it.channelKey)) }) }
-                    in keyMaps -> LiveTvCodec.decodeStringMap(raw).takeIf { mp -> mp.keys.any { it in moves } }
+                    in keyMaps -> LiveTvCodec.decodeStringMap(raw).takeIf { mp -> mp.keys.any { movedKey(it) } }
                         ?.let { mp -> LiveTvCodec.encodeStringMap(moveMap(mp)) }
                     else -> null
                 }
@@ -2134,16 +2166,83 @@ internal open class LiveTvPreferencesStore {
         editDevice { moveIn(it) }
     }
 
+    /**
+     * Copies made before they had tags of their own (saved as the original channel's tag)
+     * are given their spot tags (see ChannelPlacement), in every profile: copies into
+     * playlist groups, channels in groups of your own, and the saved order of a group a
+     * copy sits in. A channel that was hidden stays hidden in every spot it was hidden
+     * from (its new copy spots are hidden too, only for copies converted here, so nothing
+     * reappears and a spot shown again by hand stays shown). Favorites, renames, numbers,
+     * logos and guide choices stay on the original, which copies fall back to. Safe to run
+     * again: spots already converted are left as they are. Returns how many spots changed.
+     */
+    fun convertCopiesToPlacements(channels: List<com.nuvio.app.features.livetv.model.LiveChannel>): Int {
+        val homeGroupOf = channels.associate { it.key to it.groupId }
+        var changed = 0
+        edit { p ->
+            val suffixes = p.keys.map { name -> LiveTvKeys.PROFILE_SUFFIX.find(name)?.value ?: "" }.distinct()
+            for (suffix in suffixes) {
+                val copiesName = LiveTvKeys.channelCopies + suffix
+                val customName = LiveTvKeys.customGroups + suffix
+                val orderName = LiveTvKeys.channelOrder + suffix
+                val hiddenName = LiveTvKeys.hiddenChannels + suffix
+                val copies = LiveTvCodec.decodeListMap(p.str(copiesName))
+                val custom = LiveTvCodec.decodeCustomGroups(p.str(customName))
+                if (copies.isEmpty() && custom.isEmpty()) continue
+                // Spots converted in this run: (group id, original tag).
+                val convertedNow = HashSet<Pair<String, String>>()
+                val newCopies = copies.mapValues { (groupId, keys) ->
+                    keys.map { k ->
+                        if (ChannelPlacement.isPlacement(k)) k
+                        else ChannelPlacement.keyFor(k, groupId).also { convertedNow += groupId to k; changed++ }
+                    }
+                }
+                val newCustom = custom.map { g ->
+                    g.copy(channelKeys = g.channelKeys.map { k ->
+                        if (ChannelPlacement.isPlacement(k)) k
+                        else ChannelPlacement.keyFor(k, g.id).also { convertedNow += g.id to k; changed++ }
+                    })
+                }
+                if (newCopies != copies) p[copiesName] = LiveTvCodec.encodeListMap(newCopies)
+                if (newCustom != custom) p[customName] = LiveTvCodec.encodeCustomGroups(newCustom)
+                // A hidden original hid its copies too: keep those spots hidden (converted ones only).
+                val hidden = p.strSet(hiddenName)
+                if (!hidden.isNullOrEmpty() && convertedNow.isNotEmpty()) {
+                    val added = convertedNow.filter { it.second in hidden }
+                        .map { ChannelPlacement.keyFor(it.second, it.first) }
+                    if (added.isNotEmpty()) p[hiddenName] = hidden + added
+                }
+                // Saved group order: a copy's place in its group keeps its place under its new tag.
+                val order = LiveTvCodec.decodeListMap(p.str(orderName))
+                if (order.isNotEmpty()) {
+                    val newOrder = order.mapValues { (groupId, keys) ->
+                        keys.map { k ->
+                            if (ChannelPlacement.isPlacement(k)) k
+                            else {
+                                val spot = ChannelPlacement.keyFor(k, groupId)
+                                if (spot in newCopies[groupId].orEmpty() && homeGroupOf[k] != groupId) spot else k
+                            }
+                        }
+                    }
+                    if (newOrder != order) p[orderName] = LiveTvCodec.encodeListMap(newOrder)
+                }
+            }
+        }
+        return changed
+    }
+
     fun clearRecent() = edit { it[my(LiveTvKeys.recent)] = LiveTvCodec.encodeStringList(emptyList()) }
 
     /** [addToRecent] false: adult channels, which never go in Recently watched. */
     fun recordWatched(key: String, addToRecent: Boolean = true) = edit { p ->
+        // Last/previous/recent are kept on the original channel, whichever spot was watched.
+        val base = ChannelPlacement.baseKeyOf(key)
         val last = p.str(my(LiveTvKeys.lastChannel))
-        if (last != null && last != key) p[my(LiveTvKeys.previousChannel)] = last
-        p[my(LiveTvKeys.lastChannel)] = key
+        if (last != null && last != base) p[my(LiveTvKeys.previousChannel)] = last
+        p[my(LiveTvKeys.lastChannel)] = base
         if (addToRecent) {
-            val recent = LiveTvCodec.decodeStringList(p.str(my(LiveTvKeys.recent))).filter { it != key }
-            p[my(LiveTvKeys.recent)] = LiveTvCodec.encodeStringList((listOf(key) + recent).take(30))
+            val recent = LiveTvCodec.decodeStringList(p.str(my(LiveTvKeys.recent))).filter { it != base }
+            p[my(LiveTvKeys.recent)] = LiveTvCodec.encodeStringList((listOf(base) + recent).take(30))
         }
     }
 
