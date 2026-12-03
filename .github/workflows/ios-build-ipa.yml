@@ -141,7 +141,6 @@ jobs:
         shell: bash
         env:
           GRADLE_OPTS: -Dfile.encoding=UTF-8
-          NUVIO_IOS_LOW_MEMORY_LINK: 'true'
           NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
           NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
@@ -160,13 +159,25 @@ jobs:
 
           path = Path("gradle.properties")
           text = path.read_text()
-          gradle_heap = "12g" if os.environ["IOS_CONFIGURATION"] == "Release" else "9g"
+          is_release = os.environ["IOS_CONFIGURATION"] == "Release"
+          gradle_heap = "12g" if is_release else "9g"
           values = {
               # Kotlin/Native links in the Gradle daemon. Release matches upstream's heap ceiling.
               "org.gradle.jvmargs": f"-Xmx{gradle_heap} -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
               "kotlin.daemon.jvmargs": "-Xmx5120M",
               "org.gradle.workers.max": "1",
           }
+          if is_release:
+              # Kotlin 2.4.10's Gradle plugin does not enable caches for optimized binaries.
+              catalog = Path("gradle/libs.versions.toml")
+              updated, count = re.subn(r'(?m)^kotlin = "[^"]+"$', 'kotlin = "2.4.21"', catalog.read_text())
+              if count != 1:
+                  raise SystemExit("Expected one Kotlin version in the version catalog.")
+              catalog.write_text(updated)
+              values.update({
+                  "kotlin.native.binary.enableReleaseBinaryCache": "true",
+                  "kotlin.internal.native.enableReleaseBinaryCache": "true",
+              })
           for key, value in values.items():
               pattern = rf"(?m)^{re.escape(key)}=.*$"
               line = f"{key}={value}"
@@ -184,6 +195,7 @@ jobs:
             ) &
             monitor_pid=$!
             trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
+            ./gradlew --console=plain :composeApp:linkReleaseFrameworkIosArm64
           fi
           xcodebuild -quiet \
             -jobs 2 \
