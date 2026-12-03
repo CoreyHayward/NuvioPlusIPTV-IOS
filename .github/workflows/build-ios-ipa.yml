@@ -1,5 +1,5 @@
 name: Build IPA Artifact
-run-name: Build unsigned iOS IPA from ${{ inputs.branch }}
+run-name: Build unsigned iOS IPA from ${{ inputs.branch }} (${{ inputs.configuration }})
 
 on:
   workflow_dispatch:
@@ -9,6 +9,14 @@ on:
         required: true
         type: string
         default: dev
+      configuration:
+        description: Xcode build configuration (Debug skips Kotlin/Native release optimization)
+        required: true
+        type: choice
+        options:
+          - Debug
+          - Release
+        default: Release
 
 permissions:
   contents: read
@@ -23,6 +31,7 @@ jobs:
     with:
       ref: ${{ inputs.branch }}
       artifact_name: unsigned-ios-ipa-${{ github.run_number }}
+      configuration: ${{ inputs.configuration }}
       release_candidate: false
     secrets:
       NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}

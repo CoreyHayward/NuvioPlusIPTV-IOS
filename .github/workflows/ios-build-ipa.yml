@@ -11,6 +11,11 @@ on:
         description: Actions artifact name
         required: true
         type: string
+      configuration:
+        description: Xcode build configuration
+        required: false
+        type: string
+        default: Release
       release_candidate:
         description: Require an App Store-compatible numeric version
         required: false
@@ -43,6 +48,7 @@ jobs:
       build_version: ${{ steps.metadata.outputs.build_version }}
     env:
       NUVIO_IOS_DISTRIBUTION: full
+      IOS_CONFIGURATION: ${{ inputs.configuration }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -68,6 +74,14 @@ jobs:
           RELEASE_CANDIDATE: ${{ inputs.release_candidate }}
         run: |
           set -euo pipefail
+          case "$IOS_CONFIGURATION" in
+            Debug|Release) ;;
+            *) echo "::error::Expected Debug or Release as the iOS build configuration."; exit 1 ;;
+          esac
+          if [[ "$RELEASE_CANDIDATE" == "true" && "$IOS_CONFIGURATION" != "Release" ]]; then
+            echo "::error::Release candidates require the Release build configuration."
+            exit 1
+          fi
           python3 - <<'PY'
           from pathlib import Path
           import os
@@ -153,10 +167,11 @@ jobs:
             -jobs 2 \
             -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \
-            -configuration Release \
+            -configuration "$IOS_CONFIGURATION" \
+            -sdk iphoneos \
             -destination 'generic/platform=iOS' \
             -derivedDataPath "$RUNNER_TEMP/ios-derived-data" \
-            CODE_SIGNING_ALLOWED=NO build
+            CODE_SIGNING_ALLOWED=NO CODE_SIGNING_REQUIRED=NO CODE_SIGN_IDENTITY= build
           python3 - <<'PY'
           from pathlib import Path
           import os
@@ -184,7 +199,7 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          app="$RUNNER_TEMP/ios-derived-data/Build/Products/Release-iphoneos/Nuvio.app"
+          app="$RUNNER_TEMP/ios-derived-data/Build/Products/${IOS_CONFIGURATION}-iphoneos/Nuvio.app"
           artifact_dir="$RUNNER_TEMP/unsigned-ios-artifact"
           ipa="$artifact_dir/Nuvio-full-unsigned-arm64.ipa"
           test -d "$app"
@@ -200,8 +215,18 @@ jobs:
             *" arm64 "*) ;;
             *) echo "::error::The app binary has no arm64 slice."; exit 1 ;;
           esac
+          widget_executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$widget/Info.plist")
+          widget_architectures=$(xcrun lipo -archs "$widget/$widget_executable")
+          case " $widget_architectures " in
+            *" arm64 "*) ;;
+            *) echo "::error::The widget binary has no arm64 slice."; exit 1 ;;
+          esac
           if /usr/bin/codesign -dv "$app" >/dev/null 2>&1; then
             echo "::error::The app unexpectedly has a code signature."
+            exit 1
+          fi
+          if /usr/bin/codesign -dv "$widget" >/dev/null 2>&1; then
+            echo "::error::The widget unexpectedly has a code signature."
             exit 1
           fi
 
