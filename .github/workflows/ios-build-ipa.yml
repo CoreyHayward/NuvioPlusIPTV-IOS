@@ -118,6 +118,7 @@ jobs:
       - name: Build full iOS app without signing
         shell: bash
         env:
+          GRADLE_OPTS: -Dfile.encoding=UTF-8
           NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
           NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
@@ -136,9 +137,10 @@ jobs:
           path = Path("gradle.properties")
           text = path.read_text()
           values = {
-              "org.gradle.jvmargs": "-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
+              # Kotlin/Native links in the Gradle daemon. Leave room for Xcode and macOS.
+              "org.gradle.jvmargs": "-Xmx9g -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
               "kotlin.daemon.jvmargs": "-Xmx5120M",
-              "org.gradle.workers.max": "3",
+              "org.gradle.workers.max": "1",
           }
           for key, value in values.items():
               pattern = rf"(?m)^{re.escape(key)}=.*$"
@@ -148,6 +150,7 @@ jobs:
           PY
           chmod +x gradlew
           xcodebuild -quiet \
+            -jobs 2 \
             -project iosApp/iosApp.xcodeproj \
             -scheme iosApp \
             -configuration Release \
