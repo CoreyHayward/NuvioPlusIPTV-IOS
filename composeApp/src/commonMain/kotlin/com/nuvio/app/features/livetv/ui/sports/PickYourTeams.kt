@@ -46,6 +46,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.Chip
 import com.nuvio.app.core.ui.DialogButton
 import com.nuvio.app.core.ui.DialogButtonStyle
@@ -83,8 +84,11 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun PickYourTeamsSheet(settings: SportsSettings, follows: SportsFollows, onDismiss: () -> Unit) {
     val repo = SportsRepository
+    // Rebuild when the data (tsdb) leagues arrive: on a fresh install they load after
+    // this sheet can already be open, and a settings-only snapshot would miss them.
+    val extraVersion by SportsCatalog.extraVersion.collectAsStateWithLifecycle()
     // Keep this order fixed while open: a follow toggle must not reorder search matches.
-    val leagues = remember(settings) {
+    val leagues = remember(settings, extraVersion) {
         val active = repo.activeLeagues(settings, follows).map { it.id }.toSet()
         SportsCatalog.ordered(settings)
             .filter { it.kind == LeagueKind.TEAMS && (it.espnPath != null || it.id.startsWith("tsdb/")) }

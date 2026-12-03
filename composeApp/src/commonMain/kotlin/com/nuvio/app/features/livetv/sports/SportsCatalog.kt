@@ -1,6 +1,9 @@
 package com.nuvio.app.features.livetv.sports
 
 import kotlin.concurrent.Volatile
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
 
 /**
  * Every league and sport the Sports page knows. ESPN's free feed covers most of them (scores,
@@ -408,9 +411,14 @@ object SportsCatalog {
         private set
     @Volatile private var extraById: Map<String, League> = emptyMap()
 
+    private val _extraVersion = MutableStateFlow(0)
+    /** Goes up when the data leagues arrive or change, so screens can rebuild league lists. */
+    val extraVersion: StateFlow<Int> = _extraVersion.asStateFlow()
+
     fun setExtra(list: List<League>) {
         extraById = list.associateBy { it.id }
         extra = list
+        _extraVersion.value = _extraVersion.value + 1
     }
 
     /** Every league, built in and from the data. */
