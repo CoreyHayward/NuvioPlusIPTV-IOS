@@ -69,8 +69,8 @@ internal object SyncParts {
         LiveTvKeys.calendarPlans, LiveTvKeys.calendarCountry,
     )
 
-    /** Always synced, whatever is switched off: the parental lock and the profile set-up marker. */
-    private val ALWAYS_KEYS = setOf(LiveTvKeys.parentalPin, LiveTvKeys.lockAdultContent, LiveTvKeys.lockLogins, "profile_seeded", LiveTvKeys.profileMatch)
+    /** Always synced, whatever is switched off: the parental lock and the profile set-up markers. */
+    private val ALWAYS_KEYS = setOf(LiveTvKeys.parentalPin, LiveTvKeys.lockAdultContent, LiveTvKeys.lockLogins, "profile_seeded", "profile_menu_seeded", LiveTvKeys.profileMatch)
 
     init {
         // Behavior and options became their own part: the first time, take the saved copy's values for it.
