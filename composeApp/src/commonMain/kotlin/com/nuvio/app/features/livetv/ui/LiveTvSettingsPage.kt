@@ -928,6 +928,14 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     onCheckedChange = { on -> update { it.copy(showNowLine = on) } },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.livetv_24_hour_clock),
+                    description = stringResource(Res.string.livetv_24_hour_clock_description),
+                    checked = settings.use24HourClock,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(use24HourClock = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
                 // Channel Name Cleanup's words (set on the TV app, synced) taken off group names too.
                 SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_clean_group_names),
