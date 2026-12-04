@@ -27,3 +27,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - On Demand Tidy View: switching Movies/Series while in a genre stays in that genre instead of going back to the main page; inside a genre the Movies/Series buttons only show when it has both, and never in a director (movies only)
 - On Demand: the page title stays on one line
 - Movie and series pages: Download in the ⋯ menu next to Play (a movie opens its downloadable sources, a series the episode picker)
+- Favorites: a favorite channel stays in Favorites (and the Home Favorites row) when you hide its group; hidden channels and parental-locked groups still keep it out
