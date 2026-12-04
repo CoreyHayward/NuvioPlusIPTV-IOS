@@ -17,6 +17,11 @@ on:
         required: true
         type: boolean
         default: false
+      allow_missing_tracking_client_ids:
+        description: Allow a release without Trakt, Simkl, or MDBList client IDs; sign-in for those services will be unavailable
+        required: true
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -96,6 +101,7 @@ jobs:
       ref: ${{ github.sha }}
       artifact_name: ios-release-ipa-${{ github.run_number }}
       release_candidate: true
+      allow_missing_tracking_client_ids: ${{ inputs.allow_missing_tracking_client_ids }}
     secrets:
       NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
       NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}

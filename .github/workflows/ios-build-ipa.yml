@@ -21,6 +21,11 @@ on:
         required: false
         type: boolean
         default: false
+      allow_missing_tracking_client_ids:
+        description: Permit an IPA without one or more Trakt, Simkl, or MDBList client IDs
+        required: false
+        type: boolean
+        default: false
     secrets:
       NUVIO_BACKEND_URL:
         required: true
@@ -55,6 +60,7 @@ jobs:
     env:
       NUVIO_IOS_DISTRIBUTION: full
       IOS_CONFIGURATION: ${{ inputs.configuration }}
+      ALLOW_MISSING_TRACKING_CLIENT_IDS: ${{ inputs.allow_missing_tracking_client_ids }}
     steps:
       - uses: actions/checkout@v4
         with:
@@ -168,6 +174,18 @@ jobs:
               exit 1
             fi
           done
+          if [[ "$ALLOW_MISSING_TRACKING_CLIENT_IDS" != "true" ]]; then
+            missing_tracking_ids=()
+            for name in TRAKT_CLIENT_ID SIMKL_CLIENT_ID MDBLIST_CLIENT_ID; do
+              if [ -z "${!name:-}" ]; then
+                missing_tracking_ids+=("$name")
+              fi
+            done
+            if (( ${#missing_tracking_ids[@]} > 0 )); then
+              echo "::error::Tracking client ID(s) are empty: ${missing_tracking_ids[*]}. Configure the matching repository secrets or explicitly allow missing tracking client IDs."
+              exit 1
+            fi
+          fi
           python3 - <<'PY'
           from pathlib import Path
           import os
