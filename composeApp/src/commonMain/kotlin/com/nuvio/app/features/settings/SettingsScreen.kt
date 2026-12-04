@@ -25,6 +25,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.gestures.stopScroll
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -291,6 +292,13 @@ fun SettingsScreen(
                 targetPage.name,
                 pageTitles.getValue(targetPage),
             )
+        }
+        val sharingLaunch by com.nuvio.app.features.sharing.SharingLaunch.pending.collectAsState()
+        LaunchedEffect(sharingLaunch) {
+            if (sharingLaunch) {
+                com.nuvio.app.features.sharing.SharingLaunch.pending.value = false
+                openPage(SettingsPage.Sharing)
+            }
         }
 
         fun navigateBack() {
@@ -605,7 +613,7 @@ private fun MobileSettingsScreen(
                 stickyHeader {
                     val previousPage = page.previousPage()
                     NuvioScreenHeader(
-                        title = if(page==SettingsPage.Sharing) sharingState.title else stringResource(page.titleRes),
+                        title = if(page==SettingsPage.Sharing) sharingState.title() else stringResource(page.titleRes),
                         onBack = previousPage?.let { { if(page==SettingsPage.Sharing && sharingState.busy) Unit else if(page==SettingsPage.Sharing && sharingState.canBack) sharingState.back() else onNavigateBack() } },
                     )
                 }
@@ -893,6 +901,13 @@ private fun TabletSettingsScreen(
         selectedCategory = page.category.name
         onPageChange(page)
     }
+    val sharingLaunch by com.nuvio.app.features.sharing.SharingLaunch.pending.collectAsState()
+    LaunchedEffect(sharingLaunch) {
+        if (sharingLaunch) {
+            com.nuvio.app.features.sharing.SharingLaunch.pending.value = false
+            openInlinePage(SettingsPage.Sharing)
+        }
+    }
 
     val saveableStateHolder = rememberSaveableStateHolder()
 
@@ -1004,7 +1019,7 @@ private fun TabletSettingsScreen(
                     item {
                         val previousPage = page.previousPage()
                         TabletPageHeader(
-                            title = if(page==SettingsPage.Sharing) sharingState.title else if (page == SettingsPage.Root) {
+                            title = if(page==SettingsPage.Sharing) sharingState.title() else if (page == SettingsPage.Root) {
                                 if (settingsSearchQuery.isBlank()) {
                                     stringResource(activeCategory.labelRes)
                                 } else {
