@@ -5,6 +5,7 @@ import com.nuvio.app.core.ui.LocalScreenActive
 import com.nuvio.app.core.ui.ScreenActivityEffect
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.interaction.DragInteraction
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
@@ -512,6 +513,21 @@ private fun AllEventsTab(
             .collect { prepared = it }
     }
     val ready = prepared?.forQuery(query)
+    val listState = rememberLazyListState()
+    var userStartedScrolling by remember {
+        mutableStateOf(listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
+    }
+    var initialReadyHandled by remember { mutableStateOf(false) }
+    LaunchedEffect(listState) {
+        listState.interactionSource.interactions.collect { interaction ->
+            if (interaction is DragInteraction.Start) userStartedScrolling = true
+        }
+    }
+    LaunchedEffect(ready != null) {
+        if (ready == null || initialReadyHandled) return@LaunchedEffect
+        initialReadyHandled = true
+        if (!userStartedScrolling && !listState.isScrollInProgress) listState.scrollToItem(0)
+    }
     val page = ready ?: emptySportsDayPage
     // Keep the existing filter choices available while the newly selected page is prepared.
     val sports = ready?.sports ?: prepared?.page?.sports.orEmpty()
@@ -577,6 +593,7 @@ private fun AllEventsTab(
         val empty = all.isEmpty()
         val pickedLeague = pick?.let { id -> sportLeagues.firstOrNull { it.id == id } }
         LazyColumn(
+            state = listState,
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = NuvioTokens.Space.s16, end = NuvioTokens.Space.s16, top = NuvioTokens.Space.s8, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
             verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
