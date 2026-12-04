@@ -100,6 +100,7 @@ import com.nuvio.app.features.livetv.sports.prepareSportsPages
 import com.nuvio.app.features.livetv.sports.SportsSettings
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_sports
 import nuvio.composeapp.generated.resources.livetv_sports_all_events
@@ -524,7 +525,18 @@ private fun AllEventsTab(
     val ready = prepared?.forQuery(query)
     val listState = rememberLazyListState()
     if (isIos) {
-        LaunchedEffect(scrollResetKey, listState) { listState.scrollToItem(0) }
+        var userStartedScrolling by remember(scrollResetKey) { mutableStateOf(false) }
+        val currentReady by rememberUpdatedState(ready)
+        val currentUserStartedScrolling by rememberUpdatedState(userStartedScrolling)
+        LaunchedEffect(scrollResetKey, listState) {
+            listState.interactionSource.interactions.collect { interaction ->
+                if (interaction is DragInteraction.Start) userStartedScrolling = true
+            }
+        }
+        LaunchedEffect(scrollResetKey, listState) {
+            snapshotFlow { currentReady != null }.first { it }
+            if (!currentUserStartedScrolling) listState.scrollToItem(0)
+        }
     } else {
         var userStartedScrolling by remember {
             mutableStateOf(listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
