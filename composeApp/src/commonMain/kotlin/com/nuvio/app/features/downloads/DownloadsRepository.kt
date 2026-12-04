@@ -138,7 +138,8 @@ object DownloadsRepository {
             ?.takeIf { it.isNotBlank() }
             ?: return DownloadEnqueueResult.MissingUrl
 
-        if (playlistSource == null && !sourceUrl.isSupportedDownloadUrl()) {
+        // A ClearKey file would be stored encrypted, with no keys to play it back.
+        if ((playlistSource == null && !sourceUrl.isSupportedDownloadUrl()) || stream.behaviorHints.clearKeys != null) {
             return DownloadEnqueueResult.UnsupportedFormat
         }
 
