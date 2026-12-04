@@ -5,6 +5,7 @@ import platform.Foundation.NSURL
 import platform.UIKit.UIApplication
 import platform.UIKit.UIApplicationOpenSettingsURLString
 import platform.UserNotifications.UNMutableNotificationContent
+import platform.UserNotifications.UNNotificationInterruptionLevelPassive
 import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
@@ -36,6 +37,8 @@ internal actual object SportsLivePlatform {
             setTitle(notice.title)
             setBody(notice.text)
             setUserInfo(notice.openUrl?.let { mapOf("deeplink" to it) } ?: emptyMap<Any?, Any>())
+            // This notification is the changing live-score row; goal alerts use their own requests.
+            setInterruptionLevel(UNNotificationInterruptionLevelPassive)
         }
         val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(
             timeInterval = 1.0,
