@@ -8,6 +8,8 @@ import nuvio.composeapp.generated.resources.livetv_subtitle_position
 import nuvio.composeapp.generated.resources.livetv_subtitle_position_description
 import nuvio.composeapp.generated.resources.livetv_subtitle_size
 import nuvio.composeapp.generated.resources.livetv_subtitle_size_description
+import nuvio.composeapp.generated.resources.livetv_24_hour_clock
+import nuvio.composeapp.generated.resources.livetv_24_hour_clock_description
 
 import androidx.compose.foundation.rememberScrollState
 import com.nuvio.app.features.livetv.record.RecordingOptimizationPlatform
