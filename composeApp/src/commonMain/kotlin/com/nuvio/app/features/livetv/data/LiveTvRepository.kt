@@ -211,24 +211,24 @@ internal object LiveTvRepository {
 
     /** "Hide Stray Entries" switched: the channel list is made again from the downloaded playlists. */
     fun rebuildChannelList() {
-        scope.launch { runCatching { mutex.withLock { rebuildLocked() } } }
+        scope.launch { runCatching { rebuild() } }
     }
 
     /** After a restore from Google Drive: rebuild from the new sources, downloading what's missing. */
     fun reloadAfterSync(changedPlaylists: Set<String> = emptySet()) {
         scope.launch {
-            runCatching { mutex.withLock {
-                changedPlaylists.forEach { id ->
-                    if (prefs.currentPlaylists().firstOrNull { it.id == id }?.isStalker == true) {
-                        StalkerGateway.sourceChanged(id)
-                        discardStalkerSnapshots(id)
-                        com.nuvio.app.features.livetv.ondemand.OnDemandRepository.sourceChanged(id)
-                    }
-                }
-                rebuildLocked()
-            } }
-            // Channels already on screen: the update that follows a sync isn't announced.
-            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = changedPlaylists, routine = _channels.value.isNotEmpty()) }
+            val stalkerIds = changedPlaylists.filterTo(HashSet()) { id ->
+                prefs.currentPlaylists().firstOrNull { it.id == id }?.isStalker == true
+            }
+            stalkerIds.forEach { id ->
+                StalkerGateway.sourceChanged(id)
+                com.nuvio.app.features.livetv.ondemand.OnDemandRepository.sourceChanged(id)
+            }
+            // Queue invalidation with the update instead of waiting for the repository lock
+            // before admission, which would miss the current batch's final matching boundary.
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false,
+                forceIds = changedPlaylists, routine = _channels.value.isNotEmpty(),
+                rebuildChannels = true, discardSources = stalkerIds) }
         }
     }
 
@@ -290,8 +290,7 @@ internal object LiveTvRepository {
             list.map { if (it.id == playlistId) it.copy(guidesOff = if (on) it.guidesOff - guideKey else it.guidesOff + guideKey) else it }
         }
         scope.launch {
-            runCatching { mutex.withLock { rebuildLocked() } }
-            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false) }
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, rebuildChannels = true) }
         }
     }
 
@@ -322,8 +321,7 @@ internal object LiveTvRepository {
     fun setGuideNameMatch(playlistId: String, on: Boolean) {
         prefs.updatePlaylists { list -> list.map { if (it.id == playlistId) it.copy(guideNameMatch = on) else it } }
         scope.launch {
-            runCatching { mutex.withLock { rebuildLocked() } }
-            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false) }
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, rebuildChannels = true) }
         }
     }
 
@@ -388,16 +386,15 @@ internal object LiveTvRepository {
             if (before != null && !before.sameConnection(source) && (before.isStalker || source.isStalker)) {
                 scope.launch { mutex.withLock { discardStalkerSnapshots(source.id) } }
             }
-            if (before?.liveEnabled == true) scope.launch { runCatching { mutex.withLock { rebuildLocked() } } }
+            if (before?.liveEnabled == true) scope.launch { runCatching { rebuild() } }
             return
         }
         val credentialsChanged = before == null || !before.sameConnection(source)
         scope.launch {
-            runCatching { mutex.withLock {
-                if (credentialsChanged && (before?.isStalker == true || source.isStalker)) discardStalkerSnapshots(source.id)
-                rebuildLocked()
-            } }
-            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = if (credentialsChanged) setOf(source.id) else emptySet()) }
+            val discard = if (credentialsChanged && (before?.isStalker == true || source.isStalker)) setOf(source.id) else emptySet()
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false,
+                forceIds = if (credentialsChanged) setOf(source.id) else emptySet(),
+                rebuildChannels = true, discardSources = discard) }
         }
     }
 
@@ -413,8 +410,7 @@ internal object LiveTvRepository {
         }
         if (liveIds.isEmpty()) return
         scope.launch {
-            runCatching { mutex.withLock { rebuildLocked() } }
-            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = liveIds) }
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, forceIds = liveIds, rebuildChannels = true) }
         }
     }
 
@@ -428,7 +424,7 @@ internal object LiveTvRepository {
                 }
             }
         }
-        if (changed) scope.launch { runCatching { mutex.withLock { rebuildLocked() } } }
+        if (changed) scope.launch { runCatching { rebuild() } }
         return changed
     }
 
@@ -452,7 +448,7 @@ internal object LiveTvRepository {
             val n = prefs.forgetDeletedPlaylists(prefs.currentPlaylists().mapTo(HashSet()) { it.id })
             if (n > 0) REPORT.add("Playlist deleted: took out $n saved settings for its channels and groups")
         }
-        scope.launch { runCatching { mutex.withLock { rebuildLocked() } } }
+        scope.launch { runCatching { rebuild() } }
     }
 
     private fun dropPlaylistNow(id: String) {
@@ -469,8 +465,7 @@ internal object LiveTvRepository {
         prefs.updatePlaylists { list -> list.map { if (it.id == id) it.copy(enabled = enabled) else it } }
         if (!enabled) dropPlaylistNow(id)
         scope.launch {
-            runCatching { mutex.withLock { rebuildLocked() } }
-            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false) }
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = false, rebuildChannels = true) }
         }
     }
 
@@ -483,7 +478,7 @@ internal object LiveTvRepository {
             m.add((i + delta).coerceIn(0, m.size), item)
             m
         }
-        scope.launch { runCatching { mutex.withLock { rebuildLocked() } } }
+        scope.launch { runCatching { rebuild() } }
     }
 
     fun addEpg(name: String, url: String, userAgent: String = ""): String {
@@ -510,8 +505,7 @@ internal object LiveTvRepository {
         prefs.updateEpgSources { list -> list.filterNot { it.id == id } }
         LiveTvFiles.delete(LiveTvDirs.EPG, "$id.xml")
         scope.launch {
-            runCatching { mutex.withLock { rebuildLocked() } }
-            runCatching { refreshInternal(forcePlaylists = false, forceEpg = true) }
+            runCatching { refreshInternal(forcePlaylists = false, forceEpg = true, rebuildChannels = true) }
         }
     }
 
@@ -559,15 +553,35 @@ internal object LiveTvRepository {
         _status.value = _status.value.copy(loading = loading, message = message, error = error, silent = routineRun)
     }
 
-    private suspend fun refreshInternal(forcePlaylists: Boolean, forceEpg: Boolean, forceIds: Set<String> = emptySet(), routine: Boolean = false) {
-        if (mutex.isLocked && !routine) REPORT.add("Update asked for: finishing the update already running first")
+    private suspend fun rebuild() {
+        refreshQueue.submit(GuideRefreshRequest(download = false, rebuildChannels = true, quiet = true))
+    }
+
+    private val refreshQueue = GuideRefreshQueue(scope) { initial, drain ->
         mutex.withLock {
-            // A scheduled check works without the progress line; an update you asked for (or a new playlist) shows it.
-            routineRun = routine
+            var request = drain()?.let(initial::merge) ?: initial
+            var forceRead = false
+            var routine = request.quiet
+            var firstError: String? = null
             val t0 = LiveTvClock.nowMs()
             REPORT.add(if (routine) "Update check started" else "Update started")
             try {
-                refreshBody(forcePlaylists, forceEpg, forceIds)
+                do {
+                    routine = routine && request.quiet
+                    routineRun = routine
+                    forceRead = forceRead || request.forceEpg
+                    request.discardSources.forEach { discardStalkerSnapshots(it) }
+                    if (request.rebuildChannels) rebuildLocked(matchGuide = false)
+                    routineRun = routine
+                    if (request.download) {
+                        val error = refreshBody(request.forcePlaylists, request.forceEpg, request.forceIds)
+                        if (firstError == null) firstError = error
+                    }
+                    val next = drain() ?: break
+                    REPORT.add("Update: queued changes included before matching the guide")
+                    request = next
+                } while (true)
+                finishGuideRefresh(forceRead, firstError)
                 REPORT.add("Update finished in ${(LiveTvClock.nowMs() - t0) / 1000} s")
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
@@ -578,7 +592,17 @@ internal object LiveTvRepository {
         }
     }
 
-    private suspend fun refreshBody(forcePlaylists: Boolean, forceEpg: Boolean, forceIds: Set<String>) {
+    private suspend fun refreshInternal(
+        forcePlaylists: Boolean, forceEpg: Boolean, forceIds: Set<String> = emptySet(),
+        routine: Boolean = false, rebuildChannels: Boolean = false, discardSources: Set<String> = emptySet(),
+    ) {
+        refreshQueue.submit(GuideRefreshRequest(
+            rebuildChannels = rebuildChannels, forcePlaylists = forcePlaylists,
+            forceEpg = forceEpg, forceIds = forceIds, quiet = routine, discardSources = discardSources,
+        ))
+    }
+
+    private suspend fun refreshBody(forcePlaylists: Boolean, forceEpg: Boolean, forceIds: Set<String>): String? {
         val settings = prefs.currentSettings()
         val now = LiveTvClock.nowMs()
         val playlists = prefs.currentPlaylists().filter { it.liveEnabled }
@@ -588,6 +612,7 @@ internal object LiveTvRepository {
         // from every playlist, but the message only names these.
         val newlyAdded = ArrayList<String>()
 
+        val playlistsT0 = LiveTvClock.nowMs()
         for (pl in playlists) {
             val file = playlistFile(pl.id)
             val exists = LiveTvFiles.exists(LiveTvDirs.PLAYLISTS, file)
@@ -633,6 +658,8 @@ internal object LiveTvRepository {
             buildChannels(adding)
         }
 
+        REPORT.add("Guide update: playlist downloads/channel preparation took ${LiveTvClock.nowMs() - playlistsT0} ms")
+        val guidesT0 = LiveTvClock.nowMs()
         val targets = collectEpgTargets()
         for (target in targets) {
             val file = epgFile(target.fileId)
@@ -686,11 +713,20 @@ internal object LiveTvRepository {
             })
         }
 
-        if (changed || forceEpg || forceIds.isNotEmpty() || EpgStore.fingerprint() != guideFingerprint(settings, targets)) {
+        REPORT.add("Guide update: guide downloads took ${LiveTvClock.nowMs() - guidesT0} ms")
+        return firstError
+    }
+
+    private suspend fun finishGuideRefresh(forceRead: Boolean, firstError: String?) {
+        val settings = prefs.currentSettings()
+        val targets = collectEpgTargets()
+        guideStoreError = null
+        if (forceRead || EpgStore.fingerprint() != guideFingerprint(settings, targets)) {
             setStatus(loading = true, message = "Matching guide data…")
-            guideStoreError = null
+            val t0 = LiveTvClock.nowMs()
             buildPrograms(settings, targets)
-        }
+            REPORT.add("Guide update: final matching/storage took ${LiveTvClock.nowMs() - t0} ms")
+        } else REPORT.add("Guide update: matching inputs unchanged; kept the stored guide")
         _status.value = LiveTvStatus(loading = false, loadedOnce = true, error = firstError ?: guideStoreError)
     }
 
@@ -700,7 +736,7 @@ internal object LiveTvRepository {
      * changed playlist or guide file): it stays there while the guide is matched again, so the
      * guide is never empty at start-up just because it's being brought up to date.
      */
-    private suspend fun rebuildLocked() {
+    private suspend fun rebuildLocked(matchGuide: Boolean = true) {
         // Channels already on screen (a rebuild after a change): reading the guide again isn't announced.
         val hadChannels = _channels.value.isNotEmpty()
         routineRun = hadChannels
@@ -708,6 +744,7 @@ internal object LiveTvRepository {
             val t0 = LiveTvClock.nowMs()
             buildChannels()
             if (!hadChannels) REPORT.add("Start-up: channels ready from the saved playlists: ${_channels.value.size} in ${LiveTvClock.nowMs() - t0} ms")
+            if (!matchGuide) return
             val settings = prefs.currentSettings()
             val targets = collectEpgTargets()
             val stored = runCatching { EpgStore.fingerprint() }.getOrNull()
@@ -1485,16 +1522,22 @@ internal object LiveTvRepository {
         return g.toSortedMap().entries.joinToString(";") { (id, set) -> id + "=" + set.sorted().joinToString(",") }.hashCode().toString()
     }
 
-    private fun targetStamp(t: EpgTarget): String =
-        "${t.fileId}:${LiveTvFiles.lastModified(LiveTvDirs.EPG, epgFile(t.fileId))}:${LiveTvFiles.size(LiveTvDirs.EPG, epgFile(t.fileId))}" +
-            (if (t.shiftMs != 0L) ":s=${t.shiftMs / MINUTE}" else "")
+    private fun targetStamp(t: EpgTarget): String {
+        val file = epgFile(t.fileId)
+        // Let the parser report a damaged feed while still importing the other guides.
+        val stamp = runCatching { LiveTvFiles.contentStamp(LiveTvDirs.EPG, file) }.getOrElse {
+            "unreadable:${LiveTvFiles.lastModified(LiveTvDirs.EPG, file)}:${LiveTvFiles.size(LiveTvDirs.EPG, file)}"
+        }
+        return "${t.fileId}:$stamp" + (if (t.shiftMs != 0L) ":s=${t.shiftMs / MINUTE}" else "")
+    }
 
     private fun guideFingerprint(settings: LiveTvSettings, targets: List<EpgTarget>): String {
-        val channels = _channels.value
-        var h = channels.size.toLong()
-        for (c in channels) h = h * 31 + c.key.hashCode() * 7L + (c.tvgId?.hashCode() ?: 0) * 3L + (c.tvgName?.hashCode() ?: 0) + c.name.hashCode() + c.tvgShiftMinutes
+        val h = guideChannelSignature(_channels.value)
         val overrides = prefs.currentUserState().epgOverrides
-        return "v$GUIDE_VERSION|$h|${overrides.hashCode()}|${settings.epgPastHours}|${settings.epgFutureDays}|" + targets.joinToString(",") { targetStamp(it) } +
+        // Listings are parsed into a rolling horizon. Even static XML needs another pass as
+        // later hours enter that horizon, at the chosen refresh interval (at most 12 hours).
+        val window = LiveTvClock.nowMs() / (settings.epgRefreshHours.coerceIn(1, 12) * HOUR)
+        return "v$GUIDE_VERSION|win=$window|$h|${overrides.hashCode()}|${settings.epgPastHours}|${settings.epgFutureDays}|" + targets.joinToString(",") { targetStamp(it) } +
             (guideUsersStamp()?.let { "|gu=$it" } ?: "") +
             (nameMatchOff().takeIf { it.isNotEmpty() }?.let { "|nm=" + it.sorted().joinToString(",") } ?: "")
     }

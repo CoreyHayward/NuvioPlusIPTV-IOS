@@ -44,7 +44,7 @@ class PlaylistStreamFormatRepositoryTest {
     private var baselineJobs = emptySet<Job>()
 
     @Before fun setup() {
-        mockkObject(LiveTvPreferences, LiveTvFiles)
+        mockkObject(LiveTvPreferences, LiveTvFiles, EpgStore)
         every { LiveTvPreferences.currentPlaylists() } answers { saved }
         every { LiveTvPreferences.currentEpgSources() } returns emptyList()
         every { LiveTvPreferences.currentSettings() } returns LiveTvSettings(playlistRefreshHours = 24, epgRefreshHours = 24)
@@ -62,8 +62,9 @@ class PlaylistStreamFormatRepositoryTest {
             guideRequests += firstArg<String>()
             false // Successfully checked but unchanged, as in the user's report.
         }
+        every { EpgStore.fingerprint() } returns null
         mockkObject(LiveTvRepository, recordPrivateCalls = true)
-        coEvery { LiveTvRepository["rebuildLocked"]() } coAnswers {
+        coEvery { LiveTvRepository["rebuildLocked"](any<Boolean>()) } coAnswers {
             rebuildStarted.complete(Unit)
             releaseRebuild.await()
         }
@@ -92,7 +93,7 @@ class PlaylistStreamFormatRepositoryTest {
                 owned.forEach { it.cancel() }
                 withTimeout(3_000) { owned.joinAll() }
             }
-        } finally { unmockkObject(LiveTvRepository, LiveTvFiles, LiveTvPreferences) }
+        } finally { unmockkObject(LiveTvRepository, LiveTvFiles, LiveTvPreferences, EpgStore) }
     }
 
     private fun changeAndRetire(format: String, afterWrite: () -> Unit = {}) = runBlocking {
@@ -116,7 +117,7 @@ class PlaylistStreamFormatRepositoryTest {
         operationStarted = true
         LiveTvRepository.setXtreamStreamFormat(format)
         assertTrue(scope.coroutineContext[Job]!!.children.none { it !in baselineJobs })
-        coVerify(exactly = 0) { LiveTvRepository["rebuildLocked"]() }
+        coVerify(exactly = 0) { LiveTvRepository["rebuildLocked"](any<Boolean>()) }
         assertTrue(providerRequests.isEmpty())
         assertTrue(guideRequests.isEmpty())
         assertEquals(0, addonRequests.get())
