@@ -30,6 +30,9 @@ enum class Sport(val label: String, val icon: String) {
     OTHER("More Sports", "🏅");
 
     /** Home team first with "v" (UK style) instead of away team first with "at" (US style). */
+    /** Scores are rare enough that each one is worth a pop-up (not basketball, where it would be every few seconds). */
+    val fewScores: Boolean get() = this == FOOTBALL || this == HOCKEY || this == AMERICAN_FOOTBALL || this == BASEBALL || this == RUGBY || this == LACROSSE
+
     val homeFirst: Boolean get() = this == FOOTBALL || this == RUGBY || this == CRICKET || this == AUSSIE_RULES || this == HANDBALL
 }
 

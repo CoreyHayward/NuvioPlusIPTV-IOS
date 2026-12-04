@@ -15,6 +15,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Sports
 - Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
+- While watching a game: no more score alerts for the game you're already watching (other games' alerts still come); goal pop-ups only in sports where a score is a big moment (soccer, hockey, American football, baseball, rugby, lacrosse), not every basket
 
 ## Other
 - New Settings › Profiles & Sync page on Android (by bArKEr): pick, setting by setting, whether it's the same for all profiles or just this one, and whether it syncs to your other devices; copy only chosen settings to other profiles. Setup Sync's switches now live there too (Live TV › Setup Sync links to it), and each opens to show the single settings inside. Every name on the page can now be translated
