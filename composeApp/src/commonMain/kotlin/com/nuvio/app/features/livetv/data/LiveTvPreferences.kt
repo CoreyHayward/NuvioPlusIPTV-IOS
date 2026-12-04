@@ -1,4 +1,8 @@
 package com.nuvio.app.features.livetv.data
+import kotlinx.serialization.json.*
+
+import com.nuvio.app.features.sharing.*
+
 
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.stalker.StalkerConfig
@@ -788,7 +792,7 @@ internal open class LiveTvPreferencesStore {
      * history and reminders stay each profile's own.
      */
     private fun my(key: String, id: Int = currentProfile, g: MatchGroups = groupsOf(_data.value)): String =
-        own(key, if (key in matchedKeys) g.owner(id) else id)
+        SharingLiveRouting.key(key,id,own(key,if(key in matchedKeys) g.owner(id) else id))
 
     /** Profile [id]'s own copy of [key]. */
     private fun own(key: String, id: Int): String = if (id <= 1) key else "${key}_p$id"
@@ -833,7 +837,8 @@ internal open class LiveTvPreferencesStore {
      * The stored data as profile [id] sees it: its own copies of the personal keys put in place
      * of the first profile's. A profile that hasn't been set up yet sees the first profile's.
      */
-    private fun profileView(p: Map<String, PrefValue>, id: Int): Map<String, PrefValue> {
+    private fun profileView(original: Map<String, PrefValue>, id: Int): Map<String, PrefValue> {
+        val p = sharingProject(original,id)
         if (id <= 1) return p
         val g = groupsOf(p)
         val seeded = p.bool(LiveTvKeys.seededKey(id)) == true || g.groupOf(id) != null
@@ -852,7 +857,6 @@ internal open class LiveTvPreferencesStore {
      */
     private fun withMyMenu(p: Map<String, PrefValue>, id: Int): Map<String, PrefValue> {
         val g = groupsOf(p)
-        if (g.owner(id) <= 1) return p
         var m: MutableMap<String, PrefValue>? = null
         fun mut(): MutableMap<String, PrefValue> = m ?: p.toMutableMap().also { m = it }
         menuBoolKeys.forEach { k -> p[my(k, id, g)]?.let { mut()[k] = it } }
@@ -1043,7 +1047,8 @@ internal open class LiveTvPreferencesStore {
     /** Takes out everything kept for profile [id] alone (its own copies and set-up markers). */
     fun forgetProfile(id: Int) {
         if (id <= 1) return
-        edit { p ->
+        editImported { p ->
+            p.keys.filter {it.endsWith("_p$id") || it.startsWith(SharingTransfer.PREFIX+"mobile_p$id/")}.forEach(p::remove)
             personalStringKeys.forEach { p.remove(own(it, id)) }
             personalSetKeys.forEach { p.remove(own(it, id)) }
             copiedCalendarKeys.forEach { p.remove(own(it, id)) }
@@ -1068,13 +1073,67 @@ internal open class LiveTvPreferencesStore {
         editDevice { it[LiveTvKeys.groupPlaylistTurnedOn] = true }
     }
 
+    private fun sharingEncoded(p: Map<String,PrefValue>,keys:Set<String>?=null): Map<String,kotlinx.serialization.json.JsonElement> = p.mapNotNull { (k,v) ->
+        if(keys!=null && k !in keys) return@mapNotNull null
+        val raw: Any = when(v) { is PrefValue.Bool -> v.value; is PrefValue.Int -> v.value; is PrefValue.Long -> v.value; is PrefValue.Str -> v.value; is PrefValue.StringSet -> v.value; else -> return@mapNotNull null }
+        k to SharingValue.encode(raw)
+    }.toMap()
+    private fun sharingDecoded(e: kotlinx.serialization.json.JsonElement): PrefValue? {
+        val o=e as? JsonObject ?: return null; val v=o["v"] ?: return null
+        return when(o["t"]?.jsonPrimitive?.content) {
+            "b" -> PrefValue.Bool(v.jsonPrimitive.boolean)
+            "i" -> PrefValue.Int(v.jsonPrimitive.int)
+            "l" -> PrefValue.Long(v.jsonPrimitive.long)
+            "str" -> PrefValue.Str(v.jsonPrimitive.content)
+            "s" -> PrefValue.StringSet(v.jsonArray.map { it.jsonPrimitive.content }.toSet())
+            else -> null
+        }
+    }
+    private fun sharingProject(raw: Map<String,PrefValue>,id: Int): Map<String,PrefValue> {
+        if(SharingPolicy.current.allProfiles.isEmpty() && SharingPolicy.current.individual.isEmpty()) return raw
+        val keys=SharingLiveRouting.keys(id)
+        if(keys.isEmpty()) return raw
+        val out=raw.toMutableMap(); val encoded=sharingEncoded(raw,keys)
+        val projected=SharingLiveMap.project(encoded,id)
+        for(key in encoded.keys + projected.keys) { val v=projected[key]?.let(::sharingDecoded); if(v==null) out.remove(key) else out[key]=v }
+        return out
+    }
+    internal fun sharingRead(profile: Int,fields: List<SharingField>): Map<String,kotlinx.serialization.json.JsonElement> {
+        if(fields.isEmpty()) return emptyMap()
+        val visible=sharingEncoded(withMyMenu(profileView(_data.value,profile),profile),fields.mapTo(HashSet()) {it.key})
+        return fields.groupBy {it.key}.flatMap { (key,group) -> SharingSnapshot.readMany(visible[key],group).entries.map {it.toPair()} }.toMap()
+    }
+    internal fun sharingWrite(profile: Int,fields: List<SharingField>,values: Map<String,kotlinx.serialization.json.JsonElement>,guard:()->Unit={},shared:Boolean=false) = editImported { p ->
+        guard()
+        for((key,group) in fields.groupBy { it.key }) {
+            val at=SharingLiveRouting.slot(key,profile,if(shared) SharingScope.ALL_PROFILES else SharingScope.THIS_PROFILE)
+            val old=sharingEncoded(p)[at]
+            val next=SharingSnapshot.patch(old,group,values)?.let(::sharingDecoded)
+            if(next==null) p.remove(at) else p[at]=next
+        }
+    }
+
     // ---------- editing ----------
 
     /** Changes the main store atomically and saves it. */
     fun edit(block: (MutableMap<String, PrefValue>) -> Unit) {
+        if (!SharingCatalog.byOwner["live"].orEmpty().any { it.defaultAllProfiles && SharingPolicy.current.isExplicit(it,currentProfile) }) {
+            editImported { updated -> block(updated); rememberChangedLayout(updated,_data.value) }
+            return
+        }
         editImported { updated ->
-            block(updated)
-            rememberChangedLayout(updated, _data.value)
+            val raw = updated.toMap()
+            val keys=SharingLiveRouting.keys(currentProfile)
+            val visible=sharingProject(raw,currentProfile)
+            val edited=visible.toMutableMap()
+            block(edited)
+            val routed=SharingLiveMap.route(sharingEncoded(raw,keys),sharingEncoded(visible,keys),sharingEncoded(edited,keys),currentProfile)
+            updated.clear();updated.putAll(edited)
+            for(key in keys) {
+                val value=routed[key]?.let(::sharingDecoded)
+                if(value==null) updated.remove(key) else updated[key]=value
+            }
+            rememberChangedLayout(updated, raw)
         }
     }
 
@@ -1227,7 +1286,7 @@ internal open class LiveTvPreferencesStore {
     fun currentEpgSources(): List<EpgSource> = LiveTvCodec.decodeEpgs(_data.value.str(LiveTvKeys.epgs))
     fun currentSettings(): LiveTvSettings = readSettings(withMyMenu(_data.value, currentProfile))
 
-    val settings: StateFlow<LiveTvSettings> = combine(_data, _profile) { p, id -> readSettings(withMyMenu(p, id)) }
+    val settings: StateFlow<LiveTvSettings> = combine(_data, _profile, SharingPolicy.state) { p, id, _ -> readSettings(withMyMenu(sharingProject(p,id), id)) }
         .distinctUntilChanged()
         .stateIn(scope, SharingStarted.Eagerly, LiveTvSettings())
 
