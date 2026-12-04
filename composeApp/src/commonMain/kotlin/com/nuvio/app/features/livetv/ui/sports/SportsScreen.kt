@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.ui.sports
 
+import com.nuvio.app.isIos
 import com.nuvio.app.features.livetv.ui.liveTvSideInsets
 import com.nuvio.app.core.ui.LocalScreenActive
 import com.nuvio.app.core.ui.ScreenActivityEffect
@@ -167,6 +168,10 @@ fun SportsScreen(
     }
     var tabIndex by rememberSaveable { mutableIntStateOf(if (follows.isEmpty) SportsTab.ALL.ordinal else SportsTab.MINE.ordinal) }
     val tab = SportsTab.entries[tabIndex.coerceIn(0, SportsTab.entries.lastIndex)]
+    var allEventsScrollResetKey by remember { mutableIntStateOf(0) }
+    LaunchedEffect(tab, screenActive) {
+        if (isIos && screenActive && tab == SportsTab.ALL) allEventsScrollResetKey++
+    }
     androidx.compose.runtime.SideEffect {
         if (tab == SportsTab.MINE) SportsWatchSelection.select(mine = true)
     }
@@ -229,7 +234,10 @@ fun SportsScreen(
             SportsSearchTab(known, follows, actions, searchQuery)
         } else when (tab) {
             SportsTab.MINE -> MySportsTab(known, follows, settings, matches, now, use24h, actions, onHighlights, onPick = { tabIndex = SportsTab.FOLLOWING.ordinal })
-            SportsTab.ALL -> AllEventsTab(events, known, follows, settings, matches, now, use24h, loading, actions, onHighlights)
+            SportsTab.ALL -> AllEventsTab(
+                events, known, follows, settings, matches, now, use24h, loading, actions, onHighlights,
+                scrollResetKey = allEventsScrollResetKey,
+            )
             SportsTab.FOLLOWING -> SportsFollowingTab(follows, settings, actions)
             SportsTab.NETWORKS -> SportsNetworksTab(actions)
         }
@@ -482,6 +490,7 @@ private fun AllEventsTab(
     loading: Boolean,
     actions: SportsActions,
     onHighlights: (SportsEvent) -> Unit,
+    scrollResetKey: Int,
 ) {
     val tokens = MaterialTheme.nuvio
     val repo = SportsRepository
@@ -514,19 +523,23 @@ private fun AllEventsTab(
     }
     val ready = prepared?.forQuery(query)
     val listState = rememberLazyListState()
-    var userStartedScrolling by remember {
-        mutableStateOf(listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
-    }
-    var initialReadyHandled by remember { mutableStateOf(false) }
-    LaunchedEffect(listState) {
-        listState.interactionSource.interactions.collect { interaction ->
-            if (interaction is DragInteraction.Start) userStartedScrolling = true
+    if (isIos) {
+        LaunchedEffect(scrollResetKey, listState) { listState.scrollToItem(0) }
+    } else {
+        var userStartedScrolling by remember {
+            mutableStateOf(listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
         }
-    }
-    LaunchedEffect(ready != null) {
-        if (ready == null || initialReadyHandled) return@LaunchedEffect
-        initialReadyHandled = true
-        if (!userStartedScrolling && !listState.isScrollInProgress) listState.scrollToItem(0)
+        var initialReadyHandled by remember { mutableStateOf(false) }
+        LaunchedEffect(listState) {
+            listState.interactionSource.interactions.collect { interaction ->
+                if (interaction is DragInteraction.Start) userStartedScrolling = true
+            }
+        }
+        LaunchedEffect(ready != null) {
+            if (ready == null || initialReadyHandled) return@LaunchedEffect
+            initialReadyHandled = true
+            if (!userStartedScrolling && !listState.isScrollInProgress) listState.scrollToItem(0)
+        }
     }
     val page = ready ?: emptySportsDayPage
     // Keep the existing filter choices available while the newly selected page is prepared.
