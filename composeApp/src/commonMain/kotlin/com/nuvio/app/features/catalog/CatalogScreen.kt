@@ -91,6 +91,9 @@ fun CatalogScreen(
         WatchedRepository.uiState
     }.collectAsStateWithLifecycle()
     val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
+    val keyedItems = remember(uiState.items) {
+        uiState.items.withDuplicateSafeLazyKeys { item -> item.stableKey() }
+    }
     val initialScrollPosition = remember(
         target,
         homeCatalogSettingsUiState.hideUnreleasedContent,
@@ -205,7 +208,7 @@ fun CatalogScreen(
                     }
                 } else {
                     items(
-                        items = uiState.items.withDuplicateSafeLazyKeys { item -> item.stableKey() },
+                        items = keyedItems,
                         key = { item -> item.lazyKey },
                     ) { keyedItem ->
                         val item = keyedItem.value

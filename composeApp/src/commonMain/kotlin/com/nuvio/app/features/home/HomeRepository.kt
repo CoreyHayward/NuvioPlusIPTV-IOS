@@ -160,16 +160,18 @@ object HomeRepository {
     }
 
     fun applyCurrentSettings() {
-        publishCurrentState(
-            isLoading = _uiState.value.isLoading,
-            requestKey = currentRequestKey,
-        )
-        ensureCollectionHeroFallback(
-            addons = AddonRepository.uiState.value.addons.enabledAddons(),
-            forceRefresh = false,
-            refreshSources = false,
-            requestKey = currentRequestKey,
-        )
+        scope.launch {
+            publishCurrentState(
+                isLoading = _uiState.value.isLoading,
+                requestKey = currentRequestKey,
+            )
+            ensureCollectionHeroFallback(
+                addons = AddonRepository.uiState.value.addons.enabledAddons(),
+                forceRefresh = false,
+                refreshSources = false,
+                requestKey = currentRequestKey,
+            )
+        }
     }
 
     fun clear() {
