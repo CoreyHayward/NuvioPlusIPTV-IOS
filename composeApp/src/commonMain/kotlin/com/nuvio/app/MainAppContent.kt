@@ -53,8 +53,10 @@ import androidx.navigation3.runtime.rememberSaveableStateHolderNavEntryDecorator
 import androidx.navigation3.ui.LocalNavAnimatedContentScope
 import androidx.navigation3.ui.NavDisplay
 import com.nuvio.app.core.ui.LocalPosterClickAnchor
+import com.nuvio.app.core.ui.LocalSystemVerticalBarPadding
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.collectMappedAsState
+import com.nuvio.app.core.ui.verticalBarPaddingForRoute
 import com.nuvio.app.navigation.PosterNavigationState
 import com.nuvio.app.navigation.posterNavigationEntry
 import com.nuvio.app.core.auth.AuthRepository
@@ -1706,6 +1708,8 @@ internal fun MainAppContent(
             ) {
             val verticalBarPadding = LocalVerticalBarPadding.current
             val drawsUnderVerticalBar = currentRoute.drawsUnderVerticalBar(selectedTab)
+            val routeVerticalBarPadding =
+                verticalBarPaddingForRoute(verticalBarPadding, drawsUnderVerticalBar)
             SharedTransitionLayout {
                 CompositionLocalProvider(
                     LocalOpenMultiview provides ::openMultiviewWith,
@@ -1713,13 +1717,14 @@ internal fun MainAppContent(
                     LocalPosterClickAnchor provides if (posterNavigationEnabled) posterNavigation::prepare else null,
                     LocalUseNativeNavigation provides useNativeNavigation,
                     LocalNativeNavigationBarHidden provides (currentRoute?.hidesNavigationBar == true),
-                    LocalVerticalBarPadding provides if (drawsUnderVerticalBar) verticalBarPadding else PaddingValues(),
+                    LocalVerticalBarPadding provides routeVerticalBarPadding.routeLocalPadding,
+                    LocalSystemVerticalBarPadding provides routeVerticalBarPadding.systemInsetPadding,
                 ) {
                 NavDisplay(
                     backStack = navBackStack,
                     modifier = Modifier
                         .fillMaxSize()
-                        .padding(if (drawsUnderVerticalBar) PaddingValues() else verticalBarPadding),
+                        .padding(routeVerticalBarPadding.parentPadding),
                     onBack = { navController.popBackStack() },
                     entryDecorators = listOf(
                         rememberSaveableStateHolderNavEntryDecorator<NavKey>(),
@@ -2657,7 +2662,7 @@ internal fun MainAppContent(
         }
 }
 
-private fun AppRoute?.drawsUnderVerticalBar(selectedTab: AppScreenTab): Boolean =
+internal fun AppRoute?.drawsUnderVerticalBar(selectedTab: AppScreenTab): Boolean =
     when (this) {
         is DetailRoute, is StreamRoute, is PlayerRoute -> true
         is TabsRoute -> selectedTab == AppScreenTab.Home || selectedTab == AppScreenTab.Library
