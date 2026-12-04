@@ -17,6 +17,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
 
 ## Other
+- New Settings › Profiles & Sync page on Android (by bArKEr): pick, setting by setting, whether it's the same for all profiles or just this one, and whether it syncs to your other devices; copy only chosen settings to other profiles. Setup Sync's switches now live there too (Live TV › Setup Sync links to it), and each opens to show the single settings inside. Every name on the page can now be translated
 - Calendar: one Calendar now. Nuvio's Calendar button (in the Library) opens the same Calendar as Live TV's, with Nuvio's look: Agenda (date down the left, that day's shows, movies and games beside it), Week, and Month (each day shows a picture of what's out, today in an accent circle, "+2" for more). Upcoming / Airing today / Recently aired / Following and the filters all stay
 - Calendar follows the same shows as Nuvio's own Calendar (your Trakt, Simkl and MDBList lists too; shows put on hold or dropped are left out); shows TVmaze doesn't know (anime and more) get their dates from your add-ons; premieres use Nuvio's badges
 - Calendar's Following tab shows every show followed for you as well as your bells, each marked with why (Watching, Library, Your lists)

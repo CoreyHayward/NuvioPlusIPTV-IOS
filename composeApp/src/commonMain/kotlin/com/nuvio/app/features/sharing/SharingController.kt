@@ -95,6 +95,6 @@ internal object SharingController: SharingValues {
         check(activeProfile==1) {"Open the main profile to copy settings."}
         var expected=SharingPolicy.current.revision
         copier.apply(preview,SharingPolicy.current) { next -> SharingPolicy.save(next,expected); expected=SharingPolicy.current.revision }
-        message.value="Settings copied. Other settings and watch history were kept."
+        message.value=SharingMessages.COPIED
     }
 }
