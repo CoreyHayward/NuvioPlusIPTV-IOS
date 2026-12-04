@@ -17,6 +17,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
 
 ## Other
+- Calendar: one Calendar now. Nuvio's Calendar button (in the Library) opens the same Calendar as Live TV's, with Nuvio's look: Agenda (date down the left, that day's shows, movies and games beside it), Week, and Month (each day shows a picture of what's out, today in an accent circle, "+2" for more). Upcoming / Airing today / Recently aired / Following and the filters all stay
+- Calendar follows the same shows as Nuvio's own Calendar (your Trakt, Simkl and MDBList lists too; shows put on hold or dropped are left out); shows TVmaze doesn't know (anime and more) get their dates from your add-ons; premieres use Nuvio's badges
+- Calendar's Following tab shows every show followed for you as well as your bells, each marked with why (Watching, Library, Your lists)
 - Updated to Nuvio Mobile 1.1.0-beta.5 (everything new in Nuvio's own updates beta.4 and beta.5 comes along)
 - On Demand Tidy View: only shows its own rows and folders now (the playlist groups no longer appear underneath); if there's nothing to tidy, a "Turn off Tidy View" button shows instead
 - On Demand Tidy View: switching Movies/Series while in a genre stays in that genre instead of going back to the main page; inside a genre the Movies/Series buttons only show when it has both, and never in a director (movies only)
