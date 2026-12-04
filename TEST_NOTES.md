@@ -14,6 +14,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Faster and lighter
 
 ## Sports
+- Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
 
 ## Other
 - On Demand Tidy View: only shows its own rows and folders now (the playlist groups no longer appear underneath); if there's nothing to tidy, a "Turn off Tidy View" button shows instead
