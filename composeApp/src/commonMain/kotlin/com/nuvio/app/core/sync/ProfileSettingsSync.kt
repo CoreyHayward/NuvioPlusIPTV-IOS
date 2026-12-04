@@ -1,4 +1,6 @@
 package com.nuvio.app.core.sync
+import kotlinx.serialization.json.*
+
 
 import co.touchlab.kermit.Logger
 import com.nuvio.app.core.auth.AuthRepository
@@ -205,6 +207,7 @@ object ProfileSettingsSync {
         sourceProfileId: Int,
         targetProfileId: Int,
         copyProviderCredentials: Boolean = false,
+        matchOnly: Boolean = false,
     ): Result<Unit> {
         ensureRepositoriesLoaded()
         return syncMutex.withLock {
@@ -216,6 +219,17 @@ object ProfileSettingsSync {
 
                 val authState = AuthRepository.state.value
                 val signedIn = authState is AuthState.Authenticated && !authState.isAnonymous
+
+                if(matchOnly) {
+                    val account=AuthRepository.state.value
+                    val source=exportSettingsBlobFor(sourceProfileId)
+                    check(account==AuthRepository.state.value) { "The account changed during matching." }
+                    applyBlobToStorageFor(targetProfileId,source,sourceProfileId)
+                    if(ProfileRepository.activeProfileId==targetProfileId) com.nuvio.app.features.sharing.SharingController.reloadActive()
+                    LiveTvPreferences.platformSettingsChanged()
+                    if(signedIn) pushToRemoteLocked(targetProfileId,source,sourceProfileId)
+                    return@withLock Result.success(Unit)
+                }
 
                 val targetBlob = if (signedIn) {
                     isServerSyncInFlight = true
@@ -372,8 +386,13 @@ object ProfileSettingsSync {
      * The repositories pick the new settings up when that profile is next used. This is the
      * storage half of [applyRemoteBlob], which also reloads the live repositories.
      */
-    private fun applyBlobToStorageFor(profileId: Int, blob: MobileProfileSettingsBlob) {
-        ProfileScopedKey.withProfile(profileId) {
+    private fun applyBlobToStorageFor(profileId:Int,incoming:MobileProfileSettingsBlob,matchSource:Int?=null) {
+        val transaction=com.nuvio.app.features.sharing.SharingTransactions.begin()
+        try { ProfileScopedKey.withProfile(profileId) {
+            val remote=json.encodeToJsonElement(MobileProfileSettingsBlob.serializer(),incoming).jsonObject
+            val local=json.encodeToJsonElement(MobileProfileSettingsBlob.serializer(),exportSettingsBlobFromStorage()).jsonObject
+            val filtered=JsonObject(remote+("features" to com.nuvio.app.features.sharing.SharingTransfer.core(remote.getValue("features").jsonObject,local.getValue("features").jsonObject,profileId,sourceProfile=matchSource,respectDeviceSync=matchSource==null)))
+            val blob=json.decodeFromJsonElement(MobileProfileSettingsBlob.serializer(),filtered)
             ThemeSettingsStorage.replaceFromSyncPayload(blob.features.themeSettings)
 
             PosterCardStyleStorage.savePayload(blob.features.posterCardStyleSettingsPayload)
@@ -450,7 +469,7 @@ object ProfileSettingsSync {
                     ),
                 ),
             )
-        }
+        } } finally { com.nuvio.app.features.sharing.SharingTransactions.finish(transaction) }
     }
 
     /** Copies API keys the target doesn't have yet (signed-out copy; signed in, the server does this). */
@@ -513,7 +532,7 @@ object ProfileSettingsSync {
                     val group = runCatching { LiveTvPreferences.profileMatchGroups.first() }.getOrNull()
                         ?.firstOrNull { profileId in it } ?: return@collect
                     (group - profileId).forEach { other ->
-                        copyProfileSetup(profileId, other, copyProviderCredentials = false)
+                        copyProfileSetup(profileId, other, copyProviderCredentials = false, matchOnly = true)
                             .onFailure { error ->
                                 log.w(error) { "Could not match profile $other to $profileId" }
                             }
@@ -567,11 +586,20 @@ object ProfileSettingsSync {
         }
     }
 
-    private suspend fun pushToRemoteLocked(profileId: Int, blob: MobileProfileSettingsBlob) {
+    private suspend fun pushToRemoteLocked(profileId: Int, blob: MobileProfileSettingsBlob,matchSource:Int?=null) {
+        val sharingStamp=com.nuvio.app.features.sharing.SharingTransactions.snapshot()
+        val policyRevision=com.nuvio.app.features.sharing.SharingPolicy.current.revision
+        val account=com.nuvio.app.core.auth.AuthRepository.state.value
+        val pullParams=buildJsonObject { put("p_profile_id",profileId); put("p_platform",MOBILE_SYNC_PLATFORM) }
+        val previous=SupabaseProvider.client.postgrest.rpc("sync_pull_profile_settings_blob",pullParams).decodeList<SettingsBlobResponse>().firstOrNull()?.settingsJson
+        check(policyRevision==com.nuvio.app.features.sharing.SharingPolicy.current.revision && account==com.nuvio.app.core.auth.AuthRepository.state.value) { "Sharing choices changed during sync." }
+        val local=json.encodeToJsonElement(MobileProfileSettingsBlob.serializer(),blob).jsonObject
+        val merged=JsonObject((previous.orEmpty()+local)+( "features" to com.nuvio.app.features.sharing.SharingTransfer.core(local.getValue("features").jsonObject,previous?.get("features")?.jsonObject ?: JsonObject(emptyMap()),profileId,true,sourceProfile=matchSource)))
+        com.nuvio.app.features.sharing.SharingTransactions.verify(sharingStamp)
         val params = buildJsonObject {
             put("p_profile_id", profileId)
             put("p_platform", MOBILE_SYNC_PLATFORM)
-            put("p_settings_json", json.encodeToJsonElement(MobileProfileSettingsBlob.serializer(), blob))
+            put("p_settings_json", merged)
             putSyncOriginClientId()
         }
         SupabaseProvider.client.postgrest.rpc("sync_push_profile_settings_blob", params)
@@ -617,7 +645,14 @@ object ProfileSettingsSync {
         )
     }
 
-    private fun applyRemoteBlob(blob: MobileProfileSettingsBlob) {
+    private fun applyRemoteBlob(incoming: MobileProfileSettingsBlob) {
+        val sharingTransaction=com.nuvio.app.features.sharing.SharingTransactions.begin()
+        try {
+
+        val current=json.encodeToJsonElement(MobileProfileSettingsBlob.serializer(),exportSettingsBlob()).jsonObject
+        val remote=json.encodeToJsonElement(MobileProfileSettingsBlob.serializer(),incoming).jsonObject
+        val filtered=JsonObject(remote+ ("features" to com.nuvio.app.features.sharing.SharingTransfer.core(remote.getValue("features").jsonObject,current.getValue("features").jsonObject,ProfileRepository.activeProfileId)))
+        val blob=json.decodeFromJsonElement(MobileProfileSettingsBlob.serializer(),filtered)
         ThemeSettingsStorage.replaceFromSyncPayload(blob.features.themeSettings)
         ThemeSettingsRepository.onProfileChanged()
 
@@ -695,6 +730,8 @@ object ProfileSettingsSync {
         TraktCommentsSettings.onProfileChanged()
 
         EpisodeReleaseNotificationsRepository.applyFromSyncEnabled(blob.features.notificationsSettings.episodeReleaseAlertsEnabled)
+
+        } finally { com.nuvio.app.features.sharing.SharingTransactions.finish(sharingTransaction) }
     }
 
     private fun ensureRepositoriesLoaded() {

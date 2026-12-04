@@ -1,0 +1,4 @@
+<resources>
+ <string name="settings_sharing_title">Sharing &amp; profiles</string>
+ <string name="settings_sharing_description">Share individual settings or copy them to another profile.</string>
+</resources>
