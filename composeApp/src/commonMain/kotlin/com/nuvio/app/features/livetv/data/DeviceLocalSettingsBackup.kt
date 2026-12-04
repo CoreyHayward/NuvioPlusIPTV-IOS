@@ -125,7 +125,12 @@ internal fun LiveTvPreferencesStore.withDeviceSettingsBackup(data: JsonObject): 
         settings.recordingKeepDays.takeIf { it == confirmed } ?: 0)
 }
 
-internal fun LiveTvPreferencesStore.exportForBackup(): JsonObject = withDeviceSettingsBackup(exportForSync())
+internal fun LiveTvPreferencesStore.exportForBackup():JsonObject {
+    val stamp=com.nuvio.app.features.sharing.SharingTransactions.snapshot()
+    val result=withDeviceSettingsBackup(JsonObject(exportForSync()+ (com.nuvio.app.features.sharing.SharingBackup.KEY to com.nuvio.app.features.sharing.SharingBackup.encode(com.nuvio.app.features.sharing.SharingPlatform.export(true)))))
+    com.nuvio.app.features.sharing.SharingTransactions.verify(stamp)
+    return result
+}
 
 internal fun LiveTvPreferencesStore.importFromBackup(data: JsonObject, applyVpnBackup: Boolean = true): Set<String> =
     importFromSync(data, applyVpnBackup, restoreDeviceSettings = true)

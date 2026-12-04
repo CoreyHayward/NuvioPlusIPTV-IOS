@@ -530,12 +530,14 @@ private fun MobileSettingsScreen(
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
 ) {
+    val sharingState=rememberSharingUiState(page==SettingsPage.Sharing)
     val saveableStateHolder = rememberSaveableStateHolder()
     saveableStateHolder.SaveableStateProvider(page.name) {
         var settingsSearchQuery by rememberSaveable { mutableStateOf("") }
         var rootSearchVisible by rememberSaveable { mutableStateOf(false) }
         var rootSearchRevealAnimating by rememberSaveable { mutableStateOf(false) }
-        val listState = rememberLazyListState()
+        val sharingLists=remember { mutableMapOf<String,androidx.compose.foundation.lazy.LazyListState>() }
+        val listState = if(page==SettingsPage.Sharing) remember(sharingState.route) {sharingLists.getOrPut(sharingState.route) {androidx.compose.foundation.lazy.LazyListState()}} else rememberLazyListState()
         ScreenActivityEffect(listState) { screenActive ->
             if (!screenActive) listState.stopScroll()
         }
@@ -603,8 +605,8 @@ private fun MobileSettingsScreen(
                 stickyHeader {
                     val previousPage = page.previousPage()
                     NuvioScreenHeader(
-                        title = stringResource(page.titleRes),
-                        onBack = previousPage?.let { { onNavigateBack() } },
+                        title = if(page==SettingsPage.Sharing) sharingState.title else stringResource(page.titleRes),
+                        onBack = previousPage?.let { { if(page==SettingsPage.Sharing && sharingState.busy) Unit else if(page==SettingsPage.Sharing && sharingState.canBack) sharingState.back() else onNavigateBack() } },
                     )
                 }
             } else {
@@ -642,6 +644,7 @@ private fun MobileSettingsScreen(
                         )
                     }
                 }
+                SettingsPage.Sharing -> sharingSettingsContent(sharingState,isTablet=false)
                 SettingsPage.Account -> accountSettingsContent(
                     isTablet = false,
                 )
@@ -874,6 +877,7 @@ private fun TabletSettingsScreen(
     onCollectionsClick: () -> Unit = {},
     onWatchPartyClick: () -> Unit = {},
 ) {
+    val sharingState=rememberSharingUiState(page==SettingsPage.Sharing)
     var selectedCategory by rememberSaveable { mutableStateOf(SettingsCategory.Look.name) }
     val activeCategory = settingsCategoryForName(selectedCategory)
     val statusBarPadding = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
@@ -952,7 +956,8 @@ private fun TabletSettingsScreen(
                 }
             }
 
-            val listState = rememberLazyListState()
+            val sharingLists=remember { mutableMapOf<String,androidx.compose.foundation.lazy.LazyListState>() }
+    val listState = if(page==SettingsPage.Sharing) remember(sharingState.route) {sharingLists.getOrPut(sharingState.route) {androidx.compose.foundation.lazy.LazyListState()}} else rememberLazyListState()
             ScreenActivityEffect(listState) { screenActive ->
                 if (!screenActive) listState.stopScroll()
             }
@@ -999,7 +1004,7 @@ private fun TabletSettingsScreen(
                     item {
                         val previousPage = page.previousPage()
                         TabletPageHeader(
-                            title = if (page == SettingsPage.Root) {
+                            title = if(page==SettingsPage.Sharing) sharingState.title else if (page == SettingsPage.Root) {
                                 if (settingsSearchQuery.isBlank()) {
                                     stringResource(activeCategory.labelRes)
                                 } else {
@@ -1009,7 +1014,7 @@ private fun TabletSettingsScreen(
                                 stringResource(page.titleRes)
                             },
                             showBack = previousPage != null,
-                            onBack = onNavigateBack,
+                            onBack = { if(page==SettingsPage.Sharing && sharingState.busy) Unit else if(page==SettingsPage.Sharing && sharingState.canBack) sharingState.back() else onNavigateBack() },
                         )
                     }
                 }
@@ -1045,6 +1050,7 @@ private fun TabletSettingsScreen(
                             )
                         }
                     }
+                    SettingsPage.Sharing -> sharingSettingsContent(sharingState,isTablet=true)
                     SettingsPage.Account -> accountSettingsContent(
                         isTablet = true,
                     )
