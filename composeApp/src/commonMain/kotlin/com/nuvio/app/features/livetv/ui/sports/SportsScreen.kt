@@ -524,7 +524,16 @@ private fun AllEventsTab(
     val ready = prepared?.forQuery(query)
     val listState = rememberLazyListState()
     if (isIos) {
-        LaunchedEffect(scrollResetKey, listState) { listState.scrollToItem(0) }
+        var userStartedScrolling by remember(scrollResetKey) { mutableStateOf(false) }
+        val currentUserStartedScrolling by rememberUpdatedState(userStartedScrolling)
+        LaunchedEffect(scrollResetKey, listState) {
+            listState.interactionSource.interactions.collect { interaction ->
+                if (interaction is DragInteraction.Start) userStartedScrolling = true
+            }
+        }
+        LaunchedEffect(scrollResetKey, listState, ready, loading) {
+            if (ready != null && !loading && !currentUserStartedScrolling) listState.scrollToItem(0)
+        }
     } else {
         var userStartedScrolling by remember {
             mutableStateOf(listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 0)
