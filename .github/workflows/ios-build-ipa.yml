@@ -28,6 +28,12 @@ on:
         required: true
       LIVETV_APP_KEY:
         required: true
+      TRAKT_CLIENT_ID:
+        required: false
+      SIMKL_CLIENT_ID:
+        required: false
+      MDBLIST_CLIENT_ID:
+        required: false
     outputs:
       app_version:
         description: CFBundleShortVersionString read from Version.xcconfig
@@ -151,6 +157,9 @@ jobs:
           NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
           NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+          MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
         run: |
           set -euo pipefail
           for name in NUVIO_SUPABASE_URL NUVIO_SUPABASE_ANON_KEY LIVETV_APP_KEY; do
@@ -224,6 +233,9 @@ jobs:
               ("SupabaseConfig.kt", "URL", "NUVIO_SUPABASE_URL"),
               ("SupabaseConfig.kt", "ANON_KEY", "NUVIO_SUPABASE_ANON_KEY"),
               ("UpdateConfig.kt", "APP_KEY", "LIVETV_APP_KEY"),
+              ("TraktConfig.kt", "CLIENT_ID", "TRAKT_CLIENT_ID"),
+              ("SimklConfig.kt", "CLIENT_ID", "SIMKL_CLIENT_ID"),
+              ("MdbListConfig.kt", "CLIENT_ID", "MDBLIST_CLIENT_ID"),
           ]
           for filename, constant, env_name in expected:
               matches = list(root.rglob(filename))
@@ -232,7 +244,7 @@ jobs:
               match = re.search(rf'const val {constant} = "(.*?)"', matches[0].read_text())
               if not match or match.group(1) != os.environ[env_name]:
                   sys.exit(f"Generated {filename}.{constant} does not match {env_name}.")
-          print("Required app settings reached generated runtime config.")
+          print("Configured app settings reached generated runtime config.")
           PY
 
       - name: Package and validate unsigned IPA

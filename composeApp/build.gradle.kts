@@ -47,6 +47,15 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     abstract val tmdbApiKey: Property<String>
 
     @get:Input
+    abstract val traktClientId: Property<String>
+
+    @get:Input
+    abstract val simklClientId: Property<String>
+
+    @get:Input
+    abstract val mdblistClientId: Property<String>
+
+    @get:Input
     abstract val testBuild: Property<Boolean>
 
     @get:Input
@@ -110,7 +119,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.trakt
                 |
                 |object TraktConfig {
-                |    const val CLIENT_ID = "${props.getProperty("TRAKT_CLIENT_ID", "")}" 
+                |    const val CLIENT_ID = "${traktClientId.get()}"
                 |    const val CLIENT_SECRET = "${props.getProperty("TRAKT_CLIENT_SECRET", "")}" 
                 |    const val REDIRECT_URI = "${props.getProperty("TRAKT_REDIRECT_URI", "http://localhost:8765/trakt")}" 
                 |}
@@ -125,7 +134,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.simkl
                 |
                 |object SimklConfig {
-                |    const val CLIENT_ID = "${props.getProperty("SIMKL_CLIENT_ID", "")}"
+                |    const val CLIENT_ID = "${simklClientId.get()}"
                 |    const val REDIRECT_URI = "${props.getProperty("SIMKL_REDIRECT_URI", "")}"
                 |    const val APP_NAME = "${props.getProperty("SIMKL_APP_NAME", "nuvio")}"
                 |}
@@ -140,7 +149,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
                 |package com.nuvio.app.features.mdblist
                 |
                 |object MdbListConfig {
-                |    const val CLIENT_ID = "${props.getProperty("MDBLIST_CLIENT_ID", "")}"
+                |    const val CLIENT_ID = "${mdblistClientId.get()}"
                 |}
                 """.trimMargin()
             )
@@ -374,6 +383,9 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL"))
     sentryDsn.set(runtimeConfigValue("SENTRY_DSN"))
     tmdbApiKey.set(runtimeConfigValue("TMDB_API_KEY"))
+    traktClientId.set(runtimeConfigValue("TRAKT_CLIENT_ID"))
+    simklClientId.set(runtimeConfigValue("SIMKL_CLIENT_ID"))
+    mdblistClientId.set(runtimeConfigValue("MDBLIST_CLIENT_ID"))
     // Test builds (-Pnuvio.app.testBuild=true) update themselves from the private test service; the key is
     // only ever put into a test build.
     val isTestBuild = providers.gradleProperty("nuvio.app.testBuild").orNull == "true"
