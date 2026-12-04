@@ -169,7 +169,8 @@ internal object LiveTvViewState {
 
         val sections = ArrayList<LiveGroupSection>()
         if (s.showFavoritesGroup && favorites.isNotEmpty()) {
-            sections += LiveGroupSection(ChannelGroup(ChannelGroup.FAVORITES, "Favorites", favorites.size, special = true), sorted(favorites))
+            // Favorites always show in your own order — if you move a channel, it moves.
+            sections += LiveGroupSection(ChannelGroup(ChannelGroup.FAVORITES, "Favorites", favorites.size, special = true), favorites)
         }
         if (s.showRecentGroup && recent.isNotEmpty()) {
             sections += LiveGroupSection(ChannelGroup(ChannelGroup.RECENT, "Recently watched", recent.size, special = true), recent)
@@ -179,11 +180,12 @@ internal object LiveTvViewState {
         val custom = user.customGroups.filter { it.id !in user.hiddenGroups }
         custom.forEach { g ->
             if (g.id in lockedIds) { regular += LiveGroupSection(ChannelGroup(g.id, g.name, 0, locked = true), emptyList()); return@forEach }
-            val list = sorted(g.channelKeys.mapNotNull { spot ->
+            // Your own groups keep your order too, so Move up/down always shows.
+            val list = g.channelKeys.mapNotNull { spot ->
                 pool[ChannelPlacement.baseKeyOf(spot)]
                     ?.takeIf { it.groupId !in lockedIds && it.groupId !in hiddenLocked }
                     ?.let { placedChannel(it, spot, user) }
-            }.filter { it.key !in user.hiddenChannels })
+            }.filter { it.key !in user.hiddenChannels }
             regular += LiveGroupSection(ChannelGroup(g.id, g.name, list.size), list)
         }
         // Locked playlist groups keep their place in the list, with nothing inside until unlocked.
