@@ -927,14 +927,14 @@ private struct DetailDestinationView: View {
                     coordinator: coordinator,
                     appCoordinator: appCoordinator
                 )
-                .ignoresSafeArea(.all, edges: [.horizontal, .bottom])
+                .ignoresSafeArea(.container, edges: .bottom)
             } else {
                 DetailComposeView(
                     route: wrapper.route,
                     coordinator: coordinator,
                     appCoordinator: appCoordinator
                 )
-                .ignoresSafeArea(.all)
+                .ignoresSafeArea(.container, edges: [.top, .bottom])
             }
 
             if showsReadabilityFade {
