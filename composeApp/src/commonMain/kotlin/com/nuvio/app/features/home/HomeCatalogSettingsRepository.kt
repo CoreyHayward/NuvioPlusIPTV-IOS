@@ -7,7 +7,7 @@ import com.nuvio.app.features.collection.CollectionRepository
 import com.nuvio.app.features.servers.ServerCatalog
 import com.nuvio.app.features.servers.ServerRepository
 import kotlinx.atomicfu.atomic
-import kotlinx.coroutines.runBlocking
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -15,6 +15,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.encodeToString
 import kotlinx.serialization.json.Json
+import kotlinx.coroutines.withContext
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.getString
 
@@ -145,32 +146,41 @@ object HomeCatalogSettingsRepository {
         _uiState.value = HomeCatalogSettingsUiState()
     }
 
-    fun syncCatalogs(addons: List<ManagedAddon>) {
+    suspend fun syncCatalogs(addons: List<ManagedAddon>): List<HomeCatalogDefinition> {
         ensureLoaded()
         val collections = CollectionRepository.collections.value
         val syncInput = CatalogSyncInput(addons, collections, Locale.current.toLanguageTag(), ServerRepository.uiState.value.revision)
-        if (lastCatalogSync == syncInput) return
-        definitions = buildHomeCatalogDefinitions(addons)
-        collectionDefinitions = buildCollectionDefinitions(collections)
+        if (lastCatalogSync == syncInput) return definitions
+        val newDefinitions = withContext(Dispatchers.Default) {
+            buildHomeCatalogDefinitions(addons)
+        }
+        val newCollectionDefinitions = withContext(Dispatchers.Default) {
+            buildCollectionDefinitions(collections)
+        }
+        definitions = newDefinitions
+        collectionDefinitions = newCollectionDefinitions
         lastCatalogSync = syncInput
         lastCollectionSync = lastCollectionSync?.takeIf {
             it.first == collections && it.second == syncInput.locale
         }
         if (definitions.isEmpty() && collectionDefinitions.isEmpty()) {
             publish()
-            return
+            return definitions
         }
         normalizePreferences()
         enforcePinnedCollectionsAtTop()
         publish()
         persist()
+        return definitions
     }
 
-    fun syncCollections(collections: List<Collection>) {
+    suspend fun syncCollections(collections: List<Collection>) {
         ensureLoaded()
         val syncInput = collections to Locale.current.toLanguageTag()
         if (lastCollectionSync == syncInput) return
-        collectionDefinitions = buildCollectionDefinitions(collections)
+        collectionDefinitions = withContext(Dispatchers.Default) {
+            buildCollectionDefinitions(collections)
+        }
         lastCatalogSync = lastCatalogSync?.takeIf {
             it.collections == collections && it.locale == syncInput.second
         }
@@ -701,13 +711,13 @@ internal fun visibleCollectionsWithUniqueIds(collections: List<Collection>): Lis
         .filter { collection -> collection.folders.isNotEmpty() }
         .distinctBy(Collection::id)
 
-internal fun buildCollectionDefinitions(collections: List<Collection>): List<CollectionCatalogDefinition> =
+internal suspend fun buildCollectionDefinitions(collections: List<Collection>): List<CollectionCatalogDefinition> =
     visibleCollectionsWithUniqueIds(collections).map { collection ->
         CollectionCatalogDefinition(
             key = "collection_${collection.id}",
             collectionId = collection.id,
             title = collection.title,
-            subtitle = runBlocking { getString(Res.string.collections_folder_count, collection.folders.size) },
+            subtitle = getString(Res.string.collections_folder_count, collection.folders.size),
             isPinnedToTop = collection.pinToTop,
         )
     }
