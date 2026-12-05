@@ -229,7 +229,7 @@ internal object LiveTvCloudSync {
                 _state.value = _state.value.copy(busy = true, message = null)
                 val message = runCatching {
                     val reply = call(uid, "GET", "/v1/setup/previous")
-                    val data = reply.json?.optJSONObject("data")
+                    val data = reply.json?.optJSONObject("data")?.let(CloudSpotTags::toLocal)
                     when {
                         reply.code == 404 -> "There is no earlier copy yet."
                         reply.code != 200 || data == null -> failText(reply.code)
@@ -590,7 +590,8 @@ internal object LiveTvCloudSync {
 
     private suspend fun fetch(uid: String): Remote {
         val reply = call(uid, "GET", "/v1/setup")
-        val data = reply.json?.optJSONObject("data")
+        // Read with this device's spot tags (the cloud copy keeps plain ones, see CloudSpotTags).
+        val data = reply.json?.optJSONObject("data")?.let(CloudSpotTags::toLocal)
         return when {
             reply.code == 200 && data != null -> Remote.Found(reply.json?.optInt("revision") ?: 0, data)
             reply.code == 404 -> Remote.None
@@ -603,7 +604,8 @@ internal object LiveTvCloudSync {
             put("baseRevision", baseRevision)
             put("device", LiveTvFiles.deviceName)
             put("deviceId", drive.deviceId)
-            put("data", data)
+            // Plain channel tags in your own groups and copies, so released apps still find them.
+            put("data", CloudSpotTags.toCloud(data))
         }
         val reply = call(uid, "PUT", "/v1/setup", body)
         return when (reply.code) {
