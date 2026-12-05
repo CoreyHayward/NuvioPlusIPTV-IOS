@@ -139,7 +139,10 @@ final class RootComposeViewController: UIViewController {
 
     private var verticalBarInsets: NSDirectionalEdgeInsets {
         guard #available(iOS 27.1, *) else { return .zero }
-        let insets = view.safeAreaInsets
+        // The Compose host ignores the horizontal safe area so it can draw
+        // backgrounds beneath Duo's rail. Its own insets can therefore be
+        // zero; read the system insets from the window for Compose layout.
+        let insets = view.window?.safeAreaInsets ?? view.safeAreaInsets
         let isRightToLeft = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
         switch traitCollection.verticalBarEdge {
         case .leading:
