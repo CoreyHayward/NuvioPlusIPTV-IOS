@@ -14,6 +14,7 @@ import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.plugins.PluginsUiState
 import com.nuvio.app.features.livetv.ondemand.OnDemandStreams
 import com.nuvio.app.features.servers.ServerStreams
+import kotlinx.atomicfu.atomic
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -31,10 +32,12 @@ object StreamsRepository {
     private val _uiState = MutableStateFlow(StreamsUiState())
     val uiState: StateFlow<StreamsUiState> = _uiState.asStateFlow()
 
-    private var activeJob: Job? = null
-    private var activeRequestKey: String? = null
+    @kotlin.concurrent.Volatile private var activeJob: Job? = null
+    @kotlin.concurrent.Volatile private var preparationJob: Job? = null
+    private val loadGeneration = atomic(0L)
+    @kotlin.concurrent.Volatile private var activeRequestKey: String? = null
     private val recovery = ActiveStreamRecovery(scope) { ProfileRepository.activeProfileId }
-    private var armRecovery: (() -> Unit)? = null
+    @kotlin.concurrent.Volatile private var armRecovery: (() -> Unit)? = null
 
     fun requestToken(
         type: String,
@@ -46,7 +49,6 @@ object StreamsRepository {
         "$type::$videoId::$season::$episode::$manualSelection"
 
     fun load(type: String, videoId: String, parentMetaId: String? = null, season: Int? = null, episode: Int? = null, manualSelection: Boolean = false) {
-        PluginRepository.setLocalPluginSearchPaused(false)
         load(
             type = type,
             videoId = videoId,
@@ -59,7 +61,6 @@ object StreamsRepository {
     }
 
     fun reload(type: String, videoId: String, parentMetaId: String? = null, season: Int? = null, episode: Int? = null, manualSelection: Boolean = false) {
-        PluginRepository.setLocalPluginSearchPaused(false)
         load(
             type = type,
             videoId = videoId,
@@ -72,14 +73,7 @@ object StreamsRepository {
     }
 
     private fun load(type: String, videoId: String, parentMetaId: String?, season: Int?, episode: Int?, manualSelection: Boolean, forceRefresh: Boolean, recovering: Boolean = false) {
-        val profile = ProfileRepository.activeProfileId
-        val recoveryRevision = StreamSourceRecovery.revision.value
-        val pluginUiState = if (AppFeaturePolicy.pluginsEnabled) {
-            PluginRepository.initialize()
-            PluginRepository.uiState.value
-        } else {
-            PluginsUiState(pluginsEnabled = false)
-        }
+        val profileId = ProfileRepository.activeProfileId
         val requestToken = requestToken(
             type = type,
             videoId = videoId,
@@ -87,7 +81,9 @@ object StreamsRepository {
             episode = episode,
             manualSelection = manualSelection,
         )
-        val requestKey = "$requestToken::pluginsGrouped=${pluginUiState.groupStreamsByRepository}"
+        val pluginGroupsByRepository = AppFeaturePolicy.pluginsEnabled &&
+            PluginRepository.uiState.value.groupStreamsByRepository
+        val requestKey = "$profileId::$requestToken::pluginsGrouped=$pluginGroupsByRepository"
         val currentState = _uiState.value
         if (
             !forceRefresh && !recovering &&
@@ -99,11 +95,62 @@ object StreamsRepository {
             return
         }
 
+        val generation = loadGeneration.incrementAndGet()
         activeRequestKey = requestKey
         recovery.cancel()
         armRecovery = null
+        preparationJob?.cancel()
         activeJob?.cancel()
-        if (!recovering) _uiState.value = StreamsUiState(requestToken = requestToken)
+        activeJob = null
+        if (!recovering) {
+            _uiState.value = StreamsUiState(
+                requestToken = requestToken,
+                isAnyLoading = true,
+            )
+        }
+        preparationJob = scope.launch {
+            prepareLoad(
+                type = type,
+                videoId = videoId,
+                parentMetaId = parentMetaId,
+                season = season,
+                episode = episode,
+                manualSelection = manualSelection,
+                forceRefresh = forceRefresh,
+                recovering = recovering,
+                requestToken = requestToken,
+                profileId = profileId,
+                generation = generation,
+            )
+        }
+    }
+
+    private suspend fun prepareLoad(
+        type: String,
+        videoId: String,
+        parentMetaId: String?,
+        season: Int?,
+        episode: Int?,
+        manualSelection: Boolean,
+        forceRefresh: Boolean,
+        recovering: Boolean,
+        requestToken: String,
+        profileId: Int,
+        generation: Long,
+    ) {
+        PluginRepository.setLocalPluginSearchPaused(false)
+        val pluginUiState = if (AppFeaturePolicy.pluginsEnabled) {
+            PluginRepository.initialize()
+            PluginRepository.uiState.value
+        } else {
+            PluginsUiState(pluginsEnabled = false)
+        }
+        if (generation != loadGeneration.value || profileId != ProfileRepository.activeProfileId) return
+        val profile = profileId
+        val recoveryRevision = StreamSourceRecovery.revision.value
+        val requestKey = "$profile::$requestToken::pluginsGrouped=${pluginUiState.groupStreamsByRepository}"
+        activeRequestKey = requestKey
+        val currentState = _uiState.value
 
         PlayerSettingsRepository.ensureLoaded()
         val playerSettings = PlayerSettingsRepository.uiState.value
@@ -127,6 +174,7 @@ object StreamsRepository {
         val persistedInfoHash = if (persistedBingeGroup != null) {
             parentMetaId?.let { BingeGroupCacheRepository.getInfoHash(it) }
         } else null
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
 
         // Enable direct auto-play flow if normal auto-play is enabled,
         // OR if we have a persisted binge group in MANUAL mode
@@ -145,6 +193,7 @@ object StreamsRepository {
         }
 
         val embeddedStreams = MetaDetailsRepository.findEmbeddedStreams(videoId)
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
         if (embeddedStreams.isNotEmpty()) {
             log.d { "Using ${embeddedStreams.size} embedded streams for type=$type id=$videoId" }
             val group = AddonStreamGroup(
@@ -181,6 +230,7 @@ object StreamsRepository {
             repositories = pluginUiState.repositories,
             groupByRepository = pluginUiState.groupStreamsByRepository,
         )
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
 
         if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty()) {
             _uiState.value = StreamsUiState(
@@ -205,6 +255,7 @@ object StreamsRepository {
             }
 
         log.d { "Found ${streamAddons.size} addons for stream type=$type id=$videoId" }
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
 
         if (streamAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty()) {
             _uiState.value = StreamsUiState(
@@ -244,6 +295,7 @@ object StreamsRepository {
         } + serverSources.map { it.loadingGroup() }, installedAddonOrder, preferredGroupIds)
             .let { if (recovering) it.recoveringGroups(currentState) else it }
         val isInitiallyLoading = initialGroups.any { it.isLoading }
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
         _uiState.value = if (recovering) currentState.copy(
             groups = initialGroups,
             isAnyLoading = isInitiallyLoading,
@@ -263,6 +315,7 @@ object StreamsRepository {
             showDirectAutoPlayOverlay = isDirectAutoPlayFlow,
         )
 
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
         activeJob = scope.launch {
             val pluginRemainingByAddonId = pluginProviderGroups
                 .associate { it.addonId to it.scrapers.size }
@@ -582,6 +635,9 @@ object StreamsRepository {
     }
 
     fun cancelLoading() {
+        loadGeneration.incrementAndGet()
+        preparationJob?.cancel()
+        preparationJob = null
         recovery.cancel()
         PluginRepository.setLocalPluginSearchPaused(true)
         activeJob?.cancel()
@@ -607,6 +663,9 @@ object StreamsRepository {
     }
 
     fun clear() {
+        loadGeneration.incrementAndGet()
+        preparationJob?.cancel()
+        preparationJob = null
         recovery.cancel()
         armRecovery = null
         PluginRepository.setLocalPluginSearchPaused(true)
