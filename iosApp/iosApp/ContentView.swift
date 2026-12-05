@@ -739,10 +739,11 @@ private struct FullWidthComposeHost<Content: View>: View {
     private func sideInsets(container: GeometryProxy, canvas: GeometryProxy) -> EdgeInsets {
         let frame = container.frame(in: .global)
         let expanded = canvas.frame(in: .global)
-        let safe = container.safeAreaInsets
         let isRightToLeft = layoutDirection == .rightToLeft
-        let left = max(0, frame.minX + (isRightToLeft ? safe.trailing : safe.leading) - expanded.minX)
-        let right = max(0, expanded.maxX - (frame.maxX - (isRightToLeft ? safe.leading : safe.trailing)))
+        // The outer reader's frame already stops at the horizontal safe area.
+        // The frame differences measure only the space reclaimed by the inner reader.
+        let left = max(0, frame.minX - expanded.minX)
+        let right = max(0, expanded.maxX - frame.maxX)
 
         return EdgeInsets(
             top: 0,
