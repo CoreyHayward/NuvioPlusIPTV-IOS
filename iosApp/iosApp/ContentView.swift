@@ -852,7 +852,10 @@ struct TabContentView: View {
                 coordinator: coordinator,
                 appCoordinator: appCoordinator
             )
-            .ignoresSafeArea(.container, edges: .top)
+            // Let Compose paint its full-screen background behind Duo's
+            // vertical system rail. Compose applies the rail inset to page
+            // content separately through LocalVerticalBarPadding.
+            .ignoresSafeArea(.container, edges: [.top, .horizontal])
             .navigationTitle(appCoordinator.title(for: tab))
             .navigationBarHidden(true)
             .navigationDestination(for: RouteWrapper.self) { wrapper in
@@ -927,14 +930,14 @@ private struct DetailDestinationView: View {
                     coordinator: coordinator,
                     appCoordinator: appCoordinator
                 )
-                .ignoresSafeArea(.container, edges: .bottom)
+                .ignoresSafeArea(.container, edges: [.horizontal, .bottom])
             } else {
                 DetailComposeView(
                     route: wrapper.route,
                     coordinator: coordinator,
                     appCoordinator: appCoordinator
                 )
-                .ignoresSafeArea(.container, edges: [.top, .bottom])
+                .ignoresSafeArea(.container, edges: [.top, .horizontal, .bottom])
             }
 
             if showsReadabilityFade {
