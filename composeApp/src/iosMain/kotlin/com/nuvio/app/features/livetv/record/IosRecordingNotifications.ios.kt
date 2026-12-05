@@ -1,9 +1,12 @@
 package com.nuvio.app.features.livetv.record
 
-import kotlinx.cinterop.ExperimentalForeignApi
 import com.nuvio.app.features.livetv.LiveTvAlarms
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
+import kotlinx.atomicfu.locks.SynchronizedObject
+import kotlinx.atomicfu.locks.synchronized
+import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSDate
+import platform.Foundation.NSUserDefaults
 import platform.Foundation.timeIntervalSince1970
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
@@ -13,27 +16,44 @@ import platform.UserNotifications.UNUserNotificationCenter
 
 @OptIn(ExperimentalForeignApi::class)
 internal object IosRecordingNotifications {
+    private const val scheduledAlarmAtPrefix = "nuvio.alarm.scheduled_at."
+    private const val alarmMarkerRetentionMs = 14L * 24 * 60 * 60 * 1_000
+    private val alarmScheduleLock = SynchronizedObject()
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
 
     fun scheduleAlarm(id: String, atMs: Long) {
-        val identifier = alarmRequestId(id)
-        center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
-        val (title, body, openUrl) = scheduledNotice(id)
-        val important = id.startsWith(LiveTvAlarms.REMINDER) ||
-            id.startsWith(LiveTvAlarms.SPORTS) ||
-            id.startsWith(LiveTvAlarms.LIVE)
-        val content = content(title, body, openUrl, important)
-        val seconds = ((atMs / 1000.0) - NSDate().timeIntervalSince1970).coerceAtLeast(1.0)
-        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(timeInterval = seconds, repeats = false)
-        center.addNotificationRequest(
-            UNNotificationRequest.requestWithIdentifier(identifier = identifier, content = content, trigger = trigger),
-        ) { _ -> }
+        synchronized(alarmScheduleLock) {
+            val defaults = NSUserDefaults.standardUserDefaults
+            val nowMs = (NSDate().timeIntervalSince1970 * 1_000.0).toLong()
+            pruneOldAlarmMarkers(defaults, nowMs)
+
+            val scheduleKey = scheduledAlarmAtKey(id)
+            val previousAtMs = defaults.stringForKey(scheduleKey)?.toLongOrNull()
+            if (shouldSuppressAlreadyDueAlarmRearm(previousAtMs, atMs, nowMs)) return@synchronized
+
+            defaults.setObject(atMs.toString(), forKey = scheduleKey)
+            val identifier = alarmRequestId(id)
+            center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
+            val (title, body, openUrl) = scheduledNotice(id)
+            val important = id.startsWith(LiveTvAlarms.REMINDER) ||
+                id.startsWith(LiveTvAlarms.SPORTS) ||
+                id.startsWith(LiveTvAlarms.LIVE)
+            val content = content(title, body, openUrl, important)
+            val seconds = ((atMs / 1000.0) - NSDate().timeIntervalSince1970).coerceAtLeast(1.0)
+            val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(timeInterval = seconds, repeats = false)
+            center.addNotificationRequest(
+                UNNotificationRequest.requestWithIdentifier(identifier = identifier, content = content, trigger = trigger),
+            ) { _ -> }
+        }
     }
 
     fun cancelAlarm(id: String) {
-        val identifier = alarmRequestId(id)
-        center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
-        center.removeDeliveredNotificationsWithIdentifiers(listOf(identifier))
+        synchronized(alarmScheduleLock) {
+            val identifier = alarmRequestId(id)
+            center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
+            center.removeDeliveredNotificationsWithIdentifiers(listOf(identifier))
+            NSUserDefaults.standardUserDefaults.removeObjectForKey(scheduledAlarmAtKey(id))
+        }
     }
 
     fun notify(id: String, title: String, text: String) {
@@ -96,4 +116,18 @@ internal object IosRecordingNotifications {
     }
 
     private fun alarmRequestId(id: String) = "nuvio.alarm.$id"
+
+    private fun scheduledAlarmAtKey(id: String) = "$scheduledAlarmAtPrefix$id"
+
+    private fun pruneOldAlarmMarkers(defaults: NSUserDefaults, nowMs: Long) {
+        val oldestRetainedAt = nowMs - alarmMarkerRetentionMs
+        defaults.dictionaryRepresentation().keys.forEach { rawKey ->
+            val key = rawKey as? String ?: return@forEach
+            if (!key.startsWith(scheduledAlarmAtPrefix)) return@forEach
+            val scheduledAtMs = defaults.stringForKey(key)?.toLongOrNull()
+            if (scheduledAtMs == null || scheduledAtMs < oldestRetainedAt) {
+                defaults.removeObjectForKey(key)
+            }
+        }
+    }
 }
