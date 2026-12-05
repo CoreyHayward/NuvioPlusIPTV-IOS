@@ -1151,18 +1151,8 @@ private struct NativeProfileSwitcherView: View {
             .onDisappear(perform: model.stopObserving)
     }
 
-    @ViewBuilder
     private var presentedContent: some View {
-        if #available(iOS 18.0, *) {
-            profileSwitcherContent
-                .presentationCompactAdaptation(.popover)
-                .presentationSizing(.fitted)
-        } else if #available(iOS 16.4, *) {
-            profileSwitcherContent
-                .presentationCompactAdaptation(.popover)
-        } else {
-            profileSwitcherContent
-        }
+        profileSwitcherContent
     }
 
     private var profileSwitcherContent: some View {
@@ -1316,6 +1306,8 @@ struct NativeNavContentView: View {
     private var phoneTabView: some View {
         TabView(selection: nativeTabSelection) {
             ForEach(nativeTabs, id: \.self) { tab in
+                let isShowingSettings = appCoordinator.selectedTab == .profile &&
+                    nativeTabSelection.wrappedValue == tab
                 ZStack {
                     TabContentView(
                         tab: tab,
@@ -1324,10 +1316,10 @@ struct NativeNavContentView: View {
                         coordinator: appCoordinator.coordinator(for: tab),
                         appCoordinator: appCoordinator
                     )
+                    .allowsHitTesting(!isShowingSettings)
+                    .accessibilityHidden(isShowingSettings)
 
-                    if appCoordinator.selectedTab == .profile &&
-                        nativeTabSelection.wrappedValue == tab &&
-                        shouldShowProfileControl {
+                    if isShowingSettings {
                         TabContentView(
                             tab: .profile,
                             usesNativeTabBar: true,
@@ -1396,17 +1388,15 @@ struct NativeNavContentView: View {
                     appCoordinator.isProfileSwitcherPresented = true
                 }
         )
-        .popover(
-            isPresented: $appCoordinator.isProfileSwitcherPresented,
-            attachmentAnchor: .rect(.bounds),
-            arrowEdge: .bottom
-        ) {
+        .sheet(isPresented: $appCoordinator.isProfileSwitcherPresented) {
             NativeProfileSwitcherView(
                 controller: appCoordinator.profileSwitcherController,
                 title: appCoordinator.localizedSwitchProfileTitle,
                 addProfileTitle: appCoordinator.localizedAddProfileTitle,
                 onManageProfiles: appCoordinator.openProfileManagement
             )
+            .presentationDetents([.medium, .large])
+            .presentationDragIndicator(.visible)
         }
     }
 
