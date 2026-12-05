@@ -111,6 +111,10 @@ final class RootComposeViewController: UIViewController {
 
     override func viewDidLayoutSubviews() {
         super.viewDidLayoutSubviews()
+        // The window is not attached when viewDidLoad first runs. Re-read its
+        // safe area after layout so Duo's rail inset reaches Compose once the
+        // full-bleed host is in the window hierarchy.
+        updateVerticalBar()
         guard view.bounds.size != foldBoundsSize else { return }
         foldBoundsSize = view.bounds.size
         updateFold()
