@@ -204,7 +204,12 @@ internal fun MainTabsDestination(
         ) { innerPadding ->
             Box(modifier = Modifier.fillMaxSize()) {
                 CompositionLocalProvider(
-                    LocalNuvioBottomNavigationOverlayPadding provides if (useNativeBottomTabs) 49.dp else if (!isTabletLayout && navBarStyleSetting != NavBarStyle.CLASSIC) 72.dp else 0.dp,
+                    LocalNuvioBottomNavigationOverlayPadding provides when {
+                        useNativeNavigation && useNativeTabBar -> 0.dp
+                        useNativeBottomTabs -> 49.dp
+                        !isTabletLayout && navBarStyleSetting != NavBarStyle.CLASSIC -> 72.dp
+                        else -> 0.dp
+                    },
                     LocalNuvioNavBarScrollState provides navBarScrollState,
                 ) {
                     AppTabHost(
