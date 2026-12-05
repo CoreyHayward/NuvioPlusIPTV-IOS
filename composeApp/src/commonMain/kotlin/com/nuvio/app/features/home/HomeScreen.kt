@@ -1128,7 +1128,7 @@ fun HomeScreen(
                             networkStatusUiState.isOfflineLike && addonManifestErrorMessage != null -> {
                                 NuvioNetworkOfflineCard(
                                     condition = networkStatusUiState.condition,
-                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    modifier = Modifier.padding(LocalVerticalBarPadding.current).padding(horizontal = 16.dp),
                                     onRetry = {
                                         NetworkStatusRepository.requestRefresh(force = true)
                                         AddonRepository.refreshAll()
@@ -1138,7 +1138,7 @@ fun HomeScreen(
 
                             addonManifestErrorMessage != null -> {
                                 HomeEmptyStateCard(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    modifier = Modifier.padding(LocalVerticalBarPadding.current).padding(horizontal = 16.dp),
                                     title = stringResource(Res.string.home_load_failed_title),
                                     message = addonManifestErrorMessage,
                                     actionLabel = stringResource(Res.string.action_retry),
@@ -1151,7 +1151,7 @@ fun HomeScreen(
 
                             else -> {
                                 HomeEmptyStateCard(
-                                    modifier = Modifier.padding(horizontal = 16.dp),
+                                    modifier = Modifier.padding(LocalVerticalBarPadding.current).padding(horizontal = 16.dp),
                                     title = stringResource(Res.string.home_empty_no_sources_title),
                                     message = stringResource(Res.string.home_empty_no_sources_message),
                                 )
@@ -1168,7 +1168,7 @@ fun HomeScreen(
                         if (networkStatusUiState.isOfflineLike && loadFailed) {
                             NuvioNetworkOfflineCard(
                                 condition = networkStatusUiState.condition,
-                                modifier = Modifier.padding(horizontal = 16.dp),
+                                modifier = Modifier.padding(LocalVerticalBarPadding.current).padding(horizontal = 16.dp),
                                 onRetry = {
                                     NetworkStatusRepository.requestRefresh(force = true)
                                     HomeRepository.refresh(AddonRepository.uiState.value.addons.enabledAddons(), force = true)
@@ -1176,7 +1176,7 @@ fun HomeScreen(
                             )
                         } else {
                             HomeEmptyStateCard(
-                                modifier = Modifier.padding(horizontal = 16.dp),
+                                modifier = Modifier.padding(LocalVerticalBarPadding.current).padding(horizontal = 16.dp),
                                 title = stringResource(
                                     if (loadFailed) {
                                         Res.string.home_load_failed_title

@@ -20,9 +20,6 @@ import platform.Foundation.currentLocale
 import platform.Foundation.languageCode
 import platform.Foundation.precomposedStringWithCanonicalMapping
 
-private const val SPORTS_USER_AGENT =
-    "Mozilla/5.0 (Linux; Android 14; Mobile) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120 Mobile Safari/537.36"
-
 private val sportsHttpClient by lazy {
     HttpClient(Darwin) {
         expectSuccess = false
@@ -62,7 +59,8 @@ internal suspend fun getSportsFeedText(
     val response = try {
         client.get(url) {
             header(HttpHeaders.Accept, "application/json")
-            header(HttpHeaders.UserAgent, SPORTS_USER_AGENT)
+            // ESPN can reject requests that claim to be a browser without behaving like one.
+            // Let URLSession use its normal request identity unless a caller explicitly supplies a header.
             headers.forEach { (name, value) -> header(name, value) }
         }
     } catch (error: CancellationException) {

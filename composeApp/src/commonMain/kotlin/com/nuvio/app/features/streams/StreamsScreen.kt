@@ -806,7 +806,7 @@ internal fun StreamList(
             }
         }
         when {
-            !hasAnyStreams && ((hasGroups && anyLoading) || (downloadMode && uiState.isAnyLoading)) -> {
+            !hasAnyStreams && ((hasGroups && anyLoading) || uiState.isAnyLoading) -> {
                 item {
                     LoadingStateBlock(findingStreamsText = findingStreamsText)
                 }
