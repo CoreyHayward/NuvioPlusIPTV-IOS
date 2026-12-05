@@ -253,6 +253,14 @@ fun LiveTvScreen(
         if (playlistId == null) state.sections
         else state.sections.filter { it.group.sourceId == null || it.group.sourceId == playlistId }
     }
+    val expandedGroupPrefixes = remember(sections, expanded.value) {
+        sections.asSequence()
+            .map { it.group.id }
+            .filter { it in expanded.value }
+            .sortedByDescending { it.length }
+            .map { id -> ("$id/" to id) }
+            .toList()
+    }
     val searchResults by remember(state.visible, query, playlistId) {
         derivedStateOf { LiveTvViewState.search(state.visible.filter { playlistId == null || it.sourceId == playlistId }, query) }
     }
@@ -266,7 +274,7 @@ fun LiveTvScreen(
     var headerBottomPx by remember { mutableStateOf(0f) }
     val showList = state.hasSources && !(searching && query.isNotBlank())
     // The open group whose channels are at the top of the list, once its own card has scrolled away.
-    val pinnedGroupId by remember(sections, showList) {
+    val pinnedGroupId by remember(sections, showList, expandedGroupPrefixes) {
         derivedStateOf {
             if (!showList) return@derivedStateOf null
             val visible = listState.layoutInfo.visibleItemsInfo
@@ -275,8 +283,7 @@ fun LiveTvScreen(
             val first = visible.firstOrNull { it.index > 0 && it.offset + it.size > edge } ?: return@derivedStateOf null
             val key = first.key as? String ?: return@derivedStateOf null
             if (key.startsWith("g:")) return@derivedStateOf null
-            sections.filter { it.group.id in expanded.value && key.startsWith(it.group.id + "/") }
-                .maxByOrNull { it.group.id.length }?.group?.id
+            expandedGroupPrefixes.firstOrNull { (prefix, _) -> key.startsWith(prefix) }?.second
         }
     }
     /** The list position of a group's card (the sticky header is item 0). Mirrors the items below. */
