@@ -154,7 +154,15 @@ final class RootComposeViewController: UIViewController {
         case .trailing:
             return NSDirectionalEdgeInsets(top: 0, leading: 0, bottom: 0, trailing: isRightToLeft ? insets.left : insets.right)
         default:
-            return .zero
+            // SwiftUI can host this controller below a wrapper that does not
+            // forward the vertical-bar trait. Preserve any horizontal safe
+            // area in that case so Compose controls stay out of the system rail.
+            return NSDirectionalEdgeInsets(
+                top: 0,
+                leading: isRightToLeft ? insets.right : insets.left,
+                bottom: 0,
+                trailing: isRightToLeft ? insets.left : insets.right
+            )
         }
     }
 
