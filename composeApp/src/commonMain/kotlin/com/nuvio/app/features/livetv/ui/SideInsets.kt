@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.isIos
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -21,6 +22,11 @@ import com.nuvio.app.core.ui.LocalSystemVerticalBarPadding
  */
 @Composable
 internal fun Modifier.liveTvSideInsets(): Modifier {
+    // iOS embeds Compose inside a SwiftUI navigation/tab container that already
+    // applies the horizontal safe area. Reading safeDrawing again here can
+    // inset Live TV and Sports a second time on Duo and foldable layouts.
+    if (isIos) return this
+
     val policy = liveTvSideInsetPolicy(LocalSystemVerticalBarPadding.current, LocalLayoutDirection.current)
     val sides = when {
         policy.includeStart && policy.includeEnd -> WindowInsetsSides.Horizontal
