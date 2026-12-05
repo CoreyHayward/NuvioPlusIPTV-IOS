@@ -25,6 +25,8 @@ import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.horizontalScroll
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -294,7 +296,7 @@ fun LiveTvScreen(
             stickyHeader {
                 Column(modifier = Modifier.background(tokens.colors.background).onGloballyPositioned { headerBottomPx = it.positionInRoot().y + it.size.height }) {
                     // The title has the top row to itself (with the menu for managing playlists); every page
-                    // button sits in one labelled row under it, so none are hidden.
+                    // button sits in a scrollable labelled row under it.
                     val headerActions = buildList {
                         add(HeaderAction(Icons.Filled.Search, stringResource(Res.string.livetv_search_hint), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_header_search), showClose = searching) { searching = !searching; if (!searching) query = "" })
                         add(HeaderAction(Icons.Filled.CalendarViewDay, stringResource(Res.string.livetv_guide), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_header_guide)) { onOpenGuide() })
@@ -319,8 +321,8 @@ fun LiveTvScreen(
                             }
                         },
                     )
-                    Row(modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp).padding(bottom = NuvioTokens.Space.s4)) {
-                        headerActions.forEach { a -> HeaderButton(a, Modifier.weight(1f)) }
+                    Row(modifier = Modifier.fillMaxWidth().widthIn(max = 560.dp).horizontalScroll(rememberScrollState()).padding(bottom = NuvioTokens.Space.s4)) {
+                        headerActions.forEach { a -> HeaderButton(a, Modifier.widthIn(min = 76.dp)) }
                     }
                     PlaylistDropdown(
                         choices = playlistChoices,
@@ -902,6 +904,6 @@ private fun HeaderButton(a: HeaderAction, modifier: Modifier = Modifier) {
         verticalArrangement = Arrangement.Center,
     ) {
         Icon(if (a.showClose) Icons.Rounded.Close else a.icon, contentDescription = a.label, tint = a.tint, modifier = Modifier.size(24.dp))
-        Text(a.short, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = if (a.tint == tokens.colors.textPrimary) tokens.colors.textSecondary else a.tint, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+        Text(a.short, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = if (a.tint == tokens.colors.textPrimary) tokens.colors.textSecondary else a.tint, maxLines = 1, softWrap = false, overflow = TextOverflow.Ellipsis)
     }
 }
