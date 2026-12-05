@@ -120,6 +120,13 @@ final class RootComposeViewController: UIViewController {
         updateFold()
     }
 
+    override func viewDidAppear(_ animated: Bool) {
+        super.viewDidAppear(animated)
+        // SwiftUI may finish attaching the representable after its first layout.
+        // At appearance the window and its Duo safe area are available.
+        updateVerticalBar()
+    }
+
     private func updateFold() {
         guard let hinge else { return }
         guard #available(iOS 27.1, *), isHalfOpen,
