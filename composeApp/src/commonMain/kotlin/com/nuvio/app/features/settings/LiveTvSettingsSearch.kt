@@ -20,6 +20,8 @@ import org.jetbrains.compose.resources.stringResource
 internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     val page = SettingsPage.LiveTv
     val pageTitle = stringResource(page.titleRes)
+    val sharingTitle = stringResource(SettingsPage.Sharing.titleRes)
+    var targetPage = page
     val sports by SportsRepository.settings.collectAsStateWithLifecycle()
     val drive by LiveTvDriveSync.state.collectAsStateWithLifecycle()
     val entries = mutableListOf<SettingsSearchEntry>()
@@ -34,11 +36,11 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
                 key = "live-tv-" + title,
                 title = title,
                 description = summary?.let { stringResource(it) }.orEmpty(),
-                page = pageTitle,
+                page = if (targetPage == page) pageTitle else sharingTitle,
                 section = stringResource(section),
                 category = "",
-                icon = page.icon,
-                target = SettingsSearchTarget.Row(page, title),
+                icon = targetPage.icon,
+                target = SettingsSearchTarget.Row(targetPage, title),
             ),
         )
     }
@@ -151,14 +153,26 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     if (!RecordingPlatform.notificationsAllowed()) row(Res.string.livetv_rec_notifications, Res.string.livetv_rec_notifications_description)
 
     section = Res.string.livetv_section_backup
+    // Where Profiles & Sync exists, sync and backups live there.
+    val sharing = com.nuvio.app.features.sharing.SharingPlatform.available
+    if (sharing) {
+        targetPage = SettingsPage.Sharing
+        section = Res.string.sharing_section_backups
+    }
     row(Res.string.livetv_import_file, Res.string.livetv_import_file_description)
     row(Res.string.livetv_export_file, Res.string.livetv_export_file_description)
-    if (drive.available && !drive.connected) row(Res.string.livetv_drive_sign_in, Res.string.livetv_drive_sign_in_description)
+    if (sharing) section = Res.string.sharing_group_sync
+    if (drive.available && !drive.connected && !sharing) row(Res.string.livetv_drive_sign_in, Res.string.livetv_drive_sign_in_description)
     if (drive.available && drive.connected) row(Res.string.livetv_drive_account)
     if (drive.available && drive.connected) row(Res.string.livetv_drive_auto_sync, Res.string.livetv_drive_auto_sync_description)
     if (drive.available && drive.connected) row(Res.string.livetv_backup_now, Res.string.livetv_backup_now_description)
     if (drive.available && drive.connected) row(Res.string.livetv_restore, Res.string.livetv_restore_description)
     if (drive.available && drive.connected) row(Res.string.livetv_drive_sign_out, Res.string.livetv_drive_sign_out_description)
+    if (sharing) {
+        row(Res.string.livetv_ui_sync_turn_on)
+        row(Res.string.livetv_ui_sync_now, Res.string.livetv_ui_sync_now_desc)
+    }
+    targetPage = SettingsPage.LiveTv
 
     section = Res.string.livetv_section_help
     row(Res.string.livetv_report_title, Res.string.livetv_report_description)

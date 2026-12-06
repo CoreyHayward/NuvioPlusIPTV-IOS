@@ -35,6 +35,10 @@ private class SearchLanding(
 
 private val LocalSearchLanding = staticCompositionLocalOf<SearchLanding?> { null }
 
+/** The row title a settings search result is landing on, if any. */
+internal val currentSearchLandingTitle: String?
+    @Composable get() = LocalSearchLanding.current?.title
+
 @Composable
 internal fun SettingsSearchLanding(
     title: String?,
