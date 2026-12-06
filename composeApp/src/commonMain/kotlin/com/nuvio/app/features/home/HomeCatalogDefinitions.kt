@@ -1,5 +1,6 @@
 package com.nuvio.app.features.home
 
+import com.nuvio.app.core.i18n.localizedMediaTypeLabel
 import com.nuvio.app.core.i18n.localizedMediaTypeLabelAsync
 import com.nuvio.app.features.addons.AddonCatalog
 import com.nuvio.app.features.addons.AddonManifest
