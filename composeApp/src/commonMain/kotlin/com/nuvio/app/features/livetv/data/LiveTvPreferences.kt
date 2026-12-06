@@ -1938,15 +1938,22 @@ internal open class LiveTvPreferencesStore {
      * there to start new devices off: the first folder saved anywhere goes into it, and removing
      * the folder it holds empties it. Another device's address never replaces this one's.
      */
-    fun setNetworkFolderJson(json: String) = edit { m ->
+    fun setNetworkFolderJson(json: String, portableJson: String = json) = edit { m ->
         val synced = m.str(LiveTvKeys.networkFolder)
         val before = networkFolderOf(m)
         m[LiveTvKeys.networkFolderOwn] = json
         if (json.isNotBlank()) {
-            if (synced.isNullOrBlank()) m[LiveTvKeys.networkFolder] = json
+            if (synced.isNullOrBlank()) m[LiveTvKeys.networkFolder] = portableJson
         } else if (!synced.isNullOrBlank() && sameNetworkFolder(synced, before)) {
             m[LiveTvKeys.networkFolder] = ""
         }
+    }
+
+    /** Change only this device's route to the current share. */
+    fun selectNetworkFolderLocation(away: Boolean) = edit { m ->
+        val folder = NetworkFolderConfig.fromJson(networkFolderOf(m)) ?: return@edit
+        if (folder.awayHost.isBlank() || folder.awaySelected == away) return@edit
+        m[LiveTvKeys.networkFolderOwn] = folder.copy(useAway = away).toJson()
     }
 
     /** The same shared folder (address, share and folder; the login can differ). */

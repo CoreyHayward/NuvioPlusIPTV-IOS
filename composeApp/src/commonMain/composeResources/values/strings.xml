@@ -3430,4 +3430,11 @@
     <string name="livetv_playlist_rename_error">Couldn't rename this playlist. Please try again.</string>
     <string name="streams_notice_addons_retrying">Add-ons didn't answer, so only On Demand is listed. Trying them again…</string>
     <string name="streams_notice_addons_failed">Add-ons didn't answer, so only On Demand is listed. Tap Refresh to try again.</string>
+    <string name="livetv_network_home_address">Home address, like %1$s</string>
+    <string name="livetv_network_away_address">Away IP or hostname (optional)</string>
+    <string name="livetv_network_away_bad_address">Enter just the Away IP address or hostname.</string>
+    <string name="livetv_network_location">Network Folder Location</string>
+    <string name="livetv_network_location_description">Switch addresses for the same shared folder.</string>
+    <string name="livetv_network_location_home">Home</string>
+    <string name="livetv_network_location_away">Away</string>
 </resources>
