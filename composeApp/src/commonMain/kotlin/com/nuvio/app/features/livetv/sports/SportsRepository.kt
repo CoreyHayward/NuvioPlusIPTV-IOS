@@ -869,7 +869,9 @@ internal object SportsRepository {
                         (viewing && (SportsCatalog.shown(l, s) || nearNow))
                     // Leagues nobody is looking at: nuvio-data's ready-made file when it's fresh
                     // (already read, and only downloaded when it changed); otherwise as before.
-                    val compact = if (useDirect) null else runCatching {
+                    // ESPN turning this phone away (e.g. behind some VPNs): the shared copy for every league.
+                    val espnRefused = feeds.espnRefused(now)
+                    val compact = if (useDirect && !espnRefused) null else runCatching {
                         fromCompact(l, "d", days, now, leagueData.value[l.id] != null) { i -> if (i == 1) 20 * MINUTE else 90 * MINUTE }
                     }.getOrNull()
                     if (compact != null) {
@@ -890,7 +892,17 @@ internal object SportsRepository {
                         count(1)
                         return@withPermit
                     }
-                    val r = runCatching { if (useDirect) fetchScoreboard(l, days) else fetchViaSharedCache(l, days, now) }
+                    val r = runCatching {
+                        if (!useDirect || espnRefused) fetchViaSharedCache(l, days, now)
+                        else try {
+                            fetchScoreboard(l, days)
+                        } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            // ESPN wouldn't answer: the shared copy instead of nothing.
+                            fetchViaSharedCache(l, days, now, espnProblem = describe(e))
+                        }
+                    }
                     if (r.isSuccess) count(2)
                     r.onSuccess { raws ->
                         if (compactSeen.remove("d|" + l.id) != null) compactDirty = true
@@ -990,7 +1002,10 @@ internal object SportsRepository {
                     return@withPermit
                 }
                 // A day at a time (ESPN turns down a range of days).
-                val raws: List<String> = if (useDirect) singleDays.mapNotNull { d -> runCatching { feeds.scoreboardDayRaw(l, d) }.getOrNull() }
+                val raws: List<String> = if (useDirect && !feeds.espnRefused(now))
+                    singleDays.mapNotNull { d -> runCatching { feeds.scoreboardDayRaw(l, d) }.getOrNull() }
+                        // ESPN wouldn't answer for any day: the shared copy instead of nothing.
+                        .ifEmpty { fetchWeekViaSharedCache(l, singleDays, now) }
                 else fetchWeekViaSharedCache(l, singleDays, now)
                 val at = LiveTvClock.nowMs()
                 if (raws.isEmpty()) {
@@ -1265,17 +1280,26 @@ internal object SportsRepository {
     }
 
     /** [l]'s scoreboard for [days] from the shared cache nuvio-data keeps; ESPN itself only for a day the cache hasn't reached. */
-    private suspend fun fetchViaSharedCache(l: League, days: List<String>, now: Long): List<String> {
-        val shared = feeds.espnSharedRaw(l.id)
+    private suspend fun fetchViaSharedCache(l: League, days: List<String>, now: Long, espnProblem: String? = null): List<String> {
+        val read = feeds.espnShared(l.id)
+        val shared = read.raw
         val got = feeds.espnSharedDays(shared, days, 90 * MINUTE, now) { i -> if (i == 1) 20 * MINUTE else 90 * MINUTE }
         val byDay = days.map { d -> d to got[d] }
         val have = byDay.mapNotNull { it.second }
         val missing = byDay.filter { it.second == null }.map { it.first }
         if (missing.isEmpty()) return have
         val longStale = now - (leagueData.value[l.id]?.fetchedAt ?: 0L) > 90 * MINUTE
-        val direct = if (longStale || have.isEmpty()) missing.mapNotNull { d -> runCatching { feeds.scoreboardDayRaw(l, d) }.getOrNull() } else emptyList()
+        // ESPN asked only when it hasn't just turned this phone away (or was asked a moment ago).
+        var espnWhy = espnProblem
+        val direct = if (espnProblem == null && !feeds.espnRefused(now) && (longStale || have.isEmpty())) missing.mapNotNull { d ->
+            runCatching { feeds.scoreboardDayRaw(l, d) }.onFailure { if (espnWhy == null) espnWhy = describe(it) }.getOrNull()
+        } else emptyList()
         val all = have + direct
-        if (all.isEmpty()) throw FeedError("not in the shared cache yet, and no answer from ESPN")
+        if (all.isEmpty()) {
+            val espn = espnWhy ?: if (feeds.espnRefused(now)) "HTTP 403" else "no answer"
+            val sharedWhy = read.problem ?: if (shared != null) "the shared copy is out of date" else "the shared copy didn't have it yet"
+            throw FeedError("ESPN: $espn; $sharedWhy")
+        }
         return all
     }
 
@@ -1287,7 +1311,7 @@ internal object SportsRepository {
         val missing = byDay.filter { it.second == null }.map { it.first }
         if (missing.isEmpty()) return have
         val longStale = now - (weekData.value[l.id]?.fetchedAt ?: 0L) > 8 * HOUR
-        val direct = if (longStale || have.isEmpty()) missing.mapNotNull { d -> runCatching { feeds.scoreboardDayRaw(l, d) }.getOrNull() } else emptyList()
+        val direct = if (!feeds.espnRefused(now) && (longStale || have.isEmpty())) missing.mapNotNull { d -> runCatching { feeds.scoreboardDayRaw(l, d) }.getOrNull() } else emptyList()
         return have + direct
     }
 
