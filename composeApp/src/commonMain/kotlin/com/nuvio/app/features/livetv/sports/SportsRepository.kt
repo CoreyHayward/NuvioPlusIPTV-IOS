@@ -754,6 +754,15 @@ internal object SportsRepository {
 
     // ------------------------------------------------------------------ updates
 
+    /**
+     * How old nuvio-data's list of ready-made score files may get before it's asked for again:
+     * every minute while someone is looking at scores (the Sports page or a game, the match
+     * centre, a followed team's game on, a game channel playing); otherwise every 5 minutes.
+     * With nobody looking, the leagues that use it are only checked every 45 minutes or more
+     * anyway, so asking every minute only cost requests.
+     */
+    @Volatile private var indexMaxAge = MINUTE
+
     private suspend fun updateLoop() {
         var lastKick = -1
         var lastFixtures = 0L
@@ -765,6 +774,7 @@ internal object SportsRepository {
             // Watching your teams' games in the background: only the scores, nothing else.
             val active = full || watching.value
             val requested = if (foreground.value) matchCenterLeagues.value.keys else emptySet()
+            indexMaxAge = if (viewers.value > 0 || requested.isNotEmpty() || watching.value || SportsLive.picked.value != null) MINUTE else 5 * MINUTE
             if (active || requested.isNotEmpty()) runCatching {
                 updateOnce(LiveTvClock.nowMs(), requested, onlyRequested = !active)
             }
@@ -1336,7 +1346,7 @@ internal object SportsRepository {
      * already, so the same file as last time needn't be downloaded.
      */
     private suspend fun fromCompact(l: League, window: String, days: List<String>, now: Long, have: Boolean, maxAgeFor: (Int) -> Long): Compact? {
-        val index = feeds.compactIndex(now) ?: return null
+        val index = feeds.compactIndex(now, indexMaxAge) ?: return null
         if ((if (window == "d") index.day else index.week) != days) return null
         val entry = index.leagues[l.id] ?: return null
         val hash = (if (window == "d") entry.dayHash else entry.weekHash) ?: return null

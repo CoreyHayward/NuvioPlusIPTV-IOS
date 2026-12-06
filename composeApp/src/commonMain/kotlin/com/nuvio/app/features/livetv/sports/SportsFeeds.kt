@@ -203,16 +203,16 @@ internal class SportsFeeds {
     @Volatile private var compactIndexAt = 0L
 
     /**
-     * The index, asked again at most once a minute (one small request for every league in a
+     * The index, asked again at most every [maxAgeMs] (one small request for every league in a
      * round). The last copy when it can't be reached for a little while; null when there is none,
      * or it's old (the caller then reads the old way).
      */
-    suspend fun compactIndex(now: Long): CompactIndex? {
+    suspend fun compactIndex(now: Long, maxAgeMs: Long = 60_000L): CompactIndex? {
         val kept = compactIndexKept
-        if (kept != null && now - compactIndexAt < 60_000L) return kept
+        if (kept != null && now - compactIndexAt < maxAgeMs) return kept
         return compactLock.withLock {
             val again = compactIndexKept
-            if (again != null && now - compactIndexAt < 60_000L) return@withLock again
+            if (again != null && now - compactIndexAt < maxAgeMs) return@withLock again
             val fresh = runCatching { parseCompactIndex(get(DATA_URL + "espn/compact/index.json")) }.getOrNull()
             if (fresh != null) {
                 compactIndexKept = fresh
