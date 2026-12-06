@@ -89,6 +89,7 @@ internal actual object SharingPlatform {
         }
     }
     actual fun export(backup:Boolean): JsonObject = buildJsonObject {
+        if (!available) return@buildJsonObject
         for(profile in ProfileRepository.state.value.profiles.map { it.profileIndex }.ifEmpty { listOf(1) }) {
             val fields=SharingCatalog.fields.filter { (it.profiled || profile==1) && (if(backup) !it.ownerManaged && (it.owner!="live" || it.profiled) else it.canBridge) && (backup || SharingPolicy.current.canSync(it,profile)) &&
                 (backup || SharingPolicy.current.isManaged(it,profile) || (it.owner.startsWith("native:") && it.coreFeature in setOf("home_catalog_settings","library_display_settings","torrent_settings","discover_selection","sentry","profile_preferences"))) }

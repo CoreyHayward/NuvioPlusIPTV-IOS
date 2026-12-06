@@ -311,13 +311,13 @@ internal object LiveTvKeys {
     /** Per-device keys that sync never copies. */
     private val SYNC_EXCLUDED_BASE = setOf(
         "last_channel", "previous_channel", "last_group", "recent", "on_demand_imports",
-        "channel_quality", "developer_tools", "recording_storage", "network_folder_own",
+        "channel_quality", "developer_tools", "recording_storage",
         "phone_channel_logos", "phone_channel_names", "phone_channel_numbers", adaptiveLiveBuffer, recordingOptimization
     )
     internal val PROFILE_SUFFIX = Regex("""_p\d+$""")
 
     /** These choices were previously unused on phones. New keys cannot inherit an old TV opt-in. */
-    private val PHONE_ONLY_SETTINGS = setOf(catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways, recordingKeepDays, recordingStorage, "recording_storage", showCommercialSkip, autoSkipCommercials, detectCommercials)
+    private val PHONE_ONLY_SETTINGS = setOf(networkFolderOwn, catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways, recordingKeepDays, recordingStorage, "recording_storage", showCommercialSkip, autoSkipCommercials, detectCommercials)
     private fun nativeKey(key: String): String = key.replace(PROFILE_SUFFIX, "").substringBefore("_profile_")
         .removePrefix("mobile_setting_v1_layout_").removePrefix("mobile_setting_v1_")
         .removePrefix("tv_setting_v1_live_").removePrefix("tv_setting_v1_")
@@ -1938,15 +1938,22 @@ internal open class LiveTvPreferencesStore {
      * there to start new devices off: the first folder saved anywhere goes into it, and removing
      * the folder it holds empties it. Another device's address never replaces this one's.
      */
-    fun setNetworkFolderJson(json: String) = edit { m ->
+    fun setNetworkFolderJson(json: String, portableJson: String = json) = edit { m ->
         val synced = m.str(LiveTvKeys.networkFolder)
         val before = networkFolderOf(m)
         m[LiveTvKeys.networkFolderOwn] = json
         if (json.isNotBlank()) {
-            if (synced.isNullOrBlank()) m[LiveTvKeys.networkFolder] = json
+            if (synced.isNullOrBlank()) m[LiveTvKeys.networkFolder] = portableJson
         } else if (!synced.isNullOrBlank() && sameNetworkFolder(synced, before)) {
             m[LiveTvKeys.networkFolder] = ""
         }
+    }
+
+    /** Change only this device's route to the current share. */
+    fun selectNetworkFolderLocation(away: Boolean) = edit { m ->
+        val folder = NetworkFolderConfig.fromJson(networkFolderOf(m)) ?: return@edit
+        if (folder.awayHost.isBlank() || folder.awaySelected == away) return@edit
+        m[LiveTvKeys.networkFolderOwn] = folder.copy(useAway = away).toJson()
     }
 
     /** The same shared folder (address, share and folder; the login can differ). */

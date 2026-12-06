@@ -69,7 +69,7 @@ internal actual object NetworkLibraryPlatform {
         }
         // A Full app VPN lets the network folder's address through (home addresses only), like on the TV.
         val ctx = RecordingPlatform.context() ?: return
-        val host = config?.host?.trim()?.let { h -> if (h.count { it == ':' } == 1) h.substringBefore(':') else h }
+        val host = config?.activeHost?.trim()?.let { h -> if (h.count { it == ':' } == 1) h.substringBefore(':') else h }
         runCatching { com.nuvio.vpn.android.VpnHomeBypass.set(ctx, listOfNotNull(host)) }
     }
 
@@ -78,10 +78,10 @@ internal actual object NetworkLibraryPlatform {
     actual suspend fun test(config: NetworkFolderConfig, onVpnWait: () -> Unit): String? = withContext(Dispatchers.IO) {
         val ctx = RecordingPlatform.context()
         // VPN in Full app mode: let this address past it first (it reconnects), like the TV.
-        letPastVpn(config.host, onVpnWait)
+        letPastVpn(config.activeHost, onVpnWait)
         val result = runCatching { SmbFolder(config).use { it.test() } }
         result.exceptionOrNull()?.let { e ->
-            val tip = ctx?.let { runCatching { com.nuvio.vpn.android.VpnHomeBypass.hint(it, config.host) }.getOrNull() }
+            val tip = ctx?.let { runCatching { com.nuvio.vpn.android.VpnHomeBypass.hint(it, config.activeHost) }.getOrNull() }
             SmbFolder.describe(e, config) + (tip?.let { "\n$it" } ?: "")
         }
     }

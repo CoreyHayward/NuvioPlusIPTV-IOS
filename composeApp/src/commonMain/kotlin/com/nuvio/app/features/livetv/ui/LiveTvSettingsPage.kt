@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.ArrowDropDown
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.CreateNewFolder
 import androidx.compose.material.icons.filled.Dns
@@ -332,6 +333,13 @@ import nuvio.composeapp.generated.resources.livetv_rec_network_not_set_up
 import nuvio.composeapp.generated.resources.livetv_network_title
 import nuvio.composeapp.generated.resources.livetv_network_subtitle
 import nuvio.composeapp.generated.resources.livetv_network_address
+import nuvio.composeapp.generated.resources.livetv_network_home_address
+import nuvio.composeapp.generated.resources.livetv_network_away_address
+import nuvio.composeapp.generated.resources.livetv_network_away_bad_address
+import nuvio.composeapp.generated.resources.livetv_network_location
+import nuvio.composeapp.generated.resources.livetv_network_location_description
+import nuvio.composeapp.generated.resources.livetv_network_location_home
+import nuvio.composeapp.generated.resources.livetv_network_location_away
 import nuvio.composeapp.generated.resources.livetv_network_username
 import nuvio.composeapp.generated.resources.livetv_network_password
 import nuvio.composeapp.generated.resources.livetv_network_tips
@@ -651,6 +659,7 @@ private sealed interface LiveDialog {
     /** The PIN before playlist logins are shown or handed out; [then] runs once it's right. */
     data class LoginPin(val then: () -> Unit) : LiveDialog
     data object NetworkFolder : LiveDialog
+    data object NetworkFolderLocation : LiveDialog
     data object RecordStorage : LiveDialog
     data object ParentalGroups : LiveDialog
     data object Reminders : LiveDialog
@@ -1495,16 +1504,33 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                 RecordingStorageSettingsRow(isTablet = isTablet)
                 // The network folder (its address kept on this phone only): set up or changed here.
                 if (NetworkLibraryPlatform.available) {
+                    val networkConfig = NetworkFolderConfig.fromJson(networkFolderJson)
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsNavigationRow(
                         title = stringResource(Res.string.livetv_rec_network_folder),
                         description = stringResource(Res.string.livetv_rec_network_folder_description),
                         isTablet = isTablet,
                         trailingContent = {
-                            ValueLabel(NetworkFolderConfig.fromJson(networkFolderJson)?.label ?: stringResource(Res.string.livetv_rec_network_not_set_up))
+                            ValueLabel(networkConfig?.activeLabel ?: stringResource(Res.string.livetv_rec_network_not_set_up))
                         },
                         onClick = { withLogins { dialog = LiveDialog.NetworkFolder } },
                     )
+                    if (networkConfig != null && networkConfig.awayHost.isNotBlank()) {
+                        SettingsGroupDivider(isTablet = isTablet)
+                        SettingsNavigationRow(
+                            title = stringResource(Res.string.livetv_network_location),
+                            description = stringResource(Res.string.livetv_network_location_description),
+                            isTablet = isTablet,
+                            trailingContent = {
+                                ValueLabel(stringResource(if (networkConfig.awaySelected) Res.string.livetv_network_location_away else Res.string.livetv_network_location_home))
+                                androidx.compose.material3.Icon(
+                                    androidx.compose.material.icons.Icons.Filled.ArrowDropDown,
+                                    contentDescription = null,
+                                )
+                            },
+                            onClick = { withLogins { dialog = LiveDialog.NetworkFolderLocation } },
+                        )
+                    }
                 }
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsNavigationRow(
@@ -1690,6 +1716,20 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
         }
         is LiveDialog.EditEpg -> EpgForm(d.source, onDismiss = close)
         LiveDialog.NetworkFolder -> NetworkFolderForm(onDismiss = close)
+        LiveDialog.NetworkFolderLocation -> NetworkFolderConfig.fromJson(networkFolderJson)
+            ?.takeIf { it.awayHost.isNotBlank() }
+            ?.let { folder ->
+                ChoiceDialog(
+                    title = stringResource(Res.string.livetv_network_location),
+                    options = listOf(
+                        false to (stringResource(Res.string.livetv_network_location_home) + " · " + folder.host),
+                        true to (stringResource(Res.string.livetv_network_location_away) + " · " + folder.awayHost),
+                    ),
+                    selected = folder.awaySelected,
+                    onDismiss = close,
+                    onPick = { away -> NetworkLibrary.selectLocation(away); close() },
+                )
+            }
         LiveDialog.RecordStorage -> {
             val folderSetUp = NetworkFolderConfig.fromJson(networkFolderJson) != null
             ChoiceDialog(
@@ -2489,6 +2529,7 @@ private fun NetworkFolderForm(onDismiss: () -> Unit) {
     val tokens = MaterialTheme.nuvio
     val existing = remember { NetworkFolderConfig.fromJson(LiveTvPreferences.currentNetworkFolderJson()) }
     var address by remember { mutableStateOf(existing?.address.orEmpty()) }
+    var awayHost by remember { mutableStateOf(existing?.awayHost.orEmpty()) }
     var username by remember { mutableStateOf(existing?.username.orEmpty()) }
     var password by remember { mutableStateOf(existing?.password.orEmpty()) }
     var status by remember { mutableStateOf<String?>(null) }
@@ -2498,6 +2539,7 @@ private fun NetworkFolderForm(onDismiss: () -> Unit) {
     val checkingText = stringResource(Res.string.livetv_network_checking)
     val checkingVpnText = stringResource(Res.string.livetv_network_checking_vpn)
     val badAddressText = stringResource(Res.string.livetv_network_bad_address, NETWORK_ADDRESS_EXAMPLE)
+    val badAwayText = stringResource(Res.string.livetv_network_away_bad_address)
     val netFailedText = stringResource(Res.string.livetv_ui_netfolder_failed)
     val savedText = stringResource(Res.string.livetv_network_saved)
     val removedText = stringResource(Res.string.livetv_network_removed)
@@ -2519,8 +2561,13 @@ private fun NetworkFolderForm(onDismiss: () -> Unit) {
 
     fun configOrNull(): NetworkFolderConfig? {
         val (host, share, path) = NetworkFolderConfig.parseAddress(address) ?: return null
-        return NetworkFolderConfig(host = host, share = share, path = path, username = username.trim(), password = password,
-            domain = existing?.takeIf { it.host == host }?.domain.orEmpty())
+        val away = awayHost.trim()
+        if (!NetworkFolderConfig.isValidAwayHost(away)) return null
+        return NetworkFolderConfig(
+            host = host, share = share, path = path, username = username.trim(), password = password,
+            domain = existing?.takeIf { it.host == host }?.domain.orEmpty(),
+            awayHost = away, useAway = away.isNotBlank() && existing?.awaySelected == true,
+        )
     }
     fun save(c: NetworkFolderConfig) {
         NetworkLibrary.save(c)
@@ -2531,7 +2578,11 @@ private fun NetworkFolderForm(onDismiss: () -> Unit) {
 
     fun testAndSave() {
         val c = configOrNull()
-        if (c == null) { failed = false; status = badAddressText; return }
+        if (c == null) {
+            failed = false
+            status = if (NetworkFolderConfig.isValidAwayHost(awayHost.trim())) badAddressText else badAwayText
+            return
+        }
         checking = true
         failed = false
         status = checkingText
@@ -2664,7 +2715,9 @@ private fun NetworkFolderForm(onDismiss: () -> Unit) {
                         enabled = !checking,
                     ) { edited(); searchRun++; step = FolderStep.SEARCH }
                     NuvioInputField(value = address, onValueChange = { address = it; edited() },
-                        placeholder = stringResource(Res.string.livetv_network_address, NETWORK_ADDRESS_EXAMPLE))
+                        placeholder = stringResource(Res.string.livetv_network_home_address, NETWORK_ADDRESS_EXAMPLE))
+                    NuvioInputField(value = awayHost, onValueChange = { awayHost = it; edited() },
+                        placeholder = stringResource(Res.string.livetv_network_away_address))
                     NuvioInputField(value = username, onValueChange = { username = it; edited() },
                         placeholder = stringResource(Res.string.livetv_network_username))
                     StalkerSecretField(password, { password = it; edited() }, stringResource(Res.string.livetv_network_password))

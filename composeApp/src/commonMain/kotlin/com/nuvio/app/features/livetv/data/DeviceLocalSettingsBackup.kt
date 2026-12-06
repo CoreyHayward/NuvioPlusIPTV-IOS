@@ -6,6 +6,7 @@ import kotlinx.serialization.json.booleanOrNull
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.put
+import com.nuvio.app.features.livetv.record.NetworkFolderConfig
 import com.nuvio.app.features.livetv.record.RecordingStorageSelection
 
 /** Hardware and local-storage choices travel only in a deliberate device-settings backup. */
@@ -17,6 +18,8 @@ internal object DeviceLocalSettingsBackup {
         val raw = value["v"] as? JsonPrimitive ?: return false
         return when (base(key)) {
             LiveTvKeys.recordingOptimization -> value["t"] == JsonPrimitive("str") && raw.isString && raw.content in setOf("OFF", "HEVC")
+            LiveTvKeys.networkFolderOwn -> key == LiveTvKeys.networkFolderOwn && value["t"] == JsonPrimitive("str") &&
+                raw.isString && NetworkFolderConfig.fromJson(raw.content) != null
             LiveTvKeys.recordingStorage -> key == LiveTvKeys.recordingStorage && value["t"] == JsonPrimitive("str") &&
                 raw.isString && RecordingStorageSelection.normalize(raw.content) == raw.content
             in booleans -> value["t"] == JsonPrimitive("b") && !raw.isString && raw.booleanOrNull != null
