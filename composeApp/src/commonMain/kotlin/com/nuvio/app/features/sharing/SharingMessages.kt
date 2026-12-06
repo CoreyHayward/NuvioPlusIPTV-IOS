@@ -34,4 +34,6 @@ internal object SharingMessages {
 /** Asks Settings to open Profiles & Sync (from Live TV settings). */
 internal object SharingLaunch {
     val pending = MutableStateFlow(false)
+    /** The Profiles & Sync section to open when it's shown (e.g. "sync" from Live TV's Sync & backups). */
+    val openSection = MutableStateFlow<String?>(null)
 }

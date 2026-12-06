@@ -665,7 +665,7 @@ private fun MobileSettingsScreen(
                         )
                     }
                 }
-                SettingsPage.Sharing -> sharingSettingsContent(sharingState,isTablet=false)
+                SettingsPage.Sharing -> sharingSettingsContent(sharingState,isTablet=false,onSwitchProfile=onSwitchProfile)
                 SettingsPage.Account -> accountSettingsContent(
                     isTablet = false,
                 )
@@ -806,7 +806,7 @@ private fun MobileSettingsScreen(
                     mdbListConnected = mdbListConnected,
                     onCommentsEnabledChange = TraktCommentsSettings::setEnabled,
                 )
-                SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = false)
+                SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = false, onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true })
             }
         }
         }
@@ -1083,7 +1083,7 @@ private fun TabletSettingsScreen(
                             )
                         }
                     }
-                    SettingsPage.Sharing -> sharingSettingsContent(sharingState,isTablet=true)
+                    SettingsPage.Sharing -> sharingSettingsContent(sharingState,isTablet=true,onSwitchProfile=onSwitchProfile)
                     SettingsPage.Account -> accountSettingsContent(
                         isTablet = true,
                     )
@@ -1224,7 +1224,7 @@ private fun TabletSettingsScreen(
                         mdbListConnected = mdbListConnected,
                         onCommentsEnabledChange = TraktCommentsSettings::setEnabled,
                     )
-                    SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = true)
+                    SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = true, onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true })
                 }
             }
             }

@@ -496,4 +496,18 @@
         <item quantity="one">%d setting</item>
         <item quantity="other">%d settings</item>
     </plurals>
+    <!-- One Profiles & Sync page -->
+    <string name="sharing_page_subtitle">Profiles, sync to your other devices and backups, all in one place.</string>
+    <string name="sharing_section_profiles">Profiles</string>
+    <string name="sharing_section_profiles_summary">Switch profiles and copy settings between them</string>
+    <string name="sharing_section_sync_summary">Keep playlists and settings the same on your TVs and phones</string>
+    <string name="sharing_section_backups">Backups</string>
+    <string name="sharing_section_backups_summary">Save or restore a backup file</string>
+    <string name="sharing_section_choices">Choices for each setting</string>
+    <string name="sharing_section_choices_summary">Which settings profiles share, and which ones sync</string>
+    <string name="sharing_copy_choose_label">Settings to copy</string>
+    <string name="live_sync_shortcut_title">Sync &amp; backups</string>
+    <string name="live_sync_shortcut_on">Sync is on</string>
+    <string name="live_sync_shortcut_off">Sync is off</string>
+    <string name="live_sync_shortcut_opens">Opens Settings › Profiles &amp; Sync</string>
 </resources>

@@ -657,9 +657,9 @@ private sealed interface LiveDialog {
 }
 
 /** The Live TV page in Settings: playlists, guides, watching options, Google Drive backup. */
-internal fun LazyListScope.liveTvSettingsContent(isTablet: Boolean, onlyRecordings: Boolean = false) {
+internal fun LazyListScope.liveTvSettingsContent(isTablet: Boolean, onlyRecordings: Boolean = false, onOpenSync: (() -> Unit)? = null) {
     item(key = "livetv_settings") {
-        LiveTvSettingsBody(isTablet, onlyRecordings)
+        LiveTvSettingsBody(isTablet, onlyRecordings, onOpenSync = onOpenSync)
     }
 }
 
@@ -677,9 +677,21 @@ internal fun LiveTvRecordingSettingsScreen(onBack: () -> Unit) {
     }
 }
 
-/** [onlyRecordings]: just the Recordings section (the page the Recordings gear opens). */
+/**
+ * [onlyRecordings]: just the Recordings section (the page the Recordings gear opens).
+ * [onlySync] / [onlyBackups]: just Setup Sync (with Google Drive) or the backup file, for
+ * Settings › Profiles & Sync. [onOpenSync] opens that page; with it, the full page shows a
+ * Sync & backups row there instead of those sections.
+ */
 @Composable
-private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = false) {
+internal fun LiveTvSettingsBody(
+    isTablet: Boolean,
+    onlyRecordings: Boolean = false,
+    onlySync: Boolean = false,
+    onlyBackups: Boolean = false,
+    onOpenSync: (() -> Unit)? = null,
+) {
+    val full = !onlyRecordings && !onlySync && !onlyBackups
     val tokens = MaterialTheme.nuvio
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val epgs by LiveTvPreferences.epgSources.collectAsStateWithLifecycle()
@@ -746,7 +758,7 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
     }
 
     Column(verticalArrangement = Arrangement.spacedBy(tokens.spacing.listGap)) {
-        if (!onlyRecordings) {
+        if (full) {
         SettingsSection(title = stringResource(Res.string.livetv_section_playlists), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
                 playlists.forEachIndexed { i, pl ->
@@ -1411,6 +1423,7 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
         }
         }
 
+        if (!onlySync && !onlyBackups) {
         SettingsSection(title = stringResource(Res.string.livetv_section_recordings), isTablet = isTablet) {
             val retentionDays by LiveTvRecorder.retentionDays.collectAsStateWithLifecycle()
             LaunchedEffect(Unit) { LiveTvRecorder.ensureLoaded() }
@@ -1524,8 +1537,33 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
             }
         }
 
-        if (!onlyRecordings) {
-        SettingsSection(title = stringResource(Res.string.livetv_section_backup), isTablet = isTablet) {
+        }
+
+        run {
+        // Setup Sync, Google Drive and the backup file live in Settings › Profiles & Sync where the
+        // platform has that page; Live TV keeps a row that opens it.
+        val sharingPage = com.nuvio.app.features.sharing.SharingPlatform.available && onOpenSync != null
+        val cloudState by remember { com.nuvio.app.features.livetv.sync.LiveTvCloudSync.start(); com.nuvio.app.features.livetv.sync.LiveTvCloudSync.state }.collectAsStateWithLifecycle()
+        if (full && sharingPage) {
+            SettingsSection(title = stringResource(Res.string.livetv_section_backup), isTablet = isTablet) {
+                SettingsGroup(isTablet = isTablet) {
+                    val on = (cloudState.available && cloudState.signedIn && cloudState.enabled) || (!cloudState.available && drive.connected)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.live_sync_shortcut_title),
+                        description = stringResource(if (on) Res.string.live_sync_shortcut_on else Res.string.live_sync_shortcut_off) + " · " + stringResource(Res.string.live_sync_shortcut_opens),
+                        icon = Icons.Filled.Backup,
+                        isTablet = isTablet,
+                        onClick = { onOpenSync?.invoke() },
+                    )
+                }
+            }
+        }
+        val showFile = (full && !sharingPage) || onlyBackups
+        val showSync = (full && !sharingPage) || onlySync
+        // With Setup Sync, Google Drive only shows for someone still connected to it.
+        val showDrive = showSync && (!onlySync || !cloudState.available || drive.connected)
+        val syncAndBackups: @Composable () -> Unit = {
+            if (showFile) {
             SettingsGroup(isTablet = isTablet) {
                 Text(
                     text = stringResource(Res.string.livetv_backup_file_body),
@@ -1557,6 +1595,8 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, modifier = Modifier.padding(NuvioTokens.Space.s16))
                 }
             }
+            }
+            if (showDrive) {
             NuvioSectionLabel(
                 text = stringResource(Res.string.livetv_drive_subsection),
                 modifier = Modifier.padding(horizontal = NuvioTokens.Radius.card).padding(top = NuvioTokens.Space.s16, bottom = NuvioTokens.Space.s10),
@@ -1633,9 +1673,16 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
                     Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, modifier = Modifier.padding(NuvioTokens.Space.s16))
                 }
             }
-            LiveTvCloudSyncSection(isTablet = isTablet)
+            }
+            if (showSync) LiveTvCloudSyncSection(isTablet = isTablet, inSharing = onlySync)
+        }
+        if (full && (showFile || showSync)) {
+            SettingsSection(title = stringResource(Res.string.livetv_section_backup), isTablet = isTablet) { syncAndBackups() }
+        } else if (showFile || showSync) {
+            Column(verticalArrangement = Arrangement.spacedBy(tokens.spacing.listGap)) { syncAndBackups() }
         }
 
+        if (full) {
         SettingsSection(title = stringResource(Res.string.livetv_section_help), isTablet = isTablet) {
             SettingsGroup(isTablet = isTablet) {
                 SettingsNavigationRow(
@@ -1648,9 +1695,10 @@ private fun LiveTvSettingsBody(isTablet: Boolean, onlyRecordings: Boolean = fals
             }
         }
         }
+        }
     }
 
-    drive.signIn?.let { prompt -> DriveSignInDialog(prompt, onCancel = { LiveTvDriveSync.cancelSignIn() }) }
+    if (!onlyBackups) drive.signIn?.let { prompt -> DriveSignInDialog(prompt, onCancel = { LiveTvDriveSync.cancelSignIn() }) }
 
     val close = { dialog = null }
     when (val d = dialog) {
