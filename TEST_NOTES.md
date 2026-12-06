@@ -12,6 +12,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sync: channels in your own groups no longer vanish on devices still on the released app
 
 ## Recordings
+- Network Folder: an optional Away address for the same NAS (for example through Tailscale when you're not home), with a Home / Away switch under the folder in Live TV settings. Your current address becomes Home (by bArKEr)
 
 ## Faster and lighter
 
