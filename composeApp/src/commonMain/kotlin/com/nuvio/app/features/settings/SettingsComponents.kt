@@ -281,6 +281,7 @@ internal fun SettingsSection(
     Column {
         Row(
             modifier = Modifier
+                .settingsSearchRow(title)
                 .fillMaxWidth()
                 .padding(horizontal = NuvioTokens.Radius.card),
             horizontalArrangement = Arrangement.SpaceBetween,
@@ -316,6 +317,7 @@ internal fun SettingsNavigationRow(
 
     Row(
         modifier = Modifier
+            .settingsSearchRow(title)
             .fillMaxWidth()
             .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = horizontalPadding, vertical = verticalPadding)
@@ -396,6 +398,7 @@ internal fun SettingsSwitchRow(
 
     Row(
         modifier = Modifier
+            .settingsSearchRow(title)
             .fillMaxWidth()
             .clickable(enabled = enabled) { onCheckedChange(!checked) }
             .padding(horizontal = horizontalPadding, vertical = verticalPadding),
@@ -451,6 +454,7 @@ internal fun SettingsChipRow(
     val tokens = MaterialTheme.nuvio
     Column(
         modifier = Modifier
+            .settingsSearchRow(title)
             .fillMaxWidth()
             .padding(
                 horizontal = if (isTablet) 20.dp else 16.dp,
