@@ -26,6 +26,8 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.platform.LocalSoftwareKeyboardController
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.vector.ImageVector
@@ -43,6 +45,7 @@ import org.jetbrains.compose.resources.stringResource
 
 internal sealed class SettingsSearchTarget {
     data class Page(val page: SettingsPage) : SettingsSearchTarget()
+    data class Row(val page: SettingsPage, val title: String) : SettingsSearchTarget()
     object Collections : SettingsSearchTarget()
     object SwitchProfile : SettingsSearchTarget()
     object CheckForUpdates : SettingsSearchTarget()
@@ -51,6 +54,7 @@ internal sealed class SettingsSearchTarget {
 internal val SettingsSearchTarget.icon: ImageVector
     get() = when (this) {
         is SettingsSearchTarget.Page -> page.icon
+        is SettingsSearchTarget.Row -> page.icon
         SettingsSearchTarget.Collections -> Icons.Default.CollectionsBookmark
         SettingsSearchTarget.SwitchProfile -> Icons.Default.People
         SettingsSearchTarget.CheckForUpdates -> Icons.Default.CloudDownload
@@ -138,7 +142,11 @@ internal fun settingsSearchEntries(
             description = description,
             page = page,
             section = section,
-            category = (target as? SettingsSearchTarget.Page)?.page?.category?.let(categories::getValue) ?: category,
+            category = when (target) {
+                is SettingsSearchTarget.Page -> categories.getValue(target.page.category)
+                is SettingsSearchTarget.Row -> categories.getValue(target.page.category)
+                else -> category
+            },
             icon = target.icon,
             target = target,
         )
@@ -178,7 +186,7 @@ internal fun settingsSearchEntries(
             page = if (page.parentPage == SettingsPage.Playback) playbackPage else pageLabel,
             section = if (page.parentPage == SettingsPage.Playback) pageTitles.getValue(page) else section,
             category = category,
-            target = SettingsSearchTarget.Page(page),
+            target = SettingsSearchTarget.Row(page, title),
         )
     }
 
@@ -979,6 +987,7 @@ internal fun settingsSearchEntries(
         )
     }
 
+    entries += liveTvSettingsSearchEntries()
     return entries
 }
 
@@ -1068,6 +1077,8 @@ internal fun LazyListScope.settingsSearchRootContent(
     if (query.isBlank()) return
 
     item(key = "settings-search-results") {
+        val focusManager = LocalFocusManager.current
+        val keyboard = LocalSoftwareKeyboardController.current
         val results = settingsSearchResults(
             query = query,
             entries = entries(),
@@ -1089,7 +1100,11 @@ internal fun LazyListScope.settingsSearchRootContent(
                             description = entry.resultDescription(),
                             icon = entry.icon,
                             isTablet = isTablet,
-                            onClick = { onTargetClick(entry.target) },
+                            onClick = {
+                                focusManager.clearFocus()
+                                keyboard?.hide()
+                                onTargetClick(entry.target)
+                            },
                         )
                     }
                 }
