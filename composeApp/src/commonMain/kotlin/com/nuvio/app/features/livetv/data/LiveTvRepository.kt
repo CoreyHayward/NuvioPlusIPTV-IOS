@@ -686,8 +686,17 @@ internal object LiveTvRepository {
                     // Days from the guide's past hours to its days ahead; the add-on decides what it has.
                     val from = now - settings.epgPastHours.coerceAtLeast(1) * HOUR
                     val to = now + settings.epgFutureDays.coerceAtLeast(1) * 24 * HOUR
-                    LiveTvFiles.writeTextStream(LiveTvDirs.EPG, file) { emit ->
-                        AddonChannels.writeGuide(target.addonSource, from, to, emit)
+                    // As saved now: the list may have just been found at a new address above.
+                    val source = prefs.currentPlaylists().firstOrNull { it.id == target.addonSource.id } ?: target.addonSource
+                    try {
+                        LiveTvFiles.writeTextStream(LiveTvDirs.EPG, file) { emit ->
+                            AddonChannels.writeGuide(source, from, to, emit)
+                        }
+                    } catch (e: AddonChannels.AddonLinkException) {
+                        val moved = addonListMoved(source) ?: throw e
+                        LiveTvFiles.writeTextStream(LiveTvDirs.EPG, file) { emit ->
+                            AddonChannels.writeGuide(moved, from, to, emit)
+                        }
                     }
                 } else downloadGuide(target, file) { bytes ->
                     setStatus(loading = true, message = "Downloading guide \"${target.name}\" (${sizeLabel(bytes)})…")
@@ -831,13 +840,39 @@ internal object LiveTvRepository {
     }
 
     /**
+     * An add-on list whose add-on changed (reinstalled with a new address, or the list's id
+     * renamed): looked for in the saved add-on and the installed ones, and saved where it was
+     * found, so the next updates (and other devices through sync) use it. The playlist stays the
+     * same, so its favorites, hidden groups and picked guides are kept. Null when it wasn't found.
+     */
+    private suspend fun addonListMoved(pl: PlaylistSource): PlaylistSource? {
+        val installed = runCatching { com.nuvio.app.features.addons.AddonRepository.uiState.value.addons }.getOrDefault(emptyList())
+        val moved = try { AddonChannels.relocate(pl, installed) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { null }
+            ?: return null
+        prefs.updatePlaylists { list ->
+            list.map { if (it.id == pl.id) it.copy(url = moved.url, addonType = moved.type, addonCatalog = moved.catalog) else it }
+        }
+        REPORT.add("Add-on list \"${pl.name}\": the add-on changed; found the list again" +
+            (if (!AddonChannels.sameAddon(moved.url, pl.url)) " at the installed add-on's new address" else "") +
+            (if (moved.catalog != pl.addonCatalog) " under its new id \"${moved.catalog}\"" else "") + " and saved it")
+        return pl.copy(url = moved.url, addonType = moved.type, addonCatalog = moved.catalog)
+    }
+
+    /**
      * An add-on's channel list, saved like any playlist. Its channels' links are placeholders the
      * add-on is asked about when a channel is tuned (see [AddonChannels]).
      */
     private suspend fun downloadAddonList(pl: PlaylistSource, file: String): Boolean {
         val lines = ArrayList<String>()
         // Read in full first, so a list cut off half-way leaves the saved one as it was.
-        val result = AddonChannels.download(pl) { lines += it }
+        val result = try {
+            AddonChannels.download(pl) { lines += it }
+        } catch (e: AddonChannels.AddonLinkException) {
+            // The add-on changed (new address or list id): found again and saved, then read from there.
+            val moved = addonListMoved(pl) ?: throw e
+            lines.clear()
+            AddonChannels.download(moved) { lines += it }
+        }
         val order = result.order
         // Lists that bring their own guide (Stremio's native EPG) get it as their built-in guide.
         runCatching {
