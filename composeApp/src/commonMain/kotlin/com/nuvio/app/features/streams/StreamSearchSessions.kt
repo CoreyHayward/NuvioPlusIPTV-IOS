@@ -284,14 +284,22 @@ private fun StreamLoadCompletion.reused(): StreamLoadCompletion = when (this) {
 private fun StreamSearchTargets.onlyFailed(failed: List<StreamLoadCompletion>): StreamSearchTargets {
     val addons = failed.filterIsInstance<StreamLoadCompletion.Addon>().mapTo(HashSet()) { it.group.addonId }
     val plugins = failed.filterIsInstance<StreamLoadCompletion.PluginScraper>()
-    return StreamSearchTargets(type, videoId, season, episode,
-        streamAddons.filter { it.addonId in addons }, serverSources.filter { it.addonId in addons },
-        pluginProviderGroups.mapNotNull { group ->
+    return StreamSearchTargets(
+        type = type,
+        videoId = videoId,
+        season = season,
+        episode = episode,
+        streamAddons = streamAddons.filter { it.addonId in addons },
+        serverSources = serverSources.filter { it.addonId in addons },
+        pluginProviderGroups = pluginProviderGroups.mapNotNull { group ->
             val scrapers = group.scrapers.filter { scraper ->
                 plugins.any { it.addonId == group.addonId && (it.scraperId == null || it.scraperId == scraper.id) }
             }
             group.copy(scrapers = scrapers).takeIf { scrapers.isNotEmpty() }
-        }, debridConfiguration)
+        },
+        usenetSource = usenetSource?.takeIf { it.addonId in addons },
+        debridConfiguration = debridConfiguration,
+    )
 }
 
 /** Queries every addon, server and plugin scraper of [targets] in parallel and reports each result. */

@@ -493,7 +493,7 @@ object PlayerStreamsRepository {
         val request = ActiveStreamRecovery.Request(profile, job, recoveryRevision,
             hasFailures = { stateFlow.value.hasSourceFailures() || StreamSearchSessions.hasFailures(profile, searchTargets) },
             retry = {
-                fetchStreams(type, videoId, season, episode, false, stateFlow, requestKeyHolder, setRequestKey,
+                fetchStreams(type, videoId, season, episode, false, parentMetaId, stateFlow, requestKeyHolder, setRequestKey,
                     jobHolder, setJob, recovery, recovering = true)
             })
         recovery.arm = {
