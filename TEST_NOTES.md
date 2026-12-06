@@ -16,6 +16,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Faster and lighter
 
 ## Sports
+- Game page: fight cards show weight classes in full ("Middleweight", not "Midd")
 - Sports scores now load with the app's VPN on (Full app mode): Sports talks to ESPN and our scores service outside the VPN (streams stay inside), and if ESPN still won't answer, scores come from the shared copy instead of an empty page with "HTTP 403". When both fail, the message now says why each one failed
 - Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
 - While watching a game: no more score alerts for the game you're already watching (other games' alerts still come); goal pop-ups only in sports where a score is a big moment (soccer, hockey, American football, baseball, rugby, lacrosse), not every basket
