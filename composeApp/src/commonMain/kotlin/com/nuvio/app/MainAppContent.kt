@@ -388,7 +388,7 @@ internal fun MainAppContent(
     val fullyWatchedSeriesKeys by WatchedRepository.fullyWatchedSeriesKeys.collectAsStateWithLifecycle()
     val completedDownloads by remember {
         DownloadsRepository.ensureLoaded()
-        DownloadsRepository.uiState
+        DownloadsRepository.shownState
     }.collectMappedAsState { it.completedItems }
     val networkCondition by NetworkStatusRepository.uiState.collectMappedAsState { it.condition }
     val playbackAvailability = rememberPlaybackAvailability()

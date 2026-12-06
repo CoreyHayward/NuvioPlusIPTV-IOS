@@ -36,3 +36,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - On Demand: the page title stays on one line
 - Movie and series pages: Download in the ⋯ menu next to Play (a movie opens its downloadable sources, a series the episode picker)
 - Favorites: a favorite channel stays in Favorites (and the Home Favorites row) when you hide its group; hidden channels and parental-locked groups still keep it out
+- Downloads are now shared by every profile on the phone, like on the TV. Each profile still won't see On Demand downloads from playlists or groups it hides or has PIN-locked, and keeps its own Continue Watching. Switching profiles no longer reloads the downloads list. On first open, each profile's existing downloads are merged into one list; if two profiles saved the same title, one copy is kept and the extra file is deleted
