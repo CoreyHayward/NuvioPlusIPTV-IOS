@@ -2728,4 +2728,6 @@
     <string name="livetv_calendar_phone_plans_waiting">等待节目单</string>
     <string name="livetv_calendar_phone_plans_write_failed">无法保存任务；计划已保留</string>
     <string name="livetv_playlist_rename_error">无法重命名此播放列表。请重试。</string>
+    <string name="streams_notice_addons_retrying">插件没有响应，因此只显示 On Demand。正在重试…</string>
+    <string name="streams_notice_addons_failed">插件没有响应，因此只显示 On Demand。按“刷新”重试。</string>
 </resources>

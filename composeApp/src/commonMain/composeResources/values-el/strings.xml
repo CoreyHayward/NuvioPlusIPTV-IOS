@@ -2758,4 +2758,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Αναμονή για τον οδηγό</string>
     <string name="livetv_calendar_phone_plans_write_failed">Δεν ήταν δυνατή η αποθήκευση της εργασίας· το σχέδιο διατηρήθηκε</string>
     <string name="livetv_playlist_rename_error">Δεν ήταν δυνατή η μετονομασία της λίστας. Δοκιμάστε ξανά.</string>
+    <string name="streams_notice_addons_retrying">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το On Demand. Νέα προσπάθεια…</string>
+    <string name="streams_notice_addons_failed">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το On Demand. Πατήστε Ανανέωση για νέα προσπάθεια.</string>
 </resources>

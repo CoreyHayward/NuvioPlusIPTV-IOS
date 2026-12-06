@@ -2720,4 +2720,6 @@
     <string name="livetv_calendar_phone_plans_waiting">بانتظار الدليل</string>
     <string name="livetv_calendar_phone_plans_write_failed">تعذّر حفظ المهمة؛ تم الاحتفاظ بالخطة</string>
     <string name="livetv_playlist_rename_error">تعذّرت إعادة تسمية قائمة التشغيل هذه. يُرجى المحاولة مرة أخرى.</string>
+    <string name="streams_notice_addons_retrying">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. تتم إعادة المحاولة…</string>
+    <string name="streams_notice_addons_failed">لم تستجب الإضافات، لذا يظهر المحتوى عند الطلب فقط. اضغط تحديث للمحاولة مرة أخرى.</string>
 </resources>

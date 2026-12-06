@@ -2138,4 +2138,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Se așteaptă ghidul</string>
     <string name="livetv_calendar_phone_plans_write_failed">Sarcina nu a putut fi salvată; plan păstrat</string>
     <string name="livetv_playlist_rename_error">Playlistul nu a putut fi redenumit. Încearcă din nou.</string>
+    <string name="streams_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar On Demand. Se reîncearcă…</string>
+    <string name="streams_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar On Demand. Apasă Reîmprospătează pentru a încerca din nou.</string>
 </resources>

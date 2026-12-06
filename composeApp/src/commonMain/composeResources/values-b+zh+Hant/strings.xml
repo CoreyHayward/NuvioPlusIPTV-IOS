@@ -2776,4 +2776,6 @@
     <string name="livetv_calendar_phone_plans_waiting">等待節目表</string>
     <string name="livetv_calendar_phone_plans_write_failed">無法儲存工作；計畫已保留</string>
     <string name="livetv_playlist_rename_error">無法重新命名此播放清單。請再試一次。</string>
+    <string name="streams_notice_addons_retrying">附加元件沒有回應，因此只顯示 On Demand。正在重試…</string>
+    <string name="streams_notice_addons_failed">附加元件沒有回應，因此只顯示 On Demand。按「重新整理」重試。</string>
 </resources>

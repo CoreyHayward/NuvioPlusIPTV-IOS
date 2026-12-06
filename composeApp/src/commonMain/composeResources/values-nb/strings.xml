@@ -2517,4 +2517,6 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="livetv_calendar_phone_plans_waiting">Venter på guiden</string>
     <string name="livetv_calendar_phone_plans_write_failed">Kunne ikke lagre jobben; planen er beholdt</string>
     <string name="livetv_playlist_rename_error">Kunne ikke gi nytt navn til denne spillelisten. Prøv igjen.</string>
+    <string name="streams_notice_addons_retrying">Tilleggene svarte ikke, så bare On Demand vises. Prøver igjen…</string>
+    <string name="streams_notice_addons_failed">Tilleggene svarte ikke, så bare On Demand vises. Trykk Oppdater for å prøve igjen.</string>
 </resources>

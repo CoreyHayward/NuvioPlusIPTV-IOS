@@ -2785,4 +2785,6 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="livetv_calendar_phone_plans_waiting">Rehber bekleniyor</string>
     <string name="livetv_calendar_phone_plans_write_failed">Görev kaydedilemedi; plan korundu</string>
     <string name="livetv_playlist_rename_error">Bu oynatma listesi yeniden adlandırılamadı. Lütfen yeniden deneyin.</string>
+    <string name="streams_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden deneniyor…</string>
+    <string name="streams_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden denemek için Yenile'ye basın.</string>
 </resources>

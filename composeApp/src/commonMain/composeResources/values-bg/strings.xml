@@ -2667,4 +2667,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Изчакване на справочника</string>
     <string name="livetv_calendar_phone_plans_write_failed">Задачата не може да бъде запазена; планът е запазен</string>
     <string name="livetv_playlist_rename_error">Този плейлист не може да бъде преименуван. Опитайте отново.</string>
+    <string name="streams_notice_addons_retrying">Добавките не отговориха, затова е показано само On Demand. Нов опит…</string>
+    <string name="streams_notice_addons_failed">Добавките не отговориха, затова е показано само On Demand. Натиснете Опресни, за да опитате отново.</string>
 </resources>

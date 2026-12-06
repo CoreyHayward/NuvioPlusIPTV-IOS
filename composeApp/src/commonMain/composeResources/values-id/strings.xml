@@ -1691,4 +1691,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Menunggu panduan</string>
     <string name="livetv_calendar_phone_plans_write_failed">Tidak dapat menyimpan tugas; rencana disimpan</string>
     <string name="livetv_playlist_rename_error">Tidak dapat mengganti nama playlist ini. Silakan coba lagi.</string>
+    <string name="streams_notice_addons_retrying">Add-on tidak merespons, jadi hanya On Demand yang ditampilkan. Mencoba lagi…</string>
+    <string name="streams_notice_addons_failed">Add-on tidak merespons, jadi hanya On Demand yang ditampilkan. Tekan Muat ulang untuk mencoba lagi.</string>
 </resources>

@@ -1470,4 +1470,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Wartet auf den Guide</string>
     <string name="livetv_calendar_phone_plans_write_failed">Auftrag konnte nicht gespeichert werden; Plan behalten</string>
     <string name="livetv_playlist_rename_error">Diese Playlist konnte nicht umbenannt werden. Bitte versuche es erneut.</string>
+    <string name="streams_notice_addons_retrying">Die Add-ons haben nicht geantwortet, daher wird nur On Demand angezeigt. Neuer Versuch…</string>
+    <string name="streams_notice_addons_failed">Die Add-ons haben nicht geantwortet, daher wird nur On Demand angezeigt. Drücke Aktualisieren, um es erneut zu versuchen.</string>
 </resources>

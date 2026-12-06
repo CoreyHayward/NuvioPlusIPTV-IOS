@@ -2584,4 +2584,6 @@
     <string name="livetv_calendar_phone_plans_waiting">گائیڈ کا انتظار</string>
     <string name="livetv_calendar_phone_plans_write_failed">کام محفوظ نہیں ہو سکا؛ منصوبہ رکھا گیا</string>
     <string name="livetv_playlist_rename_error">اس پلے لسٹ کا نام نہیں بدلا جا سکا۔ دوبارہ کوشش کریں۔</string>
+    <string name="streams_notice_addons_retrying">ایڈ آنز نے جواب نہیں دیا، اس لیے صرف On Demand دکھایا جا رہا ہے۔ دوبارہ کوشش ہو رہی ہے…</string>
+    <string name="streams_notice_addons_failed">ایڈ آنز نے جواب نہیں دیا، اس لیے صرف On Demand دکھایا جا رہا ہے۔ دوبارہ کوشش کے لیے ریفریش دبائیں۔</string>
 </resources>

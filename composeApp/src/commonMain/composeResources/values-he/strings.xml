@@ -2799,4 +2799,6 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="livetv_calendar_phone_plans_waiting">ממתין למדריך</string>
     <string name="livetv_calendar_phone_plans_write_failed">לא ניתן לשמור את המשימה; התוכנית נשמרה</string>
     <string name="livetv_playlist_rename_error">לא ניתן לשנות את שם הפלייליסט. נסו שוב.</string>
+    <string name="streams_notice_addons_retrying">התוספים לא הגיבו, ולכן מוצג רק On Demand. מנסה שוב…</string>
+    <string name="streams_notice_addons_failed">התוספים לא הגיבו, ולכן מוצג רק On Demand. לחצו על רענון כדי לנסות שוב.</string>
 </resources>

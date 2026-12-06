@@ -21,6 +21,9 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - While watching a game: no more score alerts for the game you're already watching (other games' alerts still come); goal pop-ups only in sports where a score is a big moment (soccer, hockey, American football, baseball, rugby, lacrosse), not every basket
 
 ## Other
+- VPN (OpenVPN): the status no longer gets stuck on "Waiting for a verified VPN connection" during long sessions while everything plays; it now sorts itself out without turning protection off and on
+- When add-ons don't answer (for example with the VPN on) and only On Demand copies come back, the source list now says so at the top, tries the add-ons again once by itself, and then points to Refresh
+- VPN (WireGuard): when the VPN server never answers, the VPN page explains that a WireGuard file works on only one device at a time; the Setup Sync note on that page says the same
 - French: Library, Downloads and a few other screens no longer crash the app when opened (some French text was in the app twice)
 - New Settings › Profiles & Sync page on Android (by bArKEr): pick, setting by setting, whether it's the same for all profiles or just this one, and whether it syncs to your other devices; copy only chosen settings to other profiles. Setup Sync's switches now live there too (Live TV › Setup Sync links to it), and each opens to show the single settings inside. Every name on the page can now be translated
 - Calendar: one Calendar now. Nuvio's Calendar button (in the Library) opens the same Calendar as Live TV's, with Nuvio's look: Agenda (date down the left, that day's shows, movies and games beside it), Week, and Month (each day shows a picture of what's out, today in an accent circle, "+2" for more). Upcoming / Airing today / Recently aired / Following and the filters all stay

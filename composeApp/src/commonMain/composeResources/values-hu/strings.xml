@@ -2803,4 +2803,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Várakozás a műsorújságra</string>
     <string name="livetv_calendar_phone_plans_write_failed">A feladat nem menthető; terv megtartva</string>
     <string name="livetv_playlist_rename_error">A lejátszási lista nem nevezhető át. Próbálja újra.</string>
+    <string name="streams_notice_addons_retrying">A kiegészítők nem válaszoltak, ezért csak az On Demand látható. Újrapróbálkozás…</string>
+    <string name="streams_notice_addons_failed">A kiegészítők nem válaszoltak, ezért csak az On Demand látható. Nyomd meg a Frissítést az újrapróbáláshoz.</string>
 </resources>

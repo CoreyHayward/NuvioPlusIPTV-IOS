@@ -2815,4 +2815,6 @@
     <string name="livetv_calendar_phone_plans_waiting">En attente du guide</string>
     <string name="livetv_calendar_phone_plans_write_failed">Impossible d'enregistrer la tâche ; plan conservé</string>
     <string name="livetv_playlist_rename_error">Impossible de renommer cette playlist. Veuillez réessayer.</string>
+    <string name="streams_notice_addons_retrying">Les add-ons n'ont pas répondu, seul On Demand est affiché. Nouvel essai…</string>
+    <string name="streams_notice_addons_failed">Les add-ons n'ont pas répondu, seul On Demand est affiché. Appuyez sur Actualiser pour réessayer.</string>
 </resources>

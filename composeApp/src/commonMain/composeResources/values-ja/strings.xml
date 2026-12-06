@@ -2749,4 +2749,6 @@
     <string name="livetv_calendar_phone_plans_waiting">番組表を待っています</string>
     <string name="livetv_calendar_phone_plans_write_failed">ジョブを保存できませんでした。プランは残ります</string>
     <string name="livetv_playlist_rename_error">このプレイリストの名前を変更できませんでした。もう一度お試しください。</string>
+    <string name="streams_notice_addons_retrying">アドオンが応答しなかったため、On Demand のみを表示しています。再試行中…</string>
+    <string name="streams_notice_addons_failed">アドオンが応答しなかったため、On Demand のみを表示しています。再試行するには更新を押してください。</string>
 </resources>

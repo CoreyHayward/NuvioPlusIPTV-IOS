@@ -2790,4 +2790,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Oczekiwanie na przewodnik</string>
     <string name="livetv_calendar_phone_plans_write_failed">Nie można zapisać zadania; plan zachowany</string>
     <string name="livetv_playlist_rename_error">Nie można zmienić nazwy tej playlisty. Spróbuj ponownie.</string>
+    <string name="streams_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko On Demand. Ponowna próba…</string>
+    <string name="streams_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko On Demand. Naciśnij Odśwież, aby spróbować ponownie.</string>
 </resources>

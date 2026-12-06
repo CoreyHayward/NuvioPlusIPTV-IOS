@@ -341,6 +341,8 @@ data class AddonStreamGroup(
     val error: String? = null,
 )
 
+enum class StreamsSourceNotice { AddonsRetrying, AddonsFailed }
+
 enum class StreamsEmptyStateReason {
     NoAddonsInstalled,
     NoCompatibleAddons,
@@ -361,6 +363,8 @@ data class StreamsUiState(
     val isDirectAutoPlayFlow: Boolean = false,
     val showDirectAutoPlayOverlay: Boolean = false,
     val overlayMessage: String? = null,
+    /** A short line above the list, e.g. when add-ons didn't answer and only On Demand is listed. */
+    val sourceNotice: StreamsSourceNotice? = null,
 ) {
     val filteredGroups: List<AddonStreamGroup>
         get() = if (selectedFilter == null) groups

@@ -2492,4 +2492,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Čeká se na průvodce</string>
     <string name="livetv_calendar_phone_plans_write_failed">Úlohu nelze uložit; plán ponechán</string>
     <string name="livetv_playlist_rename_error">Tento playlist nelze přejmenovat. Zkuste to prosím znovu.</string>
+    <string name="streams_notice_addons_retrying">Doplňky neodpověděly, proto je zobrazeno jen On Demand. Zkouším znovu…</string>
+    <string name="streams_notice_addons_failed">Doplňky neodpověděly, proto je zobrazeno jen On Demand. Stiskněte Obnovit a zkuste to znovu.</string>
 </resources>

@@ -40,6 +40,9 @@ object StreamsRepository {
     private var activeRequestKey: String? = null
     private val recovery = ActiveStreamRecovery(scope) { ProfileRepository.activeProfileId }
     private var armRecovery: (() -> Unit)? = null
+    // Add-ons failed and only On Demand copies came back: one automatic retry per open.
+    private var onDemandOnlyRetryJob: Job? = null
+    private var onDemandOnlyRetried = false
 
     init {
         // A release that just failed for good, or played, is relabelled and moved in the list on screen.
@@ -120,6 +123,9 @@ object StreamsRepository {
         recovery.cancel()
         armRecovery = null
         activeJob?.cancel()
+        onDemandOnlyRetryJob?.cancel()
+        onDemandOnlyRetryJob = null
+        if (!recovering) onDemandOnlyRetried = false
         if (!recovering) _uiState.value = StreamsUiState(requestToken = requestToken)
 
         PlayerSettingsRepository.ensureLoaded()
@@ -563,6 +569,9 @@ object StreamsRepository {
                 settleAutoPlay(evaluateAutoPlay())
             }
             timeoutJob?.cancel()
+            noteOnDemandOnly(requestKey) {
+                load(type, videoId, parentMetaId, season, episode, manualSelection, forceRefresh = false, recovering = true)
+            }
         }
         val request = ActiveStreamRecovery.Request(profile, checkNotNull(activeJob), recoveryRevision,
             hasFailures = { _uiState.value.hasSourceFailures() || StreamSearchSessions.hasFailures(profile, searchTargets) },
@@ -571,6 +580,32 @@ object StreamsRepository {
             if (activeRequestKey == requestKey && ProfileRepository.activeProfileId == profile) recovery.watch(request)
         }
         armRecovery?.invoke()
+    }
+
+    /**
+     * Your add-ons didn't answer (often a VPN address they refuse or limit for a moment), so the list
+     * holds only On Demand copies. Say so, try the add-ons once more after a short pause (nothing
+     * auto-plays from that retry), then leave Refresh for later tries.
+     */
+    private fun noteOnDemandOnly(requestKey: String, retry: () -> Unit) {
+        val state = _uiState.value
+        val withStreams = state.groups.filter { it.streams.isNotEmpty() }
+        val onlyOnDemand = withStreams.isNotEmpty() && withStreams.all { it.addonId == OnDemandStreams.GROUP_ID }
+        val addonsFailed = state.groups.any { it.addonId != OnDemandStreams.GROUP_ID && !it.error.isNullOrBlank() }
+        if (!onlyOnDemand || !addonsFailed) {
+            if (state.sourceNotice != null) _uiState.update { it.copy(sourceNotice = null) }
+            return
+        }
+        if (onDemandOnlyRetried) {
+            _uiState.update { it.copy(sourceNotice = StreamsSourceNotice.AddonsFailed) }
+            return
+        }
+        onDemandOnlyRetried = true
+        _uiState.update { it.copy(sourceNotice = StreamsSourceNotice.AddonsRetrying) }
+        onDemandOnlyRetryJob = scope.launch {
+            delay(3_000L)
+            if (activeRequestKey == requestKey) retry()
+        }
     }
 
     fun selectFilter(addonId: String?) {

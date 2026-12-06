@@ -2716,4 +2716,6 @@
     <string name="livetv_calendar_phone_plans_waiting">গাইডের অপেক্ষা</string>
     <string name="livetv_calendar_phone_plans_write_failed">কাজ সংরক্ষণ করা যায়নি; পরিকল্পনা রাখা হয়েছে</string>
     <string name="livetv_playlist_rename_error">এই প্লেলিস্টের নাম বদলানো যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="streams_notice_addons_retrying">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু On Demand দেখানো হচ্ছে। আবার চেষ্টা করা হচ্ছে…</string>
+    <string name="streams_notice_addons_failed">অ্যাড-অনগুলো সাড়া দেয়নি, তাই শুধু On Demand দেখানো হচ্ছে। আবার চেষ্টা করতে রিফ্রেশ চাপুন।</string>
 </resources>
