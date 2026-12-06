@@ -205,7 +205,7 @@
     <string name="sharing_f_live_phone_ondemand_artwork_source">On Demand artwork source</string>
     <string name="sharing_f_live_picture_shapes">Picture shapes</string>
     <string name="sharing_f_live_playlist_refresh_hours">Playlist update every (hours)</string>
-    <string name="sharing_f_live_remember_group">Remember last group</string>
+    <string name="sharing_f_live_open_group">Live TV opens on group</string>
     <string name="sharing_f_live_reminder_lead_minutes">Remind me before (minutes)</string>
     <string name="sharing_f_live_resume_in_preview">Keep playing in preview</string>
     <string name="sharing_f_live_reverse_zap">Reverse channel up/down</string>
