@@ -110,6 +110,7 @@ import com.nuvio.app.features.livetv.sports.Side
 import com.nuvio.app.features.livetv.sports.Sport
 import com.nuvio.app.features.livetv.sports.ChannelPickerSearchResult
 import com.nuvio.app.features.livetv.sports.channelPickerSearchResults
+import com.nuvio.app.features.livetv.sports.SportsAutoplay
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsEvent
 import com.nuvio.app.features.livetv.sports.SportsPlayer
@@ -602,7 +603,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                 val firstReplay = replays.firstOrNull()
                 val main: Pair<String, () -> Unit>? = when {
                     ev.state == GameState.POST && firstReplay != null -> (if (firstReplay.how.startsWith("Full game") || firstReplay.how.startsWith(SportsVideos.Kind.REPLAY.label)) "Play full replay" else "Play " + firstReplay.how.substringBefore(" · ").lowercase()) to { playVideo(firstReplay) }
-                    ev.state != GameState.POST && firstChannel != null -> "Watch" to { actions.onPlay(firstChannel.channel, ev.title) }
+                    ev.state != GameState.POST && firstChannel != null -> "Watch" to { SportsAutoplay.watch(ev, actions, matches.ifEmpty { gameMatches }) }
                     else -> null
                 }
                 if (main != null || (isMultiviewSupported && ev.state == GameState.LIVE)) {
@@ -1446,7 +1447,7 @@ internal fun TeamSheet(team: TeamInfo, actions: SportsActions, onDismiss: () -> 
             ) {
                 if (list.isEmpty()) item { Text("No games known yet.", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted) }
                 items(list, key = { it.id }) { ev ->
-                    GameCard(ev, follows, now, use24h, settings.hideScores, channels = null) { onDismiss(); actions.onOpenGame(ev) }
+                    GameCard(ev, follows, now, use24h, settings.hideScores, channels = null) { onDismiss(); SportsAutoplay.selectGame(ev, actions) }
                 }
             }
         }

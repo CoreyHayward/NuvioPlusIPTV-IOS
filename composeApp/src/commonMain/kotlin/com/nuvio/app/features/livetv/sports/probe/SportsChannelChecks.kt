@@ -94,6 +94,8 @@ internal object SportsChannelChecks {
         queue.close(eventId)
     }
 
+    /** True while this game's page has its checks open. */
+    fun owns(eventId: String): Boolean = page?.eventId == eventId
     fun prioritize(eventId: String, visibleKeys: List<String>) = queue.prioritize(eventId, visibleKeys)
     suspend fun stopAndJoin(eventId: String) {
         if (page?.eventId == eventId) queue.stopAndJoin(eventId)

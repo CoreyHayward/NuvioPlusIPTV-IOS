@@ -482,6 +482,8 @@ internal object SharingStrings {
         "live/sports#autoCheckChannels" to Res.string.sharing_f_live_sports_autocheckchannels,
         "live/sports#autoSwitch" to Res.string.sharing_f_live_sports_autoswitch,
         "live/sports#bestChannelFirst" to Res.string.livetv_sports_best_channel_first,
+        "live/sports#gameAutoplay" to Res.string.livetv_sports_autoplay,
+        "live/sports#gameAutoplayChecks" to Res.string.livetv_sports_autoplay_limit,
         "live/sports#blocked" to Res.string.sharing_f_live_sports_blocked,
         "live/calendar_sports" to Res.string.sharing_f_live_calendar_sports,
         "live/sports#channelRegion" to Res.string.sharing_f_live_sports_channelregion,

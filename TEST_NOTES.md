@@ -22,6 +22,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sports scores should no longer fail for everyone in some countries with "Couldn't reach the scores service (HTTP 403…)": the app stopped pretending to be a web browser when asking ESPN, which ESPN had started refusing
 - While watching a game: no more score alerts for the game you're already watching (other games' alerts still come); goal pop-ups only in sports where a score is a big moment (soccer, hockey, American football, baseball, rugby, lacrosse), not every basket
 - Sports uses less data in the background: while nobody is looking at scores, the app checks the score list every 5 minutes instead of every minute. Anything you're watching or following stays as fast as before: the Sports page, a game, the match centre and your teams' games
+- Game Autoplay (Settings › Live TV › Sports, under Best channel first), same as on the TV: tapping a live game can play it straight away, or check 1–5 streams first and play the best one that works; Off (the default) opens the game as before. With Check streams first, the game page's Watch button checks too. A mode picked on the phone or the TV follows you to your other devices
 
 ## Other
 - VPN (OpenVPN): the status no longer gets stuck on "Waiting for a verified VPN connection" during long sessions while everything plays; it now sorts itself out without turning protection off and on

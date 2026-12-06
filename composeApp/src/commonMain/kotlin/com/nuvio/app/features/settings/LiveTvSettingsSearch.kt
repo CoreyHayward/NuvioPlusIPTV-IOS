@@ -108,6 +108,8 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     row(Res.string.livetv_sports_preferred_groups)
     row(Res.string.livetv_sports_show, Res.string.livetv_sports_show_description)
     row(Res.string.livetv_sports_best_channel_first, Res.string.livetv_sports_best_channel_first_description)
+    row(Res.string.livetv_sports_autoplay, Res.string.livetv_sports_autoplay_hint)
+    if (sports.gameAutoplay == com.nuvio.app.features.livetv.sports.SportsAutoplayMode.CHECK) row(Res.string.livetv_sports_autoplay_limit, Res.string.livetv_sports_autoplay_limit_hint)
     if (sportsProbeSupported) row(Res.string.sports_channel_checks, Res.string.sports_channel_checks_description)
     row(Res.string.livetv_sports_hide_scores, Res.string.livetv_sports_hide_scores_description)
     if (!sports.hideScores) row(Res.string.livetv_sports_score_delay, Res.string.livetv_sports_score_delay_description)

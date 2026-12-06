@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.material.icons.filled.ChevronRight
 import androidx.compose.runtime.rememberCoroutineScope
+import com.nuvio.app.features.livetv.sports.SportsAutoplay
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.ui.draw.clip
@@ -361,7 +362,7 @@ private fun MySportsTab(
                             ev, follows, now, use24h, settings.hideScores,
                             channels = channelCount(ev, matches),
                             onHighlights = { onHighlights(ev) },
-                        ) { actions.onOpenGame(ev) }
+                        ) { SportsAutoplay.selectGame(ev, actions) }
                     }
                 }
             }
@@ -613,7 +614,7 @@ private fun AllEventsTab(
                     GameCard(
                         ev, follows, now, use24h, settings.hideScores, channels = channelCount(ev, matches),
                         showLeague = false, onHighlights = { onHighlights(ev) },
-                    ) { actions.onOpenGame(ev) }
+                    ) { SportsAutoplay.selectGame(ev, actions) }
                 }
                 if (ready == null || loading && all.isEmpty() && page.nextDay == null && !page.noneAhead) {
                     item { Text("Getting the games…", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(vertical = NuvioTokens.Space.s24)) }
@@ -668,7 +669,7 @@ private fun AllEventsTab(
                                         GameCard(
                                             ev, follows, now, use24h, settings.hideScores, channels = channelCount(ev, matches),
                                             showLeague = false, onHighlights = { onHighlights(ev) },
-                                        ) { actions.onOpenGame(ev) }
+                                        ) { SportsAutoplay.selectGame(ev, actions) }
                                     }
                                 }
                             }
