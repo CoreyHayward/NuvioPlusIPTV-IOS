@@ -353,13 +353,13 @@ internal object LiveTvKeys {
     /** Per-device keys that sync never copies. */
     private val SYNC_EXCLUDED_BASE = setOf(
         "last_channel", "previous_channel", "last_group", "recent", "on_demand_imports",
-        "channel_quality", "developer_tools", "recording_storage", "network_folder_own",
+        "channel_quality", "developer_tools", "recording_storage",
         "phone_channel_logos", "phone_channel_names", "phone_channel_numbers", adaptiveLiveBuffer, recordingOptimization
     )
     internal val PROFILE_SUFFIX = Regex("""_p\d+$""")
 
     /** These choices were previously unused on phones. New keys cannot inherit an old TV opt-in. */
-    private val PHONE_ONLY_SETTINGS = setOf(catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways, recordingKeepDays, recordingStorage, "recording_storage", showCommercialSkip, autoSkipCommercials, detectCommercials)
+    private val PHONE_ONLY_SETTINGS = setOf(networkFolderOwn, catchupCache, timeshiftEnabled, timeshiftMinutes, rewindAlways, recordingKeepDays, recordingStorage, "recording_storage", showCommercialSkip, autoSkipCommercials, detectCommercials)
     private fun nativeKey(key: String): String = key.replace(PROFILE_SUFFIX, "").substringBefore("_profile_")
         .removePrefix("mobile_setting_v1_layout_").removePrefix("mobile_setting_v1_")
         .removePrefix("tv_setting_v1_live_").removePrefix("tv_setting_v1_")
