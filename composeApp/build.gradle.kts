@@ -1,12 +1,16 @@
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
 import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
@@ -18,6 +22,40 @@ import java.nio.file.Files
 import java.nio.file.StandardCopyOption
 import java.security.MessageDigest
 import java.util.Properties
+
+// Fails the build when one language defines the same text name in two files (e.g. Nuvio's strings.xml
+// and our strings_livetv_*.xml). Compose resources don't catch this at build time; the app crashes when
+// the screen that uses the text opens.
+abstract class CheckDuplicateStringsTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val resourcesDir: DirectoryProperty
+
+    @TaskAction
+    fun check() {
+        val namePattern = Regex("""<(?:string|plurals|string-array)\s+name="([^"]+)"""")
+        val problems = mutableListOf<String>()
+        resourcesDir.get().asFile.listFiles { file -> file.isDirectory && file.name.startsWith("values") }
+            ?.sortedBy { it.name }
+            ?.forEach { valuesDir ->
+                val seen = linkedMapOf<String, MutableList<String>>()
+                valuesDir.listFiles { file -> file.extension == "xml" }?.sortedBy { it.name }?.forEach { file ->
+                    namePattern.findAll(file.readText()).forEach { match ->
+                        seen.getOrPut(match.groupValues[1]) { mutableListOf() }.add(file.name)
+                    }
+                }
+                seen.filterValues { it.size > 1 }.forEach { (name, files) ->
+                    problems += "${valuesDir.name}: \"$name\" in ${files.joinToString(", ")}"
+                }
+            }
+        if (problems.isNotEmpty()) {
+            throw GradleException(
+                "Duplicate text names (each must be in only one file per language):\n" +
+                    problems.joinToString("\n")
+            )
+        }
+    }
+}
 
 abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:OutputDirectory
@@ -390,8 +428,13 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     )
 }
 
+val checkDuplicateStrings = tasks.register<CheckDuplicateStringsTask>("checkDuplicateStrings") {
+    resourcesDir.set(layout.projectDirectory.dir("src/commonMain/composeResources"))
+}
+
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     dependsOn(generateRuntimeConfigs)
+    dependsOn(checkDuplicateStrings)
 }
 
 abstract class DownloadAudioSyncRuntimeTask : DefaultTask() {
