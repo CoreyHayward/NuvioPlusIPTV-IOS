@@ -20,6 +20,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Recordings
 - Recordings now remember where you got to (resume, a Watched tick, "min left", a progress bar), and it follows the recording to your other phones and TVs on the same account; Mark as watched / unwatched in a recording's menu
 - Network Folder: an optional Away address for the same NAS (for example through Tailscale when you're not home), with a Home / Away switch under the folder in Live TV settings. Your current address becomes Home (by bArKEr)
+- Long or back-to-back recordings on Android 14+ phones no longer get cut off (or close the app) after 6 hours of recording in a day
+- Recordings played on this phone can no longer be read by other apps on the same phone
 
 ## Faster and lighter
 
