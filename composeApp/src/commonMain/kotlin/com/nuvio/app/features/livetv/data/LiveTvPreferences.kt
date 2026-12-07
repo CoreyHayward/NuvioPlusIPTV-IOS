@@ -173,6 +173,8 @@ internal object LiveTvKeys {
     const val calendarChannelPicks = "calendar_channel_picks"
     /** "Fix match" picks for recordings and On Demand titles (JSON object, same as the TV app). */
     const val titleMatchFixes = "title_match_fixes"
+    /** Where you'd got to in each recording (JSON object, same as the TV app); see RecordingResume. */
+    const val recordingWatched = "recording_watched"
     const val calendarPlans = "calendar_plans"
     const val onDemandInStreams = "on_demand_in_streams"
     const val onDemandStreamsPosition = "on_demand_streams_position"
@@ -1603,6 +1605,14 @@ internal open class LiveTvPreferencesStore {
     val titleMatchFixes: Flow<String> = _data.map { it.str(LiveTvKeys.titleMatchFixes) ?: "" }.distinctUntilChanged()
     fun titleMatchFixesNow(): String = _data.value.str(LiveTvKeys.titleMatchFixes) ?: ""
     fun editTitleMatchFixes(transform: (String) -> String) = edit { it[LiveTvKeys.titleMatchFixes] = transform(it.str(LiveTvKeys.titleMatchFixes) ?: "") }
+
+    val recordingWatched: Flow<String> = _data.map { it.str(LiveTvKeys.recordingWatched) ?: "" }.distinctUntilChanged()
+    fun recordingWatchedNow(): String = _data.value.str(LiveTvKeys.recordingWatched) ?: ""
+    fun editRecordingWatched(transform: (String) -> String) = edit {
+        val before = it.str(LiveTvKeys.recordingWatched) ?: ""
+        val after = transform(before)
+        if (after != before) it[LiveTvKeys.recordingWatched] = after
+    }
 
     val calendarPlans: Flow<String> = _data.map { it.str(LiveTvKeys.calendarPlans) ?: "" }.distinctUntilChanged()
     fun editCalendarPlans(transform: (String) -> String) = edit { it[LiveTvKeys.calendarPlans] = transform(it.str(LiveTvKeys.calendarPlans) ?: "") }

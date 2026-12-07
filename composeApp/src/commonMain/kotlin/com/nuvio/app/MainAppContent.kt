@@ -1062,6 +1062,8 @@ internal fun MainAppContent(
                         parentMetaId = "recording:" + rec.id,
                         parentMetaType = LiveTvPlayback.CONTENT_TYPE,
                         sourceFilename = rec.fileName,
+                        // Carries on from where you got to (on this phone or another device).
+                        initialPositionMs = com.nuvio.app.features.livetv.record.RecordingResume.resumePositionMs(rec.id),
                     )
                 },
                 navigate = { playerLaunch ->

@@ -598,6 +598,26 @@ internal object LiveTvDriveSync {
                 }
                 shell["v"] = JsonPrimitive(JsonArray(out).toString())
             }
+            "recording_watched" -> {
+                // Where you'd got to in each recording: per recording, whichever side changed it last
+                // wins (each entry ends with the time it changed; see RecordingResume).
+                fun map(e: JsonObject?): JsonObject = runCatching {
+                    liveTvJson.parseToJsonElement(e?.optString("v").orEmpty().ifBlank { "{}" }) as? JsonObject
+                }.getOrNull() ?: JsonObject(emptyMap())
+                fun text(o: JsonObject, id: String): String = (o[id] as? JsonPrimitive)?.content.orEmpty()
+                fun stamp(v: String): Long {
+                    val p = v.split(',')
+                    val needed = if (p[0] == "W" || p[0] == "X") 2 else 3
+                    return if (p.size >= needed) p[needed - 1].toLongOrNull() ?: 0L else 0L
+                }
+                val lm = map(l); val rm = map(r)
+                val out = LinkedHashMap<String, JsonElement>()
+                (lm.keys + rm.keys).toSet().forEach { id ->
+                    val lv = text(lm, id); val rv = text(rm, id)
+                    out[id] = JsonPrimitive(if (rv.isBlank() || (lv.isNotBlank() && stamp(lv) > stamp(rv))) lv else rv)
+                }
+                shell["v"] = JsonPrimitive(JsonObject(out).toString())
+            }
             else -> return null
         }
         return JsonObject(shell)
@@ -740,7 +760,7 @@ internal object LiveTvDriveSync {
     private const val MODE_FILE = "file"
     private val SOURCE_LISTS = setOf("playlists", "epg_sources")
     private val SET_ITEM_KEYS = setOf("hidden_channels", "hidden_groups", "vod_hidden_categories", "favorite_groups", "hidden_playlists")
-    private val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies")
+    private val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "recording_watched")
     private val PROFILE_SUFFIX = Regex("""_p\d+$""")
     private val SCOPE_ATTEMPTS = listOf(
         "openid email https://www.googleapis.com/auth/drive.appdata" to MODE_APPDATA,

@@ -13,6 +13,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Add-on channel lists (like PenguPlay's "Channels - TV") no longer break when the add-on changes: if its address or the list's id changed, the app finds the list again in your installed add-ons, saves it and carries on, keeping your favorites and hidden groups. No more "didn't answer" / "no longer offers" pop-ups that only went away by removing and re-adding the list
 
 ## Recordings
+- Recordings now remember where you got to (resume, a Watched tick, "min left", a progress bar), and it follows the recording to your other phones and TVs on the same account; Mark as watched / unwatched in a recording's menu
 - Network Folder: an optional Away address for the same NAS (for example through Tailscale when you're not home), with a Home / Away switch under the folder in Live TV settings. Your current address becomes Home (by bArKEr)
 
 ## Faster and lighter
