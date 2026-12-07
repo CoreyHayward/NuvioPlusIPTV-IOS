@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.record
 import com.nuvio.app.features.livetv.LiveTvAlarms
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.record.acceptedAlarmScheduleTimeAfterAttempt
+import com.nuvio.app.features.notifications.IosNotificationAuthorization
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.cinterop.ExperimentalForeignApi
