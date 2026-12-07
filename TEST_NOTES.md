@@ -12,6 +12,10 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sync: channels in your own groups no longer vanish on devices still on the released app
 - Add-on channel lists (like PenguPlay's "Channels - TV") no longer break when the add-on changes: if its address or the list's id changed, the app finds the list again in your installed add-ons, saves it and carries on, keeping your favorites and hidden groups. No more "didn't answer" / "no longer offers" pop-ups that only went away by removing and re-adding the list
 - The guide no longer goes blank after an update when the provider's guide file was only half filled in: if a new guide download suddenly covers less than half the channels, the guide you had is kept (a guide that really got smaller is used after three downloads in a row)
+- Recently watched: hold a channel in it to remove that one, or hold the Recently watched group to clear it (as on the TV)
+- Pause buffer: when a channel stops sending video while you're paused or rewound, what was saved still plays to its end and then it goes back to live with a message, instead of sitting on a frozen picture (as on the TV)
+- Multiview: HDR channels no longer look dark. An expanded HDR pane plays in the phone's video window; in the grid one HDR pane tries it first and, if the picture stays smooth, up to two use it from then on (if it goes black or choppy it switches back by itself and the phone remembers)
+- Setup Sync: before a sync that would take out groups or favorites (or using or combining with the saved setup, restoring the earlier copy, or the first sync after an update), the phone saves an automatic backup. The newest 3 are under Profiles & Sync › Backups › Automatic backups, and one tap restores one
 
 ## Recordings
 - Recordings now remember where you got to (resume, a Watched tick, "min left", a progress bar), and it follows the recording to your other phones and TVs on the same account; Mark as watched / unwatched in a recording's menu
@@ -28,6 +32,11 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Game Autoplay (Settings › Live TV › Sports, under Best channel first), same as on the TV: tapping a live game can play it straight away, or check 1–5 streams first and play the best one that works; Off (the default) opens the game as before. With Check streams first, the game page's Watch button checks too. A mode picked on the phone or the TV follows you to your other devices
 - Pick your teams: follow a whole league too (the Follow chip under the leagues), as on the TV; followed leagues get a ★ and their own row on My Sports
 - Leagues no longer vanish from Sports when the league list briefly fails to load
+- Finding games in your guide is much faster on big guides (each show's text is worked out once instead of for every channel and game)
+- Recheck gives streams that timed out longer to answer, and normal checks wait a little longer (10 s) (by bArKEr, as on the TV)
+- Pick your teams: follow all of a sport's leagues at once (the chip under the leagues)
+- Edit League List: search for a sport or a few leagues and turn all of them on or off at once
+- A live or upcoming game with no channel yet is looked for as soon as you open it, then every minute while its page stays open; with Game Autoplay on, a game you tapped plays as soon as its channel turns up
 
 ## Other
 - VPN (OpenVPN): the status no longer gets stuck on "Waiting for a verified VPN connection" during long sessions while everything plays; it now sorts itself out without turning protection off and on
@@ -47,3 +56,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Downloads are now shared by every profile on the phone, like on the TV. Each profile still won't see On Demand downloads from playlists or groups it hides or has PIN-locked, and keeps its own Continue Watching. Switching profiles no longer reloads the downloads list. On first open, each profile's existing downloads are merged into one list; if two profiles saved the same title, one copy is kept and the extra file is deleted
 - Settings search now finds Live TV settings too (playlists, guide, channels, playback, On Demand, Sports, Calendar, recordings, backup): tap a result and it scrolls to that setting and highlights it; Back returns to your search (by bArKEr)
 - Profiles & Sync is now one page in Settings (under Account) with Profiles, Sync, Backups and each setting's choices; sections open in place and a setting's choices open in a dialog. Live TV settings keeps a "Sync & backups" row that opens it, and Settings search finds these options there
+- VPN (WireGuard, Full app mode): WireGuard now runs in its own process so it can't take the app down with it (by bArKEr, as on the TV)
