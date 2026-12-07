@@ -1053,6 +1053,12 @@ private fun ExoPlayerSurface(
                     latestOnError.value(null)
                     exoPlayer.logCurrentTracks("STATE_READY")
                 }
+                // Live TV: the pause buffer's channel stopped sending and play reached the end of
+                // what was saved: back to live (with a message) instead of a stopped picture.
+                if (playbackState == Player.STATE_ENDED && timeshift.playedToEnd()) {
+                    syncPlayerViewKeepScreenOn()
+                    return
+                }
                 syncPlayerViewKeepScreenOn()
                 dispatchExoPlayerSnapshot()
             }
