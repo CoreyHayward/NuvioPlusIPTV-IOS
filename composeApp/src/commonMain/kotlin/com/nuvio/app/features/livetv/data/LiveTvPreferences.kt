@@ -2582,6 +2582,13 @@ internal open class LiveTvPreferencesStore {
 
     fun clearRecent() = edit { it[my(LiveTvKeys.recent)] = LiveTvCodec.encodeStringList(emptyList()) }
 
+    /** Takes one channel out of Recently watched. */
+    fun removeRecent(key: String) = edit { p ->
+        val base = ChannelPlacement.baseKeyOf(key)
+        p[my(LiveTvKeys.recent)] = LiveTvCodec.encodeStringList(
+            LiveTvCodec.decodeStringList(p.str(my(LiveTvKeys.recent))).filter { it != base && it != key })
+    }
+
     /** [addToRecent] false: adult channels, which never go in Recently watched. */
     fun recordWatched(key: String, addToRecent: Boolean = true) = edit { p ->
         // Last/previous/recent are kept on the original channel, whichever spot was watched.
