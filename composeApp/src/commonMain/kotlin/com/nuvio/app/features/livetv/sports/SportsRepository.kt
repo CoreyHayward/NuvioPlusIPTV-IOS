@@ -1264,7 +1264,11 @@ internal object SportsRepository {
             tsdbData.update { it + (id to LeagueData(list, at, null)) }
             runCatching { LiveTvFiles.writeSmall(DIR, "tsdb_$tid.json", raw) }
         }
-        if (tsdbData.value.keys.any { it !in wanted }) tsdbData.update { m -> m.filterKeys { it in wanted } }
+        // Only tidy up once the league list has loaded: without it, every league that only comes
+        // from that list looks unwanted, and their games (already fetched) were thrown away.
+        if (SportsCatalog.extra.isNotEmpty() && tsdbData.value.keys.any { it !in wanted }) {
+            tsdbData.update { m -> m.filterKeys { it in wanted } }
+        }
     }
 
     /** The non-league leagues and their teams, from the list file. False if it couldn't be read. */

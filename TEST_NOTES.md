@@ -11,6 +11,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sync: your own groups, favorites and hidden lists are never wiped because one device's copy is missing them, and a first sync combines both sides instead of one replacing the other
 - Sync: channels in your own groups no longer vanish on devices still on the released app
 - Add-on channel lists (like PenguPlay's "Channels - TV") no longer break when the add-on changes: if its address or the list's id changed, the app finds the list again in your installed add-ons, saves it and carries on, keeping your favorites and hidden groups. No more "didn't answer" / "no longer offers" pop-ups that only went away by removing and re-adding the list
+- The guide no longer goes blank after an update when the provider's guide file was only half filled in: if a new guide download suddenly covers less than half the channels, the guide you had is kept (a guide that really got smaller is used after three downloads in a row)
 
 ## Recordings
 - Recordings now remember where you got to (resume, a Watched tick, "min left", a progress bar), and it follows the recording to your other phones and TVs on the same account; Mark as watched / unwatched in a recording's menu
@@ -25,6 +26,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - While watching a game: no more score alerts for the game you're already watching (other games' alerts still come); goal pop-ups only in sports where a score is a big moment (soccer, hockey, American football, baseball, rugby, lacrosse), not every basket
 - Sports uses less data in the background: while nobody is looking at scores, the app checks the score list every 5 minutes instead of every minute. Anything you're watching or following stays as fast as before: the Sports page, a game, the match centre and your teams' games
 - Game Autoplay (Settings › Live TV › Sports, under Best channel first), same as on the TV: tapping a live game can play it straight away, or check 1–5 streams first and play the best one that works; Off (the default) opens the game as before. With Check streams first, the game page's Watch button checks too. A mode picked on the phone or the TV follows you to your other devices
+- Pick your teams: follow a whole league too (the Follow chip under the leagues), as on the TV; followed leagues get a ★ and their own row on My Sports
+- Leagues no longer vanish from Sports when the league list briefly fails to load
 
 ## Other
 - VPN (OpenVPN): the status no longer gets stuck on "Waiting for a verified VPN connection" during long sessions while everything plays; it now sorts itself out without turning protection off and on

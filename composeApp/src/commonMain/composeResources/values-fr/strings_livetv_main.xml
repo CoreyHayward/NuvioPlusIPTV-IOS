@@ -383,6 +383,8 @@
     <string name="livetv_sports_all_events">Tous les événements</string>
     <string name="livetv_sports_search">Recherche</string>
     <string name="livetv_sports_following">Suivis</string>
+    <string name="livetv_sports_follow_league">Suivre %1$s</string>
+    <string name="livetv_sports_following_league">%1$s suivi</string>
     <string name="livetv_sports_live_now">En direct</string>
     <string name="livetv_sports_this_week">Cette semaine</string>
     <string name="livetv_sports_upcoming">À venir</string>

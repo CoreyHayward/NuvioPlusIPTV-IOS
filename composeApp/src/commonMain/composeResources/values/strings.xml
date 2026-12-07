@@ -3080,7 +3080,9 @@
     <string name="livetv_sports_nothing_today">Nothing on for this day in the leagues you follow or your region. Try another day, or follow more in Search.</string>
     <string name="livetv_sports_nothing_followed">Follow teams, leagues and names, and their games show here with the channels showing them.</string>
     <string name="livetv_sports_pick_teams">Pick your teams</string>
-    <string name="livetv_sports_picker_help">Choose the teams you want to see in My Sports.</string>
+    <string name="livetv_sports_picker_help">Choose the teams and leagues you want to see in My Sports.</string>
+    <string name="livetv_sports_follow_league">Follow %1$s</string>
+    <string name="livetv_sports_following_league">Following %1$s</string>
     <string name="livetv_sports_picker_search">Search teams across all leagues</string>
     <string name="livetv_sports_picker_results">Search results</string>
     <string name="livetv_sports_picker_no_matches">No teams match your search.</string>
