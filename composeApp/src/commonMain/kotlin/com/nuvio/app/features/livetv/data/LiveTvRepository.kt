@@ -2293,7 +2293,7 @@ internal object LiveTvRepository {
     )
     /** An Xtream channel, movie or episode link, with the login in it. */
     private val XTREAM_CHANNEL_LINK = Regex(
-        """^(https?://[^/\s?#]+)/(?:live/|movie/|series/)?([^/\s?#]+)/([^/\s?#]+)/\d+(?:\.[A-Za-z0-9]+)?(?:\?.*)?$""",
+        """^(https?://[^\s?#]+?)/(?:live/|movie/|series/)?([^/\s?#]+)/([^/\s?#]+)/\d+(?:\.[A-Za-z0-9]+)?(?:\?.*)?$""",
         RegexOption.IGNORE_CASE
     )
     private val qualityTokens = Regex("""\b(fhd|uhd|hd|sd|4k|8k|hevc|h265|h264|1080p|720p|backup|raw|\d{2,3}\s?fps)\b""")
