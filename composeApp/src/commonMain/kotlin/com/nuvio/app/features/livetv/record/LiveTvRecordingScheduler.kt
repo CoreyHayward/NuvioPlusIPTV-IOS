@@ -697,7 +697,7 @@ internal object LiveTvRecordingScheduler {
                         } else null
                         _schedules.value = _schedules.value.mapNotNull { if (it == pending) retry else it }
                         save()
-                        retry?.let(::arm)
+                        if (retry != null) arm(retry)
                         retry == null
                     }
                     if (!started) { LiveTvRecorder.stopServiceIfIdle(); return@launch }
