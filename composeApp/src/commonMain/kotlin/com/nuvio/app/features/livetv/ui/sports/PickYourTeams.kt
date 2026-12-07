@@ -73,6 +73,9 @@ import nuvio.composeapp.generated.resources.action_retry
 import nuvio.composeapp.generated.resources.livetv_sports_follow
 import nuvio.composeapp.generated.resources.livetv_sports_following
 import nuvio.composeapp.generated.resources.livetv_sports_follow_league
+import nuvio.composeapp.generated.resources.livetv_sports_follow_all_sport
+import nuvio.composeapp.generated.resources.livetv_sports_following_all_sport
+import nuvio.composeapp.generated.resources.livetv_sports_following_some_sport
 import nuvio.composeapp.generated.resources.livetv_sports_following_league
 import nuvio.composeapp.generated.resources.livetv_sports_pick_teams
 import nuvio.composeapp.generated.resources.livetv_sports_picker_help
@@ -97,7 +100,8 @@ internal fun PickYourTeamsSheet(settings: SportsSettings, follows: SportsFollows
             .sortedByDescending { it.id in active }
     }
     LaunchedEffect(Unit) { if (!follows.setUp) repo.markSetUp() }
-    PickYourTeamsSheet(leagues, follows, repo::teams, repo::toggleTeam, onDismiss, onToggleLeague = { repo.togglePin(it.id) })
+    PickYourTeamsSheet(leagues, follows, repo::teams, repo::toggleTeam, onDismiss, onToggleLeague = { repo.togglePin(it.id) },
+        onSetLeagues = { list, on -> repo.setPins(list.map { it.id }, on) })
 }
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -110,6 +114,8 @@ internal fun PickYourTeamsSheet(
     onDismiss: () -> Unit,
     /** Following a whole league (as on TV): its own row on My Sports, teams or not. */
     onToggleLeague: ((League) -> Unit)? = null,
+    /** Following (or not) every league of a sport in one go (as on TV). */
+    onSetLeagues: ((List<League>, Boolean) -> Unit)? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
@@ -191,6 +197,21 @@ internal fun PickYourTeamsSheet(
                                 else "☆  " + stringResource(Res.string.livetv_sports_follow_league, league.name),
                                 selected = leagueFollowed,
                                 onClick = { onToggleLeague(league) },
+                            )
+                        }
+                        // The whole sport at once: every league in the row above (then pick one and
+                        // unfollow it to take it back off).
+                        if (sport != null && onSetLeagues != null && sportLeagues.size > 1) {
+                            val all = sportLeagues.size
+                            val k = sportLeagues.count { it.id in follows.pins }
+                            Chip(
+                                when {
+                                    k == all -> "★  " + stringResource(Res.string.livetv_sports_following_all_sport, all, sport.label)
+                                    k == 0 -> "☆  " + stringResource(Res.string.livetv_sports_follow_all_sport, all, sport.label)
+                                    else -> "◐  " + stringResource(Res.string.livetv_sports_following_some_sport, k, all, sport.label)
+                                },
+                                selected = k == all,
+                                onClick = { onSetLeagues(sportLeagues, k != all) },
                             )
                         }
                     }

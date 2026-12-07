@@ -530,6 +530,16 @@ object SportsCatalog {
         }
     }
 
+    /**
+     * Turns every one of [leagues] on or off for All Events in one go. Leagues you follow are left
+     * as they are (they always show, see [shown]).
+     */
+    fun setShown(leagues: Collection<League>, on: Boolean, followed: Set<String>, s: SportsSettings): SportsSettings {
+        var out = s
+        for (l in leagues) if (l.id !in followed && shown(l, out) != on) out = toggleShown(l, out)
+        return out
+    }
+
     /** [s] with [league] turned on or off for All Events (see [shown] for how the choice is stored). */
     fun toggleShown(league: League, s: SportsSettings): SportsSettings {
         val inRegion = regionOf(s) in league.regions

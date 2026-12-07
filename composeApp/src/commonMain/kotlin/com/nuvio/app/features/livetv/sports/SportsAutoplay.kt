@@ -16,6 +16,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeoutOrNull
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_sports_autoplay_checking
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_finding
 import nuvio.composeapp.generated.resources.livetv_sports_autoplay_pick_source
 import org.jetbrains.compose.resources.getString
 
@@ -74,8 +75,22 @@ internal object SportsAutoplay {
             // Nothing confirmed: choose from the game's channels.
             if (candidates.isNotEmpty()) NuvioToastController.show(getString(Res.string.livetv_sports_autoplay_pick_source))
             if (pageMatches == null) actions.onOpenGame(ev)
+            // No channel found for it yet: its page looks for one right away, and the game you
+            // asked for plays as soon as its channel turns up (while its page is still open).
+            if (candidates.isEmpty() && pageMatches == null) {
+                NuvioToastController.show(getString(Res.string.livetv_sports_autoplay_finding))
+                val found = withTimeoutOrNull(FIND_WAIT_MS) {
+                    SportsRepository.matches.first { !it[ev.id].isNullOrEmpty() }
+                }?.get(ev.id).orEmpty()
+                if (found.isNotEmpty() && SportsRepository.isGameOpen(ev.id) && LiveTvPreferences.activeProfile.value == profile) {
+                    start(ev, actions, mode, found)
+                }
+            }
         }
     }
+
+    /** How long a game asked for with no channel yet waits for one to be found. */
+    private const val FIND_WAIT_MS = 10 * 60_000L
 
     /** Checks the top few streams (in the game's channel order) and returns the first that works. */
     private suspend fun checkFirst(ev: SportsEvent, profile: Int, ranked: List<LiveChannel>, onPage: Boolean): LiveChannel? {

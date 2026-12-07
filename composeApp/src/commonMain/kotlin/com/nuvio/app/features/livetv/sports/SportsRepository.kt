@@ -423,6 +423,7 @@ internal object SportsRepository {
         openedListingIds.update { it + ev.id }
         addonJobs.remove(ev.id)?.cancel()
         lookForVideos(ev)
+        findChannelsNow(ev)
         // Replays found for this game a few minutes ago at most: no need to ask again.
         if (ev.state == GameState.POST && _addonVod.value[ev.id]?.isNotEmpty() == true &&
             LiveTvClock.nowMs() - (vodAt.value[ev.id] ?: 0L) < VOD_FRESH_MS
@@ -511,6 +512,38 @@ internal object SportsRepository {
     fun closeGame(eventId: String) {
         openedListingIds.update { it - eventId }
         addonJobs.remove(eventId)?.cancel()
+        findJobs.remove(eventId)?.cancel()
+    }
+
+    /** Whether the game's page is open now. */
+    fun isGameOpen(eventId: String): Boolean = eventId in openedListingIds.value
+
+    private val findJobs = SyncMap<String, kotlinx.coroutines.Job>()
+
+    /**
+     * A game that's on (or coming up) with no channel yet was opened: look for its channels right
+     * now, on their own, instead of waiting for the next full search (which can be ten minutes
+     * off), and keep looking every minute while its page is open (as on the TV).
+     */
+    fun findChannelsNow(ev: SportsEvent) {
+        if (ev.state == GameState.POST || !ev.hasTime) return
+        if (ev.startMs > LiveTvClock.nowMs() + SportsMatcher.AHEAD_MS) return
+        if (!_matches.value[ev.id].isNullOrEmpty()) return
+        if (findJobs[ev.id]?.isActive == true) return
+        findJobs[ev.id] = scope.launch {
+            var round = 0
+            while (kotlinx.coroutines.currentCoroutineContext().isActive) {
+                val found = try {
+                    findChannelsForGame(ev) > 0
+                } catch (e: kotlinx.coroutines.CancellationException) {
+                    throw e
+                } catch (_: Throwable) {
+                    false
+                }
+                if (found || ++round >= 10 || !isGameOpen(ev.id)) break
+                delay(60_000L)
+            }
+        }
     }
 
     private val backupOn: StateFlow<Boolean> = prefs.settings.map { it.autoBackupChannel }.distinctUntilChanged()
@@ -2356,6 +2389,13 @@ internal object SportsRepository {
         kick.value++
     }
 
+    /** Turns all of [leagues] on or off for All Events (leagues you follow stay on). */
+    fun setLeaguesShown(leagues: Collection<League>, on: Boolean) {
+        val mine = followedLeagueIds(follows.value)
+        updateSettings { SportsCatalog.setShown(leagues, on, mine, it) }
+        kick.value++
+    }
+
     /** In your region and switched off (not counting leagues you follow): the "hidden" count on All Events. */
     fun hiddenLeagueCount(s: SportsSettings = settings.value, f: SportsFollows = follows.value): Int {
         val region = SportsCatalog.regionOf(s)
@@ -2399,6 +2439,17 @@ internal object SportsRepository {
     }
 
     /** A league's own row under My Sports (and its button in All Events): on or off. */
+    /** Follows (or stops following) every one of [ids] at once, e.g. all of a sport's leagues. */
+    fun setPins(ids: Collection<String>, on: Boolean) {
+        val set = ids.toSet()
+        val added = if (on) set.filter { it !in follows.value.pins } else emptyList()
+        updateFollows { f ->
+            if (on) f.copy(pins = f.pins + ids.filter { it !in f.pins }, unpinned = f.unpinned - set, setUp = true)
+            else f.copy(pins = f.pins.filter { it !in set }, unpinned = f.unpinned + set)
+        }
+        added.forEach { id -> SportsCatalog.league(id)?.let { GameAlerts.onFollowed(it.name) } }
+    }
+
     fun togglePin(leagueId: String) {
         val adding = leagueId !in follows.value.pins
         updateFollows { f ->
