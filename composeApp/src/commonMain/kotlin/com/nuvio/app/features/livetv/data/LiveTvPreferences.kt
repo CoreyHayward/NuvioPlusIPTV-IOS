@@ -1793,6 +1793,13 @@ internal open class LiveTvPreferencesStore {
         p[my(LiveTvKeys.reminders)] = LiveTvCodec.encodeReminders((cur + r).sortedBy { it.startMs })
     }
 
+    fun replaceReminder(previous: Reminder, updated: Reminder) = edit { p ->
+        val cur = LiveTvCodec.decodeReminders(p.str(my(LiveTvKeys.reminders)))
+            .filterNot { it.channelKey == previous.channelKey && it.startMs == previous.startMs ||
+                it.channelKey == updated.channelKey && it.startMs == updated.startMs }
+        p[my(LiveTvKeys.reminders)] = LiveTvCodec.encodeReminders((cur + updated).sortedBy { it.startMs })
+    }
+
     fun removeReminder(channelKey: String, startMs: Long) = edit { p ->
         p[my(LiveTvKeys.reminders)] = LiveTvCodec.encodeReminders(
             LiveTvCodec.decodeReminders(p.str(my(LiveTvKeys.reminders))).filterNot { it.channelKey == channelKey && it.startMs == startMs }
