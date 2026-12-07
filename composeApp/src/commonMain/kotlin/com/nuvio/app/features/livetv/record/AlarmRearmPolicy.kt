@@ -14,3 +14,10 @@ internal fun shouldSuppressAlreadyDueAlarmRearm(
 ): Boolean = previousScheduledAtMs != null &&
     previousScheduledAtMs <= nowMs &&
     requestedAtMs <= nowMs + immediateWindowMs
+
+/** Failed OS adds must not advance the marker used by [shouldSuppressAlreadyDueAlarmRearm]. */
+internal fun acceptedAlarmScheduleTimeAfterAttempt(
+    previousAcceptedAtMs: Long?,
+    requestedAtMs: Long,
+    accepted: Boolean,
+): Long? = if (accepted) requestedAtMs else previousAcceptedAtMs

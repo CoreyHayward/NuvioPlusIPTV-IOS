@@ -2,9 +2,11 @@ package com.nuvio.app.features.livetv.record
 
 import com.nuvio.app.features.livetv.LiveTvAlarms
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
+import com.nuvio.app.features.livetv.record.acceptedAlarmScheduleTimeAfterAttempt
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.coroutines.suspendCancellableCoroutine
 import platform.Foundation.NSDate
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.timeIntervalSince1970
@@ -13,6 +15,7 @@ import platform.UserNotifications.UNNotificationRequest
 import platform.UserNotifications.UNNotificationSound
 import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
+import kotlin.coroutines.resume
 
 @OptIn(ExperimentalForeignApi::class)
 internal object IosRecordingNotifications {
@@ -20,39 +23,92 @@ internal object IosRecordingNotifications {
     private const val alarmMarkerRetentionMs = 14L * 24 * 60 * 60 * 1_000
     private val alarmScheduleLock = SynchronizedObject()
     private val center get() = UNUserNotificationCenter.currentNotificationCenter()
+    private var nextAlarmMutation = 0L
+    private val latestAlarmMutation = mutableMapOf<String, Pair<Long, Long?>>()
 
-    fun scheduleAlarm(id: String, atMs: Long) {
-        synchronized(alarmScheduleLock) {
-            val defaults = NSUserDefaults.standardUserDefaults
-            val nowMs = (NSDate().timeIntervalSince1970 * 1_000.0).toLong()
-            pruneOldAlarmMarkers(defaults, nowMs)
+    suspend fun scheduleAlarm(id: String, atMs: Long, current: () -> Boolean = { true }): Boolean {
+        val defaults = NSUserDefaults.standardUserDefaults
+        val nowMs = (NSDate().timeIntervalSince1970 * 1_000.0).toLong()
+        pruneOldAlarmMarkers(defaults, nowMs)
+        val token = synchronized(alarmScheduleLock) {
+            nextAlarmMutation += 1L
+            latestAlarmMutation[id] = nextAlarmMutation to atMs
+            nextAlarmMutation
+        }
+        if (!current() || !notificationsAuthorized()) return false
+        if (synchronized(alarmScheduleLock) { latestAlarmMutation[id]?.first != token } || !current()) return false
 
-            val scheduleKey = scheduledAlarmAtKey(id)
-            val previousAtMs = defaults.stringForKey(scheduleKey)?.toLongOrNull()
-            if (shouldSuppressAlreadyDueAlarmRearm(previousAtMs, atMs, nowMs)) return@synchronized
+        val scheduleKey = scheduledAlarmAtKey(id)
+        val previousAtMs = defaults.stringForKey(scheduleKey)?.toLongOrNull()
+        if (shouldSuppressAlreadyDueAlarmRearm(previousAtMs, atMs, nowMs)) return true
 
-            defaults.setObject(atMs.toString(), forKey = scheduleKey)
-            val identifier = alarmRequestId(id)
-            center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
-            val (title, body, openUrl) = scheduledNotice(id)
-            val important = id.startsWith(LiveTvAlarms.REMINDER) ||
-                id.startsWith(LiveTvAlarms.SPORTS) ||
-                id.startsWith(LiveTvAlarms.LIVE)
-            val content = content(title, body, openUrl, important)
-            val seconds = ((atMs / 1000.0) - NSDate().timeIntervalSince1970).coerceAtLeast(1.0)
-            val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(timeInterval = seconds, repeats = false)
-            center.addNotificationRequest(
-                UNNotificationRequest.requestWithIdentifier(identifier = identifier, content = content, trigger = trigger),
-            ) { _ -> }
+        val identifier = alarmRequestId(id)
+        val (title, body, openUrl) = scheduledNotice(id)
+        val important = id.startsWith(LiveTvAlarms.REMINDER) ||
+            id.startsWith(LiveTvAlarms.SPORTS) ||
+            id.startsWith(LiveTvAlarms.LIVE)
+        val content = content(title, body, openUrl, important)
+        val seconds = ((atMs / 1000.0) - NSDate().timeIntervalSince1970).coerceAtLeast(1.0)
+        val trigger = UNTimeIntervalNotificationTrigger.triggerWithTimeInterval(timeInterval = seconds, repeats = false)
+        val request = UNNotificationRequest.requestWithIdentifier(identifier = identifier, content = content, trigger = trigger)
+        val accepted = addRequest(request)
+
+        return synchronized(alarmScheduleLock) {
+            val latest = latestAlarmMutation[id]
+            if (latest?.first != token) {
+                if (latest?.second == null) center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
+                return@synchronized false
+            }
+            if (!current()) {
+                if (latestAlarmMutation[id]?.first == token) {
+                    center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
+                    defaults.removeObjectForKey(scheduleKey)
+                }
+                return@synchronized false
+            }
+            if (!accepted) {
+                // A rejected replacement must not leave an older trigger behind under the same id.
+                if (previousAtMs != atMs) center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
+                acceptedAlarmScheduleTimeAfterAttempt(previousAtMs, atMs, accepted = false)?.let { previous ->
+                    defaults.setObject(previous.toString(), forKey = scheduleKey)
+                } ?: defaults.removeObjectForKey(scheduleKey)
+                return@synchronized false
+            }
+
+            val acceptedAt = acceptedAlarmScheduleTimeAfterAttempt(previousAtMs, atMs, accepted = true)
+            if (acceptedAt != null) defaults.setObject(acceptedAt.toString(), forKey = scheduleKey)
+            true
         }
     }
 
     fun cancelAlarm(id: String) {
         synchronized(alarmScheduleLock) {
             val identifier = alarmRequestId(id)
+            nextAlarmMutation += 1L
+            latestAlarmMutation[id] = nextAlarmMutation to null
             center.removePendingNotificationRequestsWithIdentifiers(listOf(identifier))
             center.removeDeliveredNotificationsWithIdentifiers(listOf(identifier))
             NSUserDefaults.standardUserDefaults.removeObjectForKey(scheduledAlarmAtKey(id))
+        }
+    }
+
+    suspend fun reconcileAlarmRequests(scope: LocalAlarmScope, desiredIds: Set<String>) {
+        val requests = pendingRequests()
+        val staleIdentifiers = requests.mapNotNull { request ->
+            val identifier = request.identifier
+            if (!identifier.startsWith("nuvio.alarm.")) return@mapNotNull null
+            val id = identifier.removePrefix("nuvio.alarm.")
+            if (belongsToScope(id, scope) && id !in desiredIds) identifier else null
+        }
+        if (staleIdentifiers.isEmpty()) return
+        synchronized(alarmScheduleLock) {
+            staleIdentifiers.forEach { identifier ->
+                val id = identifier.removePrefix("nuvio.alarm.")
+                nextAlarmMutation += 1L
+                latestAlarmMutation[id] = nextAlarmMutation to null
+                NSUserDefaults.standardUserDefaults.removeObjectForKey(scheduledAlarmAtKey(id))
+            }
+            center.removePendingNotificationRequestsWithIdentifiers(staleIdentifiers)
         }
     }
 
@@ -77,6 +133,34 @@ internal object IosRecordingNotifications {
         center.addNotificationRequest(
             UNNotificationRequest.requestWithIdentifier(identifier = identifier, content = content, trigger = null),
         ) { _ -> }
+    }
+
+    private suspend fun notificationsAuthorized(): Boolean = suspendCancellableCoroutine { continuation ->
+        IosNotificationAuthorization.check { allowed ->
+            if (continuation.isActive) continuation.resume(allowed)
+        }
+    }
+
+    private suspend fun addRequest(request: UNNotificationRequest): Boolean = suspendCancellableCoroutine { continuation ->
+        center.addNotificationRequest(request) { error ->
+            if (continuation.isActive) continuation.resume(error == null)
+        }
+    }
+
+    private suspend fun pendingRequests(): List<UNNotificationRequest> = suspendCancellableCoroutine { continuation ->
+        center.getPendingNotificationRequestsWithCompletionHandler { requests ->
+            if (continuation.isActive) {
+                continuation.resume(requests?.filterIsInstance<UNNotificationRequest>().orEmpty())
+            }
+        }
+    }
+
+    private fun belongsToScope(id: String, scope: LocalAlarmScope): Boolean = when (scope) {
+        LocalAlarmScope.RECORDING -> !id.startsWith(LiveTvAlarms.REMINDER) &&
+            !id.startsWith(LiveTvAlarms.SPORTS) && !id.startsWith(LiveTvAlarms.LIVE)
+        LocalAlarmScope.PROGRAMME_REMINDER -> id.startsWith(LiveTvAlarms.REMINDER)
+        LocalAlarmScope.SPORTS_REMINDER -> id.startsWith(LiveTvAlarms.SPORTS)
+        LocalAlarmScope.TEAM_KICKOFF -> id.startsWith(LiveTvAlarms.LIVE)
     }
 
     private fun content(

@@ -91,6 +91,31 @@ internal object LiveTvRecordingScheduler {
             // New guide listings: look for new airings of series.
             LiveTvRepository.guideGeneration.drop(1).debounce(10_000).collect { if (_series.value.isNotEmpty()) expandSeries() }
         }
+        scope.launch {
+            LiveTvPreferences.activeProfileGenerationFlow.drop(1).collect {
+                mutex.withLock {
+                    loadedOnce = false
+                    calendarReceipts = emptyList()
+                    calendarStateReadable = true
+                    _schedules.value = emptyList()
+                    _series.value = emptyList()
+                    _repeats.value = emptyList()
+                    loadLocked()
+                }
+                armAll()
+                expandRepeats()
+                if (_series.value.any(SeriesRule::matchKeyword)) expandSeries()
+            }
+        }
+    }
+
+    /** Rechecks persisted schedules against the OS queue after launch or foreground return. */
+    fun reconcileNow() {
+        start()
+        scope.launch {
+            load()
+            armAll()
+        }
     }
 
     /** Anything set to record, or already recorded: the Recordings page is worth showing. */
@@ -236,7 +261,9 @@ internal object LiveTvRecordingScheduler {
             val queued = prepared.copy(preMs = minOf(prepared.preMs, futurePre), calendarPlanOwner = owner, calendarPlanTag = tag)
             val schedules = (_schedules.value + queued).sortedBy { it.startMs }
             val receipts = (calendarReceipts + CalendarReceipt(tag, queued.id)).takeLast(100)
+            calendarArmFailure(queued, ::admitted)?.let { return@withLock it }
             if (!LiveTvFiles.writeSmallAtomic(LiveTvDirs.STATE, FILE, encodedState(schedules, receipts), ::admitted)) {
+                RecordingPlatform.cancelAlarm(queued.id)
                 val reason = when {
                     program.startMs <= LiveTvClock.nowMs() -> CalendarPlanRejection.PAST
                     !RecordingPlatform.canScheduleExact() -> CalendarPlanRejection.PERMISSION
@@ -247,20 +274,18 @@ internal object LiveTvRecordingScheduler {
             }
             calendarReceipts = receipts
             _schedules.value = schedules
-            // Unlike arm(), this path can never open the provider inline if the clock passes
-            // the clamped lead point during persistence. The normal alarm owns that work.
-            calendarArmFailure(queued, ::admitted)?.let { return@withLock it }
             CalendarPlanCommitResult.Created(queued.id)
         }
     }
 
-    private fun calendarArmFailure(schedule: RecordingSchedule, current: () -> Boolean): CalendarPlanCommitResult.Rejected? {
+    private suspend fun calendarArmFailure(schedule: RecordingSchedule, current: () -> Boolean): CalendarPlanCommitResult.Rejected? {
         if (!RecordingPlatform.canScheduleExact()) return CalendarPlanCommitResult.Rejected(CalendarPlanRejection.PERMISSION)
         if (!current()) return CalendarPlanCommitResult.Rejected(CalendarPlanRejection.STALE)
         val at = maxOf(RecordingRules.fireTime(schedule), LiveTvClock.nowMs() + 1_000L)
         val armed = runCatching { RecordingPlatform.scheduleCalendarAlarm(schedule.id, at, current) }.getOrDefault(false)
         return if (armed) null else CalendarPlanCommitResult.Rejected(
-            if (RecordingPlatform.canScheduleExact()) CalendarPlanRejection.UNAVAILABLE else CalendarPlanRejection.PERMISSION)
+            if (!RecordingPlatform.canScheduleExact() || !RecordingPlatform.notificationsAllowed())
+                CalendarPlanRejection.PERMISSION else CalendarPlanRejection.UNAVAILABLE)
     }
 
     /** Removing a Calendar series plan cannot cancel a user's unrelated or already-started job. */
@@ -603,8 +628,10 @@ internal object LiveTvRecordingScheduler {
     /** When a schedule will start: recording, or saving from catch-up (for the Recordings screen). */
     fun startsAt(s: RecordingSchedule): Long = RecordingRules.fireTime(s)
 
-    private fun armAll() {
+    private suspend fun armAll() {
         val now = LiveTvClock.nowMs()
+        val pending = _schedules.value.filter { it.useCatchup || it.stopMs >= now }
+        RecordingPlatform.reconcileAlarmRequests(LocalAlarmScope.RECORDING, pending.mapTo(HashSet()) { it.id })
         _schedules.value.forEach { s ->
             if (!s.useCatchup && s.stopMs < now) {
                 // Missed while the phone was off.
@@ -622,10 +649,16 @@ internal object LiveTvRecordingScheduler {
         _schedules.value.filter { RecordingRules.fireTime(it) < now - 60_000L }.forEach { fire(it.id) }
     }
 
-    private fun arm(s: RecordingSchedule) {
+    private suspend fun arm(s: RecordingSchedule) {
         val at = RecordingRules.fireTime(s)
         if (at <= LiveTvClock.nowMs()) { fire(s.id); return }
-        runCatching { RecordingPlatform.scheduleAlarm(s.id, at) }
+        val profileGeneration = LiveTvPreferences.activeProfileGeneration
+        runCatching {
+            RecordingPlatform.scheduleAlarm(s.id, at) {
+                profileGeneration == LiveTvPreferences.activeProfileGeneration &&
+                    _schedules.value.any { it.id == s.id && RecordingRules.fireTime(it) == at }
+            }
+        }
     }
 
     /** An alarm went off (or a time already passed): start the recording or the download. */

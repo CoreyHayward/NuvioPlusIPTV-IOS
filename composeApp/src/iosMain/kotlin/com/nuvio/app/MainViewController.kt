@@ -9,6 +9,7 @@ import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.NativeProfileSwitcherController
 import com.nuvio.app.features.autosync.AutoSyncPreferencesIos
 import com.nuvio.app.features.livetv.LiveTvPreferencesIos
+import com.nuvio.app.features.notifications.IosLocalNotificationLifecycle
 import com.nuvio.app.navigation.AppRoute
 import platform.UIKit.UIColor
 import platform.UIKit.UIViewController
@@ -114,6 +115,7 @@ private fun nuvioComposeViewController(
 ): UIViewController {
     AutoSyncPreferencesIos.initialize()
     LiveTvPreferencesIos.initialize()
+    IosLocalNotificationLifecycle.start()
     return ComposeUIViewController(
         configure = { onFocusBehavior = OnFocusBehavior.DoNothing },
         content = {
