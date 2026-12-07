@@ -17,7 +17,12 @@ on:
         type: string
         default: Release
       release_candidate:
-        description: Require an App Store-compatible numeric version
+        description: Validate the app version for a public release
+        required: false
+        type: boolean
+        default: false
+      prerelease:
+        description: Allow a beta version for a GitHub pre-release
         required: false
         type: boolean
         default: false
@@ -78,6 +83,7 @@ jobs:
         shell: bash
         env:
           RELEASE_CANDIDATE: ${{ inputs.release_candidate }}
+          PRERELEASE: ${{ inputs.prerelease }}
         run: |
           set -euo pipefail
           case "$IOS_CONFIGURATION" in
@@ -105,8 +111,12 @@ jobs:
               sys.exit("MARKETING_VERSION is missing or contains unsafe characters.")
           if not re.fullmatch(r"[0-9]+", build_version):
               sys.exit("CURRENT_PROJECT_VERSION must be a numeric build number.")
-          if os.environ["RELEASE_CANDIDATE"].lower() == "true" and not re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", app_version):
-              sys.exit("Public IPA releases require a three-part numeric MARKETING_VERSION; update Version.xcconfig first.")
+          if os.environ["RELEASE_CANDIDATE"].lower() == "true":
+              stable_version = re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+", app_version)
+              beta_version = re.fullmatch(r"[0-9]+\.[0-9]+\.[0-9]+-beta\.[0-9]+", app_version)
+              allow_beta = os.environ["PRERELEASE"].lower() == "true"
+              if not stable_version and not (allow_beta and beta_version):
+                  sys.exit("Public releases require x.y.z; GitHub pre-releases may also use x.y.z-beta.N.")
           if os.environ["RELEASE_CANDIDATE"].lower() == "true":
               # The publish workflow uses this filename in its release asset URLs.
               ipa_basename = "Nuvio-full-unsigned-arm64"
