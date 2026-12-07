@@ -2102,14 +2102,20 @@ internal fun LiveTvSettingsBody(
             title = stringResource(Res.string.livetv_auto_backups),
             subtitle = stringResource(Res.string.livetv_auto_backups_subtitle),
             actions = com.nuvio.app.features.livetv.data.LiveTvAutoBackups.list().map { saved ->
-                formatLocalDateTime(saved.savedAtMs) to {
+                val restore: () -> Unit = {
                     val text = com.nuvio.app.features.livetv.data.LiveTvAutoBackups.read(saved)
-                    if (text == null) { dialog = null; scope.launch { fileMessage = backupFileErrorText(BackupFileException(BackupFileException.Reason.NOT_JSON), reading = true) } }
-                    else parseBackupFile(text).fold(
-                        onSuccess = { info -> fileMessage = null; dialog = LiveDialog.ConfirmImportFile(text, info) },
-                        onFailure = { e -> dialog = null; scope.launch { fileMessage = backupFileErrorText(e, reading = true) } },
-                    )
+                    val parsed = text?.let { parseBackupFile(it) }
+                    val info = parsed?.getOrNull()
+                    if (text != null && info != null) {
+                        fileMessage = null
+                        dialog = LiveDialog.ConfirmImportFile(text, info)
+                    } else {
+                        dialog = null
+                        val error = parsed?.exceptionOrNull() ?: BackupFileException(BackupFileException.Reason.NOT_JSON)
+                        scope.launch { fileMessage = backupFileErrorText(error, reading = true) }
+                    }
                 }
+                formatLocalDateTime(saved.savedAtMs) to restore
             },
             onDismiss = close,
         )
