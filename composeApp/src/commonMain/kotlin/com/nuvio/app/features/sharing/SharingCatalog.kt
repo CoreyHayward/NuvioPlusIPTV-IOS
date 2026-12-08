@@ -438,7 +438,7 @@ internal object SharingCatalog {
         SharingField("native:nuvio_player_settings","still_watching_enabled","Are you still watching?",SharingCategory.PLAYBACK,"Player preferences",true,false,null,emptyList(),false,"player_settings",null,false),
         SharingField("native:nuvio_player_settings","still_watching_episode_threshold","Ask after (episodes)",SharingCategory.PLAYBACK,"Player preferences",true,false,null,emptyList(),false,"player_settings",null,false),
         SharingField("native:nuvio_home_catalog_settings","catalog_settings_payload","Follow addon order",SharingCategory.HOME,"Home & discovery",true,false,null,listOf("followAddonsOrder"),false,"home_catalog_settings",null,false),
-    )
+    ).filter { SharingPlatform.supports(it) }
     val byId=fields.associateBy { it.id }
     val byOwner=fields.groupBy { it.owner }
 }

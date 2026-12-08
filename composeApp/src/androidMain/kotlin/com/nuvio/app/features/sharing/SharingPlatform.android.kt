@@ -13,6 +13,7 @@ import kotlinx.serialization.json.*
 internal actual object SharingPlatform {
     private var context: Context?=null
     actual val available: Boolean get()=context!=null
+    actual fun supports(field: SharingField): Boolean = true
     private val revision=MutableStateFlow(0L)
     actual val changes: StateFlow<Long> = revision
     private val listeners=ArrayList<Pair<SharedPreferences,SharedPreferences.OnSharedPreferenceChangeListener>>()
