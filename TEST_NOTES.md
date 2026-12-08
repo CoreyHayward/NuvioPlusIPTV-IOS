@@ -17,3 +17,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- Updated to Nuvio Mobile 1.1.0-beta.6: Calendar wide and landscape layouts, a Premieres switch, direct trailer streams, next-episode sources ready before the post-credits skip, Debrid "link expired" false alarms fixed, Usenet connection fixes, movie resume on MDBList and Simkl, and translation updates
