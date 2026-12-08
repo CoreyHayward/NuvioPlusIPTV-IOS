@@ -2721,4 +2721,5 @@
     <string name="livetv_calendar_phone_plans_waiting">In attesa della guida</string>
     <string name="livetv_calendar_phone_plans_write_failed">Impossibile salvare l'attività; piano conservato</string>
     <string name="livetv_playlist_rename_error">Impossibile rinominare questa playlist. Riprova.</string>
+    <string name="settings_playback_night_mode">Modalità notte</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">גיבויים אוטומטיים</string>
+    <string name="livetv_auto_backups_description">נשמרו לפני סנכרון שעלול להסיר משהו · האחרון %1$s</string>
+    <string name="livetv_auto_backups_subtitle">הסנכרון שומר גיבוי לפני שינוי שעלול להסיר קבוצות או מועדפים. נשמרים 3 האחרונים. בחרו אחד כדי לשחזר אותו.</string>
+</resources>

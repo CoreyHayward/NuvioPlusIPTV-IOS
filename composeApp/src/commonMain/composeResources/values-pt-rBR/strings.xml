@@ -2769,4 +2769,5 @@
     <string name="livetv_calendar_phone_plans_waiting">Aguardando o guia</string>
     <string name="livetv_calendar_phone_plans_write_failed">Não foi possível salvar a tarefa; plano mantido</string>
     <string name="livetv_playlist_rename_error">Não foi possível renomear esta playlist. Tente de novo.</string>
+    <string name="settings_playback_night_mode">Modo noturno</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Sao lưu tự động</string>
+    <string name="livetv_auto_backups_description">Được lưu trước một lần đồng bộ có thể xóa nội dung · mới nhất %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Đồng bộ lưu một bản sao lưu trước thay đổi có thể xóa nhóm hoặc mục yêu thích. Giữ 3 bản mới nhất. Chọn một bản để khôi phục.</string>
+</resources>

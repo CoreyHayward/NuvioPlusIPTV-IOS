@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Cópias de segurança automáticas</string>
+    <string name="livetv_auto_backups_description">Guardadas antes de uma sincronização que podia remover algo · mais recente %1$s</string>
+    <string name="livetv_auto_backups_subtitle">A sincronização guarda uma cópia antes de uma alteração que possa remover grupos ou favoritos. São mantidas as 3 mais recentes. Escolha uma para a restaurar.</string>
+</resources>

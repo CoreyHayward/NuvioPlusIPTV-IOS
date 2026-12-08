@@ -3399,4 +3399,8 @@
     <string name="livetv_network_location_description">Switch addresses for the same shared folder.</string>
     <string name="livetv_network_location_home">Home</string>
     <string name="livetv_network_location_away">Away</string>
+    <string name="livetv_24_hour_clock">24-Hour Clock</string>
+    <string name="livetv_24_hour_clock_description">Times like 20:30 instead of 8:30 PM. Also changes your TV when you use Setup Sync.</string>
+    <string name="settings_playback_night_mode">Night Mode</string>
+    <string name="settings_playback_still_watching">Are You Still Watching?</string>
 </resources>

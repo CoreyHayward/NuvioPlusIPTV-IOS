@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Automatske sigurnosne kopije</string>
+    <string name="livetv_auto_backups_description">Spremljene prije sinkronizacije koja bi mogla nešto ukloniti · najnovija %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Sinkronizacija sprema kopiju prije promjene koja bi mogla ukloniti grupe ili favorite. Čuvaju se 3 najnovije. Odaberite jednu za vraćanje.</string>
+</resources>

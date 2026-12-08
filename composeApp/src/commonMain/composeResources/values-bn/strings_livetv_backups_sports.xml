@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">স্বয়ংক্রিয় ব্যাকআপ</string>
+    <string name="livetv_auto_backups_description">সিঙ্ক কিছু সরিয়ে দেওয়ার আগে সংরক্ষিত · সর্বশেষ %1$s</string>
+    <string name="livetv_auto_backups_subtitle">সেটআপ সিঙ্ক গ্রুপ বা প্রিয় সরাতে পারে এমন পরিবর্তনের আগে একটি ব্যাকআপ রাখে। সর্বশেষ ৩টি রাখা হয়। পুনরুদ্ধার করতে একটি বেছে নিন।</string>
+</resources>

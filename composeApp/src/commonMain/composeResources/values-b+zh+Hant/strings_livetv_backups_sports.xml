@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">自動備份</string>
+    <string name="livetv_auto_backups_description">在同步可能移除內容前儲存 · 最新 %1$s</string>
+    <string name="livetv_auto_backups_subtitle">設定同步會在可能移除群組或最愛的變更前儲存一份備份，保留最新 3 份。選擇一份即可還原。</string>
+</resources>

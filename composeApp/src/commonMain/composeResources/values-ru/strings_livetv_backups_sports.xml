@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Автоматические резервные копии</string>
+    <string name="livetv_auto_backups_description">Сохранены перед синхронизацией, которая могла что-то удалить · последняя %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Синхронизация сохраняет копию перед изменением, которое может удалить группы или избранное. Хранятся 3 последние. Выберите одну, чтобы восстановить.</string>
+</resources>

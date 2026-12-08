@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Automatikus biztonsági mentések</string>
+    <string name="livetv_auto_backups_description">Olyan szinkronizálás előtt mentve, amely eltávolíthatott valamit · legújabb %1$s</string>
+    <string name="livetv_auto_backups_subtitle">A szinkronizálás mentést készít minden olyan változás előtt, amely csoportokat vagy kedvenceket távolíthat el. A 3 legújabb marad meg. Válassz egyet a visszaállításhoz.</string>
+</resources>

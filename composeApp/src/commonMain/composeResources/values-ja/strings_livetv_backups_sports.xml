@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">自動バックアップ</string>
+    <string name="livetv_auto_backups_description">何かが削除される可能性のある同期の前に保存 · 最新 %1$s</string>
+    <string name="livetv_auto_backups_subtitle">セットアップ同期は、グループやお気に入りが削除される可能性のある変更の前にバックアップを保存します。最新の3件が保持されます。選ぶと復元できます。</string>
+</resources>

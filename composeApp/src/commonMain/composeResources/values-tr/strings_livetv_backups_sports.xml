@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Otomatik yedekler</string>
+    <string name="livetv_auto_backups_description">Bir şeyi kaldırabilecek bir eşitlemeden önce kaydedildi · en yeni %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Eşitleme, grupları veya favorileri kaldırabilecek bir değişiklikten önce yedek kaydeder. En yeni 3 yedek tutulur. Geri yüklemek için birini seçin.</string>
+</resources>

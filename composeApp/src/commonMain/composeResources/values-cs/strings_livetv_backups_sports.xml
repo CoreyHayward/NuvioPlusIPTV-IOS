@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Automatické zálohy</string>
+    <string name="livetv_auto_backups_description">Uloženo před synchronizací, která mohla něco odebrat · nejnovější %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Synchronizace uloží zálohu před změnou, která by mohla odebrat skupiny nebo oblíbené. Uchovávají se 3 nejnovější. Vyberte jednu k obnovení.</string>
+</resources>

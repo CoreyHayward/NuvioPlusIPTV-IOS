@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">النسخ الاحتياطية التلقائية</string>
+    <string name="livetv_auto_backups_description">تُحفظ قبل مزامنة قد تحذف شيئًا · الأحدث %1$s</string>
+    <string name="livetv_auto_backups_subtitle">تحفظ مزامنة الإعداد نسخة قبل أي تغيير قد يحذف مجموعات أو مفضلات. يُحتفظ بأحدث 3 نسخ. اختر واحدة لاستعادتها.</string>
+</resources>

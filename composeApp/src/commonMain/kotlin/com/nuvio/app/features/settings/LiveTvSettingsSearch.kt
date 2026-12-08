@@ -10,7 +10,6 @@ import com.nuvio.app.features.livetv.record.RecordingPlatform
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.probe.sportsProbeSupported
 import com.nuvio.app.features.livetv.sync.LiveTvDriveSync
-import com.nuvio.app.features.livetv.ui.CrashReportPlatform
 import com.nuvio.app.features.livetv.record.RecordingCommercialPlatform
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
@@ -174,6 +173,5 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
 
     section = Res.string.livetv_section_help
     row(Res.string.livetv_report_title, Res.string.livetv_report_description)
-    if (CrashReportPlatform.supported) row(Res.string.livetv_crash_report_title, Res.string.livetv_crash_report_description)
     return entries
 }

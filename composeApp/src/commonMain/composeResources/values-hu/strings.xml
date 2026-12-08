@@ -2791,4 +2791,5 @@
     <string name="livetv_calendar_phone_plans_waiting">Várakozás a műsorújságra</string>
     <string name="livetv_calendar_phone_plans_write_failed">A feladat nem menthető; terv megtartva</string>
     <string name="livetv_playlist_rename_error">A lejátszási lista nem nevezhető át. Próbálja újra.</string>
+    <string name="settings_playback_night_mode">Éjszakai mód</string>
 </resources>

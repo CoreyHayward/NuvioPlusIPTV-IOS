@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Copii de rezervă automate</string>
+    <string name="livetv_auto_backups_description">Salvate înainte de o sincronizare care ar fi putut elimina ceva · cea mai nouă %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Sincronizarea salvează o copie înainte de o schimbare care ar putea elimina grupuri sau favorite. Se păstrează cele mai noi 3. Alege una pentru a o restaura.</string>
+</resources>

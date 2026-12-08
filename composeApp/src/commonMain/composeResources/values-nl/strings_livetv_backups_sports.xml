@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Automatische back-ups</string>
+    <string name="livetv_auto_backups_description">Opgeslagen vóór een synchronisatie die iets kon weghalen · nieuwste %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Synchronisatie bewaart een back-up vóór een wijziging die groepen of favorieten kan weghalen. De nieuwste 3 blijven bewaard. Kies er een om te herstellen.</string>
+</resources>
