@@ -24,6 +24,7 @@ import platform.UserNotifications.UNNotificationAttachment
 import platform.UserNotifications.UNCalendarNotificationTrigger
 import platform.UserNotifications.UNMutableNotificationContent
 import platform.UserNotifications.UNNotificationRequest
+import platform.UserNotifications.UNTimeIntervalNotificationTrigger
 import platform.UserNotifications.UNUserNotificationCenter
 import platform.posix.fclose
 import platform.posix.fopen
