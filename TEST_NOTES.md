@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Assign EPG: the guide channel you picked yourself now shows at the top, ticked, when you open it (before, you had to search for it), and Automatic shows the matched channel's name, ID and guide
 - Xtream logins on a server with a folder in its address (like TiviMate allows, e.g. http://provider.com/iptv) now work: the folder is kept instead of being cut off
 - Sync: your own groups, favorites and hidden lists are never wiped because one device's copy is missing them, and a first sync combines both sides instead of one replacing the other
 - Sync: channels in your own groups no longer vanish on devices still on the released app
