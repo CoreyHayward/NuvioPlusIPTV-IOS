@@ -12,7 +12,8 @@ import urllib.parse
 import zipfile
 import signal
 
-API = "https://api.codemagic.io"
+API = "https://codemagic.io"
+ARTIFACT_API = "https://api.codemagic.io"
 token = os.environ.get("CM_API_TOKEN", "")
 app = os.environ.get("CM_APP_ID", "")
 branch = os.environ["BUILD_BRANCH"]
@@ -27,7 +28,7 @@ if not pathlib.Path("codemagic.yaml").is_file():
     sys.exit("Selected branch must contain codemagic.yaml.")
 
 def request(path, payload=None):
-    url = API + path
+    url = (API if path.startswith('/api/v3/') else ARTIFACT_API) + path
     req = urllib.request.Request(url, data=None if payload is None else json.dumps(payload).encode(),
                                  headers={"x-auth-token": token, "Content-Type": "application/json"})
     with urllib.request.urlopen(req, timeout=60) as response:
