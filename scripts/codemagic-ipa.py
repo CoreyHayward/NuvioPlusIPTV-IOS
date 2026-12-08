@@ -47,10 +47,16 @@ def cancel(*_):
 signal.signal(signal.SIGTERM, cancel)
 signal.signal(signal.SIGINT, cancel)
 
+app_keys = ["NUVIO_BACKEND_URL","NUVIO_BACKEND_KEY","LIVETV_APP_KEY","TRAKT_CLIENT_ID","SIMKL_CLIENT_ID","MDBLIST_CLIENT_ID"]
+app_config = {key: os.environ.get(key, "") for key in app_keys}
+for key in app_keys[:3]:
+    if not app_config[key]:
+        sys.exit(f"Required GitHub app configuration {key} is missing.")
+
 try:
     result = request(f"/api/v3/apps/{app}/builds", {
         "workflow_id": "unsigned-ios-ipa", "branch": branch,
-        "environment": {"variables": {"IOS_CONFIGURATION": configuration, "EXPECTED_SHA": sha}}
+        "environment": {"variables": {"IOS_CONFIGURATION": configuration, "EXPECTED_SHA": sha, **app_config}}
     })
     build_id = result["data"]["id"]
     if not re.fullmatch(r"[A-Za-z0-9_-]+", build_id):
