@@ -151,7 +151,6 @@ internal object LiveTvViewState {
                 else placedChannel(base, k, user)
             } else byKey[k] ?: pool[k]?.takeIf { !lockedGroup(it.groupId) }
         }
-        }
         // Adult channels never show in Recently watched.
         val recent = user.recent.mapNotNull { byKey[it] }.filterNot { ParentalControls.isAdultChannel(it) }
 
