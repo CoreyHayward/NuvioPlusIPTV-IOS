@@ -56,7 +56,13 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
+          ref: ${{ github.sha }}
+          path: workflow-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
           ref: ${{ inputs.branch }}
+          path: build-source
           persist-credentials: false
       - name: Trigger and collect Codemagic IPA
         env:
@@ -64,10 +70,11 @@ jobs:
           CM_APP_ID: ${{ vars.CODEMAGIC_APP_ID }}
           BUILD_BRANCH: ${{ inputs.branch }}
           IOS_CONFIGURATION: ${{ inputs.configuration }}
-        run: python3 scripts/codemagic-ipa.py
+        working-directory: build-source
+        run: python3 ../workflow-source/scripts/codemagic-ipa.py
       - uses: actions/upload-artifact@v4
         with:
           name: unsigned-ios-ipa-codemagic-${{ github.run_number }}
-          path: codemagic-artifacts/*.ipa
+          path: build-source/codemagic-artifacts/*.ipa
           if-no-files-found: error
           retention-days: 7
