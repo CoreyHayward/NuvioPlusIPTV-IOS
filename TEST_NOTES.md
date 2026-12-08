@@ -10,6 +10,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Live TV
 
 ## Recordings
+- Series recordings: if catch-up keeps failing on the series' playlist, the episode is saved from the same channel in your other playlists (Backup channels in the series sheet: Automatic, Off, or untick copies)
 
 ## Faster and lighter
 
