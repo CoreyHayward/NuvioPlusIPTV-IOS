@@ -281,6 +281,10 @@ import nuvio.composeapp.generated.resources.livetv_restore
 import nuvio.composeapp.generated.resources.livetv_restore_description
 import nuvio.composeapp.generated.resources.livetv_restore_message
 import nuvio.composeapp.generated.resources.livetv_section_backup
+import nuvio.composeapp.generated.resources.live_sync_shortcut_title
+import nuvio.composeapp.generated.resources.live_sync_shortcut_on
+import nuvio.composeapp.generated.resources.live_sync_shortcut_off
+import nuvio.composeapp.generated.resources.live_sync_shortcut_opens
 import nuvio.composeapp.generated.resources.livetv_backup_file_body
 import nuvio.composeapp.generated.resources.livetv_import_file
 import nuvio.composeapp.generated.resources.livetv_auto_backups
