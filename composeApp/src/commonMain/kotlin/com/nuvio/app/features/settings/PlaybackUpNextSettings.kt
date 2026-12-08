@@ -112,6 +112,7 @@ internal fun PlaybackUpNextSettings(
                         val thresholdPercent = settings.nextEpisodeThresholdPercent
                         Column(
                             modifier = Modifier
+                                .settingsSearchRow(stringResource(Res.string.settings_playback_threshold_percentage))
                                 .fillMaxWidth()
                                 .padding(horizontal = if (isTablet) 18.dp else 16.dp, vertical = 10.dp),
                         ) {
@@ -161,6 +162,7 @@ internal fun PlaybackUpNextSettings(
                         val thresholdMinutes = settings.nextEpisodeThresholdMinutesBeforeEnd
                         Column(
                             modifier = Modifier
+                                .settingsSearchRow(stringResource(Res.string.settings_playback_minutes_before_end))
                                 .fillMaxWidth()
                                 .padding(horizontal = if (isTablet) 18.dp else 16.dp, vertical = 10.dp),
                         ) {

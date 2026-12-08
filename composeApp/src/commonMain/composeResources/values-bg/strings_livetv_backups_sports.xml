@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Автоматични резервни копия</string>
+    <string name="livetv_auto_backups_description">Запазени преди синхронизация, която може да премахне нещо · последно %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Синхронизацията запазва копие преди промяна, която може да премахне групи или любими. Пазят се последните 3. Изберете едно, за да го възстановите.</string>
+</resources>

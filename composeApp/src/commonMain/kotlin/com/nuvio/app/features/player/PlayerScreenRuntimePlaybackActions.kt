@@ -422,7 +422,7 @@ internal fun PlayerScreenRuntime.resendAddonPlayerStateAfterSeek() {
 internal fun PlayerScreenRuntime.flushWatchProgress(
     scrobbleAction: TrackingScrobbleAction = TrackingScrobbleAction.STOP,
 ) {
-    noteRecordingRetentionProgress()
+    noteRecordingRetentionProgress(final = true)
     when (scrobbleAction) {
         TrackingScrobbleAction.PAUSE -> emitTrackingScrobblePause()
         TrackingScrobbleAction.STOP -> emitStopScrobbleForCurrentProgress()
@@ -506,8 +506,13 @@ internal fun PlayerScreenRuntime.persistPlaybackProgressTick() {
 }
 
 /** Kept separate from Live TV's intentionally disabled account/provider watch progress. */
-private fun PlayerScreenRuntime.noteRecordingRetentionProgress() {
+private fun PlayerScreenRuntime.noteRecordingRetentionProgress(final: Boolean = false) {
     if (activeVideoId?.startsWith("recording:") != true) return
+    // Where you'd got to follows the recording to your other devices (account sync).
+    com.nuvio.app.features.livetv.record.RecordingResume.note(
+        activeVideoId.orEmpty().removePrefix("recording:"), playbackSnapshot.positionMs, playbackSnapshot.durationMs,
+        playbackSnapshot.isEnded, final,
+    )
     LiveTvRecorder.noteRetentionPlayback(activeVideoId, activeSourceUrl, playbackSnapshot.positionMs,
         playbackSnapshot.durationMs, playbackSnapshot.isEnded)
 }

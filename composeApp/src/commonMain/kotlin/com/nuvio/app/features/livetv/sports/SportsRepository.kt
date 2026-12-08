@@ -78,9 +78,11 @@ internal object SportsRepository {
     private val matcher = SportsMatcher()
     private const val DIR = LiveTvDirs.SPORTS
 
-    val settings: StateFlow<SportsSettings> = prefs.sportsSettingsJson
-        .map { SportsSettings.fromJson(it) }
-        .stateIn(scope, SharingStarted.Eagerly, SportsSettings())
+    // Sports on/off is chosen per profile (Settings → Menu & Features): the shared settings
+    // carry the first profile's choice, and each other profile's own choice sits on top.
+    val settings: StateFlow<SportsSettings> = combine(prefs.sportsSettingsJson, prefs.sportsShowInSidebar) { json, flag ->
+        SportsSettings.fromJson(json).let { if (flag == null) it else it.copy(showInSidebar = flag) }
+    }.stateIn(scope, SharingStarted.Eagerly, SportsSettings())
 
     val follows: StateFlow<SportsFollows> = prefs.sportsMineJson
         .map { SportsFollows.fromJson(it) }
@@ -623,6 +625,7 @@ internal object SportsRepository {
             val first = runCatching {
                 val f = SportsFollows.fromJson(prefs.sportsMineJson.first())
                 val st = SportsSettings.fromJson(prefs.sportsSettingsJson.first())
+                    .copy(showInSidebar = prefs.sportsShowInSidebarNow())
                 SportsCatalog.leagues.filter { it.espnPath != null && (isMine(it, f) || SportsCatalog.shown(it, st)) }.map { it.id }.toSet()
             }.getOrDefault(emptySet())
             val t0 = LiveTvClock.nowMs()
@@ -687,8 +690,9 @@ internal object SportsRepository {
     /** Your follows and reminders as stored (right after the app wakes, [follows] may still be catching up). */
     suspend fun storedFollows(): SportsFollows = SportsFollows.fromJson(prefs.sportsMineJson.first())
 
-    /** The Sports settings as stored (see [storedFollows]). */
+    /** The Sports settings as stored (see [storedFollows]), with this profile's Sports on/off. */
     suspend fun storedSettings(): SportsSettings = SportsSettings.fromJson(prefs.sportsSettingsJson.first())
+        .copy(showInSidebar = prefs.sportsShowInSidebarNow())
 
     /** Keeps the scores of your teams' games coming while the app is in the background. */
     fun setWatching(on: Boolean) {
@@ -1767,7 +1771,8 @@ internal object SportsRepository {
             val all = liveRepo.displayChannels.value
             check(all.isNotEmpty() || liveRepo.status.value.loadedOnce) { "Channels are still loading" }
             val before = prefs.sportsSettingsNow()
-            val resolved = SportsPickedChannels.resolve(SportsSettings.fromJson(before), all)
+            val resolved = SportsPickedChannels.resolve(
+                SportsSettings.fromJson(before).copy(showInSidebar = prefs.sportsShowInSidebarNow()), all)
             val live = prefs.currentSettings()
             val user = prefs.currentUserState()
             val channels = matchingChannels(all, live, user, resolved)
@@ -2297,8 +2302,15 @@ internal object SportsRepository {
     // ------------------------------------------------------------------ your choices
 
     fun updateSettings(transform: (SportsSettings) -> SportsSettings) {
-        prefs.editSportsSettings { raw -> editSportsSettingsJson(raw, transform) }
+        // The change starts from what this profile sees (its own Sports on/off included);
+        // saving keeps the shared settings' on/off as the first profile's (see
+        // LiveTvPreferences.editSportsSettings).
+        val flag = prefs.sportsShowInSidebarNow()
+        prefs.editSportsSettings { raw -> editSportsSettingsJson(raw) { s -> transform(s.copy(showInSidebar = flag)) } }
     }
+
+    /** Sports on or off for the profile in use (Settings → Menu & Features). */
+    fun setShowInSidebar(on: Boolean) = prefs.setSportsShowInSidebar(on)
 
     /** Turn a league on or off for All Events (Edit League List); a league just turned on is fetched right away. */
     fun toggleLeagueShown(league: League) {

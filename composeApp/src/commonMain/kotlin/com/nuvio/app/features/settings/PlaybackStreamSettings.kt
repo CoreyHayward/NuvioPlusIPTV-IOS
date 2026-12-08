@@ -169,6 +169,7 @@ internal fun PlaybackStreamSettings(
                 }
                 Column(
                     modifier = Modifier
+                        .settingsSearchRow(stringResource(Res.string.settings_playback_stream_timeout))
                         .fillMaxWidth()
                         .padding(horizontal = if (isTablet) 18.dp else 16.dp, vertical = 10.dp),
                 ) {

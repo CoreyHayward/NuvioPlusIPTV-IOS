@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Αυτόματα αντίγραφα ασφαλείας</string>
+    <string name="livetv_auto_backups_description">Αποθηκεύτηκε πριν από συγχρονισμό που θα μπορούσε να αφαιρέσει κάτι · νεότερο %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Ο συγχρονισμός αποθηκεύει αντίγραφο πριν από αλλαγή που θα μπορούσε να αφαιρέσει ομάδες ή αγαπημένα. Κρατούνται τα 3 νεότερα. Επιλέξτε ένα για επαναφορά.</string>
+</resources>

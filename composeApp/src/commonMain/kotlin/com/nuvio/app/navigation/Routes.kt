@@ -69,6 +69,7 @@ data class EntityBrowseRoute(
 data class SettingsPageRoute(
     val pageName: String,
     override val title: String,
+    val settingTitle: String? = null,
 ) : SettingsDestinationRoute
 
 @Serializable

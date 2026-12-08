@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">خودکار بیک اپ</string>
+    <string name="livetv_auto_backups_description">ایسی ہم آہنگی سے پہلے محفوظ کیے گئے جو کچھ ہٹا سکتی تھی · تازہ ترین %1$s</string>
+    <string name="livetv_auto_backups_subtitle">سیٹ اپ سنک ایسی تبدیلی سے پہلے بیک اپ محفوظ کرتا ہے جو گروپس یا پسندیدہ ہٹا سکتی ہو۔ تازہ ترین 3 رکھے جاتے ہیں۔ بحال کرنے کے لیے ایک منتخب کریں۔</string>
+</resources>

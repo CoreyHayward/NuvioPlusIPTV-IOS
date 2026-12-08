@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Automatiske sikkerhetskopier</string>
+    <string name="livetv_auto_backups_description">Lagret før en synkronisering som kunne fjerne noe · nyeste %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Synkroniseringen lagrer en kopi før en endring som kan fjerne grupper eller favoritter. De 3 nyeste beholdes. Velg en for å gjenopprette den.</string>
+</resources>

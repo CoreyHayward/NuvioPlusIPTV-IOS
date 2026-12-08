@@ -1,6 +1,7 @@
 package com.nuvio.app.features.settings
 
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -57,6 +58,7 @@ internal enum class SettingsPage(
         category = SettingsCategory.Look,
         parentPage = null,
     ),
+    Sharing(Res.string.settings_sharing_title, SettingsCategory.You, Root),
     Layout(
         titleRes = Res.string.compose_settings_page_layout,
         category = SettingsCategory.Look,
@@ -248,6 +250,7 @@ internal fun settingsCategoryForName(name: String): SettingsCategory = when (nam
 
 internal val SettingsPage.icon: ImageVector
     get() = when (this) {
+        SettingsPage.Sharing -> Icons.Default.People
         SettingsPage.Root -> Icons.Rounded.Settings
         SettingsPage.Account -> Icons.Default.Person
         SettingsPage.SupportersContributors -> Icons.Default.Favorite

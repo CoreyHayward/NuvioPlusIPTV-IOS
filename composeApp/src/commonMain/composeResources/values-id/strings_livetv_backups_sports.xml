@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Cadangan otomatis</string>
+    <string name="livetv_auto_backups_description">Disimpan sebelum sinkronisasi yang bisa menghapus sesuatu · terbaru %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Sinkronisasi menyimpan cadangan sebelum perubahan yang bisa menghapus grup atau favorit. 3 terbaru disimpan. Pilih satu untuk memulihkannya.</string>
+</resources>

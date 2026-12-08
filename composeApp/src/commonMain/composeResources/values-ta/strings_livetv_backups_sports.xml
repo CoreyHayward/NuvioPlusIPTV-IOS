@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">தானியங்கி காப்புப்பிரதிகள்</string>
+    <string name="livetv_auto_backups_description">எதையாவது நீக்கக்கூடிய ஒத்திசைவுக்கு முன் சேமிக்கப்பட்டது · சமீபத்தியது %1$s</string>
+    <string name="livetv_auto_backups_subtitle">குழுக்கள் அல்லது பிடித்தவற்றை நீக்கக்கூடிய மாற்றத்திற்கு முன் ஒத்திசைவு ஒரு காப்புப்பிரதியைச் சேமிக்கிறது. சமீபத்திய 3 வைக்கப்படும். மீட்டெடுக்க ஒன்றைத் தேர்ந்தெடுக்கவும்.</string>
+</resources>

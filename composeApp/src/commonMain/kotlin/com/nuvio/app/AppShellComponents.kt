@@ -107,7 +107,7 @@ internal data class AppTabActions(
     val onContinueWatchingClick: ((ContinueWatchingItem) -> Unit)? = null,
     val onContinueWatchingLongPress: ((ContinueWatchingItem) -> Unit)? = null,
     val onSwitchProfile: (() -> Unit)? = null,
-    val onSettingsPageClick: ((pageName: String, title: String) -> Unit)? = null,
+    val onSettingsPageClick: ((pageName: String, title: String, settingTitle: String?) -> Unit)? = null,
     val onHomescreenSettingsClick: () -> Unit = {},
     val onMetaScreenSettingsClick: () -> Unit = {},
     val onContinueWatchingSettingsClick: () -> Unit = {},

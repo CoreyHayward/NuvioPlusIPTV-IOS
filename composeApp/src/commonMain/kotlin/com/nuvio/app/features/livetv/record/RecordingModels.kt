@@ -8,6 +8,7 @@ import com.nuvio.app.features.livetv.data.optLong
 import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.livetv.data.strings
 import com.nuvio.app.features.livetv.model.CatchupInfo
+import com.nuvio.app.features.livetv.model.ChannelPlacement
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.stalker.StalkerStreamRef
@@ -155,7 +156,8 @@ data class ChannelSnapshot(
     }
 
     companion object {
-        fun of(c: LiveChannel) = ChannelSnapshot(c.key, c.sourceId, c.name, c.logo,
+        // A recording is of the stream, whichever spot it was set from: kept on the original.
+        fun of(c: LiveChannel) = ChannelSnapshot(ChannelPlacement.baseKeyOf(c.key), c.sourceId, c.name, c.logo,
             c.stalker?.let { com.nuvio.app.features.livetv.stalker.StalkerGateway.locator(c.sourceId, it) } ?: c.url,
             if (c.stalker == null) c.headers else emptyMap(), c.catchup, c.stalker)
 
@@ -394,7 +396,7 @@ object RecordingRules {
 
     /** Whether [program] on [channelKey] is among [schedules]. */
     fun isScheduled(schedules: List<RecordingSchedule>, channelKey: String, program: EpgProgram): Boolean =
-        schedules.any { it.channel.key == channelKey && it.startMs == program.startMs }
+        schedules.any { it.channel.key == ChannelPlacement.baseKeyOf(channelKey) && it.startMs == program.startMs }
 
     /** A show title as compared between airings: lower case letters and digits, without LIVE / NEW marks. */
     fun normalizeTitle(title: String): String = cleanTitle(title).lowercase().filter { it.isLetterOrDigit() }

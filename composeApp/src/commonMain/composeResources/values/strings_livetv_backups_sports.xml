@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_auto_backups">Automatic backups</string>
+    <string name="livetv_auto_backups_description">Saved before a sync could take something out · newest %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Setup Sync saves one before a change that could take out groups or favorites. The newest 3 are kept. Pick one to restore it.</string>
+</resources>

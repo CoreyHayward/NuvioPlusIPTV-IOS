@@ -2791,4 +2791,6 @@
     <string name="livetv_calendar_phone_plans_waiting">Đang chờ lịch TV</string>
     <string name="livetv_calendar_phone_plans_write_failed">Không thể lưu công việc; kế hoạch được giữ</string>
     <string name="livetv_playlist_rename_error">Không thể đổi tên danh sách phát này. Hãy thử lại.</string>
+    <string name="settings_playback_night_mode">Chế độ ban đêm</string>
+    <string name="settings_playback_still_watching">Bạn vẫn đang xem chứ?</string>
 </resources>

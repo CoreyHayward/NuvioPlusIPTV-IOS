@@ -64,6 +64,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.LinearProgressIndicator
+import com.nuvio.app.features.livetv.record.RecordingResume
+import nuvio.composeapp.generated.resources.livetv_rec_min_left
+import nuvio.composeapp.generated.resources.livetv_rec_watched
+import nuvio.composeapp.generated.resources.livetv_rec_mark_watched
+import nuvio.composeapp.generated.resources.livetv_rec_mark_unwatched
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.format.formatLocalDateTime
 import com.nuvio.app.core.ui.Chip
@@ -225,6 +232,7 @@ internal fun RecordingsScreen(
     val notice by RecordingNotices.current.collectAsStateWithLifecycle()
     // The TVs' recordings on the network folder (watch only), read now and every few minutes while open.
     val network by remember { NetworkLibrary.start(); NetworkLibrary.state }.collectAsStateWithLifecycle()
+    val spots by RecordingResume.spots.collectAsStateWithLifecycle(initialValue = emptyMap())
     val downloads by remember { OfflineRecordings.start(); OfflineRecordings.state }.collectAsStateWithLifecycle()
     LaunchedEffect(Unit) { while (true) { NetworkLibrary.refresh(force = true); delay(180_000) } }
     // Recordings made here for the network folder: copying across, or waiting until it can be reached.
@@ -400,8 +408,12 @@ internal fun RecordingsScreen(
                     val source = entryFor(r).source
                     val offlineStatus = offlineStatusText(source, downloads)
                     val optimization = optimizations[r.id].takeUnless { fromTv }
+                    val spot = spots[r.id]
+                    val minLeft = spot?.takeIf { it.inProgress }?.let { stringResource(Res.string.livetv_rec_min_left, it.minutesLeft) }
                     RecordingPosterCard(
                         title = r.title + (r.episode?.let { " · $it" } ?: ""),
+                        progress = spot?.takeIf { it.inProgress }?.fraction,
+                        watched = spot?.watched == true,
                         posterTitle = r.title,
                         channelName = r.channelName,
                         channelLogo = r.channelLogo,
@@ -412,7 +424,7 @@ internal fun RecordingsScreen(
                         else if (r.id in waitingForNetwork) stringResource(Res.string.livetv_ui_rec_waiting_net) else listOfNotNull(
                             stringResource(Res.string.livetv_ui_rec_network).takeIf { fromTv },
                             SportsDates.dayLabel(r.programStartMs.takeIf { it > 0 } ?: r.startedAtMs),
-                            RecordingRules.durationLabel(r.durationSec).takeIf { r.durationSec >= 60 },
+                            minLeft ?: RecordingRules.durationLabel(r.durationSec).takeIf { r.durationSec >= 60 },
                         ).joinToString(" · "),
                         lineIsError = failed || source in downloads.failed || optimization?.phase == "FAILED",
                         onClick = { if (r.status == RecordingStatus.DONE || source in downloads.ready) play(r) else sheet = r },
@@ -840,6 +852,10 @@ private fun RecordingPosterCard(
     lineIsError: Boolean,
     onClick: () -> Unit,
     onLongClick: () -> Unit,
+    /** How far through (a started recording), shown as a bar on the picture. */
+    progress: Float? = null,
+    /** Watched to the end (or marked watched): a tick on the picture. */
+    watched: Boolean = false,
 ) {
     val tokens = MaterialTheme.nuvio
     val poster = if (posterTitle != null) rememberRecordingPoster(posterTitle, channelName) else null
@@ -847,7 +863,21 @@ private fun RecordingPosterCard(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NuvioTokens.Radius.md)).combinedClickable(onClick = onClick, onLongClick = onLongClick),
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2),
     ) {
-        PosterBox(poster, channelLogo, Modifier.fillMaxWidth().aspectRatio(2f / 3f))
+        Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
+            PosterBox(poster, channelLogo, Modifier.fillMaxSize())
+            progress?.let {
+                LinearProgressIndicator(
+                    progress = { it }, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                        .padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s8),
+                )
+            }
+            if (watched) {
+                Box(
+                    Modifier.align(Alignment.TopEnd).padding(NuvioTokens.Space.s6).clip(RoundedCornerShape(50))
+                        .background(tokens.colors.surface).padding(NuvioTokens.Space.s4),
+                ) { Icon(Icons.Filled.Check, contentDescription = stringResource(Res.string.livetv_rec_watched), tint = tokens.colors.textPrimary, modifier = Modifier.size(NuvioTokens.Icon.sm)) }
+            }
+        }
         Spacer(Modifier.height(NuvioTokens.Space.s4))
         Text(title, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
         Text(line, style = MaterialTheme.typography.bodySmall, color = if (lineIsError) tokens.colors.danger else tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -917,6 +947,17 @@ private fun RecordingSheet(
         NuvioBottomSheetDivider()
         if (rec.status != RecordingStatus.FAILED || key in downloads.ready) {
             NuvioBottomSheetActionRow(title = stringResource(Res.string.action_play), icon = Icons.Filled.PlayArrow, onClick = { close(onPlay) })
+        }
+        if (rec.status == RecordingStatus.DONE && !rec.isRecording) {
+            val spot = RecordingResume.spots.collectAsStateWithLifecycle(initialValue = emptyMap()).value[rec.id]
+            if (spot != null) {
+                NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_mark_unwatched), icon = Icons.Filled.Check,
+                    onClick = { RecordingResume.markUnwatched(rec.id); close() })
+            }
+            if (spot?.watched != true) {
+                NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_mark_watched), icon = Icons.Filled.Check,
+                    onClick = { RecordingResume.markWatched(rec.id); close() })
+            }
         }
         if (key != null && OfflineRecordings.available) {
             when (entry.downloadAction(downloads, network)) {

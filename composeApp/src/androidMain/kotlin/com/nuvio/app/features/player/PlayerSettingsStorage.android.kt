@@ -220,7 +220,7 @@ actual object PlayerSettingsStorage {
 
     fun initialize(context: Context) {
         appContext = context.applicationContext
-        preferences = context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE)
+        preferences = com.nuvio.app.features.sharing.SharingPreferences("native:nuvio_player_settings", context.getSharedPreferences(preferencesName, Context.MODE_PRIVATE))
     }
 
     internal fun applicationContext(): Context? = appContext
