@@ -96,6 +96,7 @@ jobs:
       ref: ${{ github.sha }}
       artifact_name: ios-release-ipa-${{ github.run_number }}
       release_candidate: true
+      prerelease: ${{ inputs.prerelease }}
     secrets:
       NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
       NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}

@@ -20,17 +20,40 @@
 
 ---
 
+## 📱 iOS first-release feature parity
+
+The checked items are implemented in the current iOS source. Unchecked items are not available in the iOS app.
+
+- [x] Nuvio core: add-ons, Library, Continue Watching, Trakt, Simkl, MDBList, subtitles and playback.
+- [x] IPTV: M3U, Xtream and Stalker sources; XMLTV guides, Live TV, catch-up, Multiview and provider On Demand.
+- [x] Downloads while the app is active, app-local recordings, and browsing and playing recordings already on SMB shares.
+- [x] Sports and Calendar, including in-app scores, team and game follows, and scheduled game and programme reminders.
+- [x] Automatic reconnect/reload and same-station fallback for ended or frozen streams; failed source searches retry after a foreground network check detects the connection is back.
+- [x] The full iOS build includes plugins and peer-to-peer playback.
+- [ ] In-app VPN profiles and VPN routing for playback, playlist and guide traffic.
+- [ ] Per-channel audio delay in Live TV.
+- [ ] Detecting and retrying network changes while the iOS app remains in the foreground.
+- [ ] Sports channel availability probes.
+- [ ] Downloads continuing after the iOS app enters the background.
+- [ ] Background sports push notifications or live-score updates while iOS suspends the app.
+- [ ] Recording to document-provider folders or saving SMB recordings for offline playback.
+- [ ] Uploading iOS recordings to SMB network folders.
+- [ ] Starting scheduled recordings while the iOS app is backgrounded.
+- [ ] HEVC recording conversion/optimization and commercial detection on iOS.
+
+---
+
 ## 🆕 New in this update
 
 - **🎞️ On Demand Tidy View:** one switch turns your provider's movies and series into a Nuvio-style page: Trending, Popular and Top Rated rows, every title sorted into Genres, and a Directors collection.
-- **📥 Downloads:** save movies and episodes to the phone or a folder you choose and watch them offline, from the ⋯ menu next to Play, from Home or from a title's sources. Add a **Downloaded** row to Home.
+- **📥 Downloads:** save movies and episodes to the phone or a folder you choose and watch them offline, from the ⋯ menu next to Play, from Home or from a title's sources. Add a **Downloaded** row to Home. iOS pauses active downloads when the app enters the background.
 - **⏸️ Pause and rewind live TV,** rewind to when you tuned in, and keep catch-up on the phone while it plays.
-- **⏭️ Skip commercials in recordings (BETA):** the phone finds the ad breaks in its recordings and skips them, or shows a **Skip commercial** button.
+- **⏭️ Skip commercials in recordings (Android only, BETA):** the phone finds the ad breaks in its recordings and skips them, or shows a **Skip commercial** button.
 - **🏟️ Live game panel:** while a game plays, the player's **Game** button shows the live table, events, stats and line-ups, plus an optional goal pop-up.
 - **🧩 Channels from add-ons:** add an add-on's channel list (like Pengu Play or CNCVerse Bridge) as a Live TV playlist, with the add-on's own guide.
-- **📺 Live TV:** **Group duplicate channels**, **Channel filters**, audio sync for each channel, Live TV subtitle size and position, and a channel that keeps freezing moves to a backup by itself.
-- **⏺️ Recordings:** **Keyword recording**, renaming, **Recording optimization** to save space, Keep forever, saving to any folder, and a Recordings row for Home.
-- **🏆 Sports:** channel checks with quality badges, compact channel rows, team rosters and player profiles, possession icons, and per-league choices.
+- **📺 Live TV:** **Group duplicate channels**, **Channel filters**, Android audio sync for each channel, Live TV subtitle size and position, and a channel that keeps freezing moves to a backup by itself.
+- **⏺️ Recordings:** **Keyword recording**, renaming, Keep forever, and a Recordings row for Home. Android also has **Recording optimization** and additional storage destinations.
+- **🏆 Sports:** Android channel checks with quality badges, compact channel rows, team rosters and player profiles, possession icons, and per-league choices.
 - **📊 Watch Stats,** and Setup Sync that restores your settings on a new phone.
 - **Built on Nuvio Mobile 1.1.0-beta.3.**
 
@@ -77,7 +100,7 @@ Sports shows scores and schedules, and works out **which of your own channels ar
   - **Replays & highlights:** a finished game gets its own list of replays, highlights and recaps, including official highlights and condensed games (ESPN, NHL, MLB) and YouTube highlights.
   - **Recording and picking a channel** work on your own playlist channels, not on an addon's streams.
 - **Edit League List:** a row on All Events removes leagues you never want to see (and brings them back).
-- **Channel checks:** Sports can check a game's channels (**Settings → Live TV → Sports**). Working channels go first, each with a quality badge (4K, FHD, HD, SD, plus 50/60 fps), and **Recheck** tries again on the ones that failed. Channels are compact rows with the playlist name on each.
+- **Channel checks (Android):** Sports can check a game's channels (**Settings → Live TV → Sports**). Working channels go first, each with a quality badge (4K, FHD, HD, SD, plus 50/60 fps), and **Recheck** tries again on the ones that failed. iOS still lists matching channels but does not probe their availability. Channels are compact rows with the playlist name on each.
 - **Live game panel:** while you watch a live game, the player's **Game** button opens the live table, events (goals, cards, injuries, tactical changes), stats and line-ups. An optional **goal pop-up** tells you when someone scores.
 - **Overtime:** **Watch live channel** on a game marked Final tunes the broadcast if it's still going.
 - **Your choice per league:** show scheduled events, TV guide listings or both, and hide guide titles you don't want (like a radio show). An event listed under different names shows as one card.
@@ -86,8 +109,8 @@ Sports shows scores and schedules, and works out **which of your own channels ar
 - **Game pages:** the score by period, scoring as it happens, team stats, line-ups, leaderboards and fight cards, with possession and batting icons.
 - **A clock** in Sports, so you can keep an eye on the time while you browse.
 - **Find Channels:** open a game and tap **Fix channel → Find Channels** to check your current guide and playlist for other channels showing that event.
-- **Never miss it:** reminders, **Game Alerts** (offered when you first follow a team) with the live score while your team plays, a heads-up when a game starts and the **final score at full time**, even with the app closed, and **Record a game** with extra time for overtime.
-- **Score alerts on any game:** turn them on from a game's page, even for teams you don't follow.
+- **Never miss it:** schedule game reminders, or use **Game Alerts** (offered when you first follow a team) for live scores, game-start notices and the **final score at full time**. Android can keep score alerts running with the app closed; on iOS, the live-score watcher pauses when the app is suspended, so it produces no new score updates until the app returns. Scheduled game reminders can still fire. **Record a game** with extra time for overtime.
+- **Score alerts on any game:** turn them on from a game's page, even for teams you don't follow. On iOS, score changes are checked while the app is running.
 - **Spoiler-free:** **Hide Scores** keeps results off the screen until you're ready.
 
 ---
@@ -143,7 +166,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 - **Channel panel:** a Channels button in the player opens your groups and a mini guide beside the video (below it when your phone is upright, along the bottom on a tablet). Switch channels without leaving the player.
 - **Swipe to change channel:** swipe up or down in the middle of the picture.
 - **Pause and rewind** (Settings → Live TV → Watching, Off by default): pause a channel and pick up where you left off, rewind to when you tuned in, and keep catch-up on the phone while it plays.
-- **Audio sync per channel** from the player's Audio › Audio delay, and **Live TV subtitles** with their own size and position.
+- **Audio sync per channel (Android only)** from the player's Audio › Audio delay; iOS has no audio delay control. **Live TV subtitles** have their own size and position.
 - **Keeps going:** a channel that keeps freezing reloads, then moves to a backup copy of the same channel. The opt-in **Adaptive Live TV Buffer** builds up more video ahead.
 - **Best quality auto-play:** set your own **Quality rules** and put the best quality first (Settings → Playback → Stream Auto-play).
 - **Seek thumbnails:** preview pictures above the seek bar. Change them under **Settings → Playback → Video**.
@@ -165,14 +188,14 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 
 ### ⏺️ Recordings
 - **Record a show, or a whole series,** from the guide, or a game from Sports, and watch it later in **Recordings**, in Recorded, Scheduled and Series tabs. Series recordings skip repeats and episodes you cancelled.
-- **Network folder (NAS or computer):** the TVs' recordings on a shared folder show in your phone's Recordings and play from there. Set **Storage** to the network folder and the phone's own recordings are copied there when they finish, so your TVs can watch them too. Set the folder up on the phone or let it come over with Setup Sync; each device keeps its own address for it (a Tailscale address on the phone, say).
+- **Network folder (NAS or computer):** recordings on an SMB share show in the phone's Recordings and play from there. iOS can browse, play, rename and delete recordings already on the share. Android can also set the network folder as recording storage and upload finished phone recordings, so your TVs can watch them too. Set the folder up on the phone or let it come over with Setup Sync; each device keeps its own address for it (a Tailscale address on the phone, say).
 - **Episode descriptions** in a recording's details, from TMDB when the guide had none.
-- **Save anywhere:** this phone, external storage, a folder you choose, or the network folder. **Move** recordings between places, **Delete recordings after** a number of days, and **Keep forever** the ones you want.
-- **Save for offline:** download a recording from the network folder to the phone.
-- **Skip commercials (BETA):** the phone finds the ad breaks in recordings made on it while it's charging and idle. A **Skip commercial** button shows during a break, or turn on **Skip commercials automatically**. The original video is always kept.
+- **Storage varies by platform:** iOS recordings stay in app storage. Android also supports external storage, document-provider folders and network folders, and can move recordings between them. **Delete recordings after** a number of days and **Keep forever** the ones you want.
+- **Save for offline (Android):** download a recording from the network folder to the phone.
+- **Skip commercials (Android only, BETA):** the phone finds the ad breaks in recordings made on it while it's charging and idle. A **Skip commercial** button shows during a break, or turn on **Skip commercials automatically**. The original video is always kept.
 - **Keyword recording:** record every upcoming show on a channel whose title contains a word or phrase, like "college football" on ESPN.
 - **Rename** a finished recording, and recordings of the same show go into one folder.
-- **Recording optimization** (Off by default): shrinks finished recordings to HEVC to save space.
+- **Recording optimization (Android only, Off by default):** shrinks finished recordings to HEVC to save space.
 - **Recordings row on Home** for your finished recordings.
 - **Fix Match:** long-press a recording or an On Demand title to search for the right show or movie. The pick syncs with your TVs.
 

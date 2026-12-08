@@ -300,8 +300,15 @@ object EpisodeReleaseNotificationsRepository {
             },
         )
 
-        if (refreshIfEnabled && _uiState.value.isEnabled) {
-            refreshScheduledNotifications()
+        if (refreshIfEnabled) {
+            if (_uiState.value.isEnabled) {
+                refreshScheduledNotifications()
+            } else {
+                runCatching { EpisodeReleaseNotificationPlatform.clearScheduledEpisodeReleaseNotifications() }
+                    .onFailure { error ->
+                        log.w { "Failed to clear inactive episode release notifications: ${error.message}" }
+                    }
+            }
         }
     }
 
@@ -402,18 +409,27 @@ object EpisodeReleaseNotificationsRepository {
                 }
             }.awaitAll().flatten()
 
-            runCatching {
+            val schedulingResult = runCatching {
                 EpisodeReleaseNotificationPlatform.scheduleEpisodeReleaseNotifications(requests)
             }.onFailure { error ->
                 log.e(error) { "Failed to schedule episode release notifications" }
+            }.getOrElse {
+                EpisodeReleaseNotificationScheduleResult(scheduledCount = 0, failedCount = requests.size.coerceAtLeast(1))
             }
+            val permissionAfterSchedule = runCatching {
+                EpisodeReleaseNotificationPlatform.notificationsAuthorized()
+            }.getOrDefault(false)
 
             _uiState.value = _uiState.value.copy(
                 isLoading = false,
-                permissionGranted = true,
-                scheduledCount = requests.size,
+                permissionGranted = permissionAfterSchedule,
+                scheduledCount = schedulingResult.scheduledCount.takeIf { permissionAfterSchedule } ?: 0,
                 testTargetTitle = currentTestTarget()?.name,
-                errorMessage = null,
+                errorMessage = when {
+                    !permissionAfterSchedule -> getString(Res.string.settings_notifications_permission_disabled)
+                    schedulingResult.failedCount > 0 -> getString(Res.string.notifications_schedule_failed)
+                    else -> null
+                },
             )
         }
     }

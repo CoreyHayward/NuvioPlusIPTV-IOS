@@ -1,5 +1,6 @@
 import AVKit
 import Combine
+import OSLog
 import SwiftUI
 import UIKit
 import ComposeApp
@@ -48,6 +49,7 @@ final class RootComposeViewController: UIViewController {
     private var trailingConstraint: NSLayoutConstraint?
     private var isHalfOpen = false
     private var foldBoundsSize = CGSize.zero
+    private var composeSideInsets: EdgeInsets?
 
     init(
         contentController: UIViewController,
@@ -116,6 +118,17 @@ final class RootComposeViewController: UIViewController {
         updateFold()
     }
 
+    func setComposeSideInsets(_ insets: EdgeInsets, screen: String) {
+        guard composeSideInsets?.leading != insets.leading ||
+              composeSideInsets?.trailing != insets.trailing else { return }
+        composeSideInsets = insets
+        updateVerticalBar()
+        #if DEBUG
+        Logger(subsystem: "com.nuvio.iptv.app", category: "ComposeSafeArea")
+            .notice("\(screen, privacy: .public): Compose side insets leading=\(insets.leading) trailing=\(insets.trailing)")
+        #endif
+    }
+
     private func updateFold() {
         guard let hinge else { return }
         guard #available(iOS 27.1, *), isHalfOpen,
@@ -128,7 +141,9 @@ final class RootComposeViewController: UIViewController {
     }
 
     private func updateVerticalBar() {
-        let insets = verticalBarInsets
+        let insets = composeSideInsets.map {
+            NSDirectionalEdgeInsets(top: 0, leading: $0.leading, bottom: 0, trailing: $0.trailing)
+        } ?? verticalBarInsets
         if let verticalBar {
             verticalBar.update(start: Double(insets.leading), end: Double(insets.trailing))
         } else {
@@ -705,6 +720,40 @@ final class AppNavigationCoordinator: ObservableObject {
     }
 }
 
+/// Keep the native safe frame and the expanded Compose canvas in the same
+/// coordinate space. Compose only needs padding where the canvas crosses it.
+private struct FullWidthComposeHost<Content: View>: View {
+    @Environment(\.layoutDirection) private var layoutDirection
+    let verticalEdges: Edge.Set
+    @ViewBuilder let content: (EdgeInsets) -> Content
+
+    var body: some View {
+        GeometryReader { container in
+            GeometryReader { canvas in
+                content(sideInsets(container: container, canvas: canvas))
+            }
+            .ignoresSafeArea(.container, edges: verticalEdges.union(.horizontal))
+        }
+    }
+
+    private func sideInsets(container: GeometryProxy, canvas: GeometryProxy) -> EdgeInsets {
+        let frame = container.frame(in: .global)
+        let expanded = canvas.frame(in: .global)
+        let isRightToLeft = layoutDirection == .rightToLeft
+        // The outer reader's frame already stops at the horizontal safe area.
+        // The frame differences measure only the space reclaimed by the inner reader.
+        let left = max(0, frame.minX - expanded.minX)
+        let right = max(0, expanded.maxX - frame.maxX)
+
+        return EdgeInsets(
+            top: 0,
+            leading: isRightToLeft ? right : left,
+            bottom: 0,
+            trailing: isRightToLeft ? left : right
+        )
+    }
+}
+
 @available(iOS 16.0, *)
 struct NativeNavComposeView: UIViewControllerRepresentable {
     let tab: NuvioAppTab
@@ -712,8 +761,9 @@ struct NativeNavComposeView: UIViewControllerRepresentable {
     let usesTabletFloatingTabBar: Bool
     let coordinator: TabNavigationCoordinator
     let appCoordinator: AppNavigationCoordinator
+    let sideInsets: EdgeInsets
 
-    func makeUIViewController(context: Context) -> UIViewController {
+    func makeUIViewController(context: Context) -> RootComposeViewController {
         let verticalBar = VerticalBar()
         let controller = MainViewControllerKt.MainViewController(
             initialTabName: tab.rawValue,
@@ -752,10 +802,14 @@ struct NativeNavComposeView: UIViewControllerRepresentable {
             appGateController: appCoordinator.appGateController,
             verticalBar: verticalBar
         )
-        return NuvioComposeHost.wrap(controller, verticalBar: verticalBar)
+        let host = NuvioComposeHost.wrap(controller, verticalBar: verticalBar)
+        host.setComposeSideInsets(sideInsets, screen: tab.rawValue)
+        return host
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: RootComposeViewController, context: Context) {
+        uiViewController.setComposeSideInsets(sideInsets, screen: tab.rawValue)
+    }
 }
 
 @available(iOS 16.0, *)
@@ -793,8 +847,9 @@ struct DetailComposeView: UIViewControllerRepresentable {
     let route: AppRoute
     let coordinator: TabNavigationCoordinator
     let appCoordinator: AppNavigationCoordinator
+    let sideInsets: EdgeInsets
 
-    func makeUIViewController(context: Context) -> UIViewController {
+    func makeUIViewController(context: Context) -> RootComposeViewController {
         let verticalBar = VerticalBar()
         let hinge = Hinge()
         let controller = MainViewControllerKt.ScreenViewController(
@@ -819,15 +874,19 @@ struct DetailComposeView: UIViewControllerRepresentable {
             verticalBar: verticalBar,
             hinge: hinge
         )
-        return NuvioComposeHost.wrap(
+        let host = NuvioComposeHost.wrap(
             controller,
             disablesInteractiveContentPopGesture: route is PlayerRoute,
             verticalBar: verticalBar,
             hinge: route is PlayerRoute ? hinge : nil
         )
+        host.setComposeSideInsets(sideInsets, screen: route.title ?? "Detail")
+        return host
     }
 
-    func updateUIViewController(_ uiViewController: UIViewController, context: Context) {}
+    func updateUIViewController(_ uiViewController: RootComposeViewController, context: Context) {
+        uiViewController.setComposeSideInsets(sideInsets, screen: route.title ?? "Detail")
+    }
 }
 
 @available(iOS 16.0, *)
@@ -845,14 +904,16 @@ struct TabContentView: View {
                 set: { coordinator.setPath($0) }
             )
         ) {
-            NativeNavComposeView(
-                tab: tab,
-                usesNativeTabBar: usesNativeTabBar,
-                usesTabletFloatingTabBar: usesTabletFloatingTabBar,
-                coordinator: coordinator,
-                appCoordinator: appCoordinator
-            )
-            .ignoresSafeArea(.container, edges: .top)
+            FullWidthComposeHost(verticalEdges: .top) { sideInsets in
+                NativeNavComposeView(
+                    tab: tab,
+                    usesNativeTabBar: usesNativeTabBar,
+                    usesTabletFloatingTabBar: usesTabletFloatingTabBar,
+                    coordinator: coordinator,
+                    appCoordinator: appCoordinator,
+                    sideInsets: sideInsets
+                )
+            }
             .navigationTitle(appCoordinator.title(for: tab))
             .navigationBarHidden(true)
             .navigationDestination(for: RouteWrapper.self) { wrapper in
@@ -921,20 +982,15 @@ private struct DetailDestinationView: View {
 
     private var content: some View {
         ZStack(alignment: .top) {
-            if respectsNativeNavigationSafeArea {
+            FullWidthComposeHost(
+                verticalEdges: respectsNativeNavigationSafeArea ? .bottom : [.top, .bottom]
+            ) { sideInsets in
                 DetailComposeView(
                     route: wrapper.route,
                     coordinator: coordinator,
-                    appCoordinator: appCoordinator
+                    appCoordinator: appCoordinator,
+                    sideInsets: sideInsets
                 )
-                .ignoresSafeArea(.container, edges: .bottom)
-            } else {
-                DetailComposeView(
-                    route: wrapper.route,
-                    coordinator: coordinator,
-                    appCoordinator: appCoordinator
-                )
-                .ignoresSafeArea(.container, edges: [.top, .bottom])
             }
 
             if showsReadabilityFade {

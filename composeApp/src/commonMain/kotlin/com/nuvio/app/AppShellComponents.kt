@@ -145,6 +145,7 @@ internal fun AppTabHost(
     requests: AppTabRequests,
     state: AppTabState,
     actions: AppTabActions,
+    showsNativeProfileControl: Boolean,
     modifier: Modifier = Modifier,
 ) {
     RootTabHost(
@@ -222,6 +223,7 @@ internal fun AppTabHost(
                     onBack = actions.onSportsBack,
                     actions = actions.sportsActions,
                     modifier = Modifier.fillMaxSize(),
+                    showsNativeProfileControl = showsNativeProfileControl,
                 )
             }
 

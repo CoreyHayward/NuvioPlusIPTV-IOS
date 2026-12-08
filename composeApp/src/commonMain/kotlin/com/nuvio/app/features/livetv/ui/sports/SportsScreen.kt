@@ -141,6 +141,7 @@ fun SportsScreen(
     onBack: () -> Unit,
     actions: SportsActions,
     modifier: Modifier = Modifier,
+    showsNativeProfileControl: Boolean = false,
 ) {
     val tokens = MaterialTheme.nuvio
     val repo = SportsRepository
@@ -185,6 +186,7 @@ fun SportsScreen(
             title = stringResource(Res.string.livetv_sports),
             time = sportsClock(now),
             onBack = onBack,
+            showsNativeProfileControl = showsNativeProfileControl,
             actions = {
                 if (loading || matching) NuvioLoadingIndicator(size = NuvioTokens.Space.s16)
                 if (isMultiviewSupported) {
@@ -252,16 +254,22 @@ internal fun SportsHubHeader(
     title: String,
     time: String,
     onBack: () -> Unit,
+    showsNativeProfileControl: Boolean = false,
     actions: @Composable RowScope.() -> Unit,
 ) {
     BoxWithConstraints(Modifier.fillMaxWidth()) {
-        val inlineClock = maxWidth >= 540.dp
+        // NativeNavContentView overlays a 40 pt Profile button 14 pt from the trailing edge.
+        val profileSpace = if (showsNativeProfileControl) 56.dp else 0.dp
+        val inlineClock = maxWidth - profileSpace >= 540.dp
         Column {
             NuvioScreenHeader(
                 title = title,
                 onBack = onBack,
                 includeStatusBarPadding = false,
-                modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
+                modifier = Modifier.padding(
+                    start = NuvioTokens.Space.s8,
+                    end = NuvioTokens.Space.s8 + profileSpace,
+                ),
                 actions = {
                     if (inlineClock) SportsHubClock(time, Modifier.padding(end = NuvioTokens.Space.s8))
                     actions()
