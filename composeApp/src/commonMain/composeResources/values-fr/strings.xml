@@ -2791,4 +2791,59 @@
     <string name="livetv_playlist_rename_error">Impossible de renommer cette playlist. Veuillez réessayer.</string>
     <string name="settings_playback_night_mode">Mode nuit</string>
     <string name="settings_playback_still_watching">Vous regardez toujours&#160;?</string>
+    <string name="compose_player_night_mode">Mode nuit</string>
+
+    <string name="settings_appearance_app_icon_gold">Or</string>
+
+    <string name="settings_homescreen_follow_addons_order">Suivre l’ordre des addons</string>
+
+    <string name="settings_homescreen_follow_addons_order_description">Les catalogues suivent l’ordre des addons et le manifeste de chaque addon. Les collections peuvent toujours être déplacées entre les addons.</string>
+
+    <plurals name="settings_homescreen_addon_catalog_count">
+        <item quantity="one">%1$d catalogue</item>
+        <item quantity="other">%1$d catalogues</item>
+    </plurals>
+
+    <string name="settings_playback_still_watching_description">Demander une confirmation après plusieurs épisodes lus automatiquement à la suite.</string>
+
+    <string name="settings_playback_still_watching_threshold">Seuil d’épisodes</string>
+
+    <string name="settings_playback_subtitle_show_preferred_only_needs_language">Choisissez d’abord une langue de sous-titres préférée ou secondaire.</string>
+
+    <string name="settings_playback_night_mode_description">Rehausse les dialogues et les sons faibles pour vous permettre de garder le volume bas. Fonctionne avec ExoPlayer.</string>
+
+    <string name="settings_playback_night_mode_off">Désactivé</string>
+
+    <string name="settings_playback_night_mode_light">Léger</string>
+
+    <string name="settings_playback_night_mode_light_desc">Rehaussement léger, jusqu’à +6 dB</string>
+
+    <string name="settings_playback_night_mode_medium">Moyen</string>
+
+    <string name="settings_playback_night_mode_medium_desc">Dialogues nettement rehaussés, jusqu’à +10 dB</string>
+
+    <string name="settings_playback_night_mode_strong">Fort</string>
+
+    <string name="settings_playback_night_mode_strong_desc">Jusqu’à +15 dB, pour regarder tard le soir à faible volume</string>
+
+    <string name="player_still_watching_title">Vous regardez toujours ?</string>
+
+    <string name="player_still_watching_countdown">Arrêt dans %1$d</string>
+
+    <string name="player_still_watching_exit">Quitter</string>
+
+    <string name="settings_p2p_cache_memory_only">En mémoire uniquement</string>
+
+    <string name="settings_p2p_cache_memory_only_description">Les données de torrent restent en RAM et ne sont jamais écrites sur le stockage. Un retour arrière les télécharge de nouveau.</string>
+
+    <string name="subtitle_customize_ass">Personnaliser le style ASS/SSA</string>
+
+    <string name="player_android_libmpv_output_gpu_next_desc">Rendu libmpv moderne avec un traitement de meilleure qualité.</string>
+
+    <string name="player_android_libmpv_output_gpu_desc">Rendu de compatibilité pour les appareils rencontrant des problèmes avec GPU next.</string>
+
+    <string name="streams_notice_addons_retrying">Les add-ons n'ont pas répondu, seul On Demand est affiché. Nouvel essai…</string>
+
+    <string name="streams_notice_addons_failed">Les add-ons n'ont pas répondu, seul On Demand est affiché. Appuyez sur Actualiser pour réessayer.</string>
+
 </resources>

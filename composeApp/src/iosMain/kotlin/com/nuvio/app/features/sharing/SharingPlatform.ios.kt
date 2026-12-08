@@ -1,5 +1,4 @@
 package com.nuvio.app.features.sharing
-
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.userId
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -349,4 +348,5 @@ internal actual object SharingPlatform {
             else -> error("Unsupported setting")
         }
     }
+
 }

@@ -5,6 +5,7 @@ import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.record.LocalAlarmScope
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
+
 import com.nuvio.app.features.livetv.model.ChannelPlacement
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.model.Reminder
@@ -210,6 +211,7 @@ internal object LiveTvReminders {
                 }
             }
         }
+
         return !has
     }
 

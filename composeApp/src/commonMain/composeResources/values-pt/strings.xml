@@ -2102,4 +2102,1313 @@
     <string name="livetv_calendar_phone_plans_write_failed">Não foi possível salvar a tarefa; plano mantido</string>
     <string name="livetv_playlist_rename_error">Não foi possível renomear esta playlist. Tente de novo.</string>
     <string name="settings_playback_night_mode">Modo noturno</string>
+    <string name="theme_gold">Dourado</string>
+
+    <string name="theme_jade">Jade</string>
+
+    <string name="theme_rose_gold">Ouro Rosa</string>
+
+    <string name="theme_arctic_blue">Azul Ártico</string>
+
+    <string name="theme_graphite">Grafite</string>
+
+    <string name="profile_choose_background">Escolher fundo de perfil</string>
+
+    <string name="profile_background_member_note">Os URLs de fundo personalizados podem ser configurados a partir do painel web do Nuvio.</string>
+
+    <string name="profile_background_normal">Normal</string>
+
+    <string name="profile_background_custom">Personalizado</string>
+
+    <string name="action_collapse">Recolher</string>
+
+    <string name="action_expand">Expandir</string>
+
+    <string name="action_delete_confirm_message">Tens a certeza de que pretendes eliminar?</string>
+
+    <string name="action_delete_confirm_title">Eliminar?</string>
+
+    <string name="action_remove_anyway">Remover na mesma</string>
+
+    <string name="action_switch">Mudar</string>
+
+    <string name="addons_delete_confirm_title">Eliminar extensão?</string>
+
+    <string name="addons_tracking_consent_title">Extensão de rastreio</string>
+
+    <string name="addons_tracking_consent_body">%1$s é uma extensão de rastreio. O Nuvio enviar-lhe-á a tua atividade: o que reproduzes, pausas e paraste com a respetiva posição de reprodução, o que adicionas ou removes da tua biblioteca e o que marcas como visto ou por ver. Estes dados saem do Nuvio e são geridos pelo programador da extensão e pelo serviço a que se liga.</string>
+
+    <string name="addons_tracking_consent_checkbox">Concordo em partilhar a minha atividade de visualização e biblioteca com esta extensão</string>
+
+    <string name="collections_copy_json_error">Os dados da coleção são demasiado grandes para a área de transferência neste dispositivo.</string>
+
+    <string name="collections_editor_tmdb_without_genres">IDs de géneros excluídos</string>
+
+    <string name="collections_editor_tmdb_without_genres_helper">Excluir títulos que correspondem a estes números de género do TMDB.</string>
+
+    <string name="collections_editor_tmdb_without_genres_placeholder">16 para Animação</string>
+
+    <string name="collections_editor_tmdb_without_keywords">IDs de palavras-chave excluídos</string>
+
+    <string name="collections_editor_tmdb_without_keywords_helper">Excluir títulos que correspondem a estes números de palavra-chave do TMDB.</string>
+
+    <string name="collections_editor_tmdb_without_keywords_placeholder">9715</string>
+
+    <string name="collections_editor_tmdb_without_companies">IDs de empresas excluídos</string>
+
+    <string name="collections_editor_tmdb_without_companies_helper">Excluir títulos associados a estes números de empresa do TMDB.</string>
+
+    <string name="collections_editor_tmdb_without_companies_placeholder">420</string>
+
+    <string name="collections_editor_tmdb_without_watch_providers">IDs de fornecedores de transmissão excluídos</string>
+
+    <string name="collections_editor_tmdb_without_watch_providers_helper">Excluir títulos disponíveis nestes números de fornecedores de transmissão do TMDB na região selecionada.</string>
+
+    <string name="collections_editor_tmdb_without_watch_providers_placeholder">8|337|350</string>
+
+    <string name="trailer_enter_fullscreen">Entrar em ecrã inteiro</string>
+
+    <string name="trailer_exit_fullscreen">Sair de ecrã inteiro</string>
+
+    <string name="player_seek_position">Posição de reprodução</string>
+
+    <string name="compose_auth_link_cancel">Cancelar</string>
+
+    <string name="compose_auth_link_code_expired">Este código expirou.</string>
+
+    <string name="compose_auth_link_creating_code">A criar código…</string>
+
+    <string name="compose_auth_link_failed">A autenticação por hiperligação falhou.</string>
+
+    <string name="compose_auth_link_open">Abrir nuvio.tv/link</string>
+
+    <string name="compose_auth_link_open_failed">Não foi possível abrir a hiperligação.</string>
+
+    <string name="compose_auth_link_sign_in">Iniciar sessão com hiperligação</string>
+
+    <string name="compose_auth_link_signing_in">A iniciar sessão…</string>
+
+    <string name="compose_auth_link_try_again">Tentar novamente</string>
+
+    <string name="compose_auth_link_waiting">À espera de aprovação…</string>
+
+    <string name="compose_auth_terms_prefix">Ao registares-te, concordas com os</string>
+
+    <string name="compose_auth_terms_link">Termos</string>
+
+    <string name="server_menu_content_description">Opções do servidor</string>
+
+    <string name="server_menu_official">Utilizar o servidor oficial</string>
+
+    <string name="server_menu_custom">Ligar a um servidor personalizado</string>
+
+    <string name="server_menu_change_custom">Ligar a outro servidor</string>
+
+    <string name="server_connect_title">Ligar a um servidor personalizado</string>
+
+    <string name="server_connect_subtitle">Introduz o URL de backend fornecido pelo administrador do teu servidor.</string>
+
+    <string name="server_connect_url_placeholder">https://backend.example.com</string>
+
+    <string name="server_connect_action">Verificar servidor</string>
+
+    <string name="server_connect_checking">A verificar…</string>
+
+    <string name="server_review_title">Analisar servidor personalizado</string>
+
+    <string name="server_review_description">O documento de descoberta é válido. A ligação terminará a tua sessão no servidor atual e reiniciará a aplicação. Confirma que este é um servidor que possuís ou em que confias.</string>
+
+    <string name="server_review_verified_label">Backend descoberto</string>
+
+    <string name="server_review_key_label">Configuração do cliente</string>
+
+    <string name="server_review_key_discovered">Chave pública descoberta automaticamente</string>
+
+    <string name="server_warning_title">Liga-te apenas a um servidor em que confies</string>
+
+    <string name="server_warning_public">Este servidor utiliza um nome de anfitrião público. A aplicação não consegue verificar quem o possui ou opera.</string>
+
+    <string name="server_warning_http">Este servidor está numa rede privada, mas o tráfego HTTP não está encriptado. Outros dispositivos na rede podem conseguir lê-lo.</string>
+
+    <string name="server_warning_public_http">Este servidor utiliza um nome de anfitrião público e HTTP não encriptado. Credenciais e dados sincronizados podem ser expostos em trânsito.</string>
+
+    <string name="server_warning_private">Este parece ser um servidor de rede privada, mas a aplicação continua a não conseguir verificar quem o controla.</string>
+
+    <string name="server_warning_credentials">O operador do servidor pode receber as tuas credenciais de conta e aceder aos dados que sincronizas através deste servidor.</string>
+
+    <string name="server_review_trust">Confio neste servidor</string>
+
+    <string name="server_official_title">Utilizar o servidor oficial?</string>
+
+    <string name="server_official_body">A tua sessão no servidor personalizado será terminada e a aplicação será reiniciada com o serviço oficial.</string>
+
+    <string name="server_official_action">Utilizar o servidor oficial</string>
+
+    <string name="server_switching">A mudar…</string>
+
+    <string name="server_error_invalid_url">Introduz um URL de backend HTTP ou HTTPS válido.</string>
+
+    <string name="server_error_official_active">api.nuvio.tv é o servidor oficial e já está selecionado.</string>
+
+    <string name="server_error_official_available">api.nuvio.tv é o servidor oficial. Fecha esta caixa de diálogo e escolhe Utilizar o servidor oficial para voltar a mudar.</string>
+
+    <string name="server_error_connection">Não foi possível aceder ao ponto final de descoberta. Verifica o URL e a disponibilidade do servidor.</string>
+
+    <string name="server_error_http">O ponto final de descoberta devolveu o código HTTP %1$d.</string>
+
+    <string name="server_error_response_too_large">O documento de descoberta é maior do que o permitido.</string>
+
+    <string name="server_error_invalid_document">O servidor devolveu um documento de descoberta inválido.</string>
+
+    <string name="server_error_version">Esta versão do documento de descoberta não é suportada.</string>
+
+    <string name="server_error_service">O documento de descoberta não pertence a esta aplicação.</string>
+
+    <string name="server_error_not_self_hosted">O documento de descoberta não identifica um servidor autoalojado.</string>
+
+    <string name="server_error_missing_configuration">O documento de descoberta não tem um URL de backend ou chave pública válidos.</string>
+
+    <string name="server_error_auth">O servidor não anuncia um método de início de sessão suportado.</string>
+
+    <string name="server_error_save">Não foi possível guardar a configuração do servidor.</string>
+
+    <string name="server_error_session_clear">Não foi possível limpar com segurança a sessão atual. O servidor não foi alterado.</string>
+
+    <string name="server_error_restart">O servidor foi guardado, mas a aplicação não pôde reiniciar automaticamente. Reinicia-a manualmente.</string>
+
+    <string name="compose_catalog_subtitle_simkl_library">Lista de interesses do Simkl</string>
+
+    <string name="compose_player_night_mode">Modo noturno</string>
+
+    <string name="compose_player_languages">Idiomas</string>
+
+    <string name="compose_player_no_subtitle_lines_found">Nenhuma linha de legendas encontrada</string>
+
+    <string name="compose_player_subtitle_lines_load_error">Não foi possível carregar as linhas de legendas</string>
+
+    <string name="compose_settings_page_privacy_policy">Política de privacidade</string>
+
+    <string name="compose_settings_page_tracking">Rastreio</string>
+
+    <string name="compose_settings_root_privacy_policy_description">Saber como o Nuvio lida com os teus dados</string>
+
+    <string name="compose_settings_root_tracking_description">Ligar fornecedores de rastreio e escolher qual alimenta a tua Biblioteca e Continuar a ver.</string>
+
+    <string name="settings_advanced_section_diagnostics">DIAGNÓSTICO</string>
+
+    <string name="settings_advanced_sentry_reports">Relatórios de falhas Sentry</string>
+
+    <string name="settings_advanced_sentry_reports_subtitle">Enviar relatórios de falhas e ANR com contexto seguro. Ativado por predefinição.</string>
+
+    <string name="sentry_enable_dialog_title">Ativar relatórios de falhas?</string>
+
+    <string name="sentry_enable_dialog_subtitle">Os relatórios de falhas ajudam a identificar falhas específicas do dispositivo sem pedir que reproduzas o problema com registos ADB.</string>
+
+    <string name="sentry_disable_dialog_title">Desativar relatórios de falhas?</string>
+
+    <string name="sentry_disable_dialog_subtitle">Futuras falhas e ANR atuais deste dispositivo não serão reportados. Isto pode tornar os erros específicos do dispositivo muito mais difíceis de corrigir.</string>
+
+    <string name="sentry_help_title">Como ajuda</string>
+
+    <string name="sentry_help_body">Os relatórios são agrupados por versão da aplicação, modelo do dispositivo, versão do Android e registo de falhas (stack trace), para que as falhas reais mais comuns possam ser corrigidas primeiro.</string>
+
+    <string name="sentry_sent_title">Enviado</string>
+
+    <string name="sentry_sent_body">Falhas, ANR atuais, registos de falhas, versão da aplicação, tipo de compilação, variante, metadados do dispositivo e do SO, além de rastreios de rede seguros com método, anfitrião, caminho, estado, duração e tipo de exceção.</string>
+
+    <string name="sentry_not_sent_title">Não enviado</string>
+
+    <string name="sentry_not_sent_body">Palavras-passe, tokens de acesso, tokens de atualização, corpos de pedidos, corpos de respostas, cabeçalhos, cookies, capturas de ecrã, hierarquia de vistas, reprodução de sessões, dados de diagnóstico em bruto e valores de consulta ou fragmento de URL de fontes.</string>
+
+    <string name="sentry_keep_enabled">Manter ativado</string>
+
+    <string name="sentry_turn_off">Desativar</string>
+
+    <string name="sentry_turn_on">Ativar</string>
+
+    <string name="settings_licenses_attributions_section_ui">BIBLIOTECAS DE IU</string>
+
+    <string name="settings_licenses_attributions_haze_title">Haze 1.7.2</string>
+
+    <string name="settings_licenses_attributions_haze_body">Utilizado para efeitos de desfoque de fundo. Criado por Chris Banes.</string>
+
+    <string name="settings_licenses_attributions_haze_license">Licenciado sob a Licença Apache, Versão 2.0.</string>
+
+    <string name="settings_licenses_attributions_simkl_title">Simkl</string>
+
+    <string name="settings_licenses_attributions_simkl_body">O Nuvio liga-se ao Simkl para autenticação de conta, listas de interesses, histórico de visualizações, progresso de reprodução e registos (scrobbling). Os dados de rastreio de filmes, séries e anime são fornecidos pelo Simkl. O Nuvio não é afiliado nem endossado pelo Simkl.</string>
+
+    <string name="compose_tracking_list_picker_loading">A carregar listas…</string>
+
+    <string name="compose_tracking_list_picker_subtitle">Escolhe onde guardar este título</string>
+
+    <string name="action_support_nuvio">Apoiar o Nuvio</string>
+
+    <string name="downloads_open_directory">Abrir pasta de transferências</string>
+
+    <string name="downloads_open_directory_failed">Não foi possível abrir a pasta de transferências</string>
+
+    <string name="episodes_unavailable">Indisponível</string>
+
+    <string name="settings_appearance_app_icon">Ícone da aplicação</string>
+
+    <string name="settings_appearance_app_icon_arctic_blue">Azul Ártico</string>
+
+    <string name="settings_appearance_app_icon_android_confirmation_message">Mudar para %1$s irá fechar o Nuvio. Toca em OK para continuar.</string>
+
+    <string name="settings_appearance_app_icon_android_confirmation_title">Mudar o ícone da aplicação?</string>
+
+    <string name="settings_appearance_app_icon_change_failed">Não foi possível alterar o ícone. Tenta novamente.</string>
+
+    <string name="settings_appearance_app_icon_copper">Cobre</string>
+
+    <string name="settings_appearance_app_icon_emerald">Esmeralda</string>
+
+    <string name="settings_appearance_app_icon_graphite">Grafite</string>
+
+    <string name="settings_appearance_app_icon_original">Original</string>
+
+    <string name="settings_appearance_app_icon_rose_gold">Ouro Rosa</string>
+
+    <string name="settings_appearance_app_icon_sheet_title">Escolher ícone da aplicação</string>
+
+    <string name="settings_appearance_app_language_device">Idioma do dispositivo</string>
+
+    <string name="settings_appearance_app_language_restart_title">Reinício necessário</string>
+
+    <string name="settings_appearance_app_language_restart_message">Fecha e reabre a aplicação para atualizar o layout para este idioma.</string>
+
+    <string name="settings_appearance_nav_bar_style">Barra de navegação</string>
+
+    <string name="settings_appearance_nav_bar_style_sheet_title">Estilo da barra de navegação</string>
+
+    <string name="settings_nav_bar_glow">Brilho de vidro</string>
+
+    <string name="settings_nav_bar_glow_description">Adiciona luz suave à volta da barra flutuante.</string>
+
+    <string name="settings_nav_bar_glow_on">Brilho ativado</string>
+
+    <string name="settings_nav_bar_glow_off">Brilho desativado</string>
+
+    <string name="settings_nav_bar_summary">%1$s · %2$s</string>
+
+    <string name="settings_nav_bar_preview_hint">Toca na barra para testar. Desliza a pré-visualização para testar o dimensionamento adaptativo.</string>
+
+    <string name="settings_nav_bar_preview_tap_hint">Toca na barra para testar.</string>
+
+    <string name="settings_nav_bar_style_adaptive">Adaptativo</string>
+
+    <string name="settings_nav_bar_style_expanded">Sempre expandido</string>
+
+    <string name="settings_nav_bar_style_compact">Sempre compacto</string>
+
+    <string name="settings_nav_bar_style_classic">Clássico</string>
+
+    <string name="settings_homescreen_load_failed_title">Não foi possível carregar os catálogos do Início</string>
+
+    <string name="layout_catalog_type">Mostrar tipo de catálogo</string>
+
+    <string name="layout_catalog_type_sub">Mostrar sufixo de tipo junto ao nome do catálogo (Filme/Série).</string>
+
+    <string name="settings_card_depth_title">EFEITO DE PROFUNDIDADE DO CARTÃO</string>
+
+    <string name="settings_card_depth_description">Adiciona um rebordo superior iluminado e um brilho suave aos cartões de imagem para uma subtil sensação de profundidade.</string>
+
+    <string name="settings_card_depth_enabled">Ativar efeito de profundidade</string>
+
+    <string name="settings_card_depth_edge">Brilho dos rebordos</string>
+
+    <string name="settings_card_depth_edge_subtle">Sutil</string>
+
+    <string name="settings_card_depth_edge_balanced">Equilibrado</string>
+
+    <string name="settings_card_depth_edge_bold">Negrito</string>
+
+    <string name="settings_card_depth_sheen">Brilho superior</string>
+
+    <string name="settings_card_depth_sheen_off">Desativado</string>
+
+    <string name="settings_card_depth_sheen_soft">Suave</string>
+
+    <string name="settings_card_depth_sheen_bright">Brilhante</string>
+
+    <string name="settings_card_depth_apply_to">Aplicar a</string>
+
+    <string name="settings_card_depth_fine_tune">Ajustar com precisão</string>
+
+    <string name="settings_card_depth_fine_tune_title">Ajustar precisão da profundidade</string>
+
+    <string name="settings_card_depth_fine_tune_hint">Arrasta o ponto para a direita para um rebordo mais brilhante, ou para cima para mais brilho. Utiliza o cursor para estender o brilho ao longo de todo o contorno.</string>
+
+    <string name="settings_card_depth_pad_edge_axis">Brilho dos rebordos →</string>
+
+    <string name="settings_card_depth_pad_sheen_axis">↑ Brilho superior</string>
+
+    <string name="settings_card_depth_edge_value">Brilho dos rebordos</string>
+
+    <string name="settings_card_depth_sheen_value">Brilho superior</string>
+
+    <string name="settings_card_depth_edge_coverage">Cobertura dos rebordos</string>
+
+    <string name="settings_card_depth_coverage_top">Apenas no topo</string>
+
+    <string name="settings_card_depth_coverage_half">Metade</string>
+
+    <string name="settings_card_depth_coverage_full">Contorno completo</string>
+
+    <string name="settings_card_depth_coverage_value">Cobertura dos rebordos</string>
+
+    <string name="settings_card_depth_preview_title">Título do episódio</string>
+
+    <string name="settings_card_depth_preview_meta">S1 · E1 · 45 min</string>
+
+    <string name="settings_card_depth_surface_posters">Cartazes</string>
+
+    <string name="settings_card_depth_surface_continue_watching">Continuar a ver</string>
+
+    <string name="settings_card_depth_surface_episodes">Cartões de episódios</string>
+
+    <string name="settings_card_depth_surface_cast">Elenco</string>
+
+    <string name="settings_card_depth_surface_trailers">Trailers</string>
+
+    <string name="settings_poster_always_show_landscape_clearlogo">Mostrar sempre fundo com logótipo para cartazes horizontais</string>
+
+    <string name="settings_custom_poster_title">FONTE DE CARTAZ PERSONALIZADA</string>
+
+    <string name="settings_custom_poster_description">Fornece um padrão de URL de cartaz de um serviço externo. Se um marcador de posição não tiver valor para um dado título, o cartaz original será utilizado em alternativa.</string>
+
+    <string name="settings_custom_poster_placeholder">https://example.com/poster?id={id}&amp;id_type={id_type}&amp;type={type}</string>
+
+    <string name="settings_custom_poster_active">Fonte de cartaz personalizada ativa</string>
+
+    <string name="settings_custom_poster_none">Nenhum padrão configurado</string>
+
+    <string name="settings_custom_poster_save">Guardar</string>
+
+    <string name="settings_custom_poster_clear">Limpar</string>
+
+
+    <string name="settings_custom_poster_apply_to">Aplicar cartazes personalizados a</string>
+
+    <string name="settings_custom_poster_screen_home">Início</string>
+
+    <string name="settings_custom_poster_screen_continue_watching">Continuar a ver</string>
+
+    <string name="settings_custom_poster_screen_collections">Coleções</string>
+
+    <string name="settings_custom_poster_screen_library">Biblioteca</string>
+
+    <string name="settings_custom_poster_screen_search">Pesquisa</string>
+
+    <string name="settings_custom_poster_screen_details">Ecrã de detalhes</string>
+
+    <string name="settings_continue_watching_sort_mode_split_upcoming">Separar fila de futuros</string>
+
+    <string name="settings_continue_watching_sort_mode_split_upcoming_desc">Mover episódios não emitidos para uma fila de Futuros separada</string>
+
+    <string name="settings_continue_watching_click_action_title">Ao selecionar</string>
+
+    <string name="settings_continue_watching_click_action_description">O que abre quando selecionas um item de Continuar a ver</string>
+
+    <string name="settings_continue_watching_click_action_stream">Abrir fonte</string>
+
+    <string name="settings_continue_watching_click_action_stream_desc">Escolher uma fonte ou retomar a reprodução</string>
+
+    <string name="settings_continue_watching_click_action_details">Abrir detalhes</string>
+
+    <string name="settings_continue_watching_click_action_details_desc">Abrir a página de detalhes do título</string>
+
+    <string name="settings_continue_watching_click_action_details_upcoming">Detalhes apenas para futuros</string>
+
+    <string name="settings_continue_watching_click_action_details_upcoming_desc">Abrir detalhes para episódios ainda não emitidos e a fonte para os restantes</string>
+
+    <string name="upcoming_section_title">Futuros</string>
+
+    <string name="settings_content_discovery_section_search">PESQUISA</string>
+
+    <string name="settings_content_discovery_recent_searches">Pesquisas recentes</string>
+
+    <string name="settings_content_discovery_recent_searches_description">Guardar pesquisas recentes e mostrá-las quando a barra de pesquisa estiver em foco.</string>
+
+    <string name="settings_stream_badges_in_player_title">Mostrar no leitor</string>
+
+    <string name="settings_stream_badges_in_player_description">Mostrar distintivos para o vídeo e áudio que está a ser reproduzido sob o título do leitor. Requer um pacote de distintivos compatível com texto simples, como 2160p ou Atmos.</string>
+
+    <string name="settings_stream_player_badges_title">Distintivos do leitor</string>
+
+    <string name="settings_stream_player_badges_description">Escolher o pacote de distintivos que o leitor utiliza.</string>
+
+    <string name="settings_stream_player_badges_same">Igual aos distintivos de fontes</string>
+
+    <string name="settings_stream_background_title">Fundo</string>
+
+    <string name="settings_stream_background_description">Escolher o fundo para o ecrã de fontes.</string>
+
+    <string name="settings_stream_badge_import_failed">A importação do distintivo falhou.</string>
+
+    <string name="settings_stream_badge_enter_url">Introduz um URL JSON de distintivos.</string>
+
+    <string name="settings_stream_badge_url_scheme_invalid">O URL do distintivo tem de começar por http:// ou https://.</string>
+
+    <string name="settings_stream_badge_import_limit">Podes importar até %1$d URLs de distintivos.</string>
+
+    <string name="settings_mdb_show_on_hero">Usar classificações no destaque</string>
+
+    <string name="settings_mdb_show_on_hero_description">Mostrar classificações do MDBList no destaque do Início</string>
+
+    <string name="settings_meta_background_mode">Modo de fundo</string>
+
+    <string name="settings_meta_background_mode_description">Escolher como a ilustração aparece por trás das páginas de metadados.</string>
+
+    <string name="settings_meta_poster_transition">Transição de cartaz</string>
+
+    <string name="settings_meta_poster_transition_description">Expandir e desfocar cartazes ao abrir detalhes.</string>
+
+    <string name="settings_meta_background_mode_normal">Normal</string>
+
+    <string name="settings_meta_background_mode_normal_description">Utilizar o fundo predefinido da aplicação.</string>
+
+    <string name="settings_meta_background_mode_cinematic">Cinemático</string>
+
+    <string name="settings_meta_background_mode_cinematic_description">Mostrar um fundo suave desfeito por trás da página.</string>
+
+    <string name="settings_meta_background_mode_dominant">Cor dominante</string>
+
+    <string name="settings_meta_background_mode_dominant_description">Fazer corresponder o fundo da página à cor principal do fundo.</string>
+
+    <string name="community_membership_title">Membresia de Apoiante do Nuvio</string>
+
+    <string name="community_membership_description">Apoiar o Nuvio ajuda a cobrir a infraestrutura e o desenvolvimento contínuo, mantendo a experiência principal gratuita para todos.</string>
+
+    <string name="community_view_supporter_membership">Ver membresia de apoiante</string>
+
+    <string name="community_membership_you_are">Tu és</string>
+
+    <string name="community_membership_thank_you">Obrigado.</string>
+
+    <string name="community_membership_supporter_since">Apoiante desde %1$s.</string>
+
+    <string name="community_membership_connected_title">O Patreon está ligado</string>
+
+    <string name="community_membership_connected_description">Não foi encontrado nenhum nível ativo do Nuvio nesta conta do Patreon. Vê as opções disponíveis ou atualiza após alterares a tua membresia do Patreon.</string>
+
+    <string name="community_membership_manage">Gerir membresia</string>
+
+    <string name="community_membership_refresh">Atualizar</string>
+
+    <string name="community_membership_refreshing">A atualizar</string>
+
+    <string name="community_membership_unable_load">Não foi possível carregar o estado da membresia. Tenta novamente.</string>
+
+    <string name="community_membership_tier_supporter">Apoiante</string>
+
+    <string name="community_membership_tier_supporter_plus">Apoiante Mais</string>
+
+    <string name="community_donation_progress_title">Servidor e manutenção deste mês</string>
+
+    <string name="community_donation_progress_complete">Coberto. O apoio adicional é agora canalizado para o desenvolvimento.</string>
+
+    <string name="community_donation_progress_remaining">Após os 100%, o apoio adicional é canalizado para o desenvolvimento.</string>
+
+    <string name="community_loading_donation_progress">A carregar progresso do financiamento...</string>
+
+    <string name="settings_playback_auto_play_next_episode_fallback">Alternativa quando o grupo de maratona falha</string>
+
+    <string name="settings_playback_auto_play_next_episode_fallback_description">Selecionar automaticamente a primeira fonte disponível se o grupo de maratona não for encontrado. Quando desativado, mostra o seletor de fontes em alternativa.</string>
+
+    <string name="settings_playback_external_player_send_skip_segments">Enviar carimbos de data/hora de introdução e fim</string>
+
+    <string name="settings_playback_external_player_send_skip_segments_description">Enviar todos os carimbos de data/hora de salto de episódios e filmes disponíveis. O leitor externo controla os saltos, independentemente destas definições.</string>
+
+    <string name="settings_playback_option_original">Idioma original</string>
+
+    <string name="settings_playback_option_original_hint">Requer que o enriquecimento TMDB esteja ativado</string>
+
+    <string name="settings_playback_preload_next_episode">Pré-carregar fontes do episódio seguinte</string>
+
+    <string name="settings_playback_preload_next_episode_description">Começar a procurar fontes em segundo plano antes de o botão do episódio seguinte aparecer.</string>
+
+    <string name="settings_playback_render_scale">Resolução de renderização de legendas</string>
+
+    <string name="settings_playback_render_scale_description">Uma resolução mais baixa melhora o desempenho em formatações pesadas à custa da nitidez</string>
+
+    <string name="settings_playback_render_mode">Modo de renderização ASS</string>
+
+    <string name="settings_playback_render_mode_description">Como as legendas ASS/SSA são desenhadas no vídeo</string>
+
+    <string name="settings_playback_render_mode_tunneled">A reprodução por túnel contorna o canal de efeitos de vídeo. A sobreposição (overlay) é utilizada automaticamente.</string>
+
+    <string name="settings_playback_render_mode_video_effect">Efeito de vídeo</string>
+
+    <string name="settings_playback_render_mode_video_effect_description">Desenha as legendas diretamente em cada fotograma de vídeo. Sincronização precisa ao nível do fotograma em todo o hardware. O conteúdo HDR é mapeado para SDR.</string>
+
+    <string name="settings_playback_render_mode_overlay">Sobreposição</string>
+
+    <string name="settings_playback_render_mode_overlay_description">Renderiza legendas numa camada de superfície separada. Preserva a saída HDR. A sincronização das legendas pode não ser perfeitamente precisa em alguns dispositivos.</string>
+
+    <string name="settings_playback_engine">Motor de reprodução</string>
+
+    <string name="settings_playback_engine_auto_description">ExoPlayer para Filmes e Séries · MPV para Anime</string>
+
+    <string name="settings_playback_engine_exoplayer_description">Utilizar o ExoPlayer e descodificadores Android Media3.</string>
+
+    <string name="settings_playback_engine_libmpv_description">Utilizar o libmpv para reprodução no Android.</string>
+
+    <string name="settings_playback_auto_switch_engine_on_error">Mudar automaticamente de motor em caso de erro de reprodução</string>
+
+    <string name="settings_playback_auto_switch_engine_on_error_description">Mudar para o outro motor de reprodução quando a reprodução falhar, independentemente do motor selecionado.</string>
+
+    <string name="settings_playback_auto_switch_engine_blocked_by_fallback">Desativa a alternativa para a fonte seguinte correspondente para usar isto.</string>
+
+    <string name="settings_playback_libmpv_video_output">Renderizador libmpv</string>
+
+    <string name="settings_playback_libmpv_video_output_dialog">Renderizador libmpv</string>
+
+    <string name="settings_playback_libmpv_hardware_decoding">Descodificação por hardware libmpv</string>
+
+    <string name="settings_playback_libmpv_hardware_decoding_description">Utilizar a descodificação por hardware do mpv quando disponível.</string>
+
+    <string name="settings_playback_libmpv_yuv420p">Compatibilidade YUV420P libmpv</string>
+
+    <string name="settings_playback_libmpv_yuv420p_description">Forçar saída YUV420P para dispositivos com problemas de renderização ou cor.</string>
+
+    <string name="settings_playback_pause_overlay">Ecrã de pausa</string>
+
+    <string name="settings_playback_pause_overlay_description">Mostrar sobreposição de detalhes após 5 segundos em pausa.</string>
+
+    <string name="settings_playback_parental_guide">Avisos de conteúdo</string>
+
+    <string name="settings_playback_parental_guide_description">Mostrar sobreposição de orientação parental quando a reprodução inicia.</string>
+
+    <string name="settings_playback_subtitle_strip_sdh">Remover legendas SDH</string>
+
+    <string name="settings_playback_subtitle_strip_sdh_description">Ocultar descrições sonoras e identificações de locutores das legendas em texto.</string>
+
+    <string name="settings_playback_fallback_next_source">Recorrer à fonte seguinte correspondente em caso de falha</string>
+
+    <string name="settings_playback_fallback_next_source_description">Se a fonte selecionada automaticamente falhar ou não iniciar a tempo, tentar silenciosamente as fontes correspondentes seguintes.</string>
+
+    <string name="settings_playback_fallback_max_sources">Fontes a tentar em caso de falha</string>
+
+    <string name="settings_playback_fallback_startup_timeout">Tempo para uma fonte iniciar</string>
+
+    <string name="settings_playback_fallback_next_source_blocked_by_engine_switch">Desativa a mudança automática de motor em caso de erro para usar isto.</string>
+
+    <string name="player_error_source_startup_timeout">A fonte não iniciou dentro de %1$d segundos.</string>
+
+    <string name="settings_playback_exo_native_memory">Memória nativa do ExoPlayer</string>
+
+    <string name="settings_playback_exo_native_memory_description">Manter os buffers de reprodução em memória nativa em vez da heap Java, para que ficheiros grandes possam colocar em buffer mais à frente sem pressão de memória.</string>
+
+    <string name="settings_playback_exo_native_memory_unsupported">Este dispositivo não suporta memória de reprodução nativa.</string>
+
+    <string name="settings_playback_exo_native_memory_device">Memória do dispositivo: %1$s. Limite de segurança de buffer: %2$d MB.</string>
+
+    <string name="settings_playback_buffer_custom">Buffers de reprodução personalizados</string>
+
+    <string name="settings_playback_buffer_custom_description">Substituir o buffer do leitor. Quando desativado, o ExoPlayer utiliza o seu buffer normal ou os valores predefinidos de memória nativa se essa opção estiver ativada.</string>
+
+    <string name="settings_playback_buffer_warning">Estes valores alteram a quantidade colocada em buffer antes e durante a reprodução. Um valor demasiado pequeno pode causar interrupções e um demasiado grande pode consumir mais memória.</string>
+
+    <string name="settings_playback_buffer_min">Buffer mín.</string>
+
+    <string name="settings_playback_buffer_max">Buffer máx.</string>
+
+    <string name="settings_playback_buffer_initial">Buffer inicial</string>
+
+    <string name="settings_playback_buffer_rebuffer">Buffer após paragem</string>
+
+    <string name="settings_playback_buffer_back">Buffer anterior</string>
+
+    <string name="settings_playback_buffer_target">Tamanho do buffer alvo</string>
+
+    <string name="settings_playback_buffer_seconds">%1$ds</string>
+
+    <string name="settings_playback_buffer_same_as_min">%1$ds (igual ao mín.)</string>
+
+    <string name="settings_playback_buffer_target_warning">Acima do limite de segurança de %1$d MB. A reprodução pode ficar sem memória.</string>
+
+    <string name="settings_playback_vod_cache">Cache de disco VOD</string>
+
+    <string name="settings_playback_vod_cache_description">Guardar a fonte progressiva atual no disco. O retrocesso mantém-se instantâneo para além do buffer de memória e pequenas falhas de rede mantêm a reprodução ativa. O HLS e o DASH não são colocados em cache.</string>
+
+    <string name="settings_playback_vod_cache_auto_size">Tamanho automático</string>
+
+    <string name="settings_playback_vod_cache_auto_size_description">Dimensionar a cache a partir do espaço livre em disco. Desativa para escolher um tamanho.</string>
+
+    <string name="settings_playback_vod_cache_size">Tamanho da cache VOD</string>
+
+    <string name="settings_playback_vod_cache_size_value">%1$d MB</string>
+
+    <string name="settings_playback_vod_cache_warning">As escritas em disco continuam enquanto uma fonte em cache é reproduzida. Um novo tamanho é aplicado da próxima vez que a aplicação iniciar.</string>
+
+    <string name="settings_playback_chapter_title">Mostrar título do capítulo</string>
+
+    <string name="settings_playback_chapter_title_description">Mostrar o nome do capítulo atual acima da barra de progresso.</string>
+
+    <string name="settings_playback_night_mode_description">Realça os diálogos e os sons baixos, para poder manter o volume baixo. Funciona com o ExoPlayer.</string>
+
+    <string name="settings_playback_night_mode_off">Desativado</string>
+
+    <string name="settings_playback_night_mode_light">Leve</string>
+
+    <string name="settings_playback_night_mode_light_desc">Realce suave, até +6 dB</string>
+
+    <string name="settings_playback_night_mode_medium">Médio</string>
+
+    <string name="settings_playback_night_mode_medium_desc">Diálogos bem realçados, até +10 dB</string>
+
+    <string name="settings_playback_night_mode_strong">Forte</string>
+
+    <string name="settings_playback_night_mode_strong_desc">Até +15 dB, para ver à noite com o volume baixo</string>
+
+    <string name="settings_tmdb_api_key_label">Chave de API</string>
+
+    <string name="settings_tmdb_api_key_override_description">Usa a tua própria chave de API do TMDB ou deixa em branco para usar a predefinida.</string>
+
+    <string name="settings_tmdb_personal_api_key">Chave de API pessoal</string>
+
+    <string name="settings_tracking_data_sources">Fontes</string>
+
+    <string name="settings_tracking_features">PREFERÊNCIAS DE FONTES</string>
+
+    <string name="settings_tracking_viewing_discovery">Funcionalidades do Trakt</string>
+
+    <string name="settings_tracking_services">Contas</string>
+
+    <string name="settings_tracking_approval_redirect">Após a aprovação, serás redirecionado automaticamente.</string>
+
+    <string name="settings_tracking_connect_first">Liga primeiro o %1$s</string>
+
+    <string name="settings_tracking_disconnect_title">Desligar o %1$s?</string>
+
+    <string name="settings_tracking_disconnect_description">Isto remove a ligação do Nuvio. Os teus dados no %1$s permanecem intactos, e as fontes de biblioteca ou progresso indisponíveis regressam temporariamente ao Nuvio.</string>
+
+    <string name="settings_trakt_disconnect_description">Isto irá desligar a tua conta do Trakt do Nuvio.</string>
+
+    <string name="settings_simkl_disconnect_description">Isto remove a conta Simkl e os dados do Simkl em cache deste perfil.</string>
+
+    <string name="settings_tracking_source_fallback">O %1$s está indisponível. A utilizar o %2$s até voltar a ligar.</string>
+
+    <string name="settings_tracking_progress_refresh_failed">A fonte foi alterada, mas não foi possível atualizar o progresso de visualização mais recente.</string>
+
+    <string name="settings_tracking_nuvio_library_description">Manter os títulos guardados na tua biblioteca do Nuvio.</string>
+
+    <string name="settings_tracking_trakt_library_description">Utilizar a tua lista de interesses e listas pessoais do Trakt.</string>
+
+    <string name="settings_tracking_simkl_library_description">Utilizar as tuas listas planeadas e de estado do Simkl.</string>
+
+    <string name="settings_tracking_nuvio_progress_description">Retomar com o progresso guardado pelo Nuvio Sync.</string>
+
+    <string name="settings_tracking_trakt_progress_description">Retomar com o progresso de reprodução do Trakt.</string>
+
+    <string name="settings_tracking_trakt_progress_required">Disponível quando o Trakt é a fonte de progresso de visualização</string>
+
+    <string name="settings_tracking_simkl_progress_description">Retomar com o progresso de reprodução do Simkl.</string>
+
+    <string name="settings_tracking_tmdb_recommendations_description">Utilizar recomendações do TMDB nas páginas de detalhes.</string>
+
+    <string name="settings_tracking_trakt_recommendations_description">Utilizar títulos relacionados personalizados do Trakt.</string>
+
+    <string name="settings_tracking_simkl_recommendations_description">Utilizar títulos semelhantes e recomendações da comunidade do Simkl.</string>
+
+    <string name="settings_tracking_anime_id_title">Preferência de ID de anime</string>
+
+    <string name="settings_tracking_anime_id_subtitle">Escolher qual o ID externo utilizado como identificador principal para entradas de anime.</string>
+
+    <string name="settings_tracking_anime_id_dialog_title">Preferência de ID de anime</string>
+
+    <string name="settings_tracking_anime_id_dialog_subtitle">Isto controla como as séries de anime são identificadas. Escolher MAL ou Kitsu dá a cada temporada a sua própria entrada em vez de agrupar sob um único ID IMDB.</string>
+
+    <string name="settings_tracking_anime_id_imdb">Preferir IMDB</string>
+
+    <string name="settings_tracking_anime_id_imdb_description">Agrupar temporadas de anime sob um ID IMDB partilhado (comportamento predefinido).</string>
+
+    <string name="settings_tracking_anime_id_mal">Preferir MyAnimeList</string>
+
+    <string name="settings_tracking_anime_id_mal_description">Cada temporada de anime obtém o seu próprio ID MAL como identificador principal.</string>
+
+    <string name="settings_tracking_anime_id_kitsu">Preferir Kitsu</string>
+
+    <string name="settings_tracking_anime_id_kitsu_description">Cada temporada de anime obtém o seu próprio ID Kitsu como identificador principal.</string>
+
+    <string name="settings_tracking_anime_id_tvdb">Preferir TVDB</string>
+
+    <string name="settings_tracking_anime_id_tvdb_description">Utilizar o ID TVDB para agrupar temporadas. Mais estável do que o IMDB para animes com divisões de IMDB por temporada.</string>
+
+    <string name="settings_tracking_anime_section">Funcionalidades do Simkl</string>
+
+    <string name="settings_simkl_connect">Ligar o Simkl</string>
+
+    <string name="settings_simkl_connected_as">Com sessão iniciada como %1$s</string>
+
+    <string name="settings_simkl_default_user">Utilizador do Simkl</string>
+
+    <string name="settings_simkl_connected_description">Ligar o Simkl para sincronizar listas, histórico de visualizações, progresso de reprodução e registos (scrobbles).</string>
+
+    <string name="settings_simkl_disconnect">Desligar</string>
+
+    <string name="settings_simkl_finish_sign_in">Concluir a aprovação da ligação</string>
+
+    <string name="settings_simkl_open_login">Abrir início de sessão do Simkl</string>
+
+    <string name="settings_simkl_sign_in_description">Ligar o Simkl para sincronizar listas, histórico de visualizações, progresso de reprodução e registos (scrobbles).</string>
+
+    <string name="settings_simkl_missing_credentials">Falta SIMKL_CLIENT_ID</string>
+
+    <string name="settings_simkl_visit">Visitar Simkl</string>
+
+    <string name="settings_simkl_invalid_callback">O Simkl não aceitou o retorno de chamada de início de sessão. Tenta novamente.</string>
+
+    <string name="settings_simkl_authorization_expired">O código do Simkl expirou. Começa de novo.</string>
+
+    <string name="settings_simkl_sign_in_failed">Não foi possível concluir o início de sessão no Simkl. Tenta novamente.</string>
+
+    <string name="settings_simkl_sync_now">Sincronizar agora</string>
+
+    <string name="settings_simkl_sync_info_action">Como funciona a sincronização</string>
+
+    <string name="settings_simkl_sync_info_title">Como funciona a sincronização do Simkl</string>
+
+    <string name="settings_simkl_sync_info_description">O Nuvio verifica automaticamente o Simkl no máximo uma vez a cada %1$d minutos. As alterações feitas através de outra aplicação ou do site do Simkl podem demorar esse tempo a aparecer.</string>
+
+    <string name="settings_simkl_sync_info_activity">Cada atualização verifica primeiro se o Simkl reporta alguma alteração e transfere apenas as atualizações. Isto cumpre as regras da API do Simkl, reduz o uso desnecessário de dados e ajuda a manter o serviço estável.</string>
+
+    <string name="settings_simkl_sync_info_manual">As alterações feitas no Nuvio são enviadas para o Simkl imediatamente. Usa Sincronizar agora sempre que quiseres que o Nuvio verifique alterações remotas mais cedo.</string>
+
+    <string name="settings_simkl_sync_info_library_statuses">As séries colocadas nas listas Em espera (On Hold) ou Abandonadas (Dropped) do Simkl são ocultadas de Continuar a ver. Permanecem ocultadas enquanto se mantiverem em qualquer uma das listas.</string>
+
+    <string name="settings_simkl_sync_info_docs">Ler o guia de sincronização do Simkl</string>
+
+    <string name="settings_simkl_authorization_revoked">A autorização do Simkl foi revogada. Liga novamente.</string>
+
+    <string name="settings_tracking_not_connected">Sem ligação</string>
+
+    <string name="tracking_source_simkl">Simkl</string>
+
+    <string name="tracking_library_source_simkl_selected">Lista de interesses do Simkl selecionada</string>
+
+    <string name="tracking_watch_progress_simkl_selected">Fonte de progresso de visualização definida para Simkl</string>
+
+    <string name="tracking_watch_progress_dialog_subtitle">Escolhe o serviço que o Nuvio lê para retomar e Continuar a ver. O registo (scrobbling) permanece ativo para todos os serviços ligados.</string>
+
+    <string name="trakt_more_like_this_source_simkl">Simkl</string>
+
+    <string name="source_mal">MyAnimeList</string>
+
+    <string name="theme_custom">Personalizado</string>
+
+    <string name="custom_theme_title">O teu gradiente personalizado</string>
+
+    <string name="custom_theme_subtitle">Escolhe três cores para o teu tema. Seleciona uma cor para a editar.</string>
+
+    <string name="custom_theme_edit">Editar tema personalizado</string>
+
+    <string name="custom_theme_solid_title">A tua cor personalizada</string>
+
+    <string name="custom_theme_solid_subtitle">Escolhe uma cor para o teu tema.</string>
+
+    <string name="custom_theme_mode_gradient">Gradiente</string>
+
+    <string name="custom_theme_mode_solid">Cor única</string>
+
+    <string name="custom_theme_color_number">Cor %1$d</string>
+
+    <string name="custom_theme_hue">Matiz</string>
+
+    <string name="custom_theme_saturation">Saturação</string>
+
+    <string name="custom_theme_brightness">Brilho</string>
+
+    <string name="custom_theme_hex_title">Cor hexadecimal</string>
+
+    <string name="custom_theme_hex_error">Introduz seis caracteres (0–9, A–F), com ou sem #.</string>
+
+    <string name="custom_theme_save">Guardar tema</string>
+
+    <string name="custom_theme_preview">Pré-visualização</string>
+
+    <string name="custom_theme_preview_accent">O teu tom de destaque</string>
+
+    <string name="player_auto_skip_intro_notification">Introdução saltada para %1$s</string>
+
+    <string name="player_auto_skip_recap_notification">Resumo saltado para %1$s</string>
+
+    <string name="player_auto_skip_outro_notification">Fim saltado para %1$s</string>
+
+    <string name="player_auto_skip_movie_credits_notification">Créditos saltados para %1$s</string>
+
+    <string name="catalog_load_failed_title">Não foi possível carregar este catálogo</string>
+
+    <string name="details_actions_menu_label">Mais ações</string>
+
+    <string name="detail_more_like_this_powered_by_simkl">Desenvolvido com Simkl</string>
+
+    <plurals name="details_season_count">
+        <item quantity="one">%1$d temporada</item>
+        <item quantity="other">%1$d temporadas</item>
+    </plurals>
+
+    <string name="home_load_failed_title">Não foi possível carregar o Início</string>
+
+    <string name="profile_already_active">Já estás em \"%1$s\"</string>
+
+    <string name="playback_unavailable">Reprodução indisponível</string>
+
+    <string name="playback_unavailable_message">A reprodução não está disponível para este título com a tua configuração atual.</string>
+
+    <string name="playback_show_loading_status">Mostrar estado de carregamento</string>
+
+    <string name="playback_show_loading_status_sub">Apresentar progresso passo a passo enquanto o leitor é inicializado.</string>
+
+    <string name="player_loading_preparing">A preparar fonte…</string>
+
+    <string name="player_loading_subtitles">A obter legendas…</string>
+
+    <string name="player_loading_subtitles_from">A obter legendas de %1$d extensões…</string>
+
+    <string name="player_loading_subtitles_progress">A obter legendas… (%1$d / %2$d)</string>
+
+    <string name="player_loading_subtitles_addon">Legendas: %1$s (%2$d / %3$d)</string>
+
+    <string name="player_loading_building">A criar leitor…</string>
+
+    <string name="player_loading_starting">A iniciar fonte…</string>
+
+    <string name="player_loading_buffering">A carregar buffer…</string>
+
+    <string name="debrid_resolving_stream">A resolver fonte debrid</string>
+
+    <string name="youtube_resolving_stream">A carregar vídeo do YouTube</string>
+
+    <string name="youtube_resolution_failed">Não foi possível carregar este vídeo do YouTube.</string>
+
+    <string name="streams_loading_skip_segments">A carregar segmentos de introdução/fim…</string>
+
+    <string name="tracking_lists_update_failed">Falha ao atualizar as listas de rastreio</string>
+
+    <string name="tracking_list_status_rewritten">%1$s colocou este título em %2$s em vez de %3$s</string>
+
+    <string name="tracking_remove_confirmation_title">Remover de %1$s?</string>
+
+    <string name="tracking_remove_confirmation_message">Remover \"%1$s\" de %2$s também irá limpar o respetivo %3$s aí. Esta ação não pode ser anulada.</string>
+
+    <string name="tracking_removal_impact_history">histórico de visualizações</string>
+
+    <string name="tracking_removal_impact_rating">classificação</string>
+
+    <string name="tracking_removal_impact_history_and_rating">histórico de visualizações e classificação</string>
+
+    <string name="updates_debug_test_complete">Teste de banner concluído</string>
+
+    <string name="updates_debug_test_description">Pré-visualizar o banner e o progresso simulado da transferência.</string>
+
+    <string name="updates_debug_test_title">Testar banner de atualização</string>
+
+    <string name="updates_no_release_notes">Não foram fornecidas notas de lançamento.</string>
+
+    <string name="auth_notice_signed_out">A tua sessão no Nuvio foi terminada. Inicia sessão novamente.</string>
+
+    <string name="trakt_authorization_expired_reconnect">A tua autorização do Trakt já não é válida. Volta a ligar a tua conta do Trakt.</string>
+
+    <string name="trakt_error_authorization_expired">A autorização do Trakt expirou</string>
+
+    <string name="trakt_error_list_not_found">Lista do Trakt não encontrada</string>
+
+    <string name="trakt_error_list_limit_reached">Limite de listas do Trakt atingido</string>
+
+    <string name="trakt_error_rate_limit_reached">Limite de taxa do Trakt atingido</string>
+
+    <string name="trakt_error_request_failed">O pedido ao Trakt falhou</string>
+
+    <string name="trakt_error_add_watchlist_failed">Falha ao adicionar à lista de interesses do Trakt</string>
+
+    <string name="trakt_error_add_list_failed">Falha ao adicionar à lista do Trakt</string>
+
+    <string name="trakt_error_missing_ids">Faltam IDs do Trakt compatíveis</string>
+
+    <string name="trakt_error_empty_response">Corpo de resposta vazio</string>
+
+    <string name="collections_import_error_collection_duplicate_id">O ID de coleção \"%1$s\" é utilizado mais do que uma vez.</string>
+
+    <string name="collections_import_error_folder_duplicate_id">O ID de pasta \"%1$s\" é utilizado mais do que uma vez em \"%2$s\".</string>
+
+    <string name="library_filter_all_types">Todos os tipos</string>
+
+    <string name="library_filter_genre">Género</string>
+
+    <string name="library_filter_list">Selecionar lista</string>
+
+    <string name="library_filter_sort">Ordenar biblioteca</string>
+
+    <string name="library_filter_type">Selecionar tipo</string>
+
+    <string name="library_filter_watched">Visto</string>
+
+    <string name="library_filter_year">Ano</string>
+
+    <string name="library_type_all">Todos</string>
+
+    <string name="library_watched_filter_all">Todos</string>
+
+    <string name="library_watched_filter_watched">Visto</string>
+
+    <string name="library_watched_filter_unwatched">Por ver</string>
+
+    <string name="library_layout_show_horizontal">Mostrar prateleiras horizontais</string>
+
+    <string name="library_layout_show_vertical">Mostrar grelha vertical</string>
+
+    <string name="library_sort_added_asc">Adicionados mais antigos</string>
+
+    <string name="library_sort_added_desc">Adicionados recentemente</string>
+
+    <string name="library_sort_released_asc">Lançados mais antigos</string>
+
+    <string name="library_sort_released_desc">Lançados recentemente</string>
+
+    <string name="library_sort_title_asc">Título A–Z</string>
+
+    <string name="library_status_watching">A ver</string>
+
+    <string name="library_status_plan_to_watch">A planear ver</string>
+
+    <string name="library_status_on_hold">Em espera</string>
+
+    <string name="library_status_completed">Concluído</string>
+
+    <string name="library_status_dropped">Abandonado</string>
+
+    <string name="library_error_sort_failed">Não foi possível carregar a ordem de ordenação. A mostrar a ordem por fornecedor.</string>
+
+    <string name="library_sort_title_desc">Título Z–A</string>
+
+    <string name="library_sort_provider_order">Ordem do rastreador</string>
+
+    <string name="library_simkl_empty_message">Adiciona títulos à tua lista planeada do Simkl para os veres aqui.</string>
+
+    <string name="library_simkl_empty_title">A tua lista de interesses do Simkl está vazia</string>
+
+    <string name="library_simkl_load_failed">Não foi possível carregar a lista de interesses do Simkl</string>
+
+    <string name="library_simkl_title">Lista de interesses do Simkl</string>
+
+    <string name="cloud_library_no_matches_message">Nenhuns ficheiros na nuvem reproduzíveis correspondem aos filtros atuais.</string>
+
+    <string name="cloud_library_no_matches_title">Nenhuns ficheiros correspondentes</string>
+
+    <string name="cloud_library_search_label">Pesquisar biblioteca na nuvem</string>
+
+    <string name="updates_channel_title">Canal de atualizações</string>
+
+    <string name="updates_channel_description">Escolher o tipo de atualizações de aplicações a receber</string>
+
+    <string name="updates_channel_stable">Estável</string>
+
+    <string name="updates_channel_beta">Beta</string>
+
+    <string name="updates_channel_stable_description">Destinado para uso diário.</string>
+
+    <string name="updates_channel_beta_description">Atualizações antecipadas que podem conter erros, corromper funcionalidades ou comportar-se inesperadamente.</string>
+
+    <string name="updates_waiting_for_stable">Receberás a próxima versão estável assim que estiver disponível</string>
+
+    <string name="p2p_error_unknown">Erro de torrent desconhecido</string>
+
+    <string name="settings_p2p_profile_title">Perfil de torrent</string>
+
+    <string name="settings_p2p_profile_soft">Suave</string>
+
+    <string name="settings_p2p_profile_balanced">Equilibrado</string>
+
+    <string name="settings_p2p_profile_fast">Rápido</string>
+
+    <string name="settings_p2p_profile_soft_description">Utiliza menos ligações de pares para reduzir a carga na bateria e na rede</string>
+
+    <string name="settings_p2p_profile_balanced_description">Equilíbrio recomendado entre velocidade de arranque e estabilidade de ligação</string>
+
+    <string name="settings_p2p_profile_fast_description">Utiliza mais ligações de pares para torrents difíceis ou de alta taxa de bits</string>
+
+    <string name="settings_p2p_cache_size_title">Tamanho da cache de torrents</string>
+
+    <string name="settings_p2p_cache_none">Sem cache persistente</string>
+
+    <string name="settings_p2p_cache_2_gb">2 GB</string>
+
+    <string name="settings_p2p_cache_5_gb">5 GB</string>
+
+    <string name="settings_p2p_cache_10_gb">10 GB</string>
+
+    <string name="settings_p2p_clear_cache_title">Limpar cache de torrents</string>
+
+    <string name="settings_p2p_clear_cache_usage">%1$s atualmente utilizado</string>
+
+    <string name="settings_p2p_clear_cache_usage_pending">A utilização é medida após o início do P2P; toca para limpar os dados de torrents em cache</string>
+
+    <string name="settings_p2p_clear_cache_clearing">A limpar dados de torrents inativos…</string>
+
+    <string name="settings_p2p_clear_cache_playback_active">Para a reprodução P2P antes de limpar a cache</string>
+
+    <string name="settings_p2p_clear_cache_done">Foram limpos %1$s de dados de torrents inativos</string>
+
+    <string name="settings_p2p_clear_cache_failed">Não foi possível limpar a cache de torrents</string>
+
+    <string name="player_torrent_fetching_metadata">A obter metadados do torrent…</string>
+
+    <string name="player_torrent_preparing_stream">A preparar fonte de torrent…</string>
+
+    <string name="player_torrent_connecting_status">%1$s · %2$s · %3$s</string>
+
+    <string name="player_torrent_loading_status">%1$s transferidos · %2$s · %3$s</string>
+
+    <string name="person_detail_born">Nascimento</string>
+
+    <string name="person_detail_place_of_birth">Local de nascimento</string>
+
+    <string name="person_detail_credits">Créditos</string>
+
+    <string name="person_detail_biography">Biografia</string>
+
+    <string name="entity_browse_country">País</string>
+
+    <string name="entity_browse_type">Tipo</string>
+
+    <string name="entity_browse_catalogue">Catálogo</string>
+
+    <string name="entity_browse_about">Acerca de</string>
+
+    <string name="player_external_loading_subtitles">A carregar legendas das extensões…</string>
+
+    <string name="player_external_downloading_subtitles">A transferir legendas...</string>
+
+    <plurals name="entity_browse_title_count">
+        <item quantity="one">%d título</item>
+        <item quantity="other">%d títulos</item>
+    </plurals>
+
+    <string name="settings_playback_auto_skip_segments">Salto automático</string>
+
+    <string name="settings_playback_auto_skip_none">Nenhum</string>
+
+    <string name="settings_playback_auto_skip_intro">Introdução / Abertura</string>
+
+    <string name="settings_playback_auto_skip_intro_description">Saltar introduções e aberturas de anime automaticamente.</string>
+
+    <string name="settings_playback_auto_skip_recap">Resumo</string>
+
+    <string name="settings_playback_auto_skip_recap_description">Saltar segmentos de resumo automaticamente.</string>
+
+    <string name="settings_playback_auto_skip_outro">Fim / Encerramento</string>
+
+    <string name="settings_playback_auto_skip_outro_description">Saltar fins e encerramentos de anime automaticamente.</string>
+
+    <string name="settings_playback_auto_skip_movie_credits">Créditos finais</string>
+
+    <string name="settings_playback_auto_skip_movie_credits_description">Saltar créditos de filmes, mantendo as cenas pós-créditos.</string>
+
+    <string name="player_skip_movie_credits">Saltar créditos</string>
+
+    <string name="player_skip_to_post_credits">Saltar para pós-créditos</string>
+
+    <string name="layout_overall_ratings">Classificações gerais</string>
+
+    <string name="layout_overall_ratings_sub_on">As classificações standard e do TMDB são mostradas.</string>
+
+    <string name="layout_overall_ratings_sub_off">As classificações standard e do TMDB estão ocultas. As definições de fornecedor MDBList têm prioridade nas páginas de detalhes.</string>
+
+    <string name="layout_episode_ratings">Classificações de episódios</string>
+
+    <string name="layout_episode_ratings_sub">Escolher quais as classificações de episódios que ficam visíveis.</string>
+
+    <string name="layout_ratings_show">Mostrar</string>
+
+    <string name="layout_ratings_hide">Ocultar</string>
+
+    <string name="layout_ratings_hide_unwatched">Ocultar por ver</string>
+
+    <string name="settings_playback_legacy_layout">Layout clássico</string>
+
+    <string name="settings_playback_legacy_layout_description">Utilizar os controlos de leitor originais.</string>
+
+    <string name="compose_player_episode_code">S%1$d E%2$d</string>
+
+    <string name="compose_player_more_actions">Mais controlos</string>
+
+    <string name="compose_player_fewer_actions">Menos controlos</string>
+
+    <string name="compose_player_speed">Velocidade de reprodução</string>
+
+    <string name="compose_player_show_elapsed_time">Mostrar tempo decorrido</string>
+
+    <string name="compose_player_show_remaining_time">Mostrar tempo restante</string>
+
+    <string name="compose_player_brightness">Brilho</string>
+
+    <string name="compose_player_volume">Volume</string>
+
+    <string name="random_episode_title">Aleatório</string>
+
+    <string name="layout_random_episode_sub">Reproduzir aleatoriamente episódios de qualquer série. Desativar isto pausa a reprodução aleatória.</string>
+
+    <string name="random_episode_unwatched">Episódios por ver</string>
+
+    <string name="random_episode_include_watched">Todos os episódios</string>
+
+    <string name="random_episode_empty_subtitle">Nenhuns episódios disponíveis para reprodução aleatória.</string>
+
+    <string name="random_episode_caught_up">Já viste todos os episódios. Escolhe \"Todos os episódios\" para veres novamente.</string>
+
+    <string name="random_episode_loading">A carregar episódios…</string>
+
+    <string name="shuffle_starting">A iniciar reprodução aleatória…</string>
+
+    <string name="shuffle_choose_episodes">Escolher quais os episódios a misturar.</string>
+
+    <string name="shuffle_preview_title">O teu episódio</string>
+
+    <string name="shuffle_play_episode">Reproduzir episódio</string>
+
+    <string name="shuffle_again">Misturar novamente</string>
+
+    <string name="shuffle_only_episode">Este é o único episódio na tua seleção.</string>
+
+    <string name="shuffle_artwork_hidden">Ilustração oculta para evitar spoilers</string>
+
+    <string name="shuffle_stop">Parar reprodução aleatória</string>
+
+    <string name="shuffle_enabled_all">Aleatório ativado · Todos os episódios</string>
+
+    <string name="shuffle_enabled_unwatched">Aleatório ativado · Episódios por ver</string>
+
+    <string name="shuffle_disabled">Aleatório desativado</string>
+
+    <string name="shuffle_save_failed">Não foi possível atualizar a reprodução aleatória. Tenta novamente.</string>
+
+    <string name="shuffle_change_selection">Escolher episódios</string>
+
+    <string name="shuffle_badge">Reprodução aleatória de episódios ativada</string>
+
+    <string name="shuffle_unwatched">Por ver</string>
+
+    <string name="player_engine_switching_automatic_message">A reprodução falhou – a mudar para %1$s...</string>
+
+    <string name="player_engine_switch_title">Mudar para %1$s?</string>
+
+    <string name="player_engine_switch_message">O vídeo será recarregado a partir de onde estás.</string>
+
+    <string name="stream_info_server">Servidor</string>
+
+    <string name="settings_group_you">Tu</string>
+
+    <string name="settings_group_look">Aspeto</string>
+
+    <string name="settings_group_watch">Multimédia</string>
+
+    <string name="settings_group_services">Serviços</string>
+
+    <string name="settings_group_system">Sistema</string>
+
+    <string name="compose_settings_page_layout">Layout</string>
+
+    <string name="compose_settings_root_layout_description">Início, cartões, detalhes, fontes e navegação</string>
+
+    <string name="compose_settings_root_about_description">Informações da aplicação, atualizações e agradecimentos</string>
+
+    <string name="settings_playback_page_player">Leitor</string>
+
+    <string name="settings_playback_page_player_description">Leitor predefinido e motor de reprodução</string>
+
+    <string name="settings_playback_page_stream_selection">Seleção de fontes</string>
+
+    <string name="settings_playback_page_stream_selection_description">Escolher fontes automaticamente ou reutilizar a última hiperligação</string>
+
+    <string name="settings_playback_page_up_next">Seguinte</string>
+
+    <string name="settings_playback_page_up_next_description">Reprodução automática do episódio seguinte e quando mostrar o aviso</string>
+
+    <string name="settings_playback_page_skip">Saltar segmentos</string>
+
+    <string name="settings_playback_page_skip_description">Saltar introduções, resumos e créditos</string>
+
+    <string name="settings_playback_page_interface">Interface do leitor</string>
+
+    <string name="settings_playback_page_interface_description">Controlos, ecrãs de sobreposição, gestos táteis e manter para acelerar</string>
+
+    <string name="settings_playback_page_audio">Áudio</string>
+
+    <string name="settings_playback_page_audio_description">Idiomas preferidos e saída de áudio</string>
+
+    <string name="settings_playback_page_subtitles">Legendas</string>
+
+    <string name="settings_playback_page_subtitles_description">Idiomas, estilo e renderização</string>
+
+    <string name="settings_playback_page_video">Vídeo</string>
+
+    <string name="settings_playback_page_video_description">Descodificação, saída de vídeo e HDR</string>
+
+    <string name="settings_playback_page_buffer">Buffer e cache</string>
+
+    <string name="settings_playback_page_buffer_description">Memória, colocação em buffer e cache em disco</string>
+
+    <string name="settings_playback_page_p2p">Transmissão P2P</string>
+
+    <string name="settings_playback_page_p2p_description">Reprodução de torrents, perfil e cache</string>
+
+    <string name="settings_appearance_description">Temas, ícone da aplicação e idioma</string>
+
+    <string name="settings_appearance_title">Aparência</string>
+
+    <string name="subtitle_appearance">Aparência</string>
+
+    <string name="subtitle_preview">Pré-visualização</string>
+
+    <string name="subtitle_preview_text">Todas as histórias começam com um pouco de curiosidade.</string>
+
+    <string name="subtitle_appearance_hint">Aplica-se a legendas em texto. Legendas em estilo ASS e em imagem mantêm a sua aparência original.</string>
+
+    <string name="subtitle_font">Tipo de letra</string>
+
+    <string name="subtitle_font_default">Predefinição</string>
+
+    <string name="subtitle_font_sans">Sem serifa (Sans serif)</string>
+
+    <string name="subtitle_font_serif">Com serifa (Serif)</string>
+
+    <string name="subtitle_font_mono">Espaçamento fixo (Monospace)</string>
+
+    <string name="subtitle_font_import">Importar tipo de letra</string>
+
+    <string name="subtitle_font_import_hint">Escolhe um ficheiro .ttf ou .otf, até 10 MB. Os tipos de letra importados ficam neste dispositivo.</string>
+
+    <string name="subtitle_font_import_error">Não foi possível importar este tipo de letra. Escolhe um ficheiro .ttf ou .otf válido com menos de 10 MB.</string>
+
+    <string name="subtitle_font_missing">Tipo de letra indisponível neste dispositivo. A utilizar o tipo de letra predefinido.</string>
+
+    <string name="subtitle_font_remove">Remover %1$s</string>
+
+    <string name="subtitle_background_opacity">Opacidade do fundo</string>
+
+    <string name="subtitle_background_roundness">Arredondamento dos cantos</string>
+
+    <string name="subtitle_shadow">Sombra projetada</string>
+
+    <string name="subtitle_shadow_description">Separar o texto de cenas luminosas.</string>
+
+    <string name="subtitle_shadow_opacity">Opacidade da sombra</string>
+
+    <string name="subtitle_shadow_size">Tamanho da sombra</string>
+
+    <string name="subtitle_outline_width">Largura do contorno</string>
+
+    <string name="subtitle_reset_appearance">Repor aparência</string>
+
+    <string name="player_android_libmpv_output_gpu_next_desc">Renderer libmpv moderno com processamento de maior qualidade.</string>
+
+    <string name="player_android_libmpv_output_gpu_desc">Renderer de compatibilidade para dispositivos com problemas com GPU next.</string>
+
+    <string name="streams_notice_addons_retrying">Os add-ons não responderam, por isso só é mostrado On Demand. A tentar novamente…</string>
+
+    <string name="streams_notice_addons_failed">Os add-ons não responderam, por isso só é mostrado On Demand. Prima Atualizar para tentar novamente.</string>
+
 </resources>

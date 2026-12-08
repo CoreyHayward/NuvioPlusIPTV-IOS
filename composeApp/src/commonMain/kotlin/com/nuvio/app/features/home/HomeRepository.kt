@@ -66,6 +66,7 @@ object HomeRepository {
         requests: List<HomeCatalogDefinition>,
         force: Boolean,
     ) {
+
         currentDefinitions = requests
         val requestCacheKeys = requests.mapTo(mutableSetOf(), HomeCatalogDefinition::cacheKey)
         cachedSections = cachedSections.filterKeys(requestCacheKeys::contains)

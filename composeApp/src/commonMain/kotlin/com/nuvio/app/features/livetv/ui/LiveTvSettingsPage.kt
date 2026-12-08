@@ -99,6 +99,8 @@ import com.nuvio.app.features.livetv.record.NetworkLibraryPlatform
 import com.nuvio.app.features.livetv.record.NetworkUploads
 import com.nuvio.app.features.livetv.record.RecordingPlatform
 import com.nuvio.app.features.livetv.record.RecordingRules
+import com.nuvio.app.features.livetv.sports.SportsAutoplay
+import com.nuvio.app.features.livetv.sports.SportsAutoplayMode
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.SportsScoreDelay
 import com.nuvio.app.features.livetv.sports.probe.sportsProbeSupported
@@ -179,6 +181,8 @@ import nuvio.composeapp.generated.resources.livetv_logos_prefer_playlist
 import nuvio.composeapp.generated.resources.livetv_calendar_country_description
 import nuvio.composeapp.generated.resources.livetv_calendar_country
 import nuvio.composeapp.generated.resources.livetv_section_help
+import nuvio.composeapp.generated.resources.livetv_crash_report_title
+import nuvio.composeapp.generated.resources.livetv_crash_report_description
 import nuvio.composeapp.generated.resources.livetv_report_title
 import nuvio.composeapp.generated.resources.livetv_report_description
 import nuvio.composeapp.generated.resources.action_cancel
@@ -463,6 +467,16 @@ import nuvio.composeapp.generated.resources.action_save
 import nuvio.composeapp.generated.resources.livetv_sports_show
 import nuvio.composeapp.generated.resources.livetv_sports_show_description
 import nuvio.composeapp.generated.resources.livetv_sports_best_channel_first
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_hint
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_off
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_off_hint
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_immediate
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_immediate_hint
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_check
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_check_hint
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_limit
+import nuvio.composeapp.generated.resources.livetv_sports_autoplay_limit_hint
 import nuvio.composeapp.generated.resources.livetv_sports_best_channel_first_description
 import nuvio.composeapp.generated.resources.sports_channel_checks
 import nuvio.composeapp.generated.resources.sports_channel_checks_description
@@ -657,6 +671,7 @@ private sealed interface LiveDialog {
     data object AutoBackups : LiveDialog
     data object ConfirmSignOut : LiveDialog
     data object StartUpReport : LiveDialog
+    data object CrashReport : LiveDialog
     data object ParentalMenu : LiveDialog
     data object ParentalSetPin : LiveDialog
     /** Asks the current PIN, then [then]. */
@@ -672,6 +687,8 @@ private sealed interface LiveDialog {
     data object ReminderLead : LiveDialog
     data object ScoreDelay : LiveDialog
     data object SportsChannelChecks : LiveDialog
+    data object GameAutoplay : LiveDialog
+    data object GameAutoplayChecks : LiveDialog
 }
 
 /** The Live TV page in Settings: playlists, guides, watching options, Google Drive backup. */
@@ -957,6 +974,14 @@ internal fun LiveTvSettingsBody(
                     onCheckedChange = { on -> update { it.copy(showNowLine = on) } },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.livetv_24_hour_clock),
+                    description = stringResource(Res.string.livetv_24_hour_clock_description),
+                    checked = settings.use24HourClock,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(use24HourClock = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
                 // Channel Name Cleanup's words (set on the TV app, synced) taken off group names too.
                 SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_clean_group_names),
@@ -1240,6 +1265,24 @@ internal fun LiveTvSettingsBody(
                     isTablet = isTablet,
                     onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(bestChannelFirst = on) } },
                 )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.livetv_sports_autoplay),
+                    description = stringResource(Res.string.livetv_sports_autoplay_hint),
+                    isTablet = isTablet,
+                    trailingContent = { ValueLabel(stringResource(sports.gameAutoplay.titleResource())) },
+                    onClick = { dialog = LiveDialog.GameAutoplay },
+                )
+                if (sports.gameAutoplay == SportsAutoplayMode.CHECK) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.livetv_sports_autoplay_limit),
+                        description = stringResource(Res.string.livetv_sports_autoplay_limit_hint),
+                        isTablet = isTablet,
+                        trailingContent = { ValueLabel(sports.gameAutoplayChecks.toString()) },
+                        onClick = { dialog = LiveDialog.GameAutoplayChecks },
+                    )
+                }
                 SettingsGroupDivider(isTablet = isTablet)
                 SportsPreferredGroupsRow(settings = sports, isTablet = isTablet)
                 if (sportsProbeSupported) {
@@ -1740,6 +1783,16 @@ internal fun LiveTvSettingsBody(
                     isTablet = isTablet,
                     onClick = { dialog = LiveDialog.StartUpReport },
                 )
+                if (CrashReportPlatform.supported) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.livetv_crash_report_title),
+                        description = stringResource(Res.string.livetv_crash_report_description),
+                        icon = Icons.Filled.Info,
+                        isTablet = isTablet,
+                        onClick = { dialog = LiveDialog.CrashReport },
+                    )
+                }
             }
         }
         }
@@ -1757,6 +1810,7 @@ internal fun LiveTvSettingsBody(
         LiveDialog.AddFromAddon -> AddFromAddonDialog(playlists, onDismiss = close)
         LiveDialog.AddEpg -> EpgForm(null, onDismiss = close)
         LiveDialog.StartUpReport -> StartUpReportDialog(onDismiss = close)
+        LiveDialog.CrashReport -> CrashReportDialog(onDismiss = close)
         is LiveDialog.EditPlaylist -> when {
             d.source.isStalker -> StalkerForm(d.source, onDismiss = close)
             d.source.isXtream -> XtreamForm(d.source, onDismiss = close)
@@ -2003,7 +2057,7 @@ internal fun LiveTvSettingsBody(
             selected = playlists.firstOrNull { it.isXtream }?.streamFormat ?: "auto",
             onDismiss = close,
         ) { v ->
-            playlists.filter { it.isXtream && it.streamFormat != v }.forEach { LiveTvRepository.updatePlaylist(it.copy(streamFormat = v)) }
+            LiveTvRepository.setXtreamStreamFormat(v)
         }
         LiveDialog.VodTabPosition -> ChoiceDialog(
             title = stringResource(Res.string.livetv_vod_tab_position),
@@ -2188,6 +2242,18 @@ internal fun LiveTvSettingsBody(
             selected = sportsChannelCheckMode(sports.autoCheckChannels, sports.checkChannelsDuringPlayback),
             onDismiss = close,
         )
+        LiveDialog.GameAutoplay -> ChoiceDialog(
+            title = stringResource(Res.string.livetv_sports_autoplay),
+            options = SportsAutoplayMode.entries.map { it to stringResource(it.titleResource()) + " · " + stringResource(it.hintResource()) },
+            selected = sports.gameAutoplay,
+            onDismiss = close,
+        ) { v -> SportsRepository.updateSettings { it.copy(gameAutoplayChoice = v) } }
+        LiveDialog.GameAutoplayChecks -> ChoiceDialog(
+            title = stringResource(Res.string.livetv_sports_autoplay_limit),
+            options = SportsAutoplay.checkChoices.map { it to it.toString() },
+            selected = sports.gameAutoplayChecks,
+            onDismiss = close,
+        ) { v -> SportsRepository.updateSettings { it.copy(gameAutoplayChecks = v) } }
     }
 }
 
@@ -3110,4 +3176,16 @@ private suspend fun backupFileErrorText(e: Throwable, reading: Boolean): String 
     e is IllegalArgumentException || e is IllegalStateException -> e.message?.takeIf { it.isNotBlank() }
         ?.let { getString(Res.string.livetv_file_error_import, it) } ?: getString(Res.string.livetv_file_error_read)
     else -> getString(Res.string.livetv_file_error_read)
+}
+
+private fun SportsAutoplayMode.titleResource(): StringResource = when (this) {
+    SportsAutoplayMode.OFF -> Res.string.livetv_sports_autoplay_off
+    SportsAutoplayMode.IMMEDIATE -> Res.string.livetv_sports_autoplay_immediate
+    SportsAutoplayMode.CHECK -> Res.string.livetv_sports_autoplay_check
+}
+
+private fun SportsAutoplayMode.hintResource(): StringResource = when (this) {
+    SportsAutoplayMode.OFF -> Res.string.livetv_sports_autoplay_off_hint
+    SportsAutoplayMode.IMMEDIATE -> Res.string.livetv_sports_autoplay_immediate_hint
+    SportsAutoplayMode.CHECK -> Res.string.livetv_sports_autoplay_check_hint
 }
