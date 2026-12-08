@@ -1,420 +1,715 @@
-package com.nuvio.app.features.livetv.data
+package com.nuvio.app.features.streams
 
-import com.nuvio.app.features.livetv.model.PlaylistSource
-import com.nuvio.app.features.livetv.data.XtreamClient
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.darwin.Darwin
-import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.request.header
-import io.ktor.client.request.prepareGet
-import io.ktor.client.statement.bodyAsChannel
-import io.ktor.http.HttpHeaders
-import io.ktor.utils.io.readAvailable
-import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.memScoped
-import kotlinx.cinterop.ptr
-import kotlinx.coroutines.CancellationException
+import co.touchlab.kermit.Logger
+import com.nuvio.app.core.build.AppFeaturePolicy
+import com.nuvio.app.features.addons.AddonRepository
+import com.nuvio.app.features.addons.enabledAddons
+import com.nuvio.app.features.debrid.DirectDebridStreamPreparer
+import com.nuvio.app.features.debrid.DebridSettingsRepository
+import com.nuvio.app.features.debrid.DebridStreamPresentation
+import com.nuvio.app.features.details.MetaDetailsRepository
+import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.plugins.PluginRepository
+import com.nuvio.app.features.profiles.ProfileRepository
+import com.nuvio.app.features.plugins.PluginsUiState
+import com.nuvio.app.features.livetv.ondemand.OnDemandStreams
+import com.nuvio.app.features.servers.ServerStreams
+import kotlinx.atomicfu.atomic
+import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.currentCoroutineContext
-import kotlinx.coroutines.ensureActive
-import kotlinx.coroutines.withContext
-import platform.Foundation.NSDate
-import platform.Foundation.NSFileManager
-import platform.Foundation.NSRecursiveLock
-import platform.Foundation.NSString
-import platform.Foundation.NSUTF8StringEncoding
-import platform.Foundation.create
-import platform.Foundation.stringWithContentsOfFile
-import platform.Foundation.timeIntervalSince1970
-import platform.Foundation.writeToFile
-import platform.UIKit.UIDevice
-import platform.posix.rename
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.StateFlow
+import kotlinx.coroutines.flow.asStateFlow
+import kotlinx.coroutines.flow.update
+import kotlinx.coroutines.launch
 
-private val liveTvHttp by lazy {
-    HttpClient(Darwin) {
-        followRedirects = true
-        expectSuccess = false
-        install(HttpTimeout) {
-            connectTimeoutMillis = 20_000
-            socketTimeoutMillis = 90_000
-            requestTimeoutMillis = 10 * 60 * 1000
-        }
-    }
-}
+object StreamsRepository {
+    private val log = Logger.withTag("StreamsRepo")
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val _uiState = MutableStateFlow(StreamsUiState())
+    val uiState: StateFlow<StreamsUiState> = _uiState.asStateFlow()
 
-@OptIn(ExperimentalForeignApi::class)
-internal actual object LiveTvFiles {
-    private val files = NSFileManager.defaultManager
-    private val atomicSmallLock = NSRecursiveLock()
-    private val baseFiles = setOf("cloud_base.json", "drive_base.json")
-    private val atomicSmallNames = setOf(
-        "recording_schedules.json",
-        "calendar_phone_plans_v1.json",
-        "live_tv_preferences_v1.json",
-        "live_tv_device_preferences_v1.json",
-        "cloud_base.json",
-        "drive_base.json",
-    )
-    private val maxAtomicSmallBytes = 16 * 1024 * 1024
+    @kotlin.concurrent.Volatile private var activeJob: Job? = null
+    @kotlin.concurrent.Volatile private var preparationJob: Job? = null
+    private val loadGeneration = atomic(0L)
+    @kotlin.concurrent.Volatile private var activeRequestKey: String? = null
+    private val recovery = ActiveStreamRecovery(scope) { ProfileRepository.activeProfileId }
+    @kotlin.concurrent.Volatile private var armRecovery: (() -> Unit)? = null
+    private var onDemandOnlyRetryJob: Job? = null
+    private var onDemandOnlyRetried = false
 
-    actual fun exists(dir: String, name: String): Boolean =
-        files.fileExistsAtPath(IosLiveTvPaths.file(dir, name))
+    fun requestToken(
+        type: String,
+        videoId: String,
+        season: Int? = null,
+        episode: Int? = null,
+        manualSelection: Boolean = false,
+    ): String =
+        "$type::$videoId::$season::$episode::$manualSelection"
 
-    actual fun lastModified(dir: String, name: String): Long {
-        val attrs = files.attributesOfItemAtPath(IosLiveTvPaths.file(dir, name), error = null) ?: return 0L
-        val date = attrs["NSFileModificationDate"] as? NSDate ?: return 0L
-        return (date.timeIntervalSince1970 * 1000).toLong()
+    fun load(type: String, videoId: String, parentMetaId: String? = null, season: Int? = null, episode: Int? = null, manualSelection: Boolean = false) {
+        load(
+            type = type,
+            videoId = videoId,
+            parentMetaId = parentMetaId,
+            season = season,
+            episode = episode,
+            manualSelection = manualSelection,
+            forceRefresh = false,
+        )
     }
 
-    actual fun size(dir: String, name: String): Long {
-        val attrs = files.attributesOfItemAtPath(IosLiveTvPaths.file(dir, name), error = null) ?: return 0L
-        return (attrs["NSFileSize"] as? Number)?.toLong() ?: 0L
+    fun reload(type: String, videoId: String, parentMetaId: String? = null, season: Int? = null, episode: Int? = null, manualSelection: Boolean = false) {
+        load(
+            type = type,
+            videoId = videoId,
+            parentMetaId = parentMetaId,
+            season = season,
+            episode = episode,
+            manualSelection = manualSelection,
+            forceRefresh = true,
+        )
     }
 
-    actual fun delete(dir: String, name: String) {
-        runCatching { files.removeItemAtPath(IosLiveTvPaths.file(dir, name), error = null) }
-    }
-
-    actual fun list(dir: String): List<String> {
-        val directory = IosLiveTvPaths.directory(dir)
-        return (files.contentsOfDirectoryAtPath(directory, error = null) as? List<*>)
-            .orEmpty()
-            .mapNotNull { it as? String }
-            .filter { files.fileExistsAtPath("$directory/$it") }
-    }
-
-    actual fun replace(dir: String, from: String, to: String): Boolean {
-        val source = IosLiveTvPaths.file(dir, from)
-        val target = IosLiveTvPaths.file(dir, to)
-        if (!files.fileExistsAtPath(source)) return false
-        return rename(source, target) == 0
-    }
-
-    actual suspend fun download(
-        url: String,
-        dir: String,
-        name: String,
-        userAgent: String,
-        checkPlaylist: Boolean,
-        onProgress: ((bytes: Long) -> Unit)?,
-    ): Boolean = withContext(Dispatchers.Default) {
-        val target = IosLiveTvPaths.file(dir, name)
-        val raw = "$target.download.tmp"
-        val staged = "$target.tmp"
-        deletePath(raw)
-        deletePath(staged)
-        try {
-            val received = liveTvHttp.prepareGet(PlaylistSource.tidyLink(url)) {
-                header(HttpHeaders.UserAgent, userAgent.ifBlank { XtreamClient.DEFAULT_UA })
-                header(HttpHeaders.Accept, "*/*")
-                header(HttpHeaders.AcceptEncoding, "gzip")
-            }.execute { response ->
-                if (checkPlaylist && (response.status.value == 403 || response.status.value == 406)) {
-                    throw NotAPlaylistException("an error (${XtreamClient.httpError(response.status.value)})")
-                }
-                if (response.status.value !in 200..299) {
-                    throw HttpStatusException(response.status.value, XtreamClient.httpError(response.status.value))
-                }
-                val output = IosFileOutput(raw)
-                var total = 0L
-                try {
-                    val channel = response.bodyAsChannel()
-                    val buffer = ByteArray(IO_CHUNK)
-                    while (true) {
-                        currentCoroutineContext().ensureActive()
-                        val count = channel.readAvailable(buffer, 0, buffer.size)
-                        if (count < 0) break
-                        if (count == 0) continue
-                        output.write(buffer, count)
-                        total += count
-                        onProgress?.invoke(total)
-                    }
-                    output.flush()
-                } finally {
-                    output.close()
-                }
-                total
-            }
-            if (received == 0L) error("Empty response")
-
-            val plain = IosDecodedFileInput(raw)
-            val output = IosFileOutput(staged)
-            val gzip = IosGzipWriter(output::write)
-            val sample = ByteArray(16 * 1024)
-            var sampleSize = 0
-            var plainBytes = 0L
-            val buffer = ByteArray(IO_CHUNK)
-            try {
-                while (true) {
-                    currentCoroutineContext().ensureActive()
-                    val count = plain.read(buffer)
-                    if (count < 0) break
-                    if (count == 0) continue
-                    if (sampleSize < sample.size) {
-                        val copied = minOf(count, sample.size - sampleSize)
-                        buffer.copyInto(sample, sampleSize, 0, copied)
-                        sampleSize += copied
-                    }
-                    gzip.write(buffer.copyOf(count))
-                    plainBytes += count
-                }
-                if (plainBytes == 0L) error("Empty response")
-                if (checkPlaylist) notAPlaylist(sample, sampleSize)?.let { throw NotAPlaylistException(it) }
-                gzip.finish()
-                output.flush()
-            } finally {
-                plain.close()
-                gzip.close()
-                output.close()
-            }
-
-            val changed = !files.fileExistsAtPath(target) || !sameDecoded(target, staged)
-            publishFile(staged, target)
-            touch(target)
-            changed
-        } catch (cancelled: CancellationException) {
-            throw cancelled
-        } catch (error: NotAPlaylistException) {
-            throw error
-        } catch (error: HttpStatusException) {
-            throw error
-        } catch (error: Throwable) {
-            throw IllegalStateException(error.message ?: "Couldn't download the Live TV file", error)
-        } finally {
-            deletePath(raw)
-            deletePath(staged)
-        }
-    }
-
-    actual fun writeText(dir: String, name: String, text: String): Boolean {
-        val target = IosLiveTvPaths.file(dir, name)
-        val staged = "$target.tmp"
-        deletePath(staged)
-        val output = IosFileOutput(staged)
-        val gzip = IosGzipWriter(output::write)
-        try {
-            val bytes = text.encodeToByteArray()
-            var offset = 0
-            while (offset < bytes.size) {
-                val end = minOf(offset + IO_CHUNK, bytes.size)
-                gzip.write(bytes.copyOfRange(offset, end))
-                offset = end
-            }
-            gzip.finish()
-            output.flush()
-        } finally {
-            gzip.close()
-            output.close()
-        }
-        val changed = !files.fileExistsAtPath(target) || !sameDecoded(target, staged)
-        publishFile(staged, target)
-        touch(target)
-        return changed
-    }
-
-    actual suspend fun writeTextStream(
-        dir: String,
-        name: String,
-        publish: (() -> Unit) -> Unit,
-        producer: suspend ((String) -> Unit) -> Unit,
-    ): Boolean = withContext(Dispatchers.Default) {
-        val target = IosLiveTvPaths.file(dir, name)
-        val staged = "$target.stalker.tmp"
-        deletePath(staged)
-        val output = IosFileOutput(staged)
-        val gzip = IosGzipWriter(output::write)
-        val context = currentCoroutineContext()
-        try {
-            producer { chunk ->
-                context.ensureActive()
-                gzip.write(chunk.encodeToByteArray())
-            }
-            gzip.finish()
-            output.flush()
-            val changed = !files.fileExistsAtPath(target) || !sameDecoded(target, staged)
-            publish {
-                publishFile(staged, target)
-                touch(target)
-            }
-            changed
-        } finally {
-            gzip.close()
-            output.close()
-            deletePath(staged)
-        }
-    }
-
-    actual fun <T> readChunks(dir: String, name: String, block: (Sequence<String>) -> T): T? {
-        val path = IosLiveTvPaths.file(dir, name)
-        if (!files.fileExistsAtPath(path)) return null
-        val input = IosDecodedFileInput(path)
-        return try {
-            block(utf8Chunks(input))
-        } finally {
-            input.close()
-        }
-    }
-
-    actual fun readSmall(dir: String, name: String): String? {
-        val path = IosLiveTvPaths.file(dir, name)
-        if (!files.fileExistsAtPath(path)) return null
-        return runCatching { NSString.stringWithContentsOfFile(path, NSUTF8StringEncoding, null) }.getOrNull()
-    }
-
-    actual fun writeSmall(dir: String, name: String, text: String) {
-        if (dir == LiveTvDirs.STATE && name in baseFiles) {
-            check(writeSmallAtomic(dir, name, text)) { "Couldn't save Live TV sync data" }
+    private fun load(type: String, videoId: String, parentMetaId: String?, season: Int?, episode: Int?, manualSelection: Boolean, forceRefresh: Boolean, recovering: Boolean = false) {
+        val profileId = ProfileRepository.activeProfileId
+        val requestToken = requestToken(
+            type = type,
+            videoId = videoId,
+            season = season,
+            episode = episode,
+            manualSelection = manualSelection,
+        )
+        val pluginGroupsByRepository = AppFeaturePolicy.pluginsEnabled &&
+            PluginRepository.uiState.value.groupStreamsByRepository
+        val requestKey = "$profileId::$requestToken::pluginsGrouped=$pluginGroupsByRepository"
+        val currentState = _uiState.value
+        if (
+            !forceRefresh && !recovering &&
+            activeRequestKey == requestKey &&
+            (currentState.groups.isNotEmpty() || currentState.emptyStateReason != null || currentState.isAnyLoading)
+        ) {
+            armRecovery?.invoke()
+            log.d { "Skipping stream reload for unchanged request type=$type id=$videoId" }
             return
         }
-        val target = IosLiveTvPaths.file(dir, name)
-        runCatching {
-            val written = NSString.create(string = text).writeToFile(target, true, NSUTF8StringEncoding, null)
-            check(written) { "Couldn't save Live TV file" }
-            IosLiveTvPaths.protectFile(target)
+
+        onDemandOnlyRetryJob?.cancel()
+        onDemandOnlyRetryJob = null
+        if (!recovering) onDemandOnlyRetried = false
+        val generation = loadGeneration.incrementAndGet()
+        activeRequestKey = requestKey
+        recovery.cancel()
+        armRecovery = null
+        preparationJob?.cancel()
+        activeJob?.cancel()
+        activeJob = null
+        if (!recovering) {
+            _uiState.value = StreamsUiState(
+                requestToken = requestToken,
+                isAnyLoading = true,
+            )
+        }
+        preparationJob = scope.launch {
+            prepareLoad(
+                type = type,
+                videoId = videoId,
+                parentMetaId = parentMetaId,
+                season = season,
+                episode = episode,
+                manualSelection = manualSelection,
+                forceRefresh = forceRefresh,
+                recovering = recovering,
+                requestToken = requestToken,
+                profileId = profileId,
+                generation = generation,
+            )
         }
     }
 
-    actual fun readSmallAtomic(dir: String, name: String, maxBytes: Int): String? = atomicSmallLock.withLock {
-        if (!atomicSmallAdmitted(dir, name) || maxBytes !in 1..maxAtomicSmallBytes) return@withLock null
-        val path = IosLiveTvPaths.file(dir, name)
-        if (!files.fileExistsAtPath(path) || size(dir, name) > maxBytes) return@withLock null
-        runCatching {
-            val input = IosFileInput(path)
-            val output = ByteArray(maxBytes + 1)
-            var total = 0
-            try {
-                val buffer = ByteArray(8192)
-                while (true) {
-                    val count = input.read(buffer)
-                    if (count == 0) break
-                    if (total + count > maxBytes) return@runCatching null
-                    buffer.copyInto(output, total, 0, count)
-                    total += count
+    private suspend fun prepareLoad(
+        type: String,
+        videoId: String,
+        parentMetaId: String?,
+        season: Int?,
+        episode: Int?,
+        manualSelection: Boolean,
+        forceRefresh: Boolean,
+        recovering: Boolean,
+        requestToken: String,
+        profileId: Int,
+        generation: Long,
+    ) {
+        PluginRepository.setLocalPluginSearchPaused(false)
+        val pluginUiState = if (AppFeaturePolicy.pluginsEnabled) {
+            PluginRepository.initialize()
+            PluginRepository.uiState.value
+        } else {
+            PluginsUiState(pluginsEnabled = false)
+        }
+        if (generation != loadGeneration.value || profileId != ProfileRepository.activeProfileId) return
+        val profile = profileId
+        val recoveryRevision = StreamSourceRecovery.revision.value
+        val requestKey = "$profile::$requestToken::pluginsGrouped=${pluginUiState.groupStreamsByRepository}"
+        activeRequestKey = requestKey
+        val currentState = _uiState.value
+
+        PlayerSettingsRepository.ensureLoaded()
+        val playerSettings = PlayerSettingsRepository.uiState.value
+        val debridSettings = DebridSettingsRepository.snapshot()
+        val streamBadgeRules = StreamBadgeSettingsRepository.snapshot()
+        val autoPlayMode = playerSettings.streamAutoPlayMode
+        val isAutoPlayEnabled = !recovering && !manualSelection && autoPlayMode != StreamAutoPlayMode.MANUAL &&
+            !(autoPlayMode == StreamAutoPlayMode.REGEX_MATCH &&
+                !StreamAutoPlayPolicy.isRegexSelectionConfigured(playerSettings.streamAutoPlayRegex))
+
+        // Look up persisted binge group when both settings are enabled
+        val persistedBingeGroup = if (
+            playerSettings.streamAutoPlayPreferBingeGroup &&
+            playerSettings.streamAutoPlayReuseBingeGroup
+        ) {
+            parentMetaId?.let { BingeGroupCacheRepository.get(it) }
+        } else null
+        val persistedFilename = if (persistedBingeGroup != null) {
+            parentMetaId?.let { BingeGroupCacheRepository.getFilename(it) }
+        } else null
+        val persistedInfoHash = if (persistedBingeGroup != null) {
+            parentMetaId?.let { BingeGroupCacheRepository.getInfoHash(it) }
+        } else null
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
+
+        // Enable direct auto-play flow if normal auto-play is enabled,
+        // OR if we have a persisted binge group in MANUAL mode
+        val bingeGroupDirectFlow = !recovering && !manualSelection &&
+            persistedBingeGroup != null &&
+            autoPlayMode == StreamAutoPlayMode.MANUAL
+        val isDirectAutoPlayFlow = isAutoPlayEnabled || bingeGroupDirectFlow
+
+        if (isDirectAutoPlayFlow) {
+            _uiState.value = StreamsUiState(
+                requestToken = requestToken,
+                isDirectAutoPlayFlow = true,
+                autoPlayDecided = true,
+                showDirectAutoPlayOverlay = true,
+            )
+        }
+
+        val embeddedStreams = MetaDetailsRepository.findEmbeddedStreams(videoId)
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
+        if (embeddedStreams.isNotEmpty()) {
+            log.d { "Using ${embeddedStreams.size} embedded streams for type=$type id=$videoId" }
+            val group = AddonStreamGroup(
+                addonName = embeddedStreams.first().addonName,
+                addonId = "embedded",
+                streams = embeddedStreams,
+                isLoading = false,
+            )
+            val presentedGroup = StreamBadgePresentation.apply(
+                groups = listOf(group),
+                rules = streamBadgeRules,
+            ).firstOrNull() ?: group
+            _uiState.value = StreamsUiState(
+                requestToken = requestToken,
+                groups = listOf(presentedGroup),
+                autoPlayDecided = true,
+                activeAddonIds = setOf("embedded"),
+                isAnyLoading = false,
+            )
+            return
+        }
+
+        val isNativeServerRequest = ServerStreams.isNativeRequest(videoId)
+        val serverSources = ServerStreams.sources(type, videoId, season, episode, forceRefresh) +
+            if (isNativeServerRequest) emptyList() else OnDemandStreams.sources(type, videoId, parentMetaId, season, episode)
+        val preferredGroupIds = serverSources.filter { it.preferred }.mapTo(mutableSetOf()) { it.addonId }
+        val installedAddons = if (isNativeServerRequest) emptyList() else AddonRepository.uiState.value.addons.enabledAddons()
+        val pluginScrapers = if (AppFeaturePolicy.pluginsEnabled && !isNativeServerRequest) {
+            PluginRepository.getEnabledScrapersForType(type)
+        } else {
+            emptyList()
+        }
+        val pluginProviderGroups = pluginScrapers.toPluginProviderGroups(
+            repositories = pluginUiState.repositories,
+            groupByRepository = pluginUiState.groupStreamsByRepository,
+        )
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
+
+        if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty()) {
+            _uiState.value = StreamsUiState(
+                requestToken = requestToken,
+                isAnyLoading = false,
+                emptyStateReason = StreamsEmptyStateReason.NoAddonsInstalled,
+                autoPlayDecided = true,
+            )
+            return
+        }
+
+        val streamAddons = installedAddons
+            .mapNotNull { addon ->
+                val manifest = addon.manifest ?: return@mapNotNull null
+                if (!manifest.supportsStream(type, videoId)) return@mapNotNull null
+
+                InstalledStreamAddonTarget(
+                    addonName = addon.displayTitle.ifBlank { manifest.name },
+                    addonId = addon.streamAddonInstanceId(manifest.id),
+                    manifest = manifest,
+                )
+            }
+
+        log.d { "Found ${streamAddons.size} addons for stream type=$type id=$videoId" }
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
+
+        if (streamAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty()) {
+            _uiState.value = StreamsUiState(
+                requestToken = requestToken,
+                isAnyLoading = false,
+                emptyStateReason = StreamsEmptyStateReason.NoCompatibleAddons,
+                autoPlayDecided = true,
+            )
+            return
+        }
+
+        // Initialise loading placeholders
+        val searchTargets = StreamSearchTargets(
+            type = type,
+            videoId = videoId,
+            season = season,
+            episode = episode,
+            streamAddons = streamAddons,
+            serverSources = serverSources,
+            pluginProviderGroups = pluginProviderGroups,
+        )
+        val installedAddonOrder = streamAddons.map { it.addonName }
+        val initialGroups = StreamAutoPlaySelector.orderAddonStreams(streamAddons.map { addon ->
+            AddonStreamGroup(
+                addonName = addon.addonName,
+                addonId = addon.addonId,
+                streams = emptyList(),
+                isLoading = true,
+            )
+        } + pluginProviderGroups.map { providerGroup ->
+            AddonStreamGroup(
+                addonName = providerGroup.addonName,
+                addonId = providerGroup.addonId,
+                streams = emptyList(),
+                isLoading = true,
+            )
+        } + serverSources.map { it.loadingGroup() }, installedAddonOrder, preferredGroupIds)
+            .let { if (recovering) it.recoveringGroups(currentState) else it }
+        val isInitiallyLoading = initialGroups.any { it.isLoading }
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
+        _uiState.value = if (recovering) currentState.copy(
+            groups = initialGroups,
+            isAnyLoading = isInitiallyLoading,
+            emptyStateReason = null,
+            autoPlayStream = null,
+            autoPlayCandidates = emptyList(),
+            isDirectAutoPlayFlow = false,
+            showDirectAutoPlayOverlay = false,
+        ) else StreamsUiState(
+            requestToken = requestToken,
+            groups = initialGroups,
+            activeAddonIds = initialGroups.map { it.addonId }.toSet(),
+            isAnyLoading = isInitiallyLoading,
+            emptyStateReason = null,
+            isDirectAutoPlayFlow = isDirectAutoPlayFlow,
+            autoPlayDecided = true,
+            showDirectAutoPlayOverlay = isDirectAutoPlayFlow,
+        )
+
+        if (generation != loadGeneration.value || profile != ProfileRepository.activeProfileId) return
+        activeJob = scope.launch {
+            val pluginRemainingByAddonId = pluginProviderGroups
+                .associate { it.addonId to it.scrapers.size }
+                .toMutableMap()
+            val pluginFirstErrorByAddonId = mutableMapOf<String, String>()
+                pluginProviderGroups.sumOf { it.scrapers.size } +
+                serverSources.size
+
+            val installedAddonNames = installedAddonOrder.toSet()
+            val installedAddonIds = streamAddons.map { it.addonId }.toSet()
+            var autoSelectTriggered = false
+            var timeoutElapsed = false
+            fun evaluateAutoPlay(bingeGroupOnly: Boolean = false): StreamAutoPlayEvaluation =
+                StreamAutoPlaySelector.evaluateAutoPlayStream(
+                    streams = _uiState.value.groups.flatMap { it.streams },
+                    mode = autoPlayMode,
+                    regexPattern = playerSettings.streamAutoPlayRegex,
+                    source = playerSettings.streamAutoPlaySource,
+                    installedAddonNames = installedAddonNames,
+                    selectedAddons = playerSettings.streamAutoPlaySelectedAddons,
+                    selectedPlugins = playerSettings.streamAutoPlaySelectedPlugins,
+                    preferredBingeGroup = persistedBingeGroup,
+                    preferBingeGroupInSelection = persistedBingeGroup != null,
+                    bingeGroupOnly = bingeGroupOnly,
+                    debridEnabled = debridSettings.canResolvePlayableLinks,
+                    activeResolverProviderId = debridSettings.activeResolverProviderId,
+                )
+
+            fun settleAutoPlay(evaluation: StreamAutoPlayEvaluation) {
+                if (autoSelectTriggered) return
+                autoSelectTriggered = true
+                _uiState.update { current ->
+                    if (evaluation.stream == null) {
+                        current.copy(
+                            autoPlayStream = null,
+                            autoPlayCandidates = emptyList(),
+                            isDirectAutoPlayFlow = false,
+                            showDirectAutoPlayOverlay = false,
+                        )
+                    } else {
+                        current.copy(
+                            autoPlayStream = evaluation.stream,
+                            autoPlayCandidates = evaluation.readyStreams,
+                        )
+                    }
                 }
-            } finally {
-                input.close()
             }
-            output.decodeToString(0, total, throwOnInvalidSequence = true)
-        }.getOrNull()
-    }
 
-    actual fun writeSmallAtomic(dir: String, name: String, text: String, canCommit: () -> Boolean): Boolean = atomicSmallLock.withLock {
-        if (!atomicSmallAdmitted(dir, name)) return@withLock false
-        val bytes = runCatching { text.encodeToByteArray() }.getOrNull()
-            ?.takeIf { it.size <= maxAtomicSmallBytes } ?: return@withLock false
-        val target = IosLiveTvPaths.file(dir, name)
-        val staged = "$target.atomic.tmp"
-        deletePath(staged)
-        var output: IosFileOutput? = null
-        try {
-            if (!canCommit()) return@withLock false
-            output = IosFileOutput(staged)
-            output.write(bytes)
-            output.sync()
-            output.close()
-            output = null
-            IosLiveTvPaths.protectFile(staged)
-            if (!canCommit() || rename(staged, target) != 0) return@withLock false
-            size(dir, name) == bytes.size.toLong() && readSmallAtomic(dir, name, maxAtomicSmallBytes) == text
-        } catch (_: Throwable) {
-            false
-        } finally {
-            output?.let { runCatching { it.close() } }
-            deletePath(staged)
-        }
-    }
+            fun updateAutoPlayAfterStreamsChanged() {
+                if (!isDirectAutoPlayFlow || autoSelectTriggered) return
 
-    actual val deviceName: String
-        get() = UIDevice.currentDevice.model.takeIf { it.isNotBlank() } ?: "iPhone"
+                // Try binge group + filename first (most precise), then infoHash
+                if (persistedBingeGroup != null && !timeoutElapsed) {
+                    val allStreams = _uiState.value.groups.flatMap { it.streams }
+                    // Filename match
+                    if (persistedFilename != null) {
+                        val nextFilename = run {
+                            val extracted = FilenameEpisodeMatcher.extractSeasonEpisode(persistedFilename)
+                            if (extracted != null) {
+                                FilenameEpisodeMatcher.buildNextFilename(
+                                    persistedFilename, extracted.first, extracted.second, season, episode ?: 0
+                                ) ?: persistedFilename
+                            } else persistedFilename
+                        }
+                        val bingeAndFilename = allStreams.firstOrNull { stream ->
+                            stream.behaviorHints.bingeGroup == persistedBingeGroup &&
+                                FilenameEpisodeMatcher.matches(stream.behaviorHints.filename, nextFilename)
+                        }
+                        if (bingeAndFilename != null) {
+                            settleAutoPlay(StreamAutoPlayEvaluation(bingeAndFilename, allStreams))
+                            return
+                        }
+                    }
+                    // InfoHash match (fallback when filename didn't match or was null)
+                    if (persistedInfoHash != null) {
+                        val bingeAndInfoHash = allStreams.firstOrNull { stream ->
+                            stream.behaviorHints.bingeGroup == persistedBingeGroup &&
+                                stream.infoHash?.equals(persistedInfoHash, ignoreCase = true) == true
+                        }
+                        if (bingeAndInfoHash != null) {
+                            settleAutoPlay(StreamAutoPlayEvaluation(bingeAndInfoHash, allStreams))
+                            return
+                        }
+                    }
+                }
 
-    private fun sameDecoded(leftPath: String, rightPath: String): Boolean = runCatching {
-        val left = IosDecodedFileInput(leftPath)
-        val right = IosDecodedFileInput(rightPath)
-        try {
-            val a = ByteArray(IO_CHUNK)
-            val b = ByteArray(IO_CHUNK)
-            while (true) {
-                val an = left.read(a)
-                val bn = right.read(b)
-                if (an != bn) return@runCatching false
-                if (an < 0) return@runCatching true
-                for (index in 0 until an) if (a[index] != b[index]) return@runCatching false
+                val earlyEvaluation = when {
+                    timeoutElapsed -> evaluateAutoPlay()
+                    persistedBingeGroup != null -> evaluateAutoPlay(bingeGroupOnly = true)
+                    else -> null
+                }
+                if (earlyEvaluation?.stream != null) {
+                    settleAutoPlay(earlyEvaluation)
+                    return
+                }
+
+                if (
+                    _uiState.value.groups.areAutoPlaySourcesLoaded(
+                        source = playerSettings.streamAutoPlaySource,
+                        installedAddonIds = installedAddonIds,
+                    )
+                ) {
+                    settleAutoPlay(evaluateAutoPlay())
+                }
             }
-            false
-        } finally {
-            left.close()
-            right.close()
+
+            fun presentStreamGroup(group: AddonStreamGroup): AddonStreamGroup {
+                val badgeGroup = StreamBadgePresentation.apply(
+                    groups = listOf(group),
+                    rules = streamBadgeRules,
+                ).firstOrNull() ?: group
+                return DebridStreamPresentation.apply(
+                    groups = listOf(badgeGroup),
+                    settings = debridSettings,
+                ).firstOrNull() ?: badgeGroup
+            }
+
+            fun publishAddonGroup(group: AddonStreamGroup) {
+                _uiState.update { current ->
+                    val updated = StreamAutoPlaySelector.orderAddonStreams(
+                        groups = current.groups.map { currentGroup ->
+                            if (currentGroup.addonId == group.addonId) group else currentGroup
+                        },
+                        installedOrder = installedAddonOrder,
+                        preferredGroupIds = preferredGroupIds,
+                    )
+                    val anyLoading = updated.any { it.isLoading }
+                    current.copy(
+                        groups = updated,
+                        isAnyLoading = anyLoading,
+                        emptyStateReason = updated.toEmptyStateReason(anyLoading),
+                    )
+                }
+                updateAutoPlayAfterStreamsChanged()
+            }
+
+            updateAutoPlayAfterStreamsChanged()
+
+            val timeoutJob = if (isDirectAutoPlayFlow) {
+                val timeoutSeconds = playerSettings.streamAutoPlayTimeoutSeconds
+                val isUnlimitedTimeout = timeoutSeconds == Int.MAX_VALUE
+                // Timeout semantics:
+                // - 0 (instant): timeoutElapsed immediately, full select on each response
+                // - 1-30 (bounded): wait the configured delay, then full select
+                // - unlimited (Int.MAX_VALUE): timeoutElapsed immediately, full select on each response,
+                //   with 60s hard fallback to stream picker
+                if (timeoutSeconds <= 0 || isUnlimitedTimeout) {
+                    timeoutElapsed = true
+                    // For unlimited: launch a hard 60s fallback to dismiss overlay
+                    if (isUnlimitedTimeout) {
+                        launch {
+                            delay(60_000L)
+                            if (!autoSelectTriggered) {
+                                settleAutoPlay(evaluateAutoPlay())
+                            }
+                        }
+                    } else {
+                        null
+                    }
+                } else {
+                    // Bounded timeout (1-30s)
+                    launch {
+                        delay(timeoutSeconds * 1_000L)
+                        timeoutElapsed = true
+                        if (!autoSelectTriggered) {
+                            val allStreams = _uiState.value.groups.flatMap { it.streams }
+                            if (allStreams.isNotEmpty()) {
+                                val evaluation = evaluateAutoPlay()
+                                if (evaluation.stream != null || !evaluation.hasPendingDebridCandidate) {
+                                    settleAutoPlay(evaluation)
+                                }
+                            }
+                        }
+                    }
+                }
+            } else {
+                null
+            }
+
+            StreamSearchSessions.search(
+                profileId = profile,
+                targets = searchTargets,
+                forceRefresh = forceRefresh,
+            ).collect { completion ->
+                if (activeRequestKey != requestKey || ProfileRepository.activeProfileId != profile) return@collect
+                when (completion) {
+                    is StreamLoadCompletion.Addon -> {
+                        val result = completion.group
+                        if (!recovering || !completion.reused) publishAddonGroup(presentStreamGroup(result))
+                    }
+
+                    is StreamLoadCompletion.PluginScraper -> {
+                        val remaining = (pluginRemainingByAddonId[completion.addonId] ?: 1) - 1
+                        pluginRemainingByAddonId[completion.addonId] = remaining.coerceAtLeast(0)
+                        if (!completion.error.isNullOrBlank() && pluginFirstErrorByAddonId[completion.addonId].isNullOrBlank()) {
+                            pluginFirstErrorByAddonId[completion.addonId] = completion.error
+                        }
+
+                        _uiState.update { current ->
+                            val updated = StreamAutoPlaySelector.orderAddonStreams(
+                                groups = current.groups.map { group ->
+                                    if (group.addonId != completion.addonId) {
+                                        group
+                                    } else {
+                                        val mergedStreams = if (completion.streams.isEmpty() || (recovering && completion.reused)) {
+                                            group.streams
+                                        } else {
+                                            (group.streams + completion.streams).sortedForGroupedDisplay()
+                                        }
+                                        val stillLoading = remaining > 0
+                                        val finalError = if (mergedStreams.isEmpty() && !stillLoading) {
+                                            pluginFirstErrorByAddonId[completion.addonId]
+                                        } else {
+                                            null
+                                        }
+                                        group.copy(
+                                            streams = mergedStreams,
+                                            isLoading = stillLoading,
+                                            error = finalError,
+                                        )
+                                    }
+                                },
+                                installedOrder = installedAddonOrder,
+                                preferredGroupIds = preferredGroupIds,
+                            )
+                            val anyLoading = updated.any { it.isLoading }
+                            current.copy(
+                                groups = updated,
+                                isAnyLoading = anyLoading,
+                                emptyStateReason = updated.toEmptyStateReason(anyLoading),
+                            )
+                        }
+                        updateAutoPlayAfterStreamsChanged()
+                    }
+
+                }
+            }
+
+            // A search dropped before it finished leaves its remaining sources without a result.
+            _uiState.update { it.withoutPendingGroups() }
+
+            launch {
+                DirectDebridStreamPreparer.prepare(
+                    streams = _uiState.value.groups
+                        .filter { it.addonId in installedAddonIds }
+                        .flatMap { it.streams },
+                    season = season,
+                    episode = episode,
+                    playerSettings = playerSettings,
+                    installedAddonNames = installedAddonNames,
+                ) { original, prepared ->
+                    _uiState.update { current ->
+                        current.copy(
+                            groups = DirectDebridStreamPreparer.replacePreparedStream(
+                                groups = current.groups,
+                                original = original,
+                                prepared = prepared,
+                                eligibleGroupIds = installedAddonIds,
+                            ),
+                        )
+                    }
+                    updateAutoPlayAfterStreamsChanged()
+                }
+            }
+
+            if (isDirectAutoPlayFlow && !autoSelectTriggered) {
+                settleAutoPlay(evaluateAutoPlay())
+            }
+            timeoutJob?.cancel()
+            noteOnDemandOnly(requestKey) {
+                load(type, videoId, parentMetaId, season, episode, manualSelection, forceRefresh = false, recovering = true)
+            }
         }
-    }.getOrDefault(false)
-
-    private fun notAPlaylist(bytes: ByteArray, count: Int): String? {
-        if (count == 0) return null
-        val text = bytes.decodeToString(0, count)
-        if (text.contains("#EXTM3U", ignoreCase = true) || text.contains("#EXTINF", ignoreCase = true)) return null
-        val binary = (0 until minOf(count, 1024)).any {
-            val value = bytes[it].toInt() and 0xff
-            value == 0 || value < 0x09
+        val request = ActiveStreamRecovery.Request(profile, checkNotNull(activeJob), recoveryRevision,
+            hasFailures = { _uiState.value.hasSourceFailures() || StreamSearchSessions.hasFailures(profile, searchTargets) },
+            retry = { load(type, videoId, parentMetaId, season, episode, manualSelection, forceRefresh = false, recovering = true) })
+        armRecovery = {
+            if (activeRequestKey == requestKey && ProfileRepository.activeProfileId == profile) recovery.watch(request)
         }
-        if (binary) return "a video or other file"
-        if (text.trimStart('\uFEFF', ' ', '\t', '\r', '\n').startsWith("<")) return "a web page"
-        return null
+        armRecovery?.invoke()
     }
 
-    private fun utf8Chunks(input: IosDecodedFileInput): Sequence<String> = sequence {
-        val readBuffer = ByteArray(256 * 1024)
-        var carry = ByteArray(0)
-        while (true) {
-            val count = input.read(readBuffer)
-            if (count < 0) break
-            if (count == 0) continue
-            val bytes = ByteArray(carry.size + count)
-            carry.copyInto(bytes)
-            readBuffer.copyInto(bytes, carry.size, 0, count)
-            val complete = completeUtf8Length(bytes)
-            if (complete > 0) yield(bytes.decodeToString(0, complete))
-            carry = bytes.copyOfRange(complete, bytes.size)
+    /** Briefly retry add-ons when they failed and On Demand is the only source with results. */
+    private fun noteOnDemandOnly(requestKey: String, retry: () -> Unit) {
+        val state = _uiState.value
+        val withStreams = state.groups.filter { it.streams.isNotEmpty() }
+        val onlyOnDemand = withStreams.isNotEmpty() && withStreams.all { it.addonId == OnDemandStreams.GROUP_ID }
+        val addonsFailed = state.groups.any { it.addonId != OnDemandStreams.GROUP_ID && !it.error.isNullOrBlank() }
+        if (!onlyOnDemand || !addonsFailed) {
+            if (state.sourceNotice != null) _uiState.update { it.copy(sourceNotice = null) }
+            return
         }
-        if (carry.isNotEmpty()) yield(carry.decodeToString())
-    }
-
-    private fun completeUtf8Length(bytes: ByteArray): Int {
-        if (bytes.isEmpty()) return 0
-        var lead = bytes.lastIndex
-        while (lead >= 0 && (bytes[lead].toInt() and 0xc0) == 0x80) lead--
-        if (lead < 0) return bytes.size
-        val first = bytes[lead].toInt() and 0xff
-        val expected = when {
-            first < 0x80 -> 1
-            first in 0xc2..0xdf -> 2
-            first in 0xe0..0xef -> 3
-            first in 0xf0..0xf4 -> 4
-            else -> 1
+        if (onDemandOnlyRetried) {
+            _uiState.update { it.copy(sourceNotice = StreamsSourceNotice.AddonsFailed) }
+            return
         }
-        return if (bytes.size - lead < expected) lead else bytes.size
+        onDemandOnlyRetried = true
+        _uiState.update { it.copy(sourceNotice = StreamsSourceNotice.AddonsRetrying) }
+        onDemandOnlyRetryJob = scope.launch {
+            delay(3_000L)
+            if (activeRequestKey == requestKey) retry()
+        }
     }
 
-    private fun publishFile(staged: String, target: String) {
-        val result = rename(staged, target)
-        check(result == 0) { "Couldn't publish Live TV file" }
+    fun selectFilter(addonId: String?) {
+        _uiState.update { it.copy(selectedFilter = addonId) }
     }
 
-    private fun touch(path: String) {
-        files.setAttributes(mapOf("NSFileModificationDate" to NSDate()), ofItemAtPath = path, error = null)
+    fun consumeAutoPlay() {
+        recovery.cancel()
+        armRecovery = null
+        activeRequestKey = null
+        _uiState.update {
+            it.copy(
+                autoPlayStream = null,
+                autoPlayCandidates = emptyList(),
+                isDirectAutoPlayFlow = false,
+                showDirectAutoPlayOverlay = false,
+            )
+        }
     }
 
-    private fun deletePath(path: String) {
-        runCatching { files.removeItemAtPath(path, error = null) }
+    fun skipAutoPlayStream(stream: StreamItem): Boolean {
+        var hasNext = false
+        _uiState.update { current ->
+            val failedIndex = current.autoPlayCandidates.indexOf(stream)
+            val remaining = if (failedIndex >= 0) {
+                current.autoPlayCandidates.drop(failedIndex + 1)
+            } else {
+                current.autoPlayCandidates.drop(1)
+            }
+            hasNext = remaining.isNotEmpty()
+            current.copy(
+                autoPlayStream = remaining.firstOrNull(),
+                autoPlayCandidates = remaining,
+                isDirectAutoPlayFlow = remaining.isNotEmpty(),
+                showDirectAutoPlayOverlay = remaining.isNotEmpty(),
+                overlayMessage = null,
+            )
+        }
+        return hasNext
     }
 
-    private fun atomicSmallAdmitted(dir: String, name: String): Boolean =
-        dir == LiveTvDirs.STATE && name in atomicSmallNames
-}
+    fun cancelLoading() {
+        loadGeneration.incrementAndGet()
+        onDemandOnlyRetryJob?.cancel()
+        onDemandOnlyRetryJob = null
+        preparationJob?.cancel()
+        preparationJob = null
+        recovery.cancel()
+        PluginRepository.setLocalPluginSearchPaused(true)
+        activeJob?.cancel()
+        activeJob = null
+        _uiState.update { current ->
+            if (!current.isAnyLoading && current.groups.none { it.isLoading }) {
+                current
+            } else {
+                val updatedGroups = current.groups.map { group ->
+                    if (group.isLoading) group.copy(isLoading = false) else group
+                }
+                current.copy(
+                    groups = updatedGroups,
+                    isAnyLoading = false,
+                    emptyStateReason = if (updatedGroups.isEmpty()) {
+                        current.emptyStateReason
+                    } else {
+                        updatedGroups.toEmptyStateReason(anyLoading = false)
+                    },
+                )
+            }
+        }
+    }
 
-private inline fun <T> NSRecursiveLock.withLock(block: () -> T): T {
-    lock()
-    return try {
-        block()
-    } finally {
-        unlock()
+    fun clear() {
+        loadGeneration.incrementAndGet()
+        onDemandOnlyRetryJob?.cancel()
+        onDemandOnlyRetryJob = null
+        preparationJob?.cancel()
+        preparationJob = null
+        recovery.cancel()
+        armRecovery = null
+        PluginRepository.setLocalPluginSearchPaused(true)
+        activeJob?.cancel()
+        activeJob = null
+        activeRequestKey = null
+        _uiState.value = StreamsUiState()
+    }
+
+    fun setOverlayVisible(visible: Boolean, message: String? = null) {
+        _uiState.update { it.copy(showDirectAutoPlayOverlay = visible, overlayMessage = message) }
     }
 }

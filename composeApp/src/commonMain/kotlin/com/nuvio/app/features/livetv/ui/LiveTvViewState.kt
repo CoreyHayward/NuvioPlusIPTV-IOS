@@ -31,6 +31,8 @@ internal data class LiveTvListState(
     /** Every channel that isn't hidden, sorted, for search and the guide. */
     val visible: List<LiveChannel> = emptyList(),
     val favoriteKeys: Set<String> = emptySet(),
+    /** Your favorites in your order, also those whose own group is hidden (for Home's row). */
+    val favorites: List<LiveChannel> = emptyList(),
     val customGroups: List<CustomGroup> = emptyList(),
     val hasSources: Boolean = false,
     /** Groups that need the parental PIN right now (their channels are left out of every list). */
@@ -140,14 +142,15 @@ internal object LiveTvViewState {
                 .forEach { c -> if (locked(c.groupId, c.group)) out += c.groupId }
             out
         }
+        fun lockedGroup(id: String?) = id != null && (id in lockedIds || id in hiddenLocked)
         val favorites = user.favorites.mapNotNull { k ->
+            if (k in user.hiddenChannels) return@mapNotNull null
             if (ChannelPlacement.isPlacement(k)) {
                 val base = pool[ChannelPlacement.baseKeyOf(k)] ?: return@mapNotNull null
-                val g = ChannelPlacement.groupOf(k)
-                // A locked (parental) or hidden home group still keeps its channels out, copy spots included.
-                if (k in user.hiddenChannels || g in user.hiddenGroups || g in lockedIds || base.groupId in lockedIds || base.groupId in user.hiddenGroups) null
+                if (lockedGroup(ChannelPlacement.groupOf(k)) || lockedGroup(base.groupId) || base.key in user.hiddenChannels) null
                 else placedChannel(base, k, user)
-            } else byKey[k]
+            } else byKey[k] ?: pool[k]?.takeIf { !lockedGroup(it.groupId) }
+        }
         }
         // Adult channels never show in Recently watched.
         val recent = user.recent.mapNotNull { byKey[it] }.filterNot { ParentalControls.isAdultChannel(it) }
@@ -169,7 +172,8 @@ internal object LiveTvViewState {
 
         val sections = ArrayList<LiveGroupSection>()
         if (s.showFavoritesGroup && favorites.isNotEmpty()) {
-            sections += LiveGroupSection(ChannelGroup(ChannelGroup.FAVORITES, "Favorites", favorites.size, special = true), sorted(favorites))
+            // Favorites always show in your own order — if you move a channel, it moves.
+            sections += LiveGroupSection(ChannelGroup(ChannelGroup.FAVORITES, "Favorites", favorites.size, special = true), favorites)
         }
         if (s.showRecentGroup && recent.isNotEmpty()) {
             sections += LiveGroupSection(ChannelGroup(ChannelGroup.RECENT, "Recently watched", recent.size, special = true), recent)
@@ -179,11 +183,13 @@ internal object LiveTvViewState {
         val custom = user.customGroups.filter { it.id !in user.hiddenGroups }
         custom.forEach { g ->
             if (g.id in lockedIds) { regular += LiveGroupSection(ChannelGroup(g.id, g.name, 0, locked = true), emptyList()); return@forEach }
-            val list = sorted(g.channelKeys.mapNotNull { spot ->
+            // Your own groups keep your order too, so Move up/down always shows.
+            val list = g.channelKeys.mapNotNull { spot ->
                 pool[ChannelPlacement.baseKeyOf(spot)]
                     ?.takeIf { it.groupId !in lockedIds && it.groupId !in hiddenLocked }
                     ?.let { placedChannel(it, spot, user) }
-            }.filter { it.key !in user.hiddenChannels })
+            }.filter { it.key !in user.hiddenChannels }
+
             regular += LiveGroupSection(ChannelGroup(g.id, g.name, list.size), list)
         }
         // Locked playlist groups keep their place in the list, with nothing inside until unlocked.
@@ -256,6 +262,7 @@ internal object LiveTvViewState {
             // Adult channels stay out of search while adult content is locked.
             visible = sorted(if (parental && s.lockAdultContent) visible.filterNot { ParentalControls.isAdultChannel(it) } else visible),
             favoriteKeys = user.favorites.toHashSet(),
+            favorites = favorites,
             customGroups = custom,
             hasSources = hasSources,
             lockedGroupIds = lockedIds,

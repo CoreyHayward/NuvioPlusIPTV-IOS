@@ -2770,4 +2770,76 @@
     <string name="livetv_calendar_phone_plans_write_failed">Não foi possível salvar a tarefa; plano mantido</string>
     <string name="livetv_playlist_rename_error">Não foi possível renomear esta playlist. Tente de novo.</string>
     <string name="settings_playback_night_mode">Modo noturno</string>
+    <string name="compose_player_night_mode">Modo noturno</string>
+
+    <string name="downloads_delete_message">Isso libera %1$s neste dispositivo.</string>
+
+    <string name="downloads_delete_title">Excluir %1$s?</string>
+
+    <string name="downloads_downloading_count">%1$d baixando</string>
+
+    <string name="downloads_empty_message">Mantenha uma fonte pressionada e escolha Baixar arquivo para assistir offline.</string>
+
+    <string name="downloads_pause_all">Pausar todos</string>
+
+    <string name="downloads_resume_all">Retomar todos</string>
+
+    <string name="downloads_section_downloaded">Baixados</string>
+
+    <string name="downloads_speed">%1$s/s</string>
+
+    <string name="downloads_watched_count">%1$d assistidos</string>
+
+    <string name="settings_playback_night_mode_description">Realça diálogos e sons baixos para você manter o volume reduzido. Funciona com o ExoPlayer.</string>
+
+    <string name="settings_playback_night_mode_off">Desligado</string>
+
+    <string name="settings_playback_night_mode_light">Leve</string>
+
+    <string name="settings_playback_night_mode_light_desc">Realce suave, até +6 dB</string>
+
+    <string name="settings_playback_night_mode_medium">Médio</string>
+
+    <string name="settings_playback_night_mode_medium_desc">Diálogo bem realçado, até +10 dB</string>
+
+    <string name="settings_playback_night_mode_strong">Forte</string>
+
+    <string name="settings_playback_night_mode_strong_desc">Até +15 dB, para assistir de madrugada com volume baixo</string>
+
+    <string name="settings_p2p_cache_memory_only_description">Os dados do torrent ficam na RAM e nunca são gravados no armazenamento. Voltar no vídeo baixa de novo.</string>
+
+    <string name="settings_p2p_cache_memory_only">Somente na memória</string>
+
+    <string name="subtitle_customize_ass">Personalizar estilo ASS/SSA</string>
+
+    <string name="player_android_libmpv_output_gpu_next_desc">Renderer libmpv moderno com processamento de maior qualidade.</string>
+
+    <string name="player_android_libmpv_output_gpu_desc">Renderer de compatibilidade para dispositivos com problemas com GPU next.</string>
+
+    <string name="subtitle_outline_width">Espessura do contorno</string>
+
+    <string name="library_watched_filter_unwatched">Não assistidos</string>
+
+    <string name="library_filter_watched">Assistidos</string>
+
+    <string name="library_filter_year">Ano</string>
+
+    <string name="library_watched_filter_watched">Assistidos</string>
+
+    <string name="addons_tracking_consent_body">%1$s é um addon de rastreamento. O Nuvio enviará sua atividade: o que você reproduz, pausa e para, com a posição de reprodução; o que adiciona ou remove da sua biblioteca; e o que marca como assistido ou não assistido. Esses dados saem do Nuvio e são tratados pelo desenvolvedor do addon e pelo serviço ao qual ele se conecta.</string>
+
+    <string name="addons_tracking_consent_title">Addon de rastreamento</string>
+
+    <string name="library_filter_genre">Gênero</string>
+
+    <string name="library_type_all">Todos</string>
+
+    <string name="addons_tracking_consent_checkbox">Concordo em compartilhar minha atividade de reprodução e minha biblioteca com este addon</string>
+
+    <string name="library_watched_filter_all">Todos</string>
+
+    <string name="streams_notice_addons_retrying">Os add-ons não responderam, então só On Demand está aparecendo. Tentando de novo…</string>
+
+    <string name="streams_notice_addons_failed">Os add-ons não responderam, então só On Demand está aparecendo. Aperte Atualizar para tentar de novo.</string>
+
 </resources>

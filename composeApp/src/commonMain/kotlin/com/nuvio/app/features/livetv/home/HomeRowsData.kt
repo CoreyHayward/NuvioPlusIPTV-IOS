@@ -81,6 +81,7 @@ internal object HomeLiveRowsData {
                 ChannelGroup.FAVORITES -> user.favorites.mapNotNull { k ->
                     byKey[ChannelPlacement.baseKeyOf(k)]?.let { placedChannel(it, k, user) }
                 }
+
                 ChannelGroup.RECENT -> user.recent.mapNotNull { byKey[it] }.filterNot { ParentalControls.isAdultChannel(it) }
                 else -> emptyList()
             })
