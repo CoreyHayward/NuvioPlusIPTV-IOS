@@ -73,7 +73,7 @@ jobs:
           SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
           MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
           CM_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
-          CM_APP_ID: ${{ vars.CODEMAGIC_APP_ID }}
+          CM_APP_ID: ${{ vars.CODEMAGIC_APP_ID || secrets.CODEMAGIC_APP_ID }}
           BUILD_BRANCH: ${{ inputs.branch }}
           IOS_CONFIGURATION: ${{ inputs.configuration }}
         working-directory: build-source
