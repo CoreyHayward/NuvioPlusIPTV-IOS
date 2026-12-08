@@ -36,7 +36,7 @@ def request(path, payload=None):
 
 build_id = None
 terminal = False
-def cancel(*_):
+def cancel_remote():
     if build_id and not terminal:
         try:
             req = urllib.request.Request(API + f"/api/v3/builds/{build_id}/cancel", data=b"",
@@ -44,6 +44,8 @@ def cancel(*_):
             urllib.request.urlopen(req, timeout=20).close()
         except Exception:
             print("Could not cancel remote build; check Codemagic dashboard.", file=sys.stderr)
+def cancel(*_):
+    cancel_remote()
     raise SystemExit(1)
 signal.signal(signal.SIGTERM, cancel)
 signal.signal(signal.SIGINT, cancel)
@@ -104,4 +106,4 @@ try:
     print(f"Verified IPA: {name}")
 finally:
     if build_id and not terminal:
-        cancel()
+        cancel_remote()
