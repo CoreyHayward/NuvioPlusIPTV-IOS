@@ -6,8 +6,6 @@ workflows:
     environment:
       xcode: "27.1"
       java: "17"
-      groups:
-        - nuvio_ios
       vars:
         NUVIO_IOS_DISTRIBUTION: full
         IOS_CONFIGURATION: Release
