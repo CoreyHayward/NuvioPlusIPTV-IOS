@@ -5,6 +5,7 @@ on:
       - codex/ios-wireguard-prototype
     paths:
       - .github/workflows/codemagic-one-time-test.yml
+      - codemagic.yaml
 permissions:
   contents: read
 concurrency:

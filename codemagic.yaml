@@ -77,6 +77,20 @@ workflows:
           set -euo pipefail
           ./scripts/prepare-ios-dependencies.sh
           xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp
+      - name: Install pinned Go 1.27.3
+        script: |
+          set -euo pipefail
+          toolchain_dir="$CM_BUILD_DIR/.codemagic-toolchains/go1.27.3"
+          archive="$CM_BUILD_DIR/.codemagic-toolchains/go1.27.3.darwin-arm64.tar.gz"
+          mkdir -p "$toolchain_dir"
+          curl -fsSL "https://go.dev/dl/go1.27.3.darwin-arm64.tar.gz" -o "$archive"
+          echo "dd3908cf20959d798c1e06ebe5b72213f0505ce01373b40ce3110975a6cd99c2  $archive" | shasum -a 256 -c -
+          tar -xzf "$archive" -C "$toolchain_dir"
+          go_root="$toolchain_dir/go"
+          echo "PATH=$go_root/bin:$PATH" >> "$CM_ENV"
+          echo "GOROOT=$go_root" >> "$CM_ENV"
+          test "$("$go_root/bin/go" env GOVERSION)" = "go1.27.3"
+          "$go_root/bin/go" version
       - name: Build unsigned app
         script: |
           export NUVIO_SUPABASE_URL="${NUVIO_BACKEND_URL:-}"
