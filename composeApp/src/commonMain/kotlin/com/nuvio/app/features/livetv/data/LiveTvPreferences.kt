@@ -264,6 +264,8 @@ internal object LiveTvKeys {
     const val vodSorts = "vod_sorts"
     const val vodTidy = "vod_tidy"
     const val vodTidyHidden = "vod_tidy_hidden"
+    /** On Demand titles taken off Home's On Demand rows (their uids); they stay in On Demand. */
+    const val vodHiddenHome = "vod_hidden_home"
     const val homeRowEnabled = "home_row_enabled"
     const val homeRowHiddenProfiles = "home_row_hidden_profiles"
     const val homeRowAboveContinueWatching = "home_row_above_cw"
@@ -809,7 +811,7 @@ internal open class LiveTvPreferencesStore {
     )
     private val personalSetKeys: List<String> = listOf(
         LiveTvKeys.hiddenChannels, LiveTvKeys.hiddenGroups, LiveTvKeys.vodHiddenCategories,
-        LiveTvKeys.favoriteGroups, LiveTvKeys.hiddenPlaylists, LiveTvKeys.vodTidyHidden
+        LiveTvKeys.favoriteGroups, LiveTvKeys.hiddenPlaylists, LiveTvKeys.vodTidyHidden, LiveTvKeys.vodHiddenHome
     )
 
     /**
@@ -842,7 +844,7 @@ internal open class LiveTvPreferencesStore {
     /** The choices matched profiles share (the same list as the TV app). */
     private val matchedKeys: Set<String> = setOf(
         LiveTvKeys.favorites, LiveTvKeys.groupOrder, LiveTvKeys.customGroups, LiveTvKeys.channelOrder,
-        LiveTvKeys.channelCopies, LiveTvKeys.vodGroupOrder, LiveTvKeys.vodSorts, LiveTvKeys.vodTidy, LiveTvKeys.vodTidyHidden, LiveTvKeys.sportsMine, LiveTvKeys.homeRows,
+        LiveTvKeys.channelCopies, LiveTvKeys.vodGroupOrder, LiveTvKeys.vodSorts, LiveTvKeys.vodTidy, LiveTvKeys.vodTidyHidden, LiveTvKeys.vodHiddenHome, LiveTvKeys.sportsMine, LiveTvKeys.homeRows,
         LiveTvKeys.hiddenChannels, LiveTvKeys.hiddenGroups, LiveTvKeys.vodHiddenCategories,
         LiveTvKeys.favoriteGroups, LiveTvKeys.hiddenPlaylists,
         LiveTvKeys.calendarFollows, LiveTvKeys.calendarHiddenShows
@@ -1582,6 +1584,7 @@ internal open class LiveTvPreferencesStore {
             vodSorts = LiveTvCodec.decodeStringMap(p.str(LiveTvKeys.vodSorts)),
             vodTidy = p.str(LiveTvKeys.vodTidy) == "1",
             vodTidyHidden = p.strSet(LiveTvKeys.vodTidyHidden) ?: emptySet(),
+            vodHiddenHome = p.strSet(LiveTvKeys.vodHiddenHome) ?: emptySet(),
         )
     }
 
@@ -2302,6 +2305,11 @@ internal open class LiveTvPreferencesStore {
     /** Manage VOD Groups: which groups show, their order and names, saved together (Done). */
     fun setVodTidy(on: Boolean) = edit { p ->
         if (on) p[my(LiveTvKeys.vodTidy)] = "1" else p.remove(my(LiveTvKeys.vodTidy))
+    }
+
+    /** Home's "Remove from Home" on an On Demand card: the title stops showing on Home (it stays in On Demand). */
+    fun hideVodOnHome(uid: String) = edit { p ->
+        p[my(LiveTvKeys.vodHiddenHome)] = (p.strSet(my(LiveTvKeys.vodHiddenHome)) ?: emptySet()) + uid
     }
 
     fun setVodTidyHidden(hidden: Set<String>) = edit { p ->
