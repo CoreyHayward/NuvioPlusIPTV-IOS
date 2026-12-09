@@ -11,6 +11,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 - Channels matched by hand (Assign EPG) to another playlist's built-in guide now keep that guide when syncing between the TV and phone apps
 - DRM channels from playlists added before the update now play (each playlist is read once more after updating); quoted User-Agent lines are read correctly
+- Backups now find copies of a channel even when playlists space its name differently (e.g. "itv1" and "itv 1"); also used for series recording backup channels
 
 ## Recordings
 - Series recordings: if catch-up keeps failing on the series' playlist, the episode is saved from the same channel in your other playlists (Backup channels in the series sheet: Automatic, Off, or untick copies)
