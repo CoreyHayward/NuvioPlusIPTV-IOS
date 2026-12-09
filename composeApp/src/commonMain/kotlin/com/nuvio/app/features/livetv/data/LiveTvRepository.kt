@@ -1192,7 +1192,10 @@ internal object LiveTvRepository {
             "${LiveTvFiles.size(LiveTvDirs.PLAYLISTS, f)}:${LiveTvFiles.lastModified(LiveTvDirs.PLAYLISTS, f)}" +
             // Stray entries are left out unless that's switched off. Only "off" is added, so lists
             // saved before this setting existed stay valid (they're cleaned at the next update).
-            if (prefs.currentSettings().hideStrayEntries) "" else ":stray=off"
+            (if (prefs.currentSettings().hideStrayEntries) "" else ":stray=off") +
+            // Playlist reading version: changing it makes each playlist read once more after an
+            // update, so channels saved by an older version pick up the newer Kodi DRM lines.
+            ":read=2"
     }
 
     private class ChannelEntryFailure(cause: Throwable) : RuntimeException(cause)
