@@ -1,0 +1,154 @@
+//go:build ios
+
+package main
+
+/*
+#include <stdlib.h>
+*/
+import "C"
+
+import (
+	"context"
+	"crypto/rand"
+	"encoding/base64"
+	"encoding/json"
+	"net/netip"
+	"net/url"
+	"strings"
+	"sync"
+	"unsafe"
+)
+
+var iosNativeMu sync.Mutex
+var iosNativeNext int64
+var iosNativeTunnels = map[int64]*httpTunnel{}
+
+func preparePlayback(_ context.Context, address string) playbackPreparation {
+	parsed, err := url.Parse(address)
+	if err != nil || parsed.User != nil || parsed.Host == "" ||
+		(!strings.EqualFold(parsed.Scheme, "http") && !strings.EqualFold(parsed.Scheme, "https")) {
+		return blockPlayback
+	}
+	host := strings.TrimSuffix(strings.ToLower(parsed.Hostname()), ".")
+	if host == "localhost" || strings.HasSuffix(host, ".localhost") {
+		return blockPlayback
+	}
+	if ip, err := netip.ParseAddr(host); err == nil && ip.IsLoopback() {
+		return blockPlayback
+	}
+	return useProxyScope
+}
+
+func loopbackDirectAllowed() bool { return false }
+
+func nativeIosTunnel(id int64) *httpTunnel {
+	iosNativeMu.Lock()
+	defer iosNativeMu.Unlock()
+	return iosNativeTunnels[id]
+}
+
+//export nuvioValidateProfile
+func nuvioValidateProfile(profile *C.char) C.int {
+	if profile == nil {
+		return 0
+	}
+	if _, err := parseWireGuardProfile(C.GoString(profile)); err != nil {
+		return 0
+	}
+	return 1
+}
+
+//export nuvioStartProfile
+func nuvioStartProfile(profile *C.char) C.longlong {
+	if profile == nil {
+		return 0
+	}
+	input, err := parseWireGuardProfile(C.GoString(profile))
+	if err != nil {
+		return 0
+	}
+	secret := make([]byte, 24)
+	if _, err := rand.Read(secret); err != nil {
+		return 0
+	}
+	input.Token = base64.RawURLEncoding.EncodeToString(secret)
+	for index := range secret {
+		secret[index] = 0
+	}
+	input.TunnelHTTPS = true
+	encoded, err := json.Marshal(input)
+	if err != nil {
+		return 0
+	}
+	tunnel, err := newHTTPTunnel(string(encoded))
+	if err != nil {
+		return 0
+	}
+	iosNativeMu.Lock()
+	defer iosNativeMu.Unlock()
+	if len(iosNativeTunnels) != 0 {
+		tunnel.close()
+		return 0
+	}
+	iosNativeNext++
+	iosNativeTunnels[iosNativeNext] = tunnel
+	return C.longlong(iosNativeNext)
+}
+
+//export nuvioStop
+func nuvioStop(id C.longlong) {
+	iosNativeMu.Lock()
+	tunnel := iosNativeTunnels[int64(id)]
+	delete(iosNativeTunnels, int64(id))
+	iosNativeMu.Unlock()
+	if tunnel != nil {
+		tunnel.close()
+	}
+}
+
+//export nuvioPort
+func nuvioPort(id C.longlong) C.int {
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		return C.int(tunnel.port())
+	}
+	return 0
+}
+
+//export nuvioToken
+func nuvioToken(id C.longlong) *C.char {
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		return C.CString(tunnel.token)
+	}
+	return nil
+}
+
+//export nuvioStats
+func nuvioStats(id C.longlong, output *C.longlong) {
+	values := (*[3]C.longlong)(unsafe.Pointer(output))
+	*values = [3]C.longlong{}
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		rx, tx, handshake := tunnel.stats()
+		*values = [3]C.longlong{C.longlong(rx), C.longlong(tx), C.longlong(handshake)}
+	}
+}
+
+//export nuvioProbe
+func nuvioProbe(id C.longlong) *C.char {
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		return C.CString(tunnel.probe())
+	}
+	return C.CString("unavailable")
+}
+
+//export nuvioEgressAt
+func nuvioEgressAt(id C.longlong, endpoint *C.char) *C.char {
+	if endpoint == nil {
+		return nil
+	}
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		if address := tunnel.egressAt(C.GoString(endpoint)); address != "" {
+			return C.CString(address)
+		}
+	}
+	return nil
+}

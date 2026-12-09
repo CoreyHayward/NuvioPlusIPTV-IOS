@@ -37,6 +37,7 @@ internal expect object LiveTvFiles {
         name: String,
         userAgent: String,
         checkPlaylist: Boolean = false,
+        requireProtectedRoute: Boolean = false,
         onProgress: ((bytes: Long) -> Unit)? = null,
     ): Boolean
 

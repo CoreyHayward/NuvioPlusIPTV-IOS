@@ -3365,4 +3365,23 @@
     <string name="livetv_calendar_phone_plans_waiting">Waiting for the guide</string>
     <string name="livetv_calendar_phone_plans_write_failed">Could not save the job; plan kept</string>
     <string name="livetv_playlist_rename_error">Couldn't rename this playlist. Please try again.</string>
+    <string name="settings_vpn_profiles_title">WireGuard protection</string>
+    <string name="settings_vpn_profiles_description">Import a WireGuard profile and route selected Nuvio traffic through it</string>
+    <string name="settings_vpn_auto_connect">Connect when Nuvio comes to the foreground</string>
+    <string name="settings_vpn_auto_connect_description">This stays off until you enable it. The iOS prototype runs only while Nuvio is active.</string>
+    <string name="settings_vpn_profile_empty">No WireGuard profiles are saved.</string>
+    <string name="settings_vpn_import">Import .conf profile</string>
+    <string name="settings_vpn_connect">Connect</string>
+    <string name="settings_vpn_disconnect">Disconnect</string>
+    <string name="settings_vpn_remove">Remove</string>
+    <string name="settings_vpn_save_verification">Save verification settings</string>
+    <string name="settings_vpn_check_ip">Check tunneled IP</string>
+    <string name="settings_vpn_check_playlist">Check M3U refresh route</string>
+    <string name="settings_vpn_check_guide">Check XMLTV refresh route</string>
+    <string name="settings_vpn_check_player">Check libmpv playback route</string>
+    <string name="settings_vpn_direct_comparison">Also compare with a direct request</string>
+    <string name="settings_vpn_run_id_note">For origin logs, put {run_id} in each synthetic URL. Nuvio replaces it only when the URL matches your configured HTTPS test origin.</string>
+    <string name="settings_vpn_profile_imported">Profile imported into this device's Keychain.</string>
+    <string name="settings_vpn_profile_import_failed">Could not import this file. Choose a profile with Interface Address and DNS plus Peer PublicKey, AllowedIPs, and Endpoint.</string>
+    <string name="settings_vpn_validation_note">This prototype protects HTTP and HTTPS requests issued through Nuvio's Live TV refresh and libmpv paths. Other app traffic and unsupported media protocols stay outside this route.</string>
 </resources>

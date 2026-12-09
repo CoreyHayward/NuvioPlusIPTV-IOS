@@ -117,8 +117,10 @@ internal actual object LiveTvFiles {
         name: String,
         userAgent: String,
         checkPlaylist: Boolean,
+        requireProtectedRoute: Boolean,
         onProgress: ((bytes: Long) -> Unit)?,
     ): Boolean = withContext(Dispatchers.IO) {
+        check(!requireProtectedRoute) { "This route check is available only on iOS." }
         val target = file(dir, name)
         val tmp = File(target.parentFile, "$name.tmp")
         try {

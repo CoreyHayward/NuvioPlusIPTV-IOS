@@ -31,6 +31,8 @@ func preparePlayback(ctx context.Context, address string) playbackPreparation {
 	return playbackPreparation(C.nuvioPreparePlayback(text, C.longlong(id)))
 }
 
+func loopbackDirectAllowed() bool { return true }
+
 //export nuvioRequestCancelled
 func nuvioRequestCancelled(id C.longlong) C.int {
 	value, ok := requestContexts.Load(int64(id))

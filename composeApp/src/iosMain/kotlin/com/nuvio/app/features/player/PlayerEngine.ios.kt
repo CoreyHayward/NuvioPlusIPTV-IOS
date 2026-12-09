@@ -29,6 +29,7 @@ import co.touchlab.kermit.Logger
 import com.nuvio.app.features.autosync.AutoSyncMpvCoordinator
 import com.nuvio.app.features.autosync.AutoSyncMpvEngineController
 import com.nuvio.app.features.autosync.IosAutoSyncMpvPlatform
+import com.nuvio.app.features.settings.currentIosPlaybackRoute
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.delay
@@ -77,6 +78,7 @@ actual fun PlatformPlayerSurface(
     PlayerSettingsRepository.ensureLoaded()
     val playerSettings by PlayerSettingsRepository.uiState.collectAsStateWithLifecycle()
     val latestPlayerSettings = rememberUpdatedState(playerSettings)
+    var playbackRoute by remember { mutableStateOf(currentIosPlaybackRoute()) }
     var subtitleText by remember(sourceUrl) { mutableStateOf("") }
     var subtitleStyle by remember { mutableStateOf(SubtitleStyleState.DEFAULT) }
 
@@ -89,6 +91,14 @@ actual fun PlatformPlayerSurface(
             latestOnError.value(getString(Res.string.player_error_mpv_unavailable))
         }
         return
+    }
+
+    LaunchedEffect(bridge) {
+        while (isActive) {
+            val current = currentIosPlaybackRoute()
+            if (playbackRoute != current) playbackRoute = current
+            delay(1_000)
+        }
     }
 
     val controller = remember(bridge) {
@@ -339,8 +349,9 @@ actual fun PlatformPlayerSurface(
     }
 
     // Load file and set initial state
-    LaunchedEffect(bridge, sourceUrl, sourceAudioUrl, sourceHeaders, externalSubtitles) {
+    LaunchedEffect(bridge, sourceUrl, sourceAudioUrl, sourceHeaders, externalSubtitles, playbackRoute) {
         bridge.applyIosVideoOutputSettings(latestPlayerSettings.value)
+        bridge.setPlaybackProxy(playbackRoute.proxyUrl, playbackRoute.protectionRequired)
         bridge.loadFileWithAudio(
             videoUrl = sourceUrl,
             audioUrl = sourceAudioUrl,

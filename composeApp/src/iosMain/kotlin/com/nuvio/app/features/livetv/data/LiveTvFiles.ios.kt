@@ -2,9 +2,6 @@ package com.nuvio.app.features.livetv.data
 
 import com.nuvio.app.features.livetv.model.PlaylistSource
 import com.nuvio.app.features.livetv.data.XtreamClient
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.darwin.Darwin
-import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
 import io.ktor.client.request.prepareGet
 import io.ktor.client.statement.bodyAsChannel
@@ -18,6 +15,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.withContext
+import com.nuvio.app.features.settings.createIosVpnDarwinClient
 import platform.Foundation.NSDate
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSRecursiveLock
@@ -29,18 +27,6 @@ import platform.Foundation.timeIntervalSince1970
 import platform.Foundation.writeToFile
 import platform.UIKit.UIDevice
 import platform.posix.rename
-
-private val liveTvHttp by lazy {
-    HttpClient(Darwin) {
-        followRedirects = true
-        expectSuccess = false
-        install(HttpTimeout) {
-            connectTimeoutMillis = 20_000
-            socketTimeoutMillis = 90_000
-            requestTimeoutMillis = 10 * 60 * 1000
-        }
-    }
-}
 
 @OptIn(ExperimentalForeignApi::class)
 internal actual object LiveTvFiles {
@@ -96,6 +82,7 @@ internal actual object LiveTvFiles {
         name: String,
         userAgent: String,
         checkPlaylist: Boolean,
+        requireProtectedRoute: Boolean,
         onProgress: ((bytes: Long) -> Unit)?,
     ): Boolean = withContext(Dispatchers.Default) {
         val target = IosLiveTvPaths.file(dir, name)
@@ -103,11 +90,24 @@ internal actual object LiveTvFiles {
         val staged = "$target.tmp"
         deletePath(raw)
         deletePath(staged)
+        val routed = createIosVpnDarwinClient(
+            followRedirects = true,
+            connectTimeoutMillis = 20_000,
+            socketTimeoutMillis = 90_000,
+            requestTimeoutMillis = 10 * 60 * 1000,
+            requireProtection = requireProtectedRoute,
+        )
         try {
-            val received = liveTvHttp.prepareGet(PlaylistSource.tidyLink(url)) {
+            val requestUrl = PlaylistSource.tidyLink(url)
+            val received = routed.client.prepareGet(requestUrl) {
                 header(HttpHeaders.UserAgent, userAgent.ifBlank { XtreamClient.DEFAULT_UA })
                 header(HttpHeaders.Accept, "*/*")
                 header(HttpHeaders.AcceptEncoding, "gzip")
+                // The Go proxy removes this routing hint before forwarding plaintext HTTP. For
+                // HTTPS, CONNECT keeps the request opaque and the native tunnel needs no hint.
+                if (routed.protected && requestUrl.startsWith("http://", ignoreCase = true)) {
+                    header("X-Nuvio-Vpn-Refresh", "1")
+                }
             }.execute { response ->
                 if (checkPlaylist && (response.status.value == 403 || response.status.value == 406)) {
                     throw NotAPlaylistException("an error (${XtreamClient.httpError(response.status.value)})")
@@ -181,6 +181,7 @@ internal actual object LiveTvFiles {
         } catch (error: Throwable) {
             throw IllegalStateException(error.message ?: "Couldn't download the Live TV file", error)
         } finally {
+            routed.client.close()
             deletePath(raw)
             deletePath(staged)
         }

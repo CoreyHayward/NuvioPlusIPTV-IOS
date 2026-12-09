@@ -12,6 +12,7 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/netip"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
@@ -203,7 +204,7 @@ func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepa
 	}
 	t.mu.Lock()
 	transport := t.transport
-	if decision == useLocalNetwork || isLoopback(r.URL.Hostname()) {
+	if decision == useLocalNetwork || (loopbackDirectAllowed() && isLoopback(r.URL.Hostname())) {
 		transport = t.direct
 	} else if r.Header.Get(refreshProxyHeader) == "1" {
 		transport = t.refreshTransport
@@ -244,7 +245,7 @@ func (t *httpTunnel) connect(w http.ResponseWriter, r *http.Request, decision pl
 	host, _, _ := net.SplitHostPort(r.Host)
 	t.mu.Lock()
 	transport := t.direct
-	if t.tunnelHTTPS && decision != useLocalNetwork && !isLoopback(host) {
+	if t.tunnelHTTPS && decision != useLocalNetwork && (!loopbackDirectAllowed() || !isLoopback(host)) {
 		transport = t.transport
 	}
 	t.mu.Unlock()
@@ -398,9 +399,22 @@ func (t *httpTunnel) probeContext(parent context.Context) string {
 }
 
 func (t *httpTunnel) egress() string {
+	return t.egressAt("https://api.ipify.org")
+}
+
+// egressAt checks a user-selected HTTPS echo endpoint over the WireGuard stack. Redirects are
+// intentionally not followed, credentials in the URL are rejected, and the response is bounded.
+func (t *httpTunnel) egressAt(endpoint string) string {
 	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 	defer cancel()
-	request, _ := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.ipify.org", nil)
+	parsed, err := url.Parse(endpoint)
+	if err != nil || !strings.EqualFold(parsed.Scheme, "https") || parsed.Host == "" || parsed.User != nil {
+		return ""
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
+	if err != nil {
+		return ""
+	}
 	t.mu.Lock()
 	transport := t.transport
 	t.mu.Unlock()

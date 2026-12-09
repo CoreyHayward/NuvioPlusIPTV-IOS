@@ -1,0 +1,35 @@
+# iOS WireGuard userspace prototype
+
+This prototype runs WireGuard inside Nuvio and routes selected Nuvio requests through an authenticated HTTP/CONNECT proxy bound to \`127.0.0.1\`. It does not install a system VPN configuration or claim to protect the iPhone's other traffic.
+
+## Routed requests
+
+- \`LiveTvFiles.download\` carries M3U and XMLTV refresh requests through a Ktor Darwin session configured with the local HTTP and HTTPS proxy. Xtream API calls use the same routed client.
+- libmpv HTTP(S) playback, audio tracks, and remote HTTP(S) subtitles use FFmpeg's \`lavf://\` protocol with the authenticated local proxy. Local media files remain local. Unsupported remote schemes fail closed while protection is requested.
+- HTTPS uses CONNECT. The local proxy forwards the encrypted TLS stream without terminating TLS, so certificate validation, redirects, media segments, and byte ranges remain end-to-end with the origin.
+- HTTP refresh requests use the same WireGuard netstack. A private routing hint selects the longer response-header timeout and is removed before forwarding.
+- Requests whose URL or CONNECT host are loopback are rejected on iOS. The iOS backend does not use the shared proxy's local-network direct bypass.
+
+The profile reader accepts a self-contained WireGuard \`.conf\` subset: one \`[Interface]\` with a private key, interface address, and DNS address; and one or more \`[Peer]\` sections with public keys, endpoints, and allowed IP prefixes. Persistent keepalive is optional. DNS is required so hostname lookups for routed requests stay in the userspace tunnel. Nonzero listen ports, nonzero fwmarks, save-config, hooks, includes, and unknown settings are rejected. WireGuard peer endpoint hostnames are resolved by the host resolver before the tunnel is up.
+
+Profile contents are stored in Keychain with \`WhenUnlockedThisDeviceOnly\` accessibility. UserDefaults stores profile IDs and verification preferences, not private keys. The app exposes manual connect/disconnect and an opt-in foreground auto-connect toggle; the userspace tunnel is stopped when the app enters the background.
+
+## Egress and controlled-origin checks
+
+The tunneled IP check sends an HTTPS GET through the Go WireGuard netstack to the configured echo endpoint. The endpoint must return only a raw IPv4 or IPv6 address, with a 200 response and a small body. Redirects and URL user information are rejected. An expected IP can be compared in canonical IP form.
+
+Direct comparison is off by default. When enabled, Nuvio makes one separate ephemeral URLSession request without the WireGuard proxy and does not follow redirects. This reveals the direct network's egress IP to the selected echo endpoint.
+
+For synthetic path checks, configure an HTTPS test origin you control, then set matching M3U, XMLTV, and player URLs on that origin. Each URL must contain \`{run_id}\` in its path or query. Nuvio inserts a fresh identifier, confirms the HTTPS origin, and runs:
+
+1. M3U through the normal iOS playlist download path, then removes the temporary file.
+2. XMLTV through the normal iOS file download path, then removes the temporary file.
+3. A headless libmpv load using the same FFmpeg protocol and authenticated proxy settings as playback.
+
+Use a valid synthetic M3U, XMLTV document, and small MP4 or HLS asset. Correlate the displayed run ID with the request path in the controlled origin's access log. Avoid credentials and authorization headers on these synthetic endpoints. The app's libmpv diagnostics redact URLs and authorization/cookie headers; Go's WireGuard and proxy error logs are disabled.
+
+## Outside this prototype
+
+The route does not cover backend/API calls outside the listed Live TV paths, artwork and metadata requests, Safari, other apps, iOS system services, arbitrary sockets, UDP media, RTSP, or background transfers. Nuvio's WireGuard UDP packets themselves use the current network to reach the configured peer. Peer-hostname DNS resolution occurs before tunnel startup. Split-tunnel profiles only reach destinations included in their \`AllowedIPs\`; an uncovered route fails closed.
+
+The Linux source checkout cannot produce an iPhone IPA. Build and exercise an exact iPhone artifact on the repository's macOS Xcode 27 workflow after selecting a revision and incrementing \`CURRENT_PROJECT_VERSION\` once for that candidate. On-device egress and origin-log checks are required to confirm the configured route on the target iPhone.

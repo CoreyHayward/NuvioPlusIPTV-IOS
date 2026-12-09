@@ -233,6 +233,7 @@
 			buildConfigurationList = E4075507B4A6F771FEF44E6F /* Build configuration list for PBXNativeTarget "iosApp" */;
 			buildPhases = (
 				8C96BAEBBE1F4269A0BADC2B /* Compile Kotlin Framework */,
+				97D1A10A2B3C4D5E6F708192 /* Compile iOS WireGuard userspace library */,
 				79E42700D221AF24510E3E09 /* Sources */,
 				B8D8368DBB6E1F38F403E5AA /* Frameworks */,
 				0A1B2C3D4E5F60718293A4BC /* Embed App Extensions */,
@@ -324,6 +325,25 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
+		97D1A10A2B3C4D5E6F708192 /* Compile iOS WireGuard userspace library */ = {
+			isa = PBXShellScriptBuildPhase;
+			alwaysOutOfDate = 1;
+			buildActionMask = 2147483647;
+			files = (
+			);
+			inputFileListPaths = (
+			);
+			inputPaths = (
+			);
+			name = "Compile iOS WireGuard userspace library";
+			outputFileListPaths = (
+			);
+			outputPaths = (
+			);
+			runOnlyForDeploymentPostprocessing = 0;
+			shellPath = /bin/sh;
+			shellScript = "cd \"$SRCROOT/..\"\n./scripts/build-ios-wireguard.sh\n";
+		};
 		8C96BAEBBE1F4269A0BADC2B /* Compile Kotlin Framework */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
@@ -552,6 +572,8 @@
 					"$(inherited)",
 					"-framework",
 					SystemConfiguration,
+					"-L$(BUILT_PRODUCTS_DIR)",
+					"-lnuvio_ios_vpn",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nuvio.iptv.app;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -594,6 +616,8 @@
 					"$(inherited)",
 					"-framework",
 					SystemConfiguration,
+					"-L$(BUILT_PRODUCTS_DIR)",
+					"-lnuvio_ios_vpn",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nuvio.iptv.app;
 				SWIFT_EMIT_LOC_STRINGS = YES;
