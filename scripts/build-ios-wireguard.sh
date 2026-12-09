@@ -10,10 +10,13 @@ if [[ "$actual_go" != "$expected_go" ]]; then
     exit 1
 fi
 
-if [[ "${CURRENT_ARCH:-arm64}" != "arm64" ]]; then
-    echo "The iOS WireGuard library is built for arm64 only." >&2
+configured_archs=" ${ARCHS:-arm64} "
+if [[ "$configured_archs" != *" arm64 "* ]]; then
+    echo "The iOS WireGuard library requires arm64 in ARCHS; Xcode configured: ${ARCHS:-unset}." >&2
     exit 1
 fi
+printf 'Building the iOS WireGuard library for arm64 (CURRENT_ARCH=%s; ARCHS=%s).\n' \
+    "${CURRENT_ARCH:-unset}" "${ARCHS:-unset}"
 
 if [[ -z "${SDKROOT:-}" || -z "${SDK_NAME:-}" || -z "${BUILT_PRODUCTS_DIR:-}" ]]; then
     echo "Run this script from the iOS app's Xcode build phase." >&2
