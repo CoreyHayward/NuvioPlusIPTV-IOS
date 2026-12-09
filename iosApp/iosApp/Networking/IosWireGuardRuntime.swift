@@ -8,6 +8,8 @@ import ComposeApp
 private func goNuvioValidateProfile(_ profile: UnsafePointer<CChar>?) -> Int32
 @_silgen_name("nuvioStartProfile")
 private func goNuvioStartProfile(_ profile: UnsafePointer<CChar>?) -> Int64
+@_silgen_name("nuvioStartFailure")
+private func goNuvioStartFailure() -> UnsafeMutablePointer<CChar>?
 @_silgen_name("nuvioStop")
 private func goNuvioStop(_ handle: Int64)
 @_silgen_name("nuvioPort")
@@ -173,7 +175,11 @@ final class IosWireGuardRuntime {
             }
             let newHandle = profile.contents.withCString { goNuvioStartProfile($0) }
             guard newHandle != 0 else {
-                self.setFailure("The WireGuard userspace tunnel could not start.", generation: attempt)
+                let reason = Self.takeString(goNuvioStartFailure())
+                let message = reason.isEmpty || reason == "unavailable"
+                    ? "The WireGuard userspace tunnel could not start."
+                    : "The WireGuard userspace tunnel could not start (\(reason))."
+                self.setFailure(message, generation: attempt)
                 return
             }
             let newPort = goNuvioPort(newHandle)

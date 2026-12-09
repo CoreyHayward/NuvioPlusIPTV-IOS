@@ -224,16 +224,20 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                         TextButton(onClick = { bridge?.removeProfile(profile.id) }) { Text(removeTitle) }
                     }
                 }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(onClick = importProfile) { Text(importTitle) }
-                    Button(
-                        enabled = bridge != null && profiles.selectedId != null && snapshot.status !in setOf("connecting", "connected", "reconnecting"),
-                        onClick = { bridge?.connect() },
-                    ) { Text(connectTitle) }
-                    OutlinedButton(
-                        enabled = bridge != null && snapshot.status != "disconnected",
-                        onClick = { bridge?.disconnect() },
-                    ) { Text(disconnectTitle) }
+                Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                    OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = importProfile) { Text(importTitle) }
+                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                        Button(
+                            modifier = Modifier.weight(1f),
+                            enabled = bridge != null && profiles.selectedId != null && snapshot.status !in setOf("connecting", "connected", "reconnecting"),
+                            onClick = { bridge?.connect() },
+                        ) { Text(connectTitle) }
+                        OutlinedButton(
+                            modifier = Modifier.weight(1f),
+                            enabled = bridge != null && snapshot.status != "disconnected",
+                            onClick = { bridge?.disconnect() },
+                        ) { Text(disconnectTitle) }
+                    }
                 }
                 if (importMessage.isNotBlank()) Text(importMessage, color = MaterialTheme.nuvio.colors.textMuted)
                 Text(

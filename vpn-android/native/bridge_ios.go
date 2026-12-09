@@ -22,6 +22,14 @@ import (
 var iosNativeMu sync.Mutex
 var iosNativeNext int64
 var iosNativeTunnels = map[int64]*httpTunnel{}
+var iosNativeStartFailure string
+
+func failedIosStart(reason string) C.longlong {
+	iosNativeMu.Lock()
+	iosNativeStartFailure = reason
+	iosNativeMu.Unlock()
+	return 0
+}
 
 func preparePlayback(_ context.Context, address string) playbackPreparation {
 	parsed, err := url.Parse(address)
@@ -61,15 +69,15 @@ func nuvioValidateProfile(profile *C.char) C.int {
 //export nuvioStartProfile
 func nuvioStartProfile(profile *C.char) C.longlong {
 	if profile == nil {
-		return 0
+		return failedIosStart("profile missing")
 	}
 	input, err := parseWireGuardProfile(C.GoString(profile))
 	if err != nil {
-		return 0
+		return failedIosStart(err.Error())
 	}
 	secret := make([]byte, 24)
 	if _, err := rand.Read(secret); err != nil {
-		return 0
+		return failedIosStart("secure random generation failed")
 	}
 	input.Token = base64.RawURLEncoding.EncodeToString(secret)
 	for index := range secret {
@@ -78,21 +86,33 @@ func nuvioStartProfile(profile *C.char) C.longlong {
 	input.TunnelHTTPS = true
 	encoded, err := json.Marshal(input)
 	if err != nil {
-		return 0
+		return failedIosStart("configuration encoding failed")
 	}
 	tunnel, err := newHTTPTunnel(string(encoded))
 	if err != nil {
-		return 0
+		return failedIosStart(err.Error())
 	}
 	iosNativeMu.Lock()
-	defer iosNativeMu.Unlock()
 	if len(iosNativeTunnels) != 0 {
+		iosNativeStartFailure = "another tunnel session is already active"
+		iosNativeMu.Unlock()
 		tunnel.close()
 		return 0
 	}
 	iosNativeNext++
 	iosNativeTunnels[iosNativeNext] = tunnel
-	return C.longlong(iosNativeNext)
+	iosNativeStartFailure = ""
+	next := iosNativeNext
+	iosNativeMu.Unlock()
+	return C.longlong(next)
+}
+
+//export nuvioStartFailure
+func nuvioStartFailure() *C.char {
+	iosNativeMu.Lock()
+	reason := iosNativeStartFailure
+	iosNativeMu.Unlock()
+	return C.CString(reason)
 }
 
 //export nuvioStop

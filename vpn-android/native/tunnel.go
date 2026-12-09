@@ -114,12 +114,13 @@ func (t *httpTunnel) configure(input tunnelInput) error {
 	}
 	quiet := func(string, ...any) {}
 	dev := device.NewDevice(tun, conn.NewDefaultBind(), &device.Logger{Verbosef: quiet, Errorf: quiet})
-	if err = dev.IpcSet(input.UAPI); err == nil {
-		err = dev.Up()
-	}
-	if err != nil {
+	if err = dev.IpcSet(input.UAPI); err != nil {
 		dev.Close()
-		return errors.New("wireguard initialization")
+		return errors.New("WireGuard profile configuration was rejected")
+	}
+	if err = dev.Up(); err != nil {
+		dev.Close()
+		return errors.New("WireGuard device startup failed")
 	}
 	transport := privateTransport(network.DialContext)
 	refresh := newRefreshTransport(transport)
