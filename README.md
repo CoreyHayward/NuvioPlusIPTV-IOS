@@ -48,6 +48,8 @@
 
 The iOS workflows produce an unsigned arm64 IPA. Before installing it on a device, sign it with an Apple signing identity and provisioning profile compatible with the app and device. This repository does not provide signing credentials.
 
+- **SideStore and Feather:** Add the [Nuvio + IPTV iOS source](https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json) once in either app. Refresh the source to see new releases. SideStore or Feather signs each IPA on your device with your Apple developer certificate; the source does not provide signing credentials. The first source entry is published from the **Update iOS SideStore and Feather source** workflow; later releases update it automatically.
+
 - **Build IPA Artifact** is a manual workflow. Choose a branch (defaults to `dev`) and Debug or Release configuration. It uploads an IPA as a seven-day Actions artifact and does not create a GitHub Release.
 - **Release iOS IPA to Users** is a separate manual workflow from `main` that creates a GitHub Release.
 - Increase `CURRENT_PROJECT_VERSION` for each distinct IPA candidate. A public Release also requires a three-number numeric `MARKETING_VERSION`.
