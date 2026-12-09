@@ -1,0 +1,123 @@
+name: Codemagic failed build diagnosis
+on:
+  push:
+    branches:
+      - codex/ios-wireguard-prototype
+    paths:
+      - .github/workflows/codemagic-diagnose-build.yml
+permissions:
+  contents: read
+jobs:
+  diagnose:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - name: Retrieve redacted Codemagic failure details
+        env:
+          CM_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+          CM_BUILD_ID: 6b1974933bf0ed57601fe4c9
+          CM_APP_ID: ${{ vars.CODEMAGIC_APP_ID || secrets.CODEMAGIC_APP_ID }}
+          NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+          NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+          MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
+        run: |
+          python3 - <<'PY'
+          import json
+          import os
+          import re
+          import urllib.parse
+          import urllib.request
+
+          token = os.environ.get("CM_API_TOKEN", "")
+          build_id = os.environ.get("CM_BUILD_ID", "")
+          if not token or not re.fullmatch(r"[A-Za-z0-9_-]+", build_id):
+              raise SystemExit("Codemagic API token or build ID is unavailable.")
+
+          def get_json(path):
+              request = urllib.request.Request(
+                  "https://codemagic.io" + path,
+                  headers={"x-auth-token": token, "Accept": "application/json"},
+              )
+              with urllib.request.urlopen(request, timeout=30) as response:
+                  return json.load(response)
+
+          actions = []
+          page = 1
+          while True:
+              query = urllib.parse.urlencode({"page": page, "page_size": 100})
+              result = get_json(f"/api/v3/builds/{build_id}/actions?{query}")
+              actions.extend(result.get("data", []))
+              if page >= result.get("total_pages", page):
+                  break
+              page += 1
+
+          print(f"Codemagic build {build_id}: {len(actions)} actions")
+          for action in actions:
+              print(f"{action.get('status') or 'pending'} | {action.get('type', 'unknown')} | {action.get('name', 'unnamed')}")
+
+          secret_values = [token]
+          for name in (
+              "CM_APP_ID", "NUVIO_BACKEND_URL", "NUVIO_BACKEND_KEY", "LIVETV_APP_KEY",
+              "TRAKT_CLIENT_ID", "SIMKL_CLIENT_ID", "MDBLIST_CLIENT_ID",
+          ):
+              value = os.environ.get(name, "")
+              if value:
+                  secret_values.append(value)
+
+          def redact(text):
+              for value in sorted(secret_values, key=len, reverse=True):
+                  if len(value) >= 4:
+                      text = text.replace(value, "[REDACTED]")
+              text = re.sub(
+                  r"(?is)-----BEGIN [A-Z0-9 ]*PRIVATE KEY-----.*?-----END [A-Z0-9 ]*PRIVATE KEY-----",
+                  "[PRIVATE KEY REDACTED]",
+                  text,
+              )
+              text = re.sub(
+                  r"(?i)(x-auth-token|authorization|proxy-authorization|password|secret)(\s*[:=]\s*)[^\s,;]+",
+                  r"\1\2[REDACTED]",
+                  text,
+              )
+              text = re.sub(r"(?i)\b(Bearer|Basic)\s+[^\s,;]+", r"\1 [REDACTED]", text)
+              text = re.sub(r"(?i)([?&](?:token|key|secret|signature|password)=)[^&\s]+", r"\1[REDACTED]", text)
+              return text
+
+          failures = [action for action in actions if action.get("status") == "failed"]
+          if not failures:
+              print("No failed action was returned by the Codemagic API.")
+          for action in failures:
+              action_id = action.get("id", "")
+              if not action_id:
+                  continue
+              query = urllib.parse.urlencode({"max_bytes": 65536})
+              log = get_json(f"/api/v3/builds/{build_id}/actions/{action_id}/log?{query}").get("data", {})
+              print(f"\nFailure log state for {action.get('name', 'unnamed')}: {log.get('state', 'unknown')}")
+              lines = redact(log.get("text") or "").splitlines()
+              if not lines:
+                  continue
+              pattern = re.compile(r"(?i)\b(error|failed|fatal|exception|traceback|exit code|killed|not found|cannot|could not|timeout|out of memory|no such file)\b")
+              selected = set()
+              for index, line in enumerate(lines):
+                  if pattern.search(line):
+                      selected.update(range(max(0, index - 2), min(len(lines), index + 3)))
+              if not selected:
+                  selected.update(range(max(0, len(lines) - 30), len(lines)))
+              printed = 0
+              previous = -2
+              for index in sorted(selected):
+                  if printed >= 100:
+                      print("[remaining log lines omitted]")
+                      break
+                  if index > previous + 1:
+                      print("...")
+                  print(lines[index][:1000])
+                  printed += 1
+                  previous = index
+          PY
