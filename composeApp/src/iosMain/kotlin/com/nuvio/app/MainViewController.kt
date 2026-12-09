@@ -117,6 +117,9 @@ private fun nuvioComposeViewController(
     com.nuvio.app.features.sharing.SharingPlatform.initialize()
     AutoSyncPreferencesIos.initialize()
     LiveTvPreferencesIos.initialize()
+    // As on Android: On Demand, sync, reminders and background updates start with the app,
+    // not only when Live TV settings are opened.
+    com.nuvio.app.features.livetv.LiveTvStartup.start()
     IosLocalNotificationLifecycle.start()
     return ComposeUIViewController(
         configure = { onFocusBehavior = OnFocusBehavior.DoNothing },
