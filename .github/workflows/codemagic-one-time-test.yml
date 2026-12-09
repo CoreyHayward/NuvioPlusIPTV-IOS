@@ -1,0 +1,47 @@
+name: Codemagic Debug IPA candidate
+on:
+  push:
+    branches:
+      - codex/ios-wireguard-prototype
+    paths:
+      - .github/workflows/codemagic-one-time-test.yml
+permissions:
+  contents: read
+concurrency:
+  group: codemagic-one-time-test
+  cancel-in-progress: false
+jobs:
+  codemagic:
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: workflow-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: codex/ios-wireguard-prototype
+          path: build-source
+          persist-credentials: false
+      - name: Trigger and collect Codemagic IPA
+        env:
+          NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+          NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+          MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
+          CM_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+          CM_APP_ID: ${{ vars.CODEMAGIC_APP_ID || secrets.CODEMAGIC_APP_ID }}
+          BUILD_BRANCH: codex/ios-wireguard-prototype
+          IOS_CONFIGURATION: Debug
+        working-directory: build-source
+        run: python3 ../workflow-source/scripts/codemagic-ipa.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ios-ipa-codemagic-${{ github.run_number }}
+          path: build-source/codemagic-artifacts/*.ipa
+          if-no-files-found: error
+          retention-days: 7
