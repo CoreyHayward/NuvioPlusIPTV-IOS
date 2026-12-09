@@ -7,7 +7,7 @@ struct iOSApp: App {
     @Environment(\.scenePhase) private var scenePhase
 
     init() {
-        IosWireGuardBridgeFactory.shared.registerCreator(creator: NuvioIosWireGuardBridgeCreator())
+        IosWireGuardBridgeFactory.shared.registerCreator(value: NuvioIosWireGuardBridgeCreator())
     }
 
     var body: some Scene {
