@@ -9,6 +9,14 @@ on:
         required: true
         type: string
         default: dev
+      backend:
+        description: Build provider (Codemagic requires one-time setup)
+        required: true
+        type: choice
+        options:
+          - github
+          - codemagic
+        default: github
       configuration:
         description: Xcode build configuration (Debug skips Kotlin/Native release optimization)
         required: true
@@ -22,11 +30,12 @@ permissions:
   contents: read
 
 concurrency:
-  group: build-ios-ipa-${{ inputs.branch }}
+  group: build-ios-ipa-${{ inputs.branch }}-${{ inputs.backend }}
   queue: max
 
 jobs:
   build:
+    if: inputs.backend == 'github'
     uses: ./.github/workflows/ios-build-ipa.yml
     with:
       ref: ${{ inputs.branch }}
@@ -39,3 +48,39 @@ jobs:
       TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
       SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
       MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
+
+  codemagic:
+    if: inputs.backend == 'codemagic'
+    runs-on: ubuntu-latest
+    timeout-minutes: 150
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: workflow-source
+          persist-credentials: false
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.branch }}
+          path: build-source
+          persist-credentials: false
+      - name: Trigger and collect Codemagic IPA
+        env:
+          NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
+          NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
+          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+          TRAKT_CLIENT_ID: ${{ secrets.TRAKT_CLIENT_ID }}
+          SIMKL_CLIENT_ID: ${{ secrets.SIMKL_CLIENT_ID }}
+          MDBLIST_CLIENT_ID: ${{ secrets.MDBLIST_CLIENT_ID }}
+          CM_API_TOKEN: ${{ secrets.CODEMAGIC_API_TOKEN }}
+          CM_APP_ID: ${{ vars.CODEMAGIC_APP_ID || secrets.CODEMAGIC_APP_ID }}
+          BUILD_BRANCH: ${{ inputs.branch }}
+          IOS_CONFIGURATION: ${{ inputs.configuration }}
+        working-directory: build-source
+        run: python3 ../workflow-source/scripts/codemagic-ipa.py
+      - uses: actions/upload-artifact@v4
+        with:
+          name: unsigned-ios-ipa-codemagic-${{ github.run_number }}
+          path: build-source/codemagic-artifacts/*.ipa
+          if-no-files-found: error
+          retention-days: 7
