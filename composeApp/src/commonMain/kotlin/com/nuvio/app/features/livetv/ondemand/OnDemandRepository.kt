@@ -252,7 +252,7 @@ internal object OnDemandRepository {
     /**
      * Extra, shareable diagnostics for a failed catalog import. Exception messages can contain
      * credential-bearing provider URLs, so redact URLs and common secret assignments before they
-     * enter the startup report. Keep the type, cause chain, and a short stack from each cause.
+     * enter the startup report. Keep the type and cause chain; stack traces are not available from common code.
      */
     private fun importFailureDetails(playlist: String, kind: String, failure: Throwable): List<String> {
         val causes = mutableListOf<Throwable>()
@@ -268,9 +268,6 @@ internal object OnDemandRepository {
                 val message = error.message?.let(::redactDiagnosticText)?.take(300)
                 add("On Demand diagnostic ($playlist $kind): ${if (index == 0) "thrown" else "caused by"} $type" +
                     (message?.takeIf { it.isNotBlank() }?.let { ": $it" } ?: ""))
-                error.stackTrace.take(8).forEach { frame ->
-                    add("On Demand trace ($kind): ${redactDiagnosticText(frame.toString()).take(300)}")
-                }
             }
         }
     }
