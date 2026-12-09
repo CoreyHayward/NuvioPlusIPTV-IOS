@@ -110,6 +110,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ios-release
+    outputs:
+      release_tag: ${{ steps.create_release.outputs.release_tag }}
     permissions:
       contents: write
     steps:
@@ -151,6 +153,7 @@ jobs:
           (cd release-assets && sha256sum -c SHA256SUMS)
 
       - name: Create GitHub Release from main
+        id: create_release
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
@@ -193,3 +196,12 @@ jobs:
             --title "Nuvio + IPTV iOS ${APP_VERSION} (build ${BUILD_VERSION})" \
             --notes-file "$notes_file" \
             "${release_args[@]}"
+          echo "release_tag=$release_tag" >> "$GITHUB_OUTPUT"
+
+  update-source:
+    needs: publish
+    uses: ./.github/workflows/update-ios-app-source.yml
+    with:
+      release_tag: ${{ needs.publish.outputs.release_tag }}
+    permissions:
+      contents: write

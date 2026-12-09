@@ -1,0 +1,82 @@
+name: Update iOS SideStore and Feather source
+
+on:
+  workflow_dispatch:
+    inputs:
+      release_tag:
+        description: Published iOS GitHub Release tag to add to the source
+        required: true
+        type: string
+  workflow_call:
+    inputs:
+      release_tag:
+        description: Published iOS GitHub Release tag to add to the source
+        required: true
+        type: string
+
+permissions:
+  contents: write
+
+concurrency:
+  group: ios-sideload-source
+  cancel-in-progress: false
+
+jobs:
+  update-source:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out workflow source
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          path: workflow-source
+          persist-credentials: false
+
+      - name: Ensure the public source branch exists
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if ! gh api "repos/${GITHUB_REPOSITORY}/branches/ios-source" >/dev/null 2>&1; then
+            gh api --method POST "repos/${GITHUB_REPOSITORY}/git/refs" \
+              -f ref=refs/heads/ios-source \
+              -f sha="${GITHUB_SHA}" >/dev/null
+          fi
+
+      - name: Check out the public source branch
+        uses: actions/checkout@v4
+        with:
+          ref: ios-source
+          path: public-source
+          token: ${{ github.token }}
+          persist-credentials: true
+
+      - name: Read release metadata
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          gh release view "$RELEASE_TAG" \
+            --repo "$GITHUB_REPOSITORY" \
+            --json tagName,publishedAt,assets > "$RUNNER_TEMP/ios-release.json"
+
+      - name: Update version list
+        env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ inputs.release_tag }}
+        run: |
+          set -euo pipefail
+          python3 workflow-source/scripts/update-altstore-source.py \
+            --template workflow-source/distribution/altstore-source.template.json \
+            --manifest public-source/distribution/source.json \
+            --release "$RUNNER_TEMP/ios-release.json"
+          git -C public-source config user.name "github-actions[bot]"
+          git -C public-source config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git -C public-source add distribution/source.json
+          if git -C public-source diff --cached --quiet; then
+            echo "Source already contains this release."
+            exit 0
+          fi
+          git -C public-source commit -m "Update iOS source for ${RELEASE_TAG}"
+          git -C public-source push origin ios-source
