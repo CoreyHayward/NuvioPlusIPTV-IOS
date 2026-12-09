@@ -7,9 +7,8 @@ import io.ktor.client.plugins.HttpTimeout
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import platform.Foundation.NSDictionary
 import platform.Foundation.NSURLCredential
-import platform.Foundation.NSURLCredentialPersistenceForSession
+import platform.Foundation.NSURLCredentialPersistence
 import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
 import platform.Foundation.NSURLSessionAuthChallengeUseCredential
 
@@ -83,25 +82,23 @@ internal fun createIosVpnDarwinClient(
                 configureSession {
                     // Use the URLSession proxy dictionary so HTTPS uses CONNECT. The old Ktor
                     // Darwin ProxyConfig path only documents HTTP support for HTTPS targets.
-                    connectionProxyDictionary = NSDictionary.dictionaryWithDictionary(
-                        mapOf(
-                            "HTTPEnable" to 1,
-                            "HTTPProxy" to config.host,
-                            "HTTPPort" to config.port,
-                            "HTTPSEnable" to 1,
-                            "HTTPSProxy" to config.host,
-                            "HTTPSPort" to config.port,
-                        ),
+                    connectionProxyDictionary = mapOf(
+                        "HTTPEnable" to 1,
+                        "HTTPProxy" to config.host,
+                        "HTTPPort" to config.port,
+                        "HTTPSEnable" to 1,
+                        "HTTPSProxy" to config.host,
+                        "HTTPSPort" to config.port,
                     )
                 }
                 handleChallenge { _, _, challenge, completionHandler ->
-                    if (challenge.protectionSpace.isProxy && challenge.previousFailureCount == 0) {
+                    if (challenge.protectionSpace.isProxy() && challenge.previousFailureCount == 0L) {
                         completionHandler(
                             NSURLSessionAuthChallengeUseCredential,
                             NSURLCredential.credentialWithUser(
                                 config.username,
                                 password = config.password,
-                                persistence = NSURLCredentialPersistenceForSession,
+                                persistence = NSURLCredentialPersistence.NSURLCredentialPersistenceForSession,
                             ),
                         )
                     } else {
