@@ -7,6 +7,7 @@ import io.ktor.client.plugins.HttpTimeout
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
+import platform.Foundation.create
 import platform.Foundation.NSURLCredential
 import platform.Foundation.NSURLCredentialPersistence
 import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
