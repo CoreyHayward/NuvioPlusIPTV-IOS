@@ -95,7 +95,7 @@ internal fun createIosVpnDarwinClient(
                     if (challenge.protectionSpace.isProxy() && challenge.previousFailureCount == 0L) {
                         completionHandler(
                             NSURLSessionAuthChallengeUseCredential,
-                            NSURLCredential.credentialWithUser(
+                            NSURLCredential.create(
                                 config.username,
                                 password = config.password,
                                 persistence = NSURLCredentialPersistence.NSURLCredentialPersistenceForSession,
