@@ -9,6 +9,8 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Live TV
 
+- Channels matched by hand (Assign EPG) to another playlist's built-in guide now keep that guide when syncing between the TV and phone apps
+
 ## Recordings
 - Series recordings: if catch-up keeps failing on the series' playlist, the episode is saved from the same channel in your other playlists (Backup channels in the series sheet: Automatic, Off, or untick copies)
 
