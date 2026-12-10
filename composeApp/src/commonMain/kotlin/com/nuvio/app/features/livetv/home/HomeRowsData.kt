@@ -39,6 +39,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
@@ -139,6 +140,17 @@ internal object HomeLiveRowsData {
         if (started) return
         started = true
         HomeSavedRowsData.start()
+        // A configured Home channel row needs the saved list now instead of waiting for the
+        // background startup read after the first screen.
+        scope.launch {
+            channelRows.first { it.isNotEmpty() }
+            LiveTvRepository.ensureLoaded(updateCheckDelayMs = 8_000L)
+        }
+        // Home Sports rows include saved games from every league.
+        scope.launch {
+            sportsRows.first { it.isNotEmpty() }
+            SportsRepository.wantAllSavedScores()
+        }
         scope.launch {
             combine(
                 vodRows, OnDemandRepository.version, LiveTvPreferences.userState,

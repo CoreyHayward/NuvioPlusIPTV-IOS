@@ -592,6 +592,10 @@ internal fun MainAppContent(
     ) {
         if (ownsAppRuntime) {
             onRootContentReady?.invoke(rootContentReady)
+            if (rootContentReady) {
+                withFrameNanos { }
+                com.nuvio.app.features.livetv.AppSettled.markDrawn()
+            }
         }
     }
 
@@ -820,11 +824,17 @@ internal fun MainAppContent(
         }
     }
 
-    LaunchedEffect(currentRoute) {
+    LaunchedEffect(currentRoute, ownsAppRuntime) {
         val inPlaybackFlow = currentRoute is StreamRoute || currentRoute is PlayerRoute || currentRoute is PartyRoute ||
             (isMultiviewSupported && currentRoute is LiveTvMultiviewRoute)
         if (inPlaybackFlow) {
             resumePromptItem = null
+        }
+        if (ownsAppRuntime) {
+            val movie = (currentRoute as? PlayerRoute)?.let {
+                PlayerLaunchStore.contentTypeOf(it.launchId) != LiveTvPlayback.CONTENT_TYPE
+            } == true
+            com.nuvio.app.features.livetv.data.VideoPlaying.setMovieOpen(movie)
         }
     }
 
