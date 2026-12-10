@@ -48,7 +48,14 @@
 
 The iOS workflows produce an unsigned arm64 IPA. Before installing it on a device, sign it with an Apple signing identity and provisioning profile compatible with the app and device. This repository does not provide signing credentials.
 
-- **SideStore and Feather:** Add the [Nuvio + IPTV iOS source](https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json) once in either app. Refresh the source to see new releases. SideStore or Feather signs each IPA on your device with your Apple developer certificate; the source does not provide signing credentials. The first source entry is published from the **Update iOS SideStore and Feather source** workflow; later releases update it automatically.
+- **Add the source:** On your iPhone or iPad, tap a button below to open the source in the matching app. The sideloading app must already be installed. This adds the source; it does not install Nuvio automatically.
+
+  [![Add to Feather](https://img.shields.io/badge/Add%20to-Feather-7b61ff?style=for-the-badge)](feather://source/https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json)
+  [![Add to SideStore](https://img.shields.io/badge/Add%20to-SideStore-4b7bec?style=for-the-badge)](sidestore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2FCoreyHayward%2FNuvioPlusIPTV-IOS%2Fios-source%2Fdistribution%2Fsource.json)
+  [![Add to AltStore Classic](https://img.shields.io/badge/Add%20to-AltStore%20Classic-333333?style=for-the-badge)](altstore://source?url=https%3A%2F%2Fraw.githubusercontent.com%2FCoreyHayward%2FNuvioPlusIPTV-IOS%2Fios-source%2Fdistribution%2Fsource.json)
+  [![Add to KSign](https://img.shields.io/badge/Add%20to-KSign-147efb?style=for-the-badge)](ksign://source/https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json)
+
+  Or copy the [source URL](https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json) into the app's Sources screen. These apps sign each IPA on your device with your Apple signing identity; the source does not provide signing credentials. The first source entry is published from the **Update iOS SideStore and Feather source** workflow; later releases update it automatically.
 
 - **Build IPA Artifact** is a manual workflow. Choose a branch (defaults to `dev`) and Debug or Release configuration. It uploads an IPA as a seven-day Actions artifact and does not create a GitHub Release.
 - **Release iOS IPA to Users** is a separate manual workflow from `main` that creates a GitHub Release.
