@@ -125,32 +125,17 @@ jobs:
           name: ios-release-ipa-${{ github.run_number }}
           path: release-assets
 
-      - name: Package notice statuses, license texts, and checksum
+      - name: Validate release IPA
         shell: bash
         run: |
           set -euo pipefail
-          test -s release-assets/Nuvio-full-unsigned-arm64.ipa
-          cp LICENSE release-assets/LICENSE
-          cp THIRD_PARTY_NOTICES.md release-assets/THIRD_PARTY_NOTICES.md
-          cp docs/ios-dependency-inventory-2026-12-02.md release-assets/IOS_DEPENDENCY_INVENTORY.md
-          cp docs/ios-gradle-dependency-graph-2026-12-02.txt release-assets/IOS_GRADLE_DEPENDENCY_GRAPH.txt
-          cp docs/ios-dependency-sbom.cdx.json release-assets/IOS_DEPENDENCY_SBOM.cdx.json
-          cp docs/ios-source-notice.md release-assets/IOS_SOURCE_NOTICE.md
-          {
-            echo
-            echo '## Exact application source for this release'
-            echo "Repository: https://github.com/${GITHUB_REPOSITORY}"
-            echo "Commit: ${GITHUB_SHA}"
-            echo "Source tree: https://github.com/${GITHUB_REPOSITORY}/tree/${GITHUB_SHA}"
-          } >> release-assets/IOS_SOURCE_NOTICE.md
-          mkdir -p release-assets/license-files
-          cp -R third-party-license-files/ios release-assets/license-files/ios
-          cp third-party-license-files/kmcifs-client-0.2.0-Apache-2.0.txt release-assets/license-files/
-          cp iosApp/iosApp/Resources/Fonts/OFL.txt release-assets/license-files/ios/NotoSans-OFL.txt
-          (cd release-assets && zip -qr THIRD_PARTY_LICENSE_FILES.zip license-files)
-          rm -rf release-assets/license-files
-          (cd release-assets && sha256sum Nuvio-full-unsigned-arm64.ipa > SHA256SUMS)
-          (cd release-assets && sha256sum -c SHA256SUMS)
+          ipa=release-assets/Nuvio-full-unsigned-arm64.ipa
+          test -s "$ipa"
+          unexpected=$(find release-assets -mindepth 1 -maxdepth 1 ! -name Nuvio-full-unsigned-arm64.ipa -print -quit)
+          if [[ -n "$unexpected" ]]; then
+            echo "::error::The release package must contain only Nuvio-full-unsigned-arm64.ipa."
+            exit 1
+          fi
 
       - name: Create GitHub Release from main
         id: create_release
@@ -175,7 +160,6 @@ jobs:
           Unsigned iOS IPA built from main commit ${SOURCE_SHA}.
 
           This IPA requires signing with a compatible Apple identity and provisioning profile before installation.
-          The release assets include the dependency inventory, SBOM, source notice, license notices, and SHA-256 checksum.
           EOF
           fi
           release_args=()
@@ -184,14 +168,6 @@ jobs:
           fi
           gh release create "$release_tag" \
             release-assets/Nuvio-full-unsigned-arm64.ipa \
-            release-assets/SHA256SUMS \
-            release-assets/LICENSE \
-            release-assets/THIRD_PARTY_NOTICES.md \
-            release-assets/IOS_DEPENDENCY_INVENTORY.md \
-            release-assets/IOS_GRADLE_DEPENDENCY_GRAPH.txt \
-            release-assets/IOS_DEPENDENCY_SBOM.cdx.json \
-            release-assets/IOS_SOURCE_NOTICE.md \
-            release-assets/THIRD_PARTY_LICENSE_FILES.zip \
             --target "$SOURCE_SHA" \
             --title "Nuvio + IPTV iOS ${APP_VERSION} (build ${BUILD_VERSION})" \
             --notes-file "$notes_file" \
