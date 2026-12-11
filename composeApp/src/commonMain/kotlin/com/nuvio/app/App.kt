@@ -5,6 +5,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.setSingletonImageLoaderFactory
@@ -74,22 +75,22 @@ fun App(
 internal fun AppEnvironment(content: @Composable () -> Unit) {
     if (!platformProvidesImageLoader) {
         setSingletonImageLoaderFactory { context ->
+            val components = ComponentRegistry.Builder().apply {
+                add(CustomPosterFallbackInterceptor())
+                add(PlexArtworkInterceptor())
+                add(SiloArtworkInterceptor())
+                add(SvgDecoder.Factory())
+                add(
+                    coil3.network.ktor3.KtorNetworkFetcherFactory(
+                        cacheStrategy = { coil3.network.cachecontrol.CacheControlCacheStrategy() },
+                    ),
+                )
+            }
             ImageLoader.Builder(context)
                 .crossfade(true)
                 .diskCachePolicy(CachePolicy.ENABLED)
                 .memoryCachePolicy(CachePolicy.ENABLED)
-                .components {
-                    add(CustomPosterFallbackInterceptor())
-                    add(PlexArtworkInterceptor())
-                    add(SiloArtworkInterceptor())
-                    add(SvgDecoder.Factory())
-                    add(
-                        coil3.network.ktor3.KtorNetworkFetcherFactory(
-                            cacheStrategy = { coil3.network.cachecontrol.CacheControlCacheStrategy() },
-                        ),
-                    )
-                }
-                .configurePlatformImageLoader()
+                .configurePlatformImageLoader(components)
                 .build()
         }
     }
