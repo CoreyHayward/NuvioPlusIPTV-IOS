@@ -177,10 +177,8 @@ jobs:
           path = Path("gradle.properties")
           text = path.read_text()
           is_release = os.environ["IOS_CONFIGURATION"] == "Release"
-          gradle_heap = "12g" if is_release else "9g"
           values = {
-              # Kotlin/Native links in the Gradle daemon. Release matches upstream's heap ceiling.
-              "org.gradle.jvmargs": f"-Xmx{gradle_heap} -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
+              "org.gradle.jvmargs": "-Xmx9g -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
               "kotlin.daemon.jvmargs": "-Xmx5120M",
               "org.gradle.workers.max": "1",
               "kotlin.build.report.output": "file",
@@ -194,6 +192,9 @@ jobs:
                   raise SystemExit("Expected one Kotlin version in the version catalog.")
               catalog.write_text(updated)
               values.update({
+                  # Kotlin/Native links in the Gradle daemon on a 3-core, 7 GB Mac.
+                  "org.gradle.jvmargs": "-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
+                  "kotlin.native.parallelThreads": "3",
                   "kotlin.native.binary.enableReleaseBinaryCache": "true",
                   "kotlin.internal.native.enableReleaseBinaryCache": "true",
               })
@@ -217,6 +218,9 @@ jobs:
           key: >-
             ios-deps-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ inputs.configuration }}-${{
             hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle.properties', '**/*.gradle.kts') }}
+          # Gradle resolves changed modules. Kotlin versions and library fingerprints isolate native binaries.
+          restore-keys: |
+            ios-deps-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ inputs.configuration }}-
 
       - name: Build full iOS app without signing
         shell: bash
@@ -238,6 +242,7 @@ jobs:
           done
           chmod +x gradlew
           if [[ "$IOS_CONFIGURATION" == "Release" ]]; then
+            du -sh "$HOME"/.konan/kotlin-native-prebuilt-*/klib/cache/*-user* 2>/dev/null || echo "No native dependency binaries restored."
             (
               while sleep 60; do
                 date -u
@@ -286,6 +291,7 @@ jobs:
       - name: Report Kotlin/Native task durations
         shell: bash
         run: |
+          du -sh "$HOME"/.konan/kotlin-native-prebuilt-*/klib/cache/*-user* 2>/dev/null || echo "No native dependency binaries found."
           # Xcode buffers Gradle's console output. Only print timing lines from the local reports.
           {
             echo '### Kotlin/Native task durations'
