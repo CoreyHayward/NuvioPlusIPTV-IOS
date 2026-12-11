@@ -62,6 +62,7 @@ jobs:
       IOS_CONFIGURATION: ${{ inputs.configuration }}
     steps:
       - uses: actions/checkout@v4
+        id: checkout
         with:
           ref: ${{ inputs.ref }}
           persist-credentials: false
@@ -135,10 +136,13 @@ jobs:
           java-version: "17"
 
       - name: Select Xcode 27.1
+        id: xcode
         shell: bash
         run: |
           export DEVELOPER_DIR=/Applications/Xcode_27.1.app/Contents/Developer
-          xcodebuild -version
+          xcode_version=$(xcodebuild -version)
+          echo "$xcode_version"
+          echo "build=${xcode_version##* }" >> "$GITHUB_OUTPUT"
           xcrun --sdk iphoneos --show-sdk-version
           echo "DEVELOPER_DIR=$DEVELOPER_DIR" >> "$GITHUB_ENV"
 
@@ -158,7 +162,61 @@ jobs:
         run: ./scripts/prepare-ios-dependencies.sh
 
       - name: Resolve pinned Xcode packages
-        run: xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp
+        run: |
+          xcodebuild -resolvePackageDependencies -project iosApp/iosApp.xcodeproj -scheme iosApp \
+            -derivedDataPath "$RUNNER_TEMP/ios-derived-data"
+
+      - name: Configure Gradle for iOS
+        shell: bash
+        run: |
+          python3 - <<'PY'
+          from pathlib import Path
+          import os
+          import re
+
+          path = Path("gradle.properties")
+          text = path.read_text()
+          is_release = os.environ["IOS_CONFIGURATION"] == "Release"
+          gradle_heap = "12g" if is_release else "9g"
+          values = {
+              # Kotlin/Native links in the Gradle daemon. Release matches upstream's heap ceiling.
+              "org.gradle.jvmargs": f"-Xmx{gradle_heap} -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
+              "kotlin.daemon.jvmargs": "-Xmx5120M",
+              "org.gradle.workers.max": "1",
+              "kotlin.build.report.output": "file",
+              "kotlin.build.report.include_compiler_arguments": "false",
+          }
+          if is_release:
+              # Kotlin 2.4.10's Gradle plugin does not enable caches for optimized binaries.
+              catalog = Path("gradle/libs.versions.toml")
+              updated, count = re.subn(r'(?m)^kotlin = "[^"]+"$', 'kotlin = "2.4.21"', catalog.read_text())
+              if count != 1:
+                  raise SystemExit("Expected one Kotlin version in the version catalog.")
+              catalog.write_text(updated)
+              values.update({
+                  "kotlin.native.binary.enableReleaseBinaryCache": "true",
+                  "kotlin.internal.native.enableReleaseBinaryCache": "true",
+              })
+          for key, value in values.items():
+              pattern = rf"(?m)^{re.escape(key)}=.*$"
+              line = f"{key}={value}"
+              text = re.sub(pattern, lambda _: line, text, count=1) if re.search(pattern, text) else text + f"\n{line}"
+          path.write_text(text)
+          PY
+
+      # Hash the effective Kotlin version. Don't seed this branch's cache from a different checkout.
+      # Gradle build outputs and configuration caches can contain runtime settings.
+      - name: Cache Gradle modules and Kotlin/Native dependency binaries
+        if: steps.checkout.outputs.commit == github.sha
+        uses: actions/cache@v5
+        with:
+          path: |
+            ~/.gradle/caches/modules-2/files-2.1
+            ~/.gradle/caches/modules-2/metadata-2.*
+            ~/.konan/kotlin-native-prebuilt-*/klib/cache/*-user*
+          key: >-
+            ios-deps-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ inputs.configuration }}-${{
+            hashFiles('gradle/wrapper/gradle-wrapper.properties', 'gradle/libs.versions.toml', 'gradle.properties', '**/*.gradle.kts') }}
 
       - name: Build full iOS app without signing
         shell: bash
@@ -178,38 +236,6 @@ jobs:
               exit 1
             fi
           done
-          python3 - <<'PY'
-          from pathlib import Path
-          import os
-          import re
-
-          path = Path("gradle.properties")
-          text = path.read_text()
-          is_release = os.environ["IOS_CONFIGURATION"] == "Release"
-          gradle_heap = "12g" if is_release else "9g"
-          values = {
-              # Kotlin/Native links in the Gradle daemon. Release matches upstream's heap ceiling.
-              "org.gradle.jvmargs": f"-Xmx{gradle_heap} -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
-              "kotlin.daemon.jvmargs": "-Xmx5120M",
-              "org.gradle.workers.max": "1",
-          }
-          if is_release:
-              # Kotlin 2.4.10's Gradle plugin does not enable caches for optimized binaries.
-              catalog = Path("gradle/libs.versions.toml")
-              updated, count = re.subn(r'(?m)^kotlin = "[^"]+"$', 'kotlin = "2.4.21"', catalog.read_text())
-              if count != 1:
-                  raise SystemExit("Expected one Kotlin version in the version catalog.")
-              catalog.write_text(updated)
-              values.update({
-                  "kotlin.native.binary.enableReleaseBinaryCache": "true",
-                  "kotlin.internal.native.enableReleaseBinaryCache": "true",
-              })
-          for key, value in values.items():
-              pattern = rf"(?m)^{re.escape(key)}=.*$"
-              line = f"{key}={value}"
-              text = re.sub(pattern, lambda _: line, text, count=1) if re.search(pattern, text) else text + f"\n{line}"
-          path.write_text(text)
-          PY
           chmod +x gradlew
           if [[ "$IOS_CONFIGURATION" == "Release" ]]; then
             (
@@ -221,8 +247,8 @@ jobs:
             ) &
             monitor_pid=$!
             trap 'kill "$monitor_pid" 2>/dev/null || true' EXIT
-            ./gradlew --console=plain :composeApp:linkReleaseFrameworkIosArm64
           fi
+          # Xcode's embedAndSignAppleFrameworkForXcode already links the framework and syncs Compose resources.
           xcodebuild -quiet \
             -jobs 2 \
             -project iosApp/iosApp.xcodeproj \
@@ -256,6 +282,18 @@ jobs:
                   sys.exit(f"Generated {filename}.{constant} does not match {env_name}.")
           print("Configured app settings reached generated runtime config.")
           PY
+
+      - name: Report Kotlin/Native task durations
+        shell: bash
+        run: |
+          # Xcode buffers Gradle's console output. Only print timing lines from the local reports.
+          {
+            echo '### Kotlin/Native task durations'
+            echo '```'
+            grep -hE "^Task ':composeApp:(cinterop[A-Za-z0-9]+|compileKotlin|link(Debug|Release)Framework)IosArm64' finished in [0-9][0-9.,[:blank:]]* s$" \
+              build/reports/kotlin-build/*.txt || echo "No Kotlin/Native task durations available."
+            echo '```'
+          } | tee -a "$GITHUB_STEP_SUMMARY"
 
       - name: Package and validate unsigned IPA
         id: package
@@ -305,5 +343,6 @@ jobs:
         with:
           name: ${{ inputs.artifact_name || steps.metadata.outputs.ipa_basename }}
           path: ${{ runner.temp }}/${{ steps.metadata.outputs.ipa_basename }}.ipa
+          compression-level: 0
           if-no-files-found: error
           retention-days: 7
