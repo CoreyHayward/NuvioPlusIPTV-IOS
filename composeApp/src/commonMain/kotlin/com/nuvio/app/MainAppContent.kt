@@ -461,7 +461,8 @@ internal fun MainAppContent(
         ServerRepository.uiState
     }.collectMappedAsState { it.revision }
 
-    LaunchedEffect(appContentGeneration, serversRevision) {
+    // Profile changes reset HomeCatalogSettingsRepository even when the effective add-on list is unchanged.
+    LaunchedEffect(appContentGeneration, serversRevision, activeProfileIndex) {
         if (!ownsAppRuntime) return@LaunchedEffect
         AddonRepository.uiState
             .map { state -> buildAddonCatalogRefreshSignature(state.addons) }
