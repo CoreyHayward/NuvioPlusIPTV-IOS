@@ -79,6 +79,24 @@ class HomeCatalogSettingsRepositoryTest {
     }
 
     @Test
+    fun transientAddonRefreshStateDoesNotInvalidateHomeCatalogs() = runBlocking {
+        val loadedAddon = addon()
+        val refreshingAddon = loadedAddon.copy(
+            isRefreshing = true,
+            errorMessage = "Temporary manifest refresh failure",
+        )
+
+        assertNotEquals(
+            buildAddonCatalogRefreshSignature(listOf(loadedAddon)),
+            buildAddonCatalogRefreshSignature(listOf(refreshingAddon)),
+        )
+        assertEquals(
+            buildHomeCatalogDefinitions(listOf(loadedAddon)).map(HomeCatalogDefinition::cacheKey),
+            buildHomeCatalogDefinitions(listOf(refreshingAddon)).map(HomeCatalogDefinition::cacheKey),
+        )
+    }
+
+    @Test
     fun unchangedCollectionsDoNotRewriteSettings() {
         val collections = listOf(collection())
         HomeCatalogSettingsRepository.syncCollections(collections)
