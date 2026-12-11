@@ -32,6 +32,8 @@ import nuvio.composeapp.generated.resources.updates_debug_test_title
 import org.jetbrains.compose.resources.stringResource
 
 private const val PRIVACY_POLICY_URL = "https://nuvio.tv/privacy-policy"
+private const val IOS_SOURCE_URL = "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS"
+private const val IOS_MAINTAINER_URL = "https://github.com/CoreyHayward"
 
 internal fun LazyListScope.aboutSettingsContent(
     isTablet: Boolean,
@@ -64,6 +66,20 @@ internal fun LazyListScope.aboutSettingsContent(
                     icon = Icons.Rounded.Policy,
                     isTablet = isTablet,
                     onClick = { uriHandler.openUri(PRIVACY_POLICY_URL) },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.about_ios_source_title),
+                    description = stringResource(Res.string.about_ios_source_description),
+                    isTablet = isTablet,
+                    onClick = { uriHandler.openUri(IOS_SOURCE_URL) },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.about_ios_fork_maintainer),
+                    description = null,
+                    isTablet = isTablet,
+                    onClick = { uriHandler.openUri(IOS_MAINTAINER_URL) },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsNavigationRow(
