@@ -32,6 +32,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -245,6 +246,25 @@ class HomeCatalogSettingsRepositoryTest {
         HomeCatalogSettingsRepository.syncCollections(collections)
 
         assertEquals(settings, HomeCatalogSettingsRepository.uiState.value)
+    }
+
+    @Test
+    fun sharingReloadAppliesStoredPreferencesAndKeepsDiscoveredRows() {
+        HomeCatalogSettingsRepository.syncCatalogs(listOf(addon()))
+        HomeCatalogSettingsRepository.syncCollections(listOf(collection()))
+        val rowKeys = HomeCatalogSettingsRepository.uiState.value.items.map { it.key }.toSet()
+        assertEquals(2, rowKeys.size)
+
+        HomeCatalogSettingsStorage.savePayload(
+            """{"items":[{"key":"test:movie:popular","customTitle":"Restored title","enabled":false}]}""",
+        )
+        HomeCatalogSettingsRepository.reloadStoredPreferences()
+
+        val rows = HomeCatalogSettingsRepository.uiState.value.items.associateBy { it.key }
+        assertEquals(rowKeys, rows.keys)
+        val catalog = rows.getValue("test:movie:popular")
+        assertEquals("Restored title", catalog.customTitle)
+        assertFalse(catalog.enabled)
     }
 
     @Test
