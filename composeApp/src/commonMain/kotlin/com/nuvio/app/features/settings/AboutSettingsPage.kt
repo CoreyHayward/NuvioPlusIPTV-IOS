@@ -15,6 +15,7 @@ import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.build.AppVersionConfig
+import com.nuvio.app.isIos
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.about_licenses_attributions_subtitle
 import nuvio.composeapp.generated.resources.about_supporters_contributors_subtitle
@@ -27,6 +28,8 @@ import nuvio.composeapp.generated.resources.compose_settings_root_about_section
 import nuvio.composeapp.generated.resources.compose_settings_root_check_updates_description
 import nuvio.composeapp.generated.resources.compose_settings_root_check_updates_title
 import nuvio.composeapp.generated.resources.compose_settings_root_privacy_policy_description
+import nuvio.composeapp.generated.resources.sideload_update_description
+import nuvio.composeapp.generated.resources.sideload_update_title
 import nuvio.composeapp.generated.resources.updates_debug_test_description
 import nuvio.composeapp.generated.resources.updates_debug_test_title
 import org.jetbrains.compose.resources.stringResource
@@ -90,12 +93,18 @@ internal fun LazyListScope.aboutSettingsContent(
                     onClick = onLicensesAttributionsClick,
                 )
                 if (onCheckForUpdatesClick != null) {
-                    SettingsGroupDivider(isTablet = isTablet)
-                    UpdateChannelSettingsRow(isTablet = isTablet)
+                    if (!isIos) {
+                        SettingsGroupDivider(isTablet = isTablet)
+                        UpdateChannelSettingsRow(isTablet = isTablet)
+                    }
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsNavigationRow(
-                        title = stringResource(Res.string.compose_settings_root_check_updates_title),
-                        description = stringResource(Res.string.compose_settings_root_check_updates_description),
+                        title = stringResource(
+                            if (isIos) Res.string.sideload_update_title else Res.string.compose_settings_root_check_updates_title,
+                        ),
+                        description = stringResource(
+                            if (isIos) Res.string.sideload_update_description else Res.string.compose_settings_root_check_updates_description,
+                        ),
                         icon = SettingsSearchTarget.CheckForUpdates.icon,
                         isTablet = isTablet,
                         onClick = onCheckForUpdatesClick,
