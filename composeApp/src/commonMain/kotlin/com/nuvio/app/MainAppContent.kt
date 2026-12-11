@@ -210,6 +210,7 @@ import com.nuvio.app.features.tracking.toggleTrackingLibraryMembership
 import com.nuvio.app.features.updater.AppUpdaterHost
 import com.nuvio.app.features.updater.AppUpdaterPlatform
 import com.nuvio.app.features.updater.rememberAppUpdaterController
+import com.nuvio.app.features.updater.rememberSideloadUpdateAction
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.watching.application.WatchingActions
 import com.nuvio.app.features.watching.application.WatchingState
@@ -1711,9 +1712,15 @@ internal fun MainAppContent(
 
         LiveTvCloudSyncPrompts()
 
+        val onUpdateClick = rememberSideloadUpdateAction() ?: if (AppFeaturePolicy.inAppUpdaterEnabled) {
+            { appUpdaterController.checkForUpdates(force = true, showNoUpdateFeedback = true) }
+        } else {
+            null
+        }
         AppUpdaterHost(
             controller = appUpdaterController,
             modifier = Modifier.fillMaxSize(),
+            sideloadUpdateAction = onUpdateClick,
         ) {
             Box(
                 modifier = Modifier
@@ -1897,16 +1904,7 @@ internal fun MainAppContent(
                                 onLicensesAttributionsSettingsClick = {
                                     navController.navigate(LicensesAttributionsSettingsRoute(licensesSettingsTitle))
                                 },
-                                onCheckForUpdatesClick = if (AppFeaturePolicy.inAppUpdaterEnabled) {
-                                    {
-                                        appUpdaterController.checkForUpdates(
-                                            force = true,
-                                            showNoUpdateFeedback = true,
-                                        )
-                                    }
-                                } else {
-                                    null
-                                },
+                                onCheckForUpdatesClick = onUpdateClick,
                                 onTestUpdateBannerClick = if (
                                     AppFeaturePolicy.inAppUpdaterEnabled && AppUpdaterPlatform.isDebugBuild
                                 ) {
@@ -2069,9 +2067,7 @@ internal fun MainAppContent(
                         navController = navController,
                         useNativeNavigation = useNativeNavigation,
                         collectionsTitle = collectionsTitle,
-                        onCheckForUpdates = if (AppFeaturePolicy.inAppUpdaterEnabled) {
-                            { appUpdaterController.checkForUpdates(force = true, showNoUpdateFeedback = true) }
-                        } else null,
+                        onCheckForUpdates = onUpdateClick,
                         onTestUpdateBanner = if (
                             AppFeaturePolicy.inAppUpdaterEnabled && AppUpdaterPlatform.isDebugBuild
                         ) appUpdaterController::showDebugTestUpdate else null,
