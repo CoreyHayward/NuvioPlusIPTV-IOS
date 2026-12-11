@@ -62,6 +62,7 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_close
+import nuvio.composeapp.generated.resources.action_update
 import nuvio.composeapp.generated.resources.sideload_update_altstore_description
 import nuvio.composeapp.generated.resources.sideload_update_available_message
 import nuvio.composeapp.generated.resources.sideload_update_available_title
@@ -81,6 +82,7 @@ import platform.Foundation.NSDate
 import platform.Foundation.NSBundle
 import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSURL
+import platform.Foundation.timeIntervalSince1970
 import platform.UIKit.UIApplication
 
 private const val IOS_APP_SOURCE_URL =

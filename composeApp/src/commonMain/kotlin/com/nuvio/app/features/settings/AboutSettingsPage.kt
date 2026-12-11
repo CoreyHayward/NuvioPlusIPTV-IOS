@@ -18,6 +18,9 @@ import com.nuvio.app.core.build.AppVersionConfig
 import com.nuvio.app.isIos
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.about_licenses_attributions_subtitle
+import nuvio.composeapp.generated.resources.about_ios_fork_maintainer
+import nuvio.composeapp.generated.resources.about_ios_source_description
+import nuvio.composeapp.generated.resources.about_ios_source_title
 import nuvio.composeapp.generated.resources.about_supporters_contributors_subtitle
 import nuvio.composeapp.generated.resources.compose_about_made_with
 import nuvio.composeapp.generated.resources.compose_about_version_format
