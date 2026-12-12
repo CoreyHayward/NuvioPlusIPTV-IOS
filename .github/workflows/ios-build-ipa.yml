@@ -133,7 +133,7 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: "17"
+          java-version: ${{ inputs.configuration == 'Release' && '25' || '17' }}
 
       - name: Select Xcode 27.1
         id: xcode
@@ -193,9 +193,8 @@ jobs:
               catalog.write_text(updated)
               values.update({
                   # Kotlin/Native links in the Gradle daemon on a 3-core, 7 GB Mac.
-                  "org.gradle.jvmargs": "-Xmx6g -XX:+UseParallelGC -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
+                  "org.gradle.jvmargs": "-Xmx6g -XX:+UseCompactObjectHeaders -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m",
                   "kotlin.native.parallelThreads": "3",
-                  "kotlin.native.binary.smallBinary": "true",
                   "kotlin.native.binary.enableReleaseBinaryCache": "true",
                   "kotlin.internal.native.enableReleaseBinaryCache": "true",
               })
