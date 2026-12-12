@@ -265,7 +265,10 @@ private fun ChannelHoldSheet(entry: HomeChannelEntry, favorite: Boolean, onDismi
 private fun SportsRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier: Modifier, onEdit: () -> Unit) {
     // Games with your channels, worked out while the row is on screen (the Sports page's own rules).
     val controller = remember {
-        SportsWatchController(ProfileRepository.state.value.activeProfile?.profileIndex ?: ProfileRepository.activeProfileId)
+        SportsWatchController(
+            profileId = ProfileRepository.state.value.activeProfile?.profileIndex ?: ProfileRepository.activeProfileId,
+            homeRow = true,
+        )
     }
     DisposableEffect(controller) { onDispose { controller.close() } }
     val games by controller.games.collectAsStateWithLifecycle()

@@ -1,6 +1,7 @@
 package com.nuvio.app.features.details
 
 import co.touchlab.kermit.Logger
+import com.nuvio.app.core.concurrent.backgroundRefreshPause
 import com.nuvio.app.features.addons.AddonManifest
 import com.nuvio.app.features.addons.AddonRepository
 import com.nuvio.app.features.addons.buildAddonResourceUrl
@@ -209,6 +210,12 @@ object MetaDetailsRepository {
     suspend fun fetch(type: String, id: String, cacheResult: Boolean = true): MetaDetails? {
         val requestKey = "$type:$id"
         cachedMetaByRequestKey[requestKey]?.let { return it.baseMeta }
+        // Bulk callers (Next Up, badges and calendar) can wait. Interactive requests
+        // and cache hits remain available while the device recovers.
+        if (!cacheResult && backgroundRefreshPause.active) {
+            backgroundRefreshPause.awaitRecovery()
+            cachedMetaByRequestKey[requestKey]?.let { return it.baseMeta }
+        }
         ServerItemRef.parse(id)?.let { ref ->
             return runCatching { ServerCatalog.details(ref).meta }
                 .onFailure { if (it is CancellationException) throw it }

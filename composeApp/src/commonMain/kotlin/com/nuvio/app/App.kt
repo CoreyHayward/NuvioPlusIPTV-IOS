@@ -9,10 +9,12 @@ import coil3.ComponentRegistry
 import coil3.ImageLoader
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.setSingletonImageLoaderFactory
+import coil3.network.ConcurrentRequestStrategy
 import coil3.request.CachePolicy
 import coil3.request.crossfade
 import coil3.svg.SvgDecoder
 import com.nuvio.app.core.poster.CustomPosterFallbackInterceptor
+import com.nuvio.app.core.ui.ArtworkFetchStrategy
 import com.nuvio.app.core.ui.NativeProfileSwitcherController
 import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.core.ui.configurePlatformImageLoader
@@ -71,6 +73,7 @@ fun App(
     }
 }
 
+@OptIn(ExperimentalCoilApi::class)
 @Composable
 internal fun AppEnvironment(content: @Composable () -> Unit) {
     if (!platformProvidesImageLoader) {
@@ -83,6 +86,10 @@ internal fun AppEnvironment(content: @Composable () -> Unit) {
                 add(
                     coil3.network.ktor3.KtorNetworkFetcherFactory(
                         cacheStrategy = { coil3.network.cachecontrol.CacheControlCacheStrategy() },
+                        concurrentRequestStrategy = {
+                            if (isLowMemoryIosDevice) ArtworkFetchStrategy()
+                            else ConcurrentRequestStrategy.UNCOORDINATED
+                        },
                     ),
                 )
             }

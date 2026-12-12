@@ -6,14 +6,13 @@ import coil3.intercept.Interceptor
 import coil3.memory.MemoryCache
 import coil3.request.maxBitmapSize
 import coil3.size.Size
+import com.nuvio.app.core.concurrent.backgroundRefreshPause
+import com.nuvio.app.isLowMemoryIosDevice
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import org.jetbrains.skia.Graphics
 import platform.Foundation.NSNotificationCenter
-import platform.Foundation.NSProcessInfo
 import platform.UIKit.UIApplicationDidReceiveMemoryWarningNotification
-
-private const val LowMemoryDeviceBytes = 3_221_225_472uL // 3 GiB
 
 internal actual fun ImageLoader.Builder.configurePlatformImageLoader(
     components: ComponentRegistry.Builder,
@@ -26,7 +25,7 @@ internal actual fun ImageLoader.Builder.configurePlatformImageLoader(
         chain.withRequest(request).proceed()
     })
     components.add(SampledArtworkDecoder)
-    val workers = if (NSProcessInfo.processInfo.physicalMemory <= LowMemoryDeviceBytes) 1 else 2
+    val workers = if (isLowMemoryIosDevice) 1 else 2
     return decoderCoroutineContext(Dispatchers.IO.limitedParallelism(workers))
         .components(components.build())
         .memoryCache { artworkCache }
@@ -43,6 +42,7 @@ private val artworkCache by lazy {
         `object` = null,
         queue = null,
     ) {
+        if (isLowMemoryIosDevice) backgroundRefreshPause.onMemoryWarning()
         cache.clear()
         Graphics.purgeResourceCache()
     }
