@@ -98,6 +98,7 @@ jobs:
       release_candidate: true
       prerelease: ${{ inputs.prerelease }}
     secrets:
+      IOS_GRADLE_CACHE_KEY: ${{ secrets.IOS_GRADLE_CACHE_KEY }}
       NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}
       NUVIO_BACKEND_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
       LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}

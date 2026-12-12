@@ -68,6 +68,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:Input
     abstract val appVersionName: Property<String>
 
+    @get:Optional
     @get:Input
     abstract val appVersionCode: Property<Int>
 
@@ -254,15 +255,21 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
 
         outDir.resolve("com/nuvio/app/core/build").apply {
             mkdirs()
+            // Xcode assigns the build number when it links the app. Keep that
+            // number out of the Kotlin inputs so a Swift-only IPA can reuse them.
+            val code = appVersionCode.orNull
+            val versionCode = if (code == null) "val VERSION_CODE: Int get() = ipaVersionCode()"
+                else "const val VERSION_CODE = $code"
+            val declaration = if (code == null) "\n\ninternal expect fun ipaVersionCode(): Int" else ""
             resolve("AppVersionConfig.kt").writeText(
                 """
                 |package com.nuvio.app.core.build
                 |
                 |object AppVersionConfig {
                 |    const val VERSION_NAME = "${appVersionName.get()}"
-                |    const val VERSION_CODE = ${appVersionCode.get()}
+                |    $versionCode
                 |}
-                """.trimMargin()
+                """.trimMargin() + declaration
             )
         }
 
@@ -413,6 +420,7 @@ fun runtimeConfigBoolean(key: String, default: Boolean): Boolean =
         else -> default
     }
 
+val useIpaBuildNumber = providers.gradleProperty("nuvio.ios.bundleBuildNumber").orNull == "true"
 val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generateRuntimeConfigs") {
     outputDir.set(generatedRuntimeConfigDir)
     val localProperties = rootProject.layout.projectDirectory.file("local.properties").asFile
@@ -420,7 +428,7 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
         localPropertiesFile.set(localProperties)
     }
     appVersionName.set(releaseAppVersionName)
-    appVersionCode.set(releaseAppVersionCode)
+    if (!useIpaBuildNumber) appVersionCode.set(releaseAppVersionCode)
     supabaseUrl.set(runtimeConfigValue("NUVIO_SUPABASE_URL"))
     supabaseAnonKey.set(runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY"))
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL"))
@@ -558,6 +566,7 @@ kotlin {
                 defaultSourceSet.kotlin.srcDir(fullCommonSourceDir)
             }
             defaultSourceSet.kotlin.srcDir(project.file(iosDistributionSourceDir))
+            if (useIpaBuildNumber) defaultSourceSet.kotlin.srcDir(project.file("src/iosIpa/kotlin"))
             defaultSourceSet.dependencies {
                 implementation(libs.ktor.client.darwin)
                 implementation("com.sorrowblue.kmcifs:kmcifs-client:0.2.0")

@@ -27,6 +27,8 @@ on:
         type: boolean
         default: false
     secrets:
+      IOS_GRADLE_CACHE_KEY:
+        required: false
       NUVIO_BACKEND_URL:
         required: true
       NUVIO_BACKEND_KEY:
@@ -168,6 +170,8 @@ jobs:
 
       - name: Configure Gradle for iOS
         shell: bash
+        env:
+          BUNDLE_BUILD_NUMBER: ${{ inputs.configuration == 'Release' && hashFiles('composeApp/src/iosIpa/**/IpaBuildNumber.ios.kt') != '' }}
         run: |
           python3 - <<'PY'
           from pathlib import Path
@@ -198,6 +202,8 @@ jobs:
                   "kotlin.native.binary.enableReleaseBinaryCache": "true",
                   "kotlin.internal.native.enableReleaseBinaryCache": "true",
               })
+          if os.environ["BUNDLE_BUILD_NUMBER"] == "true":
+              values["nuvio.ios.bundleBuildNumber"] = "true"
           for key, value in values.items():
               pattern = rf"(?m)^{re.escape(key)}=.*$"
               line = f"{key}={value}"
@@ -206,7 +212,7 @@ jobs:
           PY
 
       # Hash the effective Kotlin version. Don't seed this branch's cache from a different checkout.
-      # Gradle build outputs and configuration caches can contain runtime settings.
+      # Only dependencies belong in this unencrypted cache.
       - name: Cache Gradle modules and Kotlin/Native dependency binaries
         if: steps.checkout.outputs.commit == github.sha
         uses: actions/cache@v5
@@ -221,6 +227,31 @@ jobs:
           # Gradle resolves changed modules. Kotlin versions and library fingerprints isolate native binaries.
           restore-keys: |
             ios-deps-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ inputs.configuration }}-
+
+      - name: Check encrypted task cache availability
+        id: task_cache
+        if: inputs.configuration == 'Release' && steps.checkout.outputs.commit == github.sha
+        env:
+          HAS_KEY: ${{ secrets.IOS_GRADLE_CACHE_KEY != '' }}
+        run: echo "enabled=$HAS_KEY" >> "$GITHUB_OUTPUT"
+
+      # Gradle checks each task's inputs before reuse. Keep the plaintext cache,
+      # configuration cache, generated sources and Xcode products on the runner.
+      - name: Cache encrypted Release task outputs
+        id: tasks
+        if: steps.task_cache.outputs.enabled == 'true'
+        uses: actions/cache@v5
+        with:
+          path: ${{ runner.temp }}/ios-gradle-tasks.gpg
+          key: >-
+            ios-tasks-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ steps.metadata.outputs.app_version }}-${{
+            hashFiles('gradle/**', 'gradle.properties', '**/*.gradle.kts', 'composeApp/src/**', 'composeApp/compose_stability_config.conf', 'scripts/prepare-ios-dependencies.sh') }}
+
+      - name: Decrypt Gradle task outputs
+        if: steps.tasks.outputs.cache-hit == 'true'
+        env:
+          IOS_GRADLE_CACHE_KEY: ${{ secrets.IOS_GRADLE_CACHE_KEY }}
+        run: ./scripts/ios-gradle-cache.sh restore
 
       - name: Build full iOS app without signing
         shell: bash
@@ -301,11 +332,18 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Encrypt Gradle task outputs
+        if: steps.task_cache.outputs.enabled == 'true' && steps.tasks.outputs.cache-hit != 'true'
+        env:
+          IOS_GRADLE_CACHE_KEY: ${{ secrets.IOS_GRADLE_CACHE_KEY }}
+        run: ./scripts/ios-gradle-cache.sh save
+
       - name: Package and validate unsigned IPA
         id: package
         shell: bash
         env:
           IPA_BASENAME: ${{ steps.metadata.outputs.ipa_basename }}
+          EXPECTED_BUILD: ${{ steps.metadata.outputs.build_version }}
         run: |
           set -euo pipefail
           app="$RUNNER_TEMP/ios-derived-data/Build/Products/${IOS_CONFIGURATION}-iphoneos/Nuvio.app"
@@ -316,6 +354,10 @@ jobs:
           [ "$bundle_id" = "com.nuvio.iptv.app" ] || { echo "::error::Unexpected app bundle ID."; exit 1; }
           widget="$app/PlugIns/DownloadsWidgetExtension.appex"
           test -d "$widget"
+          for bundle in "$app" "$widget"; do
+            actual=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$bundle/Info.plist")
+            [ "$actual" = "$EXPECTED_BUILD" ] || { echo "::error::Unexpected bundle build number."; exit 1; }
+          done
           widget_bundle_id=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleIdentifier' "$widget/Info.plist")
           [ "$widget_bundle_id" = "com.nuvio.iptv.app.DownloadsWidgetExtension" ] || { echo "::error::Unexpected widget bundle ID."; exit 1; }
           executable=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleExecutable' "$app/Info.plist")
