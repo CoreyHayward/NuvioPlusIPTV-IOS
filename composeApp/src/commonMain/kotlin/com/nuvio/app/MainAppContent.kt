@@ -28,6 +28,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -313,7 +314,9 @@ internal fun MainAppContent(
         val sharedTabletTab = appGateController?.takeIf {
             useNativeNavigation && useTabletFloatingTabBar && it.useSingleTabletRoot
         }?.tabletTab
-        var selectedTab by (sharedTabletTab ?: rememberSaveable(initialTab) { mutableStateOf(initialTab) })
+        val selectedTabState: MutableState<AppScreenTab> = sharedTabletTab
+            ?: rememberSaveable(initialTab) { mutableStateOf(initialTab) }
+        var selectedTab by selectedTabState
         val latestSelectedTab by rememberUpdatedState(selectedTab)
         var searchFocusRequestCount by remember { mutableStateOf(0) }
         val homeScrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
