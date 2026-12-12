@@ -38,6 +38,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -81,10 +82,36 @@ import org.jetbrains.compose.resources.stringResource
 fun AppUpdaterHost(
     controller: AppUpdaterController,
     modifier: Modifier = Modifier,
+    sideloadUpdateAction: (() -> Unit)? = null,
     content: @Composable () -> Unit,
 ) {
+    var showSideloadBanner by remember { mutableStateOf(false) }
+
     if (!AppFeaturePolicy.inAppUpdaterEnabled || !AppUpdaterPlatform.isSupported) {
-        content()
+        if (sideloadUpdateAction == null) {
+            content()
+        } else {
+            Column(modifier = modifier) {
+                SideloadUpdateBannerHost(
+                    onUpdateClick = sideloadUpdateAction,
+                    onVisibilityChanged = { showSideloadBanner = it },
+                )
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .weight(1f)
+                        .then(
+                            if (showSideloadBanner) {
+                                Modifier.consumeWindowInsets(WindowInsets.statusBars)
+                            } else {
+                                Modifier
+                            },
+                        ),
+                ) {
+                    content()
+                }
+            }
+        }
         return
     }
 
@@ -102,6 +129,12 @@ fun AppUpdaterHost(
     val showBanner = state.showDialog && update != null
 
     Column(modifier = modifier) {
+        sideloadUpdateAction?.let {
+            SideloadUpdateBannerHost(
+                onUpdateClick = it,
+                onVisibilityChanged = { showSideloadBanner = it },
+            )
+        }
         AnimatedVisibility(
             visible = showBanner,
             enter = expandVertically(
@@ -130,7 +163,7 @@ fun AppUpdaterHost(
                 .fillMaxWidth()
                 .weight(1f)
                 .then(
-                    if (showBanner) {
+                    if (showBanner || showSideloadBanner) {
                         Modifier.consumeWindowInsets(WindowInsets.statusBars)
                     } else {
                         Modifier

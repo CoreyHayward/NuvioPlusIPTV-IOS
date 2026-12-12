@@ -32,6 +32,7 @@ import kotlin.test.BeforeTest
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
+import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
@@ -76,6 +77,24 @@ class HomeCatalogSettingsRepositoryTest {
 
         assertEquals(editCount, preferences.editCount)
         assertEquals("test:movie:popular", HomeCatalogSettingsRepository.uiState.value.items.single().key)
+    }
+
+    @Test
+    fun transientAddonRefreshStateDoesNotInvalidateHomeCatalogs() = runBlocking {
+        val loadedAddon = addon()
+        val refreshingAddon = loadedAddon.copy(
+            isRefreshing = true,
+            errorMessage = "Temporary manifest refresh failure",
+        )
+
+        assertNotEquals(
+            buildAddonCatalogRefreshSignature(listOf(loadedAddon)),
+            buildAddonCatalogRefreshSignature(listOf(refreshingAddon)),
+        )
+        assertEquals(
+            buildHomeCatalogDefinitions(listOf(loadedAddon)).map(HomeCatalogDefinition::cacheKey),
+            buildHomeCatalogDefinitions(listOf(refreshingAddon)).map(HomeCatalogDefinition::cacheKey),
+        )
     }
 
     @Test
@@ -227,6 +246,25 @@ class HomeCatalogSettingsRepositoryTest {
         HomeCatalogSettingsRepository.syncCollections(collections)
 
         assertEquals(settings, HomeCatalogSettingsRepository.uiState.value)
+    }
+
+    @Test
+    fun sharingReloadAppliesStoredPreferencesAndKeepsDiscoveredRows() {
+        HomeCatalogSettingsRepository.syncCatalogs(listOf(addon()))
+        HomeCatalogSettingsRepository.syncCollections(listOf(collection()))
+        val rowKeys = HomeCatalogSettingsRepository.uiState.value.items.map { it.key }.toSet()
+        assertEquals(2, rowKeys.size)
+
+        HomeCatalogSettingsStorage.savePayload(
+            """{"items":[{"key":"test:movie:popular","customTitle":"Restored title","enabled":false}]}""",
+        )
+        HomeCatalogSettingsRepository.reloadStoredPreferences()
+
+        val rows = HomeCatalogSettingsRepository.uiState.value.items.associateBy { it.key }
+        assertEquals(rowKeys, rows.keys)
+        val catalog = rows.getValue("test:movie:popular")
+        assertEquals("Restored title", catalog.customTitle)
+        assertFalse(catalog.enabled)
     }
 
     @Test
