@@ -249,7 +249,7 @@ jobs:
         with:
           path: ${{ runner.temp }}/ios-gradle-tasks.gpg
           key: >-
-            ios-tasks-v2-${{ steps.task_cache.outputs.key_id }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ steps.metadata.outputs.app_version }}-${{
+            ios-tasks-v3-${{ steps.task_cache.outputs.key_id }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ steps.metadata.outputs.app_version }}-${{
             hashFiles('gradle/**', 'gradle.properties', '**/*.gradle.kts', 'composeApp/src/**', 'composeApp/compose_stability_config.conf', 'scripts/prepare-ios-dependencies.sh', 'scripts/ios-gradle-cache.sh') }}
 
       - name: Decrypt Gradle task outputs
@@ -262,6 +262,7 @@ jobs:
         shell: bash
         env:
           GRADLE_OPTS: -Dfile.encoding=UTF-8
+          CACHE_KEY_ID: ${{ steps.task_cache.outputs.key_id }}
           NUVIO_SUPABASE_URL: ${{ secrets.NUVIO_BACKEND_URL }}
           NUVIO_SUPABASE_ANON_KEY: ${{ secrets.NUVIO_BACKEND_KEY }}
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
@@ -276,6 +277,9 @@ jobs:
               exit 1
             fi
           done
+          if [[ -n "$CACHE_KEY_ID" ]]; then
+            printf '\nnuvio.ios.frameworkCache=true\n' >> gradle.properties
+          fi
           chmod +x gradlew
           if [[ "$IOS_CONFIGURATION" == "Release" ]]; then
             du -sh "$HOME"/.konan/kotlin-native-prebuilt-*/klib/cache/*-user* 2>/dev/null || echo "No native dependency binaries restored."
@@ -332,6 +336,9 @@ jobs:
           {
             echo '### Kotlin/Native task durations'
             echo '```'
+            if [[ -f composeApp/build/ios-framework-reused ]]; then
+              echo 'Reused encrypted Release framework after checking link inputs.'
+            fi
             # A quiet Xcode build can omit successful script output from the console.
             find "$RUNNER_TEMP/ios-derived-data/Logs/Build" -name '*.xcactivitylog' -exec gzip -cd {} + |
               LC_ALL=C grep -aoE '> Task :composeApp:(compileKotlin|link(Debug|Release)Framework)IosArm64 (UP-TO-DATE|FROM-CACHE)' || true
@@ -340,7 +347,7 @@ jobs:
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
-      - name: Flush Gradle task history before caching
+      - name: Flush Gradle cache before encryption
         if: steps.task_cache.outputs.key_id != '' && steps.tasks.outputs.cache-hit != 'true'
         run: ./gradlew --stop
 

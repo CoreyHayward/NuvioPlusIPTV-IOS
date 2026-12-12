@@ -17,9 +17,11 @@ import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+import java.io.OutputStream
 import java.net.URI
 import java.nio.file.Files
 import java.nio.file.StandardCopyOption
+import java.security.DigestOutputStream
 import java.security.MessageDigest
 import java.util.Properties
 
@@ -460,6 +462,41 @@ val checkDuplicateStrings = tasks.register<CheckDuplicateStringsTask>("checkDupl
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     dependsOn(generateRuntimeConfigs)
     dependsOn(checkDuplicateStrings)
+}
+
+// Kotlin disables Gradle's output cache for Apple frameworks to preserve symlinks.
+// The CI archive key covers the build scripts, compiler options, engine and Xcode.
+// Verify the actual link inputs too, including compiled Kotlin and resolved libraries.
+if (providers.gradleProperty("nuvio.ios.frameworkCache").orNull == "true") {
+    val output = layout.buildDirectory.get().asFile
+    val framework = output.resolve("bin/iosArm64/releaseFramework/ComposeApp.framework")
+    val signature = output.resolve("ios-link-inputs.sha256")
+    val runtimeConfig = generatedRuntimeConfigDir.get().asFile
+    val compiled = output.resolve("classes/kotlin/iosArm64/main/klib")
+    val marker = output.resolve("ios-framework-reused")
+    tasks.matching { it.name == "linkReleaseFrameworkIosArm64" }.configureEach {
+        onlyIf("the encrypted framework is missing or link inputs changed") { task ->
+            marker.delete()
+            val digest = MessageDigest.getInstance("SHA-256")
+            val files = (task.inputs.files.files + runtimeConfig + compiled).asSequence()
+                .flatMap { it.walkTopDown().asSequence() }
+                .filter { it.isFile }
+                .sortedBy { it.absolutePath }
+            DigestOutputStream(OutputStream.nullOutputStream(), digest).use { stream ->
+                for (file in files) {
+                    stream.write("${file.absolutePath}\u0000${file.length()}\u0000".toByteArray())
+                    file.inputStream().use { it.copyTo(stream) }
+                }
+            }
+            val current = digest.digest().joinToString("") { "%02x".format(it) }
+            val reuse = compiled.isDirectory && runtimeConfig.isDirectory &&
+                framework.resolve("ComposeApp").isFile &&
+                framework.resolve("Headers/ComposeApp.h").isFile &&
+                signature.isFile && signature.readText() == current
+            if (reuse) marker.createNewFile() else signature.writeText(current)
+            !reuse
+        }
+    }
 }
 
 abstract class DownloadAudioSyncRuntimeTask : DefaultTask() {

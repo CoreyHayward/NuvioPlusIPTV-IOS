@@ -3,6 +3,7 @@
 set -euo pipefail
 
 : "${IOS_GRADLE_CACHE_KEY:?Missing Gradle cache key}"
+gradle_home="${GRADLE_USER_HOME:-$HOME/.gradle}"
 archive="$RUNNER_TEMP/ios-gradle-tasks.gpg"
 scratch=$(mktemp -d "$RUNNER_TEMP/ios-cache.XXXXXXXX")
 trap 'rm -rf "$scratch"' EXIT
@@ -18,15 +19,17 @@ case "$1" in
     gpg "${gpg_args[@]}" --status-fd 4 --output "$scratch/tasks.tar.gz" --decrypt "$archive" \
       3<<<"$passphrase" 4>"$scratch/status"
     grep -qxF '[GNUPG:] DECRYPTION_OKAY' "$scratch/status"
-    tar -xzf "$scratch/tasks.tar.gz"
+    tar -xzf "$scratch/tasks.tar.gz" -C "$scratch"
+    mkdir -p "$gradle_home/caches" composeApp/build
+    cp -R "$scratch/caches/build-cache-1" "$gradle_home/caches/"
+    cp -R "$scratch/composeApp/build/"* composeApp/build/
     ;;
   save)
-    # Kotlin disables Gradle build caching for frameworks because they can
-    # contain symlinks. Preserve the original files plus Gradle's input and
-    # output snapshots so its normal UP-TO-DATE checks can run on a fresh Mac.
-    tar -cf - --exclude='*.lock' .gradle/*/executionHistory \
-      composeApp/build/classes/kotlin/iosArm64 \
-      composeApp/build/bin/iosArm64/releaseFramework |
+    # Keep the framework's symlinks and the signature of its link inputs.
+    tar -cf - --exclude='*.lock' --exclude='gc.properties' \
+      composeApp/build/ios-link-inputs.sha256 \
+      composeApp/build/bin/iosArm64/releaseFramework \
+      -C "$gradle_home" caches/build-cache-1 |
       gzip -1 |
       gpg "${gpg_args[@]}" --compress-algo none --cipher-algo AES256 --symmetric \
         --output "$scratch/tasks.gpg" 3<<<"$passphrase"
