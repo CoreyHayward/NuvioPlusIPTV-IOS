@@ -341,7 +341,7 @@ jobs:
             fi
             # A quiet Xcode build can omit successful script output from the console.
             find "$RUNNER_TEMP/ios-derived-data/Logs/Build" -name '*.xcactivitylog' -exec gzip -cd {} + |
-              LC_ALL=C grep -aoE '> Task :composeApp:(compileKotlin|link(Debug|Release)Framework)IosArm64 (UP-TO-DATE|FROM-CACHE)' || true
+              LC_ALL=C grep -aoE '> Task :composeApp:(compileKotlin|link(Debug|Release)Framework)IosArm64 (UP-TO-DATE|FROM-CACHE)' | sort -u || true
             grep -hE "^Task ':composeApp:(cinterop[A-Za-z0-9]+|compileKotlin|link(Debug|Release)Framework)IosArm64' finished in [0-9][0-9.,[:blank:]]* s$" \
               build/reports/kotlin-build/*.txt || echo "No Kotlin/Native task durations available."
             echo '```'
@@ -362,6 +362,7 @@ jobs:
         shell: bash
         env:
           IPA_BASENAME: ${{ steps.metadata.outputs.ipa_basename }}
+          EXPECTED_VERSION: ${{ steps.metadata.outputs.app_version }}
           EXPECTED_BUILD: ${{ steps.metadata.outputs.build_version }}
         run: |
           set -euo pipefail
@@ -374,6 +375,8 @@ jobs:
           widget="$app/PlugIns/DownloadsWidgetExtension.appex"
           test -d "$widget"
           for bundle in "$app" "$widget"; do
+            version=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleShortVersionString' "$bundle/Info.plist")
+            [ "$version" = "$EXPECTED_VERSION" ] || { echo "::error::Unexpected bundle version."; exit 1; }
             actual=$(/usr/libexec/PlistBuddy -c 'Print :CFBundleVersion' "$bundle/Info.plist")
             [ "$actual" = "$EXPECTED_BUILD" ] || { echo "::error::Unexpected bundle build number."; exit 1; }
           done
