@@ -232,20 +232,25 @@ jobs:
         id: task_cache
         if: inputs.configuration == 'Release' && steps.checkout.outputs.commit == github.sha
         env:
-          HAS_KEY: ${{ secrets.IOS_GRADLE_CACHE_KEY != '' }}
-        run: echo "enabled=$HAS_KEY" >> "$GITHUB_OUTPUT"
+          IOS_GRADLE_CACHE_KEY: ${{ secrets.IOS_GRADLE_CACHE_KEY }}
+        run: |
+          # A new random encryption key must start a fresh cache.
+          if [[ -n "$IOS_GRADLE_CACHE_KEY" ]]; then
+            key_id=$(printf '%s' "$IOS_GRADLE_CACHE_KEY" | shasum -a 256 | cut -c1-16)
+            echo "key_id=$key_id" >> "$GITHUB_OUTPUT"
+          fi
 
       # Gradle checks each task's inputs before reuse. Keep the plaintext cache,
       # configuration cache, generated sources and Xcode products on the runner.
       - name: Cache encrypted Release task outputs
         id: tasks
-        if: steps.task_cache.outputs.enabled == 'true'
+        if: steps.task_cache.outputs.key_id != ''
         uses: actions/cache@v5
         with:
           path: ${{ runner.temp }}/ios-gradle-tasks.gpg
           key: >-
-            ios-tasks-v1-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ steps.metadata.outputs.app_version }}-${{
-            hashFiles('gradle/**', 'gradle.properties', '**/*.gradle.kts', 'composeApp/src/**', 'composeApp/compose_stability_config.conf', 'scripts/prepare-ios-dependencies.sh') }}
+            ios-tasks-v2-${{ steps.task_cache.outputs.key_id }}-${{ runner.os }}-${{ runner.arch }}-${{ steps.xcode.outputs.build }}-${{ steps.metadata.outputs.app_version }}-${{
+            hashFiles('gradle/**', 'gradle.properties', '**/*.gradle.kts', 'composeApp/src/**', 'composeApp/compose_stability_config.conf', 'scripts/prepare-ios-dependencies.sh', 'scripts/ios-gradle-cache.sh') }}
 
       - name: Decrypt Gradle task outputs
         if: steps.tasks.outputs.cache-hit == 'true'
@@ -327,13 +332,20 @@ jobs:
           {
             echo '### Kotlin/Native task durations'
             echo '```'
+            # A quiet Xcode build can omit successful script output from the console.
+            find "$RUNNER_TEMP/ios-derived-data/Logs/Build" -name '*.xcactivitylog' -exec gzip -cd {} + |
+              LC_ALL=C grep -aoE '> Task :composeApp:(compileKotlin|link(Debug|Release)Framework)IosArm64 (UP-TO-DATE|FROM-CACHE)' || true
             grep -hE "^Task ':composeApp:(cinterop[A-Za-z0-9]+|compileKotlin|link(Debug|Release)Framework)IosArm64' finished in [0-9][0-9.,[:blank:]]* s$" \
               build/reports/kotlin-build/*.txt || echo "No Kotlin/Native task durations available."
             echo '```'
           } | tee -a "$GITHUB_STEP_SUMMARY"
 
+      - name: Flush Gradle task history before caching
+        if: steps.task_cache.outputs.key_id != '' && steps.tasks.outputs.cache-hit != 'true'
+        run: ./gradlew --stop
+
       - name: Encrypt Gradle task outputs
-        if: steps.task_cache.outputs.enabled == 'true' && steps.tasks.outputs.cache-hit != 'true'
+        if: steps.task_cache.outputs.key_id != '' && steps.tasks.outputs.cache-hit != 'true'
         env:
           IOS_GRADLE_CACHE_KEY: ${{ secrets.IOS_GRADLE_CACHE_KEY }}
         run: ./scripts/ios-gradle-cache.sh save
