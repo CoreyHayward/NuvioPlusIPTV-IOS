@@ -843,7 +843,7 @@ internal fun MainAppContent(
             resumePromptItem = null
         }
         if (ownsAppRuntime) {
-            val movie = (currentRoute as? PlayerRoute)?.let {
+            val movie = (isIos && currentRoute is StreamRoute) || (currentRoute as? PlayerRoute)?.let {
                 PlayerLaunchStore.contentTypeOf(it.launchId) != LiveTvPlayback.CONTENT_TYPE
             } == true
             com.nuvio.app.features.livetv.data.VideoPlaying.setMovieOpen(movie)
