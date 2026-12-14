@@ -283,7 +283,7 @@ internal object HomeLiveRowsData {
     }
 
     /** Titles taken off Home stay off its On Demand rows; Continue Watching On Demand keeps its own list. */
-    private fun withoutRemovedFromHome(row: HomeLiveRow, removed: Set<String>, items: List<VodItem>): List<VodItem> =
+    internal fun withoutRemovedFromHome(row: HomeLiveRow, removed: Set<String>, items: List<VodItem>): List<VodItem> =
         if (row.source == HomeLiveRow.VOD_CONTINUE || removed.isEmpty()) items else items.filterNot { it.uid in removed }
 
     /**
