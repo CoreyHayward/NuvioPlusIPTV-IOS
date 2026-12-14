@@ -2,7 +2,7 @@ import SwiftUI
 import ComposeApp
 import os
 
-private final class ProcessMemory: NSObject, AppHeadroomProvider {
+final class ProcessMemory: NSObject, AppHeadroomProvider {
     static let shared = ProcessMemory()
     private var timer: Timer?
     private var low = false
