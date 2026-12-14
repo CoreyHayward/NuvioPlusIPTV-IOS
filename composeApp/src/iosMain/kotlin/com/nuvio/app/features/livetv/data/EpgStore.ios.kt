@@ -19,8 +19,10 @@ internal actual object EpgStore {
         programs: Map<String, List<EpgProgram>>,
         auto: Map<String, EpgAssignment>,
     ) = replaceGuide(fingerprint, auto) { db ->
+        val budget = GuideMemoryBudget()
         insertChannels(db, programs.keys) { channel ->
             if (VideoPlaying.movieOpen.value) throw GuidePlaybackStarted()
+            budget.check()
             programs.getValue(channel)
         }
     }

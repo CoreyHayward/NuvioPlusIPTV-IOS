@@ -87,7 +87,7 @@ internal fun AppEnvironment(content: @Composable () -> Unit) {
                     coil3.network.ktor3.KtorNetworkFetcherFactory(
                         cacheStrategy = { coil3.network.cachecontrol.CacheControlCacheStrategy() },
                         concurrentRequestStrategy = {
-                            if (isLowMemoryIosDevice) ArtworkFetchStrategy()
+                            if (isIos) ArtworkFetchStrategy()
                             else ConcurrentRequestStrategy.UNCOORDINATED
                         },
                     ),

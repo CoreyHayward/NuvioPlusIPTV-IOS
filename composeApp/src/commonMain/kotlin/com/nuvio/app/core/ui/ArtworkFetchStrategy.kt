@@ -12,7 +12,13 @@ import kotlinx.coroutines.sync.withPermit
 internal class ArtworkFetchStrategy : ConcurrentRequestStrategy {
     private val requests = DeDupeConcurrentRequestStrategy()
     private val slots = Semaphore(4)
+    private val compactSlot = Semaphore(1)
 
     override suspend fun apply(key: String, block: suspend () -> FetchResult): FetchResult =
-        requests.apply(key) { slots.withPermit { block() } }
+        requests.apply(key) {
+            slots.withPermit {
+                if (com.nuvio.app.core.concurrent.PlaybackMemory.compact) compactSlot.withPermit { block() }
+                else block()
+            }
+        }
 }

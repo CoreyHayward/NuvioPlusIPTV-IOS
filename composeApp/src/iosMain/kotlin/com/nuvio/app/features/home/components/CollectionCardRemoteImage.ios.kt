@@ -156,6 +156,12 @@ private fun UIImageView.updateGifImage(image: UIImage?) {
     }
 }
 
+internal fun trimGifCache() {
+    gifImageCache.clear()
+    gifImageCacheOrder.clear()
+    gifImageCacheDecodedBytes = 0L
+}
+
 private fun cachedGifImage(imageUrl: String): UIImage? {
     val cached = gifImageCache[imageUrl] ?: return null
     gifImageCacheOrder.remove(imageUrl)
@@ -184,6 +190,7 @@ private fun storeGifImage(imageUrl: String, decoded: DecodedGifImage) {
 private suspend fun loadGifImage(imageUrl: String): UIImage? {
     cachedGifImage(imageUrl)?.let { return it }
 
+    com.nuvio.app.core.concurrent.PlaybackMemory.awaitBackgroundSlot()
     val request = gifImageInFlight[imageUrl] ?: gifDecodeScope.async {
         gifLoadSemaphore.withPermit {
             runCatching {
@@ -208,7 +215,7 @@ private suspend fun loadGifImage(imageUrl: String): UIImage? {
         }
     }
 
-    if (decoded != null) {
+    if (decoded != null && !com.nuvio.app.core.concurrent.PlaybackMemory.compact) {
         storeGifImage(imageUrl, decoded)
     }
 

@@ -124,7 +124,7 @@ object XmltvParser {
             }
         } catch (e: Exception) {
             // A stopped import must never be treated as a partially usable XML feed.
-            if (e is GuidePlaybackStarted || e is GuideScratchFailure || e is kotlinx.coroutines.CancellationException) throw e
+            if (e is GuideInterruption || e is GuideScratchFailure || e is kotlinx.coroutines.CancellationException) throw e
             // A guide broken partway (bad characters, cut off): keep everything read up to there
             // instead of throwing the whole guide away.
             error = "line ${parser.lineNumber}: " + (e.message?.take(140) ?: e::class.simpleName)

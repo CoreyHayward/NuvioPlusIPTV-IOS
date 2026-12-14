@@ -1618,16 +1618,23 @@ internal object LiveTvRepository {
 
     private suspend fun buildPrograms(settings: LiveTvSettings, targets: List<EpgTarget>) = withContext(Dispatchers.Default) {
         if (!isIos) return@withContext matchPrograms(settings, targets, null)
+        var useDisk = isLowMemoryIosDevice
         while (true) {
             VideoPlaying.awaitNoMovie()
             try {
-                val scratch = if (isLowMemoryIosDevice) checkNotNull(openGuideScratch()) else null
+                useDisk = useDisk || GuideMemoryBudget.startOnDisk()
+                REPORT.add(if (useDisk) "Guide: staging schedules on disk" else "Guide: matching in memory")
+                val scratch = if (useDisk) checkNotNull(openGuideScratch()) else null
                 try {
                     matchPrograms(settings, targets, scratch)
                 } finally {
                     scratch?.close()
                 }
                 break
+            } catch (_: GuideNeedsDisk) {
+                // Unwind the in-memory pass before retrying. Never switch back during this rebuild.
+                useDisk = true
+                REPORT.add("Guide: low memory headroom, retrying from saved files on disk")
             } catch (_: GuidePlaybackStarted) {
                 // Drop all buffers and roll back before waiting. Retry from the saved files.
                 REPORT.add("Guide rebuild interrupted for playback, retrying when idle")
@@ -1642,8 +1649,10 @@ internal object LiveTvRepository {
     }
 
     private suspend fun matchPrograms(settings: LiveTvSettings, targets: List<EpgTarget>, scratch: GuideScratch?) {
+        val budget = if (isIos && scratch == null) GuideMemoryBudget() else null
         fun checkpoint() {
             if (isIos && VideoPlaying.movieOpen.value) throw GuidePlaybackStarted()
+            budget?.check()
         }
         fun save(rows: List<EpgProgram>): GuideSchedule {
             checkpoint()
@@ -1856,7 +1865,7 @@ internal object LiveTvRepository {
                     )
                 }
             }.onFailure { e ->
-                if (e is GuidePlaybackStarted || e is GuideScratchFailure || e is kotlinx.coroutines.CancellationException) throw e
+                if (e is GuideInterruption || e is GuideScratchFailure || e is kotlinx.coroutines.CancellationException) throw e
                 REPORT.add("Guide \"${target.name}\" couldn't be read (${e.message?.take(140) ?: e::class.simpleName}); ${LiveTvFiles.size(LiveTvDirs.EPG, file) / 1024} KB")
             }.getOrNull() ?: continue
             pieces.forEach { (id, parts) ->

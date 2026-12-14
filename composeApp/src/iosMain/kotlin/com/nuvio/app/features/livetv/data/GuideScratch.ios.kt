@@ -18,6 +18,9 @@ import platform.posix.fwrite
 import platform.posix.unlink
 import kotlin.uuid.Uuid
 
+internal actual fun guideHeadroomBytes(): Long =
+    com.nuvio.app.core.ui.AppHeadroomBridge.provider?.availableBytes() ?: 0L
+
 internal actual fun openGuideScratch(): GuideScratch? = IosGuideScratch()
 
 // Unlink immediately so even a jetsam during import leaves no scratch file behind.
