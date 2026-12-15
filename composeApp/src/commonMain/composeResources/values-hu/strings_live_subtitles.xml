@@ -8,4 +8,5 @@
     <string name="livetv_subtitle_player_default">Lejátszó alapértéke</string>
     <string name="livetv_captions_by_default">Feliratok automatikus bekapcsolása</string>
     <string name="livetv_captions_by_default_description">Feliratok bekapcsolása, ha a csatorna kínál ilyet</string>
+    <string name="livetv_subtitle_percent">%1$d%</string>
 </resources>

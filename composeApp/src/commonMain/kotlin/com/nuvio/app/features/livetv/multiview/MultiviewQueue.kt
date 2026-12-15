@@ -2,6 +2,12 @@ package com.nuvio.app.features.livetv.multiview
 
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.livetv.model.ChannelPlacement
+import com.nuvio.app.features.livetv.record.LiveTvRecorder
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_mv_added
+import nuvio.composeapp.generated.resources.livetv_mv_already_added
+import nuvio.composeapp.generated.resources.livetv_mv_queue_full
+import org.jetbrains.compose.resources.getString
 
 /**
  * Channels set aside with "Add to Multiview" (a channel's long-press menu) or the player's
@@ -38,9 +44,9 @@ internal object MultiviewQueue {
         val before = ChannelPlacement.baseKeyOf(key) in keys
         val count = add(key)
         NuvioToastController.show(when {
-            count < 0 -> "Multiview already has $MAX channels waiting. Open Multiview to place them."
-            before -> "Already added to Multiview ($count of $MAX)."
-            else -> "Added to Multiview ($count of $MAX). Open Multiview from the Live TV header."
+            count < 0 -> LiveTvRecorder.text("Multiview already has $MAX channels waiting. Open Multiview to place them.") { getString(Res.string.livetv_mv_queue_full, MAX) }
+            before -> LiveTvRecorder.text("Already added to Multiview ($count of $MAX).") { getString(Res.string.livetv_mv_already_added, count, MAX) }
+            else -> LiveTvRecorder.text("Added to Multiview ($count of $MAX). Open Multiview from the Live TV header.") { getString(Res.string.livetv_mv_added, count, MAX) }
         })
     }
 }

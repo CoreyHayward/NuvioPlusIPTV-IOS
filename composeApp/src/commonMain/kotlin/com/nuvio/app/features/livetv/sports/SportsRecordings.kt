@@ -32,6 +32,19 @@ internal object SportsRecordings {
         return list.firstOrNull { (it.title == key || it.title == ev.title.trim()) && it.startMs in (ev.startMs - 15 * 60_000L)..(ev.startMs + 60_000L) }
     }
 
+    /**
+     * The recording made of [ev] (same title, started around its start), that has something in it to play: the game
+     * page lists it under Watch it again. The longest one if there are several.
+     */
+    fun recordingFor(ev: SportsEvent, list: List<com.nuvio.app.features.livetv.record.LiveTvRecording>): com.nuvio.app.features.livetv.record.LiveTvRecording? {
+        val key = titleKey(ev.title)
+        return list.filter { rec ->
+            rec.status != com.nuvio.app.features.livetv.record.RecordingStatus.FAILED && rec.durationSec > 0 &&
+                (titleKey(rec.title) == key || rec.title.trim() == ev.title.trim()) &&
+                (if (rec.programStartMs > 0) rec.programStartMs else rec.startedAtMs) in (ev.startMs - 30 * 60_000L)..(ev.startMs + 90 * 60_000L)
+        }.maxByOrNull { it.durationSec }
+    }
+
     /** The usual length for the sport, rounded up to the half hour (football 2:00, NFL 3:30). */
     fun defaultLength(ev: SportsEvent): Int {
         val m = SportsCatalog.league(ev.leagueId)?.minutes ?: 180
@@ -45,8 +58,10 @@ internal object SportsRecordings {
      * Records [ev] on [m]'s channel: from 5 minutes before the start (or Live TV's own "record
      * early", if that's more) for [minutes] from the start, plus Live TV's "record late".
      * Returns the message to show.
+     * [subtitle] is the event's subtitle already resolved for display (see [com.nuvio.app.features.livetv.ui.sports.displaySubtitle]):
+     * the recording's description is stored, so it is resolved at the call site, not here.
      */
-    fun record(ev: SportsEvent, m: ChannelMatch, minutes: Int): String {
+    fun record(ev: SportsEvent, m: ChannelMatch, minutes: Int, subtitle: String? = null): String {
         val pre = LiveTvRecordingScheduler.padding().first
         val extraEarly = (EARLY_MS - pre).coerceAtLeast(0L)
         val league = SportsCatalog.league(ev.leagueId)
@@ -54,7 +69,7 @@ internal object SportsRecordings {
             startMs = ev.startMs - extraEarly,
             stopMs = ev.startMs + minutes * 60_000L,
             title = ev.title,
-            description = listOfNotNull(league?.name, ev.subtitle).joinToString(" · ").ifBlank { null }
+            description = listOfNotNull(league?.name, subtitle ?: ev.subtitle).joinToString(" · ").ifBlank { null }
         )
         return LiveTvRecordingScheduler.add(m.channel, program, guideStartMs = null)
     }

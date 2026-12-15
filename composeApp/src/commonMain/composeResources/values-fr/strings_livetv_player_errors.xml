@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Ce téléphone n\'a pas pu lire l\'image ou le son de cette chaîne</string>
     <string name="livetv_error_drm">Cette chaîne est protégée et n\'a pas pu être déverrouillée</string>
     <string name="livetv_error_not_playing">Cette chaîne n\'est pas diffusée pour le moment</string>
+    <string name="livetv_playback_zone_unknown">« %1$s » n’a pas indiqué son fuseau horaire, les rediffusions peuvent donc commencer à la mauvaise heure. Choisissez-le sous « Fuseau horaire du replay » dans le menu de la playlist, dans les paramètres Live TV</string>
 </resources>

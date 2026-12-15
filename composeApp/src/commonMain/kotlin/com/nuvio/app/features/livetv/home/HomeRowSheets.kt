@@ -448,13 +448,15 @@ private fun RowPicker(picker: Picker, currentSource: String? = null, onBack: () 
     val choices = keepUnavailableHomeSource(when (picker) {
         Picker.PLAYLIST_GROUP -> homeChannelSourceChoices(list, names, customOnly = false)
         Picker.MY_GROUP -> homeChannelSourceChoices(list, names, customOnly = true)
-        Picker.SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading)
+        Picker.SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading,
+            sportLabel = { sport -> stringResource(sport.labelRes) })
         Picker.VOD_GROUP -> vodChoices
         Picker.VOD_RECENT -> recentChoices
         Picker.EDIT_CHANNELS -> homeChannelSourceChoices(list, names,
             favoritesLabel = stringResource(Res.string.home_rows_pick_favorites), recentLabel = stringResource(Res.string.home_rows_pick_recent))
         Picker.EDIT_SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading,
-            stringResource(Res.string.home_rows_pick_sports_all))
+            stringResource(Res.string.home_rows_pick_sports_all),
+            sportLabel = { sport -> stringResource(sport.labelRes) })
         Picker.EDIT_VOD -> recentChoices + vodChoices
     }, currentSource, stringResource(Res.string.home_rows_source_unavailable), stringResource(Res.string.home_rows_source_unavailable_hint))
     HomeRowSourcePanel(title, choices, currentSource,

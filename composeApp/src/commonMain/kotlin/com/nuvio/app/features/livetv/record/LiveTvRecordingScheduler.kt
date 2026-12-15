@@ -42,6 +42,31 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_already_on
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_catchup_unavailable
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_couldnt_record
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_couldnt_save_catchup
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_every_day
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_manual
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_on_days
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_weekdays
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_weekends
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_missed
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_missed_off
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_recorded
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_recording_now
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_recording_on
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_saved_catchup
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_series_all
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_series_already
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_series_new
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_set
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_set_catchup
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_set_clash
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_saving_catchup
+import nuvio.composeapp.generated.resources.livetv_rec_unknown_problem
+import org.jetbrains.compose.resources.getString
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
 import nuvio.composeapp.generated.resources.Res
@@ -165,11 +190,21 @@ internal object LiveTvRecordingScheduler {
             mutex.withLock { _repeats.value = _repeats.value + rule; save() }
             expandRepeats()
         }
-        val daysText = when (val d = RecordingRules.daysLabel(days)) {
-            "Every day", "Weekdays", "Weekends" -> d.lowercase()
-            else -> "on $d"
+        val daysTextEn = when (RecordingRules.daysKind(days)) {
+            RecordingRules.RepeatDaysKind.EVERY_DAY -> "every day"
+            RecordingRules.RepeatDaysKind.WEEKDAYS -> "weekdays"
+            RecordingRules.RepeatDaysKind.WEEKENDS -> "weekends"
+            RecordingRules.RepeatDaysKind.CUSTOM -> "on ${RecordingRules.daysLabel(days)}"
         }
-        return "Recording \"${rule.title}\" $daysText at ${com.nuvio.app.core.format.formatLocalTime(startMs)}"
+        return LiveTvRecorder.text("Recording \"${rule.title}\" $daysTextEn at ${com.nuvio.app.core.format.formatLocalTime(startMs)}") {
+            val daysText = when (RecordingRules.daysKind(days)) {
+                RecordingRules.RepeatDaysKind.EVERY_DAY -> getString(Res.string.livetv_rec_schedule_every_day)
+                RecordingRules.RepeatDaysKind.WEEKDAYS -> getString(Res.string.livetv_rec_schedule_weekdays)
+                RecordingRules.RepeatDaysKind.WEEKENDS -> getString(Res.string.livetv_rec_schedule_weekends)
+                RecordingRules.RepeatDaysKind.CUSTOM -> getString(Res.string.livetv_rec_schedule_on_days, RecordingRules.daysLabel(days))
+            }
+            getString(Res.string.livetv_rec_schedule_manual, rule.title, daysText, com.nuvio.app.core.format.formatLocalTime(startMs))
+        }
     }
 
     /**
@@ -359,7 +394,7 @@ internal object LiveTvRecordingScheduler {
             (channel.stalker == null || (!program.stalkerProgramId.isNullOrBlank() && program.stalkerSourceIdentity != null &&
                 program.stalkerSourceIdentity == channel.stalker.sourceIdentity))
         val title = RecordingRules.cleanTitle(program.title)
-        if (program.stopMs <= now && !useCatchup) return null to "That show has already been on"
+        if (program.stopMs <= now && !useCatchup) return null to LiveTvRecorder.text("That show has already been on") { getString(Res.string.livetv_rec_schedule_already_on) }
         val s = RecordingSchedule(
             id = if (startImmediately) "s${now}_${program.startMs.hashCode()}" else "s${Uuid.random()}",
             channel = ChannelSnapshot.of(channel),
@@ -387,15 +422,19 @@ internal object LiveTvRecordingScheduler {
                         onFinished = { seriesId?.let { keepOnlyNewest(it) } }, seriesId = seriesId)
                 }
             }
-            return null to "Recording \"$title\" now"
+            return null to LiveTvRecorder.text("Recording \"$title\" now") { getString(Res.string.livetv_rec_schedule_recording_now, title) }
         }
         val clash = RecordingRules.clashWith(s, _schedules.value)
         val whenText = com.nuvio.app.core.format.formatLocalDateTime(program.startMs)
         return s to when {
-            clash != null -> "Set to record \"$title\" ($whenText). It overlaps \"${clash.title}\"; your account may only allow one at a time."
-            useCatchup && program.stopMs <= now -> "Saving \"$title\" from catch-up"
-            useCatchup -> "Set to record \"$title\" ($whenText). It's saved from catch-up after it ends."
-            else -> "Set to record \"$title\" ($whenText)"
+            clash != null -> LiveTvRecorder.text("Set to record \"$title\" ($whenText). It overlaps \"${clash.title}\"; your account may only allow one at a time.") {
+                getString(Res.string.livetv_rec_schedule_set_clash, title, whenText, clash.title)
+            }
+            useCatchup && program.stopMs <= now -> LiveTvRecorder.text("Saving \"$title\" from catch-up") { getString(Res.string.livetv_rec_schedule_saving_catchup, title) }
+            useCatchup -> LiveTvRecorder.text("Set to record \"$title\" ($whenText). It's saved from catch-up after it ends.") {
+                getString(Res.string.livetv_rec_schedule_set_catchup, title, whenText)
+            }
+            else -> LiveTvRecorder.text("Set to record \"$title\" ($whenText)") { getString(Res.string.livetv_rec_schedule_set, title, whenText) }
         }
     }
 
@@ -429,7 +468,9 @@ internal object LiveTvRecordingScheduler {
      */
     fun addSeries(channel: LiveChannel, program: EpgProgram, newOnly: Boolean = false): String {
         val title = RecordingRules.cleanTitle(program.title)
-        seriesFor(channel.key, title)?.let { return "\"$title\" is already set to record" }
+        seriesFor(channel.key, title)?.let {
+            return LiveTvRecorder.text("\"$title\" is already set to record") { getString(Res.string.livetv_rec_schedule_series_already, title) }
+        }
         val keep = LiveTvPreferences.currentSettings().recordSeriesKeep.coerceAtLeast(0)
         val rule = SeriesRule("r${LiveTvClock.nowMs()}", ChannelSnapshot.of(channel), title, keepLast = keep, newOnly = newOnly)
         val takePicked = program.stopMs > LiveTvClock.nowMs() && (!newOnly || RecordingRules.isNewTitle(program.title))
@@ -451,8 +492,11 @@ internal object LiveTvRecordingScheduler {
             }
             expandSeries()
         }
-        return if (newOnly) "Recording new episodes of \"$title\" on ${channel.name}"
-        else "Recording every \"$title\" on ${channel.name}"
+        return if (newOnly) LiveTvRecorder.text("Recording new episodes of \"$title\" on ${channel.name}") {
+            getString(Res.string.livetv_rec_schedule_series_new, title, channel.name)
+        } else LiveTvRecorder.text("Recording every \"$title\" on ${channel.name}") {
+            getString(Res.string.livetv_rec_schedule_series_all, title, channel.name)
+        }
     }
 
     /** Schedules future guide titles containing [keyword] on this channel. */
@@ -751,7 +795,7 @@ internal object LiveTvRecordingScheduler {
         _schedules.value.forEach { s ->
             if (!s.useCatchup && s.stopMs < now) {
                 // Missed while the phone was off.
-                scope.launch { drop(s, "\"${s.title}\" was missed (the phone was off or asleep)") }
+                scope.launch { drop(s, LiveTvRecorder.text("\"${s.title}\" was missed (the phone was off or asleep)") { getString(Res.string.livetv_rec_schedule_missed_off, s.title) }) }
             } else arm(s)
         }
     }
@@ -789,7 +833,7 @@ internal object LiveTvRecordingScheduler {
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Scheduled recording \"${s.title}\" on ${s.channel.name} is due" + (if (s.useCatchup) " (saved from catch-up)" else "") +
                 (if (now > s.startMs - s.pre + 2 * 60_000L && now < s.stopMs) ", ${(now - (s.startMs - s.pre)) / 60_000} min late" else ""))
             if (!s.useCatchup) {
-                if (now >= s.stopMs) { drop(s, "\"${s.title}\" was missed"); return@launch }
+                if (now >= s.stopMs) { drop(s, LiveTvRecorder.text("\"${s.title}\" was missed") { getString(Res.string.livetv_rec_schedule_missed, s.title) }); return@launch }
                 // Too early (the alarm came early): set it again.
                 if (now < s.startMs - s.pre - 60_000L || (matchKeyword && now < s.nextTryMs)) {
                     arm(s); LiveTvRecorder.stopServiceIfIdle(); return@launch
@@ -799,7 +843,10 @@ internal object LiveTvRecordingScheduler {
                     LiveTvRecorder.start(channel, channel.url, s.title, s.episode, s.description, s.startMs, s.stopMs, s.stopMs + s.post,
                         onFinished = { rec ->
                             s.seriesId?.let { keepOnlyNewest(it) }
-                            RecordingNotices.show(if (rec.status == RecordingStatus.FAILED) "\"${s.title}\" couldn't be recorded: ${rec.problem ?: "unknown problem"}" else "\"${s.title}\" was recorded")
+                            RecordingNotices.show(if (rec.status == RecordingStatus.FAILED) LiveTvRecorder.text("\"${s.title}\" couldn't be recorded: ${rec.problem ?: "unknown problem"}") {
+                                getString(Res.string.livetv_rec_schedule_couldnt_record, s.title,
+                                    rec.problem ?: LiveTvRecorder.text("unknown problem") { getString(Res.string.livetv_rec_unknown_problem) })
+                            } else LiveTvRecorder.text("\"${s.title}\" was recorded") { getString(Res.string.livetv_rec_schedule_recorded, s.title) })
                         }, seriesId = s.seriesId)
                 }
                 if (matchKeyword) {
@@ -822,7 +869,7 @@ internal object LiveTvRecordingScheduler {
                     startRecording()
                     remove(s)
                 }
-                RecordingNotices.show("Recording \"${s.title}\" on ${channel.name}")
+                RecordingNotices.show(LiveTvRecorder.text("Recording \"${s.title}\" on ${channel.name}") { getString(Res.string.livetv_rec_schedule_recording_on, s.title, channel.name) })
                 if (_repeats.value.any { it.id == s.seriesId }) expandRepeats()
                 return@launch
             }
@@ -851,7 +898,7 @@ internal object LiveTvRecordingScheduler {
                     preferHls = LiveTvCatchup.preferHls(settings, playlist, now), serverTimezone = zone)
             }
             if (url == null) {
-                if (!tryBackup(s)) drop(s, "\"${s.title}\" couldn't be saved: this channel's catch-up isn't available")
+                if (!tryBackup(s)) drop(s, LiveTvRecorder.text("\"${s.title}\" couldn't be saved: this channel's catch-up isn't available") { getString(Res.string.livetv_rec_schedule_catchup_unavailable, s.title) })
                 return@launch
             }
             // One catch-up download per provider at a time, oldest show first: most accounts allow
@@ -890,16 +937,16 @@ internal object LiveTvRecordingScheduler {
                 onFinished = { rec ->
                     if (rec.status != RecordingStatus.FAILED) {
                         s.seriesId?.let { keepOnlyNewest(it) }
-                        RecordingNotices.show("\"${s.title}\" was saved from catch-up")
+                        RecordingNotices.show(LiveTvRecorder.text("\"${s.title}\" was saved from catch-up") { getString(Res.string.livetv_rec_schedule_saved_catchup, s.title) })
                         return@start
                     }
                     // No connection: that's not the show's fault, so it doesn't use up a try. It's
                     // tried again while the provider still keeps the show.
-                    val offline = !RecordingPlatform.online() || looksOffline(rec.problem)
+                    val offline = !RecordingPlatform.online() || looksOffline(rec)
                     val keptUntil = s.stopMs + (catchup?.days ?: 1).coerceAtLeast(1) * 24 * 60 * 60_000L - 60 * 60_000L
                     // A full drive is still full in half an hour: say why it failed now instead of
                     // quietly going round again.
-                    val hopeless = !offline && storageProblem(rec.problem)
+                    val hopeless = !offline && storageProblem(rec)
                     val retryable = !hopeless && (offline || s.attempts < RecordingRules.MAX_TRIES)
                     if (retryable && LiveTvClock.nowMs() < keptUntil) {
                         LiveTvRecorder.delete(rec.id)
@@ -917,7 +964,10 @@ internal object LiveTvRecordingScheduler {
                         // channels in other playlists, if it has any. The failed try goes once one takes over.
                         scope.launch {
                             if (!hopeless && !matchKeyword && tryBackup(s)) LiveTvRecorder.delete(rec.id)
-                            else RecordingNotices.show("\"${s.title}\" couldn't be saved from catch-up: ${rec.problem ?: "unknown problem"}")
+                            else RecordingNotices.show(LiveTvRecorder.text("\"${s.title}\" couldn't be saved from catch-up: ${rec.problem ?: "unknown problem"}") {
+                                getString(Res.string.livetv_rec_schedule_couldnt_save_catchup, s.title,
+                                    rec.problem ?: LiveTvRecorder.text("unknown problem") { getString(Res.string.livetv_rec_unknown_problem) })
+                            })
                         }
                     }
                 }
@@ -945,16 +995,11 @@ internal object LiveTvRecordingScheduler {
 
     /** Failures that mean "no connection at all", not "the provider said no". */
     /** Failures a later try can't fix by itself: no room left to save to. */
-    private fun storageProblem(problem: String?): Boolean {
-        val p = problem?.lowercase() ?: return false
-        return listOf("not enough storage space", "no space left", "enospc").any { it in p }
-    }
+    private fun storageProblem(rec: LiveTvRecording): Boolean =
+        rec.problemCode == RecordingProblemCode.STORAGE || RecordingProblemCode.matchesStorage(rec.problem)
 
-    private fun looksOffline(problem: String?): Boolean {
-        val p = problem?.lowercase() ?: return false
-        return listOf("unable to resolve host", "unknownhost", "failed to connect", "network is unreachable",
-            "connectexception", "no address associated", "software caused connection abort", "couldn't find the provider", "couldn't connect").any { it in p }
-    }
+    private fun looksOffline(rec: LiveTvRecording): Boolean =
+        rec.problemCode == RecordingProblemCode.OFFLINE || RecordingProblemCode.matchesOffline(rec.problem)
 
     /** The channel as it is now (its link may have changed), or as saved. */
     private fun freshChannel(saved: ChannelSnapshot): LiveChannel {

@@ -132,7 +132,7 @@ internal suspend fun importBackupFile(
         val sources = prefs.importFromBackup(merged, applyVpnBackup = false)
         if (LiveTvBackup.changedKeys(before, prefs.exportForBackup()).isNotEmpty()) reload(sources)
         sources
-    } else LiveTvBackupApply.apply(info.data, prefs, reload, restoreDeviceSettings = true).changedPlaylists
+    } else LiveTvBackupApply.apply(projectXtreamBackupHosts(info.data, prefs.currentPlaylists()), prefs, reload, restoreDeviceSettings = true).changedPlaylists
     ImportSummary(playlistCount = info.playlistCount, epgCount = info.epgCount, changedPlaylists = changed)
 }
 
@@ -142,7 +142,7 @@ internal fun exportBackupFileText(
     deviceId: String = LiveTvDriveSync.deviceId,
     deviceName: String = LiveTvFiles.deviceName,
     nowMs: Long = LiveTvClock.nowMs(),
-): String = LiveTvBackup.envelope(prefs.exportForBackup(), nowMs, deviceId, deviceName).toString()
+): String = LiveTvBackup.envelope(projectXtreamBackupHosts(prefs.exportForBackup()), nowMs, deviceId, deviceName).toString()
 
 /** The suggested name for an exported file; also the Drive file's name. */
 internal const val LIVE_TV_BACKUP_FILE_NAME = "Nuvio Live TV backup.json"

@@ -4,6 +4,11 @@ import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.LiveUserState
 import com.nuvio.app.features.livetv.parental.ParentalControls
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_all_events
+import nuvio.composeapp.generated.resources.livetv_sports_my_sports
+import nuvio.composeapp.generated.resources.livetv_sports_row_live_now
+import org.jetbrains.compose.resources.getString
 
 
 /** Events come from SportsRepository.events, including its existing score delay. */
@@ -23,15 +28,15 @@ internal object SportsWatchFilters {
     private const val SPORT = "sport:"
 
     /** My Sports (when something is followed), All Events, Live Now, then each sport with a game on now or soon. */
-    fun filters(games: List<SportsWatchGame>, follows: SportsFollows, settings: SportsSettings): List<SportsWatchFilter> {
+    suspend fun filters(games: List<SportsWatchGame>, follows: SportsFollows, settings: SportsSettings): List<SportsWatchFilter> {
         val order = SportsCatalog.sportsOrder(settings)
         val sports = games.mapNotNull { SportsCatalog.league(it.event.leagueId)?.sport }.distinct()
             .sortedBy { order.indexOf(it).let { i -> if (i < 0) 99 else i } }
         return buildList {
-            if (!follows.isEmpty) add(SportsWatchFilter(MINE, "★", "My Sports"))
-            add(SportsWatchFilter(ALL, "▦", "All Events"))
-            add(SportsWatchFilter(LIVE, "●", "Live Now"))
-            sports.forEach { add(SportsWatchFilter(SPORT + it.name, it.icon, it.label)) }
+            if (!follows.isEmpty) add(SportsWatchFilter(MINE, "★", getString(Res.string.livetv_sports_my_sports)))
+            add(SportsWatchFilter(ALL, "▦", getString(Res.string.livetv_sports_all_events)))
+            add(SportsWatchFilter(LIVE, "●", getString(Res.string.livetv_sports_row_live_now)))
+            sports.forEach { add(SportsWatchFilter(SPORT + it.name, it.icon, getString(it.labelRes))) }
         }
     }
 

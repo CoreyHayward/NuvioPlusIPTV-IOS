@@ -100,6 +100,8 @@ data class PlaylistSource(
      * in its settings), so finding them in the playlist later doesn't switch them back on.
      */
     val vodSwitchSet: Boolean = false,
+    /** Optional curated live lineup. Null comes from older setups, while "" explicitly clears it. */
+    val lineupM3uUrl: String? = null,
     /**
      * Add-on channel lists ([providerKind] "addon"): the list's type and id in the add-on (whose
      * address is [url]). The channels' links are asked from the add-on when one is tuned.
@@ -110,7 +112,9 @@ data class PlaylistSource(
      * Add-on channel lists: their channels get listings from your guides by channel name (they
      * have no guide ids of their own). Switched off when the matches are wrong.
      */
-    val guideNameMatch: Boolean = true
+    val guideNameMatch: Boolean = true,
+    /** Ordered alternate addresses for this same Xtream login. */
+    val xtreamBackupHosts: List<String> = emptyList()
 ) {
     /** The user agent requests for this playlist go out with ("" = the app default). */
     val effectiveUserAgent: String get() = userAgent.ifBlank { fallbackUserAgent }
@@ -159,6 +163,7 @@ data class PlaylistSource(
 
     /** Anything that changes downloaded channels, catalogs or the provider identity. */
     fun sameConnection(other: PlaylistSource): Boolean =
+        xtreamBackupHosts == other.xtreamBackupHosts &&
         providerKind == other.providerKind && stalker == other.stalker && url == other.url &&
             xtreamServer == other.xtreamServer && xtreamUsername == other.xtreamUsername &&
             xtreamPassword == other.xtreamPassword && userAgent == other.userAgent && streamFormat == other.streamFormat &&
@@ -748,10 +753,14 @@ data class LiveUserState(
     val vodSorts: Map<String, String> = emptyMap(),
     val vodTidy: Boolean = false,
     val vodTidyHidden: Set<String> = emptySet(),
+    /** On Demand titles taken off Home's On Demand rows (their uids); Continue Watching keeps its own list. */
+    val vodHiddenHome: Set<String> = emptySet(),
     /** Playlists this profile doesn't show (their ids): no channels, On Demand or Sports from them. */
     val hiddenPlaylists: Set<String> = emptySet(),
     /** Groups you starred ("Add to favorite groups"): listed first. */
     val favoriteGroups: Set<String> = emptySet(),
+    /** Favorites / your own groups arranged by hand: they keep that order even with Name or Number sort. */
+    val ownOrderLists: Set<String> = emptySet(),
 ) {
     /** An On Demand category (uid "movie:<playlist>:<category>") hidden here, on its own or with its playlist. */
     fun hidesVodCategory(uid: String): Boolean =

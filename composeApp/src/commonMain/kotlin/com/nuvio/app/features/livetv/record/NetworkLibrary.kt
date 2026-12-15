@@ -30,6 +30,17 @@ import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.put
 import kotlin.concurrent.Volatile
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_rec_deleted_from_network_folder
+import nuvio.composeapp.generated.resources.livetv_rec_network_folder_changed
+import nuvio.composeapp.generated.resources.livetv_rec_network_folder_unreachable
+import nuvio.composeapp.generated.resources.livetv_rec_no_longer_listed
+import nuvio.composeapp.generated.resources.livetv_rec_no_network_folder
+import nuvio.composeapp.generated.resources.livetv_rec_saved_title_unreadable
+import nuvio.composeapp.generated.resources.livetv_rec_still_recording_on_tv
+import nuvio.composeapp.generated.resources.livetv_rec_title_save_failed
+import nuvio.composeapp.generated.resources.livetv_rec_tv_stopped_sending
+import org.jetbrains.compose.resources.getString
 
 /**
  * A shared folder on a computer or NAS (Windows file sharing, "SMB"), set up on a TV for its
@@ -295,11 +306,11 @@ internal object NetworkLibrary {
 
     /** Deletes a finished recording from the network folder (so from every TV). Null when it worked, else why not. */
     suspend fun delete(rec: LiveTvRecording, folderLabel: String): String? {
-        val c = config ?: return "No network folder is set up"
+        val c = config ?: return getString(Res.string.livetv_rec_no_network_folder)
         val listing = state.value
-        if (c.label != folderLabel || listing.folderLabel != folderLabel || !isNetwork(rec)) return "The network folder has changed"
-        val listed = listing.recordings.firstOrNull { it.dir == rec.dir } ?: return "This recording is no longer listed"
-        if (listed.isRecording) return "It's still recording on a TV. Delete it once it has finished"
+        if (c.label != folderLabel || listing.folderLabel != folderLabel || !isNetwork(rec)) return getString(Res.string.livetv_rec_network_folder_changed)
+        val listed = listing.recordings.firstOrNull { it.dir == rec.dir } ?: return getString(Res.string.livetv_rec_no_longer_listed)
+        if (listed.isRecording) return getString(Res.string.livetv_rec_still_recording_on_tv)
         return try {
             NetworkLibraryPlatform.delete(c, idOf(listed))
             _state.update { s -> if (s.folderLabel == folderLabel) s.copy(recordings = s.recordings.filter { it.id != listed.id }) else s }
@@ -308,13 +319,13 @@ internal object NetworkLibrary {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Throwable) {
-            runCatching { NetworkLibraryPlatform.describe(e, c) }.getOrDefault("The network folder couldn't be reached")
+            runCatching { NetworkLibraryPlatform.describe(e, c) }.getOrDefault(getString(Res.string.livetv_rec_network_folder_unreachable))
         }
     }
 
     /** Changes the title on the shared folder, so other devices see it on their next refresh. */
     suspend fun rename(rec: LiveTvRecording, title: String, expectedConfig: String?): String? = refreshLock.withLock {
-        val c = config ?: return@withLock "No network folder is set up"
+        val c = config ?: return@withLock getString(Res.string.livetv_rec_no_network_folder)
         fun current() = config == c && LiveTvPreferences.currentNetworkFolderJson() == expectedConfig
         if (!current()) return@withLock RecordingRename.FOLDER_CHANGED
         val latest = _state.value.recordings.firstOrNull { it.id == rec.id }
@@ -324,7 +335,7 @@ internal object NetworkLibrary {
             if (current()) {
                 val now = LiveTvClock.nowMs()
                 synchronized(seenLock) { seen[rec.id] = Seen(text, now, now) }
-                val renamed = parse(rec.id, text) ?: error("The recording's saved title couldn't be read")
+                val renamed = parse(rec.id, text) ?: error(getString(Res.string.livetv_rec_saved_title_unreadable))
                 _state.update { it.copy(recordings = it.recordings.map { old -> if (old.id == rec.id) renamed else old }) }
                 val found = synchronized(seenLock) { seen.mapValues { it.value.info } }
                 withContext(Dispatchers.Default) {
@@ -335,8 +346,8 @@ internal object NetworkLibrary {
         } catch (e: kotlinx.coroutines.CancellationException) {
             throw e
         } catch (e: Exception) {
-            if (e is IllegalArgumentException || e is IllegalStateException) e.message ?: "The recording's title couldn't be saved"
-            else runCatching { NetworkLibraryPlatform.describe(e, c) }.getOrDefault("The recording's title couldn't be saved")
+            if (e is IllegalArgumentException || e is IllegalStateException) e.message ?: getString(Res.string.livetv_rec_title_save_failed)
+            else runCatching { NetworkLibraryPlatform.describe(e, c) }.getOrDefault(getString(Res.string.livetv_rec_title_save_failed))
         }
     }
 
@@ -369,7 +380,7 @@ internal object NetworkLibrary {
     fun deleteAndTell(rec: LiveTvRecording, folderLabel: String) {
         scope.launch {
             val problem = delete(rec, folderLabel)
-            com.nuvio.app.core.ui.NuvioToastController.show(problem ?: "Deleted from the network folder")
+            com.nuvio.app.core.ui.NuvioToastController.show(problem ?: getString(Res.string.livetv_rec_deleted_from_network_folder))
         }
     }
 
@@ -391,7 +402,7 @@ internal object NetworkLibrary {
         return rec.copy(
             status = RecordingStatus.DONE,
             endedAtMs = rec.endedAtMs?.takeIf { it > 0L } ?: s.changedAt,
-            problem = "The TV stopped sending this before it finished, so it may stop early",
+            problem = LiveTvRecorder.text("The TV stopped sending this before it finished, so it may stop early") { getString(Res.string.livetv_rec_tv_stopped_sending) },
         )
     }
 
@@ -522,7 +533,7 @@ internal object NetworkUploads {
                 _state.value = State()
                 throw e
             } catch (e: Throwable) {
-                val why = runCatching { NetworkLibraryPlatform.describe(e, config) }.getOrDefault("The network folder couldn't be reached")
+                val why = runCatching { NetworkLibraryPlatform.describe(e, config) }.getOrDefault(getString(Res.string.livetv_rec_network_folder_unreachable))
                 com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${rec.title}\": not copied to the network folder yet ($why)")
                 _state.value = State(problem = why)
                 return

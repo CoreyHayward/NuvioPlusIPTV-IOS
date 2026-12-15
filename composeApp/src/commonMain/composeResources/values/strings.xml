@@ -2790,6 +2790,12 @@
     <string name="livetv_drive_subsection">Google Drive</string>
     <string name="livetv_add_m3u">Add M3U playlist</string>
     <string name="livetv_add_m3u_description">A playlist link from your provider (.m3u or .m3u8)</string>
+    <string name="livetv_xtream_lineup_title">Channel lineup</string>
+    <string name="livetv_xtream_lineup_provider">Channel lineup · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Channel lineup · M3U</string>
+    <string name="livetv_xtream_lineup_url">M3U playlist URL (optional)</string>
+    <string name="livetv_xtream_lineup_description">Use the M3U channel names, groups, and order while playing through this Xtream login. Unmatched entries are skipped. Leave blank to use the Xtream lineup. Add the XMLTV link separately under Guides.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Enter a valid HTTP or HTTPS playlist URL.</string>
     <string name="livetv_add_xtream">Add Xtream login</string>
     <string name="livetv_add_xtream_description">Sign in with the server, username and password from your provider. Its TV guide comes with it.</string>
     <string name="livetv_xtream_include_channels">Include TV channels</string>
@@ -3446,4 +3452,6 @@
     <string name="notifications_test_send_failed">Failed to send a test notification.</string>
     <string name="notifications_schedule_failed">Some episode release notifications could not be scheduled. Check notification settings and try again.</string>
     <string name="notifications_test_sent_for">Test notification sent for %1$s.</string>
+    <string name="livetv_xtream_backup_hosts">Backup servers (optional, comma-separated)</string>
+    <string name="livetv_xtream_backup_hosts_error">Enter up to five HTTP or HTTPS server addresses without logins or query parameters.</string>
 </resources>

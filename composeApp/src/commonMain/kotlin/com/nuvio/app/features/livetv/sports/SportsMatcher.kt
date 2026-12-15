@@ -43,13 +43,13 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
         val requestedIds: Set<String> = emptySet(),
         val excludedGuideTitles: SportsGuideTitleExclusions = SportsGuideTitleExclusions(emptyList()),
         val channelRanking: BackupOrder.Ranking? = null,
-        /** Reuse the channel-key lookup when the caller already built one for this list. */
+        /** [channels] by key, when the caller already has it (saves building another one each search). */
         val byKey: Map<String, LiveChannel>? = null,
     )
 
     class Result(val matches: Map<String, List<ChannelMatch>>, val summary: String)
 
-    private class Found(val key: String, var score: Int, var how: String, var program: EpgProgram?)
+    private class Found(val key: String, var score: Int, var how: MatchReason, var program: EpgProgram?)
 
     /** Disc golf is its own sport: its events keep their matches, and no other event takes its shows. */
     private fun isDiscGolf(ev: SportsEvent): Boolean =
@@ -116,10 +116,10 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
         val discNames = nd0.discNames
         val discIds = input.events.filter { isDiscGolf(it) }.mapTo(HashSet()) { it.id }
         val found = HashMap<String, HashMap<String, Found>>()
-        fun add(eventId: String, key: String, score: Int, how: String, program: EpgProgram?) {
+        fun add(eventId: String, key: String, score: Int, how: MatchReason, program: EpgProgram?) {
             if (key !in byKey || score <= 0) return
             // A quick match can have guide cards from a round that began before the rule changed.
-            if (how.startsWith("Guide: ") && program != null && input.excludedGuideTitles.matches(program.title)) return
+            if (how is MatchReason.Guide && program != null && input.excludedGuideTitles.matches(program.title)) return
             val m = found.getOrPut(eventId) { HashMap() }
             val cur = m[key]
             if (cur == null || score > cur.score) m[key] = Found(key, score, how, program ?: cur?.program)
@@ -164,7 +164,7 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
         // Shows found in the guide already know their channels.
         val guideWanted = wanted.filter { it.source == EventSource.GUIDE }
         guideWanted.filterNot { it.id in explicit }.forEach { ev ->
-            ev.guideHits.forEach { (key, p) -> add(ev.id, key, 100, "Guide: ${p.title}", p) }
+            ev.guideHits.forEach { (key, p) -> add(ev.id, key, 100, MatchReason.Guide(p.title), p) }
         }
         // A race, show or fight night from a schedule (TheSportsDB's "Portugal Sprint Race") also
         // gets the channels of a guide listing of the same competition that's on air when it
@@ -177,7 +177,7 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                 if (SportsCatalog.league(ev.leagueId)?.kind != LeagueKind.EVENT) continue
                 for (g in guideByLeague[ev.leagueId].orEmpty()) for ((key, p) in g.guideHits) {
                     if (ev.startMs >= p.startMs - 15 * MINUTE && ev.startMs < p.stopMs)
-                        add(ev.id, key, 95, "Guide: ${p.title}", p)
+                        add(ev.id, key, 95, MatchReason.Guide(p.title), p)
                 }
             }
         }
@@ -339,7 +339,7 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                     if (score <= 0) continue
                     // Pre-game shows often start an hour early on the same channel; much earlier or later is less likely the game.
                     if (p.startMs < ev.startMs - 80 * MINUTE || p.startMs > ev.startMs + 25 * MINUTE) score -= 10
-                    add(ev.id, key, score, "Guide: ${p.title}", p)
+                    add(ev.id, key, score, MatchReason.Guide(p.title), p)
                 }
             }
         }
@@ -359,15 +359,15 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                 if (ev.id in cardSearch && nonFightBroadcast(nn)) return@forNamed
                 val namedCard = if (card == null) null else UFC_CARD.find(nn)?.value
                 if (namedCard != null && namedCard != card) return@forNamed
-                if (namedCard != null || t.inName(nn)) { add(ev.id, ch.key, 95, "Channel name", null); byName++ }
+                if (namedCard != null || t.inName(nn)) { add(ev.id, ch.key, 95, MatchReason.ChannelName, null); byName++ }
                 // A channel named for the event ("Tennis: Swiss Indoors Basel") or for the competition
                 // ("Sky Sports F1") when nothing else of its kind is on.
                 else if (ev.id in noStart) {
                     val hits = specificHits(ev.id, nn)
                     when {
-                        (hits >= 1 && t.leagueInName(nn)) || hits >= 2 -> { add(ev.id, ch.key, 90, "Channel name", null); byName++ }
-                        !namesOther(ev.id, nn) && rareHit(ev.id, nn) -> { add(ev.id, ch.key, 85, "Channel name", null); byName++ }
-                        !namesOther(ev.id, nn) && distinctLeague(ev.id, nn) -> { add(ev.id, ch.key, 78, "Channel name", null); byName++ }
+                        (hits >= 1 && t.leagueInName(nn)) || hits >= 2 -> { add(ev.id, ch.key, 90, MatchReason.ChannelName, null); byName++ }
+                        !namesOther(ev.id, nn) && rareHit(ev.id, nn) -> { add(ev.id, ch.key, 85, MatchReason.ChannelName, null); byName++ }
+                        !namesOther(ev.id, nn) && distinctLeague(ev.id, nn) -> { add(ev.id, ch.key, 78, MatchReason.ChannelName, null); byName++ }
                     }
                 }
             }
@@ -420,7 +420,7 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
             // Your own channel for a network counts even when no channel is named like it (Sky
             // Sports F1 for "Apple TV"): nothing to look through, but the pick still applies.
             for (ev in slot) for (b in ev.broadcasts) {
-                input.settings.networkChannels[networkKey(b)]?.let { key -> add(ev.id, key, 75, "Your channel for $b", null) }
+                input.settings.networkChannels[networkKey(b)]?.let { key -> add(ev.id, key, 75, MatchReason.YourChannel(b), null) }
             }
             val keys = slot.flatMap { ev -> ev.broadcasts.flatMap { candidates[networkKey(it)].orEmpty() } }.map { it.key }.distinct()
             if (keys.isEmpty()) return@forEach
@@ -433,7 +433,7 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                 val sporty = sportyByLeague.getOrPut(league.id) { (league.guideWords + SPORT_WORDS).map { norm(it).trim() } }
                 for (b in ev.broadcasts) {
                     val n = networkKey(b)
-                    input.settings.networkChannels[n]?.let { key -> add(ev.id, key, 75, "Your channel for $b", onNow[key]) }
+                    input.settings.networkChannels[n]?.let { key -> add(ev.id, key, 75, MatchReason.YourChannel(b), onNow[key]) }
                     // No start time (a race weekend, a tournament): the network's listing says nothing about what's on now.
                     if (ev.id in noStart) continue
                     val national = n in NATIONAL
@@ -464,18 +464,18 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                     val chosen = if (ranked.size <= limit) ranked else
                         input.channelRanking?.sorted(ranked, { it.first }) { sportsQualityTier(quality(it.first).height) } ?: ranked
                     chosen.take(limit)
-                        .forEach { (ch, score, p) -> add(ev.id, ch.key, score, "$b listed by ESPN", p); byNetwork++ }
+                        .forEach { (ch, score, p) -> add(ev.id, ch.key, score, MatchReason.ListedByEspn(b), p); byNetwork++ }
                 }
             }
         }
 
         // ---- 4. Your own fixes: this game, then every game of a team.
         for (ev in byId.values) {
-            input.settings.eventChannels[ev.id]?.substringBeforeLast('|')?.let { add(ev.id, it, 200, "Your pick", null) }
+            input.settings.eventChannels[ev.id]?.substringBeforeLast('|')?.let { add(ev.id, it, 200, MatchReason.YourPick, null) }
             // Your channel for the whole competition (every Formula 1 round, every PGA Tour event).
-            input.settings.leagueChannels[ev.leagueId]?.let { add(ev.id, it, 140, "Your channel for ${SportsCatalog.league(ev.leagueId)?.name ?: "this competition"}", null) }
+            input.settings.leagueChannels[ev.leagueId]?.let { add(ev.id, it, 140, MatchReason.YourChannel(SportsCatalog.league(ev.leagueId)?.name ?: "this competition"), null) }
             if (input.settings.teamChannels.isNotEmpty()) for (side in ev.sides) {
-                input.settings.teamChannels[teamChannelKey(ev.leagueId, side.team.id)]?.let { add(ev.id, it, 150, "Your channel for ${side.team.name}", null) }
+                input.settings.teamChannels[teamChannelKey(ev.leagueId, side.team.id)]?.let { add(ev.id, it, 150, MatchReason.YourChannel(side.team.name), null) }
             }
         }
 

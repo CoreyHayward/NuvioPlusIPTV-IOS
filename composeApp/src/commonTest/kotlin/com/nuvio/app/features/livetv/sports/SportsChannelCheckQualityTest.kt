@@ -11,7 +11,7 @@ import kotlin.test.assertEquals
 class SportsChannelCheckQualityTest {
     private fun channel(key: String, name: String = "Sports $key", source: String = "provider") = ChannelMatch(
         LiveChannel(key, source, "Playlist", name, null, null, null, "group", "Sports", 1, ""),
-        80, "Guide", null, null, false,
+        80, MatchReason.Legacy("Guide"), null, null, false,
     )
 
     @Test

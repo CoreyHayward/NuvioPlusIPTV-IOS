@@ -12,6 +12,9 @@ import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.atomicfu.atomic
+import nuvio.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
 
 /** One in-memory session per configured source and network route. Never stores temporary links. */
 internal object StalkerGateway {
@@ -20,6 +23,49 @@ internal object StalkerGateway {
     }
     private val mutex = Mutex()
     private val sessions = mutableMapOf<String, Session>()
+
+    /** Display wording for a Stalker failure, resolved to the user's language at the call site. */
+    data class StalkerErrorText(val res: StringResource, val args: List<Any> = emptyList()) {
+        suspend fun resolve(): String = if (args.isEmpty()) getString(res) else getString(res, *args.toTypedArray())
+    }
+
+    /** Same classification as [safeUpdateError], but as a resource to resolve where shown. */
+    fun safeUpdateErrorRes(failure: Throwable): StalkerErrorText {
+        if (failure is StalkerException) return errorRes(failure.error)
+        val msg = failure.message
+        if (msg == StalkerPlaybackSupport.ROUTING) return StalkerErrorText(Res.string.livetv_stalker_err_vpn_protection)
+        if (msg == StalkerPlaybackSupport.ROUTE_MISMATCH) return StalkerErrorText(Res.string.livetv_stalker_err_route_mismatch)
+        if (msg == StalkerPlaybackSupport.ENGINE) return StalkerErrorText(Res.string.livetv_stalker_err_engine)
+        val kind = failure::class.simpleName.orEmpty()
+        return when {
+            kind == "UnknownHostException" || kind == "ConnectException" || kind == "UnresolvedAddressException" ->
+                StalkerErrorText(Res.string.livetv_stalker_err_network)
+            kind.contains("Timeout") -> StalkerErrorText(Res.string.livetv_stalker_err_timed_out)
+            kind == "FileNotFoundException" -> StalkerErrorText(Res.string.livetv_stalker_err_save_failed)
+            kind.endsWith("IOException") || kind.endsWith("SocketException") -> StalkerErrorText(Res.string.livetv_stalker_err_connection_failed_generic)
+            else -> StalkerErrorText(Res.string.livetv_stalker_err_update_failed, listOf(kind.ifBlank { "error" }))
+        }
+    }
+
+    /** Same classification as [safeUpdateError], resolved now (call from a coroutine). */
+    suspend fun safeUpdateErrorText(failure: Throwable): String = safeUpdateErrorRes(failure).resolve()
+
+    private fun errorRes(error: StalkerError): StalkerErrorText = when (error) {
+        StalkerError.INVALID_CONFIG -> StalkerErrorText(Res.string.livetv_stalker_err_invalid_config)
+        StalkerError.NETWORK -> StalkerErrorText(Res.string.livetv_stalker_err_network)
+        StalkerError.INVALID_RESPONSE -> StalkerErrorText(Res.string.livetv_stalker_err_invalid_response)
+        StalkerError.AUTHENTICATION_REQUIRED -> StalkerErrorText(Res.string.livetv_stalker_err_auth_required)
+        StalkerError.ACCOUNT_BLOCKED -> StalkerErrorText(Res.string.livetv_stalker_err_account_blocked)
+        StalkerError.DEVICE_AUTH_REQUIRED -> StalkerErrorText(Res.string.livetv_stalker_err_device_auth)
+        StalkerError.AUTHENTICATION_FAILED -> StalkerErrorText(Res.string.livetv_stalker_err_auth_failed)
+        StalkerError.UNSUPPORTED -> StalkerErrorText(Res.string.livetv_stalker_err_unsupported)
+        StalkerError.AMBIGUOUS_MEDIA_FILES -> StalkerErrorText(Res.string.livetv_stalker_err_ambiguous_files)
+        StalkerError.PAGINATION_FAILED -> StalkerErrorText(Res.string.livetv_stalker_err_pagination)
+        StalkerError.TOO_LARGE -> StalkerErrorText(Res.string.livetv_stalker_err_too_large)
+        StalkerError.STALE_SESSION -> StalkerErrorText(Res.string.livetv_stalker_err_stale_session)
+        StalkerError.LINK_UNAVAILABLE -> StalkerErrorText(Res.string.livetv_stalker_err_link_unavailable)
+        StalkerError.GUIDE_TIMEZONE_UNSUPPORTED -> StalkerErrorText(Res.string.livetv_stalker_err_guide_timezone)
+    }
 
     /**
      * What went wrong updating a Stalker portal (channels, guide, movies, series), safe to show

@@ -12,7 +12,7 @@ internal class LiveStationIndex private constructor(
 
     fun stationFor(key: String): String? = stationByFeed[key]
 
-    fun copiesFor(key: String): List<String> = stations[stationByFeed[key]].orEmpty()
+    fun copiesFor(key: String): List<String> = stations[stationByFeed[ChannelPlacement.baseKeyOf(key)]].orEmpty()
 
     companion object {
         private val lock = SynchronizedObject()
@@ -63,6 +63,8 @@ private val attGroup = Regex("""^at\s*&\s*t(?:\s|$)""")
 private val sp = Regex("""^sp\s*-\s*""")
 private val usaSportsGroup = Regex("""^(?:\|\s*na\s*\|\s*)?usa sports\b""")
 private val sling = Regex("""\bsling\s+sports\b""")
+private val prime = Regex("""\bprime\s+(?:sports|live)\b""")
+private val primePrefix = Regex("""^us-p\s*\|\s*""")
 private val slingNote = Regex("""\s*\(s\)\s*$""")
 private val bracket = Regex("""[\[(]([^\])]+)[\])]""")
 private val sound = Regex("""\b[257]\.[01]\b""")
@@ -114,8 +116,21 @@ private fun identify(channel: LiveChannel): Pair<StationName, String?>? {
     val usaSports = usaSportsGroup.containsMatchIn(groupLabel)
     if (attGroup.containsMatchIn(groupLabel)) name = att.replace(name, "")
     if (country == "us" && usaSports) name = sp.replace(name, "")
+    if (country == "us" && prime.containsMatchIn(groupLabel)) name = primePrefix.replace(name, "")
     if (sling.containsMatchIn(groupLabel)) name = slingNote.replace(name, "")
+    if (country == "us") {
+        name = normalizeUsStationLabel(name)
+        if (isUsNhlPackage(groupLabel)) name = normalizeNhlTeam(name)
+    }
     if (eventSlot.containsMatchIn(name)) return null
+
+    if (country == "us") {
+        val affiliate = usAffiliateIdentity(name, id, isUsAffiliateGroup(groupLabel))
+        if (affiliate != null) {
+            val times = timeId.findAll(id).map { it.value }.toSet()
+            return StationName(affiliate, emptyList(), times, null, null) to country
+        }
+    }
 
     // Retain alternate-feed wording and notes such as call signs, language or region.
     val notes = bracket.findAll(name).map { cleanStationText(it.groupValues[1]) }.filter(String::isNotEmpty).toList()

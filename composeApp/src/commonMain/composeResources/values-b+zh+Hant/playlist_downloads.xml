@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">這個內容受家長監護保護。</string>
     <string name="playlist_download_reconnect">無法開啟已儲存的檔案。請重新連接 %1$s 後再試。</string>
     <string name="downloads_playlist_already_saved">這個內容已在下載中。</string>
+    <string name="playlist_download_folder_unavailable">下載資料夾不可用。請重新連線儲存裝置，並授予對同一資料夾的存取權限。</string>
+    <string name="playlist_download_name_conflict">下載資料夾中已有同名檔案。</string>
+    <string name="playlist_download_no_video">此播放清單條目未返回可下載的影片檔案。</string>
+    <string name="playlist_download_could_not_start">Android 無法開始下載。請開啟應用程式再試一次。</string>
 </resources>

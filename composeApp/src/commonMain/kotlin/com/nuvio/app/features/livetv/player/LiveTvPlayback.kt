@@ -7,6 +7,7 @@ import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.data.ServerZones
 import com.nuvio.app.features.livetv.data.XtreamClient
+import com.nuvio.app.features.livetv.model.ChannelPlacement
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveStationIndex
@@ -21,6 +22,7 @@ import com.nuvio.app.features.player.PlayerLaunchStore
 import com.nuvio.app.features.livetv.stalker.StalkerGateway
 import com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks
 import com.nuvio.app.features.livetv.sports.probe.sportsProbeSupported
+import com.nuvio.app.features.livetv.ui.localizedGuideTitleSuspend
 import com.nuvio.app.features.livetv.ui.sports.stopSportsChannelPreview
 import com.nuvio.stalker.StalkerContentKind
 import com.nuvio.stalker.StalkerStreamRef
@@ -58,7 +60,7 @@ internal data class LiveFallback(
 /**
  * Builds what the app's own player needs to play a channel, and decides what to try when a
  * channel won't play, the TV app's way:
- *  1. an Xtream HLS link that can't be read is played as TS once (and remembered for this run);
+ *  1. an Xtream HLS link that can't be read is tried as TS. A successful alternate is remembered;
  *  2. then another channel with the same name from another group or playlist, when
  *     "Switch to a backup channel" is on, each tried once.
  * The audio track picked on a channel is kept by the player under the channel's key (the
@@ -70,8 +72,10 @@ internal object LiveTvPlayback {
 
     private val lock = SynchronizedObject()
 
-    /** Live channels whose HLS link couldn't be read: played as TS (until the app restarts). */
-    private val tsInstead = HashSet<String>()
+    /** Channel key -> original link whose TS alternate actually played. */
+    private val confirmedTs = HashMap<String, String>()
+    private val triedTsUrls = HashSet<String>()
+    private val retriedOriginalUrls = HashSet<String>()
 
     /** Channels already tried in a row of backup switches (cleared when you pick a channel). */
     private val backupTried = HashSet<String>()
@@ -135,7 +139,11 @@ internal object LiveTvPlayback {
     private val addonTries = HashMap<String, Int>()
 
     /** The request for a channel, with its HLS→TS memory applied. */
-    suspend fun requestFor(channel: LiveChannel, probeMimeType: Boolean = true): LivePlayRequest {
+    suspend fun requestFor(
+        channel: LiveChannel,
+        probeMimeType: Boolean = true,
+        refreshAddon: Boolean = false,
+    ): LivePlayRequest {
         channel.stalker?.let { ref ->
             val resolved = StalkerGateway.resolve(channel.sourceId, ref, probeMimeType)
             return request(channel, resolved.url, resolved.headers, resolved.mediaPolicy, resolved.streamType)
@@ -143,7 +151,11 @@ internal object LiveTvPlayback {
         if (StalkerGateway.isLocator(channel.url)) throw StalkerException(StalkerError.LINK_UNAVAILABLE)
         // An add-on channel: its link is asked from the add-on (the next one on a retry).
         if (com.nuvio.app.features.livetv.data.AddonChannels.isRef(channel.url)) {
-            val attempt = synchronized(lock) { addonTries[channel.key] ?: 0 }
+            if (refreshAddon) com.nuvio.app.features.livetv.data.AddonChannels.forget(channel)
+            val attempt = synchronized(lock) {
+                if (refreshAddon) addonTries.remove(channel.key)
+                addonTries[channel.key] ?: 0
+            }
             val link = try {
                 com.nuvio.app.features.livetv.data.AddonChannels.pick(channel, attempt)
             } catch (e: kotlinx.coroutines.CancellationException) {
@@ -156,7 +168,9 @@ internal object LiveTvPlayback {
             if (headers.keys.none { it.equals("User-Agent", ignoreCase = true) }) headers["User-Agent"] = XtreamClient.DEFAULT_UA
             return LivePlayRequest(url = link.url, headers = headers, streamType = streamTypeOf(link.url, channel))
         }
-        val url = synchronized(lock) { if (channel.key in tsInstead) tsLinkFor(channel.url) ?: channel.url else channel.url }
+        val url = synchronized(lock) {
+            if (confirmedTs[channel.key] == channel.url) tsLinkFor(channel.url) ?: channel.url else channel.url
+        }
         return request(channel, url)
     }
 
@@ -202,6 +216,7 @@ internal object LiveTvPlayback {
             portalRetried.clear()
             addonTries.clear()
             playing.clear(); catchups.clear()
+            triedTsUrls.clear(); retriedOriginalUrls.clear()
             playing[req.url] = channel
         }
         currentKey = channel.key
@@ -218,8 +233,8 @@ internal object LiveTvPlayback {
             logo = channel.logo,
             poster = channel.logo,
             streamTitle = channel.name,
-            streamSubtitle = nowTitle ?: channel.group,
-            pauseDescription = nowTitle,
+            streamSubtitle = nowTitle?.let { localizedGuideTitleSuspend(it) } ?: channel.group,
+            pauseDescription = nowTitle?.let { localizedGuideTitleSuspend(it) },
             providerName = channel.sourceName,
             providerAddonId = PROVIDER_ID,
             contentType = CONTENT_TYPE,
@@ -255,7 +270,7 @@ internal object LiveTvPlayback {
      * bookkeeping as picking the channel from a list, minus the new player screen.
      */
     suspend fun switchTo(channel: LiveChannel): LivePlayRequest {
-        val req = requestFor(channel)
+        val req = requestFor(channel, refreshAddon = currentKey == channel.key)
         // A sports add-on's stream (from the Backups list) isn't one of your channels: not kept as Recent or last channel.
         if (channel.sourceId != com.nuvio.app.features.livetv.sports.SportsAddonSource.SOURCE_ID)
             LiveTvPreferences.recordWatched(channel.key, addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
@@ -263,10 +278,33 @@ internal object LiveTvPlayback {
             backupTried.clear()
             portalRetried.clear()
             playing.clear(); catchups.clear()
+            triedTsUrls.clear(); retriedOriginalUrls.clear()
             playing[req.url] = channel
         }
         currentKey = channel.key
         return req
+    }
+
+    fun addonChannelForRestart(url: String, key: String?): LiveChannel? = synchronized(lock) {
+        playing[url]?.takeIf {
+            key == currentKey && it.key == key && !catchups.containsKey(url) &&
+                com.nuvio.app.features.livetv.data.AddonChannels.isRef(it.url)
+        }
+    }
+
+    suspend fun resolveAddonRestart(
+        channel: LiveChannel,
+        previousUrl: String,
+        stillCurrent: () -> Boolean,
+    ): LiveFallback? {
+        val request = requestFor(channel, refreshAddon = true)
+        currentCoroutineContext().ensureActive()
+        if (!stillCurrent()) return null
+        synchronized(lock) {
+            if (currentKey != channel.key || playing[previousUrl]?.key != channel.key) return null
+            playing[request.url] = channel
+        }
+        return LiveFallback(channel, request)
     }
 
     /** Set while a Live TV channel is on screen: a swipe up (true) or down (false) on the video changes channel. */
@@ -362,9 +400,9 @@ internal object LiveTvPlayback {
             }
             prefsRecordWatched(channel)
             return PlayerLaunchStore.put(PlayerLaunch(
-                profileId = profileId, title = com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(program.title), sourceUrl = req.url, sourceHeaders = req.headers, stalkerMediaPolicy = req.mediaPolicy,
+                profileId = profileId, title = localizedGuideTitleSuspend(program.title), sourceUrl = req.url, sourceHeaders = req.headers, stalkerMediaPolicy = req.mediaPolicy,
                 streamType = req.streamType, logo = channel.logo, poster = program.icon ?: channel.logo,
-                streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(program.title), program.subTitle), streamSubtitle = channel.name, pauseDescription = program.descriptionText,
+                streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitleSuspend(program.title), program.subTitle), streamSubtitle = channel.name, pauseDescription = program.descriptionText,
                 providerName = channel.sourceName, providerAddonId = PROVIDER_ID, contentType = CONTENT_TYPE,
                 videoId = channel.key, parentMetaId = channel.key, parentMetaType = CONTENT_TYPE,
                 initialPositionMs = offsetMs.coerceAtLeast(0),
@@ -406,13 +444,13 @@ internal object LiveTvPlayback {
         prefs.recordWatched(channel.key)
         val launch = PlayerLaunch(
             profileId = profileId,
-            title = com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(program.title),
+            title = localizedGuideTitleSuspend(program.title),
             sourceUrl = req.url,
             sourceHeaders = req.headers,
             streamType = req.streamType,
             logo = channel.logo,
             poster = program.icon ?: channel.logo,
-            streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(program.title), program.subTitle),
+            streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitleSuspend(program.title), program.subTitle),
             streamSubtitle = channel.name,
             pauseDescription = program.descriptionText,
             providerName = channel.sourceName,
@@ -429,11 +467,11 @@ internal object LiveTvPlayback {
      * The server's time zone couldn't be found, so catch-up times are written in this device's own
      * zone and can land on a show hours away: says once per playlist (per app run) where to set it.
      */
-    private fun warnZoneUnknown(sourceId: String?, name: String?, url: String) {
+    private suspend fun warnZoneUnknown(sourceId: String?, name: String?, url: String) {
         if (sourceId == null || name == null || CatchupUrlBuilder.askedStamp(url) == null) return
         if (!synchronized(lock) { zoneWarned.add(sourceId) }) return
         NuvioToastController.show(
-            "\"$name\" didn't say its time zone, so replays may start at the wrong time. Pick it under Catch-up time zone in the playlist's menu in Live TV settings",
+            getString(Res.string.livetv_playback_zone_unknown, name),
             durationMillis = 6_000L,
         )
     }
@@ -445,7 +483,15 @@ internal object LiveTvPlayback {
      */
     fun onPlaying(url: String?) {
         if (url == null) return
-        val ctx = synchronized(lock) { catchups[url] } ?: return
+        val ctx = synchronized(lock) {
+            catchups[url] ?: run {
+                val channel = playing[url] ?: return
+                if (channel.key == currentKey && confirmedTs[channel.key] != channel.url &&
+                    channel.url != url && directTsAlternate(channel) == url
+                ) confirmedTs[channel.key] = channel.url
+                return
+            }
+        }
         if (synchronized(lock) { reportedPlaying.add(url) }) {
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Catch-up \"${ctx.program.title}\" playing (${linkKind(url)} link)")
         }
@@ -544,16 +590,22 @@ internal object LiveTvPlayback {
                 }
             }
         }
-        // 1. Xtream HLS that won't play: the same channel as TS, once.
-        val ts = synchronized(lock) {
-            if (channel.stalker != null || channel.key in tsInstead) null
-            else tsLinkFor(failedUrl)?.takeIf { it != failedUrl }?.also { tsInstead += channel.key }
+        val original = originalAfterFailedTs(channel, failedUrl)
+        val transport = synchronized(lock) {
+            val ts = directTsAlternate(channel)
+            when {
+                original != null -> original.takeIf {
+                    triedTsUrls.add(failedUrl)
+                    retriedOriginalUrls.add(it.url)
+                }
+                ts != null && failedUrl == channel.url && triedTsUrls.add(ts) -> request(channel, ts)
+                else -> null
+            }?.also { playing[it.url] = channel }
         }
-        if (ts != null) {
-            com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Channel ${channel.name}: its HLS stream couldn't be played; playing it as TS instead")
-            val req = request(channel, ts)
-            synchronized(lock) { playing[req.url] = channel }
-            return LiveFallback(channel, req)
+        if (transport != null) {
+            val next = if (transport.url == channel.url) "the original link again" else "its TS link"
+            com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Channel ${channel.name}: trying $next")
+            return LiveFallback(channel, transport)
         }
         // 2. Another channel by the same name; 3. another channel showing the same game (Sports).
         val sameName = backupFor(channel)
@@ -569,6 +621,20 @@ internal object LiveTvPlayback {
         currentKey = next.key
         LiveTvPreferences.recordWatched(next.key, addToRecent = false)
         return LiveFallback(next, req, switchedFrom = channel)
+    }
+
+    private fun directTsAlternate(channel: LiveChannel): String? =
+        if (channel.stalker == null && channel.drm == null &&
+            !com.nuvio.app.features.livetv.data.AddonChannels.isRef(channel.url)
+        ) tsLinkFor(channel.url) else null
+
+    /** A failed preferred TS URL must stop influencing fresh tunes in both players. */
+    fun originalAfterFailedTs(channel: LiveChannel, failedUrl: String): LivePlayRequest? {
+        if (directTsAlternate(channel) != failedUrl) return null
+        synchronized(lock) {
+            if (confirmedTs[channel.key] == channel.url) confirmedTs.remove(channel.key)
+        }
+        return request(channel, channel.url)
     }
 
     private fun prefsRecordWatched(channel: LiveChannel) = LiveTvPreferences.recordWatched(channel.key,
@@ -672,8 +738,10 @@ internal object LiveTvPlayback {
             }
         }
         val hidden = LiveTvPreferences.currentUserState()
+        val failedFeed = ChannelPlacement.baseKeyOf(failed.key)
+        val triedFeeds = if (tried.any(ChannelPlacement::isPlacement)) tried.mapTo(HashSet(), ChannelPlacement::baseKeyOf) else tried
         return candidates
-            .filter { it.key !in tried && it.key != failed.key }
+            .filter { it.key !in triedFeeds && it.key != failedFeed }
             .filter { backupVisible(it, hidden, settings) }
             // Other playlists first.
             .sortedBy { if (it.sourceId != failed.sourceId) 0 else 1 }
@@ -788,7 +856,8 @@ internal object LiveTvPlayback {
         s = s.replace(BACKUP_BRACKETS, " ")
         s = s.replace(BACKUP_AUDIO, " ")
         s = s.replace(BACKUP_NOISE, " ")
-        return s.filter { it.isLetterOrDigit() || it == ' ' }.split(' ').filter { it.isNotBlank() }.joinToString(" ")
+        // Spaces left out, so providers that write it "itv1" and "itv 1" still count as the same channel.
+        return s.filter { it.isLetterOrDigit() }
     }
 
     private val STATION_NOTE = Regex("""[\[(]([^\])]*)[\])]""")

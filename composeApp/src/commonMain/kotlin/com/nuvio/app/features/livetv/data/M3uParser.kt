@@ -3,6 +3,9 @@ package com.nuvio.app.features.livetv.data
 import com.nuvio.app.features.livetv.model.CatchupInfo
 import com.nuvio.app.features.livetv.model.DrmInfo
 import io.ktor.http.decodeURLQueryComponent
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_channel_fallback
+import org.jetbrains.compose.resources.getString
 import kotlin.io.encoding.Base64
 import kotlin.io.encoding.ExperimentalEncodingApi
 
@@ -90,7 +93,8 @@ object M3uParser {
                 line.startsWith("#EXTVLCOPT:", ignoreCase = true) -> {
                     val opt = line.substringAfter(':')
                     val key = opt.substringBefore('=').trim().lowercase()
-                    val value = opt.substringAfter('=', "").trim()
+                    // Some playlists quote the value (http-user-agent="Mozilla/5.0 …").
+                    val value = opt.substringAfter('=', "").trim().removeSurrounding("\"").trim()
                     when (key) {
                         "http-user-agent" -> pendingHeaders["User-Agent"] = value
                         "http-referrer", "http-referer" -> pendingHeaders["Referer"] = value
@@ -275,8 +279,12 @@ object M3uParser {
     ): M3uEntry {
         // The channel's own attributes win over the playlist-wide catch-up defaults.
         val attrs = if (playlistCatchup.isEmpty()) attributes(info) else playlistCatchup + attributes(info)
-        // Display name follows the first comma that is outside quotes.
-        val name = displayName(info).ifBlank { attrs["tvg-name"].orEmpty() }.ifBlank { "Channel" }
+        // Display name follows the first comma that is outside quotes. A playlist entry with
+        // no name at all shows "Channel" in the current language; it is stored with the
+        // channel, so it keeps the language it was imported under.
+        val name = displayName(info).ifBlank { attrs["tvg-name"].orEmpty() }.ifBlank {
+            com.nuvio.app.features.livetv.record.LiveTvRecorder.text("Channel") { getString(Res.string.livetv_channel_fallback) }
+        }
 
         // Most channels have no headers of their own: only make a map for those that do.
         val pipe = urlLine.indexOf('|')

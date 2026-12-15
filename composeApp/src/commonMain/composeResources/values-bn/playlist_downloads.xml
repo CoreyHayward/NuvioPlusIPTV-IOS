@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">এই শিরোনাম অভিভাবক নিয়ন্ত্রণে সুরক্ষিত।</string>
     <string name="playlist_download_reconnect">সংরক্ষিত ফাইল খোলা যাচ্ছে না। %1$s আবার যুক্ত করে আবার চেষ্টা করুন।</string>
     <string name="downloads_playlist_already_saved">এই শিরোনাম আগেই ডাউনলোডে আছে।</string>
+    <string name="playlist_download_folder_unavailable">ডাউনলোড ফোল্ডার পাওয়া যাচ্ছে না। ড্রাইভটি আবার যুক্ত করুন এবং একই ফোল্ডারে অ্যাক্সেস দিন।</string>
+    <string name="playlist_download_name_conflict">ডাউনলোড ফোল্ডারে এই নামে একটি ফাইল ইতিমধ্যে আছে।</string>
+    <string name="playlist_download_no_video">এই প্লেলিস্টের আইটেমটি থেকে ডাউনলোড করার মতো কোনো ভিডিও ফাইল পাওয়া যায়নি।</string>
+    <string name="playlist_download_could_not_start">Android ডাউনলোডটি শুরু করতে পারেনি। অ্যাপটি খুলে আবার চেষ্টা করুন।</string>
 </resources>

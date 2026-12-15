@@ -6,6 +6,7 @@ import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.record.LocalAlarmScope
 import com.nuvio.app.features.livetv.record.RecordingPlatform
+import com.nuvio.app.features.livetv.ui.sports.displayStatusText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -16,6 +17,18 @@ import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.launch
 import kotlin.concurrent.Volatile
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_alert_final
+import nuvio.composeapp.generated.resources.livetv_reminder_starting_in_minute
+import nuvio.composeapp.generated.resources.livetv_reminder_starting_in_minutes
+import nuvio.composeapp.generated.resources.livetv_reminder_starting_now
+import nuvio.composeapp.generated.resources.livetv_sports_alert_full_time
+import nuvio.composeapp.generated.resources.livetv_sports_alert_goal
+import nuvio.composeapp.generated.resources.livetv_sports_alert_run
+import nuvio.composeapp.generated.resources.livetv_sports_alert_score
+import nuvio.composeapp.generated.resources.livetv_sports_reminder_on_channel
+import nuvio.composeapp.generated.resources.livetv_sports_reminder_on_channel_open
+import org.jetbrains.compose.resources.getString
 
 /**
  * Game reminders and scoring alerts on the phone. The TV app shows a pop-up and can switch to
@@ -185,16 +198,16 @@ internal object SportsReminders {
         if (!shown.add(eventId)) return
         val mins = ((start - now) / MINUTE).toInt()
         val heading = when {
-            mins <= 0 -> "Starting now"
-            mins == 1 -> "Starting in a minute"
-            else -> "Starting in $mins minutes"
+            mins <= 0 -> getString(Res.string.livetv_reminder_starting_now)
+            mins == 1 -> getString(Res.string.livetv_reminder_starting_in_minute)
+            else -> getString(Res.string.livetv_reminder_starting_in_minutes, mins)
         }
         val best = repo.bestChannel(eventId)
         val switch = ev != null && best != null && best.sure && repo.switchesFor(ev)
         val league = ev?.let { SportsCatalog.league(it.leagueId) }
         val text = listOfNotNull(
             title,
-            best?.let { "On ${it.channel.name}" + (if (switch) " · Open plays it" else "") },
+            best?.let { if (switch) getString(Res.string.livetv_sports_reminder_on_channel_open, it.channel.name) else getString(Res.string.livetv_sports_reminder_on_channel, it.channel.name) },
             league?.name,
             clockText(start)
         ).joinToString(" · ")
@@ -210,20 +223,20 @@ internal object SportsReminders {
 
     // ------------------------------------------------------------------ scoring alerts
 
-    private fun noticeScore(a: SportsAlert) {
+    private suspend fun noticeScore(a: SportsAlert) {
         if (repo.settings.value.hideScores) return
         val ev = a.event
         val sport = a.league.sport
         val sides = ev.ordered(sport)
         val score = sides.joinToString("  –  ") { "${it.team.abbr.ifBlank { it.team.name }} ${it.score ?: ""}".trim() }
         val what = when (sport) {
-            Sport.FOOTBALL, Sport.HOCKEY -> "GOAL"
-            Sport.AMERICAN_FOOTBALL -> "SCORE"
-            Sport.BASEBALL -> "RUN"
-            else -> "SCORE"
+            Sport.FOOTBALL, Sport.HOCKEY -> getString(Res.string.livetv_sports_alert_goal)
+            Sport.AMERICAN_FOOTBALL -> getString(Res.string.livetv_sports_alert_score)
+            Sport.BASEBALL -> getString(Res.string.livetv_sports_alert_run)
+            else -> getString(Res.string.livetv_sports_alert_score)
         }
-        val heading = if (a.final) (if (sport == Sport.FOOTBALL || sport == Sport.HANDBALL) "FULL TIME" else "FINAL") else "$what · ${a.team.name}"
-        val text = if (a.final) score else score + (ev.status?.let { " · $it" } ?: "")
+        val heading = if (a.final) (if (sport == Sport.FOOTBALL || sport == Sport.HANDBALL) getString(Res.string.livetv_sports_alert_full_time) else getString(Res.string.livetv_sports_alert_final)) else "$what · ${a.team.name}"
+        val text = if (a.final) score else score + (ev.displayStatusText()?.let { " · $it" } ?: "")
         NuvioToastController.show("$heading  $text", durationMillis = 4_000L)
         RecordingPlatform.notifyReminder("sport-alert:${ev.id}", heading, text, LiveTvDeepLinks.sportsGameUrl(ev.id), important = false)
     }

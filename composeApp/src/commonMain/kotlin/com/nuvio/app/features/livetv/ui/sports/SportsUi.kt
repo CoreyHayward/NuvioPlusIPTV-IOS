@@ -52,6 +52,54 @@ import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.NuvioProgressBar
 import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.nuvio
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.iptv_sports_live
+import nuvio.composeapp.generated.resources.iptv_sports_postponed
+import nuvio.composeapp.generated.resources.livetv_calendar_cancel_reminder
+import nuvio.composeapp.generated.resources.livetv_sports_all_day
+import nuvio.composeapp.generated.resources.livetv_sports_badge_ended
+import nuvio.composeapp.generated.resources.livetv_sports_badge_final
+import nuvio.composeapp.generated.resources.livetv_sports_badge_off
+import nuvio.composeapp.generated.resources.livetv_sports_batting
+import nuvio.composeapp.generated.resources.livetv_sports_coming_up
+import nuvio.composeapp.generated.resources.livetv_sports_ended
+import nuvio.composeapp.generated.resources.livetv_sports_final
+import nuvio.composeapp.generated.resources.livetv_sports_first_half
+import nuvio.composeapp.generated.resources.livetv_sports_half_time
+import nuvio.composeapp.generated.resources.livetv_sports_has_possession
+import nuvio.composeapp.generated.resources.livetv_sports_highlights
+import nuvio.composeapp.generated.resources.livetv_sports_in_days
+import nuvio.composeapp.generated.resources.livetv_sports_in_days_hours
+import nuvio.composeapp.generated.resources.livetv_sports_in_hours_mins
+import nuvio.composeapp.generated.resources.livetv_sports_in_min
+import nuvio.composeapp.generated.resources.livetv_sports_live
+import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels
+import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels_narrow
+import nuvio.composeapp.generated.resources.livetv_sports_on_now
+import nuvio.composeapp.generated.resources.livetv_sports_race
+import nuvio.composeapp.generated.resources.livetv_sports_race_live
+import nuvio.composeapp.generated.resources.livetv_sports_race_next
+import nuvio.composeapp.generated.resources.livetv_sports_recording_set
+import nuvio.composeapp.generated.resources.livetv_sports_remind
+import nuvio.composeapp.generated.resources.livetv_sports_reminded
+import nuvio.composeapp.generated.resources.livetv_sports_round
+import nuvio.composeapp.generated.resources.livetv_sports_second_half
+import nuvio.composeapp.generated.resources.livetv_sports_session_live
+import nuvio.composeapp.generated.resources.livetv_sports_started_at
+import nuvio.composeapp.generated.resources.livetv_sports_starting
+import nuvio.composeapp.generated.resources.livetv_sports_starts
+import nuvio.composeapp.generated.resources.livetv_sports_starts_today
+import nuvio.composeapp.generated.resources.livetv_sports_time_to_be_confirmed
+import nuvio.composeapp.generated.resources.livetv_sports_today
+import nuvio.composeapp.generated.resources.livetv_sports_tomorrow
+import nuvio.composeapp.generated.resources.livetv_sports_until_date
+import nuvio.composeapp.generated.resources.livetv_sports_week
+import nuvio.composeapp.generated.resources.livetv_sports_yesterday
+import nuvio.composeapp.generated.resources.livetv_sports_you_follow_team
+import org.jetbrains.compose.resources.StringResource
+import org.jetbrains.compose.resources.getString
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.sports.EventSource
 import com.nuvio.app.features.livetv.sports.GameState
@@ -117,18 +165,20 @@ internal val SportsLiveRed = Color(0xFFE53935)
 
 // ------------------------------------------------------------------ words for times and states
 
+@Composable
 internal fun startLabel(ev: SportsEvent, use24h: Boolean): String = when {
     ev.hasTime -> clockText(ev.startMs, use24h)
-    ev.endMs != null && ev.endMs - ev.startMs > 20 * 3_600_000L -> "Starts"
-    else -> "All day"
+    ev.endMs != null && ev.endMs - ev.startMs > 20 * 3_600_000L -> stringResource(Res.string.livetv_sports_starts)
+    else -> stringResource(Res.string.livetv_sports_all_day)
 }
 
 /** What the corner of a card says: the game clock, "Started 1:00", "Final", or the start time. */
+@Composable
 internal fun cornerStatus(ev: SportsEvent, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
-    GameState.LIVE -> if (!hideScores && ev.status != null && ev.source != EventSource.GUIDE && ev.hasScore) ev.status
-    else "Started " + clockText(ev.startMs, use24h)
-    GameState.POST -> if (ev.source == EventSource.GUIDE) "Ended" else (ev.status ?: "Final")
-    GameState.OFF -> ev.status ?: "Postponed"
+    GameState.LIVE -> if (!hideScores && ev.displayStatus() != null && ev.source != EventSource.GUIDE && ev.hasScore) ev.displayStatus()
+    else stringResource(Res.string.livetv_sports_started_at, clockText(ev.startMs, use24h))
+    GameState.POST -> if (ev.source == EventSource.GUIDE) stringResource(Res.string.livetv_sports_ended) else (ev.displayStatus() ?: stringResource(Res.string.livetv_sports_final))
+    GameState.OFF -> ev.displayStatus() ?: stringResource(Res.string.iptv_sports_postponed)
     GameState.PRE -> startLabel(ev, use24h)
 }
 
@@ -150,35 +200,102 @@ internal fun isMine(ev: SportsEvent, f: SportsFollows): Boolean =
         f.reminders.any { it.eventId == ev.id }
 
 /** "Today", "Tomorrow", "Yesterday", or "Sun 2 Nov". */
+@Composable
 internal fun dayWord(ms: Long, now: Long): String {
     val today = SportsDates.dayOf(now)
     val day = SportsDates.dayOf(ms)
     val diff = ((day - today) / 86_400_000L).toInt()
     return when (diff) {
-        0 -> "Today"
-        1 -> "Tomorrow"
-        -1 -> "Yesterday"
+        0 -> stringResource(Res.string.livetv_sports_today)
+        1 -> stringResource(Res.string.livetv_sports_tomorrow)
+        -1 -> stringResource(Res.string.livetv_sports_yesterday)
         else -> SportsDates.dayLabel(ms)
     }
 }
 
 /** "in 1 day 16 h", "in 5 h 20", "in 12 min". */
+@Composable
 internal fun countdownLabel(startMs: Long, now: Long): String {
     val m = ((startMs - now) / 60_000L).toInt()
     return when {
-        m <= 0 -> "Starting"
-        m < 60 -> "in $m min"
-        m < 24 * 60 -> "in ${m / 60} h ${m % 60}"
-        else -> { val d = m / (24 * 60); val h = (m % (24 * 60)) / 60; "in $d day${if (d == 1) "" else "s"}" + (if (h > 0) " $h h" else "") }
+        m <= 0 -> stringResource(Res.string.livetv_sports_starting)
+        m < 60 -> pluralStringResource(Res.plurals.livetv_sports_in_min, m, m)
+        m < 24 * 60 -> stringResource(Res.string.livetv_sports_in_hours_mins, m / 60, m % 60)
+        else -> {
+            val d = m / (24 * 60); val h = (m % (24 * 60)) / 60
+            if (h > 0) pluralStringResource(Res.plurals.livetv_sports_in_days_hours, d, d, h)
+            else pluralStringResource(Res.plurals.livetv_sports_in_days, d, d)
+        }
     }
 }
 
 /** When a game is, in a row card: "Today 7:30 PM", "Final", "2nd · 4:12". */
+@Composable
 internal fun whenLabel(ev: SportsEvent, now: Long, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
     GameState.LIVE -> cornerStatus(ev, use24h, hideScores)
-    GameState.POST -> (if (ev.source == EventSource.GUIDE) "Ended" else (ev.status ?: "Final")) + " · " + dayWord(ev.startMs, now)
-    GameState.OFF -> ev.status ?: "Postponed"
+    GameState.POST -> (if (ev.source == EventSource.GUIDE) stringResource(Res.string.livetv_sports_ended) else (ev.displayStatus() ?: stringResource(Res.string.livetv_sports_final))) + " · " + dayWord(ev.startMs, now)
+    GameState.OFF -> ev.displayStatus() ?: stringResource(Res.string.iptv_sports_postponed)
     GameState.PRE -> dayWord(ev.startMs, now) + (if (ev.hasTime) " " + clockText(ev.startMs, use24h) else "")
+}
+
+/**
+ * The status word of a game in the phone's language: the stored code says which word it is
+ * ("final", "live", "postponed", "halftime", "half1", "half2", "ended"). Without a code the
+ * stored English text shows, as it always did (old cached games, clocks like "72'").
+ */
+@Composable
+internal fun SportsEvent.displayStatus(): String? = statusText { res, args -> stringResource(res, *args) }
+
+/** [displayStatus] for code that is not inside a composable (a notification, a toast). */
+internal suspend fun SportsEvent.displayStatusText(): String? = statusText { res, args -> getString(res, *args) }
+
+private fun SportsEvent.statusText(resolve: (StringResource, Array<out Any>) -> String): String? = when (statusCode) {
+    "final", "ft" -> resolve(Res.string.livetv_sports_final, emptyArray())
+    "live" -> resolve(Res.string.livetv_sports_live, emptyArray())
+    "postponed" -> resolve(Res.string.iptv_sports_postponed, emptyArray())
+    "halftime" -> resolve(Res.string.livetv_sports_half_time, emptyArray())
+    "half1" -> resolve(Res.string.livetv_sports_first_half, emptyArray())
+    "half2" -> resolve(Res.string.livetv_sports_second_half, emptyArray())
+    "ended" -> resolve(Res.string.livetv_sports_ended, emptyArray())
+    else -> status
+}
+
+/**
+ * The note of a game in the phone's language: the stored code says which note it is, with the
+ * date or session filled in again where shown ("Until …" from [SportsEvent.endMs], "Next: …
+ * Race …" from the race session's start). Without a code the stored English text shows.
+ */
+@Composable
+internal fun SportsEvent.displayNote(): String? = noteText { res, args -> stringResource(res, *args) }
+
+/** [displayNote] for code that is not inside a composable. */
+internal suspend fun SportsEvent.displayNoteText(): String? = noteText { res, args -> getString(res, *args) }
+
+private fun SportsEvent.noteText(resolve: (StringResource, Array<out Any>) -> String): String? = when (noteCode) {
+    "tbc" -> resolve(Res.string.livetv_sports_time_to_be_confirmed, emptyArray())
+    "starts_today" -> resolve(Res.string.livetv_sports_starts_today, emptyArray())
+    "until" -> endMs?.let { resolve(Res.string.livetv_sports_until_date, arrayOf(SportsDates.dayLabel(it))) } ?: note
+    "race" -> resolve(Res.string.livetv_sports_race, emptyArray())
+    "race_live" -> resolve(Res.string.livetv_sports_race_live, emptyArray())
+    "race_session_live" -> noteArg?.let { resolve(Res.string.livetv_sports_session_live, arrayOf(it)) } ?: note
+    "race_next" -> {
+        val day = sessions.lastOrNull { it.race }?.let { SportsDates.weekdayName(it.startMs) }
+        if (noteArg != null && day != null) resolve(Res.string.livetv_sports_race_next, arrayOf(noteArg, day)) else note
+    }
+    else -> note
+}
+
+/**
+ * The subtitle with "Round N" / "Week N" in the phone's language: the stored subtitle keeps
+ * its English words, and only the round or week part is swapped for the resolved one. When
+ * the pattern isn't in the stored text, the subtitle shows unchanged.
+ */
+@Composable
+internal fun SportsEvent.displaySubtitle(): String? {
+    var out = subtitle ?: return null
+    round?.let { r -> out = Regex("^Round \\d+").replaceFirst(out, stringResource(Res.string.livetv_sports_round, r)) }
+    week?.let { w -> out = Regex("Week \\d+").replaceFirst(out, stringResource(Res.string.livetv_sports_week, w)) }
+    return out
 }
 
 /** The one-line headline of an event: a wrestling show without its promotion, otherwise the title. */
@@ -254,9 +371,9 @@ internal fun SportsBadge(text: String, background: Color, color: Color = Color.W
 internal fun StateBadge(ev: SportsEvent, use24h: Boolean) {
     val tokens = MaterialTheme.nuvio
     when (ev.state) {
-        GameState.LIVE -> SportsBadge("LIVE", SportsLiveRed)
-        GameState.POST -> SportsBadge(if (ev.source == EventSource.GUIDE) "ENDED" else "FINAL", tokens.colors.surfaceElevated, tokens.colors.textSecondary)
-        GameState.OFF -> SportsBadge("OFF", tokens.colors.surfaceElevated, tokens.colors.textMuted)
+        GameState.LIVE -> SportsBadge(stringResource(Res.string.iptv_sports_live), SportsLiveRed)
+        GameState.POST -> SportsBadge(if (ev.source == EventSource.GUIDE) stringResource(Res.string.livetv_sports_badge_ended) else stringResource(Res.string.livetv_sports_badge_final), tokens.colors.surfaceElevated, tokens.colors.textSecondary)
+        GameState.OFF -> SportsBadge(stringResource(Res.string.livetv_sports_badge_off), tokens.colors.surfaceElevated, tokens.colors.textMuted)
         GameState.PRE -> SportsBadge(startLabel(ev, use24h), tokens.colors.surfaceElevated, tokens.colors.textPrimary)
     }
 }
@@ -299,12 +416,12 @@ internal fun ReminderBell(ev: SportsEvent, reminded: Boolean, size: Dp = 40.dp) 
             .size(size)
             .clip(RoundedCornerShape(NuvioTokens.Radius.md))
             .background(if (reminded) tokens.colors.accent.copy(alpha = 0.22f) else tokens.colors.background.copy(alpha = 0.6f))
-            .clickable(onClickLabel = if (reminded) "Cancel reminder" else "Remind me") { com.nuvio.app.features.livetv.sports.SportsRepository.toggleReminder(ev) },
+            .clickable(onClickLabel = if (reminded) stringResource(Res.string.livetv_calendar_cancel_reminder) else stringResource(Res.string.livetv_sports_remind)) { com.nuvio.app.features.livetv.sports.SportsRepository.toggleReminder(ev) },
         contentAlignment = Alignment.Center,
     ) {
         Icon(
             if (reminded) Icons.Filled.Notifications else Icons.Outlined.NotificationsNone,
-            contentDescription = if (reminded) "Reminder set" else "Remind me",
+            contentDescription = if (reminded) stringResource(Res.string.livetv_sports_reminded) else stringResource(Res.string.livetv_sports_remind),
             tint = if (reminded) tokens.colors.accent else tokens.colors.textSecondary,
             modifier = Modifier.size(18.dp),
         )
@@ -322,7 +439,7 @@ internal fun HighlightsButton(onClick: () -> Unit) {
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),
     ) {
         Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = tokens.colors.textPrimary, modifier = Modifier.size(14.dp))
-        Text("Highlights", style = MaterialTheme.typography.labelMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(Res.string.livetv_sports_highlights), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
     }
 }
 
@@ -374,7 +491,7 @@ internal fun OffenseMarker(side: Side, sport: Sport, showOffense: Boolean, size:
         else -> return
     }
     Icon(
-        marker, contentDescription = if (sport == Sport.AMERICAN_FOOTBALL) "${side.team.name} has possession" else "${side.team.name} batting",
+        marker, contentDescription = if (sport == Sport.AMERICAN_FOOTBALL) stringResource(Res.string.livetv_sports_has_possession, side.team.name) else stringResource(Res.string.livetv_sports_batting, side.team.name),
         modifier = Modifier.size(size).background(Color.Black, CircleShape).padding(1.dp), tint = Color.White,
     )
 }
@@ -397,7 +514,7 @@ private fun TeamLine(side: Side, sport: Sport, showOffense: Boolean, followed: B
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f, fill = score != null || (showOffense && side.onOffense)),
         )
-        if (followed) Icon(Icons.Filled.Star, contentDescription = "You follow this team", tint = Color(0xFFF5C400), modifier = Modifier.size(NuvioTokens.Icon.xs))
+        if (followed) Icon(Icons.Filled.Star, contentDescription = stringResource(Res.string.livetv_sports_you_follow_team), tint = Color(0xFFF5C400), modifier = Modifier.size(NuvioTokens.Icon.xs))
         if (record) side.record?.takeIf { it.isNotBlank() }?.let {
             Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
         }
@@ -415,14 +532,14 @@ private fun StatusLine(ev: SportsEvent, now: Long, use24h: Boolean, hideScores: 
     Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
         when (ev.state) {
             GameState.LIVE -> {
-                SportsBadge("LIVE", SportsLiveRed)
-                Text(if (showScore) cornerStatus(ev, use24h, hideScores) else "On now", style = MaterialTheme.typography.labelMedium, color = SportsLiveRed, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
+                SportsBadge(stringResource(Res.string.iptv_sports_live), SportsLiveRed)
+                Text(if (showScore) cornerStatus(ev, use24h, hideScores) else stringResource(Res.string.livetv_sports_on_now), style = MaterialTheme.typography.labelMedium, color = SportsLiveRed, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
             }
             GameState.PRE -> {
                 Icon(Icons.Outlined.Schedule, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(13.dp))
                 Text(startLabel(ev, use24h), style = MaterialTheme.typography.labelMedium, color = tokens.colors.accent, fontWeight = FontWeight.SemiBold, maxLines = 1)
                 Text(
-                    "· " + (if (ev.hasTime) countdownLabel(ev.startMs, now) else ev.note ?: "Coming up"),
+                    "· " + (if (ev.hasTime) countdownLabel(ev.startMs, now) else ev.displayNote() ?: stringResource(Res.string.livetv_sports_coming_up)),
                     style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false),
                 )
             }
@@ -473,7 +590,7 @@ internal fun GameCard(
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
     ) {
         StatusLine(ev, now, use24h, hideScores, showScore) {
-            if (recording) Icon(Icons.Filled.FiberManualRecord, contentDescription = "Recording set", tint = SportsLiveRed, modifier = Modifier.size(NuvioTokens.Icon.xs))
+            if (recording) Icon(Icons.Filled.FiberManualRecord, contentDescription = stringResource(Res.string.livetv_sports_recording_set), tint = SportsLiveRed, modifier = Modifier.size(NuvioTokens.Icon.xs))
             if (showLeague) {
                 LeagueMark(league, 16.dp)
                 Text(league?.short ?: "", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
@@ -489,7 +606,7 @@ internal fun GameCard(
                     }
                 } else {
                     Text(eventHeadline(ev, league), style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                    ev.subtitle?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+                    ev.displaySubtitle()?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis) }
                     if (ev.standings.isNotEmpty() && !hideScores) {
                         Text(
                             text = ev.standings.take(3).joinToString("   ") { listOf(it.pos, it.name).filter { p -> p.isNotBlank() }.joinToString(" ") },
@@ -501,7 +618,7 @@ internal fun GameCard(
             Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                 when {
                     ev.state == GameState.POST || channels == null -> Unit
-                    channels == 0 -> Text("Not on your\nchannels", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, textAlign = TextAlign.End)
+                    channels == 0 -> Text(stringResource(Res.string.livetv_sports_not_on_channels_narrow), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, textAlign = TextAlign.End)
                     else -> ChannelsBadge(channels)
                 }
                 if (ev.state == GameState.PRE && ev.hasTime) ReminderBell(ev, reminded)
@@ -557,9 +674,9 @@ internal fun RowCard(
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
             LeagueMark(league, 16.dp)
             Text(league?.short ?: "", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f))
-            if (ev.state == GameState.LIVE) SportsBadge("LIVE", SportsLiveRed)
+            if (ev.state == GameState.LIVE) SportsBadge(stringResource(Res.string.iptv_sports_live), SportsLiveRed)
             Text(
-                text = if (ev.state == GameState.LIVE) (if (showScore) cornerStatus(ev, use24h, hideScores) else "On now") else whenLabel(ev, now, use24h, hideScores),
+                text = if (ev.state == GameState.LIVE) (if (showScore) cornerStatus(ev, use24h, hideScores) else stringResource(Res.string.livetv_sports_on_now)) else whenLabel(ev, now, use24h, hideScores),
                 style = MaterialTheme.typography.labelSmall,
                 color = when (ev.state) { GameState.LIVE -> SportsLiveRed; GameState.PRE -> tokens.colors.accent; else -> tokens.colors.textMuted },
                 fontWeight = FontWeight.Bold,
@@ -575,13 +692,13 @@ internal fun RowCard(
             }
         } else {
             Text(eventHeadline(ev, league), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            Text(ev.subtitle ?: ev.note ?: "", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            Text(ev.displaySubtitle() ?: ev.displayNote() ?: "", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
         }
         Spacer(Modifier.weight(1f, fill = false))
         Row(modifier = Modifier.fillMaxWidth().heightIn(min = 36.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8, Alignment.End)) {
             when {
                 ev.state == GameState.POST || channels == null -> Unit
-                channels == 0 -> Text("Not on your channels", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.weight(1f))
+                channels == 0 -> Text(stringResource(Res.string.livetv_sports_not_on_channels), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.weight(1f))
                 else -> ChannelsBadge(channels)
             }
             if (ev.state == GameState.PRE && ev.hasTime) ReminderBell(ev, reminded, size = 36.dp)

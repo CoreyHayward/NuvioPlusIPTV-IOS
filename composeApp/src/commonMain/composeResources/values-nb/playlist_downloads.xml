@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Denne tittelen er beskyttet av foreldrekontroll.</string>
     <string name="playlist_download_reconnect">Kan ikke åpne den lagrede filen. Koble til %1$s igjen og prøv på nytt.</string>
     <string name="downloads_playlist_already_saved">Denne tittelen ligger allerede i Nedlastinger.</string>
+    <string name="playlist_download_folder_unavailable">Nedlastingsmappen er utilgjengelig. Koble til stasjonen på nytt og gi tilgang til den samme mappen.</string>
+    <string name="playlist_download_name_conflict">En fil med dette navnet finnes allerede i nedlastingsmappen.</string>
+    <string name="playlist_download_no_video">Dette spillelisteinnslaget ga ingen nedlastbar videofil.</string>
+    <string name="playlist_download_could_not_start">Android kunne ikke starte nedlastingen. Åpne appen og prøv igjen.</string>
 </resources>

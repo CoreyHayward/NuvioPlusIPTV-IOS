@@ -2,11 +2,15 @@ package com.nuvio.app.features.livetv.ondemand
 
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.record.LiveTvRecorder
 import com.nuvio.app.features.servers.ServerStreamSource
 import com.nuvio.app.features.streams.StreamBehaviorHints
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.streams.StreamProxyHeaders
 import com.nuvio.app.features.tmdb.TmdbService
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_on_demand_group
+import org.jetbrains.compose.resources.getString
 
 /**
  * Adds an "On Demand" group to the streams Nuvio finds for a movie or episode, when one of your
@@ -15,6 +19,10 @@ import com.nuvio.app.features.tmdb.TmdbService
 internal object OnDemandStreams {
     const val GROUP_NAME = "📡 On Demand"
     const val GROUP_ID = "livetv-ondemand"
+
+    /** The group name as shown ("📡 On Demand", "📡 A la carta" in Spanish): resolved where the streams are built. The stable identity is GROUP_ID, never this name. */
+    internal fun groupName(): String =
+        LiveTvRecorder.text(GROUP_NAME) { getString(Res.string.livetv_on_demand_group) }
 
     /** The same for every provider copy, so "next episode from the same source" stays on your provider. */
     const val BINGE_GROUP = "nuvio-iptv-on-demand"
@@ -62,7 +70,7 @@ internal object OnDemandStreams {
         return listOf(
             ServerStreamSource(
                 addonId = GROUP_ID,
-                addonName = GROUP_NAME,
+                addonName = groupName(),
                 preferred = false,
                 loader = { lookup(type, videoId, parentMetaId, season, episode) },
             ),
@@ -81,12 +89,13 @@ internal object OnDemandStreams {
         if (title.isBlank() && tmdbId == null) return emptyList()
         return OnDemandRepository.sourcesFor(type, tmdbId, title, year, season, episode).map { s ->
             val quality = qualityTag(s)
+            val group = getString(Res.string.livetv_on_demand_group)
             StreamItem(
-                name = listOfNotNull(GROUP_NAME, quality).joinToString("\n"),
+                name = listOfNotNull(group, quality).joinToString("\n"),
                 description = describe(s, quality),
                 url = s.url,
                 sourceName = s.providerName,
-                addonName = GROUP_NAME,
+                addonName = group,
                 addonId = GROUP_ID,
                 stalkerSourceId = s.stalkerSourceId,
                 stalkerStream = s.stalkerStream,

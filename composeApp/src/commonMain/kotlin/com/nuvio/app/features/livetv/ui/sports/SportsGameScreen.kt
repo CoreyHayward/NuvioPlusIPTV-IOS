@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.ui.sports
 
 import com.nuvio.app.features.livetv.ui.liveTvSideInsets
+import com.nuvio.app.features.livetv.ui.localizedGuideTitle
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
@@ -99,6 +100,10 @@ import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.MatchReason
+import com.nuvio.app.features.livetv.sports.VideoKind
+import com.nuvio.app.features.livetv.sports.text
+import com.nuvio.app.features.livetv.sports.videoKindText
 import com.nuvio.app.features.livetv.sports.SportsAddonSource
 import com.nuvio.app.features.livetv.sports.ChannelRegions
 import com.nuvio.app.features.livetv.sports.GameExtras
@@ -170,9 +175,14 @@ import nuvio.composeapp.generated.resources.livetv_sports_game_gone
 import nuvio.composeapp.generated.resources.livetv_sports_latest_scoring
 import nuvio.composeapp.generated.resources.livetv_sports_match_timeline
 import nuvio.composeapp.generated.resources.livetv_sports_maybe
+import nuvio.composeapp.generated.resources.livetv_sports_moment_assist
+import nuvio.composeapp.generated.resources.livetv_sports_moment_goal
+import nuvio.composeapp.generated.resources.livetv_sports_moment_unassisted
 import nuvio.composeapp.generated.resources.livetv_sports_no_channels
 import nuvio.composeapp.generated.resources.livetv_sports_not_this_channel
+import nuvio.composeapp.generated.resources.livetv_sports_open_multiview
 import nuvio.composeapp.generated.resources.livetv_sports_pick_channel
+import nuvio.composeapp.generated.resources.livetv_sports_play_score
 import nuvio.composeapp.generated.resources.livetv_sports_record
 import nuvio.composeapp.generated.resources.livetv_sports_remind
 import nuvio.composeapp.generated.resources.livetv_sports_reminded
@@ -192,6 +202,96 @@ import nuvio.composeapp.generated.resources.sports_channel_check_protected
 import nuvio.composeapp.generated.resources.sports_channel_check_unavailable
 import nuvio.composeapp.generated.resources.sports_channel_check_unverified
 import nuvio.composeapp.generated.resources.sports_channel_preview_action
+import nuvio.composeapp.generated.resources.action_close
+import nuvio.composeapp.generated.resources.action_play
+import nuvio.composeapp.generated.resources.iptv_rec_watch
+import nuvio.composeapp.generated.resources.iptv_search_show_more
+import nuvio.composeapp.generated.resources.iptv_sports_add_playlist_hint
+import nuvio.composeapp.generated.resources.iptv_sports_catchup_from_start
+import nuvio.composeapp.generated.resources.iptv_sports_channel_name
+import nuvio.composeapp.generated.resources.iptv_sports_channel_not_used
+import nuvio.composeapp.generated.resources.iptv_sports_guide_listing_ended
+import nuvio.composeapp.generated.resources.iptv_sports_guide_not_in_guide
+import nuvio.composeapp.generated.resources.iptv_sports_guide_on_now
+import nuvio.composeapp.generated.resources.iptv_sports_guide_on_now_listed_at
+import nuvio.composeapp.generated.resources.iptv_sports_guide_showing_now
+import nuvio.composeapp.generated.resources.iptv_sports_guide_shows_at
+import nuvio.composeapp.generated.resources.iptv_sports_guide_something_else_now
+import nuvio.composeapp.generated.resources.iptv_sports_hold_channel_for_more
+import nuvio.composeapp.generated.resources.iptv_sports_just_this_game
+import nuvio.composeapp.generated.resources.iptv_sports_live
+import nuvio.composeapp.generated.resources.iptv_sports_looking_for_replays
+import nuvio.composeapp.generated.resources.iptv_sports_looking_through_channels
+import nuvio.composeapp.generated.resources.iptv_sports_maybe_label
+import nuvio.composeapp.generated.resources.iptv_sports_no_channel_for_game
+import nuvio.composeapp.generated.resources.iptv_sports_no_games_known
+import nuvio.composeapp.generated.resources.iptv_sports_no_replay_in_addons
+import nuvio.composeapp.generated.resources.iptv_sports_no_replay_in_sports_addons
+import nuvio.composeapp.generated.resources.iptv_sports_none_for_game
+import nuvio.composeapp.generated.resources.mgp_catchup_from
+import nuvio.composeapp.generated.resources.mgp_full_replay
+import nuvio.composeapp.generated.resources.mgp_get_nuvio_sports
+import nuvio.composeapp.generated.resources.mgp_no_replays
+import nuvio.composeapp.generated.resources.mgp_recorded_on
+import nuvio.composeapp.generated.resources.mgp_tag_recorded
+import nuvio.composeapp.generated.resources.mgp_your_recording
+import nuvio.composeapp.generated.resources.iptv_sports_open
+import nuvio.composeapp.generated.resources.iptv_sports_opening_video
+import nuvio.composeapp.generated.resources.iptv_sports_period_halves
+import nuvio.composeapp.generated.resources.iptv_sports_period_innings
+import nuvio.composeapp.generated.resources.iptv_sports_period_periods
+import nuvio.composeapp.generated.resources.iptv_sports_period_quarters
+import nuvio.composeapp.generated.resources.iptv_sports_period_total
+import nuvio.composeapp.generated.resources.iptv_sports_pick_channel_for_game
+import nuvio.composeapp.generated.resources.iptv_sports_pick_network_or_team
+import nuvio.composeapp.generated.resources.iptv_sports_play_full_replay
+import nuvio.composeapp.generated.resources.livetv_sports_play_kind
+import nuvio.composeapp.generated.resources.iptv_sports_postponed
+import nuvio.composeapp.generated.resources.iptv_sports_record_for
+import nuvio.composeapp.generated.resources.iptv_sports_recording_set_badge
+import nuvio.composeapp.generated.resources.iptv_sports_region_all
+import nuvio.composeapp.generated.resources.iptv_sports_region_channels_count
+import nuvio.composeapp.generated.resources.iptv_sports_region_hint
+import nuvio.composeapp.generated.resources.iptv_sports_replay_condensed
+import nuvio.composeapp.generated.resources.iptv_sports_replay_full_game
+import nuvio.composeapp.generated.resources.iptv_sports_replay_official
+import nuvio.composeapp.generated.resources.iptv_sports_replays_added_later
+import nuvio.composeapp.generated.resources.iptv_sports_replays_from_addons
+import nuvio.composeapp.generated.resources.iptv_sports_replays_heading
+import nuvio.composeapp.generated.resources.iptv_sports_right_channel
+import nuvio.composeapp.generated.resources.iptv_sports_saved_game_on_channel
+import nuvio.composeapp.generated.resources.iptv_sports_saved_games_use_channel
+import nuvio.composeapp.generated.resources.iptv_sports_saved_league_events
+import nuvio.composeapp.generated.resources.iptv_sports_score_alerts
+import nuvio.composeapp.generated.resources.iptv_sports_score_alerts_notice
+import nuvio.composeapp.generated.resources.iptv_sports_score_alerts_off
+import nuvio.composeapp.generated.resources.iptv_sports_score_alerts_on
+import nuvio.composeapp.generated.resources.iptv_sports_showing_it_label
+import nuvio.composeapp.generated.resources.iptv_sports_shown_on_channels
+import nuvio.composeapp.generated.resources.iptv_sports_tab_fight_card
+import nuvio.composeapp.generated.resources.iptv_sports_tab_leaderboard
+import nuvio.composeapp.generated.resources.iptv_sports_tab_matches
+import nuvio.composeapp.generated.resources.iptv_sports_tab_results
+import nuvio.composeapp.generated.resources.iptv_sports_use_channel_for_more
+import nuvio.composeapp.generated.resources.iptv_sports_video_cant_play
+import nuvio.composeapp.generated.resources.iptv_sports_win_chance_short
+import nuvio.composeapp.generated.resources.iptv_sports_yes_every_game
+import nuvio.composeapp.generated.resources.iptv_sports_yes_every_league_event
+import nuvio.composeapp.generated.resources.livetv_sports
+import nuvio.composeapp.generated.resources.livetv_sports_channels_from
+import nuvio.composeapp.generated.resources.livetv_sports_follow
+import nuvio.composeapp.generated.resources.livetv_sports_following
+import nuvio.composeapp.generated.resources.livetv_sports_match_chances
+import nuvio.composeapp.generated.resources.livetv_sports_match_form
+import nuvio.composeapp.generated.resources.livetv_sports_match_head_to_head
+import nuvio.composeapp.generated.resources.livetv_sports_match_info_title
+import nuvio.composeapp.generated.resources.livetv_sports_match_lineups
+import nuvio.composeapp.generated.resources.livetv_sports_match_overview
+import nuvio.composeapp.generated.resources.livetv_sports_match_stats
+import nuvio.composeapp.generated.resources.livetv_sports_match_table
+import nuvio.composeapp.generated.resources.livetv_sports_match_win_chance
+import nuvio.composeapp.generated.resources.iptv_sports_network_no_guide_info
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
@@ -222,7 +322,7 @@ fun SportsGameScreen(
     }
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
         NuvioScreenHeader(
-            title = ev?.let { SportsCatalog.league(it.leagueId)?.name } ?: "Sports",
+            title = ev?.let { SportsCatalog.league(it.leagueId)?.name } ?: stringResource(Res.string.livetv_sports),
             includeStatusBarPadding = false,
             onBack = onBack,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
@@ -250,21 +350,22 @@ internal class GuideLine(val kind: GuideKind, val text: String, val detail: Stri
  * What [m]'s channel guide says about the game: on now, on later (and what's on until then),
  * something else on while the game is live, or no listing. [onNow]: the channel's programme on now.
  */
+@Composable
 private fun guideLine(ev: SportsEvent, m: ChannelMatch, onNow: EpgProgram?, now: Long, use24h: Boolean): GuideLine {
     val p = m.program
     val nowTitle = onNow?.title?.takeIf { it.isNotBlank() }
     fun differs(a: EpgProgram?, b: EpgProgram?) = a == null || b == null || a.startMs != b.startMs || a.title != b.title
     return when {
-        p != null && now >= p.startMs && now < p.stopMs -> GuideLine(GuideKind.NOW, "Showing it now", p.title.takeIf { it.isNotBlank() })
+        p != null && now >= p.startMs && now < p.stopMs -> GuideLine(GuideKind.NOW, stringResource(Res.string.iptv_sports_guide_showing_now), p.title.takeIf { it.isNotBlank() })
         p != null && p.startMs > now -> {
             val at = com.nuvio.app.features.livetv.sports.clockText(p.startMs, use24h)
             val onNowTitle = nowTitle?.takeIf { differs(onNow, p) }
-            if (ev.state == GameState.LIVE && onNowTitle != null) GuideLine(GuideKind.OTHER, "Something else on now", "On now: $onNowTitle · the game is listed at $at")
-            else GuideLine(GuideKind.LATER, "Shows it at $at", onNowTitle?.let { "On now: $it" })
+            if (ev.state == GameState.LIVE && onNowTitle != null) GuideLine(GuideKind.OTHER, stringResource(Res.string.iptv_sports_guide_something_else_now), stringResource(Res.string.iptv_sports_guide_on_now_listed_at, onNowTitle, at))
+            else GuideLine(GuideKind.LATER, stringResource(Res.string.iptv_sports_guide_shows_at, at), onNowTitle?.let { stringResource(Res.string.iptv_sports_guide_on_now, it) })
         }
-        p != null -> GuideLine(GuideKind.ENDED, "Its listing has ended", nowTitle?.let { "On now: $it" })
-        nowTitle != null -> GuideLine(if (ev.state == GameState.LIVE) GuideKind.OTHER else GuideKind.UNKNOWN, "Not in this channel's guide", "On now: $nowTitle")
-        else -> GuideLine(GuideKind.UNKNOWN, "No guide info", null)
+        p != null -> GuideLine(GuideKind.ENDED, stringResource(Res.string.iptv_sports_guide_listing_ended), nowTitle?.let { stringResource(Res.string.iptv_sports_guide_on_now, it) })
+        nowTitle != null -> GuideLine(if (ev.state == GameState.LIVE) GuideKind.OTHER else GuideKind.UNKNOWN, stringResource(Res.string.iptv_sports_guide_not_in_guide), stringResource(Res.string.iptv_sports_guide_on_now, nowTitle))
+        else -> GuideLine(GuideKind.UNKNOWN, stringResource(Res.string.iptv_sports_network_no_guide_info), null)
     }
 }
 
@@ -309,10 +410,13 @@ private fun GamesStrip(games: List<SportsEvent>, currentId: String, use24h: Bool
             val top = if (sides.size == 2) {
                 val a = sides[0].team.abbr.ifBlank { sides[0].team.name.take(3).uppercase() }
                 val b = sides[1].team.abbr.ifBlank { sides[1].team.name.take(3).uppercase() }
-                if (showScore) "$a ${sides[0].score ?: "–"}–${sides[1].score ?: "–"} $b" else "$a v $b"
+                // Same word as the game page headline: "v" where the home side comes first,
+                // "at" where the away side does.
+                val sep = if ((league?.sport ?: Sport.OTHER).homeFirst) "v" else "at"
+                if (showScore) "$a ${sides[0].score ?: "–"}–${sides[1].score ?: "–"} $b" else "$a $sep $b"
             } else eventHeadline(g, league)
             val bottom = when (g.state) {
-                GameState.LIVE -> if (showScore) "LIVE " + cornerStatus(g, use24h, hideScores) else "LIVE"
+                GameState.LIVE -> if (showScore) stringResource(Res.string.iptv_sports_live) + " " + cornerStatus(g, use24h, hideScores) else stringResource(Res.string.iptv_sports_live)
                 else -> cornerStatus(g, use24h, hideScores)
             }
             Column(
@@ -381,8 +485,11 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     val videoScope = androidx.compose.runtime.rememberCoroutineScope()
     val vodAddons = repo.vodAddons.collectAsStateWithLifecycle().value[ev.id]
     val suggestNuvioSports by repo.suggestNuvioSports.collectAsStateWithLifecycle()
-    val nuvioSportsTip = if (suggestNuvioSports)
-        " Tip: ${SportsAddonSource.NUVIO_SPORTS_NAME} (${SportsAddonSource.NUVIO_SPORTS_SITE}) has replays of most games: add it in Add-ons." else ""
+    // Watch it again (as on the TV): the full game from your channels' catch-up, and your own recording of it.
+    val finished = ev.state == GameState.POST
+    val catchups = remember(ownChannels, finished) { if (finished) ownChannels.filter { it.catchup }.distinctBy { it.channel.key }.take(3) else emptyList() }
+    val recordedList by com.nuvio.app.features.livetv.record.LiveTvRecorder.recordings.collectAsStateWithLifecycle()
+    val ownRecording = remember(recordedList, ev.id, finished) { if (finished) SportsRecordings.recordingFor(ev, recordedList) else null }
     val reminded = follows.reminders.any { it.eventId == ev.id }
     val recording = remember(schedules, ev.id) { SportsRecordings.forEvent(ev, schedules) }
     var askRecord by remember(ev.id) { mutableStateOf(false) }
@@ -518,14 +625,16 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
             delay(60_000)
         }
     }
+    val openingVideo = stringResource(Res.string.iptv_sports_opening_video)
+    val videoCantPlay = stringResource(Res.string.iptv_sports_video_cant_play)
     fun playVideo(c: ChannelMatch) {
         if (!SportsVideos.needsResolving(c.channel)) actions.onPlay(c.channel, ev.title)
         else videoScope.launch {
             // NHL's and YouTube's videos are worked out when picked (a moment).
-            NuvioToastController.show("Opening the video…")
+            NuvioToastController.show(openingVideo)
             val ch = runCatching { repo.playableVideo(c.channel) }.getOrNull()
             if (ch != null) actions.onPlay(ch, ev.title)
-            else NuvioToastController.show("That video can't be played right now. Try another one.")
+            else NuvioToastController.show(videoCantPlay)
         }
     }
     val overview: (@Composable () -> Unit)? = run {
@@ -541,7 +650,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                     if (hasPeriods) PeriodTable(sides, sport)
                     if (hasResults) {
                         Text(
-                            when (sport) { Sport.TENNIS -> "Matches"; Sport.FIGHTING -> "Fight card"; Sport.GOLF -> "Leaderboard"; else -> "Results" },
+                            when (sport) { Sport.TENNIS -> stringResource(Res.string.iptv_sports_tab_matches); Sport.FIGHTING -> stringResource(Res.string.iptv_sports_tab_fight_card); Sport.GOLF -> stringResource(Res.string.iptv_sports_tab_leaderboard); else -> stringResource(Res.string.iptv_sports_tab_results) },
                             style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold,
                         )
                         // A fight card's weight classes ("Middleweight") get room to be read.
@@ -560,8 +669,20 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     }
     val incidents = if (!hide && ev.state != GameState.PRE) extras?.incidents.orEmpty() else emptyList()
     val timeline = if (incidents.isNotEmpty()) GameTab(stringResource(Res.string.livetv_sports_match_timeline)) { } else null
-    val tabs = listOfNotNull(overview?.let { GameTab("Overview", it) }, timeline) +
-        (extras?.let { gameExtrasTabs(ev, it, sides, hide) } ?: emptyList())
+    val tabs = listOfNotNull(overview?.let { GameTab(stringResource(Res.string.livetv_sports_match_overview), it) }, timeline) +
+        (extras?.let {
+            gameExtrasTabs(
+                ev, it, sides, hide,
+                statsTabTitle = stringResource(Res.string.livetv_sports_match_stats),
+                lineupsTabTitle = stringResource(Res.string.livetv_sports_match_lineups),
+                headToHeadTabTitle = stringResource(Res.string.livetv_sports_match_head_to_head),
+                formTabTitle = stringResource(Res.string.livetv_sports_match_form),
+                chancesTabTitle = stringResource(Res.string.livetv_sports_match_chances),
+                winChanceTabTitle = stringResource(Res.string.livetv_sports_match_win_chance),
+                tableTabTitle = stringResource(Res.string.livetv_sports_match_table),
+                matchInfoTabTitle = stringResource(Res.string.livetv_sports_match_info_title),
+            )
+        } ?: emptyList())
     var tabName by remember(ev.id) { mutableStateOf<String?>(null) }
     val tab = tabs.firstOrNull { it.title == tabName } ?: tabs.firstOrNull()
     val previewSupported = isMultiviewSupported && ev.state != GameState.POST
@@ -602,8 +723,12 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                 val firstChannel = matches.firstOrNull() ?: gameMatches.firstOrNull()
                 val firstReplay = replays.firstOrNull()
                 val main: Pair<String, () -> Unit>? = when {
-                    ev.state == GameState.POST && firstReplay != null -> (if (firstReplay.how.startsWith("Full game") || firstReplay.how.startsWith(SportsVideos.Kind.REPLAY.label)) "Play full replay" else "Play " + firstReplay.how.substringBefore(" · ").lowercase()) to { playVideo(firstReplay) }
-                    ev.state != GameState.POST && firstChannel != null -> "Watch" to { SportsAutoplay.watch(ev, actions, matches.ifEmpty { gameMatches }) }
+                    ev.state == GameState.POST && firstReplay != null -> (when (val kind = (firstReplay.how as? MatchReason.Video)?.kind) {
+                        VideoKind.FULL_GAME, VideoKind.REPLAY -> stringResource(Res.string.iptv_sports_play_full_replay)
+                        null -> stringResource(Res.string.livetv_sports_play_kind, firstReplay.how.englishText().substringBefore(" · ").lowercase())
+                        else -> stringResource(Res.string.livetv_sports_play_kind, videoKindText(kind).lowercase())
+                    }) to { playVideo(firstReplay) }
+                    ev.state != GameState.POST && firstChannel != null -> stringResource(Res.string.iptv_rec_watch) to { SportsAutoplay.watch(ev, actions, matches.ifEmpty { gameMatches }) }
                     else -> null
                 }
                 if (main != null || (isMultiviewSupported && ev.state == GameState.LIVE)) {
@@ -621,9 +746,9 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                         } else Spacer(Modifier.weight(1f))
                         if (isMultiviewSupported && ev.state == GameState.LIVE) {
                             Box(
-                                modifier = Modifier.size(48.dp).clip(tokens.shapes.compactCard).background(tokens.colors.surface).clickable(onClickLabel = "Open Multiview", onClick = actions.onOpenMultiview),
+                                modifier = Modifier.size(48.dp).clip(tokens.shapes.compactCard).background(tokens.colors.surface).clickable(onClickLabel = stringResource(Res.string.livetv_sports_open_multiview), onClick = actions.onOpenMultiview),
                                 contentAlignment = Alignment.Center,
-                            ) { Icon(Icons.Filled.GridView, contentDescription = "Open Multiview", tint = tokens.colors.textPrimary) }
+                            ) { Icon(Icons.Filled.GridView, contentDescription = stringResource(Res.string.livetv_sports_open_multiview), tint = tokens.colors.textPrimary) }
                         }
                     }
                 }
@@ -647,22 +772,24 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                     // Score alerts for just this game (its scores and the final result), when its teams aren't followed.
                     if ((ev.state == GameState.PRE || ev.state == GameState.LIVE) && ev.sides.size == 2 && !hide && !repo.alertsFromFollows(ev, follows)) {
                         val alertsOn = follows.alertGames.any { it.eventId == ev.id }
-                        Chip(label = if (alertsOn) "📣 Score alerts on" else "📣 Score alerts", selected = alertsOn, onClick = {
+                        val alertsOffToast = stringResource(Res.string.iptv_sports_score_alerts_off)
+                        val alertsNoticeToast = stringResource(Res.string.iptv_sports_score_alerts_notice)
+                        Chip(label = if (alertsOn) stringResource(Res.string.iptv_sports_score_alerts_on) else stringResource(Res.string.iptv_sports_score_alerts), selected = alertsOn, onClick = {
                             repo.toggleGameAlerts(ev)
-                            NuvioToastController.show(if (alertsOn) "Score alerts off for this game" else "You'll get this game's scores and the final result")
+                            NuvioToastController.show(if (alertsOn) alertsOffToast else alertsNoticeToast)
                         })
                     }
                     if (ev.state != GameState.POST && ev.hasTime && hasChannels && ownChannels.isNotEmpty()) {
                         Chip(
-                            label = if (recording != null) "● Recording set" else stringResource(Res.string.livetv_sports_record),
+                            label = if (recording != null) stringResource(Res.string.iptv_sports_recording_set_badge) else stringResource(Res.string.livetv_sports_record),
                             selected = recording != null,
                             onClick = { if (recording != null) SportsRecordings.cancel(ev) else askRecord = true },
                         )
                     }
                     if (hasChannels) Chip(label = stringResource(Res.string.livetv_sports_fix_channel), selected = false, onClick = { fixing = true })
-                    if (league != null && repo.mayHaveTable(league)) Chip(label = "Table", selected = false, onClick = { actions.onOpenLeague(league) })
+                    if (league != null && repo.mayHaveTable(league)) Chip(label = stringResource(Res.string.livetv_sports_match_table), selected = false, onClick = { actions.onOpenLeague(league) })
                     if (gameMatches.size > 1) {
-                        Chip(label = "🌐 " + ChannelRegions.shortName(settings.channelRegion), selected = settings.channelRegion.isNotBlank(), onClick = { regionPick = true })
+                        Chip(label = "🌐 " + stringResource(ChannelRegions.shortName(settings.channelRegion)), selected = settings.channelRegion.isNotBlank(), onClick = { regionPick = true })
                     }
                 }
             }
@@ -682,33 +809,73 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
         }
         // ---- a finished game: replays and highlights first
         if (ev.state == GameState.POST) {
-            item(key = "replays-h") { SectionHeading("Replays & highlights", if (replays.isNotEmpty()) replays.size.toString() else null) }
+            val againCount = replays.size + catchups.size + (if (ownRecording != null) 1 else 0)
+            item(key = "replays-h") { SectionHeading(stringResource(Res.string.iptv_sports_replays_heading), if (againCount > 0) againCount.toString() else null) }
+            // The full game from a channel's catch-up first (from its start), as on the TV.
+            items(catchups, key = { "cu:" + it.channel.key }) { m ->
+                val minutes = ((ev.endMs ?: (ev.startMs + (league?.minutes ?: 120) * 60_000L)) - ev.startMs) / 60_000L
+                AgainRow(
+                    title = stringResource(Res.string.mgp_full_replay),
+                    subtitle = listOf(stringResource(Res.string.mgp_catchup_from, m.channel.name), hoursMinutes(minutes * 60)).joinToString(" · "),
+                    tag = stringResource(Res.string.iptv_sports_replay_full_game), full = true, sides = sides,
+                    onPlay = { actions.onPlayCatchup(m.channel, catchupProgram(ev, m)) },
+                )
+            }
             if (replays.isNotEmpty()) {
                 val shown = if (moreReplays) replays else replays.take(4)
                 items(shown, key = { "r:" + it.channel.key }) { m -> ReplayRow(m, sides, onPlay = { playVideo(m) }) }
                 if (replays.size > 4 && !moreReplays) {
                     item(key = "replays-more") {
                         Text(
-                            "Show ${replays.size - 4} more",
+                            stringResource(Res.string.iptv_search_show_more, replays.size - 4),
                             style = MaterialTheme.typography.labelLarge, color = tokens.colors.accent, fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.heightIn(min = 40.dp).clip(RoundedCornerShape(NuvioTokens.Radius.sm)).clickable { moreReplays = true }.padding(horizontal = NuvioTokens.Space.s4, vertical = NuvioTokens.Space.s10),
                         )
                     }
                 }
-            } else {
+            }
+            // Your own recording of the game.
+            ownRecording?.let { rec ->
+                item(key = "rec:" + rec.id) {
+                    AgainRow(
+                        title = stringResource(Res.string.mgp_your_recording),
+                        subtitle = listOfNotNull(
+                            stringResource(Res.string.mgp_recorded_on, SportsDates.weekdayLabel(rec.startedAtMs)),
+                            rec.durationSec.takeIf { it > 0 }?.let { hoursMinutes(it.toLong()) },
+                        ).joinToString(" · "),
+                        tag = stringResource(Res.string.mgp_tag_recorded), full = false, sides = sides,
+                        onPlay = { actions.onPlayRecording(rec) },
+                    )
+                }
+            }
+            val looking = vodLooked == null || official == null
+            if (againCount == 0) {
                 item(key = "replays-none") {
                     Text(
                         when {
-                            vodLooked == null || official == null -> "Looking for replays and highlights…"
+                            looking -> stringResource(Res.string.iptv_sports_looking_for_replays)
                             vodAddons != null && vodAddons.isEmpty() ->
-                                "Replays and highlights come from sports add-ons that offer them (HighFly Premium, StremVerse…). " +
-                                    "None of your add-ons do yet: install one in Add-ons and they'll show here." + nuvioSportsTip
-                            else -> (vodAddons?.takeIf { it.isNotEmpty() }?.let { "No replay of this game in ${it.joinToString(", ")} yet. " }
-                                ?: "No replay of this game in your sports add-ons yet. ") +
-                                "They're often added a few hours after the game ends." + nuvioSportsTip
+                                stringResource(Res.string.iptv_sports_replays_from_addons)
+                            else -> (vodAddons?.takeIf { it.isNotEmpty() }?.let { stringResource(Res.string.iptv_sports_no_replay_in_addons, it.joinToString(", ")) }
+                                ?: stringResource(Res.string.iptv_sports_no_replay_in_sports_addons)) +
+                                " " + stringResource(Res.string.iptv_sports_replays_added_later)
                         },
                         style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted,
                     )
+                }
+            }
+            // Only for people who don't have Nuvio Live Sports, when it has nothing else to watch again: a button
+            // straight to Add-ons (the TV's card).
+            if (suggestNuvioSports && !looking && replays.isEmpty()) {
+                item(key = "nuvio-sports") {
+                    Column(
+                        modifier = Modifier.fillMaxWidth().clip(tokens.shapes.card).background(tokens.colors.surface)
+                            .padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12),
+                        verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
+                    ) {
+                        Text(stringResource(Res.string.mgp_no_replays), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textSecondary)
+                        DialogButton(text = stringResource(Res.string.mgp_get_nuvio_sports), style = DialogButtonStyle.Primary, onClick = actions.onOpenAddons)
+                    }
                 }
             }
             // Your channels, folded into one line (open it for Watch from start).
@@ -717,16 +884,16 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                     val fromStart = suggestedRows.count { it.hasCatchup }
                     Row(
                         modifier = Modifier.fillMaxWidth().heightIn(min = 56.dp).clip(tokens.shapes.card).background(tokens.colors.surface)
-                            .clickable(onClickLabel = if (channelsOpen) "Close" else "Open") { channelsOpen = !channelsOpen }
+                            .clickable(onClickLabel = if (channelsOpen) stringResource(Res.string.action_close) else stringResource(Res.string.iptv_sports_open)) { channelsOpen = !channelsOpen }
                             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8),
                         verticalAlignment = Alignment.CenterVertically,
                         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
                     ) {
                         Icon(Icons.Filled.LiveTv, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(20.dp))
                         Column(modifier = Modifier.weight(1f)) {
-                            Text("Shown on ${suggestedRows.size} of your channel${if (suggestedRows.size == 1) "" else "s"}", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
+                            Text(pluralStringResource(Res.plurals.iptv_sports_shown_on_channels, suggestedRows.size, suggestedRows.size), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
                             Text(
-                                if (fromStart > 0) "$fromStart can play it from the start · hold a channel for Watch from start" else "Hold a channel for more",
+                                if (fromStart > 0) stringResource(Res.string.iptv_sports_catchup_from_start, fromStart) else stringResource(Res.string.iptv_sports_hold_channel_for_more),
                                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
                             )
                         }
@@ -760,7 +927,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
             if (suggestedRows.isEmpty()) {
                 item(key = "channels-none") {
                     Text(
-                        if (!hasChannels) "Add a playlist in Live TV settings to watch games." else if (matching) "Looking through your channels…" else stringResource(Res.string.livetv_sports_no_channels),
+                        if (!hasChannels) stringResource(Res.string.iptv_sports_add_playlist_hint) else if (matching) stringResource(Res.string.iptv_sports_looking_through_channels) else stringResource(Res.string.livetv_sports_no_channels),
                         style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted,
                     )
                 }
@@ -814,7 +981,9 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     }
 
     if (askRecord) {
-        RecordDialog(ev, ownChannels, use24h, onRecord = { m, minutes -> askRecord = false; NuvioToastController.show(SportsRecordings.record(ev, m, minutes)) }, onDismiss = { askRecord = false })
+        // Resolved here, in composable scope: the record callback itself is not composable, and the description is stored.
+        val subtitle = ev.displaySubtitle()
+        RecordDialog(ev, ownChannels, use24h, onRecord = { m, minutes -> askRecord = false; NuvioToastController.show(SportsRecordings.record(ev, m, minutes, subtitle = subtitle)) }, onDismiss = { askRecord = false })
     }
     if (fixing) FixChannelDialog(ev, ownChannels, onDismiss = { fixing = false })
     if (regionPick) {
@@ -877,8 +1046,8 @@ private fun Scoreboard(
                             }
                             Spacer(Modifier.height(NuvioTokens.Space.s4))
                             when (ev.state) {
-                                GameState.LIVE -> SportsBadge(if (showScore) "LIVE " + cornerStatus(ev, use24h, hide) else "LIVE", SportsLiveRed)
-                                GameState.PRE -> SportsBadge(if (ev.hasTime) countdownLabel(ev.startMs, now) else ev.note ?: startLabel(ev, use24h), Color.Black.copy(alpha = 0.35f))
+                                GameState.LIVE -> SportsBadge(if (showScore) stringResource(Res.string.iptv_sports_live) + " " + cornerStatus(ev, use24h, hide) else stringResource(Res.string.iptv_sports_live), SportsLiveRed)
+                                GameState.PRE -> SportsBadge(if (ev.hasTime) countdownLabel(ev.startMs, now) else ev.displayNote() ?: startLabel(ev, use24h), Color.Black.copy(alpha = 0.35f))
                                 else -> SportsBadge(cornerStatus(ev, use24h, hide), Color.Black.copy(alpha = 0.35f))
                             }
                         }
@@ -888,7 +1057,7 @@ private fun Scoreboard(
                         ev.state == GameState.PRE && !hide && sport(ev) == Sport.AMERICAN_FOOTBALL ->
                             listOfNotNull(s.record, preGameLine(s, table, extras)).joinToString(" · ")
                         ev.state == GameState.PRE && !hide -> preGameLine(s, table, extras)
-                        !hide -> table?.placeText(s.team.id)?.substringBefore(" in ")?.let { listOfNotNull(it, s.record).joinToString(" · ") } ?: s.record
+                        !hide -> table?.placeParts(s.team.id)?.first?.let { listOfNotNull(it, s.record).joinToString(" · ") } ?: s.record
                         else -> null
                     }
                     Column(
@@ -915,20 +1084,20 @@ private fun Scoreboard(
             Text(eventHeadline(ev, league), style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center)
             ev.about?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.85f), maxLines = 4, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center) }
             when (ev.state) {
-                GameState.LIVE -> SportsBadge("LIVE", SportsLiveRed)
+                GameState.LIVE -> SportsBadge(stringResource(Res.string.iptv_sports_live), SportsLiveRed)
                 else -> SportsBadge(cornerStatus(ev, use24h, hide), Color.Black.copy(alpha = 0.35f))
             }
         }
         if (ev.state == GameState.LIVE) NuvioProgressBar(progress = progressOf(ev, now), height = NuvioTokens.Space.s3, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8))
         val whenText = when (ev.state) {
             GameState.LIVE -> null
-            GameState.PRE -> if (ev.hasTime) dayWord(ev.startMs, now) + " " + startLabel(ev, use24h) else ev.note
+            GameState.PRE -> if (ev.hasTime) dayWord(ev.startMs, now) + " " + startLabel(ev, use24h) else ev.displayNote()
             GameState.POST -> dayWord(ev.startMs, now)
-            GameState.OFF -> ev.status ?: "Postponed"
+            GameState.OFF -> ev.displayStatus() ?: stringResource(Res.string.iptv_sports_postponed)
         }
         // The channel of yours the game is on first (before it starts), then the TV networks.
         val shownNetworks = (listOfNotNull(matches.firstOrNull()?.channel?.name?.takeIf { it.isNotBlank() && ev.state == GameState.PRE }) + ev.broadcasts).distinct().take(3)
-        val line = listOfNotNull(whenText, ev.subtitle?.takeIf { sides.size == 2 }, shownNetworks.joinToString(", ").ifBlank { null }).joinToString(" · ")
+        val line = listOfNotNull(whenText, ev.displaySubtitle()?.takeIf { sides.size == 2 }, shownNetworks.joinToString(", ").ifBlank { null }).joinToString(" · ")
         if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
         ev.situation?.takeIf { !hide }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center) }
     }
@@ -936,19 +1105,56 @@ private fun Scoreboard(
 
 private fun sport(ev: SportsEvent): Sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
 
+/** The programme a channel's catch-up plays for [ev]: its guide listing when it starts with the game, else the game's own times. */
+private fun catchupProgram(ev: SportsEvent, m: ChannelMatch): EpgProgram {
+    val league = SportsCatalog.league(ev.leagueId)
+    return m.program?.takeIf { it.startMs <= ev.startMs + 30 * 60_000L }
+        ?: EpgProgram(startMs = ev.startMs, stopMs = ev.endMs ?: (ev.startMs + (league?.minutes ?: 180) * 60_000L), title = ev.title)
+}
+
+/** 7500 seconds -> "2:05". */
+private fun hoursMinutes(seconds: Long): String = "${seconds / 3600}:${((seconds % 3600) / 60).toString().padStart(2, '0')}"
+
+/** A Watch it again row that isn't an add-on video (catch-up, your recording): the replay row's look. */
+@Composable
+private fun AgainRow(title: String, subtitle: String, tag: String, full: Boolean, sides: List<Side>, onPlay: () -> Unit) {
+    val tokens = MaterialTheme.nuvio
+    Row(
+        modifier = Modifier.fillMaxWidth().clip(tokens.shapes.card).background(tokens.colors.surface).clickable(onClickLabel = stringResource(Res.string.action_play), onClick = onPlay)
+            .padding(NuvioTokens.Space.s10),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
+    ) {
+        Box(
+            modifier = Modifier.width(88.dp).height(50.dp).clip(RoundedCornerShape(NuvioTokens.Radius.md)).background(featuredBrush(sides, null)),
+            contentAlignment = Alignment.Center,
+        ) {
+            Box(Modifier.size(28.dp).clip(CircleShape).background(Color.Black.copy(alpha = 0.55f)), contentAlignment = Alignment.Center) {
+                Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = Color.White, modifier = Modifier.size(18.dp))
+            }
+        }
+        Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2)) {
+            Text(title, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            Text(subtitle, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            SportsBadge(tag, if (full) tokens.colors.accent.copy(alpha = 0.22f) else tokens.colors.surfaceElevated, if (full) tokens.colors.accent else tokens.colors.textSecondary)
+        }
+    }
+}
+
 /** A replay or highlight: a tile in the teams' colours, its name, where it's from and how long, and a tag. */
 @Composable
 private fun ReplayRow(m: ChannelMatch, sides: List<Side>, onPlay: () -> Unit) {
     val tokens = MaterialTheme.nuvio
-    val how = m.how
+    val kind = (m.how as? MatchReason.Video)?.kind
+    // The kind stays an internal code; only the displayed word comes from resources.
     val tag = when {
-        how.startsWith("Full game") || how.startsWith(SportsVideos.Kind.REPLAY.label) -> "Full game"
-        how.startsWith("Condensed") -> "Condensed"
-        m.channel.sourceId == SportsVideos.SOURCE_ID -> "Official"
+        kind == VideoKind.FULL_GAME || kind == VideoKind.REPLAY -> Res.string.iptv_sports_replay_full_game to true
+        kind == VideoKind.CONDENSED || kind == VideoKind.CONDENSED_GAME -> Res.string.iptv_sports_replay_condensed to false
+        m.channel.sourceId == SportsVideos.SOURCE_ID -> Res.string.iptv_sports_replay_official to false
         else -> null
     }
     Row(
-        modifier = Modifier.fillMaxWidth().clip(tokens.shapes.card).background(tokens.colors.surface).clickable(onClickLabel = "Play", onClick = onPlay)
+        modifier = Modifier.fillMaxWidth().clip(tokens.shapes.card).background(tokens.colors.surface).clickable(onClickLabel = stringResource(Res.string.action_play), onClick = onPlay)
             .padding(NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
@@ -964,19 +1170,20 @@ private fun ReplayRow(m: ChannelMatch, sides: List<Side>, onPlay: () -> Unit) {
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2)) {
             Text(m.channel.name, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 2, overflow = TextOverflow.Ellipsis)
             Text(listOfNotNull(how, m.quality).joinToString(" · "), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            tag?.let {
-                SportsBadge(it, if (it == "Full game") tokens.colors.accent.copy(alpha = 0.22f) else tokens.colors.surfaceElevated, if (it == "Full game") tokens.colors.accent else tokens.colors.textSecondary)
+            tag?.let { (text, full) ->
+                SportsBadge(stringResource(text), if (full) tokens.colors.accent.copy(alpha = 0.22f) else tokens.colors.surfaceElevated, if (full) tokens.colors.accent else tokens.colors.textSecondary)
             }
         }
     }
 }
 
 /** Before a game: "3rd · WWDLW · 62% win" for one side, from the table and the game's extras. */
+@Composable
 private fun preGameLine(s: Side, table: Standings?, x: GameExtras?): String? {
     val row = table?.find(s.team.id)?.second
     val form = x?.form?.firstOrNull { it.teamId == s.team.id || it.team.equals(s.team.name, true) }?.results?.joinToString("") { it.take(1) } ?: row?.form
     val win = if (s.home) x?.homeWin else x?.awayWin
-    return listOfNotNull(row?.pos?.let { Standings.ordinal(it) }, form?.takeLast(5)?.uppercase()?.takeIf { it.isNotEmpty() }, win?.let { "${it.roundToInt()}% win" })
+    return listOfNotNull(row?.pos?.let { Standings.ordinal(it) }, form?.takeLast(5)?.uppercase()?.takeIf { it.isNotEmpty() }, win?.let { stringResource(Res.string.iptv_sports_win_chance_short, it.roundToInt()) })
         .joinToString(" · ").ifBlank { null }
 }
 
@@ -1030,7 +1237,7 @@ internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = nul
                     tags.joinToString(" ").takeIf { it.isNotEmpty() },
                     m.channel.sourceName.takeIf { it.isNotBlank() },
                     guide?.takeIf { it.kind != GuideKind.NOW }?.detail
-                        ?: m.program?.let { p -> "${sportsClock(p.startMs)} ${com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title)}" } ?: m.how,
+                        ?: m.program?.let { p -> "${sportsClock(p.startMs)} ${localizedGuideTitle(p.title)}" } ?: m.how.text(),
                 ).joinToString(" · "),
                 style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
@@ -1059,7 +1266,7 @@ internal fun SportsChannelRow(row: SportsChannelRowInfo, guide: GuideLine? = nul
                 !m.sure -> SportsBadge(stringResource(Res.string.livetv_sports_maybe), tokens.colors.surfaceElevated, tokens.colors.textSecondary)
             }
         }
-        Icon(Icons.Filled.PlayArrow, contentDescription = "Play", tint = tokens.colors.textPrimary)
+        Icon(Icons.Filled.PlayArrow, contentDescription = stringResource(Res.string.action_play), tint = tokens.colors.textPrimary)
     }
 }
 
@@ -1127,10 +1334,17 @@ private fun ChannelCheckSummary(results: List<SportsProbeResult?>, now: Long) {
 @Composable
 private fun PlayRow(p: ScoringPlay) {
     val tokens = MaterialTheme.nuvio
+    // The word behind an empty text ("Goal"/"Score" in the feed), then the assist after it (the feed used to put "(assist: …)" before the detail; same information, after the text now), then "(unassisted)" for a HockeyTech goal with no assists.
+    val text = when (p.textCode) {
+        "goal" -> stringResource(Res.string.livetv_sports_moment_goal)
+        "score" -> stringResource(Res.string.livetv_sports_play_score)
+        else -> p.text
+    } + (p.assist?.let { " " + stringResource(Res.string.livetv_sports_moment_assist, it) } ?: "") +
+        (if (p.unassisted) " " + stringResource(Res.string.livetv_sports_moment_unassisted) else "")
     Row(modifier = Modifier.fillMaxWidth().padding(vertical = NuvioTokens.Space.s2), verticalAlignment = Alignment.Top, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
         Text(p.clock, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(64.dp))
         p.teamAbbr?.let { Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary, fontWeight = FontWeight.Bold, modifier = Modifier.width(36.dp)) }
-        Text(p.text, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis)
+        Text(text, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, modifier = Modifier.weight(1f), maxLines = 3, overflow = TextOverflow.Ellipsis)
         if (p.awayScore != null && p.homeScore != null) Text("${p.awayScore}–${p.homeScore}", style = MaterialTheme.typography.labelMedium, color = tokens.colors.textSecondary, fontWeight = FontWeight.Bold)
     }
 }
@@ -1139,12 +1353,12 @@ private fun PlayRow(p: ScoringPlay) {
 private fun PeriodTable(sides: List<Side>, sport: Sport) {
     val tokens = MaterialTheme.nuvio
     val n = sides.maxOf { it.periods.size }
-    val heading = when (sport) { Sport.BASEBALL -> "Innings"; Sport.HOCKEY -> "Periods"; Sport.FOOTBALL, Sport.RUGBY, Sport.HANDBALL -> "Halves"; else -> "Quarters" }
+    val heading = when (sport) { Sport.BASEBALL -> stringResource(Res.string.iptv_sports_period_innings); Sport.HOCKEY -> stringResource(Res.string.iptv_sports_period_periods); Sport.FOOTBALL, Sport.RUGBY, Sport.HANDBALL -> stringResource(Res.string.iptv_sports_period_halves); else -> stringResource(Res.string.iptv_sports_period_quarters) }
     Column(modifier = Modifier.fillMaxWidth().clip(tokens.shapes.card).background(tokens.colors.surface).padding(NuvioTokens.Space.s10), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
         Row {
             Text(heading, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.weight(1f))
             (1..n).forEach { Text(it.toString(), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(28.dp), textAlign = TextAlign.Center) }
-            Text("T", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(32.dp), textAlign = TextAlign.Center)
+            Text(stringResource(Res.string.iptv_sports_period_total), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(32.dp), textAlign = TextAlign.Center)
         }
         sides.forEach { s ->
             Row {
@@ -1197,13 +1411,13 @@ private fun RecordDialog(ev: SportsEvent, matches: List<ChannelMatch>, use24h: B
     var pick by remember(ev.id) { mutableIntStateOf(0) }
     var minutes by remember(ev.id) { mutableIntStateOf(SportsRecordings.defaultLength(ev)) }
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.livetv_sports_record), message = ev.title) {
-        if (channels.isEmpty()) Text("No channel found for this game yet. Use Fix channel to pick one.", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+        if (channels.isEmpty()) Text(stringResource(Res.string.iptv_sports_no_channel_for_game), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             channels.forEachIndexed { i, m ->
-                DialogOption(text = m.channel.name, description = listOfNotNull(m.channel.sourceName.takeIf { it.isNotBlank() }, if (m.sure) "Showing it" else "Maybe").joinToString(" · "), selected = i == pick, onClick = { pick = i })
+                DialogOption(text = m.channel.name, description = listOfNotNull(m.channel.sourceName.takeIf { it.isNotBlank() }, if (m.sure) stringResource(Res.string.iptv_sports_showing_it_label) else stringResource(Res.string.iptv_sports_maybe_label)).joinToString(" · "), selected = i == pick, onClick = { pick = i })
             }
         }
-        Text("Record for", style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
+        Text(stringResource(Res.string.iptv_sports_record_for), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
         Row(modifier = Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
             SportsRecordings.LENGTHS.forEach { len -> Chip(label = SportsRecordings.label(len), selected = len == minutes, onClick = { minutes = len }) }
         }
@@ -1228,33 +1442,37 @@ internal fun FixChannelDialog(
         val networks = ev.broadcasts
         val league = SportsCatalog.league(ev.leagueId)
         val teams = ev.ordered(league?.sport ?: Sport.OTHER).map { it.team }
+        val savedThisGame = stringResource(Res.string.iptv_sports_saved_game_on_channel, ev.title, pick.name)
         if (networks.isEmpty() && teams.isEmpty() && league?.kind != LeagueKind.EVENT) {
             LaunchedEffect(pick.key) {
                 SportsRepository.pickChannel(ev, pick.key, forNetworks = false)
-                NuvioToastController.show("Saved: ${ev.title} on ${pick.name}")
+                NuvioToastController.show(savedThisGame)
                 onDismiss()
             }
             return
         }
-        DialogSurface(onDismissRequest = onDismiss, title = "Use ${pick.name} for more games?", message = "Pick a network or a team, and their games from now on use ${pick.name} too.") {
+        DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.iptv_sports_use_channel_for_more, pick.name), message = stringResource(Res.string.iptv_sports_pick_network_or_team, pick.name)) {
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
                 networks.firstOrNull()?.let { n ->
-                    DialogOption(text = "Yes, every $n game", selected = false, onClick = { SportsRepository.pickChannel(ev, pick.key, forNetworks = true); NuvioToastController.show("Saved: $n games use ${pick.name}"); onDismiss() })
+                    val savedNetwork = stringResource(Res.string.iptv_sports_saved_games_use_channel, n, pick.name)
+                    DialogOption(text = stringResource(Res.string.iptv_sports_yes_every_game, n), selected = false, onClick = { SportsRepository.pickChannel(ev, pick.key, forNetworks = true); NuvioToastController.show(savedNetwork); onDismiss() })
                 }
                 if (league?.kind == LeagueKind.EVENT) {
-                    DialogOption(text = "Yes, every ${league.name} event", selected = false, onClick = { SportsRepository.pickChannel(ev, pick.key, forNetworks = false, forLeague = true); NuvioToastController.show("Saved: ${league.name} events use ${pick.name}"); onDismiss() })
+                    val savedLeague = stringResource(Res.string.iptv_sports_saved_league_events, league.name, pick.name)
+                    DialogOption(text = stringResource(Res.string.iptv_sports_yes_every_league_event, league.name), selected = false, onClick = { SportsRepository.pickChannel(ev, pick.key, forNetworks = false, forLeague = true); NuvioToastController.show(savedLeague); onDismiss() })
                 }
                 teams.forEach { t ->
-                    DialogOption(text = "Yes, every ${t.name} game", selected = false, onClick = { SportsRepository.pickChannel(ev, pick.key, forNetworks = false, forTeam = t); NuvioToastController.show("Saved: ${t.name} games use ${pick.name}"); onDismiss() })
+                    val savedTeam = stringResource(Res.string.iptv_sports_saved_games_use_channel, t.name, pick.name)
+                    DialogOption(text = stringResource(Res.string.iptv_sports_yes_every_game, t.name), selected = false, onClick = { SportsRepository.pickChannel(ev, pick.key, forNetworks = false, forTeam = t); NuvioToastController.show(savedTeam); onDismiss() })
                 }
-                DialogOption(text = "Just this game", selected = false, onClick = { SportsRepository.pickChannel(ev, pick.key, forNetworks = false); NuvioToastController.show("Saved: ${ev.title} on ${pick.name}"); onDismiss() })
+                DialogOption(text = stringResource(Res.string.iptv_sports_just_this_game), selected = false, onClick = { SportsRepository.pickChannel(ev, pick.key, forNetworks = false); NuvioToastController.show(savedThisGame); onDismiss() })
             }
             DialogButtons { DialogButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss) }
         }
         return
     }
     if (picking) {
-        ChannelPickerDialog(title = "Pick the channel for ${ev.title}", onPick = { chosen = it }, onDismiss = onDismiss)
+        ChannelPickerDialog(title = stringResource(Res.string.iptv_sports_pick_channel_for_game, ev.title), onPick = { chosen = it }, onDismiss = onDismiss)
         return
     }
     var searching by remember(ev.id) { mutableStateOf(false) }
@@ -1288,9 +1506,10 @@ internal fun FixChannelDialog(
         )
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 300.dp), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             items(matches, key = { it.channel.key }) { m ->
+                val notUsedToast = stringResource(Res.string.iptv_sports_channel_not_used, m.channel.name)
                 DialogOption(text = m.channel.name, description = stringResource(Res.string.livetv_sports_not_this_channel), selected = false, onClick = {
                     SportsRepository.blockChannel(ev, m.channel.key)
-                    NuvioToastController.show("${m.channel.name} won't be used for this game")
+                    NuvioToastController.show(notUsedToast)
                 })
             }
         }
@@ -1312,7 +1531,7 @@ internal fun ChannelPickerDialog(title: String, onPick: (LiveChannel) -> Unit, o
     }
     val shown = result?.forQuery(query).orEmpty()
     DialogSurface(onDismissRequest = onDismiss, title = title) {
-        NuvioInputField(value = query, onValueChange = { query = it }, placeholder = "Channel name")
+        NuvioInputField(value = query, onValueChange = { query = it }, placeholder = stringResource(Res.string.iptv_sports_channel_name))
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             items(shown, key = { it.key }) { ch ->
                 DialogOption(text = ch.name, description = ch.group + " · " + ch.sourceName, selected = false, onClick = { onPick(ch) })
@@ -1325,12 +1544,11 @@ internal fun ChannelPickerDialog(title: String, onPick: (LiveChannel) -> Unit, o
 @Composable
 private fun RegionDialog(codes: Collection<String?>, current: String, onPick: (String) -> Unit, onDismiss: () -> Unit) {
     val choices = remember(codes, current) { ChannelRegions.choicesFor(codes, current) }
-    fun count(n: Int) = if (n == 1) "1 channel" else "$n channels"
-    DialogSurface(onDismissRequest = onDismiss, title = "Channels from", message = "Shows that region's channels first for every game (handy for commentary in your language).") {
+    DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.livetv_sports_channels_from), message = stringResource(Res.string.iptv_sports_region_hint)) {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
-            DialogOption(text = "All regions", description = count(codes.size), selected = current.isBlank(), onClick = { onPick("") })
+            DialogOption(text = stringResource(Res.string.iptv_sports_region_all), description = pluralStringResource(Res.plurals.iptv_sports_region_channels_count, codes.size, codes.size), selected = current.isBlank(), onClick = { onPick("") })
             choices.forEach { (code, n) ->
-                DialogOption(text = ChannelRegions.name(code), description = if (n == 0) "None for this game" else count(n), selected = code == current, onClick = { onPick(code) })
+                DialogOption(text = stringResource(ChannelRegions.name(code)), description = if (n == 0) stringResource(Res.string.iptv_sports_none_for_game) else pluralStringResource(Res.plurals.iptv_sports_region_channels_count, n, n), selected = code == current, onClick = { onPick(code) })
             }
         }
         DialogButtons { DialogButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss) }
@@ -1348,10 +1566,10 @@ private fun ChannelMenuSheet(ev: SportsEvent, m: ChannelMatch, actions: SportsAc
             ChannelLogo(m.channel, size = 40.dp)
             Column {
                 Text(m.channel.name, style = MaterialTheme.typography.titleMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold)
-                Text(m.how, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+                Text(m.how.text(), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
             }
         }
-        NuvioBottomSheetActionRow(title = if (ev.state == GameState.POST) stringResource(Res.string.livetv_sports_watch_live_channel) else "Play", icon = Icons.Filled.PlayArrow, onClick = {
+        NuvioBottomSheetActionRow(title = if (ev.state == GameState.POST) stringResource(Res.string.livetv_sports_watch_live_channel) else stringResource(Res.string.action_play), icon = Icons.Filled.PlayArrow, onClick = {
             onDismiss(); actions.onPlay(m.channel, ev.title.takeUnless { ev.state == GameState.POST })
         })
         if (onPreview != null) {
@@ -1370,11 +1588,13 @@ private fun ChannelMenuSheet(ev: SportsEvent, m: ChannelMatch, actions: SportsAc
             })
         }
         if (m.channel.sourceId != SportsAddonSource.SOURCE_ID) {
-            NuvioBottomSheetActionRow(title = "This is the right channel", icon = Icons.Filled.NotificationsActive, onClick = {
-                onDismiss(); SportsRepository.pickChannel(ev, m.channel.key, forNetworks = false); NuvioToastController.show("Saved: ${ev.title} on ${m.channel.name}")
+            val savedThisChannel = stringResource(Res.string.iptv_sports_saved_game_on_channel, ev.title, m.channel.name)
+            val notUsedToast = stringResource(Res.string.iptv_sports_channel_not_used, m.channel.name)
+            NuvioBottomSheetActionRow(title = stringResource(Res.string.iptv_sports_right_channel), icon = Icons.Filled.NotificationsActive, onClick = {
+                onDismiss(); SportsRepository.pickChannel(ev, m.channel.key, forNetworks = false); NuvioToastController.show(savedThisChannel)
             })
             NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_sports_not_this_channel), icon = Icons.Filled.FiberManualRecord, onClick = {
-                onDismiss(); SportsRepository.blockChannel(ev, m.channel.key); NuvioToastController.show("${m.channel.name} won't be used for this game")
+                onDismiss(); SportsRepository.blockChannel(ev, m.channel.key); NuvioToastController.show(notUsedToast)
             })
         }
         Spacer(Modifier.height(NuvioTokens.Space.s12))
@@ -1430,7 +1650,7 @@ internal fun TeamSheet(team: TeamInfo, actions: SportsActions, onDismiss: () -> 
                 Text(team.fullName, style = MaterialTheme.typography.titleMedium, color = Color.White, fontWeight = FontWeight.SemiBold)
                 Text(listOfNotNull(SportsCatalog.league(team.leagueId)?.name, team.record).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.7f))
             }
-            Chip(label = if (followed) "Following" else "Follow", selected = followed, onClick = { repo.toggleTeam(team) })
+            Chip(label = if (followed) stringResource(Res.string.livetv_sports_following) else stringResource(Res.string.livetv_sports_follow), selected = followed, onClick = { repo.toggleTeam(team) })
         }
         Row(Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8)) {
             Chip(label = stringResource(Res.string.sports_roster_players), selected = false, onClick = { showPlayers = true })
@@ -1445,7 +1665,7 @@ internal fun TeamSheet(team: TeamInfo, actions: SportsActions, onDismiss: () -> 
                 contentPadding = PaddingValues(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8),
                 verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
             ) {
-                if (list.isEmpty()) item { Text("No games known yet.", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted) }
+                if (list.isEmpty()) item { Text(stringResource(Res.string.iptv_sports_no_games_known), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted) }
                 items(list, key = { it.id }) { ev ->
                     GameCard(ev, follows, now, use24h, settings.hideScores, channels = null) { onDismiss(); SportsAutoplay.selectGame(ev, actions) }
                 }

@@ -1472,4 +1472,12 @@
     <string name="livetv_playlist_rename_error">Diese Playlist konnte nicht umbenannt werden. Bitte versuche es erneut.</string>
     <string name="streams_notice_addons_retrying">Die Add-ons haben nicht geantwortet, daher wird nur On Demand angezeigt. Neuer Versuch…</string>
     <string name="streams_notice_addons_failed">Die Add-ons haben nicht geantwortet, daher wird nur On Demand angezeigt. Drücke Aktualisieren, um es erneut zu versuchen.</string>
+    <string name="livetv_xtream_backup_hosts">Ersatzserver (optional, durch Komma getrennt)</string>
+    <string name="livetv_xtream_backup_hosts_error">Gib bis zu fünf HTTP- oder HTTPS-Serveradressen ohne Anmeldedaten oder Abfrageparameter ein.</string>
+    <string name="livetv_xtream_lineup_title">Senderliste</string>
+    <string name="livetv_xtream_lineup_provider">Senderliste · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Senderliste · M3U</string>
+    <string name="livetv_xtream_lineup_url">M3U-Playlist-URL (optional)</string>
+    <string name="livetv_xtream_lineup_description">Sendernamen, Gruppen und Reihenfolge aus der M3U verwenden, während über diesen Xtream-Login abgespielt wird. Nicht zugeordnete Einträge werden übersprungen. Leer lassen, um die Xtream-Senderliste zu verwenden. Den XMLTV-Link separat unter Guides hinzufügen.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Gib eine gültige HTTP- oder HTTPS-Playlist-URL ein.</string>
 </resources>

@@ -2812,4 +2812,12 @@
     <string name="livetv_playlist_rename_error">Tento playlist nemožno premenovať. Skúste to znova.</string>
     <string name="streams_notice_addons_retrying">Doplnky neodpovedali, preto je zobrazené len On Demand. Skúšam znova…</string>
     <string name="streams_notice_addons_failed">Doplnky neodpovedali, preto je zobrazené len On Demand. Stlačte Obnoviť a skúste to znova.</string>
+    <string name="livetv_xtream_backup_hosts">Záložné servery (voliteľné, oddelené čiarkou)</string>
+    <string name="livetv_xtream_backup_hosts_error">Zadajte až päť adries serverov HTTP alebo HTTPS bez prihlasovacích údajov a parametrov dopytu.</string>
+    <string name="livetv_xtream_lineup_title">Zoznam kanálov</string>
+    <string name="livetv_xtream_lineup_provider">Zoznam kanálov · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Zoznam kanálov · M3U</string>
+    <string name="livetv_xtream_lineup_url">URL playlistu M3U (voliteľné)</string>
+    <string name="livetv_xtream_lineup_description">Použije názvy kanálov, skupiny a poradie z M3U, kým prehrávanie prebieha cez toto prihlásenie Xtream. Nezhodné položky sa preskočia. Nechajte prázdne pre zoznam Xtream. Odkaz XMLTV pridajte zvlášť v Sprievodcoch.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Zadajte platnú URL playlistu HTTP alebo HTTPS.</string>
 </resources>

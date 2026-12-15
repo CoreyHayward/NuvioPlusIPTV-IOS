@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Tento telefon nemohl přehrát obraz nebo zvuk tohoto kanálu</string>
     <string name="livetv_error_drm">Tento kanál je chráněný a nepodařilo se ho odemknout</string>
     <string name="livetv_error_not_playing">Tento kanál se teď nevysílá</string>
+    <string name="livetv_playback_zone_unknown">„%1$s“ neuvedlo své časové pásmo, takže záznamy mohou začínat ve špatný čas. Vyberte ho v části Časové pásmo zpětného sledování v nabídce playlistu v nastavení Live TV</string>
 </resources>

@@ -58,6 +58,20 @@ import com.nuvio.app.features.livetv.sports.NetworkTile
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.clockText
 import com.nuvio.app.features.livetv.ui.ChannelLogo
+import com.nuvio.app.features.livetv.ui.localizedGuideTitle
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.iptv_rec_watch
+import nuvio.composeapp.generated.resources.iptv_sports_network_no_guide_info
+import nuvio.composeapp.generated.resources.livetv_sports_back_to_automatic
+import nuvio.composeapp.generated.resources.livetv_sports_choose_different_channel
+import nuvio.composeapp.generated.resources.livetv_sports_n_more
+import nuvio.composeapp.generated.resources.livetv_sports_network_automatic_again
+import nuvio.composeapp.generated.resources.livetv_sports_network_intro
+import nuvio.composeapp.generated.resources.livetv_sports_network_not_found
+import nuvio.composeapp.generated.resources.livetv_sports_network_saved
+import nuvio.composeapp.generated.resources.livetv_sports_next_at
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Networks: each league's own channel (NFL Network, NBA TV, Golf Channel…), found in your
@@ -92,7 +106,7 @@ internal fun SportsNetworksTab(actions: SportsActions) {
             verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
         ) {
             item(key = "intro") {
-                Text("Each league's own channel, found in your playlists by name.", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
+                Text(stringResource(Res.string.livetv_sports_network_intro), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted)
             }
             groups.forEach { (sport, list) ->
                 item(key = "h_$sport") {
@@ -131,24 +145,26 @@ internal fun SportsNetworksTab(actions: SportsActions) {
         NetworkMenuSheet(tile, onNow, actions, onChoose = { menu = null; choosing = tile }, onDismiss = { menu = null })
     }
     choosing?.takeIf { screenActive }?.let { tile ->
+        val savedFormat = stringResource(Res.string.livetv_sports_network_saved)
         ChannelPickerDialog(
             title = tile.network.name,
             onPick = { ch ->
                 choosing = null
                 SportsRepository.pickLeagueNetwork(tile.network.id, ch.key)
-                NuvioToastController.show("Saved: ${tile.network.name} uses ${ch.name}")
+                NuvioToastController.show(savedFormat.replace("%1\$s", tile.network.name).replace("%2\$s", ch.name))
             },
             onDismiss = { choosing = null },
         )
     }
 }
 
+@Composable
 private fun nowText(tile: NetworkTile, onNow: Map<String, com.nuvio.app.features.livetv.data.NowNext>, use24h: Boolean): String {
-    val lead = tile.lead ?: return "Not found. Choose a channel"
-    val nn = onNow[lead.key] ?: return "No guide info"
-    nn.now?.let { return com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(it.title) }
-    nn.next?.let { return "Next: " + clockText(it.startMs, use24h) }
-    return "No guide info"
+    val lead = tile.lead ?: return stringResource(Res.string.livetv_sports_network_not_found)
+    val nn = onNow[lead.key] ?: return stringResource(Res.string.iptv_sports_network_no_guide_info)
+    nn.now?.let { return localizedGuideTitle(it.title) }
+    nn.next?.let { return stringResource(Res.string.livetv_sports_next_at, clockText(it.startMs, use24h)) }
+    return stringResource(Res.string.iptv_sports_network_no_guide_info)
 }
 
 @OptIn(ExperimentalFoundationApi::class)
@@ -187,7 +203,7 @@ private fun NetworkCard(
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
                 Text(tile.network.name, style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false))
                 if (tile.others.isNotEmpty()) {
-                    Text("+${tile.others.size} more", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted)
+                    Text(pluralStringResource(Res.plurals.livetv_sports_n_more, tile.others.size, tile.others.size), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted)
                 }
             }
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
@@ -209,6 +225,7 @@ private fun NetworkMenuSheet(
 ) {
     val tokens = MaterialTheme.nuvio
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+    val automaticFormat = stringResource(Res.string.livetv_sports_network_automatic_again)
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Text(
             tile.network.name,
@@ -218,15 +235,15 @@ private fun NetworkMenuSheet(
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s8),
         )
         tile.lead?.let { lead ->
-            NuvioBottomSheetActionRow(title = "Watch", icon = Icons.Filled.PlayArrow, onClick = { onDismiss(); actions.onPlay(lead, onNow[lead.key]?.now?.title) })
+            NuvioBottomSheetActionRow(title = stringResource(Res.string.iptv_rec_watch), icon = Icons.Filled.PlayArrow, onClick = { onDismiss(); actions.onPlay(lead, onNow[lead.key]?.now?.title) })
         }
         tile.others.forEach { ch ->
             NuvioBottomSheetActionRow(title = ch.name, icon = Icons.Filled.PlayArrow, onClick = { onDismiss(); actions.onPlay(ch, null) })
         }
-        NuvioBottomSheetActionRow(title = "Choose a different channel", icon = Icons.Filled.Tune, onClick = onChoose)
+        NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_sports_choose_different_channel), icon = Icons.Filled.Tune, onClick = onChoose)
         if (tile.picked) {
-            NuvioBottomSheetActionRow(title = "Back to automatic", icon = Icons.Filled.Replay, onClick = {
-                onDismiss(); SportsRepository.resetLeagueNetwork(tile.network.id); NuvioToastController.show("${tile.network.name} is automatic again")
+            NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_sports_back_to_automatic), icon = Icons.Filled.Replay, onClick = {
+                onDismiss(); SportsRepository.resetLeagueNetwork(tile.network.id); NuvioToastController.show(automaticFormat.replace("%1\$s", tile.network.name))
             })
         }
         Spacer(Modifier.height(NuvioTokens.Space.s12))

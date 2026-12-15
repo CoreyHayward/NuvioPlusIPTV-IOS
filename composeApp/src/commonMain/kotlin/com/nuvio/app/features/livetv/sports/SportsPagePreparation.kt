@@ -8,6 +8,9 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.buffer
 import kotlinx.coroutines.flow.flowOn
 import kotlinx.coroutines.flow.mapLatest
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_live_upcoming
+import org.jetbrains.compose.resources.getString
 
 /** A finished page belongs to the selection that requested it, including empty pages. */
 internal class PreparedSportsPage<Q, P>(val query: Q, val page: P) {
@@ -55,7 +58,7 @@ internal suspend fun buildMySportsPage(
             return event
         }
     }
-    val page = SportsRows.build(known, input.follows, input.now) { isMine(it, input.follows) }
+    val page = SportsRows.build(known, input.follows, input.now, liveUpcomingTitle = getString(Res.string.livetv_sports_live_upcoming)) { isMine(it, input.follows) }
     context.ensureActive()
     return page
 }

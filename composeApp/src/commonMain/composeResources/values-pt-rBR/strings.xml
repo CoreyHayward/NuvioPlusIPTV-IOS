@@ -2771,4 +2771,12 @@
     <string name="downloads_section_movies">Filmes</string>
     <string name="downloads_section_shows">Séries</string>
     <string name="downloads_status_completed">Concluído • %1$s</string>
+    <string name="livetv_xtream_backup_hosts">Servidores de backup (opcional, separados por vírgulas)</string>
+    <string name="livetv_xtream_backup_hosts_error">Digite até cinco endereços de servidor HTTP ou HTTPS sem login nem parâmetros de consulta.</string>
+    <string name="livetv_xtream_lineup_title">Lista de canais</string>
+    <string name="livetv_xtream_lineup_provider">Lista de canais · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Lista de canais · M3U</string>
+    <string name="livetv_xtream_lineup_url">URL da playlist M3U (opcional)</string>
+    <string name="livetv_xtream_lineup_description">Usa os nomes, grupos e ordem dos canais da M3U enquanto a reprodução passa por este login Xtream. Entradas sem correspondência são ignoradas. Deixe em branco para usar a lista do Xtream. Adicione o link XMLTV separadamente em Guias.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Digite uma URL de playlist HTTP ou HTTPS válida.</string>
 </resources>

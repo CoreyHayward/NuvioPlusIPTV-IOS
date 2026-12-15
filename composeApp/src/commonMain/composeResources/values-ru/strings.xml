@@ -2486,4 +2486,12 @@
     <string name="livetv_playlist_rename_error">Не удалось переименовать плейлист. Попробуйте ещё раз.</string>
     <string name="streams_notice_addons_retrying">Дополнения не ответили, поэтому показан только On Demand. Повторная попытка…</string>
     <string name="streams_notice_addons_failed">Дополнения не ответили, поэтому показан только On Demand. Нажмите «Обновить», чтобы попробовать снова.</string>
+    <string name="livetv_xtream_backup_hosts">Резервные серверы (необязательно, через запятую)</string>
+    <string name="livetv_xtream_backup_hosts_error">Введите до пяти адресов серверов HTTP или HTTPS без логина и параметров запроса.</string>
+    <string name="livetv_xtream_lineup_title">Список каналов</string>
+    <string name="livetv_xtream_lineup_provider">Список каналов · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Список каналов · M3U</string>
+    <string name="livetv_xtream_lineup_url">URL плейлиста M3U (необязательно)</string>
+    <string name="livetv_xtream_lineup_description">Использовать названия каналов, группы и порядок из M3U, пока воспроизведение идёт через этот вход Xtream. Несовпадающие записи пропускаются. Оставьте пустым, чтобы использовать список Xtream. Ссылку XMLTV добавьте отдельно в разделе «Телегиды».</string>
+    <string name="livetv_xtream_lineup_invalid_url">Введите корректный URL плейлиста HTTP или HTTPS.</string>
 </resources>

@@ -179,4 +179,44 @@
     <string name="livetv_crash_report_loading">Reading the saved report…</string>
     <string name="livetv_crash_report_empty">No crash has been saved yet. On Android 11 and newer, this also checks Android’s previous process exits. Older Android versions can only show exceptions saved after this feature was installed.</string>
     <string name="livetv_crash_report_failed">The saved report could not be read. Close this window and try again.</string>
+<string name="livetv_country_us">United States</string>
+<string name="livetv_country_ca">Canada</string>
+<string name="livetv_country_gb">United Kingdom</string>
+<string name="livetv_country_ie">Ireland</string>
+<string name="livetv_country_au">Australia</string>
+<string name="livetv_country_nz">New Zealand</string>
+<string name="livetv_country_de">Germany</string>
+<string name="livetv_country_fr">France</string>
+<string name="livetv_country_es">Spain</string>
+<string name="livetv_country_it">Italy</string>
+<string name="livetv_country_nl">Netherlands</string>
+<string name="livetv_country_be">Belgium</string>
+<string name="livetv_country_se">Sweden</string>
+<string name="livetv_country_no">Norway</string>
+<string name="livetv_country_dk">Denmark</string>
+<string name="livetv_country_fi">Finland</string>
+<string name="livetv_country_br">Brazil</string>
+<string name="livetv_country_mx">Mexico</string>
+<string name="livetv_country_ar">Argentina</string>
+<string name="livetv_country_in">India</string>
+<string name="livetv_country_jp">Japan</string>
+<string name="livetv_country_kr">South Korea</string>
+<string name="livetv_country_za">South Africa</string>
+<string name="livetv_offset_hours">%1$s%2$d h</string>
+<string name="livetv_offset_hours_minutes">%1$s%2$d h %3$d min</string>
+<string name="livetv_delete_source_title">%1$s "%2$s"?</string>
+<string name="livetv_stream_format_auto">Auto</string>
+<string name="livetv_playlist_default_name">Playlist</string>
+<string name="livetv_ui_mv_audio_selected">Audio selected</string>
+<string name="livetv_ui_mv_change_pane">Change pane %1$d</string>
+<string name="livetv_ui_mv_clear_pane">Clear pane %1$d</string>
+<string name="livetv_ui_mv_close_controls">Close Multiview controls</string>
+<plurals name="livetv_ui_hours_short">
+    <item quantity="one">%1$d h</item>
+    <item quantity="other">%1$d h</item>
+</plurals>
+<plurals name="livetv_ui_minutes_short">
+    <item quantity="one">%1$d min</item>
+    <item quantity="other">%1$d min</item>
+</plurals>
 </resources>

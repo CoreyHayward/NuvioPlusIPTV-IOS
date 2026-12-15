@@ -393,9 +393,9 @@
     <string name="sharing_f_native_nuvio_player_settings_external_player_send_skip_segments">Send skip segments to external player</string>
     <string name="sharing_f_native_nuvio_player_settings_hold_to_speed_enabled">Hold to speed up</string>
     <string name="sharing_f_native_nuvio_player_settings_intro_submit_enabled">Submit intro times</string>
-    <string name="sharing_f_native_nuvio_player_settings_next_episode_threshold_minutes_before_end_v2">Next episode: minutes before end (new)</string>
+    <string name="sharing_f_native_nuvio_player_settings_next_episode_threshold_minutes_before_end_v2">Next episode: minutes before end</string>
     <string name="sharing_f_native_nuvio_player_settings_next_episode_threshold_mode">Next episode prompt timing</string>
-    <string name="sharing_f_native_nuvio_player_settings_next_episode_threshold_percent_v2">Next episode: percent watched (new)</string>
+    <string name="sharing_f_native_nuvio_player_settings_next_episode_threshold_percent_v2">Next episode: percent watched</string>
     <string name="sharing_f_native_nuvio_player_settings_pause_overlay_enabled">Pause screen</string>
     <string name="sharing_f_native_nuvio_player_settings_resize_mode">Picture size</string>
     <string name="sharing_f_native_nuvio_player_settings_show_loading_overlay">Loading screen</string>
@@ -496,6 +496,11 @@
         <item quantity="one">%d setting</item>
         <item quantity="other">%d settings</item>
     </plurals>
+<string name="sharing_err_account_changed_review">The account changed. Review the copy again.</string>
+<string name="sharing_err_source_changed_review">The source settings changed. Review the copy again.</string>
+<string name="sharing_err_dest_changed_review">Destination settings changed. Review the copy again.</string>
+<string name="sharing_err_account_changed_during_copy">The account changed during the copy.</string>
+<string name="sharing_err_dest_profile_removed">A destination profile was removed.</string>
     <!-- One Profiles & Sync page -->
     <string name="sharing_page_subtitle">Profiles, sync to your other devices and backups, all in one place.</string>
     <string name="sharing_section_profiles">Profiles</string>
@@ -510,4 +515,18 @@
     <string name="live_sync_shortcut_on">Sync is on</string>
     <string name="live_sync_shortcut_off">Sync is off</string>
     <string name="live_sync_shortcut_opens">Opens Settings › Profiles &amp; Sync</string>
+    <string name="sharing_group_all">All settings in this group</string>
+    <string name="sharing_group_all_note">Changes every setting in this group at once. Settings kept on this device aren't changed.</string>
+    <string name="sharing_value_mixed">Mixed</string>
+    <string name="sharing_sec_playlists">Playlists</string>
+    <string name="sharing_sec_backup_channels">Backup channels</string>
+    <string name="sharing_sec_channel_list_look">Channel list look</string>
+    <string name="sharing_sec_play_bar">Play bar &amp; Quick Channels</string>
+    <string name="sharing_sec_search">Search</string>
+    <string name="sharing_sec_start_up">Start-up &amp; switching channels</string>
+    <string name="sharing_sec_tv_home_screen">TV home screen</string>
+    <string name="sharing_sec_audio_output">Audio output</string>
+    <string name="sharing_sec_video_hdr">Video &amp; HDR</string>
+    <string name="sharing_sec_sources_autoplay">Sources, autoplay &amp; next episode</string>
+    <string name="sharing_sec_subtitle_look">Subtitle look</string>
 </resources>

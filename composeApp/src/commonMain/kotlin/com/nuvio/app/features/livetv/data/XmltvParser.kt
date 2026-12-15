@@ -62,6 +62,7 @@ object XmltvParser {
         selectChannels: (Map<String, XmltvChannel>) -> Set<String>?
     ): XmltvResult {
         val parser = XmlScanner(chunks.iterator())
+        val strings = GuideStrings()
 
         val channels = LinkedHashMap<String, XmltvChannel>()
         val programs = HashMap<String, MutableList<EpgProgram>>()
@@ -99,7 +100,7 @@ object XmltvParser {
                                 else -> true
                             }
                             if (keep) {
-                                val program = readProgramme(parser, windowStartMs, windowEndMs)
+                                val program = readProgramme(parser, windowStartMs, windowEndMs, strings)
                                 if (program != null) {
                                     if (onPrograms != null) {
                                         if (bufId != channelId) { flush(); bufId = channelId }
@@ -171,7 +172,9 @@ object XmltvParser {
         return XmltvChannel(id, names, icon)
     }
 
-    private fun readProgramme(parser: XmlScanner, windowStart: Long, windowEnd: Long): EpgProgram? {
+    private fun readProgramme(
+        parser: XmlScanner, windowStart: Long, windowEnd: Long, strings: GuideStrings,
+    ): EpgProgram? {
         val start = parseTime(parser.getAttributeValue("start"))
         val stop = parseTime(parser.getAttributeValue("stop"))
         if (start == null || stop == null || stop <= windowStart || start >= windowEnd) {
@@ -234,12 +237,13 @@ object XmltvParser {
             startMs = start,
             stopMs = stop,
             title = title?.trim().orEmpty().ifBlank { "No information" }
-                .let { if (newTag && !com.nuvio.app.features.livetv.record.RecordingRules.isNewTitle(it)) "$it (New)" else it },
+                .let { if (newTag && !com.nuvio.app.features.livetv.record.RecordingRules.isNewTitle(it)) "$it (New)" else it }
+                .let(strings::reuse),
             // Very long descriptions are cut: a big guide holds several hundred thousand listings.
-            description = fullDesc?.let { if (it.length > 800) it.take(800).trimEnd() + "…" else it },
-            category = category?.trim(),
-            episode = episode,
-            icon = icon,
+            description = strings.reuseNullable(fullDesc?.let { if (it.length > 800) it.take(800).trimEnd() + "…" else it }),
+            category = strings.reuseNullable(category?.trim()),
+            episode = strings.reuseNullable(episode),
+            icon = strings.reuseNullable(icon),
             year = year,
             people = people?.take(12) ?: emptyList()
         )

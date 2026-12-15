@@ -9,4 +9,8 @@
     <string name="livetv_addon_pick_added">Aggiunto</string>
     <string name="livetv_addon_guide_matching_on">Abbinamento guida: Attivo</string>
     <string name="livetv_addon_guide_matching_off">Abbinamento guida: Disattivo</string>
+    <string name="livetv_addon_no_longer_offers">Il componente aggiuntivo non offre più \"%1$s\". Potrebbe essere stato modificato o rimosso.</string>
+    <string name="livetv_addon_details_damaged">I dettagli del componente aggiuntivo di questo canale sono danneggiati. Aggiorna la playlist.</string>
+    <string name="livetv_addon_no_link">%1$s al momento non ha un link. Riprova più tardi o scegli un altro canale.</string>
+    <string name="livetv_addon_unreachable">Non riesco a raggiungere il componente aggiuntivo per %1$s. Se è un\'app su questo dispositivo (come CNCVerse Bridge), assicurati che sia in esecuzione, poi riprova.</string>
 </resources>

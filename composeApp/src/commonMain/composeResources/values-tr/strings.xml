@@ -26,7 +26,7 @@
     <string name="calendar_day_empty">Yayın yok</string>
     <string name="calendar_empty_subtitle">Kitaplığındaki dizilerin ve izlediğin programların yeni bölümleri burada görünür</string>
     <string name="calendar_empty_title">Yaklaşan bölüm yok</string>
-    <string name="calendar_next_airing">Sıradaki: %1</string>
+    <string name="calendar_next_airing">Sıradaki: %1$s</string>
     <string name="calendar_next_month">Sonraki ay</string>
     <string name="calendar_premiere">Prömiyer</string>
     <string name="calendar_previous_month">Önceki ay</string>
@@ -2829,4 +2829,12 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="livetv_playlist_rename_error">Bu oynatma listesi yeniden adlandırılamadı. Lütfen yeniden deneyin.</string>
     <string name="streams_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden deneniyor…</string>
     <string name="streams_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden denemek için Yenile'ye basın.</string>
+    <string name="livetv_xtream_backup_hosts">Yedek sunucular (isteğe bağlı, virgülle ayrılmış)</string>
+    <string name="livetv_xtream_backup_hosts_error">Giriş bilgisi veya sorgu parametresi olmadan en fazla beş HTTP ya da HTTPS sunucu adresi girin.</string>
+    <string name="livetv_xtream_lineup_title">Kanal listesi</string>
+    <string name="livetv_xtream_lineup_provider">Kanal listesi · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Kanal listesi · M3U</string>
+    <string name="livetv_xtream_lineup_url">M3U oynatma listesi URL'si (isteğe bağlı)</string>
+    <string name="livetv_xtream_lineup_description">Oynatma bu Xtream girişi üzerinden yapılırken M3U'daki kanal adlarını, grupları ve sırayı kullanır. Eşleşmeyen girişler atlanır. Xtream listesini kullanmak için boş bırakın. XMLTV bağlantısını Rehberler altında ayrıca ekleyin.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Geçerli bir HTTP veya HTTPS oynatma listesi URL'si girin.</string>
 </resources>

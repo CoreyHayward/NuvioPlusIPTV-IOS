@@ -23,6 +23,9 @@ import com.nuvio.app.features.collection.CollectionMobileSettingsRepository
 import com.nuvio.app.features.library.LibraryDisplaySettingsRepository
 import com.nuvio.app.core.poster.CustomPosterUrlRepository
 import com.nuvio.app.features.tracking.TrackingSettingsRepository
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.sharing_main_profile
+import org.jetbrains.compose.resources.getString
 
 internal object SharingController: SharingValues {
     val rules=SharingPolicy.state
@@ -31,7 +34,7 @@ internal object SharingController: SharingValues {
     private val mutex=Mutex()
     val copier=SharingCopy(this)
     val activeProfile: Int get()=ProfileRepository.activeProfileId
-    override suspend fun profiles()=ProfileRepository.state.value.profiles.map { SharingProfile(it.profileIndex,it.name,it.id) }.ifEmpty { listOf(SharingProfile(1,"Main profile")) }
+    override suspend fun profiles()=ProfileRepository.state.value.profiles.map { SharingProfile(it.profileIndex,it.name,it.id) }.ifEmpty { listOf(SharingProfile(1,getString(Res.string.sharing_main_profile))) }
     override fun profileIdentity(profile:Int)=ProfileRepository.state.value.profiles.firstOrNull {it.profileIndex==profile}?.id.orEmpty()
     override fun accountIdentity()=AuthRepository.state.value.userId.orEmpty()
     override suspend fun read(profile:Int,fields:List<SharingField>) = SharingPlatform.read(profile,fields.filter { it.owner!="live" })+LiveTvPreferences.sharingRead(profile,fields.filter { it.owner=="live" })
@@ -51,7 +54,7 @@ internal object SharingController: SharingValues {
         PlayerSettingsRepository.onProfileChanged()
         StreamBadgeSettingsRepository.onProfileChanged()
         P2pSettingsRepository.onProfileChanged()
-        HomeCatalogSettingsRepository.reloadStoredPreferences()
+        HomeCatalogSettingsRepository.reloadSettings()
         MetaScreenSettingsRepository.onProfileChanged()
         ContinueWatchingPreferencesRepository.onProfileChanged()
         EpisodeReleaseNotificationsRepository.onProfileChanged()
@@ -89,6 +92,31 @@ internal object SharingController: SharingValues {
     suspend fun setSync(field:SharingField,on:Boolean) {
         val before=SharingPolicy.current
         SharingPolicy.save(before.withSync(field,activeProfile,on).manage(field,activeProfile),before.revision)
+        LiveTvPreferences.platformSettingsChanged()
+    }
+    /** "All settings in this group": one save for the whole group; settings that can't change are skipped. */
+    suspend fun setScopeAll(fields:List<SharingField>,scope:SharingScope) {
+        val profile=activeProfile;val account=accountIdentity()
+        val before=SharingPolicy.current
+        val todo=fields.filter {it.canCopy && before.scope(it,profile)!=scope && (scope==SharingScope.THIS_PROFILE || profile==1 || it.id in before.allProfiles)}
+        if(todo.isEmpty()) return
+        if(scope==SharingScope.ALL_PROFILES && profile!=1) {
+            SharingPolicy.save(todo.fold(before) {r,f->r.join(f,profile)},before.revision)
+            reloadActive();return
+        }
+        val values=read(profile,todo)
+        val guard={check(accountIdentity()==account && activeProfile==profile) { "The profile changed. Try again." }}
+        val all=scope==SharingScope.ALL_PROFILES
+        todo.filter {it.owner=="live"}.takeIf {it.isNotEmpty()}?.let {LiveTvPreferences.sharingWrite(profile,it,values,guard,all)}
+        todo.filter {it.owner!="live"}.takeIf {it.isNotEmpty()}?.let {SharingPlatform.write(profile,it,values,guard,all)}
+        SharingPolicy.save(todo.fold(before) {r,f->r.withScope(f,profile,scope).manage(f,profile)},before.revision)
+        reloadActive()
+    }
+    suspend fun setSyncAll(fields:List<SharingField>,on:Boolean) {
+        val profile=activeProfile;val before=SharingPolicy.current
+        val todo=fields.filter {!it.ownerManaged && it.deviceOnly==null}
+        if(todo.isEmpty()) return
+        SharingPolicy.save(todo.fold(before) {r,f->r.withSync(f,profile,on).manage(f,profile)},before.revision)
         LiveTvPreferences.platformSettingsChanged()
     }
     suspend fun apply(preview:SharingCopyPreview) {

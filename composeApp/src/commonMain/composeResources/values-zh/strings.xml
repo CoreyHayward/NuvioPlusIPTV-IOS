@@ -2730,4 +2730,12 @@
     <string name="livetv_playlist_rename_error">无法重命名此播放列表。请重试。</string>
     <string name="streams_notice_addons_retrying">插件没有响应，因此只显示 On Demand。正在重试…</string>
     <string name="streams_notice_addons_failed">插件没有响应，因此只显示 On Demand。按“刷新”重试。</string>
+    <string name="livetv_xtream_backup_hosts">备用服务器（可选，用逗号分隔）</string>
+    <string name="livetv_xtream_backup_hosts_error">最多输入五个 HTTP 或 HTTPS 服务器地址，不要包含登录信息或查询参数。</string>
+    <string name="livetv_xtream_lineup_title">频道列表</string>
+    <string name="livetv_xtream_lineup_provider">频道列表 · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">频道列表 · M3U</string>
+    <string name="livetv_xtream_lineup_url">M3U 播放列表 URL（可选）</string>
+    <string name="livetv_xtream_lineup_description">通过此 Xtream 登录播放时，使用 M3U 中的频道名称、分组和顺序。未匹配的条目将被跳过。留空则使用 Xtream 频道列表。请在“节目指南”中另行添加 XMLTV 链接。</string>
+    <string name="livetv_xtream_lineup_invalid_url">请输入有效的 HTTP 或 HTTPS 播放列表 URL。</string>
 </resources>

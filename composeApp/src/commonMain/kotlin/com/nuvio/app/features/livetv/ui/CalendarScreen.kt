@@ -57,6 +57,8 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.Chip
 import com.nuvio.app.core.ui.NuvioBottomSheetActionRow
+import com.nuvio.app.core.i18n.localizedShortMonthName
+import com.nuvio.app.core.i18n.localizedShortWeekdayName
 import com.nuvio.app.core.ui.NuvioBottomSheetDivider
 import com.nuvio.app.core.ui.NuvioModalBottomSheet
 import com.nuvio.app.core.ui.NuvioScreenHeader
@@ -117,10 +119,14 @@ import nuvio.composeapp.generated.resources.livetv_calendar_record
 import nuvio.composeapp.generated.resources.livetv_calendar_cancel_recording
 import nuvio.composeapp.generated.resources.livetv_calendar_remind
 import nuvio.composeapp.generated.resources.livetv_calendar_cancel_reminder
+import nuvio.composeapp.generated.resources.livetv_calendar_channel_gone
+import nuvio.composeapp.generated.resources.livetv_calendar_channel_unavailable
 import nuvio.composeapp.generated.resources.livetv_calendar_choose_channel
 import nuvio.composeapp.generated.resources.livetv_calendar_pick_channel
 import nuvio.composeapp.generated.resources.livetv_calendar_rec_badge
+import nuvio.composeapp.generated.resources.livetv_calendar_recording_cancelled
 import nuvio.composeapp.generated.resources.livetv_calendar_reminder_badge
+import nuvio.composeapp.generated.resources.livetv_calendar_reminder_cancelled
 import nuvio.composeapp.generated.resources.livetv_calendar_recent_empty
 import nuvio.composeapp.generated.resources.livetv_calendar_recent_tab
 import nuvio.composeapp.generated.resources.livetv_calendar_shows
@@ -132,6 +138,7 @@ import nuvio.composeapp.generated.resources.livetv_calendar_unwatched_only
 import nuvio.composeapp.generated.resources.livetv_calendar_upcoming_tab
 import nuvio.composeapp.generated.resources.livetv_calendar_watched
 import nuvio.composeapp.generated.resources.livetv_calendar_week
+import nuvio.composeapp.generated.resources.livetv_reminder_set
 import org.jetbrains.compose.resources.stringResource
 import nuvio.composeapp.generated.resources.livetv_ui_cal_always_for
 import nuvio.composeapp.generated.resources.livetv_ui_cal_always_use
@@ -144,7 +151,6 @@ private enum class CalFilter { ALL, SHOWS, MOVIES, SPORTS, ON_TV }
 private enum class CalView { LIST, WEEK, MONTH }
 
 private const val DAY_MS = 24 * 3_600_000L
-private val WEEKDAYS = listOf("Mon", "Tue", "Wed", "Thu", "Fri", "Sat", "Sun")
 
 /**
  * The Calendar: upcoming episodes of the shows in your Library and watch history, and movie
@@ -283,11 +289,11 @@ internal fun CalendarScreen(
                 CalView.WEEK -> {
                     val byDay = rememberCalendarEntriesByDay(pool)
                     // Weeks start on the day they do where you are, like Nuvio's month.
-                    val startIndex = (WEEKDAYS.indexOf(SportsDates.weekdayLabel(today)) - (firstWeekday - 1) + 7) % 7
+                    val startIndex = (SportsDates.weekdayIndex(today) - (firstWeekday - 1) + 7) % 7
                     val days = List(7) { SportsDates.dayStart(-startIndex + weekOffset * 7 + it) }
                     GridHeader(
-                        label = SportsDates.shortDayLabel(days.first()) + " " + SportsDates.monthLabel(days.first()) + " – " +
-                            SportsDates.shortDayLabel(days.last()) + " " + SportsDates.monthLabel(days.last()),
+                        label = SportsDates.shortDayLabel(days.first()) + " " + localizedShortMonthName(CivilTime.at(days.first(), LiveTvTimeZones.SYSTEM).month) + " – " +
+                            SportsDates.shortDayLabel(days.last()) + " " + localizedShortMonthName(CivilTime.at(days.last(), LiveTvTimeZones.SYSTEM).month),
                         onPrev = { weekOffset -= 1 }, onNext = { weekOffset += 1 },
                     )
                     DayStrip(days, byDay, today, selectedDay) { selectedDay = it }
@@ -302,9 +308,9 @@ internal fun CalendarScreen(
                     val first = SportsDates.localDate(y, m, 1)
                     val nextFirst = SportsDates.localDate(if (m == 12) y + 1 else y, if (m == 12) 1 else m + 1, 1)
                     val count = ((nextFirst - first + DAY_MS / 2) / DAY_MS).toInt()
-                    val lead = (WEEKDAYS.indexOf(SportsDates.weekdayLabel(first)) - (firstWeekday - 1) + 7) % 7
+                    val lead = (SportsDates.weekdayIndex(first) - (firstWeekday - 1) + 7) % 7
                     GridHeader(
-                        label = SportsDates.monthLabel(first) + " " + y,
+                        label = localizedShortMonthName(CivilTime.at(first, LiveTvTimeZones.SYSTEM).month) + " " + y,
                         onPrev = { monthOffset -= 1 }, onNext = { monthOffset += 1 },
                     )
                     MonthGrid(lead, count, first, byDay, today, selectedDay, firstWeekday) { selectedDay = it }
@@ -395,7 +401,7 @@ private fun DateBadge(day: Long, today: Long, modifier: Modifier = Modifier) {
             CivilTime.at(day, LiveTvTimeZones.SYSTEM).day.toString(), style = MaterialTheme.typography.headlineLarge,
             fontWeight = FontWeight.Bold, color = if (isToday) colors.accent else colors.textPrimary, maxLines = 1,
         )
-        Text(SportsDates.monthLabel(day).uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 1)
+        Text(localizedShortMonthName(CivilTime.at(day, LiveTvTimeZones.SYSTEM).month).uppercase(), style = MaterialTheme.typography.labelMedium, color = colors.textMuted, maxLines = 1)
     }
 }
 
@@ -459,7 +465,7 @@ private fun MonthGrid(
     Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s12), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
             repeat(7) { i ->
-                Text(WEEKDAYS[(firstWeekday - 1 + i) % 7], style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted,
+                Text(localizedShortWeekdayName((firstWeekday - 1 + i) % 7), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted,
                     textAlign = TextAlign.Center, maxLines = 1, modifier = Modifier.weight(1f))
             }
         }
@@ -608,7 +614,7 @@ private fun FollowingTab(
 ) {
     val tokens = MaterialTheme.nuvio
     val follows = following.map { it.follow }
-    val whyOf = following.associate { it.follow.id to it.why }
+    val whyOf = following.associate { it.follow.id to it.whyRes }
     var selectedId by rememberSaveable { mutableStateOf<String?>(null) }
     val selected = follows.firstOrNull { it.id == selectedId } ?: follows.firstOrNull()
     Column(modifier = Modifier.fillMaxSize()) {
@@ -635,7 +641,7 @@ private fun FollowingTab(
                                 (f.poster ?: f.background)?.let { AsyncImage(model = it, contentDescription = f.name, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
                                 // Followed for you: why ("Watching", "Library", "Your lists"); a bell otherwise.
                                 Text(
-                                    whyOf[f.id] ?: "🔔",
+                                    whyOf[f.id]?.let { stringResource(it) } ?: "🔔",
                                     style = MaterialTheme.typography.labelSmall, color = Color.White,
                                     modifier = Modifier.align(Alignment.TopStart).padding(4.dp)
                                         .clip(RoundedCornerShape(6.dp)).background(Color.Black.copy(alpha = 0.65f)).padding(horizontal = 5.dp, vertical = 1.dp),
@@ -761,13 +767,13 @@ private fun CalendarRow(e: CalendarEntry, onClick: (CalendarEntry) -> Unit, onHo
             // Premieres get Nuvio's own badge (as in Continue Watching); the other tags stay as text.
             e.tags.firstOrNull { it == CalendarTag.SERIES_PREMIERE || it == CalendarTag.SEASON_PREMIERE }?.let { p ->
                 Text(
-                    p.label, style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = Color.White,
+                    stringResource(p.labelRes), style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold, color = Color.White,
                     modifier = Modifier.padding(vertical = 2.dp).clip(RoundedCornerShape(4.dp))
                         .background(if (p == CalendarTag.SERIES_PREMIERE) com.nuvio.app.features.home.components.ContinueWatchingPremiereBadgeColor else com.nuvio.app.features.home.components.ContinueWatchingNewSeasonBadgeColor)
                         .padding(horizontal = 6.dp, vertical = 1.dp),
                 )
             }
-            val tags = e.tags.filter { it != CalendarTag.SERIES_PREMIERE && it != CalendarTag.SEASON_PREMIERE }.joinToString(" · ") { it.label }
+            val tags = e.tags.filter { it != CalendarTag.SERIES_PREMIERE && it != CalendarTag.SEASON_PREMIERE }.joinToString(" · ") { stringResource(it.labelRes) }
             val bottom = listOf(whenLine, tags).filter { it.isNotBlank() }.joinToString("  ·  ")
             if (bottom.isNotBlank()) {
                 Text(bottom, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -791,7 +797,7 @@ private fun GameRow(e: CalendarEntry, onClick: (CalendarEntry) -> Unit) {
         }
         event.copy(
             startMs = session.startMs, endMs = end, hasTime = true, state = state, subtitle = session.label,
-            status = if (state == GameState.POST) "Final" else null, note = null, progress = null,
+            status = if (state == GameState.POST) "Final" else null, statusCode = if (state == GameState.POST) "final" else null, note = null, progress = null,
             standings = if (session.race) event.standings else emptyList(),
         )
     }
@@ -816,6 +822,11 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
     val tokens = MaterialTheme.nuvio
     // Re-read the recording / reminder state after each change.
     val tick = notice
+    val recordChannelGoneText = stringResource(Res.string.livetv_calendar_channel_gone)
+    val recordingCancelledText = stringResource(Res.string.livetv_calendar_recording_cancelled)
+    val remindChannelUnavailableText = stringResource(Res.string.livetv_calendar_channel_unavailable)
+    val reminderSetText = stringResource(Res.string.livetv_reminder_set)
+    val reminderCancelledText = stringResource(Res.string.livetv_calendar_reminder_cancelled)
     val onNow = hits.firstOrNull { now in it.startMs until it.stopMs }
     val upcoming = hits.firstOrNull { it.stopMs > now }
     val isGame = e.kind == CalendarKind.GAME
@@ -840,14 +851,14 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                 NuvioBottomSheetActionRow(
                     title = stringResource(if (recording) Res.string.livetv_calendar_cancel_recording else Res.string.livetv_calendar_record) + " · " + upcoming.channelName,
                     icon = Icons.Filled.FiberManualRecord,
-                    onClick = { notice = CalendarGuide.record(e, upcoming) },
+                    onClick = { notice = CalendarGuide.record(e, upcoming, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText) },
                 )
                 if (upcoming.startMs > now) {
                     val reminded = remember(tick, upcoming) { CalendarGuide.isReminder(upcoming) }
                     NuvioBottomSheetActionRow(
                         title = stringResource(if (reminded) Res.string.livetv_calendar_cancel_reminder else Res.string.livetv_calendar_remind),
                         icon = Icons.Filled.Notifications,
-                        onClick = { notice = CalendarGuide.remind(e, upcoming) },
+                        onClick = { notice = CalendarGuide.remind(e, upcoming, channelUnavailableText = remindChannelUnavailableText, reminderSetText = reminderSetText, reminderCancelledText = reminderCancelledText) },
                     )
                 }
             }
@@ -869,7 +880,7 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                             selected = CalendarGuide.isRecording(h),
                             onClick = {
                                 if (live) close { LiveTvDeepLinks.handle(LiveTvDeepLinks.channelUrl(h.channelKey)) }
-                                else notice = CalendarGuide.record(e, h)
+                                else notice = CalendarGuide.record(e, h, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText)
                             },
                         )
                     }

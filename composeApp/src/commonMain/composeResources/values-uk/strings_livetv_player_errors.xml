@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Цей телефон не зміг відтворити зображення або звук цього каналу</string>
     <string name="livetv_error_drm">Цей канал захищений, і його не вдалося розблокувати</string>
     <string name="livetv_error_not_playing">Цей канал зараз не транслюється</string>
+    <string name="livetv_playback_zone_unknown">«%1$s» не повідомив свій часовий пояс, тому повтори можуть починатися не в той час. Виберіть його в розділі «Часовий пояс архіву» в меню плейлиста в налаштуваннях Live TV</string>
 </resources>

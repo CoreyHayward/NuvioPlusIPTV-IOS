@@ -97,6 +97,7 @@ internal fun PlayerScreenRuntime.handleLivePlaybackEnd(
     nowMs: Long? = null,
 ) {
     if (playbackKey != activePlaybackKey || generation != livePlaybackGeneration) return
+    if (isContinuousLivePlayback && credentialRefreshJob?.isActive == true) return
     if (!isContinuousLivePlayback || !shouldPlay || !autoReconnect()) {
         cancelLiveEndReconnect()
         if (snapshot.isEnded) {

@@ -59,9 +59,19 @@ import com.nuvio.app.features.livetv.sports.StandingsView
 import com.nuvio.app.features.livetv.sports.TeamInfo
 import kotlinx.coroutines.delay
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_follow
+import nuvio.composeapp.generated.resources.livetv_sports_following
 import nuvio.composeapp.generated.resources.livetv_sports_games
+import nuvio.composeapp.generated.resources.livetv_sports_no_games_ahead
 import nuvio.composeapp.generated.resources.livetv_sports_no_table
+import nuvio.composeapp.generated.resources.livetv_sports_play_in
+import nuvio.composeapp.generated.resources.livetv_sports_playoff_line
+import nuvio.composeapp.generated.resources.livetv_sports_playoffs
 import nuvio.composeapp.generated.resources.livetv_sports_table
+import nuvio.composeapp.generated.resources.livetv_sports_table_updated
+import nuvio.composeapp.generated.resources.livetv_sports_view_conference
+import nuvio.composeapp.generated.resources.livetv_sports_view_division
+import nuvio.composeapp.generated.resources.livetv_sports_view_league
 import org.jetbrains.compose.resources.stringResource
 
 /** A league's page: its table (divisions, conferences or the whole league) and its games this week. */
@@ -122,7 +132,7 @@ fun SportsLeagueScreen(
             onBack = onBack,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
             actions = {
-                Chip(label = if (followed) "Following" else "Follow", selected = followed, onClick = { repo.togglePin(leagueId) })
+                Chip(label = if (followed) stringResource(Res.string.livetv_sports_following) else stringResource(Res.string.livetv_sports_follow), selected = followed, onClick = { repo.togglePin(leagueId) })
             },
         )
         if (league != null && ((league.guideOnly && (SportsEventListings.hasSourceChoice(league) ||
@@ -141,7 +151,12 @@ fun SportsLeagueScreen(
             Chip(stringResource(Res.string.livetv_sports_games), selected = !tableSelected, onClick = { mode = "games" })
             if (tableSelected && table?.hasDivisions == true) {
                 StandingsView.entries.forEach { v ->
-                    Chip(v.name.lowercase().replaceFirstChar { it.uppercase() }, selected = view == v.name, onClick = { view = v.name })
+                    val label = when (v) {
+                        StandingsView.DIVISION -> stringResource(Res.string.livetv_sports_view_division)
+                        StandingsView.CONFERENCE -> stringResource(Res.string.livetv_sports_view_conference)
+                        StandingsView.LEAGUE -> stringResource(Res.string.livetv_sports_view_league)
+                    }
+                    Chip(label, selected = view == v.name, onClick = { view = v.name })
                 }
                 if (view != StandingsView.LEAGUE.name) table.conferences.forEach { c ->
                     Chip(Standings.shortGroupName(c), selected = (conference ?: table.conferences.first()) == c, onClick = { conference = c })
@@ -160,7 +175,7 @@ fun SportsLeagueScreen(
                 contentPadding = PaddingValues(start = NuvioTokens.Space.s16, end = NuvioTokens.Space.s16, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
                 verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
             ) {
-                if (games.isEmpty()) item { Text("No games known for the days ahead.", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(vertical = NuvioTokens.Space.s16)) }
+                if (games.isEmpty()) item { Text(stringResource(Res.string.livetv_sports_no_games_ahead), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(vertical = NuvioTokens.Space.s16)) }
                 items(games, key = { it.id }) { ev -> GameCard(ev, follows, now, use24h, settings.hideScores, channels = null) { SportsAutoplay.selectGame(ev, actions) } }
             }
         } else {
@@ -178,8 +193,8 @@ fun SportsLeagueScreen(
 @Composable
 private fun TableView(table: Standings, view: StandingsView, conference: String?, mine: Set<String>, onTeam: (StandingsRow) -> Unit) {
     val tokens = MaterialTheme.nuvio
-    val groups = table.view(view, conference)
-    val lines = table.playoffLines(view)
+    val groups = table.view(view, conference, leagueFallback = stringResource(Res.string.livetv_sports_view_league))
+    val lines = table.playoffLines(view, playoffLineLabel = stringResource(Res.string.livetv_sports_playoff_line), playoffsLabel = stringResource(Res.string.livetv_sports_playoffs), playInLabel = stringResource(Res.string.livetv_sports_play_in))
     LazyColumn(
         modifier = Modifier.fillMaxSize(),
         contentPadding = PaddingValues(start = NuvioTokens.Space.s12, end = NuvioTokens.Space.s12, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
@@ -187,7 +202,7 @@ private fun TableView(table: Standings, view: StandingsView, conference: String?
     ) {
         item(key = "meta") {
             Text(
-                listOfNotNull(table.season, table.source, "updated " + SportsDates.shortDayLabel(table.fetchedAt)).joinToString(" · "),
+                listOfNotNull(table.season, table.source, stringResource(Res.string.livetv_sports_table_updated, SportsDates.shortDayLabel(table.fetchedAt))).joinToString(" · "),
                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.padding(vertical = NuvioTokens.Space.s4),
             )
         }

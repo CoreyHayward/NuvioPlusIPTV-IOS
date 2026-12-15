@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.MatchReason
 import com.nuvio.app.features.livetv.sports.EventSource
 import com.nuvio.app.features.livetv.sports.GuideSearch
 import com.nuvio.app.features.livetv.sports.SportsCatalog
@@ -83,7 +84,7 @@ class SportsGuideTitleExclusionsTest {
         assertEquals(listOf("race"), excluded.visibleMatches(before).getValue(fixture.id).map { it.channel.key })
         assertEquals(listOf("race"), results(SportsSettings(), excluded).getValue(fixture.id).map { it.channel.key })
         val fixed = results(SportsSettings(eventChannels = mapOf(fixture.id to "studio|$now")), excluded)
-        assertEquals("Your pick", excluded.visibleMatches(fixed).getValue(fixture.id).first().how)
+        assertEquals(MatchReason.YourPick, excluded.visibleMatches(fixed).getValue(fixture.id).first().how)
     }
 
     @Test
@@ -100,12 +101,12 @@ class SportsGuideTitleExclusionsTest {
         val feed = channel("feed")
         val airing = program(shows[1])
         val picks = listOf(
-            ChannelMatch(feed, 200, "Your pick", airing, null, true),
-            ChannelMatch(feed, 95, "Channel name", airing, null, false),
-            ChannelMatch(feed, 100, "Guide: ${airing.title}", null, null, false),
-            ChannelMatch(feed, 62, "ESPN listed by ESPN", null, null, false, airing.title),
-            ChannelMatch(feed, 62, "ESPN listed by ESPN", null, null, false),
-            ChannelMatch(feed, 45, "ESPN listed by ESPN", null, null, false),
+            ChannelMatch(feed, 200, MatchReason.YourPick, airing, null, true),
+            ChannelMatch(feed, 95, MatchReason.ChannelName, airing, null, false),
+            ChannelMatch(feed, 100, MatchReason.Guide(airing.title), null, null, false),
+            ChannelMatch(feed, 62, MatchReason.ListedByEspn("ESPN"), null, null, false, airing.title),
+            ChannelMatch(feed, 62, MatchReason.ListedByEspn("ESPN"), null, null, false),
+            ChannelMatch(feed, 45, MatchReason.ListedByEspn("ESPN"), null, null, false),
         )
         val cache = mapOf("fixture" to picks)
         assertEquals(cache, none.visibleMatches(cache))

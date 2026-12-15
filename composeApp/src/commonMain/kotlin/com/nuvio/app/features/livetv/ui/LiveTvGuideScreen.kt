@@ -97,7 +97,6 @@ import com.nuvio.app.features.livetv.model.guideCoverage
 import com.nuvio.app.features.livetv.model.isGuidePlaceholder
 import com.nuvio.app.features.livetv.player.LiveTvCatchup
 import com.nuvio.app.features.livetv.record.LiveTvRecordingScheduler
-import com.nuvio.app.features.livetv.record.RecordingRules
 import com.nuvio.app.features.livetv.reminders.LiveTvReminders
 import com.nuvio.app.features.livetv.calendar.CalendarRepository
 import com.nuvio.app.features.livetv.calendar.CalendarSources
@@ -132,10 +131,14 @@ import nuvio.composeapp.generated.resources.livetv_rec_series_new_only
 import nuvio.composeapp.generated.resources.livetv_replay
 import nuvio.composeapp.generated.resources.livetv_remind_me
 import nuvio.composeapp.generated.resources.livetv_find_in_nuvio
+import nuvio.composeapp.generated.resources.livetv_fix_match
+import nuvio.composeapp.generated.resources.livetv_fix_match_guide_scope
 import nuvio.composeapp.generated.resources.livetv_find_in_nuvio_finding
 import nuvio.composeapp.generated.resources.livetv_find_in_nuvio_pick
 import nuvio.composeapp.generated.resources.livetv_reminder_set
+import nuvio.composeapp.generated.resources.livetv_ui_groups
 import nuvio.composeapp.generated.resources.livetv_watch_from_start
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private val ChannelColumnWidth = 92.dp
@@ -173,12 +176,13 @@ fun LiveTvGuideScreen(
     val renameSources = remember(playlists) { playlists.associateBy { it.id } }
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
     val allSections = state.sections.filter { it.channels.isNotEmpty() }
-    val playlistChoices = remember(allSections, playlists) {
+    val playlistGroupCounts = remember(allSections, playlists) {
         playlists.mapNotNull { p ->
             val n = allSections.count { it.group.sourceId == p.id }
-            if (n > 0) PlaylistChoice(p.id, p.name, if (n == 1) "1 group" else "$n groups") else null
+            if (n > 0) p to n else null
         }
     }
+    val playlistChoices = playlistGroupCounts.map { (p, n) -> PlaylistChoice(p.id, p.name, pluralStringResource(Res.plurals.livetv_ui_groups, n, n)) }
     val playlistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
     // Playlists with nothing in the guide because they're hidden: shown dimmed in the menu (not ones whose groups are only locked).
     val hiddenPlaylists = rememberHiddenPlaylists(playlists, remember(state.sections) { state.sections.mapNotNullTo(HashSet()) { it.group.sourceId } })
@@ -458,7 +462,7 @@ fun LiveTvGuideScreen(
                 PlaylistDropdown(
                     choices = playlistChoices,
                     selectedId = playlistId,
-                    allDetail = allSections.count { it.group.sourceId != null }.let { if (it == 1) "1 group" else "$it groups" },
+                    allDetail = allSections.count { it.group.sourceId != null }.let { pluralStringResource(Res.plurals.livetv_ui_groups, it, it) },
                     onSelect = PlaylistFilter::select,
                     compact = true,
                     hidden = hiddenPlaylists,
@@ -654,7 +658,7 @@ private fun GuideRow(
                                     Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
                                 }
                                 Text(
-                                    text = com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title),
+                                    text = localizedGuideTitle(p.title),
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = tokens.colors.textPrimary,
                                     fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium,
@@ -860,7 +864,7 @@ private fun GuideShowResults(
                     ChannelLogo(channel, width = 56.dp, height = 36.dp)
                     Column(modifier = Modifier.weight(1f)) {
                         Text(
-                            com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title),
+                            localizedGuideTitle(p.title),
                             style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary,
                             fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis,
                         )
@@ -918,6 +922,9 @@ internal fun ProgramDetailsDialog(
     val findable = !fromSchedule && onOpenTitle != null && NuvioTitleFind.canLookUp(program, channel.name)
     var finding by remember(program) { mutableStateOf(false) }
     var pickFor by remember(program) { mutableStateOf<EpgProgram?>(null) }
+    /** Fix match open for this show: the pick is saved and used by Find in Nuvio (and Recordings). */
+    var fixFor by remember(program) { mutableStateOf<EpgProgram?>(null) }
+    val fixes by com.nuvio.app.features.livetv.data.TitleMatchFixes.fixes.collectAsStateWithLifecycle()
     val findScope = rememberCoroutineScope()
     fun openPick(c: com.nuvio.app.features.livetv.data.TitleMatchFixes.Candidate) {
         onOpenTitle?.invoke(if (c.series) "series" else "movie", c.tmdbId, c.name)
@@ -937,7 +944,7 @@ internal fun ProgramDetailsDialog(
     // Record: a show still to come or on now; a past show too when the channel keeps it in catch-up.
     val recordable = !fromSchedule && !LiveTvRepository.isPlaceholderTitle(program.title) &&
         (program.stopMs > now || LiveTvCatchup.isReplayable(channel, program, now))
-    DialogSurface(onDismissRequest = onDismiss, title = com.nuvio.app.features.livetv.model.guideTitleWithSub(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(full.title), full.subTitle)) {
+    DialogSurface(onDismissRequest = onDismiss, title = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitle(full.title), full.subTitle)) {
         Text(
             text = channel.name + "  ·  " + formatClock(full.startMs) + " – " + formatClock(full.stopMs) + (full.episode?.let { "  ·  $it" } ?: ""),
             style = MaterialTheme.typography.bodyMedium,
@@ -968,6 +975,12 @@ internal fun ProgramDetailsDialog(
                             if (match != null) openPick(match) else pickFor = full
                         }
                     },
+                )
+                // Find in Nuvio opens a different title with the same name: pick the right one.
+                if (findable) Chip(
+                    label = stringResource(Res.string.livetv_fix_match),
+                    selected = com.nuvio.app.features.livetv.data.TitleMatchFixes.recordingKey(full.title) in fixes,
+                    onClick = { fixFor = full },
                 )
                 calendarBell?.let { CalendarLiveBellChip(it) }
                 if (upcoming) {
@@ -1021,7 +1034,7 @@ internal fun ProgramDetailsDialog(
             val series = NuvioTitleFind.seriesHint(p)
             FixMatchSheet(
                 title = channel.name,
-                scopeNote = RecordingRules.shownTitle(p.title),
+                scopeNote = localizedGuideTitle(p.title),
                 key = "",
                 initialQuery = NuvioTitleFind.queryOf(p, series),
                 initialSeries = series,
@@ -1029,6 +1042,18 @@ internal fun ProgramDetailsDialog(
                 onDismiss = { pickFor = null },
                 heading = stringResource(Res.string.livetv_find_in_nuvio_pick),
                 onPicked = { c -> pickFor = null; openPick(c) },
+            )
+        }
+        fixFor?.let { p ->
+            val series = NuvioTitleFind.seriesHint(p)
+            FixMatchSheet(
+                title = localizedGuideTitle(p.title),
+                scopeNote = stringResource(Res.string.livetv_fix_match_guide_scope),
+                key = com.nuvio.app.features.livetv.data.TitleMatchFixes.recordingKey(p.title),
+                initialQuery = NuvioTitleFind.queryOf(p, series),
+                initialSeries = series,
+                initialYear = NuvioTitleFind.yearOf(p, series),
+                onDismiss = { fixFor = null },
             )
         }
         DialogButtons {

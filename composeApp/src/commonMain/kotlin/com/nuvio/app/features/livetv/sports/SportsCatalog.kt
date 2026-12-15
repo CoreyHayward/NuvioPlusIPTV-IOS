@@ -4,6 +4,14 @@ import kotlin.concurrent.Volatile
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_country_ca
+import nuvio.composeapp.generated.resources.livetv_country_gb
+import nuvio.composeapp.generated.resources.livetv_country_ie
+import nuvio.composeapp.generated.resources.livetv_country_us
+import nuvio.composeapp.generated.resources.livetv_sports_region_australia_nz
+import nuvio.composeapp.generated.resources.livetv_sports_region_other
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Every league and sport the Sports page knows. ESPN's free feed covers most of them (scores,
@@ -504,16 +512,16 @@ object SportsCatalog {
 
     fun regionOf(s: SportsSettings): String = s.region.ifBlank { deviceRegion() }
 
-    val regions: List<Pair<String, String>> = listOf(
-        "US" to "United States",
-        "UK" to "United Kingdom",
-        "IE" to "Ireland",
-        "CA" to "Canada",
-        "AU" to "Australia & New Zealand",
-        "OTHER" to "Somewhere else"
+    val regions: List<Pair<String, StringResource>> = listOf(
+        "US" to Res.string.livetv_country_us,
+        "UK" to Res.string.livetv_country_gb,
+        "IE" to Res.string.livetv_country_ie,
+        "CA" to Res.string.livetv_country_ca,
+        "AU" to Res.string.livetv_sports_region_australia_nz,
+        "OTHER" to Res.string.livetv_sports_region_other
     )
 
-    fun regionName(code: String): String = regions.firstOrNull { it.first == code }?.second ?: code
+    fun regionName(code: String): StringResource = regions.firstOrNull { it.first == code }?.second ?: Res.string.livetv_sports_region_other
 
     /**
      * In All Events: the region's leagues, with your own choices from the Leagues dialog applied
@@ -562,7 +570,24 @@ object SportsCatalog {
             "CA" -> listOf(Sport.HOCKEY, Sport.AMERICAN_FOOTBALL, Sport.BASKETBALL, Sport.BASEBALL)
             else -> listOf(Sport.AMERICAN_FOOTBALL, Sport.BASKETBALL, Sport.BASEBALL, Sport.HOCKEY, Sport.FOOTBALL)
         }
-        return all.sortedBy { l -> first.indexOf(l.sport).let { if (it < 0) 100 + l.sport.ordinal else it } }
+        // Inside each sport, the leagues you moved (Edit League List) come in your order; the rest keep theirs after them.
+        val mine = s.leagueOrder.withIndex().associate { (i, id) -> id to i }
+        return all.sortedWith(compareBy(
+            { l: League -> first.indexOf(l.sport).let { if (it < 0) 100 + l.sport.ordinal else it } },
+            { l: League -> mine[l.id] ?: Int.MAX_VALUE },
+        ))
+    }
+
+    /** Moves [league] one place up ([by] -1) or down (+1) among its sport's leagues, saving that sport's whole order. */
+    fun moveLeague(league: League, by: Int, s: SportsSettings): SportsSettings {
+        val list = ordered(s).filter { it.sport == league.sport }
+        val ids = list.map { it.id }.toMutableList()
+        val i = ids.indexOf(league.id)
+        val j = i + by
+        if (i < 0 || j !in ids.indices) return s
+        ids.add(j, ids.removeAt(i))
+        val sport = ids.toSet()
+        return s.copy(leagueOrder = s.leagueOrder.filter { it !in sport } + ids)
     }
 
     /** The sports in the region's order. */
@@ -600,8 +625,44 @@ object SportsCatalog {
             .replace(Regex("\\s+"), " ").trim()
 
     fun norm(s: String): String {
-        val plain = SportsPlatform.foldAccents(plainSmall(s))
+        val plain = SportsPlatform.foldAccents(plainSmall(joinInitials(s)))
         return " " + plain.lowercase().replace("&", " and ").replace(NOT_WORD, " ").trim().replace(SPACES, " ") + " "
+    }
+
+    /**
+     * [s] with letters written with dots between them joined up ("N.E.C." -> "NEC", "U.S.A." ->
+     * "USA"), so they match the plain spelling. Only runs of two or more single letters, each with a
+     * dot after it (the last dot may be left off); "St. Louis" or "A. Smith" stay as they are.
+     */
+    internal fun joinInitials(s: String): String {
+        if ('.' !in s) return s
+        val n = s.length
+        var sb: StringBuilder? = null
+        var i = 0
+        while (i < n) {
+            val c = s[i]
+            if (c.isLetter() && (i == 0 || !s[i - 1].isLetterOrDigit())) {
+                var j = i
+                var last = i
+                var count = 0
+                while (j < n && s[j].isLetter() && (j + 1 == n || !s[j + 1].isLetterOrDigit())) {
+                    count++
+                    last = j
+                    if (j + 2 < n && s[j + 1] == '.' && s[j + 2].isLetter()) j += 2 else break
+                }
+                j = last
+                if (count >= 2) {
+                    val out = sb ?: StringBuilder(n).appendRange(s, 0, i).also { sb = it }
+                    var k = i
+                    while (k <= j) { out.append(s[k]); k += 2 }
+                    i = j + 1
+                    continue
+                }
+            }
+            sb?.append(c)
+            i++
+        }
+        return sb?.toString() ?: s
     }
 
     /**

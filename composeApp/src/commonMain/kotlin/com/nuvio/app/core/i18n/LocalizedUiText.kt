@@ -38,6 +38,19 @@ import nuvio.composeapp.generated.resources.date_month_short_may
 import nuvio.composeapp.generated.resources.date_month_short_nov
 import nuvio.composeapp.generated.resources.date_month_short_oct
 import nuvio.composeapp.generated.resources.date_month_short_sep
+import nuvio.composeapp.generated.resources.livetv_weekday_fri
+import nuvio.composeapp.generated.resources.livetv_weekday_mon
+import nuvio.composeapp.generated.resources.livetv_weekday_monday
+import nuvio.composeapp.generated.resources.livetv_weekday_sat
+import nuvio.composeapp.generated.resources.livetv_weekday_saturday
+import nuvio.composeapp.generated.resources.livetv_weekday_sun
+import nuvio.composeapp.generated.resources.livetv_weekday_sunday
+import nuvio.composeapp.generated.resources.livetv_weekday_thu
+import nuvio.composeapp.generated.resources.livetv_weekday_thursday
+import nuvio.composeapp.generated.resources.livetv_weekday_tue
+import nuvio.composeapp.generated.resources.livetv_weekday_tuesday
+import nuvio.composeapp.generated.resources.livetv_weekday_wed
+import nuvio.composeapp.generated.resources.livetv_weekday_wednesday
 import nuvio.composeapp.generated.resources.media_anime
 import nuvio.composeapp.generated.resources.media_channels
 import nuvio.composeapp.generated.resources.media_movie
@@ -167,6 +180,36 @@ fun localizedShortMonthName(month: Int): String =
         11 -> resourceString("Nov") { getString(Res.string.date_month_short_nov) }
         12 -> resourceString("Dec") { getString(Res.string.date_month_short_dec) }
         else -> month.toString()
+    }
+
+/**
+ * Localized 3-letter weekday name, 0 = Monday … 6 = Sunday (the SportsDates order, and the
+ * recording rules' Sunday = 1 … Saturday = 7 shifted by 5). Reuses the livetv_weekday_* keys
+ * the Calendar already used.
+ */
+fun localizedShortWeekdayName(weekday: Int): String =
+    when (weekday) {
+        0 -> resourceString("Mon") { getString(Res.string.livetv_weekday_mon) }
+        1 -> resourceString("Tue") { getString(Res.string.livetv_weekday_tue) }
+        2 -> resourceString("Wed") { getString(Res.string.livetv_weekday_wed) }
+        3 -> resourceString("Thu") { getString(Res.string.livetv_weekday_thu) }
+        4 -> resourceString("Fri") { getString(Res.string.livetv_weekday_fri) }
+        5 -> resourceString("Sat") { getString(Res.string.livetv_weekday_sat) }
+        6 -> resourceString("Sun") { getString(Res.string.livetv_weekday_sun) }
+        else -> ""
+    }
+
+/** Localized full weekday name, 0 = Monday … 6 = Sunday. */
+fun localizedWeekdayName(weekday: Int): String =
+    when (weekday) {
+        0 -> resourceString("Monday") { getString(Res.string.livetv_weekday_monday) }
+        1 -> resourceString("Tuesday") { getString(Res.string.livetv_weekday_tuesday) }
+        2 -> resourceString("Wednesday") { getString(Res.string.livetv_weekday_wednesday) }
+        3 -> resourceString("Thursday") { getString(Res.string.livetv_weekday_thursday) }
+        4 -> resourceString("Friday") { getString(Res.string.livetv_weekday_friday) }
+        5 -> resourceString("Saturday") { getString(Res.string.livetv_weekday_saturday) }
+        6 -> resourceString("Sunday") { getString(Res.string.livetv_weekday_sunday) }
+        else -> ""
     }
 
 fun localizedNoSubtitleLinesFound(): String =

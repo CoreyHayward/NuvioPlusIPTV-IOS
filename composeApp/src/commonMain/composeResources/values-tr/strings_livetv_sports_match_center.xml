@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">Kart</string>
     <string name="livetv_sports_match_incident_injury">Sakatlık</string>
     <string name="livetv_sports_match_incident_tactical_change">Taktik değişiklik</string>
+    <string name="livetv_sports_match_team_stats">Takım istatistikleri</string>
+    <string name="livetv_sports_match_form">Form</string>
+    <string name="livetv_sports_match_earlier_meetings">Önceki karşılaşmalar</string>
+    <string name="livetv_sports_match_chances">Şanslar</string>
+    <string name="livetv_sports_match_win_probability">Kazanma olasılığı</string>
+    <string name="livetv_sports_match_info">Maç bilgisi</string>
+    <string name="livetv_sports_match_venue">Mekân</string>
+    <string name="livetv_sports_match_weather">Hava durumu</string>
+    <string name="livetv_sports_match_referee">Hakem</string>
+    <string name="livetv_sports_match_attendance">Seyirci sayısı</string>
+    <string name="livetv_sports_match_draw">Beraberlik</string>
 </resources>
