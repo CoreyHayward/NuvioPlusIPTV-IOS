@@ -502,7 +502,6 @@ import nuvio.composeapp.generated.resources.livetv_parental_locked_count
 import nuvio.composeapp.generated.resources.livetv_parental_channel_groups
 import nuvio.composeapp.generated.resources.livetv_parental_vod_groups
 import nuvio.composeapp.generated.resources.action_close
-import nuvio.composeapp.generated.resources.action_save
 import nuvio.composeapp.generated.resources.livetv_sports_show
 import nuvio.composeapp.generated.resources.livetv_sports_show_description
 import nuvio.composeapp.generated.resources.livetv_sports_best_channel_first

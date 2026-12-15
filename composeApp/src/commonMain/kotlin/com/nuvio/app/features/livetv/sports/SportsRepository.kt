@@ -706,37 +706,6 @@ internal object SportsRepository {
         scope.launch { runCatching { matchLoop() } }
     }
 
-    /** A Home Sports row is shown (or a reminder woke the app): every league's saved scores are wanted now. */
-    fun wantAllSavedScores() { otherLeaguesWanted.value = true }
-
-    private val otherLeaguesWanted = MutableStateFlow(false)
-
-    private suspend fun awaitOtherLeaguesWanted() {
-        val t0 = LiveTvClock.nowMs()
-        while (viewers.value == 0 && !otherLeaguesWanted.value && !followedGameOn() && SportsLive.picked.value == null &&
-            !com.nuvio.app.features.livetv.AppSettled.settledFor(OTHER_LEAGUES_AFTER_HOME, OTHER_LEAGUES_FALLBACK)
-        ) {
-            withTimeoutOrNull(1_000) { combine(viewers, otherLeaguesWanted) { v, w -> v > 0 || w }.first { it } }
-        }
-        val waited = LiveTvClock.nowMs() - t0
-        if (waited > 1_000) LiveTvLoadReport.add("Sports: other leagues' saved scores read ${waited / 1000} s after start-up")
-    }
-
-    /** A team you follow (with Scoring Alerts) or a game you asked alerts for is about to start or playing. */
-    private fun followedGameOn(): Boolean {
-        val f = follows.value
-        val alerts = settings.value.scoringAlerts && f.teams.isNotEmpty()
-        val picked = f.alertGames.mapTo(HashSet()) { it.eventId }
-        if (!alerts && picked.isEmpty()) return false
-        val now = LiveTvClock.nowMs()
-        return (leagueData.value.values + weekData.value.values).any { d ->
-            d.events.any { ev ->
-                ev.hasTime && ev.state != GameState.POST && now >= ev.startMs - 5 * MINUTE && now < ev.startMs + 4 * HOUR &&
-                    (ev.id in picked || (alerts && ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) }))
-            }
-        }
-    }
-
     /** The Sports page (or a game) is on screen: keep scores fresh. */
     fun setViewing(on: Boolean) {
         viewers.update { (it + if (on) 1 else -1).coerceAtLeast(0) }

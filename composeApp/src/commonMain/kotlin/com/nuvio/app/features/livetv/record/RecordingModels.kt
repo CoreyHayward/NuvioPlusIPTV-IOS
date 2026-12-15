@@ -28,7 +28,7 @@ enum class RecordingStatus { RECORDING, DONE, FAILED }
  * try can help never depends on the (translated) wording. Old records have no code; callers fall
  * back to matching the stored English words.
  */
-internal enum class RecordingProblemCode(val code: String) {
+enum class RecordingProblemCode(val code: String) {
     /** No room left to save to: a later try can't fix it by itself. */
     STORAGE("storage"),
     /** No connection at all: the provider wasn't reached. */

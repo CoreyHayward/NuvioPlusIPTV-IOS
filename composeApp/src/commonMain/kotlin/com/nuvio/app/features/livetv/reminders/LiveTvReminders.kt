@@ -32,9 +32,7 @@ import nuvio.composeapp.generated.resources.livetv_reminder_starting_in_minutes
 import nuvio.composeapp.generated.resources.livetv_reminder_starting_now
 import org.jetbrains.compose.resources.getString
 import kotlin.concurrent.Volatile
-import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.settings_notifications_permission_disabled
-import org.jetbrains.compose.resources.getString
 
 /**
  * "Remind me" on a show in the guide. The reminders themselves live in Live TV's preferences

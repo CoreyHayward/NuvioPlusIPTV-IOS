@@ -773,7 +773,13 @@ private fun CalendarRow(e: CalendarEntry, onClick: (CalendarEntry) -> Unit, onHo
                         .padding(horizontal = 6.dp, vertical = 1.dp),
                 )
             }
-            val tags = e.tags.filter { it != CalendarTag.SERIES_PREMIERE && it != CalendarTag.SEASON_PREMIERE }.joinToString(" · ") { stringResource(it.labelRes) }
+            val tagLabels = mutableListOf<String>()
+            for (tag in e.tags) {
+                if (tag != CalendarTag.SERIES_PREMIERE && tag != CalendarTag.SEASON_PREMIERE) {
+                    tagLabels += stringResource(tag.labelRes)
+                }
+            }
+            val tags = tagLabels.joinToString(" · ")
             val bottom = listOf(whenLine, tags).filter { it.isNotBlank() }.joinToString("  ·  ")
             if (bottom.isNotBlank()) {
                 Text(bottom, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)

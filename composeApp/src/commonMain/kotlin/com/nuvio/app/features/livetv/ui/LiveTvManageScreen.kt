@@ -72,6 +72,8 @@ import nuvio.composeapp.generated.resources.livetv_manage_show_all_in_group
 import nuvio.composeapp.generated.resources.livetv_manage_your_group
 import nuvio.composeapp.generated.resources.livetv_rename_hint
 import nuvio.composeapp.generated.resources.livetv_ui_channels_n
+import nuvio.composeapp.generated.resources.home_rows_pick_favorites
+import nuvio.composeapp.generated.resources.home_rows_pick_recent
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
@@ -98,15 +100,17 @@ fun LiveTvManageScreen(
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
+    val favoritesTitle = stringResource(Res.string.home_rows_pick_favorites)
+    val recentTitle = stringResource(Res.string.home_rows_pick_recent)
     // Everything, hidden and locked included: that's what's being managed.
-    val all = remember(channels, user, settings, playlists) {
+    val all = remember(channels, user, settings, playlists, favoritesTitle, recentTitle) {
         LiveTvViewState.build(
             channels,
             user.copy(hiddenChannels = emptySet(), hiddenGroups = emptySet()),
             settings.copy(parentalPin = "", showFavoritesGroup = true, showRecentGroup = false),
             playlists.any { it.liveEnabled },
-            favoritesTitle = stringResource(Res.string.home_rows_pick_favorites),
-            recentTitle = stringResource(Res.string.home_rows_pick_recent),
+            favoritesTitle = favoritesTitle,
+            recentTitle = recentTitle,
         )
     }
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {

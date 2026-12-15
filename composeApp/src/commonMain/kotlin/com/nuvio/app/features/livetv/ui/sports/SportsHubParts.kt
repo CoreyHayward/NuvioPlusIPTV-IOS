@@ -97,6 +97,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_more_channels
 import nuvio.composeapp.generated.resources.livetv_sports_not_on_channels
 import nuvio.composeapp.generated.resources.livetv_sports_on_now
 import nuvio.composeapp.generated.resources.livetv_sports_hub_search_hint
+import nuvio.composeapp.generated.resources.livetv_sports_open_name
 import nuvio.composeapp.generated.resources.livetv_sports_standings_league
 import nuvio.composeapp.generated.resources.livetv_sports_table_team
 import nuvio.composeapp.generated.resources.livetv_sports_table_top4_note
@@ -479,7 +480,8 @@ internal fun LeagueTablePreview(league: League, follows: SportsFollows, hideScor
     val tables by repo.standings.collectAsStateWithLifecycle()
     LaunchedEffect(league.id) { runCatching { repo.standings(league.id) } }
     val table = tables[league.id] ?: return
-    val rows = remember(table, follows) { previewRows(table, follows, stringResource(Res.string.livetv_sports_standings_league)) }
+    val leagueLabel = stringResource(Res.string.livetv_sports_standings_league)
+    val rows = remember(table, follows, leagueLabel) { previewRows(table, follows, leagueLabel) }
     if (rows.isEmpty()) return
     val columns = remember(table) { previewColumns(table) }
     Column(

@@ -220,12 +220,15 @@ fun SportsScreen(
     var showTeamPicker by remember { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val findingHighlightsText = stringResource(Res.string.livetv_sports_finding_highlights)
+    val noHighlightsText = stringResource(Res.string.livetv_sports_no_highlights_yet)
+    val cantPlayHighlightsText = stringResource(Res.string.livetv_sports_video_cant_play_now)
     val onHighlights: (SportsEvent) -> Unit = { ev ->
         playGameHighlights(
             ev, actions, scope,
-            findingText = stringResource(Res.string.livetv_sports_finding_highlights),
-            noHighlightsText = stringResource(Res.string.livetv_sports_no_highlights_yet),
-            cantPlayText = stringResource(Res.string.livetv_sports_video_cant_play_now),
+            findingText = findingHighlightsText,
+            noHighlightsText = noHighlightsText,
+            cantPlayText = cantPlayHighlightsText,
         )
     }
 
@@ -454,7 +457,8 @@ private fun MySportsRowHeader(
         team != null -> {
             val info = team.toTeamInfo()
             val found = tables[team.leagueId]?.find(team.teamId)?.second
-            val place = tables[team.leagueId]?.placeText(team.teamId) { o, w -> stringResource(Res.string.livetv_sports_place_in, o, w) }
+            val placeParts = tables[team.leagueId]?.placeParts(team.teamId)
+            val place = if (placeParts == null) null else stringResource(Res.string.livetv_sports_place_in, placeParts.first, placeParts.second)
             val form = found?.form?.takeLast(5)?.uppercase()?.toList()?.joinToString(" ")?.takeIf { it.isNotBlank() }
             Row(
                 modifier = Modifier
@@ -642,7 +646,7 @@ private fun AllEventsTab(
             ) {
                 item { Chip(stringResource(Res.string.livetv_ui_all), selected = sportFilter == null, onClick = { sportFilter = null; leaguePick = null }) }
                 items(sports, key = { it.name }) { s ->
-                    Chip(s.icon + " " + s.label, selected = sportFilter == s.name, onClick = {
+                    Chip(s.icon + " " + stringResource(s.labelRes), selected = sportFilter == s.name, onClick = {
                         if (sportFilter != s.name) leaguePick = null
                         sportFilter = s.name
                     })
@@ -679,16 +683,19 @@ private fun AllEventsTab(
         ) {
             if (pickedLeague != null) {
                 // ---- one league picked: its games (or its next match day), with its table
-                val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
                 if (ready != null && page.nextDay != null) {
                     item(key = "next-day") {
+                        val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
                         NextMatchDayNote(
                             stringResource(Res.string.livetv_sports_no_league_games_day, pickedLeague.name, dayName),
                             stringResource(Res.string.livetv_sports_next_match_day, SportsDates.dayLabel(repo.dayStart(page.nextDay) + 12 * 3_600_000L)),
                         )
                     }
                 } else if (ready != null && page.noneAhead) {
-                    item(key = "none-ahead") { NextMatchDayNote(stringResource(Res.string.livetv_sports_no_league_games_ahead, pickedLeague.name, dayName), null) }
+                    item(key = "none-ahead") {
+                        val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
+                        NextMatchDayNote(stringResource(Res.string.livetv_sports_no_league_games_ahead, pickedLeague.name, dayName), null)
+                    }
                 }
                 item(key = "table") { LeagueTablePreview(pickedLeague, follows, settings.hideScores) { actions.onOpenLeague(pickedLeague) } }
                 if (all.isNotEmpty()) {

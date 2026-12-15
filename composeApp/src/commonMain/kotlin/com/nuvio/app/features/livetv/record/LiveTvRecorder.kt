@@ -746,6 +746,7 @@ internal object LiveTvRecorder {
                         discardFile = false
                         var lastSave = 0L
                         val before = if (append) RecordingPlatform.fileSize(path) else 0L
+                        val storageRanOutMessage = getString(Res.string.livetv_rec_problem_storage_ran_out)
                         var got = 0L
                         RecordingPlatform.download(url, hdrs, path, append, shouldStop = { stopping(rec.id) || LiveTvClock.nowMs() >= currentStop(rec.id) }, mediaPolicy = mediaPolicy) { total ->
                             got = total - before
@@ -755,7 +756,7 @@ internal object LiveTvRecorder {
                                 val secs = (recordedMs + (now - segmentStart)) / 1000.0
                                 rec = progress(rec, secs, RecordingPlatform.dirSize(rec.dir))
                                 if (!ensureSpace(protect = rec.id)) {
-                                    problem = getString(Res.string.livetv_rec_problem_storage_ran_out)
+                                    problem = storageRanOutMessage
                                     problemCode = RecordingProblemCode.STORAGE
                                     synchronized(lock) { stopRequested += rec.id }
                                 }

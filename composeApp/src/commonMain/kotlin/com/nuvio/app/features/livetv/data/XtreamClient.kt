@@ -466,7 +466,7 @@ internal class XtreamClient(
         internal val xtreamLink = Regex("""^(https?://[^?#\s]+?)/(?:live/)?([^/]+)/([^/]+)/(\d+)(\.[a-z0-9]+)?(\?.*)?$""", RegexOption.IGNORE_CASE)
 
         /** Plain-English reasons for the HTTP errors people actually hit. */
-        fun httpError(code: Int): String = when (code) {
+        suspend fun httpError(code: Int): String = when (code) {
             401, 403 -> getString(Res.string.livetv_repository_http_refused, code)
             404 -> getString(Res.string.livetv_repository_http_not_found)
             429 -> getString(Res.string.livetv_repository_http_too_many)

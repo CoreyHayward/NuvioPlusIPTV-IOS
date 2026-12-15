@@ -175,8 +175,9 @@ internal fun startLabel(ev: SportsEvent, use24h: Boolean): String = when {
 /** What the corner of a card says: the game clock, "Started 1:00", "Final", or the start time. */
 @Composable
 internal fun cornerStatus(ev: SportsEvent, use24h: Boolean, hideScores: Boolean): String = when (ev.state) {
-    GameState.LIVE -> if (!hideScores && ev.displayStatus() != null && ev.source != EventSource.GUIDE && ev.hasScore) ev.displayStatus()
-    else stringResource(Res.string.livetv_sports_started_at, clockText(ev.startMs, use24h))
+    GameState.LIVE -> if (!hideScores && ev.displayStatus() != null && ev.source != EventSource.GUIDE && ev.hasScore) {
+        ev.displayStatus() ?: stringResource(Res.string.livetv_sports_live)
+    } else stringResource(Res.string.livetv_sports_started_at, clockText(ev.startMs, use24h))
     GameState.POST -> if (ev.source == EventSource.GUIDE) stringResource(Res.string.livetv_sports_ended) else (ev.displayStatus() ?: stringResource(Res.string.livetv_sports_final))
     GameState.OFF -> ev.displayStatus() ?: stringResource(Res.string.iptv_sports_postponed)
     GameState.PRE -> startLabel(ev, use24h)
@@ -244,20 +245,22 @@ internal fun whenLabel(ev: SportsEvent, now: Long, use24h: Boolean, hideScores: 
  * stored English text shows, as it always did (old cached games, clocks like "72'").
  */
 @Composable
-internal fun SportsEvent.displayStatus(): String? = statusText { res, args -> stringResource(res, *args) }
+internal fun SportsEvent.displayStatus(): String? =
+    statusResource()?.let { (resource, args) -> stringResource(resource, *args) } ?: status
 
 /** [displayStatus] for code that is not inside a composable (a notification, a toast). */
-internal suspend fun SportsEvent.displayStatusText(): String? = statusText { res, args -> getString(res, *args) }
+internal suspend fun SportsEvent.displayStatusText(): String? =
+    statusResource()?.let { (resource, args) -> getString(resource, *args) } ?: status
 
-private fun SportsEvent.statusText(resolve: (StringResource, Array<out Any>) -> String): String? = when (statusCode) {
-    "final", "ft" -> resolve(Res.string.livetv_sports_final, emptyArray())
-    "live" -> resolve(Res.string.livetv_sports_live, emptyArray())
-    "postponed" -> resolve(Res.string.iptv_sports_postponed, emptyArray())
-    "halftime" -> resolve(Res.string.livetv_sports_half_time, emptyArray())
-    "half1" -> resolve(Res.string.livetv_sports_first_half, emptyArray())
-    "half2" -> resolve(Res.string.livetv_sports_second_half, emptyArray())
-    "ended" -> resolve(Res.string.livetv_sports_ended, emptyArray())
-    else -> status
+private fun SportsEvent.statusResource(): Pair<StringResource, Array<out Any>>? = when (statusCode) {
+    "final", "ft" -> Res.string.livetv_sports_final to emptyArray<Any>()
+    "live" -> Res.string.livetv_sports_live to emptyArray<Any>()
+    "postponed" -> Res.string.iptv_sports_postponed to emptyArray<Any>()
+    "halftime" -> Res.string.livetv_sports_half_time to emptyArray<Any>()
+    "half1" -> Res.string.livetv_sports_first_half to emptyArray<Any>()
+    "half2" -> Res.string.livetv_sports_second_half to emptyArray<Any>()
+    "ended" -> Res.string.livetv_sports_ended to emptyArray<Any>()
+    else -> null
 }
 
 /**
@@ -266,23 +269,25 @@ private fun SportsEvent.statusText(resolve: (StringResource, Array<out Any>) -> 
  * Race …" from the race session's start). Without a code the stored English text shows.
  */
 @Composable
-internal fun SportsEvent.displayNote(): String? = noteText { res, args -> stringResource(res, *args) }
+internal fun SportsEvent.displayNote(): String? =
+    noteResource()?.let { (resource, args) -> stringResource(resource, *args) } ?: note
 
 /** [displayNote] for code that is not inside a composable. */
-internal suspend fun SportsEvent.displayNoteText(): String? = noteText { res, args -> getString(res, *args) }
+internal suspend fun SportsEvent.displayNoteText(): String? =
+    noteResource()?.let { (resource, args) -> getString(resource, *args) } ?: note
 
-private fun SportsEvent.noteText(resolve: (StringResource, Array<out Any>) -> String): String? = when (noteCode) {
-    "tbc" -> resolve(Res.string.livetv_sports_time_to_be_confirmed, emptyArray())
-    "starts_today" -> resolve(Res.string.livetv_sports_starts_today, emptyArray())
-    "until" -> endMs?.let { resolve(Res.string.livetv_sports_until_date, arrayOf(SportsDates.dayLabel(it))) } ?: note
-    "race" -> resolve(Res.string.livetv_sports_race, emptyArray())
-    "race_live" -> resolve(Res.string.livetv_sports_race_live, emptyArray())
-    "race_session_live" -> noteArg?.let { resolve(Res.string.livetv_sports_session_live, arrayOf(it)) } ?: note
+private fun SportsEvent.noteResource(): Pair<StringResource, Array<out Any>>? = when (noteCode) {
+    "tbc" -> Res.string.livetv_sports_time_to_be_confirmed to emptyArray<Any>()
+    "starts_today" -> Res.string.livetv_sports_starts_today to emptyArray<Any>()
+    "until" -> endMs?.let { Res.string.livetv_sports_until_date to arrayOf(SportsDates.dayLabel(it)) }
+    "race" -> Res.string.livetv_sports_race to emptyArray<Any>()
+    "race_live" -> Res.string.livetv_sports_race_live to emptyArray<Any>()
+    "race_session_live" -> noteArg?.let { Res.string.livetv_sports_session_live to arrayOf(it) }
     "race_next" -> {
         val day = sessions.lastOrNull { it.race }?.let { SportsDates.weekdayName(it.startMs) }
-        if (noteArg != null && day != null) resolve(Res.string.livetv_sports_race_next, arrayOf(noteArg, day)) else note
+        if (noteArg != null && day != null) Res.string.livetv_sports_race_next to arrayOf(noteArg, day) else null
     }
-    else -> note
+    else -> null
 }
 
 /**

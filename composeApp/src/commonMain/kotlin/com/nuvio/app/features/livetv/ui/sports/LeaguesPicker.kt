@@ -55,13 +55,10 @@ import nuvio.composeapp.generated.resources.livetv_sports_on_all_events
 import nuvio.composeapp.generated.resources.livetv_sports_search_leagues
 import nuvio.composeapp.generated.resources.livetv_sports_showing_leagues
 import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResourcesCatalog
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsFollows
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.SportsSettings
-import com.nuvio.app.features.livetv.sports.Sport
-import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_sports_leagues_all_off
 import nuvio.composeapp.generated.resources.livetv_sports_leagues_all_on
 import nuvio.composeapp.generated.resources.livetv_source_move_down
@@ -113,7 +110,8 @@ internal fun LeaguesSheet(onDismiss: () -> Unit) {
     val onWhenOpened = remember { repo.activeLeagues(settings, follows).mapTo(HashSet()) { it.id } }
     val query = filter.trim()
     // Resolved in the composable body: the search runs inside remember, where stringResource can't be called.
-    val sportLabels = Sport.entries.associateWith { stringResource(it.labelRes) }
+    val sportLabels = mutableMapOf<Sport, String>()
+    for (sport in Sport.entries) sportLabels[sport] = stringResource(sport.labelRes)
     val found = remember(query, ordered, sportLabels) {
         if (query.isEmpty()) emptyList()
         else ordered.filter { it.name.contains(query, true) || it.short.contains(query, true) || sportLabels[it.sport]?.contains(query, true) == true }

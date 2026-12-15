@@ -204,11 +204,13 @@ internal fun SportsSearchTab(known: List<SportsEvent>, follows: SportsFollows, a
                             Text(SportsCatalog.all.count { it.sport == sport }.toString(), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
                         }
                         if (open) {
-                            SportsCatalog.all.filter { it.sport == sport }.forEach { l ->
+                            for (l in SportsCatalog.all.filter { it.sport == sport }) {
                                 val followed = l.id in follows.pins || l.id in follows.leagues
+                                val regionNames = mutableListOf<String>()
+                                for (region in l.regions) regionNames += stringResource(SportsCatalog.regionName(region))
                                 FollowRow(
                                     title = l.name,
-                                    subtitle = l.regions.takeIf { it.isNotEmpty() }?.joinToString(", ") { stringResource(SportsCatalog.regionName(it)) } ?: "",
+                                    subtitle = regionNames.joinToString(", "),
                                     leading = { LeagueMark(l, 28.dp) },
                                     followed = followed,
                                     onToggle = { repo.togglePin(l.id) },

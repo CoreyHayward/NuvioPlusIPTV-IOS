@@ -39,6 +39,7 @@ import nuvio.composeapp.generated.resources.date_month_short_nov
 import nuvio.composeapp.generated.resources.date_month_short_oct
 import nuvio.composeapp.generated.resources.date_month_short_sep
 import nuvio.composeapp.generated.resources.livetv_weekday_fri
+import nuvio.composeapp.generated.resources.livetv_weekday_friday
 import nuvio.composeapp.generated.resources.livetv_weekday_mon
 import nuvio.composeapp.generated.resources.livetv_weekday_monday
 import nuvio.composeapp.generated.resources.livetv_weekday_sat
