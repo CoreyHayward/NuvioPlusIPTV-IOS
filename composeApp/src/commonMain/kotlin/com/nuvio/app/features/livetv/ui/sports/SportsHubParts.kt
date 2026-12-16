@@ -103,6 +103,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_table_top4_note
 import nuvio.composeapp.generated.resources.livetv_sports_you_follow_team
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import nuvio.composeapp.generated.resources.livetv_sports_open_name
 
 /*
  * The pieces of the Sports pages' new look (the user-suggested layout): the search bar, the big
@@ -479,7 +480,8 @@ internal fun LeagueTablePreview(league: League, follows: SportsFollows, hideScor
     val tables by repo.standings.collectAsStateWithLifecycle()
     LaunchedEffect(league.id) { runCatching { repo.standings(league.id) } }
     val table = tables[league.id] ?: return
-    val rows = remember(table, follows) { previewRows(table, follows, stringResource(Res.string.livetv_sports_standings_league)) }
+    val leagueLabel = stringResource(Res.string.livetv_sports_standings_league)
+    val rows = remember(table, follows, leagueLabel) { previewRows(table, follows, leagueLabel) }
     if (rows.isEmpty()) return
     val columns = remember(table) { previewColumns(table) }
     Column(

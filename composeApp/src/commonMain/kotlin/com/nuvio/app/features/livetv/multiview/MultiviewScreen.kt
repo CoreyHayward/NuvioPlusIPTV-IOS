@@ -167,6 +167,10 @@ import nuvio.composeapp.generated.resources.livetv_mv_four_top
 import nuvio.composeapp.generated.resources.livetv_ui_sports
 import nuvio.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
+import nuvio.composeapp.generated.resources.livetv_mv_dual
+import nuvio.composeapp.generated.resources.livetv_mv_quad
+import nuvio.composeapp.generated.resources.livetv_mv_single
+import nuvio.composeapp.generated.resources.livetv_mv_triple
 
 /**
  * One Multiview for everything: the channel picker (with your groups) and the Sports games are
@@ -672,14 +676,17 @@ private fun MultiviewPane(
             }
         }
         // The shared touch layer also keeps native video views from consuming selection gestures.
+        val paneLabel = stringResource(Res.string.livetv_ui_mv_pane_n, pane + 1)
+        val addChannelLabel = stringResource(Res.string.livetv_ui_mv_add_channel)
+        val audioSelectedLabel = stringResource(Res.string.livetv_ui_mv_audio_selected)
         Box(
             Modifier.fillMaxSize().combinedClickable(
                 onClick = { if (channel == null) onEdit() else onFocus() },
                 onLongClick = onEdit,
             ).semantics {
-                contentDescription = stringResource(Res.string.livetv_ui_mv_pane_n, pane + 1) + ", " +
-                    (channel?.name ?: stringResource(Res.string.livetv_ui_mv_add_channel)) +
-                    if (focused) ", " + stringResource(Res.string.livetv_ui_mv_audio_selected) else ""
+                contentDescription = paneLabel + ", " +
+                    (channel?.name ?: addChannelLabel) +
+                    if (focused) ", $audioSelectedLabel" else ""
                 selected = focused
             },
             contentAlignment = Alignment.Center,
@@ -840,6 +847,7 @@ internal fun MultiviewControlsSheet(
                         groups = groups, group = group, onGroup = onGroup, onSports = onSports?.let { open -> { open(target) } })
                 }
                 Box(Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s12, vertical = if (mergedToolbar) 0.dp else NuvioTokens.Space.s4)) {
+                    val searchLabel = stringResource(Res.string.livetv_ui_mv_search, target + 1)
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
@@ -850,7 +858,7 @@ internal fun MultiviewControlsSheet(
                             .background(tokens.colors.surfaceCard)
                             .border(tokens.borders.thin, tokens.colors.borderDefault, tokens.shapes.compactCard)
                             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8)
-                            .semantics { contentDescription = stringResource(Res.string.livetv_ui_mv_search, target + 1) },
+                            .semantics { contentDescription = searchLabel },
                         decorationBox = { field ->
                             Box(contentAlignment = Alignment.CenterStart) {
                                 if (query.isEmpty()) Text(groupTitle?.let { stringResource(Res.string.livetv_ui_mv_search_group, it, target + 1) } ?: stringResource(Res.string.livetv_ui_mv_search, target + 1), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)

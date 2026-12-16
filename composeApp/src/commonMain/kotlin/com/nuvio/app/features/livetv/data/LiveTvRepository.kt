@@ -762,8 +762,11 @@ internal object LiveTvRepository {
                             AddonChannels.writeGuide(moved, from, to, emit)
                         }
                     }
-                } else downloadGuide(target, file) { bytes ->
-                    setStatus(loading = true, message = getString(Res.string.livetv_repository_downloading_guide_size, target.name, sizeLabel(bytes)))
+                } else {
+                    val downloading = getString(Res.string.livetv_repository_downloading_guide_size, target.name, PROGRESS_MARK)
+                    downloadGuide(target, file) { bytes ->
+                        setStatus(loading = true, message = downloading.replace(PROGRESS_MARK, sizeLabel(bytes)))
+                    }
                 }
             }
             if (result.getOrNull() == true) changed = true
@@ -1012,9 +1015,13 @@ internal object LiveTvRepository {
     }
     private fun epgFile(id: String) = "$id.xml"
 
+    /** Stands in for the changing number in a progress line, so its wording is looked up once. */
+    private const val PROGRESS_MARK = "\u0000#\u0000"
+
     /** An Xtream login: the API's channel list written as an M3U; get.php when the API won't answer. */
     private suspend fun downloadXtream(pl: PlaylistSource, file: String): Boolean {
-        val viaApi = runCatching { xtream.livePlaylistM3u(pl) { count -> setStatus(loading = true, message = getString(Res.string.livetv_repository_reading_playlist_count, pl.name, count)) } }
+        val reading = getString(Res.string.livetv_repository_reading_playlist_count, pl.name, PROGRESS_MARK)
+        val viaApi = runCatching { xtream.livePlaylistM3u(pl) { count -> setStatus(loading = true, message = reading.replace(PROGRESS_MARK, count.toString())) } }
         val playlist = viaApi.getOrNull()
         if (playlist != null) {
             playlist.account.account?.let { a ->
@@ -1034,8 +1041,9 @@ internal object LiveTvRepository {
         if (e is kotlinx.coroutines.CancellationException) throw e
         // The panel's API failed: the plain playlist link usually still works.
         REPORT.add("Playlist \"${pl.name}\": the Xtream API didn't answer (${e?.message?.take(120) ?: "no reason given"}); trying the plain playlist link")
+        val downloading = getString(Res.string.livetv_repository_downloading_playlist_size, pl.name, PROGRESS_MARK)
         return LiveTvFiles.download(pl.resolvedUrl(), LiveTvDirs.PLAYLISTS, file, pl.userAgent) { bytes ->
-            setStatus(loading = true, message = getString(Res.string.livetv_repository_downloading_playlist_size, pl.name, sizeLabel(bytes)))
+            setStatus(loading = true, message = downloading.replace(PROGRESS_MARK, sizeLabel(bytes)))
         }
     }
 
@@ -1048,7 +1056,8 @@ internal object LiveTvRepository {
      */
     private suspend fun downloadM3u(pl: PlaylistSource, file: String): Boolean {
         val url = pl.resolvedUrl()
-        val progress: (Long) -> Unit = { bytes -> setStatus(loading = true, message = getString(Res.string.livetv_repository_downloading_playlist_size, pl.name, sizeLabel(bytes))) }
+        val downloading = getString(Res.string.livetv_repository_downloading_playlist_size, pl.name, PROGRESS_MARK)
+        val progress: (Long) -> Unit = { bytes -> setStatus(loading = true, message = downloading.replace(PROGRESS_MARK, sizeLabel(bytes))) }
         if (pl.userAgent.isNotBlank()) return LiveTvFiles.download(url, LiveTvDirs.PLAYLISTS, file, pl.userAgent, onProgress = progress)
         val first = pl.fallbackUserAgent.ifBlank { XtreamClient.DEFAULT_UA }
         val second = if (first == XtreamClient.DEFAULT_UA) PLAYER_UA else XtreamClient.DEFAULT_UA

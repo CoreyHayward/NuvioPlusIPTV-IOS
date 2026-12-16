@@ -1,9 +1,9 @@
 package com.nuvio.app.core.format
 
-import android.icu.text.RuleBasedNumberFormat
+import android.icu.text.MessageFormat
 import java.util.Locale
 
 actual fun formatOrdinal(n: Int): String = runCatching {
     // ICU knows "1er", "1.", "第1"…; English when it fails.
-    RuleBasedNumberFormat(Locale.getDefault(), RuleBasedNumberFormat.ORDINAL).format(n.toLong())
+    MessageFormat("{0,ordinal}", Locale.getDefault()).format(arrayOf<Any>(n))
 }.getOrDefault(englishOrdinal(n))

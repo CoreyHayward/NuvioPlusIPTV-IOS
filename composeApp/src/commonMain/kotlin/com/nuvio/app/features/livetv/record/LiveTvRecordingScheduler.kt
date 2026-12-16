@@ -69,7 +69,6 @@ import nuvio.composeapp.generated.resources.livetv_rec_unknown_problem
 import org.jetbrains.compose.resources.getString
 import kotlin.uuid.ExperimentalUuidApi
 import kotlin.uuid.Uuid
-import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_series_backup_switching
 
 internal enum class KeywordRecordingResult { ADDED, ALREADY_EXISTS, INVALID }

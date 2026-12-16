@@ -55,13 +55,10 @@ import nuvio.composeapp.generated.resources.livetv_sports_on_all_events
 import nuvio.composeapp.generated.resources.livetv_sports_search_leagues
 import nuvio.composeapp.generated.resources.livetv_sports_showing_leagues
 import org.jetbrains.compose.resources.pluralStringResource
-import org.jetbrains.compose.resources.stringResourcesCatalog
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsFollows
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.SportsSettings
-import com.nuvio.app.features.livetv.sports.Sport
-import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_sports_leagues_all_off
 import nuvio.composeapp.generated.resources.livetv_sports_leagues_all_on
 import nuvio.composeapp.generated.resources.livetv_source_move_down

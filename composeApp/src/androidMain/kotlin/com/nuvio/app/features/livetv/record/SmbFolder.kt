@@ -438,10 +438,10 @@ class SmbFolder(val config: NetworkFolderConfig) : Closeable {
             val host = config.activeHost
             var t: Throwable? = e
             while (t != null) {
-                when (t) {
-                    is NetworkFolderException -> return t.resId?.let { LiveTvRecorder.text(t.message ?: "The network folder didn't work") { getString(it, *t.formatArgs) } }
-                        ?: t.message ?: LiveTvRecorder.text("The network folder didn't work") { getString(Res.string.livetv_network_failed) }
-                    is SMBApiException -> return when (t.status) {
+                when (val c = t) {
+                    is NetworkFolderException -> return c.resId?.let { LiveTvRecorder.text(c.message ?: "The network folder didn't work") { getString(it, *c.formatArgs) } }
+                        ?: c.message ?: LiveTvRecorder.text("The network folder didn't work") { getString(Res.string.livetv_network_failed) }
+                    is SMBApiException -> return when (c.status) {
                         NtStatus.STATUS_LOGON_FAILURE -> LiveTvRecorder.text("Wrong username or password for $host") { getString(Res.string.livetv_network_auth_failed, host) }
                         NtStatus.STATUS_ACCOUNT_DISABLED -> LiveTvRecorder.text("That account is turned off on $host") { getString(Res.string.livetv_network_account_disabled, host) }
                         NtStatus.STATUS_PASSWORD_EXPIRED -> LiveTvRecorder.text("That account's password has expired on $host") { getString(Res.string.livetv_network_password_expired, host) }
@@ -450,7 +450,7 @@ class SmbFolder(val config: NetworkFolderConfig) : Closeable {
                         NtStatus.STATUS_OBJECT_PATH_NOT_FOUND, NtStatus.STATUS_OBJECT_NAME_NOT_FOUND -> LiveTvRecorder.text("That folder isn't there and couldn't be made") { getString(Res.string.livetv_network_folder_not_found) }
                         NtStatus.STATUS_DISK_FULL -> LiveTvRecorder.text("The network folder is full") { getString(Res.string.livetv_network_disk_full) }
                         NtStatus.STATUS_NOT_SUPPORTED -> LiveTvRecorder.text("$host doesn't allow this. Make sure SMB 2 or 3 file sharing is turned on") { getString(Res.string.livetv_network_smb_unsupported, host) }
-                        else -> LiveTvRecorder.text("$host said no (${t.status})") { getString(Res.string.livetv_network_said_no, host, t.status.toString()) }
+                        else -> LiveTvRecorder.text("$host said no (${c.status})") { getString(Res.string.livetv_network_said_no, host, c.status.toString()) }
                     }
                     is java.net.UnknownHostException -> return LiveTvRecorder.text("Couldn't find \"$host\". Try the computer's IP address instead (like 192.168.1.20)") { getString(Res.string.livetv_network_host_not_found, host) }
                     is java.net.ConnectException, is java.net.NoRouteToHostException ->

@@ -213,12 +213,15 @@ fun SportsScreen(
     var showTeamPicker by remember { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
+    val findingText = stringResource(Res.string.livetv_sports_finding_highlights)
+    val noHighlightsText = stringResource(Res.string.livetv_sports_no_highlights_yet)
+    val cantPlayText = stringResource(Res.string.livetv_sports_video_cant_play_now)
     val onHighlights: (SportsEvent) -> Unit = { ev ->
         playGameHighlights(
             ev, actions, scope,
-            findingText = stringResource(Res.string.livetv_sports_finding_highlights),
-            noHighlightsText = stringResource(Res.string.livetv_sports_no_highlights_yet),
-            cantPlayText = stringResource(Res.string.livetv_sports_video_cant_play_now),
+            findingText = findingText,
+            noHighlightsText = noHighlightsText,
+            cantPlayText = cantPlayText,
         )
     }
 
@@ -438,7 +441,7 @@ private fun MySportsRowHeader(
         team != null -> {
             val info = team.toTeamInfo()
             val found = tables[team.leagueId]?.find(team.teamId)?.second
-            val place = tables[team.leagueId]?.placeText(team.teamId) { o, w -> stringResource(Res.string.livetv_sports_place_in, o, w) }
+            val place = tables[team.leagueId]?.placeParts(team.teamId)?.let { (o, w) -> stringResource(Res.string.livetv_sports_place_in, o, w) }
             val form = found?.form?.takeLast(5)?.uppercase()?.toList()?.joinToString(" ")?.takeIf { it.isNotBlank() }
             Row(
                 modifier = Modifier
@@ -597,7 +600,7 @@ private fun AllEventsTab(
             ) {
                 item { Chip(stringResource(Res.string.livetv_ui_all), selected = sportFilter == null, onClick = { sportFilter = null; leaguePick = null }) }
                 items(sports, key = { it.name }) { s ->
-                    Chip(s.icon + " " + s.label, selected = sportFilter == s.name, onClick = {
+                    Chip(s.icon + " " + stringResource(s.labelRes), selected = sportFilter == s.name, onClick = {
                         if (sportFilter != s.name) leaguePick = null
                         sportFilter = s.name
                     })
@@ -626,6 +629,7 @@ private fun AllEventsTab(
         }
         val empty = all.isEmpty()
         val pickedLeague = pick?.let { id -> sportLeagues.firstOrNull { it.id == id } }
+        val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
         LazyColumn(
             modifier = Modifier.fillMaxSize(),
             contentPadding = PaddingValues(start = NuvioTokens.Space.s16, end = NuvioTokens.Space.s16, top = NuvioTokens.Space.s8, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
@@ -633,7 +637,6 @@ private fun AllEventsTab(
         ) {
             if (pickedLeague != null) {
                 // ---- one league picked: its games (or its next match day), with its table
-                val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
                 if (ready != null && page.nextDay != null) {
                     item(key = "next-day") {
                         NextMatchDayNote(

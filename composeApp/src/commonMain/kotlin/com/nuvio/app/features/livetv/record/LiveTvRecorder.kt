@@ -755,7 +755,7 @@ internal object LiveTvRecorder {
                                 val secs = (recordedMs + (now - segmentStart)) / 1000.0
                                 rec = progress(rec, secs, RecordingPlatform.dirSize(rec.dir))
                                 if (!ensureSpace(protect = rec.id)) {
-                                    problem = getString(Res.string.livetv_rec_problem_storage_ran_out)
+                                    problem = text("Storage ran out, so it stopped early") { getString(Res.string.livetv_rec_problem_storage_ran_out) }
                                     problemCode = RecordingProblemCode.STORAGE
                                     synchronized(lock) { stopRequested += rec.id }
                                 }

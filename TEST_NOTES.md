@@ -46,3 +46,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sports: a game plays on the channel that worked for it last time (per profile, last 64 games), from a game card, Watch, or the player
 - Sports: no scoring alert for a game you just started watching, even if it was already on its way
 - Live TV pause buffer: channels whose links don't end in ".m3u8" (for example ".../hls/..." or "output_format=hls") are now recognised as HLS
+- Fixed the test build not building after the translations and Nuvio update (no changes to what you see)
