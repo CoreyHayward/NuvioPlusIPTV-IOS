@@ -609,15 +609,16 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     private func configureBundledSubtitleFont() {
-        guard let fontURL = Bundle.main.url(
-            forResource: "NotoSans-Regular",
-            withExtension: "ttf"
-        ) else {
-            print("[MPV] Bundled subtitle font is missing")
+        // libass reads every file in sub-fonts-dir, including binaries if Xcode
+        // flattened resources. Never pass the bundle root to the font loader.
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("Fonts", isDirectory: true),
+              FileManager.default.fileExists(atPath: folder.appendingPathComponent("NotoSans-Regular.ttf").path)
+        else {
+            print("[MPV] Dedicated subtitle font directory is missing")
             return
         }
 
-        let fontDirectory = fontURL.deletingLastPathComponent().path
+        let fontDirectory = folder.path
         checkError(mpv_set_option_string(mpv, "config", "yes"))
         fontDirectory.withCString { path in
             checkError(mpv_set_option_string(mpv, "config-dir", path))
