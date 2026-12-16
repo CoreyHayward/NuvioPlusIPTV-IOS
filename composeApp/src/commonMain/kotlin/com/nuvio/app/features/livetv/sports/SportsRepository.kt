@@ -1,6 +1,10 @@
 package com.nuvio.app.features.livetv.sports
 
+import com.nuvio.app.core.concurrent.backgroundRefreshPause
+import com.nuvio.app.isLowMemoryIosDevice
 import com.nuvio.app.features.livetv.AppSettled
+import com.nuvio.app.features.livetv.home.HomeLiveRow
+import com.nuvio.app.features.livetv.home.HomeLiveRows
 import com.nuvio.app.features.livetv.model.BackupOrder
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
@@ -691,12 +695,19 @@ internal object SportsRepository {
     }
 
     /** The Sports page (or a game) is on screen: keep scores fresh. */
-    fun setViewing(on: Boolean) {
-        viewers.update { (it + if (on) 1 else -1).coerceAtLeast(0) }
+    fun setViewing(on: Boolean) = setViewing(on, homeRow = false)
+
+    fun setViewing(on: Boolean, homeRow: Boolean) {
+        // Keep Home channel matching and saved games, without counting a shelf
+        // appearing during a scroll as opening the full Sports page.
+        val fullViewer = !homeRow || !isLowMemoryIosDevice
+        if (fullViewer) {
+            viewers.update { (it + if (on) 1 else -1).coerceAtLeast(0) }
+        }
         if (on) {
             wantAllSavedScores()
             liveRepo.ensureLoaded(updateCheckDelayMs = 20_000)
-            kick.value++
+            if (fullViewer) kick.value++
             // Nothing matched yet, one was put off (app away, video playing), or the last is hours old.
             if (_matches.value.isEmpty() || matchMissed || LiveTvClock.nowMs() - lastMatchAt > SAFETY_ROUND) kickMatch("Sports page opened")
         }
@@ -835,13 +846,27 @@ internal object SportsRepository {
      */
     @Volatile private var indexMaxAge = MINUTE
 
+    private fun startupInProgress() =
+        !AppSettled.settledFor(OTHER_LEAGUES_AFTER_HOME, OTHER_LEAGUES_FALLBACK)
+
+    private fun List<League>.refreshBatch(force: Boolean, priorityIds: Set<String>): List<League> {
+        if (!isLowMemoryIosDevice || viewers.value > 0 || force) return this
+        if (backgroundRefreshPause.active) return filter { it.id in priorityIds }
+        val sources = HomeLiveRows.shownRows.value.asSequence()
+            .filter { it.kind == HomeLiveRow.KIND_SPORTS }
+            .map { it.source }
+            .toSet()
+        return backgroundScoreBatch(priorityIds, sources, startupInProgress())
+    }
+
     private suspend fun updateLoop() {
-        var lastKick = -1
         var lastFixtures = 0L
         var lastTv = 0L
         var lastColors = 0L
         var extrasJob: Job? = null
         while (true) {
+            // Do not lose a page-open or manual refresh during a background round.
+            val lastKick = kick.value
             val full = foreground.value && (settings.value.showInSidebar || viewers.value > 0)
             // Watching your teams' games in the background: only the scores, nothing else.
             val active = full || watching.value
@@ -853,7 +878,10 @@ internal object SportsRepository {
             if (active) runCatching { updateRugbyLive(LiveTvClock.nowMs()) }
             // Week, past and non-league requests can take minutes: the live-score round keeps its
             // own clock while they're still going.
-            if (full && extrasJob?.isActive != true) extrasJob = scope.launch {
+            // The week's fixtures, listings and seasons can wait while Home is loading.
+            val deferExtras = isLowMemoryIosDevice && viewers.value == 0 && !forceExtras &&
+                (startupInProgress() || backgroundRefreshPause.active)
+            if (full && !deferExtras && extrasJob?.isActive != true) extrasJob = scope.launch {
                 val force = forceExtras.also { forceExtras = false }
                 // Your own leagues' rows (weeks ahead, the season, recent results) first: the week
                 // for every league takes a while, and rows like UFC's or F1's (nothing this week)
@@ -877,7 +905,6 @@ internal object SportsRepository {
                 }
             }
             val wait = if (viewers.value > 0 || requested.isNotEmpty()) 10_000L else 30_000L
-            lastKick = kick.value
             withTimeoutOrNull(wait) { kick.first { it != lastKick } }
         }
     }
@@ -931,7 +958,7 @@ internal object SportsRepository {
                 SportsCatalog.shown(l, s) -> 1
                 else -> 0
             }
-        })
+        }).refreshBatch(force, requested + playingLeagues + followedLeagueIds(f) + alertLeagueIds(f))
         if (due.isEmpty()) return
         _loading.value = true
         try {
@@ -1059,7 +1086,7 @@ internal object SportsRepository {
                 isMine(l, f) -> age > 6 * HOUR
                 else -> age > 5 * HOUR
             }
-        }
+        }.refreshBatch(force, followedLeagueIds(f) + alertLeagueIds(f))
         if (due.isEmpty()) return
         val singleDays = (2..DAYS_AHEAD).map { d -> SportsDates.dayKey(now + d * DAY) }
         val gate = Semaphore(3)
