@@ -37,8 +37,8 @@
 ## Current iOS limitations
 
 - **VPN:** No in-app VPN profile import or routing for playback, playlist, or guide traffic.
-- **Sports alerts:** Live score updates run while the app is active. They do not continue as background push notifications while iOS suspends the app. Scheduled game reminders can still fire.
-- **Background tasks:** Downloads pause when the app enters the background. Scheduled recordings cannot start while the app is backgrounded.
+- **Sports alerts:** Live score updates run while the app is active. They do not continue as background push notifications while iOS suspends the app. Scheduled game reminders use local notifications and can still fire.
+- **Background tasks:** iOS may suspend downloads after the app enters the background. Scheduled recordings cannot start while the app is suspended; a recording already in progress may continue for a limited time.
 - **Channel tools:** No per-channel audio delay or automatic sports channel availability checks.
 - **Recordings:** Recordings cannot be saved to document-provider folders or uploaded to SMB shares. SMB recordings can be browsed and played, but cannot be saved offline from SMB. Commercial detection and HEVC recording conversion or optimization are unavailable.
 - **Network recovery:** iOS can reconnect to a stream that ends or freezes, but it does not automatically retry when network connectivity returns while the app remains open.
