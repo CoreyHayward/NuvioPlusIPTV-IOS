@@ -33,7 +33,8 @@ class OnDemandTidyBackupTest {
             target.onProfileChanged(2)
             assertFalse(target.currentUserState().vodTidy)
             assertEquals(setOf("part:genres"), target.currentUserState().vodTidyHidden)
-            assertEquals(setOf("series:playlist:two"), target.currentUserState().vodHiddenHome)
+            // Profile 2 was seeded from profile 1 before adding its own removal.
+            assertEquals(setOf("movie:playlist:one", "series:playlist:two"), target.currentUserState().vodHiddenHome)
         } finally {
             SyncParts.set(SyncPart.LOOK, oldLook)
             SyncParts.set(SyncPart.FAVORITES, oldFavorites)
