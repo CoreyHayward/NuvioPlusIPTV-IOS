@@ -584,6 +584,11 @@ final class MPVPlayerViewController: UIViewController {
         checkError(mpv_set_option_string(mpv, "hdr-compute-peak", "yes"))
 
         checkError(mpv_initialize(mpv))
+        // MPV options persist across loadfile calls on this handle.
+        originalForwardBytes = packetOption("demuxer-max-bytes")
+        originalBackBytes = packetOption("demuxer-max-back-bytes")
+        packetLimitMiB = nil
+        nextBudgetCheck = .infinity
         applyAudioLanguagePreferences(preferredAudioLanguages)
 
         // Observe properties
@@ -693,8 +698,16 @@ final class MPVPlayerViewController: UIViewController {
         startLoad(request)
     }
 
-    private var forwardCacheMiB = 0
-    private var nextBudgetCheck: TimeInterval = 0
+    private var originalForwardBytes: Int64?
+    private var originalBackBytes: Int64?
+    private var packetLimitMiB: Int?
+    private var nextBudgetCheck: TimeInterval = .infinity
+
+    private func packetOption(_ name: String) -> Int64? {
+        var value: Int64 = 0
+        guard mpv_get_property(mpv, name, MPV_FORMAT_INT64, &value) >= 0, value >= 0 else { return nil }
+        return value
+    }
 
     // Packet queues only. Decoder surfaces and GPU textures also need headroom.
     // Shrink during a movie, but don't grow again until the next load.
@@ -704,12 +717,21 @@ final class MPVPlayerViewController: UIViewController {
         nextBudgetCheck = now + 2
         let available = ProcessMemory.shared.availableBytes() / 1048576
         let smallDevice = ProcessInfo.processInfo.physicalMemory <= 3_221_225_472
-        let forward = available < 512 ? 16 : (smallDevice || available < 1024 ? 32 : 96)
-        guard newFile || forward < forwardCacheMiB else { return }
-        forwardCacheMiB = forward
-        setStringProperty("demuxer-max-bytes", String(forward * 1048576))
-        setStringProperty("demuxer-max-back-bytes", String((forward / 4) * 1048576))
-        ProcessMemory.shared.record("packet-budget-\(forward)")
+        let limit: Int? = available < 512 ? 16 : (smallDevice || available < 1024 ? 32 : nil)
+        guard limit != packetLimitMiB else { return }
+        if !newFile, let current = packetLimitMiB, (limit ?? Int.max) > current { return }
+
+        // Never raise a smaller configured limit or override a value we can't restore.
+        if let original = originalForwardBytes {
+            let bytes = limit.map { min(original, Int64($0) * 1048576) } ?? original
+            setStringProperty("demuxer-max-bytes", String(bytes))
+        }
+        if let original = originalBackBytes {
+            let bytes = limit.map { min(original, Int64($0 / 4) * 1048576) } ?? original
+            setStringProperty("demuxer-max-back-bytes", String(bytes))
+        }
+        packetLimitMiB = limit
+        ProcessMemory.shared.record(limit.map { "packet-budget-\($0)" } ?? "packet-budget-default")
     }
 
     private func startLoad(_ request: PendingLoadRequest) {
@@ -1141,7 +1163,7 @@ final class MPVPlayerViewController: UIViewController {
         guard mpv != nil else { return }
         let duration = getDouble("duration")
         let position = getDouble("time-pos")
-        if forwardCacheMiB > 0 { updatePacketBudget(newFile: false) }
+        updatePacketBudget(newFile: false)
         let cached = getDouble("demuxer-cache-time")
         let speed = getDouble("speed")
         let paused = getFlag("pause")
