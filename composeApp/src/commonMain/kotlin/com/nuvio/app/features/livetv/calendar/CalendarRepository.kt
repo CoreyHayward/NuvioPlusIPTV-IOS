@@ -331,10 +331,11 @@ internal object CalendarRepository {
                 getString(Res.string.livetv_ui_cal_saved_using, name(it), e.title)
             } to showPickKey(e.contentId)
         }
-        val k = pickKey(e.network) ?: return null
+        val network = e.network ?: return null
+        val k = pickKey(network) ?: return null
         val v = channelPicks.value[k] ?: return null
-        return com.nuvio.app.features.livetv.record.LiveTvRecorder.text("Always using ${name(v)} for ${e.network}") {
-            getString(Res.string.livetv_ui_cal_always_using, name(v), e.network)
+        return com.nuvio.app.features.livetv.record.LiveTvRecorder.text("Always using ${name(v)} for $network") {
+            getString(Res.string.livetv_ui_cal_always_using, name(v), network)
         } to k
     }
 

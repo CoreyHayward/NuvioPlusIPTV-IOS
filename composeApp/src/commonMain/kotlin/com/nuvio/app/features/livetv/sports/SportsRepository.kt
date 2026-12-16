@@ -1,7 +1,6 @@
 package com.nuvio.app.features.livetv.sports
 
 import com.nuvio.app.features.livetv.AppSettled
-import com.nuvio.app.features.livetv.ui.filterOrSame
 import com.nuvio.app.features.livetv.model.BackupOrder
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
