@@ -28,6 +28,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -310,7 +311,12 @@ internal fun MainAppContent(
         val hapticFeedback = LocalHapticFeedback.current
         val focusManager = LocalFocusManager.current
         val uriHandler = LocalUriHandler.current
-        var selectedTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
+        val sharedTabletTab = appGateController?.takeIf {
+            useNativeNavigation && useTabletFloatingTabBar && it.useSingleTabletRoot
+        }?.tabletTab
+        val selectedTabState: MutableState<AppScreenTab> = sharedTabletTab
+            ?: rememberSaveable(initialTab) { mutableStateOf(initialTab) }
+        var selectedTab by selectedTabState
         val latestSelectedTab by rememberUpdatedState(selectedTab)
         var searchFocusRequestCount by remember { mutableStateOf(0) }
         val homeScrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
@@ -516,7 +522,11 @@ internal fun MainAppContent(
         onActivate,
         initialTab,
         currentRoute,
+        sharedTabletTab,
     ) {
+        // The shared tablet host follows Swift's selection directly. Treating the
+        // broadcast as a second tap would scroll a newly selected tab to the top.
+        if (sharedTabletTab != null) return@LaunchedEffect
         NativeTabBridge.requestedTabs.collectLatest { requestedTab ->
             val requestedAppTab = requestedTab.toAppScreenTab()
             if (useNativeNavigation) {
@@ -833,7 +843,7 @@ internal fun MainAppContent(
             resumePromptItem = null
         }
         if (ownsAppRuntime) {
-            val movie = (currentRoute as? PlayerRoute)?.let {
+            val movie = (isIos && currentRoute is StreamRoute) || (currentRoute as? PlayerRoute)?.let {
                 PlayerLaunchStore.contentTypeOf(it.launchId) != LiveTvPlayback.CONTENT_TYPE
             } == true
             com.nuvio.app.features.livetv.data.VideoPlaying.setMovieOpen(movie)

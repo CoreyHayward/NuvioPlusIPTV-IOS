@@ -584,6 +584,11 @@ final class MPVPlayerViewController: UIViewController {
         checkError(mpv_set_option_string(mpv, "hdr-compute-peak", "yes"))
 
         checkError(mpv_initialize(mpv))
+        // MPV options persist across loadfile calls on this handle.
+        originalForwardBytes = packetOption("demuxer-max-bytes")
+        originalBackBytes = packetOption("demuxer-max-back-bytes")
+        packetLimitMiB = nil
+        nextBudgetCheck = .infinity
         applyAudioLanguagePreferences(preferredAudioLanguages)
 
         // Observe properties
@@ -693,6 +698,42 @@ final class MPVPlayerViewController: UIViewController {
         startLoad(request)
     }
 
+    private var originalForwardBytes: Int64?
+    private var originalBackBytes: Int64?
+    private var packetLimitMiB: Int?
+    private var nextBudgetCheck: TimeInterval = .infinity
+
+    private func packetOption(_ name: String) -> Int64? {
+        var value: Int64 = 0
+        guard mpv_get_property(mpv, name, MPV_FORMAT_INT64, &value) >= 0, value >= 0 else { return nil }
+        return value
+    }
+
+    // Packet queues only. Decoder surfaces and GPU textures also need headroom.
+    // Shrink during a movie, but don't grow again until the next load.
+    private func updatePacketBudget(newFile: Bool) {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard newFile || now >= nextBudgetCheck else { return }
+        nextBudgetCheck = now + 2
+        let available = ProcessMemory.shared.availableBytes() / 1048576
+        let smallDevice = ProcessInfo.processInfo.physicalMemory <= 3_221_225_472
+        let limit: Int? = available < 512 ? 16 : (smallDevice || available < 1024 ? 32 : nil)
+        guard limit != packetLimitMiB else { return }
+        if !newFile, let current = packetLimitMiB, (limit ?? Int.max) > current { return }
+
+        // Never raise a smaller configured limit or override a value we can't restore.
+        if let original = originalForwardBytes {
+            let bytes = limit.map { min(original, Int64($0) * 1048576) } ?? original
+            setStringProperty("demuxer-max-bytes", String(bytes))
+        }
+        if let original = originalBackBytes {
+            let bytes = limit.map { min(original, Int64($0 / 4) * 1048576) } ?? original
+            setStringProperty("demuxer-max-back-bytes", String(bytes))
+        }
+        packetLimitMiB = limit
+        ProcessMemory.shared.record(limit.map { "packet-budget-\($0)" } ?? "packet-budget-default")
+    }
+
     private func startLoad(_ request: PendingLoadRequest) {
         guard mpv != nil else { return }
         layoutMetalLayer()
@@ -706,6 +747,7 @@ final class MPVPlayerViewController: UIViewController {
         isPlayerEnded = false
         isFileLoaded = false
         applyAudioLanguagePreferences(preferredAudioLanguages)
+        updatePacketBudget(newFile: true)
         startupSubtitles = request.subtitles
         command("loadfile", args: [request.urlString, "replace"])
         if let audioUrl = request.audioUrl, !audioUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
@@ -882,6 +924,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func selectSubtitle(_ trackId: Int) {
+        ProcessMemory.shared.record("select-track")
         guard mpv != nil else { return }
         if trackId < 0 {
             setStringProperty("sid", "no")
@@ -892,6 +935,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func addSubtitleUrl(_ url: String) {
+        ProcessMemory.shared.record("add-cc")
         guard mpv != nil, isFileLoaded else {
             pendingSubtitleUrl = url
             return
@@ -903,6 +947,7 @@ final class MPVPlayerViewController: UIViewController {
     /// under that track's title and language, then drops the replaced track and earlier AutoSync
     /// copies (files named `autosync_*` next to `path`).
     func replaceExternalSubtitle(_ replacedUrl: String, path: String) {
+        ProcessMemory.shared.record("replace-cc")
         guard mpv != nil, isFileLoaded else {
             pendingSubtitleUrl = path
             return
@@ -1080,6 +1125,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func destroyPlayer() {
+        ProcessMemory.shared.record("player-close")
         pictureInPictureController?.invalidate()
         pictureInPictureController = nil
         NotificationCenter.default.removeObserver(self)
@@ -1117,6 +1163,7 @@ final class MPVPlayerViewController: UIViewController {
         guard mpv != nil else { return }
         let duration = getDouble("duration")
         let position = getDouble("time-pos")
+        updatePacketBudget(newFile: false)
         let cached = getDouble("demuxer-cache-time")
         let speed = getDouble("speed")
         let paused = getFlag("pause")
@@ -1389,6 +1436,7 @@ final class MPVPlayerViewController: UIViewController {
                         self.clearPlaybackError()
                         self.isPlayerLoading = false
                         self.isFileLoaded = true
+                        ProcessMemory.shared.record("file-loaded")
                         let subtitles = self.startupSubtitles
                         self.startupSubtitles = []
                         subtitles.forEach { self.addSubtitle($0, mode: "auto") }
