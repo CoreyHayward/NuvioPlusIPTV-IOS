@@ -442,6 +442,7 @@ internal fun MainAppContent(
     val watchPartyTitle = stringResource(Res.string.party_title)
     val liveTvGuideTitle = stringResource(Res.string.livetv_guide)
     val liveTvSettingsTitle = stringResource(Res.string.compose_settings_page_livetv)
+    val iosAvailabilityTitle = stringResource(Res.string.ios_availability_page_title)
     val liveTvCatchupUnavailable = stringResource(Res.string.livetv_catchup_unavailable)
     val liveTvOnDemandTitle = stringResource(Res.string.livetv_on_demand)
     val liveTvRecordingsTitle = stringResource(Res.string.livetv_recordings)
@@ -2104,7 +2105,12 @@ internal fun MainAppContent(
                 }
                 entry<LiveTvRecordingSettingsRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)
-                    com.nuvio.app.features.livetv.ui.LiveTvRecordingSettingsScreen(onBack = onBack)
+                    com.nuvio.app.features.livetv.ui.LiveTvRecordingSettingsScreen(
+                        onBack = onBack,
+                        onIosAvailabilityClick = {
+                            navController.navigate(SettingsPageRoute("IosAvailability", iosAvailabilityTitle))
+                        },
+                    )
                 }
                 entry<LiveTvOnDemandRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)
