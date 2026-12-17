@@ -84,7 +84,7 @@
     <string name="livetv_ui_syncpart_logins">Playlists and logins</string>
     <string name="livetv_ui_syncpart_logins_desc">Your IPTV links, usernames and passwords. Stored encrypted.</string>
     <string name="livetv_ui_syncpart_vpn">VPN profiles and protection</string>
-    <string name="livetv_ui_syncpart_vpn_desc">VPN configurations, selected profile and automatic protection scope.</string>
+    <string name="livetv_ui_syncpart_vpn_desc">Share saved VPN profiles, logins, selection and protection mode. Turning this on sends the profiles on this device.</string>
     <string name="livetv_ui_syncpart_favorites">Favorites and groups</string>
     <string name="livetv_ui_syncpart_favorites_desc">Favorite channels, hidden channels and group order.</string>
     <string name="livetv_ui_syncpart_home_rows">Home rows</string>
