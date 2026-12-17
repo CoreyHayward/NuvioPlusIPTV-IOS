@@ -91,7 +91,7 @@ internal object SharingController: SharingValues {
     }
     suspend fun setSync(field:SharingField,on:Boolean) {
         val before=SharingPolicy.current
-        SharingPolicy.save(before.withSync(field,activeProfile,on).manage(field,activeProfile),before.revision)
+        SharingPolicy.save(AccountSwitches.choose(before, field, activeProfile, on),before.revision)
         LiveTvPreferences.platformSettingsChanged()
     }
     /** "All settings in this group": one save for the whole group; settings that can't change are skipped. */
@@ -116,7 +116,7 @@ internal object SharingController: SharingValues {
         val profile=activeProfile;val before=SharingPolicy.current
         val todo=fields.filter {!it.ownerManaged && it.deviceOnly==null}
         if(todo.isEmpty()) return
-        SharingPolicy.save(todo.fold(before) {r,f->r.withSync(f,profile,on).manage(f,profile)},before.revision)
+        SharingPolicy.save(todo.fold(before) {r,f->AccountSwitches.choose(r, f, profile, on)},before.revision)
         LiveTvPreferences.platformSettingsChanged()
     }
     suspend fun apply(preview:SharingCopyPreview) {
