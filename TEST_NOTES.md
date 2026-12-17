@@ -47,3 +47,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Sports: no scoring alert for a game you just started watching, even if it was already on its way
 - Live TV pause buffer: channels whose links don't end in ".m3u8" (for example ".../hls/..." or "output_format=hls") are now recognised as HLS
 - Fixed the test build not building after the translations and Nuvio update (no changes to what you see)
+- bArKEr's fixes: episodes with only a date stay "upcoming" until midnight where you are (no "New Episode" the night before). Sync change: the "sync this" switches in Profiles & Sync now apply to your whole account, and a replaced OpenVPN profile now reaches your other devices (test with two devices).
