@@ -76,8 +76,10 @@ private fun PlayerScreenRuntime.updateSeekThumbs(seen: SeekThumbSeen) {
     val file = path.substringAfterLast('/')
     val key = "${activeSourceIdentityKey ?: url}|$file|${snapshot.durationMs / 1000}"
     val source = when {
-        url.startsWith("file:", ignoreCase = true) || url.startsWith("/") ->
-            SeekThumbSource.Local(url.removePrefix("file://").removePrefix("file:").replace("%20", " "), "local|$key")
+        url.startsWith("/") -> SeekThumbSource.Local(url, "local|$key")
+        url.startsWith("file:", ignoreCase = true) -> SeekThumbSource.Local(fileLinkPath(url), "local|$key")
+        // A download in a folder you picked: read through Android's file access.
+        url.startsWith("content:", ignoreCase = true) -> SeekThumbSource.Local(url, "local|$key|${url.hashCode()}")
         !url.startsWith("http://", ignoreCase = true) && !url.startsWith("https://", ignoreCase = true) -> {
             SeekThumbsPlatform.unsupported("No thumbnails for this kind of link"); return
         }
@@ -87,4 +89,24 @@ private fun PlayerScreenRuntime.updateSeekThumbs(seen: SeekThumbSeen) {
         else -> SeekThumbSource.Remote(url, activeSourceHeaders, key)
     }
     SeekThumbsPlatform.open(source, snapshot.durationMs, snapshot.videoHeight, seen.playback)
+}
+
+/** The file path of a file:// link, with every escaped character (not only spaces) turned back. */
+private fun fileLinkPath(url: String): String {
+    val raw = url.substring(url.indexOf(':') + 1).let { if (it.startsWith("//")) it.substring(2) else it }
+    if ('%' !in raw) return raw
+    val bytes = ArrayList<Byte>(raw.length)
+    var i = 0
+    while (i < raw.length) {
+        val ch = raw[i]
+        val hex = if (ch == '%' && i + 2 < raw.length) raw.substring(i + 1, i + 3).takeIf { h -> h.all { it.isLetterOrDigit() } }?.toIntOrNull(16) else null
+        if (hex != null) {
+            bytes += hex.toByte()
+            i += 3
+        } else {
+            ch.toString().encodeToByteArray().forEach { bytes += it }
+            i++
+        }
+    }
+    return bytes.toByteArray().decodeToString()
 }

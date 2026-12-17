@@ -248,6 +248,8 @@ actual object SeekThumbsPlatform {
         private var nativeMade = 0
         private var nativeMisses = 0
         private var hls: SeekThumbsHls? = null
+        /** A download in a folder you picked (a content:// link), kept open while its pictures are made. */
+        private var localFd: android.os.ParcelFileDescriptor? = null
         private var made = 0
         private var misses = 0
         private var failures = 0
@@ -356,6 +358,9 @@ actual object SeekThumbsPlatform {
                 val n = native
                 native = null
                 runCatching { n?.close() }
+                val fd = localFd
+                localFd = null
+                runCatching { fd?.close() }
                 if (made > 0) runCatching { trim(context, dir) }
             }
         }
@@ -430,7 +435,7 @@ actual object SeekThumbsPlatform {
             val bmp = try {
                 when (s) {
                     is SeekThumbSource.Remote -> nativeFrame(s.url, s.headers, atMs) ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(s.url, s.headers) } else null
-                    is SeekThumbSource.Local -> nativeFrame(s.path, emptyMap(), atMs) ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(s.path) } else null
+                    is SeekThumbSource.Local -> localFrame(s.path, atMs)
                     is SeekThumbSource.Hls -> hlsFrame(s, atMs)
                 }
             } catch (e: RuntimeException) {
@@ -554,6 +559,24 @@ actual object SeekThumbsPlatform {
             } finally {
                 runCatching { r.release() }
             }
+        }
+
+        /**
+         * A file on this phone. A content:// link (a download in a folder you picked) is opened
+         * once and read through its file descriptor by both readers.
+         */
+        private fun localFrame(path: String, atMs: Long): Bitmap? {
+            if (!path.startsWith("content:", ignoreCase = true)) {
+                return nativeFrame(path, emptyMap(), atMs) ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(path) } else null
+            }
+            val fd = localFd ?: runCatching { context.contentResolver.openFileDescriptor(android.net.Uri.parse(path), "r") }.getOrNull()
+            if (fd == null) {
+                fail("This video couldn't be opened for thumbnails")
+                return null
+            }
+            localFd = fd
+            return nativeFrame("/proc/self/fd/${fd.fd}", emptyMap(), atMs)
+                ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(fd.fileDescriptor) } else null
         }
 
         private fun fileFrame(atMs: Long, open: (MediaMetadataRetriever) -> Unit): Bitmap? {

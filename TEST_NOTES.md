@@ -48,3 +48,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Live TV pause buffer: channels whose links don't end in ".m3u8" (for example ".../hls/..." or "output_format=hls") are now recognised as HLS
 - Fixed the test build not building after the translations and Nuvio update (no changes to what you see)
 - bArKEr's fixes: episodes with only a date stay "upcoming" until midnight where you are (no "New Episode" the night before). Sync change: the "sync this" switches in Profiles & Sync now apply to your whole account, and a replaced OpenVPN profile now reaches your other devices (test with two devices).
+- Seek thumbnails now work for downloads saved in a folder you picked, and for downloads whose names have special characters (like # or brackets). Test: play such a download and move through it.
