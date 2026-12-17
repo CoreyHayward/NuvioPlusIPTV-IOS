@@ -1,5 +1,6 @@
 package com.nuvio.app.features.watching.domain
 
+import com.nuvio.app.core.time.parseEpisodeReleaseEpochMs
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -30,21 +31,21 @@ class WatchingPoliciesTest {
     }
 
     @Test
-    fun isReleasedByTreatsDateOnlyValueAsUtcMidnight() {
-        val utcMidnightEpochMs = 1_768_435_200_000L // 2026-01-15T00:00:00Z
+    fun isReleasedByTreatsDateOnlyValueAsLocalMidnight() {
+        val midnight = requireNotNull(parseEpisodeReleaseEpochMs("2026-01-15T00:00:00"))
 
         assertFalse(
             isReleasedBy(
                 todayIsoDate = "2026-01-14",
                 releasedDate = "2026-01-15",
-                nowEpochMs = utcMidnightEpochMs - 1L,
+                nowEpochMs = midnight - 1L,
             ),
         )
         assertTrue(
             isReleasedBy(
-                todayIsoDate = "2026-01-14",
+                todayIsoDate = "2026-01-15",
                 releasedDate = "2026-01-15",
-                nowEpochMs = utcMidnightEpochMs,
+                nowEpochMs = midnight,
             ),
         )
     }

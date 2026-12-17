@@ -9,7 +9,7 @@ import kotlin.test.assertNotEquals
 
 class CachedNextUpReleaseTimeZoneTest {
     @Test
-    fun localTimestampsFollowTimeZoneChangesWhileAbsoluteDatesStayFixed() {
+    fun localDatesAndTimesFollowTimeZoneChangesWhileAbsoluteInstantsStayFixed() {
         val originalTimeZone = TimeZone.getDefault()
         try {
             TimeZone.setDefault(TimeZone.getTimeZone("UTC"))
@@ -25,7 +25,15 @@ class CachedNextUpReleaseTimeZoneTest {
             assertNotEquals(localEpoch, local.epochMs())
             assertEquals(parseReleaseDateToEpochMs(local.item.released), local.epochMs())
             assertEquals(absoluteEpoch, absolute.epochMs())
-            assertEquals(dateEpoch, date.epochMs())
+            assertNotEquals(dateEpoch, date.epochMs())
+            assertEquals(parseReleaseDateToEpochMs("2026-09-15T04:00:00Z"), date.epochMs())
+            val embedded = CachedNextUpRelease(item("Airs 2026-09-15"))
+            assertEquals(date.epochMs(), embedded.epochMs())
+
+            TimeZone.setDefault(TimeZone.getTimeZone("Asia/Kolkata"))
+            assertEquals(parseReleaseDateToEpochMs("2026-09-14T18:30:00Z"), date.epochMs())
+            assertEquals(date.epochMs(), embedded.epochMs())
+            assertEquals(absoluteEpoch, absolute.epochMs())
         } finally {
             TimeZone.setDefault(originalTimeZone)
         }
