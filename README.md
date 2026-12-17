@@ -4,6 +4,12 @@
 
 **The iOS app in this repository combines Nuvio's media library with personal IPTV sources, Live TV, Sports, Calendar, On Demand, downloads, and recordings. It is a Kotlin Multiplatform fork of [Nuvio Mobile](https://github.com/NuvioMedia/NuvioMobile).**
 
+**Add the source** · Tap a button on iPhone or iPad (the app must already be installed):
+
+[![Feather](https://img.shields.io/badge/Add%20to-Feather-7b61ff?style=for-the-badge)](https://altdirect.app/?url=https%3A%2F%2Fraw.githubusercontent.com%2FCoreyHayward%2FNuvioPlusIPTV-IOS%2Fios-source%2Fdistribution%2Fsource.json&r=feather)
+[![SideStore](https://img.shields.io/badge/Add%20to-SideStore-4b7bec?style=for-the-badge)](https://altdirect.app/?url=https%3A%2F%2Fraw.githubusercontent.com%2FCoreyHayward%2FNuvioPlusIPTV-IOS%2Fios-source%2Fdistribution%2Fsource.json&r=sidestore)
+[![AltStore Classic](https://img.shields.io/badge/Add%20to-AltStore%20Classic-333333?style=for-the-badge)](https://altdirect.app/?url=https%3A%2F%2Fraw.githubusercontent.com%2FCoreyHayward%2FNuvioPlusIPTV-IOS%2Fios-source%2Fdistribution%2Fsource.json&r=altstore)
+
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 
 [Features](#features) · [First run](#first-run) · [Install](#install) · [Build](#build-from-source) · [Contribute](#contributing) · [Privacy and security](#privacy-and-security)
@@ -31,8 +37,8 @@
 ## Current iOS limitations
 
 - **VPN:** No in-app VPN profile import or routing for playback, playlist, or guide traffic.
-- **Sports alerts:** Live score updates run while the app is active. They do not continue as background push notifications while iOS suspends the app. Scheduled game reminders can still fire.
-- **Background tasks:** Downloads pause when the app enters the background. Scheduled recordings cannot start while the app is backgrounded.
+- **Sports alerts:** Live score updates run while the app is active. They do not continue as background push notifications while iOS suspends the app. Scheduled game reminders use local notifications and can still fire.
+- **Background tasks:** iOS may suspend downloads after the app enters the background. Scheduled recordings cannot start while the app is suspended; a recording already in progress may continue for a limited time.
 - **Channel tools:** No per-channel audio delay or automatic sports channel availability checks.
 - **Recordings:** Recordings cannot be saved to document-provider folders or uploaded to SMB shares. SMB recordings can be browsed and played, but cannot be saved offline from SMB. Commercial detection and HEVC recording conversion or optimization are unavailable.
 - **Network recovery:** iOS can reconnect to a stream that ends or freezes, but it does not automatically retry when network connectivity returns while the app remains open.
@@ -48,7 +54,7 @@
 
 The iOS workflows produce an unsigned arm64 IPA. Before installing it on a device, sign it with an Apple signing identity and provisioning profile compatible with the app and device. This repository does not provide signing credentials.
 
-- **SideStore and Feather:** Add the [Nuvio + IPTV iOS source](https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json) once in either app. Refresh the source to see new releases. SideStore or Feather signs each IPA on your device with your Apple developer certificate; the source does not provide signing credentials. The first source entry is published from the **Update iOS SideStore and Feather source** workflow; later releases update it automatically.
+- **Add the source:** The buttons at the top hand off the source to Feather, SideStore, or AltStore Classic through the AltDirect redirect page. The sideloading app opens and adds the source; this does not install Nuvio automatically. Or copy the [source URL](https://raw.githubusercontent.com/CoreyHayward/NuvioPlusIPTV-IOS/ios-source/distribution/source.json) into a compatible app's Sources screen. The app signs each IPA on your device with your Apple signing identity; the source does not provide signing credentials. The first source entry is published from the **Update iOS SideStore and Feather source** workflow; later releases update it automatically.
 
 - **Build IPA Artifact** is a manual workflow. Choose a branch (defaults to `dev`) and Debug or Release configuration. It uploads an IPA as a seven-day Actions artifact and does not create a GitHub Release.
 - **Release iOS IPA to Users** is a separate manual workflow from `main` that creates a GitHub Release.
