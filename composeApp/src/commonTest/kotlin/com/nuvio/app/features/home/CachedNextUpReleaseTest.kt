@@ -33,6 +33,25 @@ class CachedNextUpReleaseTest {
     }
 
     @Test
+    fun hiddenCachedEpisodeWakesHomeAtLocalMidnightThenAtTheNextAirtime() {
+        val midnight = requireNotNull(parseReleaseDateToEpochMs("2026-12-17T00:00:00"))
+        val later = requireNotNull(parseReleaseDateToEpochMs("2026-12-17T19:30:00"))
+        val episode = item("2026-12-17").copy(lastWatched = midnight - 1, hasAired = true)
+        val releases = listOf(
+            CachedNextUpRelease(item("2026-12-17T19:30:00")),
+            CachedNextUpRelease(episode),
+            CachedNextUpRelease(item(null)),
+        )
+        assertEquals(midnight, nextHomeEpisodeReleaseMs(emptyList(), releases, midnight - 1))
+        assertFalse(cachedNextUpHasAired(episode, midnight - 1))
+        assertFalse(calculateReleaseAlertState(episode.lastWatched, 1, 1, episode.released, nowEpochMs = midnight - 1).isReleaseAlert)
+        assertTrue(cachedNextUpHasAired(episode, midnight))
+        assertTrue(calculateReleaseAlertState(episode.lastWatched, 1, 1, episode.released, nowEpochMs = midnight).isReleaseAlert)
+        assertEquals(later, nextHomeEpisodeReleaseMs(emptyList(), releases, midnight))
+        assertEquals(null, nextHomeEpisodeReleaseMs(emptyList(), releases, later))
+    }
+
+    @Test
     fun reusedEpochStillCrossesExactReleaseAndAlertExpiry() {
         val released = "2026-09-15T12:30:00Z"
         val epoch = requireNotNull(parseReleaseDateToEpochMs(released))

@@ -32,12 +32,13 @@ class EpisodeReleaseDateParserTest {
     }
 
     @Test
-    fun dateOnlyReleaseStartsAtUtcMidnight() {
-        val utcMidnight = requireNotNull(parseEpisodeReleaseEpochMs("2026-07-15T00:00:00Z"))
+    fun dateOnlyReleaseStartsAtLocalMidnight() {
+        val midnight = requireNotNull(parseEpisodeReleaseEpochMs("2026-07-15T00:00:00"))
 
-        assertEquals(utcMidnight, parseEpisodeReleaseEpochMs("2026-07-15"))
-        assertFalse(isEpisodeReleaseAired("2026-07-15", utcMidnight - 1L)!!)
-        assertTrue(isEpisodeReleaseAired("2026-07-15", utcMidnight)!!)
+        assertEquals(midnight, parseEpisodeReleaseEpochMs("2026-07-15"))
+        assertEquals(midnight, parseEpisodeReleaseEpochMs("Airs 2026-07-15"))
+        assertFalse(isEpisodeReleaseAired("2026-07-15", midnight - 1L)!!)
+        assertTrue(isEpisodeReleaseAired("2026-07-15", midnight)!!)
     }
 
     @Test
