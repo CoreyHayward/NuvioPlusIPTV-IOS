@@ -625,7 +625,7 @@ final class MPVPlayerViewController: UIViewController {
             checkError(mpv_set_option_string(mpv, "sub-fonts-dir", path))
         }
         checkError(mpv_set_option_string(mpv, "sub-font", "Noto Sans"))
-        print("[MPV] Using bundled subtitle font: \(fontURL.lastPathComponent)")
+        print("[MPV] Using bundled subtitle font directory: \(fontDirectory)")
     }
 
     private func setupNotifications() {
