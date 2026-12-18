@@ -28,6 +28,7 @@ import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
+import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -310,7 +311,12 @@ internal fun MainAppContent(
         val hapticFeedback = LocalHapticFeedback.current
         val focusManager = LocalFocusManager.current
         val uriHandler = LocalUriHandler.current
-        var selectedTab by rememberSaveable(initialTab) { mutableStateOf(initialTab) }
+        val sharedTabletTab = appGateController?.takeIf {
+            useNativeNavigation && useTabletFloatingTabBar && it.useSingleTabletRoot
+        }?.tabletTab
+        val selectedTabState: MutableState<AppScreenTab> = sharedTabletTab
+            ?: rememberSaveable(initialTab) { mutableStateOf(initialTab) }
+        var selectedTab by selectedTabState
         val latestSelectedTab by rememberUpdatedState(selectedTab)
         var searchFocusRequestCount by remember { mutableStateOf(0) }
         val homeScrollToTopRequests = remember { MutableSharedFlow<Unit>(extraBufferCapacity = 1) }
@@ -440,6 +446,7 @@ internal fun MainAppContent(
     val watchPartyTitle = stringResource(Res.string.party_title)
     val liveTvGuideTitle = stringResource(Res.string.livetv_guide)
     val liveTvSettingsTitle = stringResource(Res.string.compose_settings_page_livetv)
+    val iosAvailabilityTitle = stringResource(Res.string.ios_availability_page_title)
     val liveTvCatchupUnavailable = stringResource(Res.string.livetv_catchup_unavailable)
     val liveTvOnDemandTitle = stringResource(Res.string.livetv_on_demand)
     val liveTvRecordingsTitle = stringResource(Res.string.livetv_recordings)
@@ -520,7 +527,11 @@ internal fun MainAppContent(
         onActivate,
         initialTab,
         currentRoute,
+        sharedTabletTab,
     ) {
+        // The shared tablet host follows Swift's selection directly. Treating the
+        // broadcast as a second tap would scroll a newly selected tab to the top.
+        if (sharedTabletTab != null) return@LaunchedEffect
         NativeTabBridge.requestedTabs.collectLatest { requestedTab ->
             val requestedAppTab = requestedTab.toAppScreenTab()
             if (useNativeNavigation) {
@@ -837,7 +848,7 @@ internal fun MainAppContent(
             resumePromptItem = null
         }
         if (ownsAppRuntime) {
-            val movie = (currentRoute as? PlayerRoute)?.let {
+            val movie = (isIos && currentRoute is StreamRoute) || (currentRoute as? PlayerRoute)?.let {
                 PlayerLaunchStore.contentTypeOf(it.launchId) != LiveTvPlayback.CONTENT_TYPE
             } == true
             com.nuvio.app.features.livetv.data.VideoPlaying.setMovieOpen(movie)
@@ -2105,7 +2116,12 @@ internal fun MainAppContent(
                 }
                 entry<LiveTvRecordingSettingsRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)
-                    com.nuvio.app.features.livetv.ui.LiveTvRecordingSettingsScreen(onBack = onBack)
+                    com.nuvio.app.features.livetv.ui.LiveTvRecordingSettingsScreen(
+                        onBack = onBack,
+                        onIosAvailabilityClick = {
+                            navController.navigate(SettingsPageRoute("IosAvailability", iosAvailabilityTitle))
+                        },
+                    )
                 }
                 entry<LiveTvOnDemandRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)

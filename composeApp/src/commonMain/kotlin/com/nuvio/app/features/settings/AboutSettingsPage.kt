@@ -36,6 +36,8 @@ import nuvio.composeapp.generated.resources.sideload_update_title
 import nuvio.composeapp.generated.resources.updates_debug_test_description
 import nuvio.composeapp.generated.resources.updates_debug_test_title
 import org.jetbrains.compose.resources.stringResource
+import nuvio.composeapp.generated.resources.ios_availability_intro
+import nuvio.composeapp.generated.resources.ios_availability_page_title
 
 private const val PRIVACY_POLICY_URL = "https://nuvio.tv/privacy-policy"
 private const val IOS_SOURCE_URL = "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS"
@@ -45,6 +47,7 @@ internal fun LazyListScope.aboutSettingsContent(
     isTablet: Boolean,
     onSupportersContributorsClick: () -> Unit,
     onLicensesAttributionsClick: () -> Unit,
+    onIosAvailabilityClick: () -> Unit,
     onCheckForUpdatesClick: (() -> Unit)?,
     onTestUpdateBannerClick: (() -> Unit)?,
     showSupportersContributorsPage: Boolean,
@@ -56,6 +59,16 @@ internal fun LazyListScope.aboutSettingsContent(
             isTablet = isTablet,
         ) {
             SettingsGroup(isTablet = isTablet) {
+                if (isIos) {
+                    SettingsNavigationRow(
+                        title = stringResource(Res.string.ios_availability_page_title),
+                        description = stringResource(Res.string.ios_availability_intro),
+                        icon = SettingsPage.IosAvailability.icon,
+                        isTablet = isTablet,
+                        onClick = onIosAvailabilityClick,
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
                 if (showSupportersContributorsPage) {
                     SettingsNavigationRow(
                         title = stringResource(Res.string.compose_settings_page_supporters_contributors),

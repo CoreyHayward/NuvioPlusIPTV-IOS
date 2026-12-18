@@ -336,6 +336,7 @@ data class DrmInfo(
 )
 
 /** One show in the guide (an XMLTV <programme>). */
+@kotlinx.serialization.Serializable
 data class EpgProgram(
     val startMs: Long,
     val stopMs: Long,
