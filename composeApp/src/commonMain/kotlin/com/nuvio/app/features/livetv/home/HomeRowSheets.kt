@@ -65,7 +65,6 @@ import com.nuvio.app.features.livetv.ondemand.VodKind
 import com.nuvio.app.features.livetv.ondemand.VodCategory
 import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.sports.SportsRepository
-import com.nuvio.app.features.livetv.sports.Sport
 import com.nuvio.app.features.livetv.ui.LiveTvViewState
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res

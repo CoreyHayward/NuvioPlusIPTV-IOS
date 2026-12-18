@@ -1770,7 +1770,11 @@ internal object LiveTvRepository {
                 REPORT.add("Guide rebuild interrupted for playback, retrying when idle")
             } catch (e: Exception) {
                 if (e is kotlinx.coroutines.CancellationException) throw e
-                guideStoreError = if (isStorageFull(e)) STORAGE_FULL else "Couldn't rebuild the TV guide"
+                guideStoreError = if (isStorageFull(e)) {
+                    getString(Res.string.livetv_repository_storage_full)
+                } else {
+                    "Couldn't rebuild the TV guide"
+                }
                 REPORT.add("Guide rebuild failed (${e::class.simpleName}), keeping saved guide")
                 _status.value = _status.value.copy(error = guideStoreError)
                 break
