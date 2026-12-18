@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d menit</string>
     <string name="livetv_sports_only_my_channels">Hanya pertandingan di saluran saya</string>
     <string name="livetv_sports_only_my_channels_description">Lewati pertandingan yang tidak ditayangkan saluran mana pun milik Anda (pertandingan tim Anda selalu tampil)</string>
+    <string name="livetv_sports_include_hidden_groups">Sertakan grup tersembunyi</string>
+    <string name="livetv_sports_include_hidden_groups_description">Saluran dalam grup yang Anda sembunyikan dari TV Langsung juga dipakai untuk pertandingan. Saluran dan playlist tersembunyi tetap dikecualikan</string>
     <string name="livetv_sports_region">Wilayah</string>
     <string name="livetv_sports_channels_from">\"Saluran dari\"</string>
     <string name="livetv_sports_remind_my_teams">Ingatkan saya tentang tim saya</string>

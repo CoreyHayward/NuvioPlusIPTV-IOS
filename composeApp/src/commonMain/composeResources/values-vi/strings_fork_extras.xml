@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d phút</string>
     <string name="livetv_sports_only_my_channels">Chỉ trận trên kênh của tôi</string>
     <string name="livetv_sports_only_my_channels_description">Bỏ qua các trận không kênh nào của bạn phát (trận của đội bạn luôn hiển thị)</string>
+    <string name="livetv_sports_include_hidden_groups">Bao gồm nhóm đã ẩn</string>
+    <string name="livetv_sports_include_hidden_groups_description">Kênh trong các nhóm bạn đã ẩn khỏi TV trực tiếp cũng được dùng cho các trận đấu. Kênh và danh sách phát đã ẩn vẫn bị loại</string>
     <string name="livetv_sports_region">Khu vực</string>
     <string name="livetv_sports_channels_from">\"Kênh từ\"</string>
     <string name="livetv_sports_remind_my_teams">Nhắc tôi về các đội của tôi</string>

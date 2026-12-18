@@ -568,20 +568,22 @@ object ProfileSettingsSync {
     @OptIn(FlowPreview::class)
     private fun observeLocalChangesAndPush() {
         observeJob = scope.launch {
-            combine(observedSignatureFlows()) { currentObservedStateSignature() }
-                .distinctUntilChanged()
+            var lastSyncedSignature = currentObservedStateSignature()
+            combine(observedSignatureFlows()) { }
                 .drop(1)
                 .debounce(PUSH_DEBOUNCE_MS)
-                .collect { signature ->
+                .collect {
+                    val signature = currentObservedStateSignature()
+                    if (signature == lastSyncedSignature) return@collect
+                    if (signature == skipNextPushSignature) {
+                        skipNextPushSignature = null
+                        lastSyncedSignature = signature
+                        return@collect
+                    }
                     val authState = AuthRepository.state.value
                     if (authState !is AuthState.Authenticated || authState.isAnonymous) return@collect
                     if (isApplyingRemoteBlob || isServerSyncInFlight) return@collect
-                    if (signature != currentObservedStateSignature()) return@collect
-                    if (signature == skipNextPushSignature) {
-                        skipNextPushSignature = null
-                        return@collect
-                    }
-                    pushCurrentProfileToRemote()
+                    if (pushCurrentProfileToRemote()) lastSyncedSignature = signature
                 }
         }
     }

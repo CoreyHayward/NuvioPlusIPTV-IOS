@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d хвилин</string>
     <string name="livetv_sports_only_my_channels">Лише ігри на моїх каналах</string>
     <string name="livetv_sports_only_my_channels_description">Пропускати ігри, які не показує жоден із ваших каналів (ігри ваших команд показуються завжди)</string>
+    <string name="livetv_sports_include_hidden_groups">Включати приховані групи</string>
+    <string name="livetv_sports_include_hidden_groups_description">Канали з груп, прихованих у прямому ефірі, також використовуються для матчів. Приховані канали та плейлисти залишаються виключеними</string>
     <string name="livetv_sports_region">Регіон</string>
     <string name="livetv_sports_channels_from">\"Канали з\"</string>
     <string name="livetv_sports_remind_my_teams">Нагадувати про мої команди</string>

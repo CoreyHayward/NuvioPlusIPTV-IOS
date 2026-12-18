@@ -122,6 +122,8 @@ import nuvio.composeapp.generated.resources.livetv_sports_pick_teams
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import nuvio.composeapp.generated.resources.livetv_sports_include_hidden_groups
+import nuvio.composeapp.generated.resources.livetv_sports_include_hidden_groups_description
 
 // ------------------------------------------------------------------ Search
 
@@ -485,6 +487,8 @@ internal fun SportsSettingsSheet(settings: SportsSettings, onDismiss: () -> Unit
             SettingsSwitchRow(title = stringResource(Res.string.livetv_sports_hide_scores), description = stringResource(Res.string.livetv_sports_hide_scores_description), checked = settings.hideScores, isTablet = false, onCheckedChange = { on -> update { it.copy(hideScores = on) } })
             SettingsGroupDivider(isTablet = false)
             SettingsSwitchRow(title = stringResource(Res.string.livetv_sports_only_my_channels), description = stringResource(Res.string.livetv_sports_only_my_channels_description), checked = settings.onlyOnMyChannels, isTablet = false, onCheckedChange = { on -> update { it.copy(onlyOnMyChannels = on) } })
+            SettingsGroupDivider(isTablet = false)
+            SettingsSwitchRow(title = stringResource(Res.string.livetv_sports_include_hidden_groups), description = stringResource(Res.string.livetv_sports_include_hidden_groups_description), checked = settings.includeHiddenGroups, isTablet = false, onCheckedChange = { on -> update { it.copy(includeHiddenGroups = on) } })
             SettingsGroupDivider(isTablet = false)
             SettingsNavigationRow(title = stringResource(Res.string.livetv_sports_region), description = stringResource(SportsCatalog.regionName(SportsCatalog.regionOf(settings))), isTablet = false, onClick = { pickRegion = true })
             SettingsGroupDivider(isTablet = false)

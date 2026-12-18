@@ -643,6 +643,11 @@ internal object LiveTvDriveSync {
                 }
                 shell["v"] = JsonPrimitive(JsonArray(out).toString())
             }
+            // What you follow in Sports: teams, leagues, names and reminders combined one by one (SportsFollowsSync).
+            SportsFollowsSync.KEY -> {
+                val merged = SportsFollowsSync.merge(b?.optString("v"), l?.optString("v"), r.optString("v")) ?: return null
+                shell["v"] = JsonPrimitive(merged)
+            }
             "recording_watched" -> {
                 // Where you'd got to in each recording: per recording, whichever side changed it last
                 // wins (each entry ends with the time it changed; see RecordingResume).
@@ -810,7 +815,7 @@ internal object LiveTvDriveSync {
     private const val MODE_FILE = "file"
     private val SOURCE_LISTS = setOf("playlists", "epg_sources")
     private val SET_ITEM_KEYS = setOf("hidden_channels", "hidden_groups", "vod_hidden_categories", "favorite_groups", "own_order_lists", "hidden_playlists")
-    private val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "recording_watched")
+    private val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "recording_watched", SportsFollowsSync.KEY)
     private val PROFILE_SUFFIX = Regex("""_p\d+$""")
     private val SCOPE_ATTEMPTS = listOf(
         "openid email https://www.googleapis.com/auth/drive.appdata" to MODE_APPDATA,

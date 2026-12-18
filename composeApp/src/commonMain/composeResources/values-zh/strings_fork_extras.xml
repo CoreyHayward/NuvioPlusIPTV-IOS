@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d 分钟</string>
     <string name="livetv_sports_only_my_channels">仅我的频道上的比赛</string>
     <string name="livetv_sports_only_my_channels_description">隐藏你的频道都不播的比赛（你关注的球队的比赛始终显示）</string>
+    <string name="livetv_sports_include_hidden_groups">包含隐藏的分组</string>
+    <string name="livetv_sports_include_hidden_groups_description">在直播电视中隐藏的分组里的频道也会用于比赛。隐藏的频道和播放列表仍会被排除</string>
     <string name="livetv_sports_region">地区</string>
     <string name="livetv_sports_channels_from">频道来源</string>
     <string name="livetv_sports_remind_my_teams">提醒我关注的球队</string>

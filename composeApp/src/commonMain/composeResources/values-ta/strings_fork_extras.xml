@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d நிமிடங்கள்</string>
     <string name="livetv_sports_only_my_channels">எனது சேனல்களில் உள்ள விளையாட்டுகள் மட்டும்</string>
     <string name="livetv_sports_only_my_channels_description">உங்கள் சேனல்கள் எதுவும் காட்டாத போட்டிகளை விட்டுவிடவும் (உங்கள் அணிகளின் போட்டிகள் எப்போதும் தோன்றும்)</string>
+    <string name="livetv_sports_include_hidden_groups">மறைத்த குழுக்களைச் சேர்க்கவும்</string>
+    <string name="livetv_sports_include_hidden_groups_description">நேரடி டிவியில் நீங்கள் மறைத்த குழுக்களின் சேனல்களும் போட்டிகளுக்குப் பயன்படுத்தப்படும். மறைத்த சேனல்களும் பிளேலிஸ்ட்களும் சேர்க்கப்படாது</string>
     <string name="livetv_sports_region">பகுதி</string>
     <string name="livetv_sports_channels_from">சேனல்கள் இதிலிருந்து</string>
     <string name="livetv_sports_remind_my_teams">எனது அணிகளைப் பற்றி நினைவூட்டவும்</string>

@@ -80,11 +80,15 @@ object XmltvParser {
         }
 
         var error: String? = null
+        // Whether <tv> was opened and not yet closed: a download cut off partway ends with it still open.
+        var tvOpen = false
         try {
             var event = parser.eventType
             while (event != XmlScanner.END_DOCUMENT) {
+                if (event == XmlScanner.END_TAG && parser.depth == 1 && parser.name == "tv") tvOpen = false
                 if (event == XmlScanner.START_TAG) {
                     when (parser.name) {
+                        "tv" -> if (parser.depth == 1) tvOpen = true
                         "channel" -> readChannel(parser)?.let { channels[it.id] = it }
                         "programme" -> { // XMLTV's element name: keep this spelling
                             if (!wantedResolved) {
@@ -131,6 +135,9 @@ object XmltvParser {
             error = "line ${parser.lineNumber}: " + (e.message?.take(140) ?: e::class.simpleName)
             if (!wantedResolved) wanted = null
         }
+        // The forgiving scanner just stops at the end of a cut-off download: count it as broken, so
+        // the stored listings are kept when they reach further ahead than what this copy holds.
+        if (error == null && tvOpen) error = "line ${parser.lineNumber}: guide ended before </tv>"
         // The last channel's shows (also when the guide broke partway: what was read is kept).
         flush()
         val sorted = programs.mapValues { (_, list) -> orderedPrograms(list) }

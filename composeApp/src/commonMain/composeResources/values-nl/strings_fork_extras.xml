@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d minuten</string>
     <string name="livetv_sports_only_my_channels">Alleen wedstrijden op mijn zenders</string>
     <string name="livetv_sports_only_my_channels_description">Laat wedstrijden weg die geen van je zenders uitzendt (wedstrijden van je teams worden altijd getoond)</string>
+    <string name="livetv_sports_include_hidden_groups">Verborgen groepen meenemen</string>
+    <string name="livetv_sports_include_hidden_groups_description">Zenders in groepen die je in Live TV hebt verborgen, tellen ook mee voor wedstrijden. Verborgen zenders en afspeellijsten blijven erbuiten</string>
     <string name="livetv_sports_region">Regio</string>
     <string name="livetv_sports_channels_from">\"Zenders uit\"</string>
     <string name="livetv_sports_remind_my_teams">Herinner mij aan mijn teams</string>

@@ -12,6 +12,8 @@ import com.nuvio.app.features.autosync.AutoSyncPreferencesIos
 import com.nuvio.app.features.livetv.LiveTvPreferencesIos
 import com.nuvio.app.features.notifications.IosLocalNotificationLifecycle
 import com.nuvio.app.navigation.AppRoute
+import com.nuvio.app.navigation.LibraryToolbarItem
+import com.nuvio.app.navigation.LocalLibraryToolbarItem
 import platform.UIKit.UIColor
 import platform.UIKit.UIViewController
 
@@ -64,18 +66,21 @@ fun ScreenViewController(
     appGateController: AppGateController,
     verticalBar: VerticalBar,
     hinge: Hinge,
+    libraryToolbarItem: LibraryToolbarItem,
 ): UIViewController = nuvioComposeViewController(verticalBar, hinge) {
-    App(
-        initialRoute = route,
-        useNativeNavigation = true,
-        ownsAppRuntime = false,
-        bypassAppGate = true,
-        onNavigate = onNavigate,
-        onGoBack = onGoBack,
-        onReplace = onReplace,
-        onActivate = { tab -> onActivate(tab.name) },
-        appGateController = appGateController,
-    )
+    CompositionLocalProvider(LocalLibraryToolbarItem provides libraryToolbarItem) {
+        App(
+            initialRoute = route,
+            useNativeNavigation = true,
+            ownsAppRuntime = false,
+            bypassAppGate = true,
+            onNavigate = onNavigate,
+            onGoBack = onGoBack,
+            onReplace = onReplace,
+            onActivate = { tab -> onActivate(tab.name) },
+            appGateController = appGateController,
+        )
+    }
 }
 
 @Suppress("unused")

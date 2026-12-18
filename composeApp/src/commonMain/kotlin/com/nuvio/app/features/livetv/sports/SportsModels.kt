@@ -390,6 +390,8 @@ data class SportsSettings(
     val scoringAlerts: Boolean = false,
     /** Leave out games none of your channels show (games of teams you follow always show). */
     val onlyOnMyChannels: Boolean = false,
+    /** Channels in groups you've hidden from Live TV still count for games (hidden channels and playlists stay out). */
+    val includeHiddenGroups: Boolean = false,
     /** The video window on the Sports page (games play there; off: the full-width layout). */
     val videoWindow: Boolean = true,
     /** Leagues taken off the Sports page. */
@@ -437,6 +439,7 @@ data class SportsSettings(
         .put("autoSwitch", autoSwitch)
         .put("scoringAlerts", scoringAlerts)
         .put("onlyMyChannels", onlyOnMyChannels)
+        .put("includeHiddenGroups", includeHiddenGroups)
         .put("videoWindow", videoWindow)
         .put("hiddenLeagues", JSONArray(hiddenLeagues.toList()))
         .put("leagueOrder", JSONArray(leagueOrder))
@@ -476,6 +479,7 @@ data class SportsSettings(
                     scoringAlerts = o.optBoolean("scoringAlerts", d.scoringAlerts),
                     // Saved under a new name: the old one was on for everyone by default, so it starts off.
                     onlyOnMyChannels = o.optBoolean("onlyMyChannels", d.onlyOnMyChannels),
+                    includeHiddenGroups = o.optBoolean("includeHiddenGroups", d.includeHiddenGroups),
                     videoWindow = o.optBoolean("videoWindow", d.videoWindow),
                     hiddenLeagues = o.optJSONArray("hiddenLeagues").strings().toSet(),
                     leagueOrder = o.optJSONArray("leagueOrder").strings(),

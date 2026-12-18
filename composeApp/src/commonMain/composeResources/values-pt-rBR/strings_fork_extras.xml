@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d minutos</string>
     <string name="livetv_sports_only_my_channels">Só jogos nos meus canais</string>
     <string name="livetv_sports_only_my_channels_description">Deixar de fora jogos que nenhum dos seus canais mostra (os jogos dos seus times sempre aparecem)</string>
+    <string name="livetv_sports_include_hidden_groups">Incluir grupos ocultos</string>
+    <string name="livetv_sports_include_hidden_groups_description">Os canais de grupos que você ocultou da TV ao vivo também contam para os jogos. Canais e listas ocultos continuam de fora</string>
     <string name="livetv_sports_region">Região</string>
     <string name="livetv_sports_channels_from">\"Canais de\"</string>
     <string name="livetv_sports_remind_my_teams">Lembrar sobre meus times</string>

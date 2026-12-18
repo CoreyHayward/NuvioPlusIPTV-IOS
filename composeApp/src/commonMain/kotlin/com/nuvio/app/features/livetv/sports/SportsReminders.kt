@@ -58,7 +58,8 @@ internal object SportsReminders {
                 .collect { runCatching { rearm() } }
         }
         scope.launch {
-            SportsLive.alerts.collect { a -> runCatching { noticeScore(a) } }
+            // Checked again here: a game you started watching after its alert was sent stays quiet.
+            SportsLive.alerts.collect { a -> if (a.event.id != SportsLive.watching.value) runCatching { noticeScore(a) } }
         }
         SportsLiveWatch.start()
     }

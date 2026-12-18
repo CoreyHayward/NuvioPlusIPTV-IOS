@@ -417,7 +417,8 @@ private fun MySportsTab(
         items(page.rows, key = { it.key }) { row ->
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
                 MySportsRowHeader(row, tables, now, actions)
-                val state = rememberLazyListState(initialFirstVisibleItemIndex = row.startIndex.coerceIn(0, (row.events.size - 1).coerceAtLeast(0)))
+                // Opens on the game on now or next (worked out from the games now, not when the row was built): played games are off to the left.
+                val state = rememberLazyListState(initialFirstVisibleItemIndex = row.startAt(now))
                 LazyRow(
                     state = state,
                     contentPadding = PaddingValues(horizontal = NuvioTokens.Space.s16),
@@ -675,6 +676,7 @@ private fun AllEventsTab(
         }
         val empty = all.isEmpty()
         val pickedLeague = pick?.let { id -> sportLeagues.firstOrNull { it.id == id } }
+        val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),

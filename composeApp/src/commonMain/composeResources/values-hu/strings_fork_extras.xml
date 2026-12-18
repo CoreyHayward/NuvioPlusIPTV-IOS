@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d perc</string>
     <string name="livetv_sports_only_my_channels">Csak a csatornáimon lévő meccsek</string>
     <string name="livetv_sports_only_my_channels_description">Hagyd ki azokat a meccseket, amelyeket egy csatornád sem közvetít (a csapataid meccsei mindig megjelennek)</string>
+    <string name="livetv_sports_include_hidden_groups">Rejtett csoportok bevonása</string>
+    <string name="livetv_sports_include_hidden_groups_description">Az élő TV-ben elrejtett csoportok csatornái is használhatók a meccsekhez. Az elrejtett csatornák és lejátszási listák kimaradnak</string>
     <string name="livetv_sports_region">Régió</string>
     <string name="livetv_sports_channels_from">Csatornák innen:</string>
     <string name="livetv_sports_remind_my_teams">Emlékeztess a csapataimra</string>

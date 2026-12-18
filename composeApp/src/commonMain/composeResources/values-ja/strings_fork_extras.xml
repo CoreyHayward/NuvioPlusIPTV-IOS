@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d分</string>
     <string name="livetv_sports_only_my_channels">自分のチャンネルにある試合のみ</string>
     <string name="livetv_sports_only_my_channels_description">どのチャンネルでも放送されない試合を除外（応援チームの試合は常に表示）</string>
+    <string name="livetv_sports_include_hidden_groups">非表示のグループを含める</string>
+    <string name="livetv_sports_include_hidden_groups_description">ライブTVで非表示にしたグループのチャンネルも試合に使われます。非表示のチャンネルとプレイリストは対象外のままです</string>
     <string name="livetv_sports_region">地域</string>
     <string name="livetv_sports_channels_from">\"チャンネルの元\"</string>
     <string name="livetv_sports_remind_my_teams">自分のチームについて通知</string>

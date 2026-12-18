@@ -13,6 +13,7 @@ import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.plugins.PluginsUiState
 import com.nuvio.app.features.servers.ServerStreams
 import com.nuvio.app.features.streams.AddonStreamGroup
+import com.nuvio.app.features.streams.DeferredStreamBadges
 import com.nuvio.app.features.streams.InstalledStreamAddonTarget
 import com.nuvio.app.features.streams.StreamAutoPlaySelector
 import com.nuvio.app.features.streams.StreamBadgePresentation
@@ -59,12 +60,14 @@ object PlayerStreamsRepository {
     val sourceState: StateFlow<StreamsUiState> = _sourceState.asStateFlow()
     private var sourceJob: Job? = null
     private var sourceRequestKey: String? = null
+    private var sourceBadges: DeferredStreamBadges? = null
 
     // episode streams panel
     private val _episodeStreamsState = MutableStateFlow(StreamsUiState())
     val episodeStreamsState: StateFlow<StreamsUiState> = _episodeStreamsState.asStateFlow()
     private var episodeStreamsJob: Job? = null
     private var episodeStreamsRequestKey: String? = null
+    private var episodeStreamsBadges: DeferredStreamBadges? = null
 
     private class RecoverySlot(scope: CoroutineScope) {
         val observer = ActiveStreamRecovery(scope) { ProfileRepository.activeProfileId }
@@ -109,6 +112,8 @@ object PlayerStreamsRepository {
             jobHolder = { sourceJob },
             setJob = { sourceJob = it },
             recovery = sourceRecovery,
+            badgesHolder = { sourceBadges },
+            setBadges = { sourceBadges = it },
         )
     }
 
@@ -133,18 +138,24 @@ object PlayerStreamsRepository {
             jobHolder = { episodeStreamsJob },
             setJob = { episodeStreamsJob = it },
             recovery = episodeRecovery,
+            badgesHolder = { episodeStreamsBadges },
+            setBadges = { episodeStreamsBadges = it },
         )
     }
 
     fun stopSourcesLoading() {
         PluginRepository.setLocalPluginSearchPaused(true)
         cancelSourceJob()
+        sourceBadges?.pause()
     }
 
     fun pauseSearchForPlayback() {
         PluginRepository.setLocalPluginSearchPaused(true)
         cancelSourceJob()
         cancelEpisodeStreamsJob()
+        // Badges don't compete with playback; opening a panel again carries on with them.
+        sourceBadges?.pause()
+        episodeStreamsBadges?.pause()
     }
 
     private fun cancelSourceJob() {
@@ -198,6 +209,8 @@ object PlayerStreamsRepository {
         episodeRecovery.arm = null
         PluginRepository.setLocalPluginSearchPaused(true)
         episodeStreamsJob?.cancel()
+        episodeStreamsBadges?.cancel()
+        episodeStreamsBadges = null
         episodeStreamsRequestKey = null
         _episodeStreamsState.value = StreamsUiState()
     }
@@ -207,6 +220,8 @@ object PlayerStreamsRepository {
         sourceRecovery.arm = null
         PluginRepository.setLocalPluginSearchPaused(true)
         sourceJob?.cancel()
+        sourceBadges?.cancel()
+        sourceBadges = null
         sourceRequestKey = null
         _sourceState.value = StreamsUiState()
         clearEpisodeStreams()
@@ -225,6 +240,8 @@ object PlayerStreamsRepository {
         jobHolder: () -> Job?,
         setJob: (Job) -> Unit,
         recovery: RecoverySlot,
+        badgesHolder: () -> DeferredStreamBadges?,
+        setBadges: (DeferredStreamBadges?) -> Unit,
         recovering: Boolean = false,
     ) {
         val profile = ProfileRepository.activeProfileId
@@ -245,6 +262,7 @@ object PlayerStreamsRepository {
             (current.groups.isNotEmpty() || current.emptyStateReason != null || current.isAnyLoading)
         ) {
             recovery.arm?.invoke()
+            badgesHolder()?.resume()
             return
         }
 
@@ -252,6 +270,8 @@ object PlayerStreamsRepository {
         recovery.arm = null
         setRequestKey(requestKey)
         jobHolder()?.cancel()
+        badgesHolder()?.cancel()
+        setBadges(null)
         if (!recovering) stateFlow.value = StreamsUiState()
 
         val streamBadgeRules = StreamBadgeSettingsRepository.snapshot()
@@ -369,6 +389,14 @@ object PlayerStreamsRepository {
             isAnyLoading = isInitiallyLoading,
         )
 
+        val badges = DeferredStreamBadges(scope, streamBadgeRules) { matched ->
+            stateFlow.update { current ->
+                val groups = StreamBadgePresentation.merge(current.groups, matched)
+                if (groups === current.groups) current else current.copy(groups = groups)
+            }
+        }
+        setBadges(badges)
+
         val job = scope.launch {
             val installedAddonIds = streamAddons.map { it.addonId }.toSet()
             val installedAddonNames = installedAddonOrder.toSet()
@@ -379,10 +407,9 @@ object PlayerStreamsRepository {
 
             fun presentStreamGroup(group: AddonStreamGroup): AddonStreamGroup {
                 val arrangedGroup = UsenetPlayback.arrangeOutcomes(group)
-                val badgeGroup = StreamBadgePresentation.apply(
-                    groups = listOf(arrangedGroup),
-                    rules = streamBadgeRules,
-                ).firstOrNull() ?: arrangedGroup
+                val badgeGroup = badges.present(arrangedGroup) { stream ->
+                    DebridStreamPresentation.rendersBadges(stream, debridSettings)
+                }
                 return DebridStreamPresentation.apply(
                     groups = listOf(badgeGroup),
                     settings = debridSettings,
@@ -494,7 +521,7 @@ object PlayerStreamsRepository {
             hasFailures = { stateFlow.value.hasSourceFailures() || StreamSearchSessions.hasFailures(profile, searchTargets) },
             retry = {
                 fetchStreams(type, videoId, season, episode, false, parentMetaId, stateFlow, requestKeyHolder, setRequestKey,
-                    jobHolder, setJob, recovery, recovering = true)
+                    jobHolder, setJob, recovery, badgesHolder, setBadges, recovering = true)
             })
         recovery.arm = {
             if (requestKeyHolder() == requestKey && ProfileRepository.activeProfileId == profile) recovery.observer.watch(request)

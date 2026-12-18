@@ -171,6 +171,10 @@ import nuvio.composeapp.generated.resources.livetv_mv_quad
 import nuvio.composeapp.generated.resources.livetv_ui_sports
 import nuvio.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
+import nuvio.composeapp.generated.resources.livetv_mv_dual
+import nuvio.composeapp.generated.resources.livetv_mv_quad
+import nuvio.composeapp.generated.resources.livetv_mv_single
+import nuvio.composeapp.generated.resources.livetv_mv_triple
 
 /**
  * One Multiview for everything: the channel picker (with your groups) and the Sports games are
@@ -684,6 +688,9 @@ private fun MultiviewPane(
             ""
         }
         // The shared touch layer also keeps native video views from consuming selection gestures.
+        val paneLabel = stringResource(Res.string.livetv_ui_mv_pane_n, pane + 1)
+        val addChannelLabel = stringResource(Res.string.livetv_ui_mv_add_channel)
+        val audioSelectedLabel = stringResource(Res.string.livetv_ui_mv_audio_selected)
         Box(
             Modifier.fillMaxSize().combinedClickable(
                 onClick = { if (channel == null) onEdit() else onFocus() },

@@ -2,6 +2,7 @@ package com.nuvio.app.features.player
 
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.LiveTvLoadReport
+import com.nuvio.app.features.livetv.player.LiveTvPlayback
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.*
@@ -100,6 +101,8 @@ internal fun PlayerScreenRuntime.handleLivePlaybackEnd(
     if (isContinuousLivePlayback && credentialRefreshJob?.isActive == true) return
     if (!isContinuousLivePlayback || !shouldPlay || !autoReconnect()) {
         cancelLiveEndReconnect()
+        // A replay of a show still on air ends where the provider's copy ended: carry on.
+        if (snapshot.isEnded && shouldPlay && carryOnCatchup(snapshot, playbackKey, generation)) return
         if (snapshot.isEnded) {
             shouldPlay = false
             controlsVisible = !playerControlsLocked
@@ -185,4 +188,53 @@ internal class LiveTvFreezeWatch {
         const val STALL_MS = 15_000L
         const val FREEZE_WINDOW_MS = 3 * 60_000L
     }
+}
+
+/**
+ * A catch-up replay reached its end (as on the TV): when it had caught up with what's on now, the
+ * channel plays live; when the provider sent less than the show, the rest of the show is asked for
+ * from where it ended. False: it just ends.
+ */
+private fun PlayerScreenRuntime.carryOnCatchup(snapshot: PlayerPlaybackSnapshot, playbackKey: PlaybackKey, generation: Int): Boolean {
+    val url = activeSourceUrl ?: return false
+    if (!LiveTvPlayback.owns(activeProviderAddonId) || !LiveTvPlayback.isCatchup(url)) return false
+    // Already on its way to the next part (the ended snapshot can be reported more than once).
+    if (credentialRefreshJob?.isActive == true) return true
+    val next = LiveTvPlayback.catchupEnded(url, snapshot.positionMs) ?: return false
+    when (next) {
+        is LiveTvPlayback.CatchupEnd.Live -> {
+            LiveTvLoadReport.add("Catch-up: caught up with ${next.channel.name}; playing it live")
+            switchLiveChannel(next.channel, null)
+        }
+        is LiveTvPlayback.CatchupEnd.More -> {
+            LiveTvLoadReport.add("Catch-up \"${next.program.title}\": the provider's copy ended ${next.offsetMs / 60_000} min in; asking for the rest")
+            cancelLiveEndReconnect(resetAttempts = true)
+            credentialRefreshJob?.cancel()
+            credentialRefreshJob = scope.launch {
+                val launchId = runCatching {
+                    LiveTvPlayback.prepareCatchup(next.channel, next.program, profileId, next.offsetMs, next.carried)
+                }.getOrNull()
+                val launch = launchId?.let { PlayerLaunchStore.get(it) }
+                launchId?.let { PlayerLaunchStore.remove(it) }
+                if (launch == null || playbackKey != activePlaybackKey || generation != livePlaybackGeneration) {
+                    if (launch == null) { shouldPlay = false; controlsVisible = !playerControlsLocked }
+                    return@launch
+                }
+                flushWatchProgress()
+                errorMessage = null
+                activeSourceUrl = launch.sourceUrl
+                activeSourceAudioUrl = null
+                activeSourceHeaders = sanitizePlaybackHeaders(launch.sourceHeaders)
+                activeStalkerMediaPolicy = launch.stalkerMediaPolicy
+                activeSourceResponseHeaders = sanitizePlaybackResponseHeaders(null)
+                activeStreamType = launch.streamType
+                activeSourceIdentityKey = "url:${launch.sourceUrl}"
+                activeSourceFilename = null
+                activeStreamFilename = sourceFilenameFromUrl(launch.sourceUrl)
+                activeInitialPositionMs = launch.initialPositionMs
+                activeInitialProgressFraction = null
+            }
+        }
+    }
+    return true
 }

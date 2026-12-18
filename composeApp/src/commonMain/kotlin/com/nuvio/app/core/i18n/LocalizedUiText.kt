@@ -68,6 +68,7 @@ import nuvio.composeapp.generated.resources.unit_bytes_gb
 import nuvio.composeapp.generated.resources.unit_bytes_kb
 import nuvio.composeapp.generated.resources.unit_bytes_mb
 import org.jetbrains.compose.resources.getString
+import nuvio.composeapp.generated.resources.livetv_weekday_friday
 
 fun localizedMediaTypeLabel(type: String): String {
     val fallback = type.replaceFirstChar { if (it.isLowerCase()) it.titlecase() else it.toString() }

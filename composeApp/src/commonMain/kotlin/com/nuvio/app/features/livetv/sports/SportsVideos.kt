@@ -307,7 +307,7 @@ internal class SportsVideos(
 
     companion object {
         /** Kind as a match reason, so its wording can be translated where shown. */
-        private fun Kind.toVideoKind(): VideoKind = when (this) {
+        internal fun Kind.toVideoKind(): VideoKind = when (this) {
             Kind.REPLAY -> VideoKind.REPLAY
             Kind.CONDENSED -> VideoKind.CONDENSED_GAME
             Kind.RECAP -> VideoKind.RECAP

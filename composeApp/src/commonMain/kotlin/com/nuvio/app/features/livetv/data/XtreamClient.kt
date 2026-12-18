@@ -466,7 +466,10 @@ internal class XtreamClient(
         internal val xtreamLink = Regex("""^(https?://[^?#\s]+?)/(?:live/)?([^/]+)/([^/]+)/(\d+)(\.[a-z0-9]+)?(\?.*)?$""", RegexOption.IGNORE_CASE)
 
         /** Plain-English reasons for the HTTP errors people actually hit. */
-        suspend fun httpError(code: Int): String = when (code) {
+        fun httpError(code: Int): String =
+            com.nuvio.app.features.livetv.record.LiveTvRecorder.text(httpErrorEnglish(code)) { httpErrorText(code) }
+
+        private suspend fun httpErrorText(code: Int): String = when (code) {
             401, 403 -> getString(Res.string.livetv_repository_http_refused, code)
             404 -> getString(Res.string.livetv_repository_http_not_found)
             429 -> getString(Res.string.livetv_repository_http_too_many)
@@ -475,6 +478,16 @@ internal class XtreamClient(
             456, 458, 461 -> getString(Res.string.livetv_repository_http_login_refused, code)
             502, 503, 504, 520, 521, 522, 523, 524 -> getString(Res.string.livetv_repository_http_server_error, code)
             884 -> getString(Res.string.livetv_repository_http_blocked)
+            else -> "HTTP $code"
+        }
+
+        private fun httpErrorEnglish(code: Int): String = when (code) {
+            401, 403 -> "HTTP $code: the provider refused the request (wrong login, or it blocks this app; try setting a user agent)"
+            404 -> "HTTP 404: nothing at that address (check the server, port and link)"
+            429 -> "HTTP 429: too many requests, try again in a few minutes"
+            456, 458, 461 -> "HTTP $code: the provider refused this login for now (too many connections, expired, or blocked). Close other apps using it and try again later."
+            502, 503, 504, 520, 521, 522, 523, 524 -> "HTTP $code: the provider's server didn't respond, try again later"
+            884 -> "HTTP 884: the provider blocked this app (try setting a user agent)"
             else -> "HTTP $code"
         }
     }

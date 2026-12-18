@@ -179,7 +179,11 @@ internal class SportsWatchController(
     fun resolve(eventId: String, channelKey: String? = null): ChannelMatch? {
         currentEvent(eventId) ?: return null
         val currentRules = rules()
-        val match = SportsWatchPolicy.resolveMatch(repo.matches.value[eventId].orEmpty(), channelKey) {
+        val matches = repo.matches.value[eventId].orEmpty()
+        // No channel asked for: the one this game last played on, when it's still one of its channels.
+        val saved = if (channelKey == null) SportsGameChannels.lastLoaded(LiveTvPreferences.activeProfile.value, eventId) else null
+        val ordered = if (saved == null) matches else matches.sortedByDescending { it.channel.key == saved }
+        val match = SportsWatchPolicy.resolveMatch(ordered, channelKey) {
             freshSource(it, currentRules)
         } ?: return null
         return match.takeIf { currentEvent(eventId) != null && mayPlay(it.channel) &&

@@ -186,9 +186,26 @@ internal class AndroidDownloadScheduler(val context: Context) {
                 downloadToFolder(transfer, folder, client, onHeaders, progress)
                 return@withLock false
             }
-            val partial = if (destination.isFile) destination else transferAndroidDownload(
-                transfer.item, directory, transfer.validator, client, onHeaders, progress,
-            )
+            val torrentSource = transfer.item.torrentSource
+            val partial = when {
+                destination.isFile -> destination
+                torrentSource != null -> transferTorrentDownload(
+                    context = context,
+                    item = transfer.item,
+                    source = torrentSource,
+                    directory = directory,
+                    onHeaders = onHeaders,
+                    onProgress = progress,
+                )
+                else -> transferAndroidDownload(
+                    item = transfer.item,
+                    directory = directory,
+                    validator = transfer.validator,
+                    client = client,
+                    onHeaders = onHeaders,
+                    onProgress = progress,
+                )
+            }
             currentCoroutineContext().ensureActive()
             updateActive(transfer) { current ->
                 if (partial != destination && !partial.renameTo(destination)) {

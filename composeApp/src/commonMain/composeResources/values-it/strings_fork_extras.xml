@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d minuti</string>
     <string name="livetv_sports_only_my_channels">Solo partite sui miei canali</string>
     <string name="livetv_sports_only_my_channels_description">Escludi le partite che nessuno dei tuoi canali trasmette (le partite delle tue squadre vengono sempre mostrate)</string>
+    <string name="livetv_sports_include_hidden_groups">Includi gruppi nascosti</string>
+    <string name="livetv_sports_include_hidden_groups_description">Anche i canali dei gruppi nascosti da TV in diretta vengono usati per le partite. I canali e le playlist nascosti restano esclusi</string>
     <string name="livetv_sports_region">Regione</string>
     <string name="livetv_sports_channels_from">\"Canali da\"</string>
     <string name="livetv_sports_remind_my_teams">Ricordamelo per le mie squadre</string>

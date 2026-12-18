@@ -104,6 +104,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_table_top4_note
 import nuvio.composeapp.generated.resources.livetv_sports_you_follow_team
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
+import nuvio.composeapp.generated.resources.livetv_sports_open_name
 
 /*
  * The pieces of the Sports pages' new look (the user-suggested layout): the search bar, the big

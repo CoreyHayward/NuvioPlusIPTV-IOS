@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d دقيقة</string>
     <string name="livetv_sports_only_my_channels">المباريات على قنواتي فقط</string>
     <string name="livetv_sports_only_my_channels_description">استبعاد المباريات التي لا تعرضها أي من قنواتك (تظهر مباريات فرقك دائمًا)</string>
+    <string name="livetv_sports_include_hidden_groups">تضمين المجموعات المخفية</string>
+    <string name="livetv_sports_include_hidden_groups_description">القنوات الموجودة في المجموعات التي أخفيتها من البث المباشر تُحتسب أيضًا للمباريات. تبقى القنوات وقوائم التشغيل المخفية خارجها</string>
     <string name="livetv_sports_region">المنطقة</string>
     <string name="livetv_sports_channels_from">\"القنوات من\"</string>
     <string name="livetv_sports_remind_my_teams">ذكّرني بفرقي</string>

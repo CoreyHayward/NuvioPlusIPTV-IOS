@@ -91,7 +91,41 @@ internal object LiveTvPlayback {
     private var backupIndexFor: List<LiveChannel> = emptyList()
 
     /** A catch-up replay the player was handed: the show, and the other links still to try. */
-    private class CatchupContext(val channel: LiveChannel, val program: EpgProgram, val remaining: ArrayDeque<String>, val primary: String, val portal: StalkerStreamRef? = null)
+    private class CatchupContext(
+        val channel: LiveChannel, val program: EpgProgram, val remaining: ArrayDeque<String>, val primary: String,
+        val portal: StalkerStreamRef? = null,
+        /** The moment (guide time) the replay's position 0 shows; null when not known. */
+        val startsAtMs: Long? = null,
+        /** How many times this replay has already been carried on (see [catchupEnded]). */
+        val carried: Int = 0,
+    )
+
+    /** What a catch-up replay that has just reached its end goes on to. */
+    sealed interface CatchupEnd {
+        /** Caught up with what's on now: the channel live. */
+        data class Live(val channel: LiveChannel) : CatchupEnd
+        /** The provider sent less than the show (it stops at the moment the replay was asked for): the rest of it. */
+        data class More(val channel: LiveChannel, val program: EpgProgram, val offsetMs: Long, val carried: Int) : CatchupEnd
+    }
+
+    /**
+     * A catch-up replay ([url]) ended at [positionMs] into it, as on the TV: a replay of a show
+     * still on air ends where the provider's copy ended (when it was asked for), so instead of
+     * stopping it carries on from there, or goes live once it has caught up. A show replayed to
+     * its end just ends. Null: nothing to carry on to.
+     */
+    fun catchupEnded(url: String, positionMs: Long, now: Long = LiveTvClock.nowMs()): CatchupEnd? {
+        val ctx = synchronized(lock) { catchups[url] } ?: return null
+        val start = ctx.startsAtMs ?: return null
+        if (positionMs < 30_000L) return null // ended straight away: a failed link, not the end of what was sent
+        val reached = start + positionMs
+        return when {
+            reached >= now - 60_000L -> CatchupEnd.Live(ctx.channel)
+            ctx.portal == null && ctx.carried < 12 && reached < ctx.program.stopMs - 60_000L ->
+                CatchupEnd.More(ctx.channel, ctx.program, reached - ctx.program.startMs, ctx.carried + 1)
+            else -> null
+        }
+    }
 
     /** Playlist id -> the kind of catch-up link that last worked there (see [CatchupUrlBuilder.linkForm]); kept across restarts. */
     private val catchupForms = HashMap<String, String>()
@@ -383,10 +417,10 @@ internal object LiveTvPlayback {
      * replay starts at the right time. Once found it's saved with the playlist; until then it's
      * asked again on later replays.
      */
-    suspend fun prepareCatchup(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long = 0L): Long? =
-        withSportsPlaybackHandoff { prepareArchive(channel, program, profileId, offsetMs) }
+    suspend fun prepareCatchup(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long = 0L, carried: Int = 0): Long? =
+        withSportsPlaybackHandoff { prepareArchive(channel, program, profileId, offsetMs, carried) }
 
-    private suspend fun prepareArchive(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long): Long? {
+    private suspend fun prepareArchive(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long, carried: Int = 0): Long? {
         channel.stalker?.let { channelRef ->
             if (!LiveTvCatchup.isReplayable(channel, program, LiveTvClock.nowMs())) return null
             val ref = channelRef.copy(kind = StalkerContentKind.ARCHIVE, command = "", programId = program.stalkerProgramId,
@@ -396,7 +430,7 @@ internal object LiveTvPlayback {
             val req = request(channel, stream.url, stream.headers, stream.mediaPolicy, stream.streamType)
             synchronized(lock) {
                 backupTried.clear(); portalRetried.clear(); playing.clear(); catchups.clear(); playing[req.url] = channel
-                catchups[req.url] = CatchupContext(channel, program, ArrayDeque(), req.url, ref)
+                catchups[req.url] = CatchupContext(channel, program, ArrayDeque(), req.url, ref, startsAtMs = program.startMs)
             }
             prefsRecordWatched(channel)
             return PlayerLaunchStore.put(PlayerLaunch(
@@ -439,7 +473,8 @@ internal object LiveTvPlayback {
             backupTried.clear()
             portalRetried.clear(); playing.clear(); catchups.clear()
             playing[req.url] = channel
-            catchups[req.url] = CatchupContext(channel, program, ArrayDeque(links.drop(1)), plan.url)
+            catchups[req.url] = CatchupContext(channel, program, ArrayDeque(links.drop(1)), plan.url,
+                startsAtMs = program.startMs + offsetMs.coerceAtLeast(0), carried = carried)
         }
         prefs.recordWatched(channel.key)
         val launch = PlayerLaunch(

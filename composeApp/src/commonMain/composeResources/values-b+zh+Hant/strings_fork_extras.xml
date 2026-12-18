@@ -477,6 +477,8 @@
     <string name="livetv_sports_score_delay_one_minute">1 分鐘</string>
     <string name="livetv_sports_score_delay_minutes">%1$d 分鐘</string>
     <string name="livetv_sports_only_my_channels_description">隱藏你的頻道都不播的比賽（你關注的球隊的比賽始終顯示）</string>
+    <string name="livetv_sports_include_hidden_groups">包含隱藏的群組</string>
+    <string name="livetv_sports_include_hidden_groups_description">在直播電視中隱藏的群組裡的頻道也會用於比賽。隱藏的頻道和播放清單仍會被排除</string>
     <string name="livetv_sports_remind_my_teams_description">你關注的球隊或聯賽的每場比賽前都會收到通知</string>
     <string name="livetv_sports_remind_lead">提醒我</string>
     <string name="livetv_sports_switch_auto">從提醒直接開啟比賽</string>

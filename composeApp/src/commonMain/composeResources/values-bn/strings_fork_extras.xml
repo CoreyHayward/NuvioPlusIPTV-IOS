@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d মিনিট</string>
     <string name="livetv_sports_only_my_channels">শুধু আমার চ্যানেলের খেলা</string>
     <string name="livetv_sports_only_my_channels_description">আপনার কোনো চ্যানেল দেখায় না এমন খেলা বাদ দিন (আপনার দলের খেলা সবসময় দেখায়)</string>
+    <string name="livetv_sports_include_hidden_groups">লুকানো গ্রুপ অন্তর্ভুক্ত করুন</string>
+    <string name="livetv_sports_include_hidden_groups_description">লাইভ টিভি থেকে আপনি যে গ্রুপগুলি লুকিয়েছেন সেগুলির চ্যানেলও খেলার জন্য ব্যবহৃত হবে। লুকানো চ্যানেল ও প্লেলিস্ট বাদ থাকবে</string>
     <string name="livetv_sports_region">অঞ্চল</string>
     <string name="livetv_sports_channels_from">এখান থেকে চ্যানেল</string>
     <string name="livetv_sports_remind_my_teams">আমার টিমের কথা মনে করিয়ে দিন</string>

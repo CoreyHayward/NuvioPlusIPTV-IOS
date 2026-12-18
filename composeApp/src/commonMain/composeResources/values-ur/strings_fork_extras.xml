@@ -443,6 +443,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d منٹ</string>
     <string name="livetv_sports_only_my_channels">صرف میرے چینلز پر میچ</string>
     <string name="livetv_sports_only_my_channels_description">وہ میچ چھوڑیں جو آپ کا کوئی چینل نہ دکھائے (آپ کی ٹیموں کے میچ ہمیشہ نظر آتے ہیں)</string>
+    <string name="livetv_sports_include_hidden_groups">چھپائے گئے گروپس شامل کریں</string>
+    <string name="livetv_sports_include_hidden_groups_description">لائیو ٹی وی سے چھپائے گئے گروپس کے چینلز بھی میچوں کے لیے استعمال ہوں گے۔ چھپائے گئے چینلز اور پلے لسٹس باہر رہیں گی</string>
     <string name="livetv_sports_region">علاقہ</string>
     <string name="livetv_sports_channels_from">چینلز از</string>
     <string name="livetv_sports_remind_my_teams">مجھے میری ٹیموں کی یاد دلائیں</string>
