@@ -8,7 +8,7 @@ workflows:
       java: "17"
       vars:
         NUVIO_IOS_DISTRIBUTION: full
-        IOS_CONFIGURATION: Debug
+        IOS_CONFIGURATION: Release
         GRADLE_OPTS: "-Dfile.encoding=UTF-8"
     scripts:
       - name: Verify source and toolchain
@@ -43,7 +43,7 @@ workflows:
           import os
           import re
           import sys
-
+          
           values = {}
           for line in Path("iosApp/Configuration/Version.xcconfig").read_text().splitlines():
               if "=" in line and not line.lstrip().startswith("#"):
@@ -107,7 +107,7 @@ workflows:
           from pathlib import Path
           import os
           import re
-
+          
           path = Path("gradle.properties")
           text = path.read_text()
           is_release = os.environ["IOS_CONFIGURATION"] == "Release"
@@ -162,7 +162,7 @@ workflows:
           import os
           import re
           import sys
-
+          
           root = Path("composeApp/build/generated/runtime-config/kotlin")
           expected = [
               ("SupabaseConfig.kt", "URL", "NUVIO_SUPABASE_URL"),
@@ -214,7 +214,7 @@ workflows:
             echo "::error::The widget unexpectedly has a code signature."
             exit 1
           fi
-
+          
           mkdir -p "$artifact_dir/Payload"
           ditto "$app" "$artifact_dir/Payload/Nuvio.app"
           (cd "$artifact_dir" && ditto -c -k --sequesterRsrc --keepParent Payload "$ipa")

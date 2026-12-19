@@ -5,6 +5,8 @@ import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.record.LocalAlarmScope
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
+
+import com.nuvio.app.features.livetv.model.ChannelPlacement
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.model.Reminder
 import com.nuvio.app.features.livetv.record.RecordingPlatform
@@ -191,7 +193,8 @@ internal object LiveTvReminders {
 
     /** Sets or clears a reminder from the guide. */
     fun toggle(r: Reminder): Boolean {
-        val has = prefs.currentUserState().reminders.any { it.channelKey == r.channelKey && it.startMs == r.startMs }
+        val base = ChannelPlacement.baseKeyOf(r.channelKey)
+        val has = prefs.currentUserState().reminders.any { it.channelKey == base && it.startMs == r.startMs }
         if (has) {
             prefs.removeReminder(r.channelKey, r.startMs)
         } else {
@@ -208,11 +211,12 @@ internal object LiveTvReminders {
                 }
             }
         }
+
         return !has
     }
 
     fun isSet(channelKey: String, startMs: Long): Boolean =
-        prefs.currentUserState().reminders.any { it.channelKey == channelKey && it.startMs == startMs }
+        prefs.currentUserState().reminders.any { it.channelKey == ChannelPlacement.baseKeyOf(channelKey) && it.startMs == startMs }
 
     /** New phone plans consume intent only after both the definition and its alarm are accepted. */
     internal suspend fun armCalendarPlan(reminder: Reminder, current: () -> Boolean): CalendarPlanCommitResult {

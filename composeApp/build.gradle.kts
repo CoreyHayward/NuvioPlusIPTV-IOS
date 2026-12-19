@@ -1,18 +1,63 @@
 import org.gradle.api.DefaultTask
+import org.gradle.api.GradleException
 import org.gradle.api.file.DirectoryProperty
 import org.gradle.api.file.RegularFileProperty
 import org.gradle.api.provider.Property
 import org.gradle.api.tasks.Input
+import org.gradle.api.tasks.InputDirectory
 import org.gradle.api.tasks.InputFile
 import org.gradle.api.tasks.Optional
 import org.gradle.api.tasks.OutputDirectory
+import org.gradle.api.tasks.OutputFile
+import org.gradle.api.tasks.PathSensitive
+import org.gradle.api.tasks.PathSensitivity
 import org.gradle.api.tasks.TaskAction
 import org.gradle.process.CommandLineArgumentProvider
 import org.jetbrains.kotlin.gradle.dsl.JvmTarget
 import org.jetbrains.kotlin.gradle.plugin.mpp.TestExecutable
 import org.jetbrains.kotlin.gradle.targets.native.tasks.KotlinNativeSimulatorTest
 import org.jetbrains.kotlin.gradle.tasks.KotlinCompilationTask
+import java.io.OutputStream
+import java.net.URI
+import java.nio.file.Files
+import java.nio.file.StandardCopyOption
+import java.security.DigestOutputStream
+import java.security.MessageDigest
 import java.util.Properties
+
+// Fails the build when one language defines the same text name in two files (e.g. Nuvio's strings.xml
+// and our strings_livetv_*.xml). Compose resources don't catch this at build time; the app crashes when
+// the screen that uses the text opens.
+abstract class CheckDuplicateStringsTask : DefaultTask() {
+    @get:InputDirectory
+    @get:PathSensitive(PathSensitivity.RELATIVE)
+    abstract val resourcesDir: DirectoryProperty
+
+    @TaskAction
+    fun check() {
+        val namePattern = Regex("""<(?:string|plurals|string-array)\s+name="([^"]+)"""")
+        val problems = mutableListOf<String>()
+        resourcesDir.get().asFile.listFiles { file -> file.isDirectory && file.name.startsWith("values") }
+            ?.sortedBy { it.name }
+            ?.forEach { valuesDir ->
+                val seen = linkedMapOf<String, MutableList<String>>()
+                valuesDir.listFiles { file -> file.extension == "xml" }?.sortedBy { it.name }?.forEach { file ->
+                    namePattern.findAll(file.readText()).forEach { match ->
+                        seen.getOrPut(match.groupValues[1]) { mutableListOf() }.add(file.name)
+                    }
+                }
+                seen.filterValues { it.size > 1 }.forEach { (name, files) ->
+                    problems += "${valuesDir.name}: \"$name\" in ${files.joinToString(", ")}"
+                }
+            }
+        if (problems.isNotEmpty()) {
+            throw GradleException(
+                "Duplicate text names (each must be in only one file per language):\n" +
+                    problems.joinToString("\n")
+            )
+        }
+    }
+}
 
 abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:OutputDirectory
@@ -25,6 +70,7 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
     @get:Input
     abstract val appVersionName: Property<String>
 
+    @get:Optional
     @get:Input
     abstract val appVersionCode: Property<Int>
 
@@ -211,15 +257,21 @@ abstract class GenerateRuntimeConfigsTask : DefaultTask() {
 
         outDir.resolve("com/nuvio/app/core/build").apply {
             mkdirs()
+            // Xcode assigns the build number when it links the app. Keep that
+            // number out of the Kotlin inputs so a Swift-only IPA can reuse them.
+            val code = appVersionCode.orNull
+            val versionCode = if (code == null) "val VERSION_CODE: Int get() = ipaVersionCode()"
+                else "const val VERSION_CODE = $code"
+            val declaration = if (code == null) "\n\ninternal expect fun ipaVersionCode(): Int" else ""
             resolve("AppVersionConfig.kt").writeText(
                 """
                 |package com.nuvio.app.core.build
                 |
                 |object AppVersionConfig {
                 |    const val VERSION_NAME = "${appVersionName.get()}"
-                |    const val VERSION_CODE = ${appVersionCode.get()}
+                |    $versionCode
                 |}
-                """.trimMargin()
+                """.trimMargin() + declaration
             )
         }
 
@@ -370,6 +422,7 @@ fun runtimeConfigBoolean(key: String, default: Boolean): Boolean =
         else -> default
     }
 
+val useIpaBuildNumber = providers.gradleProperty("nuvio.ios.bundleBuildNumber").orNull == "true"
 val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generateRuntimeConfigs") {
     outputDir.set(generatedRuntimeConfigDir)
     val localProperties = rootProject.layout.projectDirectory.file("local.properties").asFile
@@ -377,7 +430,7 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
         localPropertiesFile.set(localProperties)
     }
     appVersionName.set(releaseAppVersionName)
-    appVersionCode.set(releaseAppVersionCode)
+    if (!useIpaBuildNumber) appVersionCode.set(releaseAppVersionCode)
     supabaseUrl.set(runtimeConfigValue("NUVIO_SUPABASE_URL"))
     supabaseAnonKey.set(runtimeConfigValue("NUVIO_SUPABASE_ANON_KEY"))
     supabaseFallbackUrl.set(runtimeConfigValue("NUVIO_SUPABASE_FALLBACK_URL"))
@@ -402,8 +455,90 @@ val generateRuntimeConfigs = tasks.register<GenerateRuntimeConfigsTask>("generat
     )
 }
 
+val checkDuplicateStrings = tasks.register<CheckDuplicateStringsTask>("checkDuplicateStrings") {
+    resourcesDir.set(layout.projectDirectory.dir("src/commonMain/composeResources"))
+}
+
 tasks.withType<KotlinCompilationTask<*>>().configureEach {
     dependsOn(generateRuntimeConfigs)
+    dependsOn(checkDuplicateStrings)
+}
+
+// Kotlin disables Gradle's output cache for Apple frameworks to preserve symlinks.
+// The CI archive key covers the build scripts, compiler options, engine and Xcode.
+// Verify the actual link inputs too, including compiled Kotlin and resolved libraries.
+if (providers.gradleProperty("nuvio.ios.frameworkCache").orNull == "true") {
+    val output = layout.buildDirectory.get().asFile
+    val framework = output.resolve("bin/iosArm64/releaseFramework/ComposeApp.framework")
+    val signature = output.resolve("ios-link-inputs.sha256")
+    val runtimeConfig = generatedRuntimeConfigDir.get().asFile
+    val compiled = output.resolve("classes/kotlin/iosArm64/main/klib")
+    val marker = output.resolve("ios-framework-reused")
+    tasks.matching { it.name == "linkReleaseFrameworkIosArm64" }.configureEach {
+        onlyIf("the encrypted framework is missing or link inputs changed") { task ->
+            marker.delete()
+            val digest = MessageDigest.getInstance("SHA-256")
+            val files = (task.inputs.files.files + runtimeConfig + compiled).asSequence()
+                .flatMap { it.walkTopDown().asSequence() }
+                .filter { it.isFile }
+                .sortedBy { it.absolutePath }
+            DigestOutputStream(OutputStream.nullOutputStream(), digest).use { stream ->
+                for (file in files) {
+                    stream.write("${file.absolutePath}\u0000${file.length()}\u0000".toByteArray())
+                    file.inputStream().use { it.copyTo(stream) }
+                }
+            }
+            val current = digest.digest().joinToString("") { "%02x".format(it) }
+            val reuse = compiled.isDirectory && runtimeConfig.isDirectory &&
+                framework.resolve("ComposeApp").isFile &&
+                framework.resolve("Headers/ComposeApp.h").isFile &&
+                signature.isFile && signature.readText() == current
+            if (reuse) marker.createNewFile() else signature.writeText(current)
+            !reuse
+        }
+    }
+}
+
+abstract class DownloadAudioSyncRuntimeTask : DefaultTask() {
+    @get:Input
+    abstract val version: Property<String>
+
+    @get:Input
+    abstract val sha256: Property<String>
+
+    @get:OutputFile
+    abstract val outputFile: RegularFileProperty
+
+    @TaskAction
+    fun download() {
+        val aar = outputFile.get().asFile
+        aar.parentFile.mkdirs()
+        val partial = File(aar.path + ".part")
+        val url = URI("https://github.com/k2-fsa/sherpa-onnx/releases/download/v${version.get()}/sherpa-onnx-${version.get()}.aar")
+        try {
+            url.toURL().openConnection().apply {
+                connectTimeout = 30_000
+                readTimeout = 60_000
+            }.getInputStream().use { input -> partial.outputStream().use { input.copyTo(it) } }
+            val digest = MessageDigest.getInstance("SHA-256")
+                .digest(partial.readBytes()).joinToString("") { "%02x".format(it) }
+            check(digest == sha256.get()) { "Checksum mismatch for $url" }
+            Files.move(partial.toPath(), aar.toPath(), StandardCopyOption.REPLACE_EXISTING)
+        } finally {
+            partial.delete()
+        }
+    }
+}
+
+// Same pinned speech runtime as NuvioTV. Download only during a build, never at
+// configuration time, and verify the upstream release before adding it to the classpath.
+val sherpaOnnxVersion = "1.13.8"
+val sherpaOnnxSha256 = "633c24321e06b1fe79feafa03ea16cbc0f8a286641e2da3559bac91bdb13bd96"
+val sherpaOnnxAar = layout.buildDirectory.file("audio-sync/sherpa-onnx-$sherpaOnnxVersion.aar")
+val downloadAudioSyncRuntime = tasks.register<DownloadAudioSyncRuntimeTask>("downloadAudioSyncRuntime") {
+    version.set(sherpaOnnxVersion)
+    sha256.set(sherpaOnnxSha256)
+    outputFile.set(sherpaOnnxAar)
 }
 
 kotlin {
@@ -468,6 +603,7 @@ kotlin {
                 defaultSourceSet.kotlin.srcDir(fullCommonSourceDir)
             }
             defaultSourceSet.kotlin.srcDir(project.file(iosDistributionSourceDir))
+            if (useIpaBuildNumber) defaultSourceSet.kotlin.srcDir(project.file("src/iosIpa/kotlin"))
             defaultSourceSet.dependencies {
                 implementation(libs.ktor.client.darwin)
                 implementation("com.sorrowblue.kmcifs:kmcifs-client:0.2.0")
@@ -516,6 +652,7 @@ kotlin {
                 implementation(project(":vpn-core"))
                 // Live TV: watching the TVs' recordings on a network folder (NAS / shared folder on a computer)
                 implementation(libs.smbj)
+                implementation(files(sherpaOnnxAar).builtBy(downloadAudioSyncRuntime))
                 implementation(libs.compose.uiToolingPreview)
                 implementation(libs.androidx.appcompat)
                 implementation(libs.androidx.activity.compose)
@@ -524,6 +661,8 @@ kotlin {
                 implementation(libs.coil.gif)
                 implementation("androidx.recyclerview:recyclerview:1.4.0")
                 implementation("com.squareup.okhttp3:okhttp:4.12.0")
+                // Bounded-time matching for the user-written rules of Usenet sorting profiles.
+                implementation("com.google.re2j:re2j:1.8")
                 implementation("com.google.code.gson:gson:2.11.0")
                 // libass - atlas-based subtitle rendering (from NuvioMedia/nuvio-libass)
                 implementation(files("libs/nuvio-libass-release.aar"))
@@ -561,6 +700,7 @@ kotlin {
                 implementation("androidx.compose.ui:ui-test-manifest:${libs.versions.composeMultiplatform.get()}")
                 implementation("androidx.work:work-testing:${libs.versions.androidx.work.get()}")
                 implementation("com.squareup.okhttp3:mockwebserver:5.3.2")
+                implementation("io.mockk:mockk:1.13.12")
             }
             if (androidDistribution == "full") {
                 kotlin.srcDir(project.file("src/androidFullHostTest/kotlin"))

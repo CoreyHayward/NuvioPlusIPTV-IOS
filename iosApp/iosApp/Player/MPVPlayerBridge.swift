@@ -25,12 +25,13 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
     func setPlaybackProxy(proxyUrl: String?, protectionRequired: Bool) {
         ensurePlayerViewController().setPlaybackProxy(proxyUrl, protectionRequired: protectionRequired)
     }
-    func loadFileWithAudio(videoUrl: String, audioUrl: String?, headersJson: String?, subtitlesJson: String?) {
+    func loadFileWithAudio(videoUrl: String, audioUrl: String?, headersJson: String?, subtitlesJson: String?, lavfOptions: String?) {
         ensurePlayerViewController().loadFile(
             videoUrl,
             audioUrl: audioUrl,
             requestHeaders: parseRequestHeaders(headersJson),
-            subtitles: parseSubtitles(subtitlesJson)
+            subtitles: parseSubtitles(subtitlesJson),
+            lavfOptions: lavfOptions ?? ""
         )
     }
 
@@ -196,7 +197,9 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
         fontSize: Float,
         subPos: Int32,
         stripSdh: Bool,
-        styledOverlay: Bool
+        styledOverlay: Bool,
+        customizeAss: Bool,
+        assScale: Double
     ) {
         playerVC?.applySubtitleStyle(
             textColor: textColor,
@@ -207,7 +210,9 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
             fontSize: fontSize,
             subPos: Int(subPos),
             stripSdh: stripSdh,
-            styledOverlay: styledOverlay
+            styledOverlay: styledOverlay,
+            customizeAss: customizeAss,
+            assScale: assScale
         )
     }
 
@@ -273,6 +278,7 @@ private struct PendingLoadRequest {
     let audioUrl: String?
     let requestHeaders: [String: String]
     let subtitles: [PluginSubtitle]
+    let lavfOptions: String
     let queuedAtUptime: TimeInterval
 }
 
@@ -294,6 +300,14 @@ final class MPVPlayerViewController: UIViewController {
     private var usesStyledSubtitles = false
     private var styledSubtitleVisible = false
     private var lastSubtitleText = ""
+    private var currentCustomizeAss = false
+    private var currentAssScale = 1.0
+    private var currentSubtitleBold = false
+    private var currentSubtitlePos = 100
+    private var appliedAssOverride: String?
+    private var appliedAssScale = 1.0
+    private var appliedAssBold: Bool?
+    private var appliedSubPos: Int?
     private var pictureInPictureController: PlayerPictureInPictureController?
     var systemControlHandler: PlayerSystemControlHandler?
     var keepsPlaybackInBackground: Bool { pictureInPictureController?.keepsPlaybackAlive == true }
@@ -564,10 +578,10 @@ final class MPVPlayerViewController: UIViewController {
         checkError(mpv_set_option_string(mpv, "vulkan-queue-count", "1"))
         checkError(mpv_set_option_string(mpv, "vulkan-async-compute", "no"))
         checkError(mpv_set_option_string(mpv, "vulkan-async-transfer", "no"))
-        checkError(mpv_set_option_string(mpv, "vulkan-disable-interop", "yes"))
         checkError(mpv_set_option_string(mpv, "video-rotate", "no"))
         checkError(mpv_set_option_string(mpv, "subs-match-os-language", "yes"))
         checkError(mpv_set_option_string(mpv, "subs-fallback", "yes"))
+        checkError(mpv_set_option_string(mpv, "sub-ass-override", "no"))
         configureBundledSubtitleFont()
         checkError(mpv_set_option_string(mpv, "keep-open", "yes"))
         checkError(mpv_set_option_string(mpv, "target-colorspace-hint", "yes"))
@@ -575,6 +589,11 @@ final class MPVPlayerViewController: UIViewController {
         checkError(mpv_set_option_string(mpv, "hdr-compute-peak", "yes"))
 
         checkError(mpv_initialize(mpv))
+        // MPV options persist across loadfile calls on this handle.
+        originalForwardBytes = packetOption("demuxer-max-bytes")
+        originalBackBytes = packetOption("demuxer-max-back-bytes")
+        packetLimitMiB = nil
+        nextBudgetCheck = .infinity
         applyAudioLanguagePreferences(preferredAudioLanguages)
 
         // Observe properties
@@ -595,22 +614,23 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     private func configureBundledSubtitleFont() {
-        guard let fontURL = Bundle.main.url(
-            forResource: "NotoSans-Regular",
-            withExtension: "ttf"
-        ) else {
-            print("[MPV] Bundled subtitle font is missing")
+        // libass reads every file in sub-fonts-dir, including binaries if Xcode
+        // flattened resources. Never pass the bundle root to the font loader.
+        guard let folder = Bundle.main.resourceURL?.appendingPathComponent("Fonts", isDirectory: true),
+              FileManager.default.fileExists(atPath: folder.appendingPathComponent("NotoSans-Regular.ttf").path)
+        else {
+            print("[MPV] Dedicated subtitle font directory is missing")
             return
         }
 
-        let fontDirectory = fontURL.deletingLastPathComponent().path
+        let fontDirectory = folder.path
         checkError(mpv_set_option_string(mpv, "config", "yes"))
         fontDirectory.withCString { path in
             checkError(mpv_set_option_string(mpv, "config-dir", path))
             checkError(mpv_set_option_string(mpv, "sub-fonts-dir", path))
         }
         checkError(mpv_set_option_string(mpv, "sub-font", "Noto Sans"))
-        print("[MPV] Using bundled subtitle font: \(fontURL.lastPathComponent)")
+        print("[MPV] Using bundled subtitle font directory: \(fontDirectory)")
     }
 
     private func setupNotifications() {
@@ -645,12 +665,13 @@ final class MPVPlayerViewController: UIViewController {
 
     // MARK: - Playback API
 
-    func loadFile(_ urlString: String, audioUrl: String? = nil, requestHeaders: [String: String] = [:], subtitles: [PluginSubtitle] = []) {
+    func loadFile(_ urlString: String, audioUrl: String? = nil, requestHeaders: [String: String] = [:], subtitles: [PluginSubtitle] = [], lavfOptions: String = "") {
         let request = PendingLoadRequest(
             urlString: urlString,
             audioUrl: audioUrl,
             requestHeaders: requestHeaders,
             subtitles: subtitles,
+            lavfOptions: lavfOptions,
             queuedAtUptime: ProcessInfo.processInfo.systemUptime
         )
 
@@ -686,6 +707,42 @@ final class MPVPlayerViewController: UIViewController {
         pendingLoadRetryWorkItem?.cancel()
         pendingLoadRetryWorkItem = nil
         startLoad(request)
+    }
+
+    private var originalForwardBytes: Int64?
+    private var originalBackBytes: Int64?
+    private var packetLimitMiB: Int?
+    private var nextBudgetCheck: TimeInterval = .infinity
+
+    private func packetOption(_ name: String) -> Int64? {
+        var value: Int64 = 0
+        guard mpv_get_property(mpv, name, MPV_FORMAT_INT64, &value) >= 0, value >= 0 else { return nil }
+        return value
+    }
+
+    // Packet queues only. Decoder surfaces and GPU textures also need headroom.
+    // Shrink during a movie, but don't grow again until the next load.
+    private func updatePacketBudget(newFile: Bool) {
+        let now = ProcessInfo.processInfo.systemUptime
+        guard newFile || now >= nextBudgetCheck else { return }
+        nextBudgetCheck = now + 2
+        let available = ProcessMemory.shared.availableBytes() / 1048576
+        let smallDevice = ProcessInfo.processInfo.physicalMemory <= 3_221_225_472
+        let limit: Int? = available < 512 ? 16 : (smallDevice || available < 1024 ? 32 : nil)
+        guard limit != packetLimitMiB else { return }
+        if !newFile, let current = packetLimitMiB, (limit ?? Int.max) > current { return }
+
+        // Never raise a smaller configured limit or override a value we can't restore.
+        if let original = originalForwardBytes {
+            let bytes = limit.map { min(original, Int64($0) * 1048576) } ?? original
+            setStringProperty("demuxer-max-bytes", String(bytes))
+        }
+        if let original = originalBackBytes {
+            let bytes = limit.map { min(original, Int64($0 / 4) * 1048576) } ?? original
+            setStringProperty("demuxer-max-back-bytes", String(bytes))
+        }
+        packetLimitMiB = limit
+        ProcessMemory.shared.record(limit.map { "packet-budget-\($0)" } ?? "packet-budget-default")
     }
 
     private func startLoad(_ request: PendingLoadRequest) {
@@ -727,10 +784,13 @@ final class MPVPlayerViewController: UIViewController {
         let sanitizedHeaders = sanitizeRequestHeaders(request.requestHeaders)
         activeRequestHeaders = sanitizedHeaders
         applyRequestHeaders(sanitizedHeaders)
+        // ClearKey keys for FFmpeg's DASH/MP4 demuxers; global like the headers, so set (or cleared) per file.
+        checkError(mpv_set_property_string(mpv, "demuxer-lavf-o", request.lavfOptions))
         isPlayerLoading = true
         isPlayerEnded = false
         isFileLoaded = false
         applyAudioLanguagePreferences(preferredAudioLanguages)
+        updatePacketBudget(newFile: true)
         startupSubtitles = request.subtitles.compactMap { subtitle in
             guard playbackProtectionRequired else { return subtitle }
             guard let routed = routedLavfURL(subtitle.url) else { return nil }
@@ -921,6 +981,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func selectSubtitle(_ trackId: Int) {
+        ProcessMemory.shared.record("select-track")
         guard mpv != nil else { return }
         if trackId < 0 {
             setStringProperty("sid", "no")
@@ -931,6 +992,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func addSubtitleUrl(_ url: String) {
+        ProcessMemory.shared.record("add-cc")
         guard mpv != nil, isFileLoaded else {
             pendingSubtitleUrl = url
             return
@@ -947,6 +1009,7 @@ final class MPVPlayerViewController: UIViewController {
     /// under that track's title and language, then drops the replaced track and earlier AutoSync
     /// copies (files named `autosync_*` next to `path`).
     func replaceExternalSubtitle(_ replacedUrl: String, path: String) {
+        ProcessMemory.shared.record("replace-cc")
         guard mpv != nil, isFileLoaded else {
             pendingSubtitleUrl = path
             return
@@ -1058,11 +1121,12 @@ final class MPVPlayerViewController: UIViewController {
         fontSize: Float,
         subPos: Int,
         stripSdh: Bool,
-        styledOverlay: Bool
+        styledOverlay: Bool,
+        customizeAss: Bool,
+        assScale: Double
     ) {
         guard mpv != nil else { return }
 
-        checkError(mpv_set_property_string(mpv, "sub-ass-override", "no"))
         checkError(mpv_set_property_string(mpv, "sub-color", textColor))
         checkError(mpv_set_property_string(mpv, "sub-back-color", backgroundColor))
         checkError(mpv_set_property_string(mpv, "sub-outline-color", outlineColor))
@@ -1075,17 +1139,48 @@ final class MPVPlayerViewController: UIViewController {
         var size = Double(fontSize)
         checkError(mpv_set_property(mpv, "sub-font-size", MPV_FORMAT_DOUBLE, &size))
 
-        var position = Int64(subPos)
-        checkError(mpv_set_property(mpv, "sub-pos", MPV_FORMAT_INT64, &position))
         setStringProperty("sub-filter-sdh", stripSdh ? "yes" : "no")
         setStringProperty("sub-filter-sdh-harder", stripSdh ? "yes" : "no")
         usesStyledSubtitles = styledOverlay
+        currentCustomizeAss = customizeAss
+        currentAssScale = assScale
+        currentSubtitleBold = bold
+        currentSubtitlePos = subPos
         updateStyledSubtitle()
     }
 
     private func updateStyledSubtitle() {
         guard mpv != nil else { return }
         let codec = getString("current-tracks/sub/codec") ?? ""
+        let assOverride = SubtitleRendering.shared.assOverride(
+            codec: codec,
+            customizeAss: currentCustomizeAss,
+            assScale: currentAssScale
+        )
+        if appliedAssOverride != assOverride {
+            checkError(mpv_set_property_string(mpv, "sub-ass-override", assOverride))
+            appliedAssOverride = assOverride
+        }
+        var scale = assOverride == "scale" ? currentAssScale : 1.0
+        if appliedAssScale != scale {
+            checkError(mpv_set_property(mpv, "sub-scale", MPV_FORMAT_DOUBLE, &scale))
+            appliedAssScale = scale
+        }
+        let targetSubPos = assOverride == "scale" ? 100 : currentSubtitlePos
+        if appliedSubPos != targetSubPos {
+            var position = Int64(targetSubPos)
+            checkError(mpv_set_property(mpv, "sub-pos", MPV_FORMAT_INT64, &position))
+            appliedSubPos = targetSubPos
+        }
+        let assBold: Bool? = assOverride == "force" ? currentSubtitleBold : nil
+        if appliedAssBold != assBold {
+            if let assBold {
+                command("change-list", args: ["sub-ass-style-overrides", "set", assBold ? "Bold=1" : "Bold=0"])
+            } else {
+                command("change-list", args: ["sub-ass-style-overrides", "clr", ""])
+            }
+            appliedAssBold = assBold
+        }
         let styled = usesStyledSubtitles && SubtitleRendering.shared.supportsTextOverlay(codec: codec)
         if styled != styledSubtitleVisible {
             setStringProperty("sub-visibility", styled ? "no" : "yes")
@@ -1099,6 +1194,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func destroyPlayer() {
+        ProcessMemory.shared.record("player-close")
         pictureInPictureController?.invalidate()
         pictureInPictureController = nil
         NotificationCenter.default.removeObserver(self)
@@ -1136,6 +1232,7 @@ final class MPVPlayerViewController: UIViewController {
         guard mpv != nil else { return }
         let duration = getDouble("duration")
         let position = getDouble("time-pos")
+        updatePacketBudget(newFile: false)
         let cached = getDouble("demuxer-cache-time")
         let speed = getDouble("speed")
         let paused = getFlag("pause")
@@ -1429,6 +1526,7 @@ final class MPVPlayerViewController: UIViewController {
                         self.clearPlaybackError()
                         self.isPlayerLoading = false
                         self.isFileLoaded = true
+                        ProcessMemory.shared.record("file-loaded")
                         let subtitles = self.startupSubtitles
                         self.startupSubtitles = []
                         subtitles.forEach { self.addSubtitle($0, mode: "auto") }

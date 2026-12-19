@@ -1,8 +1,10 @@
 package com.nuvio.app.features.livetv.record
 
+import com.nuvio.app.isIos
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.data.optBoolean
 import com.nuvio.app.features.livetv.data.optLong
 import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.livetv.model.LiveTvClock
@@ -42,20 +44,34 @@ data class NetworkFolderConfig(
     val username: String = "",
     val password: String = "",
     val domain: String = "",
+    val awayHost: String = "",
+    val useAway: Boolean = false,
 ) {
+    val awaySelected: Boolean get() = useAway && awayHost.isNotBlank()
+    val activeHost: String get() = if (awaySelected) awayHost else host
+
     /** How it's shown: \\192.168.1.20\Recordings\TV */
+    // Recording metadata and the cache use the Home address as the stable share identity.
     val label: String get() = "\\\\" + host + "\\" + share + (if (path.isEmpty()) "" else "\\" + path.replace('/', '\\'))
 
     /** What's typed in the Address box. */
     val address: String get() = label
 
+    val activeLabel: String get() = if (awaySelected) copy(host = awayHost).label else label
+
     /** The synced value (the TV app's JSON). */
-    fun toJson(): String = buildJsonObject {
+    fun toJson(includeLocations: Boolean = true): String = buildJsonObject {
         put("host", host); put("share", share); put("path", path)
         put("username", username); put("password", password); put("domain", domain)
+        if (includeLocations && awayHost.isNotBlank()) {
+            put("awayHost", awayHost)
+            put("useAway", awaySelected)
+        }
     }.toString()
 
     companion object {
+        fun isValidAwayHost(value: String): Boolean = value.none { it.isWhitespace() || it in "/\\@?#" }
+
         /**
          * Reads an address typed any common way: \\host\share\folder, //host/share/folder,
          * smb://host/share/folder or host/share/folder. Null when there's no shared folder name.
@@ -76,6 +92,7 @@ data class NetworkFolderConfig(
                 NetworkFolderConfig(
                     host = o.optString("host"), share = o.optString("share"), path = o.optString("path"),
                     username = o.optString("username"), password = o.optString("password"), domain = o.optString("domain"),
+                    awayHost = o.optString("awayHost"), useAway = o.optBoolean("useAway"),
                 ).takeIf { it.host.isNotBlank() && it.share.isNotBlank() }
             }.getOrNull()
         }
@@ -330,13 +347,18 @@ internal object NetworkLibrary {
      * still starts new devices off).
      */
     fun save(c: NetworkFolderConfig?) {
-        LiveTvPreferences.setNetworkFolderJson(c?.toJson() ?: "")
+        LiveTvPreferences.setNetworkFolderJson(c?.toJson() ?: "", c?.toJson(includeLocations = false) ?: "")
         // No folder any more: new recordings stay on this phone.
         if (c == null && LiveTvPreferences.currentSettings().recordingStorage == NetworkUploads.STORAGE_ID) {
             LiveTvPreferences.setRecordingStorageChoice("")
         }
         start()
         if (c != null) NetworkUploads.kick(force = true)
+    }
+
+    fun selectLocation(away: Boolean) {
+        LiveTvPreferences.selectNetworkFolderLocation(away)
+        start()
     }
 
     /** The set-up screen closed without saving: the VPN goes back to the saved folder's address. */
@@ -451,14 +473,14 @@ internal object NetworkUploads {
 
     /** Recordings started now go to the network folder (Storage is set to it and one is set up). */
     fun wanted(): Boolean =
-        NetworkLibraryPlatform.available &&
+        !isIos && NetworkLibraryPlatform.available &&
             LiveTvPreferences.currentSettings().recordingStorage == STORAGE_ID &&
             NetworkFolderConfig.fromJson(LiveTvPreferences.currentNetworkFolderJson()) != null
 
     fun mark(dir: String) { runCatching { RecordingPlatform.writeText("$dir/$MARKER", "") } }
 
     fun isPending(rec: LiveTvRecording): Boolean =
-        !NetworkLibrary.isNetwork(rec) && rec.status == RecordingStatus.DONE && runCatching { RecordingPlatform.exists(rec.dir + "/" + MARKER) }.getOrDefault(false)
+        !isIos && !NetworkLibrary.isNetwork(rec) && rec.status == RecordingStatus.DONE && runCatching { RecordingPlatform.exists(rec.dir + "/" + MARKER) }.getOrDefault(false)
 
     /** A recording finished: copy it across if it's one for the network folder. */
     fun finished(rec: LiveTvRecording) {
@@ -470,7 +492,7 @@ internal object NetworkUploads {
      * opening, Recordings opening, a recording finishing). Not more than every minute unless [force].
      */
     fun kick(force: Boolean = false) {
-        if (!NetworkLibraryPlatform.available || RecordingMoves.busy) return
+        if (isIos || !NetworkLibraryPlatform.available || RecordingMoves.busy) return
         val now = LiveTvClock.nowMs()
         if (!force && now - lastTryAt < 60_000L) return
         lastTryAt = now

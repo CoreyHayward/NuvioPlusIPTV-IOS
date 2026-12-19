@@ -14,6 +14,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
@@ -42,6 +43,7 @@ import com.nuvio.app.features.addons.ManagedAddon
 import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.servers.ServerRepository
 import com.nuvio.app.features.addons.firstEnabledManifestError
+import com.nuvio.app.features.calendar.CalendarRepository
 import com.nuvio.app.features.cloud.CloudLibraryContentType
 import com.nuvio.app.features.cloud.CloudLibraryRepository
 import com.nuvio.app.features.cloud.CloudLibraryUiState
@@ -68,6 +70,7 @@ import com.nuvio.app.features.watched.WatchedUiState
 import com.nuvio.app.features.watched.episodePlaybackId
 import com.nuvio.app.features.watched.resolveWatchedBadgesBulk
 import com.nuvio.app.features.watched.watchedItemKey
+import com.nuvio.app.isLowMemoryIosDevice
 import com.nuvio.app.features.watchprogress.CachedInProgressItem
 import com.nuvio.app.features.watchprogress.CachedNextUpItem
 import com.nuvio.app.features.watchprogress.ContinueWatchingClickAction
@@ -107,8 +110,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.sync.Semaphore
-import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.coroutines.yield
@@ -515,6 +518,37 @@ fun HomeScreen(
         )
     }
 
+    val libraryPremiereSeries by CalendarRepository.premieres.collectAsStateWithLifecycle(initialValue = emptyList())
+    var libraryPremiereClockMs by remember { mutableLongStateOf(WatchProgressClock.nowEpochMs()) }
+    LaunchedEffect(libraryPremiereSeries) {
+        while (true) {
+            val nowMs = WatchProgressClock.nowEpochMs()
+            libraryPremiereClockMs = nowMs
+            val nextMs = nextLibraryPremiereChangeMs(libraryPremiereSeries, nowMs) ?: break
+            delay((nextMs - nowMs + PREMIERE_RECHECK_MARGIN_MS).coerceAtMost(PREMIERE_RECHECK_MAX_WAIT_MS))
+        }
+    }
+    val libraryPremiereItems = remember(
+        libraryPremiereSeries,
+        libraryPremiereClockMs,
+        continueWatchingPreferences.dismissedNextUpKeys,
+        continueWatchingPreferences.showUnairedNextUp,
+        continueWatchingPreferences.showPremieresInCw,
+    ) {
+        if (!continueWatchingPreferences.showPremieresInCw) return@remember emptyMap()
+        libraryPremiereItems(
+            series = libraryPremiereSeries,
+            nowMs = libraryPremiereClockMs,
+            dismissedNextUpKeys = continueWatchingPreferences.dismissedNextUpKeys,
+            showUnairedNextUp = continueWatchingPreferences.showUnairedNextUp,
+        )
+    }
+    ScreenActivityEffect(activeProfileId) { active ->
+        if (!active) return@ScreenActivityEffect
+        delay(PREMIERE_REFRESH_DELAY_MS)
+        CalendarRepository.premiereRefreshIds.collect { ids -> CalendarRepository.refresh(ids) }
+    }
+
     val cwPosterPattern by remember {
         val repo = com.nuvio.app.core.poster.CustomPosterUrlRepository
         repo.ensureLoaded()
@@ -527,6 +561,7 @@ fun HomeScreen(
         visibleContinueWatchingEntries,
         cachedInProgressItems,
         effectivNextUpItems,
+        libraryPremiereItems,
         nextUpSuppressedSeriesIds,
         continueWatchingPreferences.sortMode,
         cloudLibraryUiState,
@@ -535,12 +570,12 @@ fun HomeScreen(
         buildHomeContinueWatchingItems(
             visibleEntries = visibleContinueWatchingEntries,
             cachedInProgressByProgressKey = cachedInProgressItems,
-            nextUpItemsBySeries = effectivNextUpItems,
+            nextUpItemsBySeries = effectivNextUpItems.withLibraryPremieres(libraryPremiereItems),
             nextUpSuppressedSeriesIds = nextUpSuppressedSeriesIds,
             sortMode = continueWatchingPreferences.sortMode,
             todayIsoDate = CurrentDateProvider.todayIsoDate(),
             cloudLibraryUiState = cloudLibraryUiState,
-        ).let { items ->
+        ).withoutShownPremieres().let { items ->
             items.withCustomPosterUrls(cwPosterPattern)
         }
     }
@@ -636,7 +671,7 @@ fun HomeScreen(
     }
     val metaProviderKey = addonSignals.metaProviderKey
     val metaProviderReadinessKey = addonSignals.metaProviderReadinessKey
-    var nextUpResolutionRetryAttempt by remember(
+    val nextUpRetries = remember(
         activeProfileId,
         effectiveWatchProgressSource,
         completedSeriesCandidates,
@@ -648,7 +683,7 @@ fun HomeScreen(
         continueWatchingPreferences.dismissedNextUpKeys,
         cwCacheGeneration,
     ) {
-        mutableStateOf(0)
+        HomeNextUpRetries()
     }
 
     ScreenActivityEffect(activeProfileId, collections) { active ->
@@ -663,7 +698,6 @@ fun HomeScreen(
         metaProviderKey,
         metaProviderReadinessKey,
         networkStatusUiState.condition,
-        nextUpResolutionRetryAttempt,
         continueWatchingPreferences.showUnairedNextUp,
         continueWatchingPreferences.upNextFromFurthestEpisode,
         continueWatchingPreferences.dismissedNextUpKeys,
@@ -749,7 +783,10 @@ fun HomeScreen(
             }
 
             val todayIsoDate = CurrentDateProvider.todayIsoDate()
-            val semaphore = Semaphore(NEXT_UP_RESOLUTION_CONCURRENCY)
+            val history = HomeNextUpHistory(
+                watchProgressUiState.entries, nextUpWatchedItems, progressProviderOwnsCompletedHistory,
+            )
+            val concurrency = if (isLowMemoryIosDevice) 2 else NEXT_UP_RESOLUTION_CONCURRENCY
             val freshResults = mutableMapOf<String, Pair<Long, ContinueWatchingItem>>()
             val processedFreshContentIds = mutableSetOf<String>()
 
@@ -758,15 +795,19 @@ fun HomeScreen(
             ) {
                 if (candidates.isEmpty()) return
 
-                val results = Channel<HomeNextUpCandidateResolution>(Channel.UNLIMITED)
-                candidates.forEach { completedEntry ->
+                val results = Channel<HomeNextUpCandidateResolution>(concurrency)
+                val queue = candidates.iterator()
+                val lock = Mutex()
+                repeat(minOf(concurrency, candidates.size)) {
                     launch {
-                        val attempt = try {
-                            semaphore.withPermit {
+                        while (true) {
+                            val completedEntry = lock.withLock {
+                                if (queue.hasNext()) queue.next() else null
+                            } ?: break
+                            val attempt = try {
                                 resolveHomeNextUpCandidate(
                                     completedEntry = completedEntry,
-                                    watchProgressEntries = watchProgressUiState.entries,
-                                    watchedItems = nextUpWatchedItems,
+                                    history = history,
                                     cachedFallbackItem = cachedNextUpItems[completedEntry.content.id]?.second,
                                     todayIsoDate = todayIsoDate,
                                     preferFurthestEpisode = continueWatchingPreferences.upNextFromFurthestEpisode,
@@ -774,17 +815,12 @@ fun HomeScreen(
                                     dismissedNextUpKeys = continueWatchingPreferences.dismissedNextUpKeys,
                                     providerOwnsCompletedHistory = progressProviderOwnsCompletedHistory,
                                 )
+                            } catch (error: Throwable) {
+                                if (error is CancellationException) throw error
+                                HomeNextUpResolutionAttempt.transientFailure()
                             }
-                        } catch (error: Throwable) {
-                            if (error is CancellationException) throw error
-                            HomeNextUpResolutionAttempt.transientFailure()
+                            results.send(HomeNextUpCandidateResolution(completedEntry, attempt))
                         }
-                        results.send(
-                            HomeNextUpCandidateResolution(
-                                candidate = completedEntry,
-                                attempt = attempt,
-                            ),
-                        )
                     }
                 }
 
@@ -894,21 +930,9 @@ fun HomeScreen(
                 )
             }
 
-            val transientContentIds = candidatesToResolve
-                .asSequence()
-                .map { candidate -> candidate.content.id }
-                .filterNot { contentId -> contentId in processedFreshContentIds }
-                .toList()
-            if (
-                transientContentIds.isNotEmpty() &&
-                nextUpResolutionRetryAttempt < MAX_NEXT_UP_RESOLUTION_RETRIES &&
-                networkStatusUiState.condition == NetworkCondition.Online
-            ) {
-                val retryDelayMs = NEXT_UP_RESOLUTION_RETRY_BASE_DELAY_MS *
-                    (1L shl nextUpResolutionRetryAttempt)
-                delay(retryDelayMs)
-                withContext(Dispatchers.Main) {
-                    nextUpResolutionRetryAttempt += 1
+            if (networkStatusUiState.condition == NetworkCondition.Online) {
+                nextUpRetries.retryUnresolved(candidatesToResolve, processedFreshContentIds) {
+                    resolveCandidatesStreaming(it)
                 }
             }
         }
@@ -1331,8 +1355,6 @@ internal const val HomeContinueWatchingMaxRecentProgressItems = 300
 internal const val HomeNextUpInitialResolutionLimit = 32
 private const val NEXT_UP_RESOLUTION_CONCURRENCY = 4
 private val NEXT_UP_PUBLISH_INTERVAL = 400.milliseconds
-private const val MAX_NEXT_UP_RESOLUTION_RETRIES = 3
-private const val NEXT_UP_RESOLUTION_RETRY_BASE_DELAY_MS = 1_500L
 
 private fun String.isHomeSeriesLikeType(): Boolean =
     trim().lowercase() in setOf("series", "show", "tv", "tvshow")
@@ -1523,8 +1545,7 @@ internal fun classifyHomeNextUpCandidateMetadata(
 
 private suspend fun resolveHomeNextUpCandidate(
     completedEntry: CompletedSeriesCandidate,
-    watchProgressEntries: List<WatchProgressEntry>,
-    watchedItems: List<WatchedItem>,
+    history: HomeNextUpHistory,
     cachedFallbackItem: ContinueWatchingItem?,
     todayIsoDate: String,
     preferFurthestEpisode: Boolean,
@@ -1537,6 +1558,9 @@ private suspend fun resolveHomeNextUpCandidate(
         MetaDetailsRepository.fetch(
             type = completedEntry.content.type,
             id = contentId,
+            // Next Up saves its own compact snapshot. Avoid pinning full episode
+            // lists for every series in the details screen cache on smaller iPads.
+            cacheResult = !isLowMemoryIosDevice,
         )
     } catch (error: Throwable) {
         if (error is CancellationException) throw error
@@ -1547,26 +1571,19 @@ private suspend fun resolveHomeNextUpCandidate(
     }
 
     val resolvedProgressEntries = WatchProgressRepository.prepareNextUpProgressEntries(
-        entries = watchProgressEntries,
+        entries = history.progressFor(contentId),
         contentId = contentId,
     )
-    val resolvedWatchedItems = watchedItems
-    val resolvedWatchedKeys = resolvedWatchedItems.mapTo(linkedSetOf()) { item ->
-        watchedItemKey(item.type, item.id, item.season, item.episode)
-    }
 
     if (!providerOwnsCompletedHistory) {
         WatchedRepository.reconcileFullyWatchedSeriesState(
             meta = meta,
             todayIsoDate = todayIsoDate,
             isEpisodeWatched = { episode ->
-                watchedItemKey(meta.type, meta.id, episode.season, episode.episode) in resolvedWatchedKeys
+                watchedItemKey(meta.type, meta.id, episode.season, episode.episode) in history.watchedKeys
             },
             isEpisodeCompleted = { episode ->
-                val playbackId = meta.episodePlaybackId(episode)
-                resolvedProgressEntries.any { entry ->
-                    entry.videoId == playbackId && entry.isEffectivelyCompleted
-                }
+                meta.episodePlaybackId(episode) in history.completedVideoIds
             },
         )
     }
@@ -1574,7 +1591,7 @@ private suspend fun resolveHomeNextUpCandidate(
     val action = meta.seriesPrimaryAction(
         content = completedEntry.content,
         entries = resolvedProgressEntries,
-        watchedItems = resolvedWatchedItems,
+        watchedItems = history.watchedFor(contentId),
         todayIsoDate = todayIsoDate,
         preferFurthestEpisode = preferFurthestEpisode,
         showUnairedNextUp = showUnairedNextUp,

@@ -15,12 +15,14 @@ private let nuvioBackgroundColor = UIColor(
 private enum NuvioComposeHost {
     static let registerPlayerBridge: Void = {
         NuvioPlayerRegistration.register()
+        AudioSyncNativeRegistration.register()
     }()
 
     static func wrap(
         _ contentController: UIViewController,
         backgroundColor: UIColor = nuvioBackgroundColor,
         disablesInteractiveContentPopGesture: Bool = false,
+        ignoresSideSafeArea: Bool = false,
         verticalBar: VerticalBar? = nil,
         hinge: Hinge? = nil
     ) -> RootComposeViewController {
@@ -30,6 +32,7 @@ private enum NuvioComposeHost {
             contentController: contentController,
             backgroundColor: backgroundColor,
             disablesInteractiveContentPopGesture: disablesInteractiveContentPopGesture,
+            ignoresSideSafeArea: ignoresSideSafeArea,
             verticalBar: verticalBar,
             hinge: hinge
         )
@@ -43,6 +46,7 @@ final class RootComposeViewController: UIViewController {
     private let contentController: UIViewController
     private let backgroundColor: UIColor
     private let disablesInteractiveContentPopGesture: Bool
+    private let ignoresSideSafeArea: Bool
     private let verticalBar: VerticalBar?
     private let hinge: Hinge?
     private var leadingConstraint: NSLayoutConstraint?
@@ -55,12 +59,14 @@ final class RootComposeViewController: UIViewController {
         contentController: UIViewController,
         backgroundColor: UIColor,
         disablesInteractiveContentPopGesture: Bool,
+        ignoresSideSafeArea: Bool,
         verticalBar: VerticalBar?,
         hinge: Hinge?
     ) {
         self.contentController = contentController
         self.backgroundColor = backgroundColor
         self.disablesInteractiveContentPopGesture = disablesInteractiveContentPopGesture
+        self.ignoresSideSafeArea = ignoresSideSafeArea
         self.verticalBar = verticalBar
         self.hinge = hinge
         super.init(nibName: nil, bundle: nil)
@@ -145,7 +151,13 @@ final class RootComposeViewController: UIViewController {
             NSDirectionalEdgeInsets(top: 0, leading: $0.leading, bottom: 0, trailing: $0.trailing)
         } ?? verticalBarInsets
         if let verticalBar {
-            verticalBar.update(start: Double(insets.leading), end: Double(insets.trailing))
+            let safeArea = sideSafeAreaInsets
+            verticalBar.update(
+                start: Double(insets.leading),
+                end: Double(insets.trailing),
+                safeStart: Double(safeArea.leading),
+                safeEnd: Double(safeArea.trailing)
+            )
         } else {
             leadingConstraint?.constant = insets.leading
             trailingConstraint?.constant = -insets.trailing
@@ -164,6 +176,18 @@ final class RootComposeViewController: UIViewController {
         default:
             return .zero
         }
+    }
+
+    private var sideSafeAreaInsets: NSDirectionalEdgeInsets {
+        guard !ignoresSideSafeArea else { return .zero }
+        let insets = view.safeAreaInsets
+        let isRightToLeft = view.effectiveUserInterfaceLayoutDirection == .rightToLeft
+        return NSDirectionalEdgeInsets(
+            top: 0,
+            leading: isRightToLeft ? insets.right : insets.left,
+            bottom: 0,
+            trailing: isRightToLeft ? insets.left : insets.right
+        )
     }
 
     override var childForHomeIndicatorAutoHidden: UIViewController? {
@@ -576,7 +600,17 @@ final class NativeTabIconStore: ObservableObject {
 @available(iOS 16.0, *)
 @MainActor
 final class AppNavigationCoordinator: ObservableObject {
-    @Published var selectedTab: NuvioAppTab = .home
+    @Published var selectedTab: NuvioAppTab = .home {
+        didSet {
+            if usesSingleTabletRoot {
+                appGateController.selectTabletTab(tabName: selectedTab.rawValue)
+            }
+        }
+    }
+
+    var usesSingleTabletRoot: Bool {
+        UIDevice.current.userInterfaceIdiom == .pad && appGateController.useSingleTabletRoot
+    }
     @Published private(set) var isMainContentMounted = false
     @Published private(set) var isMainContentVisible = false
     @Published private(set) var isAppReady = false
@@ -763,24 +797,32 @@ struct NativeNavComposeView: UIViewControllerRepresentable {
     let appCoordinator: AppNavigationCoordinator
     let sideInsets: EdgeInsets
 
+    // Compose keeps these callbacks for the lifetime of the controller.
+    // A shared root must route actions to the currently selected stack.
+    private var navigationTarget: TabNavigationCoordinator {
+        appCoordinator.usesSingleTabletRoot
+            ? appCoordinator.coordinator(for: appCoordinator.selectedTab)
+            : coordinator
+    }
+
     func makeUIViewController(context: Context) -> RootComposeViewController {
         let verticalBar = VerticalBar()
         let controller = MainViewControllerKt.MainViewController(
-            initialTabName: tab.rawValue,
+            initialTabName: appCoordinator.usesSingleTabletRoot ? NuvioAppTab.home.rawValue : tab.rawValue,
             useNativeTabBar: usesNativeTabBar,
             useTabletFloatingTabBar: usesTabletFloatingTabBar,
             onNavigate: { route, launchSingleTop in
                 appCoordinator.push(
                     route,
-                    from: coordinator,
+                    from: navigationTarget,
                     launchSingleTop: launchSingleTop.boolValue
                 )
             },
             onGoBack: {
-                coordinator.pop()
+                navigationTarget.pop()
             },
             onReplace: { route in
-                appCoordinator.replace(route, in: coordinator)
+                appCoordinator.replace(route, in: navigationTarget)
             },
             onActivate: { tabName in
                 appCoordinator.activateTab(named: tabName)
@@ -877,6 +919,7 @@ struct DetailComposeView: UIViewControllerRepresentable {
         let host = NuvioComposeHost.wrap(
             controller,
             disablesInteractiveContentPopGesture: route is PlayerRoute,
+            ignoresSideSafeArea: route is PlayerRoute,
             verticalBar: verticalBar,
             hinge: route is PlayerRoute ? hinge : nil
         )
@@ -977,7 +1020,7 @@ private struct DetailDestinationView: View {
     }
 
     private var showsReadabilityFade: Bool {
-        !hidesNativeNavigationBar && !usesComposeNavigationHeader
+        !hidesNativeNavigationBar && !usesComposeNavigationHeader && !(wrapper.route is CalendarRoute)
     }
 
     private var content: some View {
@@ -1006,6 +1049,11 @@ private struct DetailDestinationView: View {
                     Color.clear.frame(width: 1, height: 1)
                 }
             }
+            if wrapper.route is CalendarRoute {
+                ToolbarItem(placement: .primaryAction) {
+                    CalendarViewModeButton()
+                }
+            }
         }
         .toolbar(.hidden, for: .tabBar)
         .toolbar(
@@ -1021,6 +1069,19 @@ private struct DetailDestinationView: View {
             content.navigationSubtitle(wrapper.route.subtitle ?? "")
         } else {
             content
+        }
+    }
+}
+
+@available(iOS 16.0, *)
+private struct CalendarViewModeButton: View {
+    @State private var showsAgenda = CalendarRepository.shared.viewMode() == CalendarViewMode.agenda
+
+    var body: some View {
+        Button {
+            showsAgenda = CalendarRepository.shared.toggleViewMode() == CalendarViewMode.agenda
+        } label: {
+            Image(showsAgenda ? "CalendarMonth" : "ViewAgenda")
         }
     }
 }
@@ -1481,6 +1542,16 @@ struct NativeNavContentView: View {
                 if appCoordinator.isMainContentMounted {
                     if usesNativeTabBar {
                         phoneTabView
+                    } else if appCoordinator.usesSingleTabletRoot {
+                        // Keep a single root identity. Compose owns tab state and
+                        // SwiftUI binds the selected tab's saved navigation path.
+                        TabContentView(
+                            tab: appCoordinator.selectedTab,
+                            usesNativeTabBar: false,
+                            usesTabletFloatingTabBar: true,
+                            coordinator: appCoordinator.coordinator(for: appCoordinator.selectedTab),
+                            appCoordinator: appCoordinator
+                        )
                     } else {
                         tabContentHost
                     }
