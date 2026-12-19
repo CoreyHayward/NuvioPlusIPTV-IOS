@@ -64,9 +64,11 @@ internal data class LiveTvListState(
  * "Reorder channels" order shows with Playlist order).
  */
 internal object LiveTvViewState {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // Building a snapshot for channel management must not start the app-wide collector
+    // or read localized resources. Once first requested, keep the live list up to date.
+    val list: StateFlow<LiveTvListState> by lazy { observeList() }
 
-    val list: StateFlow<LiveTvListState> = combine(
+    private fun observeList(): StateFlow<LiveTvListState> = combine(
         combine(LiveTvRepository.displayChannels, LiveTvRepository.channels) { display, raw -> display to raw },
         LiveTvPreferences.userState,
         LiveTvPreferences.settings,
@@ -79,7 +81,7 @@ internal object LiveTvViewState {
             recentTitle = getString(Res.string.home_rows_pick_recent),
         )
         if (!s.groupDuplicateChannels) built else groupedStations(built, display, raw, s, playlists.associate { it.id to it.name }, unlocked)
-    }.stateIn(scope, SharingStarted.Eagerly, LiveTvListState())
+    }.stateIn(CoroutineScope(SupervisorJob() + Dispatchers.Default), SharingStarted.Eagerly, LiveTvListState())
 
     private data class StationInputs(
         val display: List<LiveChannel>,
