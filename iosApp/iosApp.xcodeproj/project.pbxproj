@@ -560,6 +560,7 @@
 					"$(inherited)",
 					"-framework",
 					SystemConfiguration,
+					"-lresolv",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nuvio.iptv.app;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -603,6 +604,7 @@
 					"$(inherited)",
 					"-framework",
 					SystemConfiguration,
+					"-lresolv",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nuvio.iptv.app;
 				SWIFT_EMIT_LOC_STRINGS = YES;

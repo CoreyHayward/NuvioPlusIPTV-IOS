@@ -15,4 +15,8 @@
     <string name="playlist_download_protected">This title is protected by parental controls.</string>
     <string name="playlist_download_reconnect">Cannot open the saved file. Reconnect %1$s and try again.</string>
     <string name="downloads_playlist_already_saved">This title is already in Downloads.</string>
+<string name="playlist_download_folder_unavailable">Download folder unavailable. Reconnect the drive and grant access to the same folder.</string>
+<string name="playlist_download_name_conflict">A file with this name already exists in the download folder.</string>
+<string name="playlist_download_no_video">This playlist entry did not return a downloadable video file.</string>
+<string name="playlist_download_could_not_start">Android could not start the download. Open the app and try again.</string>
 </resources>

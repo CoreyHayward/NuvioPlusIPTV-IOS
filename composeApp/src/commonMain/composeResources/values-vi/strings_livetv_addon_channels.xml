@@ -9,4 +9,8 @@
     <string name="livetv_addon_pick_added">Đã thêm</string>
     <string name="livetv_addon_guide_matching_on">Khớp lịch phát sóng: Bật</string>
     <string name="livetv_addon_guide_matching_off">Khớp lịch phát sóng: Tắt</string>
+    <string name="livetv_addon_no_longer_offers">Tiện ích bổ sung không còn cung cấp \"%1$s\". Có thể nội dung đã bị thay đổi hoặc xóa.</string>
+    <string name="livetv_addon_details_damaged">Thông tin tiện ích bổ sung của kênh này bị hỏng. Hãy cập nhật danh sách phát.</string>
+    <string name="livetv_addon_no_link">%1$s hiện chưa có liên kết. Thử lại sau hoặc chọn kênh khác.</string>
+    <string name="livetv_addon_unreachable">Không kết nối được tiện ích bổ sung cho %1$s. Nếu đó là ứng dụng trên thiết bị này (như CNCVerse Bridge), hãy chắc chắn ứng dụng đang chạy, rồi thử lại.</string>
 </resources>

@@ -2746,4 +2746,13 @@
     <string name="livetv_playlist_rename_error">No se pudo cambiar el nombre de esta lista. Inténtalo de nuevo.</string>
     <string name="streams_notice_addons_retrying">Los complementos no han respondido, así que solo se muestra On Demand. Reintentando…</string>
     <string name="streams_notice_addons_failed">Los complementos no han respondido, así que solo se muestra On Demand. Pulsa Actualizar para volver a intentarlo.</string>
+
+    <string name="livetv_xtream_lineup_title">Lista de canales</string>
+    <string name="livetv_xtream_lineup_provider">Lista de canales · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Lista de canales · M3U</string>
+    <string name="livetv_xtream_lineup_url">URL de la lista M3U (opcional)</string>
+    <string name="livetv_xtream_lineup_description">Usa los nombres, los grupos y el orden de los canales de la lista M3U y reprodúcelos con esta cuenta Xtream. Se omiten los canales sin coincidencia. Déjalo en blanco para usar la lista de Xtream. Añade el enlace XMLTV por separado en Guías.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Introduce una URL HTTP o HTTPS válida para la lista.</string>
+    <string name="livetv_xtream_backup_hosts">Servidores de respaldo (opcional, separados por comas)</string>
+    <string name="livetv_xtream_backup_hosts_error">Introduce hasta cinco direcciones de servidor HTTP o HTTPS sin credenciales ni parámetros de consulta.</string>
 </resources>

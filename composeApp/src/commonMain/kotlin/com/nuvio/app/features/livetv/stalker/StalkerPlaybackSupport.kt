@@ -1,10 +1,27 @@
 package com.nuvio.app.features.livetv.stalker
 
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_stalker_err_engine
+import nuvio.composeapp.generated.resources.livetv_stalker_err_route_mismatch
+import nuvio.composeapp.generated.resources.livetv_stalker_err_vpn_protection
+import org.jetbrains.compose.resources.StringResource
+import nuvio.composeapp.generated.resources.livetv_stalker_err_engine
+import nuvio.composeapp.generated.resources.livetv_stalker_err_route_mismatch
+import nuvio.composeapp.generated.resources.livetv_stalker_err_vpn_protection
+
 internal object StalkerPlaybackSupport {
     const val ROUTING = "Stalker portals require HTTP + HTTPS or Full app VPN protection. Change the VPN protection mode and retry."
     const val ENGINE = "Stalker playback currently requires the internal ExoPlayer engine to protect portal credentials."
     const val ROUTE_MISMATCH = "The Stalker portal and stream use different VPN routes. Use a remote portal and consistent VPN protection, then retry."
     fun isRestriction(message: String?): Boolean = message == ROUTING || message == ENGINE || message == ROUTE_MISMATCH
+
+    /** The resource for a restriction sentence, so call sites can show it in the user's language. */
+    fun restrictionRes(message: String?): StringResource? = when (message) {
+        ROUTING -> Res.string.livetv_stalker_err_vpn_protection
+        ENGINE -> Res.string.livetv_stalker_err_engine
+        ROUTE_MISMATCH -> Res.string.livetv_stalker_err_route_mismatch
+        else -> null
+    }
 }
 
 /** Static host capability error, safe to show without copying any provider response. */

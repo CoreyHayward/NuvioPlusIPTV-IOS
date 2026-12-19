@@ -2752,4 +2752,12 @@
     <string name="livetv_playlist_rename_error">Deze playlist kon niet worden hernoemd. Probeer het opnieuw.</string>
     <string name="streams_notice_addons_retrying">De add-ons reageerden niet, dus alleen On Demand wordt getoond. Opnieuw proberen…</string>
     <string name="streams_notice_addons_failed">De add-ons reageerden niet, dus alleen On Demand wordt getoond. Druk op Vernieuwen om het opnieuw te proberen.</string>
+    <string name="livetv_xtream_backup_hosts">Reserveservers (optioneel, gescheiden door komma's)</string>
+    <string name="livetv_xtream_backup_hosts_error">Voer maximaal vijf HTTP- of HTTPS-serveradressen in, zonder inloggegevens of queryparameters.</string>
+    <string name="livetv_xtream_lineup_title">Zenderlijst</string>
+    <string name="livetv_xtream_lineup_provider">Zenderlijst · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Zenderlijst · M3U</string>
+    <string name="livetv_xtream_lineup_url">M3U-afspeellijst-URL (optioneel)</string>
+    <string name="livetv_xtream_lineup_description">Gebruik de zendernamen, groepen en volgorde uit de M3U terwijl het afspelen via deze Xtream-login loopt. Items zonder match worden overgeslagen. Laat leeg om de Xtream-zenderlijst te gebruiken. Voeg de XMLTV-link apart toe onder Gidsen.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Voer een geldige HTTP- of HTTPS-afspeellijst-URL in.</string>
 </resources>

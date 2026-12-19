@@ -2519,4 +2519,12 @@ Du bruker denne funksjonen helt på eget ansvar. P2P kan deaktiveres når som he
     <string name="livetv_playlist_rename_error">Kunne ikke gi nytt navn til denne spillelisten. Prøv igjen.</string>
     <string name="streams_notice_addons_retrying">Tilleggene svarte ikke, så bare On Demand vises. Prøver igjen…</string>
     <string name="streams_notice_addons_failed">Tilleggene svarte ikke, så bare On Demand vises. Trykk Oppdater for å prøve igjen.</string>
+    <string name="livetv_xtream_backup_hosts">Reserveservere (valgfritt, kommaseparert)</string>
+    <string name="livetv_xtream_backup_hosts_error">Skriv inn opptil fem HTTP- eller HTTPS-serveradresser uten pålogging eller spørringsparametere.</string>
+    <string name="livetv_xtream_lineup_title">Kanaloversikt</string>
+    <string name="livetv_xtream_lineup_provider">Kanaloversikt · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Kanaloversikt · M3U</string>
+    <string name="livetv_xtream_lineup_url">M3U-spilleliste-URL (valgfritt)</string>
+    <string name="livetv_xtream_lineup_description">Bruk kanalnavn, grupper og rekkefølge fra M3U mens avspilling skjer via denne Xtream-påloggingen. Oppføringer uten treff hoppes over. La stå tomt for å bruke Xtream-oversikten. Legg til XMLTV-lenken separat under Guider.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Skriv inn en gyldig HTTP- eller HTTPS-spilleliste-URL.</string>
 </resources>

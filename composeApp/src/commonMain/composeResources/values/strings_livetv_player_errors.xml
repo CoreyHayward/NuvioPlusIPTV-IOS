@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">This phone couldn\'t play this channel\'s picture or sound</string>
     <string name="livetv_error_drm">This channel is protected and couldn\'t be unlocked</string>
     <string name="livetv_error_not_playing">This channel isn\'t playing right now</string>
+<string name="livetv_playback_zone_unknown">\"%1$s\" didn\'t say its time zone, so replays may start at the wrong time. Pick it under Catch-up time zone in the playlist\'s menu in Live TV settings</string>
 </resources>

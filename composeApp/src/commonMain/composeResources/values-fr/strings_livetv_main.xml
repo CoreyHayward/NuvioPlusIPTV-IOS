@@ -528,4 +528,5 @@
     <string name="livetv_fix_match_auto">Revenir à l’automatique</string>
     <string name="livetv_fix_match_rec_scope">Utilisé pour tous les enregistrements de ce programme, maintenant et plus tard</string>
     <string name="livetv_fix_match_vod_scope">Son affiche, ses détails et ce qu’il ouvre</string>
+    <string name="livetv_fix_match_guide_scope">Utilisé partout où ce titre est diffusé, sur toutes les chaînes, et pour ses enregistrements</string>
 </resources>

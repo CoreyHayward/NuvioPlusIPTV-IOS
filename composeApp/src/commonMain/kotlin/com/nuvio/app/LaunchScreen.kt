@@ -2,12 +2,14 @@ package com.nuvio.app
 
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
+import androidx.compose.animation.Crossfade
 import androidx.compose.animation.core.MutableTransitionState
 import androidx.compose.animation.core.tween
 import androidx.compose.animation.core.updateTransition
 import androidx.compose.animation.fadeIn
 import androidx.compose.animation.fadeOut
 import androidx.compose.animation.togetherWith
+import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Spacer
@@ -29,15 +31,17 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.profiles.NuvioProfile
 import com.nuvio.app.features.profiles.ProfileBackgroundBackdrop
 import com.nuvio.app.features.settings.AppBrandWordmark
-import nuvio.composeapp.generated.resources.Res
-import nuvio.composeapp.generated.resources.app_brand_name
-import org.jetbrains.compose.resources.stringResource
+import com.nuvio.app.features.settings.AppIconOption
+
+internal val launchWordmarkIcon = if (isIos) AppIconOption.ORIGINAL else null
 
 @Composable
 internal fun LaunchScreen(
     profile: NuvioProfile?,
     backdropVisible: Boolean,
     showProfiles: Boolean,
+    playIntro: Boolean,
+    onIntroFinished: () -> Unit,
     onLoadingShown: () -> Unit,
     modifier: Modifier = Modifier,
     profiles: @Composable () -> Unit,
@@ -72,43 +76,60 @@ internal fun LaunchScreen(
             if (profilesVisible) {
                 profiles()
             } else {
-                LoadingContent()
+                LoadingContent(playIntro, onIntroFinished)
             }
         }
     }
 }
 
 @Composable
-private fun LoadingContent() {
-    val indicatorState = remember { MutableTransitionState(false).apply { targetState = true } }
+private fun LoadingContent(playIntro: Boolean, onIntroFinished: () -> Unit) {
+    val initialLaunch = remember { playIntro }
+    val indicatorSize = NuvioTokens.Space.s40
+    val indicatorState = remember { MutableTransitionState(false) }
+    indicatorState.targetState = !playIntro
     Box(
-        modifier = Modifier.fillMaxSize(),
+        modifier = Modifier.fillMaxSize().then(
+            if (initialLaunch) Modifier.background(MaterialTheme.nuvio.colors.background) else Modifier,
+        ),
         contentAlignment = Alignment.Center,
     ) {
-        Column(horizontalAlignment = Alignment.CenterHorizontally) {
-            // Live TV fork: "Nuvio + IPTV" in the theme's colours, and what the app does (as on the TV app).
-            AppBrandWordmark(
-                contentDescription = "Nuvio + IPTV",
-                iptv = true,
-                modifier = Modifier.height(44.dp),
-            )
-            Spacer(modifier = Modifier.height(MaterialTheme.nuvio.spacing.sectionGap))
-            androidx.compose.material3.Text(
-                text = "Live TV  ·  On Demand  ·  Streaming",
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.nuvio.colors.textSecondary,
-            )
-            Spacer(modifier = Modifier.height(MaterialTheme.nuvio.spacing.sectionGap))
-            AnimatedVisibility(
-                visibleState = indicatorState,
-                enter = fadeIn(
-                    tween(
-                        durationMillis = NuvioTokens.Motion.sheetEnterMillis,
-                        delayMillis = NuvioTokens.Motion.cinematicMillis,
-                    ),
-                ),
-            ) {
-                NuvioLoadingIndicator()
+        // Live TV fork: Nuvio's intro animation plays on a cold start, then "Nuvio + IPTV" in the
+        // theme's colours and what the app does (as on the TV app), with the loading spinner.
+        Crossfade(
+            targetState = playIntro,
+            animationSpec = tween(NuvioTokens.Motion.slowMillis),
+            label = "launch_intro",
+        ) { intro ->
+            if (intro) {
+                LaunchAnimation(onFinished = onIntroFinished)
+            } else {
+                Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                    AppBrandWordmark(
+                        icon = launchWordmarkIcon,
+                        contentDescription = "Nuvio + IPTV",
+                        iptv = true,
+                        modifier = Modifier.height(44.dp),
+                    )
+                    Spacer(modifier = Modifier.height(MaterialTheme.nuvio.spacing.sectionGap))
+                    androidx.compose.material3.Text(
+                        text = "Live TV  ·  On Demand  ·  Streaming",
+                        style = MaterialTheme.typography.bodyMedium,
+                        color = MaterialTheme.nuvio.colors.textSecondary,
+                    )
+                    Spacer(modifier = Modifier.height(MaterialTheme.nuvio.spacing.sectionGap))
+                    AnimatedVisibility(
+                        visibleState = indicatorState,
+                        enter = fadeIn(
+                            tween(
+                                durationMillis = NuvioTokens.Motion.sheetEnterMillis,
+                                delayMillis = NuvioTokens.Motion.cinematicMillis,
+                            ),
+                        ),
+                    ) {
+                        NuvioLoadingIndicator(size = indicatorSize)
+                    }
+                }
             }
         }
     }

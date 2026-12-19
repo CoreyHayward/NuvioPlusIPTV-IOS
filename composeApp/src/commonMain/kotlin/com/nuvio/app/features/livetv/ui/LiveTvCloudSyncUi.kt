@@ -150,7 +150,8 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
     val state by remember { LiveTvCloudSync.start(); LiveTvCloudSync.state }.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<CloudConfirm?>(null) }
     val partsRevision by SyncParts.revision.collectAsStateWithLifecycle()
-    val partOn = remember(partsRevision) { SyncPart.entries.associateWith { SyncParts.isOn(it) } }
+    val rules by com.nuvio.app.features.sharing.SharingPolicy.state.collectAsStateWithLifecycle()
+    val partOn = remember(partsRevision, rules.revision) { SyncPart.entries.associateWith { SyncParts.isOn(it) } }
 
     // On Profiles & Sync the card above already names it.
     if (!inSharing) NuvioSectionLabel(
@@ -224,7 +225,7 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
                         description = syncPartDescription(part),
                         checked = partOn[part] == true,
                         isTablet = isTablet,
-                        onCheckedChange = { on -> SyncParts.set(part, on); LiveTvCloudSync.partsChanged() },
+                        onCheckedChange = { on -> SyncParts.choose(part, on); LiveTvCloudSync.partsChanged() },
                     )
                 }
                 SettingsGroupDivider(isTablet = isTablet)

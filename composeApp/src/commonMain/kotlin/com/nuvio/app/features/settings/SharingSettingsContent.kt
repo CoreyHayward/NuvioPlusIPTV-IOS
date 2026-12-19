@@ -47,6 +47,7 @@ internal const val SHARING_CHOICES = "choices"
  */
 internal class SharingUiState(val scope:CoroutineScope) {
  var field by mutableStateOf<SharingField?>(null)
+ var group by mutableStateOf<SharingCategory?>(null)
  var copy by mutableStateOf(false);var source by mutableIntStateOf(SharingController.activeProfile)
  var targets by mutableStateOf(setOf<Int>());var selected by mutableStateOf(setOf<String>())
  var preview by mutableStateOf<SharingCopyPreview?>(null);var picker by mutableStateOf<String?>(null)
@@ -81,11 +82,22 @@ internal fun rememberSharingUiState(active:Boolean):SharingUiState {
  }
  PlatformBackHandler(enabled=active && (state.canBack || busy)) {if(!busy) state.back()}
  if(active) state.field?.let {f-> SettingChoicesDialog(state,f) }
+ if(active) state.group?.let {c-> GroupChoicesDialog(state,c) }
  return state
 }
 
 @Composable private fun label(f:SharingField)=stringResource(SharingStrings.label(f))
-@Composable private fun section(f:SharingField)=stringResource(SharingStrings.section(f.section))
+@Composable private fun section(f:SharingField)=stringResource(SharingStrings.section(SharingOrder.section(f)))
+/** A–Z by heading, then by name, in the language the app is shown in; hidden rows left out. */
+@Composable private fun ordered(fields:List<SharingField>):List<Triple<SharingField,String,String>> =
+ fields.filter(SharingOrder::shown).map {Triple(it,section(it),label(it))}.sortedWith(compareBy({it.second.lowercase()},{it.third.lowercase()}))
+@Composable private fun mixedOr(values:Set<String>,empty:String)=when(values.size) {0->empty;1->values.first();else->stringResource(Res.string.sharing_value_mixed)}
+private fun groupSyncs(fs:List<SharingField>,rules:SharingRules,active:Int)=fs.filter {!it.ownerManaged && it.deviceOnly==null}.map {rules.canSync(it,active)}.toSet()
+@Composable private fun groupScope(fs:List<SharingField>,rules:SharingRules,active:Int)=mixedOr(fs.filter {it.canCopy}.map {scopeValue(it,rules,active)}.toSet(),stringResource(Res.string.sharing_all_profiles))
+@Composable private fun groupSync(fs:List<SharingField>,rules:SharingRules,active:Int):String {
+ val yes=stringResource(Res.string.sharing_syncs);val no=stringResource(Res.string.sharing_no_sync)
+ return mixedOr(groupSyncs(fs,rules,active).map {if(it) yes else no}.toSet(),stringResource(Res.string.sharing_device_only))
+}
 @Composable private fun count(n:Int)=pluralStringResource(Res.plurals.sharing_settings_count,n,n)
 @Composable private fun scopeValue(f:SharingField,rules:SharingRules,active:Int)=stringResource(if(!f.profiled || rules.scope(f,active)==SharingScope.ALL_PROFILES) Res.string.sharing_all_profiles else Res.string.sharing_this_profile)
 @Composable private fun syncValue(f:SharingField,rules:SharingRules,active:Int)=stringResource(if(rules.canSync(f,active)) Res.string.sharing_syncs else Res.string.sharing_no_sync)
@@ -126,15 +138,15 @@ internal fun LazyListScope.sharingSettingsContent(s:SharingUiState,isTablet:Bool
    row("source",{stringResource(Res.string.sharing_copy_from)},{s.profiles.firstOrNull {it.id==s.source}?.name ?: stringResource(Res.string.sharing_main_profile)},!s.busy) {s.picker="source"}
    row("targets",{stringResource(Res.string.sharing_copy_to)},{s.profiles.filter {it.id in s.targets}.joinToString {it.name}.ifEmpty {stringResource(Res.string.sharing_choose_profiles)}},!s.busy) {s.picker="targets"}
    item("copy-label") {NuvioSectionLabel(text=stringResource(Res.string.sharing_copy_choose_label),modifier=Modifier.padding(top=12.dp,bottom=4.dp))}
-   SharingCategory.entries.filter {c->SharingCatalog.fields.any {it.category==c && it.canCopy}}.forEach {c->
+   SharingOrder.categories.filter {c->SharingCatalog.fields.any {it.category==c && it.canCopy && SharingOrder.shown(it)}}.forEach {c->
     item("copy-cat-${c.name}") {SettingsGroup(isTablet) {
      val isOpen=c in s.copyCategories
      ExpandHeader(stringResource(SharingStrings.category(c)),stringResource(Res.string.sharing_selected_count,SharingCatalog.fields.count {it.category==c && it.id in s.selected}),isOpen,isTablet) {
       s.copyCategories=if(isOpen) s.copyCategories-c else s.copyCategories+c
      }
-     if(isOpen) SharingCatalog.fields.filter {it.category==c && it.canCopy}.forEach {f->
+     if(isOpen) ordered(SharingOrder.fields(c).filter {it.canCopy}).forEach {(f,sec,name)->
       SettingsGroupDivider(isTablet)
-      SettingsSwitchRow(label(f),section(f),f.id in s.selected,enabled=!s.busy,isTablet=isTablet) {on->s.selected=if(on) s.selected+f.id else s.selected-f.id}
+      SettingsSwitchRow(name,sec,f.id in s.selected,enabled=!s.busy,isTablet=isTablet) {on->s.selected=if(on) s.selected+f.id else s.selected-f.id}
      }
     }}
    }
@@ -192,25 +204,60 @@ internal fun LazyListScope.sharingSettingsContent(s:SharingUiState,isTablet:Bool
     val isOpen=SHARING_CHOICES in s.open
     ExpandHeader(stringResource(Res.string.sharing_section_choices),stringResource(Res.string.sharing_section_choices_summary),isOpen,isTablet,Icons.Default.Tune) {s.toggle(SHARING_CHOICES)}
    }}
-   if(SHARING_CHOICES in s.open) SharingCategory.entries.filter {c->SharingCatalog.fields.any {it.category==c}}.forEach {c->
+   if(SHARING_CHOICES in s.open) SharingOrder.categories.filter {c->SharingCatalog.fields.any {it.category==c}}.forEach {c->
     item("cat-${c.name}") {SettingsGroup(isTablet,modifier=Modifier.padding(start=12.dp)) {
      val isOpen=c in s.openCategories
-     val fields=SharingCatalog.fields.filter {it.category==c}
-     ExpandHeader(stringResource(SharingStrings.category(c)),count(fields.size),isOpen,isTablet) {s.openCategories=if(isOpen) s.openCategories-c else s.openCategories+c}
+     val all=SharingOrder.fields(c)
+     ExpandHeader(stringResource(SharingStrings.category(c)),count(all.count(SharingOrder::shown)),isOpen,isTablet) {s.openCategories=if(isOpen) s.openCategories-c else s.openCategories+c}
      if(isOpen) {
       val currentRules by SharingController.rules.collectAsState()
       val partsRevision by SyncParts.revision.collectAsState()
-      fields.forEachIndexed {i,f->
-       if(i==0 || fields[i-1].section!=f.section) NuvioSectionLabel(text=section(f),modifier=Modifier.padding(start=16.dp,top=12.dp,bottom=4.dp))
+      val groupRules=remember(partsRevision,currentRules) {currentRules}
+      SettingsGroupDivider(isTablet)
+      SettingsNavigationRow(stringResource(Res.string.sharing_group_all),stringResource(Res.string.sharing_value_pair,groupScope(all,groupRules,active),groupSync(all,groupRules,active)),isTablet=isTablet,onClick={s.group=c})
+      val fields=ordered(all)
+      fields.forEachIndexed {i,(f,sec,name)->
+       if(i==0 || fields[i-1].second!=sec) NuvioSectionLabel(text=sec,modifier=Modifier.padding(start=16.dp,top=12.dp,bottom=4.dp))
        else SettingsGroupDivider(isTablet)
        val value=if(f.ownerManaged) stringResource(Res.string.sharing_managed_separately) else if(f.deviceOnly!=null) stringResource(Res.string.sharing_device_only)
         else remember(partsRevision,currentRules) {currentRules}.let {r->stringResource(Res.string.sharing_value_pair,scopeValue(f,r,active),syncValue(f,r,active))}
-       SettingsNavigationRow(label(f),value,isTablet=isTablet,onClick={s.field=f})
+       SettingsNavigationRow(name,value,isTablet=isTablet,onClick={s.field=f})
       }
      }
     }}
    }
   }
+ }
+}
+
+/** "All settings in this group": the same two choices as one setting, applied to the whole group. */
+@Composable
+private fun GroupChoicesDialog(s:SharingUiState,c:SharingCategory) {
+ val active=SharingController.activeProfile
+ val rules by SharingController.rules.collectAsState()
+ val busy by SharingController.busy.collectAsState()
+ val partsRevision by SyncParts.revision.collectAsState()
+ val all=SharingOrder.fields(c);val scoped=all.filter {it.canCopy}
+ val current=remember(partsRevision,rules) {scoped.map {rules.scope(it,active)}.toSet().singleOrNull()}
+ val syncs=remember(partsRevision,rules) {groupSyncs(all,rules,active)}
+ DialogSurface(onDismissRequest={s.group=null},title=stringResource(Res.string.sharing_group_all),message=stringResource(SharingStrings.category(c))+"\n"+stringResource(Res.string.sharing_group_all_note)) {
+  SettingsGroup(isTablet=false) {
+   if(scoped.isEmpty()) SettingsNavigationRow(stringResource(Res.string.sharing_use_for),stringResource(Res.string.sharing_use_for_device_wide),isTablet=false,enabled=false,onClick={})
+   else SharingScope.entries.filter {it==SharingScope.THIS_PROFILE || active==1}.forEachIndexed {i,value->
+    if(i>0) SettingsGroupDivider(false)
+    val chosen=current==value
+    SettingsNavigationRow(stringResource(if(value==SharingScope.THIS_PROFILE) Res.string.sharing_this_profile else Res.string.sharing_all_profiles),
+     stringResource(if(value==SharingScope.ALL_PROFILES) Res.string.sharing_scope_all_note else Res.string.sharing_scope_this_note),
+     isTablet=false,enabled=!busy,
+     trailingContent={if(chosen) Icon(Icons.Default.Check,contentDescription=null,tint=MaterialTheme.nuvio.colors.accent)},
+     onClick={ if(!chosen) s.run {SharingController.setScopeAll(scoped,value)} })
+   }
+   if(syncs.isNotEmpty()) {
+    SettingsGroupDivider(false)
+    SettingsSwitchRow(stringResource(Res.string.sharing_sync_devices),stringResource(Res.string.sharing_sync_note),syncs==setOf(true),enabled=!busy,isTablet=false) {on->s.run {SharingController.setSyncAll(all,on)}}
+   }
+  }
+  DialogButtons {DialogButton(text=stringResource(Res.string.sharing_done),onClick={s.group=null},style=DialogButtonStyle.Primary)}
  }
 }
 

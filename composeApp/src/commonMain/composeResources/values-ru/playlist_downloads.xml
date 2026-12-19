@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Этот фильм защищён родительским контролем.</string>
     <string name="playlist_download_reconnect">Не удаётся открыть сохранённый файл. Подключите %1$s снова и повторите.</string>
     <string name="downloads_playlist_already_saved">Это уже есть в загрузках.</string>
+    <string name="playlist_download_folder_unavailable">Папка загрузки недоступна. Подключите диск заново и разрешите доступ к той же папке.</string>
+    <string name="playlist_download_name_conflict">Файл с таким именем уже есть в папке загрузки.</string>
+    <string name="playlist_download_no_video">В этой записи плейлиста нет видеофайла, который можно скачать.</string>
+    <string name="playlist_download_could_not_start">Android не смог начать загрузку. Откройте приложение и попробуйте ещё раз.</string>
 </resources>

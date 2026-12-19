@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Този телефон не можа да възпроизведе картината или звука на този канал</string>
     <string name="livetv_error_drm">Този канал е защитен и не можа да бъде отключен</string>
     <string name="livetv_error_not_playing">Този канал не се излъчва в момента</string>
+    <string name="livetv_playback_zone_unknown">„%1$s“ не е посочил часовата си зона, затова повторенията може да започват в грешно време. Изберете я под „Часова зона за връщане назад“ в менюто на плейлиста в настройките на Live TV</string>
 </resources>

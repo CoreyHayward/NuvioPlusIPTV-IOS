@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Това заглавие е защитено с родителски контрол.</string>
     <string name="playlist_download_reconnect">Записаният файл не може да се отвори. Свържете отново %1$s и опитайте пак.</string>
     <string name="downloads_playlist_already_saved">Това заглавие вече е в изтеглените.</string>
+    <string name="playlist_download_folder_unavailable">Папката за изтегляне не е налична. Свържете отново устройството и дайте достъп до същата папка.</string>
+    <string name="playlist_download_name_conflict">Файл с това име вече съществува в папката за изтегляне.</string>
+    <string name="playlist_download_no_video">Този запис в плейлиста не върна видео файл за изтегляне.</string>
+    <string name="playlist_download_could_not_start">Android не можа да започне изтеглянето. Отворете приложението и опитайте отново.</string>
 </resources>

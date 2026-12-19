@@ -6,6 +6,7 @@ import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.player.LiveTvCatchup
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.MatchReason
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.Side
 import com.nuvio.app.features.livetv.sports.SportsEvent
@@ -80,7 +81,7 @@ class EventGuideProgramsTest {
             "first", "nfl", start, true, GameState.PRE, "Washington at Indiana",
             null, null, away, home, endMs = start + 3 * 3_600_000,
         )
-        val match = ChannelMatch(named, 95, "Channel name", null, null, false)
+        val match = ChannelMatch(named, 95, MatchReason.ChannelName, null, null, false)
         val first = mapOf(fixture.id to listOf(match))
         val fresh = mapOf(named.sourceId to now)
         val result = EventGuidePrograms.forGuide(listOf(named), listOf(fixture), first, emptySet(), now, fresh)

@@ -4,6 +4,13 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.update
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_captions_cc1
+import nuvio.composeapp.generated.resources.livetv_captions_cc2
+import nuvio.composeapp.generated.resources.livetv_captions_cc3
+import nuvio.composeapp.generated.resources.livetv_captions_cc4
+import nuvio.composeapp.generated.resources.livetv_captions_digital
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * Closed captions on live channels (as on TV): US channels carry them hidden inside the video,
@@ -39,6 +46,15 @@ object LiveTvCaptions {
         CC3 -> "Closed captions (CC3)"
         CC4 -> "Closed captions (CC4)"
         else -> "Closed captions (digital)"
+    }
+
+    /** The same label as a resource, for showing on screen. */
+    fun labelRes(kind: String): StringResource = when (kind) {
+        CC1 -> Res.string.livetv_captions_cc1
+        CC2 -> Res.string.livetv_captions_cc2
+        CC3 -> Res.string.livetv_captions_cc3
+        CC4 -> Res.string.livetv_captions_cc4
+        else -> Res.string.livetv_captions_digital
     }
 
     /**

@@ -54,6 +54,7 @@ import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.model.ChannelGroup
+import com.nuvio.app.features.livetv.model.ChannelSort
 import com.nuvio.app.features.livetv.model.LiveChannel
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
@@ -68,10 +69,17 @@ import nuvio.composeapp.generated.resources.livetv_manage_hint
 import nuvio.composeapp.generated.resources.livetv_manage_reset_order
 import nuvio.composeapp.generated.resources.livetv_manage_show_all
 import nuvio.composeapp.generated.resources.livetv_manage_show_all_in_group
+import nuvio.composeapp.generated.resources.livetv_manage_your_group
 import nuvio.composeapp.generated.resources.livetv_rename_hint
+import nuvio.composeapp.generated.resources.livetv_ui_channels_n
+import nuvio.composeapp.generated.resources.home_rows_pick_favorites
+import nuvio.composeapp.generated.resources.home_rows_pick_recent
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 import sh.calvin.reorderable.ReorderableItem
 import sh.calvin.reorderable.rememberReorderableLazyListState
+import nuvio.composeapp.generated.resources.home_rows_pick_favorites
+import nuvio.composeapp.generated.resources.home_rows_pick_recent
 
 /**
  * Manage: groups (drag to reorder, rename, show or hide) and channels (pick a group; drag to
@@ -94,13 +102,17 @@ fun LiveTvManageScreen(
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
+    val favoritesTitle = stringResource(Res.string.home_rows_pick_favorites)
+    val recentTitle = stringResource(Res.string.home_rows_pick_recent)
     // Everything, hidden and locked included: that's what's being managed.
-    val all = remember(channels, user, settings, playlists) {
+    val all = remember(channels, user, settings, playlists, favoritesTitle, recentTitle) {
         LiveTvViewState.build(
             channels,
             user.copy(hiddenChannels = emptySet(), hiddenGroups = emptySet()),
             settings.copy(parentalPin = "", showFavoritesGroup = true, showRecentGroup = false),
             playlists.any { it.liveEnabled },
+            favoritesTitle = favoritesTitle,
+            recentTitle = recentTitle,
         )
     }
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
@@ -187,7 +199,7 @@ private fun ManageGroups(groups: List<ChannelGroup>, hidden: Set<String>) {
                 val isHidden = g.id in hidden
                 ManageRow(
                     title = g.title,
-                    subtitle = listOfNotNull(if (g.id.startsWith(ChannelGroup.CUSTOM_PREFIX)) "Your group" else null, "${g.count} channels").joinToString(" · "),
+                    subtitle = listOfNotNull(if (g.id.startsWith(ChannelGroup.CUSTOM_PREFIX)) stringResource(Res.string.livetv_manage_your_group) else null, pluralStringResource(Res.plurals.livetv_ui_channels_n, g.count, g.count)).joinToString(" · "),
                     hidden = isHidden,
                     onToggle = { LiveTvPreferences.setGroupHidden(g.id, !isHidden) },
                     onClick = { renaming = g },
@@ -234,6 +246,10 @@ private fun ManageChannels(all: LiveTvListState, hidden: Set<String>, groupId: S
     fun saveOrder() {
         val g = selected?.group ?: return
         val keys = order.map { it.key }
+        // Arranging Favorites / your own group while Name or Number sort is on keeps your order there.
+        if ((g.id == ChannelGroup.FAVORITES || g.id.startsWith(ChannelGroup.CUSTOM_PREFIX)) &&
+            LiveTvPreferences.settings.value.channelSort != ChannelSort.PLAYLIST
+        ) LiveTvPreferences.markOwnOrder(g.id)
         when {
             g.id == ChannelGroup.FAVORITES -> LiveTvPreferences.setFavoritesOrder(keys)
             g.id.startsWith(ChannelGroup.CUSTOM_PREFIX) -> LiveTvPreferences.setCustomGroupOrder(g.id, keys)

@@ -19,6 +19,11 @@ import com.nuvio.app.features.streams.StreamLaunch
 import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.parental.ParentalControls
+import com.nuvio.app.features.livetv.record.LiveTvRecorder
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_od_could_not_open
+import nuvio.composeapp.generated.resources.livetv_on_demand
+import org.jetbrains.compose.resources.getString
 
 /** Builds what the app's player (and the watched list) needs for an On Demand title. */
 internal object OnDemandPlayback {
@@ -47,8 +52,11 @@ internal object OnDemandPlayback {
             behaviorHints = stream.behaviorHints.copy(proxyHeaders = StreamProxyHeaders(request = resolved.headers)))
     }
 
-    fun resolutionError(failure: Throwable): String = if (com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.isRestriction(failure.message))
-        failure.message.orEmpty() else "The provider could not open this title. Check the source and VPN settings."
+    fun resolutionError(failure: Throwable): String {
+        val restriction = com.nuvio.app.features.livetv.stalker.StalkerPlaybackSupport.restrictionRes(failure.message)
+        return if (restriction != null) LiveTvRecorder.text(failure.message.orEmpty()) { getString(restriction) }
+        else LiveTvRecorder.text("The provider could not open this title. Check the source and VPN settings.") { getString(Res.string.livetv_od_could_not_open) }
+    }
 
     /** A create_link result can expire; renew once before showing the normal player error. */
     suspend fun fallbackFor(url: String): LivePlayRequest? {
@@ -162,7 +170,7 @@ internal object OnDemandPlayback {
             episodeThumbnail = episode?.image,
             streamTitle = if (episode != null) "S${episode.season} E${episode.episode} · ${episode.title}" else title,
             streamSubtitle = OnDemandRepository.playlist(item.playlistId)?.name,
-            providerName = OnDemandRepository.playlist(item.playlistId)?.name ?: "On Demand",
+            providerName = OnDemandRepository.playlist(item.playlistId)?.name ?: getString(Res.string.livetv_on_demand),
             providerAddonId = PROVIDER_ID,
             contentType = item.kind.key,
             videoId = videoId,

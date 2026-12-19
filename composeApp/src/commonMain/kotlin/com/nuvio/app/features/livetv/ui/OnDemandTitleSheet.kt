@@ -81,6 +81,7 @@ import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.playlist_download_movie
 import nuvio.composeapp.generated.resources.playlist_download_episode
+import nuvio.composeapp.generated.resources.livetv_ui_minutes_short
 import nuvio.composeapp.generated.resources.livetv_vod_details
 import nuvio.composeapp.generated.resources.livetv_vod_mark_unwatched
 import nuvio.composeapp.generated.resources.livetv_vod_mark_watched
@@ -88,6 +89,7 @@ import nuvio.composeapp.generated.resources.livetv_vod_no_episodes
 import nuvio.composeapp.generated.resources.livetv_vod_play_failed
 import nuvio.composeapp.generated.resources.livetv_vod_season
 import nuvio.composeapp.generated.resources.livetv_vod_versions
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /**
@@ -243,7 +245,7 @@ private fun EpisodeRow(e: VodEpisode, watched: Boolean, onPlay: () -> Unit, onDo
         }
         Column(modifier = Modifier.weight(1f)) {
             Text("E${e.episode}  ${e.title}", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
-            val sub = listOfNotNull(e.durationSecs?.let { "${it / 60} min" }, e.plot).joinToString("  ·  ")
+            val sub = listOfNotNull(e.durationSecs?.let { pluralStringResource(Res.plurals.livetv_ui_minutes_short, it / 60, it / 60) }, e.plot).joinToString("  ·  ")
             if (sub.isNotBlank()) Text(sub, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
         if (onDownload != null) IconButton(onClick = onDownload) {

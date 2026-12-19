@@ -12,6 +12,18 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.merge
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_backend_unsupported
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_cannot_check
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_check_stopped
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_choose_finished_local
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_finished
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_metadata_changed
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_profile_changed
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_stopped
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_unavailable
+import nuvio.composeapp.generated.resources.livetv_rec_commercial_waiting_idle
+import org.jetbrains.compose.resources.getString
 
 internal data class RecordingCommercialWorkState(val id: String? = null, val phase: String = "IDLE", val progress: Int = 0,
     val message: String? = null)
@@ -113,15 +125,15 @@ internal object RecordingCommercialDetection {
     }?.let { "${it.userId.length}:${it.userId}${it.id.length}:${it.id}" }
 
     private fun enqueue(recording: LiveTvRecording, manual: Boolean, ownerProfile: Int, ownerState: Any): String? {
-        if (!RecordingCommercialPlatform.available()) return "Commercial detection is unavailable on this device"
+        if (!RecordingCommercialPlatform.available()) return LiveTvRecorder.text("Commercial detection is unavailable on this device") { getString(Res.string.livetv_rec_commercial_unavailable) }
         if (NetworkLibrary.isNetwork(recording) || recording.status != RecordingStatus.DONE)
-            return "Choose a finished recording saved on this device"
+            return LiveTvRecorder.text("Choose a finished recording saved on this device") { getString(Res.string.livetv_rec_commercial_choose_finished_local) }
         val profile = ownerProfile
         if (profile != LiveTvPreferences.activeProfile.value || profile != ProfileRepository.activeProfileId ||
             !ProfileRepository.state.value.isLoaded || ProfileRepository.state.value !== ownerState)
-            return "The active profile changed"
+            return LiveTvRecorder.text("The active profile changed") { getString(Res.string.livetv_rec_commercial_profile_changed) }
         synchronized(lock) {
-            if (!requests.add(recording, profile, manual, ownerState)) return "This recording cannot be checked for commercials"
+            if (!requests.add(recording, profile, manual, ownerState)) return LiveTvRecorder.text("This recording cannot be checked for commercials") { getString(Res.string.livetv_rec_commercial_cannot_check) }
             publishQueueLocked()
             if (worker?.isCompleted != false) startWorkerLocked()
         }
@@ -177,7 +189,7 @@ internal object RecordingCommercialDetection {
                 val expected = LiveTvRecorder.recordings.value.firstOrNull { it.id == request.recording.id &&
                     it.startedAtMs == request.recording.startedAtMs && it.dir == request.recording.dir && it.status == RecordingStatus.DONE }
                 if (expected == null) { synchronized(lock) { requests.remove(request); publishQueueLocked() }; continue }
-                mutableState.value = RecordingCommercialWorkState(expected.id, "WAITING", message = "Waiting for a cool, charging, idle foreground device")
+                mutableState.value = RecordingCommercialWorkState(expected.id, "WAITING", message = getString(Res.string.livetv_rec_commercial_waiting_idle))
                 // Scan the final saved media, rather than carry guessed offsets through a
                 // pending conversion. The shared storage mutex still serializes manual retries.
                 if (LiveTvPreferences.currentSettings().recordingOptimization == "HEVC" && RecordingOptimization.pending(expected)) { delay(500); continue }
@@ -188,7 +200,7 @@ internal object RecordingCommercialDetection {
                     // Pending SMB recordings retain the existing capture-then-upload behavior.
                     if (NetworkUploads.isPending(expected)) { completed = true; return@withStorageLock }
                     if (!RecordingCommercialPlatform.supports(expected)) {
-                        mutableState.value = RecordingCommercialWorkState(expected.id, "SKIPPED", message = "This recording backend cannot be checked on this device")
+                        mutableState.value = RecordingCommercialWorkState(expected.id, "SKIPPED", message = getString(Res.string.livetv_rec_commercial_backend_unsupported))
                         completed = true; return@withStorageLock
                     }
                     val task = scope.launch(start = CoroutineStart.LAZY) {
@@ -202,14 +214,14 @@ internal object RecordingCommercialDetection {
                             val published = LiveTvRecorder.publishCommercials(expected, result) { current(request, expected) }
                             if (!current(request, expected)) return@launch
                             mutableState.value = if (published) RecordingCommercialWorkState(expected.id, "DONE", 100,
-                                "Commercial check finished; the saved video was kept unchanged") else
-                                RecordingCommercialWorkState(expected.id, "FAILED", message = "Recording metadata changed; saved video kept unchanged")
+                                getString(Res.string.livetv_rec_commercial_finished)) else
+                                RecordingCommercialWorkState(expected.id, "FAILED", message = getString(Res.string.livetv_rec_commercial_metadata_changed))
                             completed = true
                         }
                         } catch (cancelled: CancellationException) {
                             mutableState.value = RecordingCommercialWorkState(expected.id,
                                 if (synchronized(lock) { requests.contains(request) }) "WAITING" else "CANCELLED", message =
-                                    "Commercial check stopped; the saved video was kept unchanged")
+                                    getString(Res.string.livetv_rec_commercial_stopped))
                             throw cancelled
                         }
                         catch (_: Exception) {
@@ -217,7 +229,7 @@ internal object RecordingCommercialDetection {
                             val revoked = !current(request, expected) || !RecordingCommercialPlatform.environmentReady()
                             completed = !revoked // Fail once; revoked work can wait for another idle foreground interval.
                             mutableState.value = RecordingCommercialWorkState(expected.id, if (revoked) "WAITING" else "FAILED", message =
-                                "The commercial check stopped; the saved video was kept unchanged")
+                                getString(Res.string.livetv_rec_commercial_check_stopped))
                         }
                     }
                     synchronized(lock) {

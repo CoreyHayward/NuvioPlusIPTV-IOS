@@ -514,6 +514,7 @@
     <string name="compose_settings_page_continue_watching">Nézés folytatása</string>
     <string name="compose_settings_page_debrid">Csatlakoztatott szolgáltatások</string>
     <string name="compose_settings_page_homescreen">Kezdőlap elrendezése</string>
+    <string name="compose_settings_page_catalogs">Katalógusok</string>
     <string name="compose_settings_page_integrations">Integrációk</string>
     <string name="compose_settings_page_licenses_attributions">Licencek és köszönetnyilvánítások</string>
     <string name="compose_settings_page_mdblist_ratings">MDBList-értékelések</string>
@@ -560,7 +561,7 @@
     <string name="settings_advanced_section_diagnostics">DIAGNOSZTIKA</string>
     <string name="settings_advanced_section_cache">GYORSÍTÓTÁR</string>
     <string name="settings_advanced_remember_last_profile">Utolsó profil megjegyzése</string>
-    <string name="settings_advanced_remember_last_profile_description">Indításkor az utoljára használt profil automatikus kiválasztása</string>
+    <string name="settings_advanced_remember_last_profile_description">Indításkor a legutóbb kiválasztott profil nyílik meg. Zárolt profilnál továbbra is meg kell adni a PIN-kódot.</string>
     <string name="settings_advanced_sentry_reports">Sentry-összeomlási jelentések</string>
     <string name="settings_advanced_sentry_reports_subtitle">Összeomlás- és lefagyásjelentések (ANR) küldése, csak biztonságos környezeti adatokkal. Alapértelmezés szerint be van kapcsolva.</string>
     <string name="sentry_enable_dialog_title">Bekapcsolod az összeomlási jelentéseket?</string>
@@ -658,6 +659,7 @@
         <item quantity="other">%1$d cím</item>
     </plurals>
     <string name="episodes_cd_watched">Megtekintett</string>
+    <string name="cd_in_library">A könyvtárban</string>
     <string name="episodes_unavailable">Nem érhető el</string>
     <string name="episodes_season">%1$d. évad</string>
     <string name="episodes_specials">Különkiadások</string>
@@ -797,6 +799,7 @@
     <string name="settings_poster_description">Kártyaszélesség és sarokkerekítés finomhangolása.</string>
     <string name="settings_poster_hide_labels">Feliratok elrejtése</string>
     <string name="settings_poster_always_show_landscape_clearlogo">Fekvő posztereknél mindig háttérkép logóval</string>
+    <string name="settings_poster_show_library_badge">„A könyvtárban” jelvény megjelenítése</string>
     <string name="settings_poster_landscape_mode">Fekvő formátumú poszterek</string>
     <string name="settings_poster_live_preview">Élő előnézet</string>
     <string name="settings_poster_option_with_value">%1$s (%2$s)</string>
@@ -884,6 +887,7 @@
     <string name="settings_content_discovery_homescreen_description">Kezdőlap elrendezésének, a tartalom láthatóságának és a poszterek viselkedésének beállítása</string>
     <string name="settings_content_discovery_meta_screen_description">Az adatlap és az epizódok képernyőjének beállításai</string>
     <string name="settings_content_discovery_collections_description">Egyéni katalóguscsoportok létrehozása a Kezdőlapon megjelenő mappákkal</string>
+    <string name="settings_content_discovery_catalogs_description">A Kezdőlapon megjelenő katalógusok és gyűjtemények kiválasztása, átnevezése és átrendezése</string>
     <string name="settings_integrations_section_title">INTEGRÁCIÓK</string>
     <string name="settings_integrations_tmdb_description">Metaadat-bővítés beállításai</string>
     <string name="settings_integrations_mdblist_description">Külső értékelési szolgáltatók</string>
@@ -2822,4 +2826,12 @@
     <string name="notifications_test_preview_body">Új epizódról szóló értesítés előnézete.</string>
     <string name="notifications_test_send_failed">Nem sikerült elküldeni a tesztértesítést.</string>
     <string name="notifications_test_sent_for">Tesztértesítés elküldve a következőhöz: %1$s.</string>
+    <string name="livetv_xtream_backup_hosts">Tartalék szerverek (nem kötelező, vesszővel elválasztva)</string>
+    <string name="livetv_xtream_backup_hosts_error">Adj meg legfeljebb öt HTTP vagy HTTPS szervercímet bejelentkezési adatok és lekérdezési paraméterek nélkül.</string>
+    <string name="livetv_xtream_lineup_title">Csatornalista</string>
+    <string name="livetv_xtream_lineup_provider">Csatornalista · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Csatornalista · M3U</string>
+    <string name="livetv_xtream_lineup_url">M3U lejátszási lista URL (nem kötelező)</string>
+    <string name="livetv_xtream_lineup_description">Az M3U csatornaneveit, csoportjait és sorrendjét használja, miközben a lejátszás ezen az Xtream bejelentkezésen keresztül történik. A nem egyező elemek kimaradnak. Hagyd üresen az Xtream lista használatához. Az XMLTV linket külön add hozzá a Műsorújságoknál.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Adj meg érvényes HTTP vagy HTTPS lejátszási lista URL-t.</string>
 </resources>

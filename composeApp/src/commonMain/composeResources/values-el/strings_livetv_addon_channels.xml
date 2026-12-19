@@ -9,4 +9,8 @@
     <string name="livetv_addon_pick_added">Προστέθηκε</string>
     <string name="livetv_addon_guide_matching_on">Αντιστοίχιση οδηγού: Ενεργή</string>
     <string name="livetv_addon_guide_matching_off">Αντιστοίχιση οδηγού: Ανενεργή</string>
+    <string name="livetv_addon_no_longer_offers">Το πρόσθετο δεν προσφέρει πια το «%1$s». Μπορεί να άλλαξε ή να καταργήθηκε.</string>
+    <string name="livetv_addon_details_damaged">Τα στοιχεία πρόσθετου αυτού του καναλιού είναι κατεστραμμένα. Ενημερώστε τη λίστα.</string>
+    <string name="livetv_addon_no_link">Το %1$s δεν έχει σύνδεσμο αυτή τη στιγμή. Δοκιμάστε ξανά αργότερα ή διαλέξτε άλλο κανάλι.</string>
+    <string name="livetv_addon_unreachable">Δεν ήταν δυνατή η επικοινωνία με το πρόσθετο για το %1$s. Αν είναι εφαρμογή σε αυτή τη συσκευή (όπως το CNCVerse Bridge), βεβαιωθείτε ότι εκτελείται και δοκιμάστε ξανά.</string>
 </resources>

@@ -2586,4 +2586,12 @@
     <string name="livetv_playlist_rename_error">اس پلے لسٹ کا نام نہیں بدلا جا سکا۔ دوبارہ کوشش کریں۔</string>
     <string name="streams_notice_addons_retrying">ایڈ آنز نے جواب نہیں دیا، اس لیے صرف On Demand دکھایا جا رہا ہے۔ دوبارہ کوشش ہو رہی ہے…</string>
     <string name="streams_notice_addons_failed">ایڈ آنز نے جواب نہیں دیا، اس لیے صرف On Demand دکھایا جا رہا ہے۔ دوبارہ کوشش کے لیے ریفریش دبائیں۔</string>
+    <string name="livetv_xtream_backup_hosts">بیک اپ سرورز (اختیاری، کوما سے الگ)</string>
+    <string name="livetv_xtream_backup_hosts_error">لاگ اِن یا کوئری پیرامیٹرز کے بغیر زیادہ سے زیادہ پانچ HTTP یا HTTPS سرور پتے درج کریں۔</string>
+    <string name="livetv_xtream_lineup_title">چینل فہرست</string>
+    <string name="livetv_xtream_lineup_provider">چینل فہرست · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">چینل فہرست · M3U</string>
+    <string name="livetv_xtream_lineup_url">M3U پلے لسٹ URL (اختیاری)</string>
+    <string name="livetv_xtream_lineup_description">اس Xtream لاگ اِن سے چلاتے وقت M3U کے چینل نام، گروپس اور ترتیب استعمال کریں۔ غیر مماثل اندراجات چھوڑ دیے جاتے ہیں۔ Xtream فہرست کے لیے خالی چھوڑ دیں۔ XMLTV لنک گائیڈز میں الگ سے شامل کریں۔</string>
+    <string name="livetv_xtream_lineup_invalid_url">درست HTTP یا HTTPS پلے لسٹ URL درج کریں۔</string>
 </resources>

@@ -75,7 +75,7 @@ internal class AndroidLiveTimeshift(
     private fun eligible(item: MediaItem): Boolean {
         val source = LiveTvPlayback.bufferChannel(sourceUrl) ?: return false
         val mime = item.localConfiguration?.mimeType
-        val hls = mime == MimeTypes.APPLICATION_M3U8 || sourceUrl.substringBefore('?').endsWith(".m3u8", true)
+        val hls = isLiveHls(sourceUrl, mime)
         return sameSource() && !separateAudio && source.drm == null && item.localConfiguration?.drmConfiguration == null &&
             sourceUrl.substringBefore(':').lowercase() in setOf("http", "https") && (continuous || catchup) &&
             mime != MimeTypes.APPLICATION_MPD && !sourceUrl.substringBefore('?').endsWith(".mpd", true) &&
@@ -263,7 +263,7 @@ internal class AndroidLiveTimeshift(
         val version = ++generation
         val item = original ?: return
         val mime = item.localConfiguration?.mimeType
-        val hls = mime == MimeTypes.APPLICATION_M3U8 || sourceUrl.substringBefore('?').endsWith(".m3u8", true)
+        val hls = isLiveHls(sourceUrl, mime)
         val fast = setLive != null && continuous && !catchup && options().rewind && !hls &&
             !sourceUrl.contains("m3u8", true) && !sourceUrl.substringBefore('?').contains("/hls/", true) &&
             (mime == MimeTypes.VIDEO_MP2T || (mime == null && (sourceUrl.substringBefore('?').endsWith(".ts", true) ||
@@ -372,3 +372,13 @@ internal class AndroidLiveTimeshift(
         CoroutineScope(Dispatchers.IO).launch { current.closeConnections() }
     }
 }
+
+/**
+ * Whether a live or replay link is HLS (as on the TV): a MIME type given with it wins; otherwise
+ * the link's clues, including links with no ".m3u8" ending (".../hls/...", "output_format=hls").
+ */
+internal fun isLiveHls(url: String, mimeType: String? = null): Boolean =
+    if (mimeType != null) mimeType == MimeTypes.APPLICATION_M3U8
+    else url.contains("m3u8", ignoreCase = true) ||
+        url.substringBefore('?').contains("/hls/", ignoreCase = true) ||
+        url.substringAfter('?', "").lowercase().split('&').any { it == "output_format=hls" || it == "output_format=m3u8" }

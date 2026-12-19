@@ -8,4 +8,5 @@
     <string name="livetv_subtitle_player_default">প্লেয়ারের ডিফল্ট</string>
     <string name="livetv_captions_by_default">সাবটাইটেল নিজে থেকে চালু করুন</string>
     <string name="livetv_captions_by_default_description">চ্যানেল দিলে সাবটাইটেল চালু করুন</string>
+    <string name="livetv_subtitle_percent">%1$d%</string>
 </resources>

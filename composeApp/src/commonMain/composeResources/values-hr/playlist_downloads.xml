@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Ovaj naslov zaštićen je roditeljskim nadzorom.</string>
     <string name="playlist_download_reconnect">Spremljenu datoteku nije moguće otvoriti. Ponovno spojite %1$s i pokušajte opet.</string>
     <string name="downloads_playlist_already_saved">Ovaj naslov već je u preuzimanjima.</string>
+    <string name="playlist_download_folder_unavailable">Mapa za preuzimanje nije dostupna. Ponovno povežite disk i odobrite pristup istoj mapi.</string>
+    <string name="playlist_download_name_conflict">Datoteka s ovim nazivom već postoji u mapi za preuzimanje.</string>
+    <string name="playlist_download_no_video">Ova stavka popisa nije vratila videodatoteku za preuzimanje.</string>
+    <string name="playlist_download_could_not_start">Android nije mogao pokrenuti preuzimanje. Otvorite aplikaciju i pokušajte ponovno.</string>
 </resources>

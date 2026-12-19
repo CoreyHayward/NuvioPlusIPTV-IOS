@@ -109,8 +109,13 @@ internal object LiveTvBackup {
                     if (name == LiveTvKeys.playlists) {
                         v = LiveTvCodec.encodePlaylists(LiveTvCodec.decodePlaylists(v).map { r ->
                             localPlaylists[r.id]?.let { l ->
-                                if (!l.sameConnection(r)) changed += r.id
+                                val lineupUrl = r.lineupM3uUrl ?: l.lineupM3uUrl.takeIf {
+                                    l.isXtream && r.isXtream && l.xtreamServer == r.xtreamServer &&
+                                        l.xtreamUsername == r.xtreamUsername && l.xtreamPassword == r.xtreamPassword
+                                }
+                                if (!l.sameConnection(r) || l.lineupM3uUrl != lineupUrl) changed += r.id
                                 r.copy(
+                                    lineupM3uUrl = lineupUrl,
                                     lastUpdatedMs = l.lastUpdatedMs, lastError = l.lastError, channelCount = l.channelCount,
                                     serverTimezone = l.serverTimezone, catchupNoHlsSince = l.catchupNoHlsSince,
                                     fallbackUserAgent = l.fallbackUserAgent.ifBlank { r.fallbackUserAgent },

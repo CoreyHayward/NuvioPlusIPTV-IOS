@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">この作品はペアレンタルコントロールで保護されています。</string>
     <string name="playlist_download_reconnect">保存したファイルを開けません。%1$s を接続し直してもう一度お試しください。</string>
     <string name="downloads_playlist_already_saved">この作品はすでにダウンロード済みです。</string>
+    <string name="playlist_download_folder_unavailable">ダウンロードフォルダを利用できません。ドライブを再接続し、同じフォルダへのアクセスを許可してください。</string>
+    <string name="playlist_download_name_conflict">ダウンロードフォルダに同じ名前のファイルがすでにあります。</string>
+    <string name="playlist_download_no_video">このプレイリストの項目からはダウンロードできる動画ファイルが返されませんでした。</string>
+    <string name="playlist_download_could_not_start">Androidでダウンロードを開始できませんでした。アプリを開いてもう一度お試しください。</string>
 </resources>

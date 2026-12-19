@@ -20,6 +20,10 @@ import kotlinx.serialization.json.doubleOrNull
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_fix_match_movie
+import nuvio.composeapp.generated.resources.livetv_fix_match_show
+import org.jetbrains.compose.resources.getString
 
 /** A logo the "Change logo" screen can offer. */
 data class LogoChoice(
@@ -172,6 +176,8 @@ internal object TmdbLogos {
     suspend fun find(name: String): List<LogoChoice> = withContext(Dispatchers.Default) {
         val key = TmdbSettingsRepository.effectiveApiKey()
         if (key.isBlank() || name.isBlank()) return@withContext emptyList()
+        val showWord = getString(Res.string.livetv_fix_match_show)
+        val movieWord = getString(Res.string.livetv_fix_match_movie)
         val q = name.trim().encodeURLParameter()
         val search = get("https://api.themoviedb.org/3/search/multi?api_key=$key&include_adult=false&query=$q")
             ?: return@withContext emptyList()
@@ -200,7 +206,7 @@ internal object TmdbLogos {
                     out += LogoChoice(
                         url = url,
                         name = title + (if (year.isNotBlank()) " ($year)" else ""),
-                        from = "TMDB · " + (if (type == "tv") "Show" else "Movie") + (lang?.let { " · $it" } ?: ""),
+                        from = "TMDB · " + (if (type == "tv") showWord else movieWord) + (lang?.let { " · $it" } ?: ""),
                         group = LogoChoice.TMDB,
                         score = 100 - rank * 10,
                     )

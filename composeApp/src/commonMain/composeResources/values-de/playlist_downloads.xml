@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Dieser Titel ist durch die Kindersicherung geschützt.</string>
     <string name="playlist_download_reconnect">Die gespeicherte Datei lässt sich nicht öffnen. Verbinde %1$s erneut und versuch es noch mal.</string>
     <string name="downloads_playlist_already_saved">Dieser Titel ist schon in den Downloads.</string>
+    <string name="playlist_download_folder_unavailable">Download-Ordner nicht verfügbar. Schließe das Laufwerk wieder an und gib Zugriff auf denselben Ordner.</string>
+    <string name="playlist_download_name_conflict">Eine Datei mit diesem Namen gibt es schon im Download-Ordner.</string>
+    <string name="playlist_download_no_video">Dieser Playlist-Eintrag hat keine herunterladbare Videodatei geliefert.</string>
+    <string name="playlist_download_could_not_start">Android konnte den Download nicht starten. Öffne die App und versuch es noch einmal.</string>
 </resources>

@@ -4,30 +4,53 @@ import com.nuvio.app.features.livetv.data.liveTvJson
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import kotlinx.serialization.json.JsonObject
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_american_football
+import nuvio.composeapp.generated.resources.livetv_sports_aussie_rules
+import nuvio.composeapp.generated.resources.livetv_sports_baseball
+import nuvio.composeapp.generated.resources.livetv_sports_basketball
+import nuvio.composeapp.generated.resources.livetv_sports_cricket
+import nuvio.composeapp.generated.resources.livetv_sports_darts
+import nuvio.composeapp.generated.resources.livetv_sports_fighting
+import nuvio.composeapp.generated.resources.livetv_sports_football
+import nuvio.composeapp.generated.resources.livetv_sports_gaelic_games
+import nuvio.composeapp.generated.resources.livetv_sports_golf
+import nuvio.composeapp.generated.resources.livetv_sports_handball
+import nuvio.composeapp.generated.resources.livetv_sports_hockey
+import nuvio.composeapp.generated.resources.livetv_sports_lacrosse
+import nuvio.composeapp.generated.resources.livetv_sports_netball
+import nuvio.composeapp.generated.resources.livetv_sports_other
+import nuvio.composeapp.generated.resources.livetv_sports_racing
+import nuvio.composeapp.generated.resources.livetv_sports_rugby
+import nuvio.composeapp.generated.resources.livetv_sports_snooker
+import nuvio.composeapp.generated.resources.livetv_sports_tennis
+import nuvio.composeapp.generated.resources.livetv_sports_volleyball
+import nuvio.composeapp.generated.resources.livetv_sports_wrestling
+import org.jetbrains.compose.resources.StringResource
 
 /** The sports the Sports page sorts everything into (the chips and the Pick Your Teams list). */
-enum class Sport(val label: String, val icon: String) {
-    AMERICAN_FOOTBALL("American Football", "🏈"),
-    BASKETBALL("Basketball", "🏀"),
-    HOCKEY("Hockey", "🏒"),
-    BASEBALL("Baseball", "⚾"),
-    FOOTBALL("Football", "⚽"),
-    RUGBY("Rugby", "🏉"),
-    FIGHTING("Fighting", "🥊"),
-    RACING("Racing", "🏁"),
-    GOLF("Golf", "⛳"),
-    TENNIS("Tennis", "🎾"),
-    CRICKET("Cricket", "🏏"),
-    DARTS("Darts", "🎯"),
-    SNOOKER("Snooker", "🎱"),
-    WRESTLING("Wrestling", "💪"),
-    AUSSIE_RULES("Aussie Rules", "🏉"),
-    VOLLEYBALL("Volleyball", "🏐"),
-    LACROSSE("Lacrosse", "🥍"),
-    GAELIC("Gaelic Games", "☘️"),
-    NETBALL("Netball", "🤾"),
-    HANDBALL("Handball", "🤾"),
-    OTHER("More Sports", "🏅");
+enum class Sport(val icon: String, val labelRes: StringResource) {
+    AMERICAN_FOOTBALL("🏈", Res.string.livetv_sports_american_football),
+    BASKETBALL("🏀", Res.string.livetv_sports_basketball),
+    HOCKEY("🏒", Res.string.livetv_sports_hockey),
+    BASEBALL("⚾", Res.string.livetv_sports_baseball),
+    FOOTBALL("⚽", Res.string.livetv_sports_football),
+    RUGBY("🏉", Res.string.livetv_sports_rugby),
+    FIGHTING("🥊", Res.string.livetv_sports_fighting),
+    RACING("🏁", Res.string.livetv_sports_racing),
+    GOLF("⛳", Res.string.livetv_sports_golf),
+    TENNIS("🎾", Res.string.livetv_sports_tennis),
+    CRICKET("🏏", Res.string.livetv_sports_cricket),
+    DARTS("🎯", Res.string.livetv_sports_darts),
+    SNOOKER("🎱", Res.string.livetv_sports_snooker),
+    WRESTLING("💪", Res.string.livetv_sports_wrestling),
+    AUSSIE_RULES("🏉", Res.string.livetv_sports_aussie_rules),
+    VOLLEYBALL("🏐", Res.string.livetv_sports_volleyball),
+    LACROSSE("🥍", Res.string.livetv_sports_lacrosse),
+    GAELIC("☘️", Res.string.livetv_sports_gaelic_games),
+    NETBALL("🤾", Res.string.livetv_sports_netball),
+    HANDBALL("🤾", Res.string.livetv_sports_handball),
+    OTHER("🏅", Res.string.livetv_sports_other);
 
     /** Home team first with "v" (UK style) instead of away team first with "at" (US style). */
     /** Scores are rare enough that each one is worth a pop-up (not basketball, where it would be every few seconds). */
@@ -150,6 +173,16 @@ data class SportsEvent(
     val espnId: String? = null,
     /** Short note on event cards ("Day 4 of 7", "Main card"). */
     val note: String? = null,
+    /** What [status] means, when it is one of the known words ("final", "live", "postponed", "halftime", "half1", "half2"): the screen shows that word in the phone's language instead of the stored English text. Old cached events have none and keep their stored text. */
+    val statusCode: String? = null,
+    /** What [note] means, when it is one of the known notes ("tbc", "starts_today", "until", "race", "race_live", "race_session_live", "race_next"): resolved where shown, like [statusCode]. */
+    val noteCode: String? = null,
+    /** The session label for [noteCode] "race_session_live" / "race_next". */
+    val noteArg: String? = null,
+    /** The round number when the subtitle starts "Round N" (TheSportsDB games). */
+    val round: Int? = null,
+    /** The week number when the subtitle contains "Week N" (ESPN games). */
+    val week: Int? = null,
     /** When it ends, when known (shows found in the guide). */
     val endMs: Long? = null,
     /** A name you follow that this show mentions ("Luke Littler"). */
@@ -172,18 +205,165 @@ data class SportsEvent(
 data class ChannelMatch(
     val channel: LiveChannel,
     val score: Int,
-    val how: String,
+    /** Why this channel matches: a code, so the wording shown can be translated at display time. */
+    val how: MatchReason,
     val program: EpgProgram?,
     val quality: String?,
     val catchup: Boolean,
     /** Title supporting an automatic guide match, kept when its programme has expired from the cache. */
-    val guideEvidenceTitle: String? = when {
-        how.startsWith("Guide: ") -> how.removePrefix("Guide: ")
-        how.endsWith(" listed by ESPN") -> program?.title
-        else -> null
-    }
+    val guideEvidenceTitle: String? = how.guideEvidenceTitle(program)
 ) {
     val sure: Boolean get() = score >= 80
+}
+
+/** What kind of replay or highlight a video is (shared by add-on lists and official videos). */
+enum class VideoKind(val englishLabel: String) {
+    FULL_GAME("Full game"),
+    REPLAY("Replay"),
+    CONDENSED("Condensed"),
+    CONDENSED_GAME("Condensed game"),
+    RECAP("Recap"),
+    HIGHLIGHTS("Highlights"),
+    PLAY("Play");
+
+    companion object {
+        fun fromEnglishLabel(label: String): VideoKind? = entries.firstOrNull { it.englishLabel == label }
+    }
+}
+
+/**
+ * Why a channel matches a game, as a code — never translated text. The English wording is
+ * only ever produced from it ([englishText], for diagnostics and old saved records) or
+ * resolved to the current language where it is shown ([MatchReason.text]).
+ */
+sealed class MatchReason {
+    /** Found in the guide: the show's title. */
+    data class Guide(val title: String) : MatchReason()
+
+    /** The channel's own name says it's the game. */
+    object ChannelName : MatchReason()
+
+    /** The network ESPN lists for the game. */
+    data class ListedByEspn(val network: String) : MatchReason()
+
+    /** A channel you picked for a network, league or team: what you picked it for. */
+    data class YourChannel(val label: String) : MatchReason()
+
+    /** A channel you picked for this game. */
+    object YourPick : MatchReason()
+
+    /** A channel straight from its league tile (not tied to a game). */
+    object LeagueNetwork : MatchReason()
+
+    /** A live stream from an add-on: the add-on's name. */
+    data class FromAddon(val addon: String) : MatchReason()
+
+    /** A replay or highlight: its kind, where it's from, and its length when known. */
+    data class Video(val kind: VideoKind, val from: String, val clock: String?) : MatchReason()
+
+    /** A reason from an old saved record that no code covers: shown as it was saved. */
+    data class Legacy(val text: String) : MatchReason()
+
+    /** The English wording, for diagnostics and old saved records. */
+    fun englishText(): String = when (this) {
+        is Guide -> "Guide: $title"
+        ChannelName -> "Channel name"
+        is ListedByEspn -> "$network listed by ESPN"
+        is YourChannel -> "Your channel for $label"
+        YourPick -> "Your pick"
+        LeagueNetwork -> "League network"
+        is FromAddon -> "From $addon"
+        is Video -> listOfNotNull(kind.englishLabel, from, clock).joinToString(" · ")
+        is Legacy -> text
+    }
+
+    /** The guide title that supports this match, when it has one. */
+    fun guideEvidenceTitle(program: EpgProgram?): String? = when (this) {
+        is Guide -> title
+        is ListedByEspn -> program?.title
+        else -> null
+    }
+
+    /** One line for saved records (matches.json). Old English text still reads back. */
+    fun encode(): String = when (this) {
+        is Guide -> "g\u0001" + codeEsc(title)
+        ChannelName -> "n"
+        is ListedByEspn -> "e\u0001" + codeEsc(network)
+        is YourChannel -> "y\u0001" + codeEsc(label)
+        YourPick -> "p"
+        LeagueNetwork -> "l"
+        is FromAddon -> "f\u0001" + codeEsc(addon)
+        is Video -> "v\u0001" + kind.name + "\u0001" + codeEsc(from) + "\u0001" + codeEsc(clock ?: "")
+        is Legacy -> "x\u0001" + codeEsc(text)
+    }
+
+    companion object {
+        private fun codeEsc(s: String): String = s.replace("\\", "\\\\").replace("\u0001", "\\u")
+
+        private fun codeUnesc(s: String): String {
+            if ('\\' !in s) return s
+            val b = StringBuilder(s.length)
+            var i = 0
+            while (i < s.length) {
+                val c = s[i]
+                if (c == '\\' && i + 1 < s.length) {
+                    when (s[i + 1]) {
+                        '\\' -> b.append('\\')
+                        'u' -> b.append('\u0001')
+                        else -> b.append(s[i + 1])
+                    }
+                    i += 2
+                } else {
+                    b.append(c)
+                    i++
+                }
+            }
+            return b.toString()
+        }
+
+        /** Reads [encode] output, or an old saved record's English reason text. */
+        fun decode(s: String): MatchReason {
+            if ('\u0001' in s) {
+                val parts = s.split('\u0001')
+                return when (parts[0]) {
+                    "g" -> Guide(codeUnesc(parts.getOrElse(1) { "" }))
+                    "n" -> ChannelName
+                    "e" -> ListedByEspn(codeUnesc(parts.getOrElse(1) { "" }))
+                    "y" -> YourChannel(codeUnesc(parts.getOrElse(1) { "" }))
+                    "p" -> YourPick
+                    "l" -> LeagueNetwork
+                    "f" -> FromAddon(codeUnesc(parts.getOrElse(1) { "" }))
+                    "v" -> Video(
+                        runCatching { VideoKind.valueOf(parts.getOrElse(1) { "" }) }.getOrNull() ?: VideoKind.REPLAY,
+                        codeUnesc(parts.getOrElse(2) { "" }),
+                        codeUnesc(parts.getOrElse(3) { "" }).takeIf { it.isNotEmpty() }
+                    )
+                    "x" -> Legacy(codeUnesc(parts.getOrElse(1) { "" }))
+                    else -> fromEnglish(s)
+                }
+            }
+            return fromEnglish(s)
+        }
+
+        /** An old saved record's English reason text, read back as the same reason. */
+        fun fromEnglish(text: String): MatchReason = when {
+            text.startsWith("Guide: ") -> Guide(text.removePrefix("Guide: "))
+            text == "Channel name" -> ChannelName
+            text.endsWith(" listed by ESPN") -> ListedByEspn(text.removeSuffix(" listed by ESPN"))
+            text.startsWith("Your channel for ") -> YourChannel(text.removePrefix("Your channel for "))
+            text == "Your pick" -> YourPick
+            text == "League network" -> LeagueNetwork
+            text.startsWith("From ") -> FromAddon(text.removePrefix("From "))
+            else -> parseVideo(text) ?: Legacy(text)
+        }
+
+        private fun parseVideo(text: String): Video? {
+            val parts = text.split(" · ")
+            if (parts.size < 2) return null
+            val kind = VideoKind.fromEnglishLabel(parts[0]) ?: return null
+            return Video(kind, parts[1], parts.getOrNull(2))
+        }
+    }
 }
 
 // ------------------------------------------------------------------ settings and follows
@@ -210,10 +390,14 @@ data class SportsSettings(
     val scoringAlerts: Boolean = false,
     /** Leave out games none of your channels show (games of teams you follow always show). */
     val onlyOnMyChannels: Boolean = false,
+    /** Channels in groups you've hidden from Live TV still count for games (hidden channels and playlists stay out). */
+    val includeHiddenGroups: Boolean = false,
     /** The video window on the Sports page (games play there; off: the full-width layout). */
     val videoWindow: Boolean = true,
     /** Leagues taken off the Sports page. */
     val hiddenLeagues: Set<String> = emptySet(),
+    /** Your own order of the leagues inside each sport (Edit League List): league ids, first first. */
+    val leagueOrder: List<String> = emptyList(),
     /** A network as ESPN names it (lowercase) -> the channel you picked for it. */
     val networkChannels: Map<String, String> = emptyMap(),
     /** Event id -> "channelKey|startMs": the channel you picked for that game. */
@@ -255,8 +439,10 @@ data class SportsSettings(
         .put("autoSwitch", autoSwitch)
         .put("scoringAlerts", scoringAlerts)
         .put("onlyMyChannels", onlyOnMyChannels)
+        .put("includeHiddenGroups", includeHiddenGroups)
         .put("videoWindow", videoWindow)
         .put("hiddenLeagues", JSONArray(hiddenLeagues.toList()))
+        .put("leagueOrder", JSONArray(leagueOrder))
         .put("networkChannels", JSONObject(networkChannels as Map<*, *>))
         .put("eventChannels", JSONObject(eventChannels as Map<*, *>))
         .put("blocked", JSONArray(blocked.toList()))
@@ -293,8 +479,10 @@ data class SportsSettings(
                     scoringAlerts = o.optBoolean("scoringAlerts", d.scoringAlerts),
                     // Saved under a new name: the old one was on for everyone by default, so it starts off.
                     onlyOnMyChannels = o.optBoolean("onlyMyChannels", d.onlyOnMyChannels),
+                    includeHiddenGroups = o.optBoolean("includeHiddenGroups", d.includeHiddenGroups),
                     videoWindow = o.optBoolean("videoWindow", d.videoWindow),
                     hiddenLeagues = o.optJSONArray("hiddenLeagues").strings().toSet(),
+                    leagueOrder = o.optJSONArray("leagueOrder").strings(),
                     networkChannels = o.optJSONObject("networkChannels").stringMap(),
                     eventChannels = o.optJSONObject("eventChannels").stringMap(),
                     blocked = o.optJSONArray("blocked").strings().toSet(),

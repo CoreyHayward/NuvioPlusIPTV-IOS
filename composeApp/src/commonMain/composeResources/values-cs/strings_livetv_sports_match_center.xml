@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">Karta</string>
     <string name="livetv_sports_match_incident_injury">Zranění</string>
     <string name="livetv_sports_match_incident_tactical_change">Taktická změna</string>
+    <string name="livetv_sports_match_team_stats">Statistiky týmu</string>
+    <string name="livetv_sports_match_form">Forma</string>
+    <string name="livetv_sports_match_earlier_meetings">Dřívější vzájemné zápasy</string>
+    <string name="livetv_sports_match_chances">Šance</string>
+    <string name="livetv_sports_match_win_probability">Pravděpodobnost výhry</string>
+    <string name="livetv_sports_match_info">Informace o zápase</string>
+    <string name="livetv_sports_match_venue">Místo konání</string>
+    <string name="livetv_sports_match_weather">Počasí</string>
+    <string name="livetv_sports_match_referee">Rozhodčí</string>
+    <string name="livetv_sports_match_attendance">Návštěvnost</string>
+    <string name="livetv_sports_match_draw">Remíza</string>
 </resources>

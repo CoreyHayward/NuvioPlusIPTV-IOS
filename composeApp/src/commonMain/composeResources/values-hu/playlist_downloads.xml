@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Ezt a címet szülői felügyelet védi.</string>
     <string name="playlist_download_reconnect">A mentett fájl nem nyitható meg. Csatlakoztasd újra ezt: %1$s, majd próbáld újra.</string>
     <string name="downloads_playlist_already_saved">Ez a cím már a letöltések között van.</string>
+    <string name="playlist_download_folder_unavailable">A letöltési mappa nem érhető el. Csatlakoztasd újra a meghajtót, és engedélyezd a hozzáférést ugyanahhoz a mappához.</string>
+    <string name="playlist_download_name_conflict">Ilyen nevű fájl már van a letöltési mappában.</string>
+    <string name="playlist_download_no_video">Ez a lejátszási lista elem nem adott vissza letölthető videófájlt.</string>
+    <string name="playlist_download_could_not_start">Az Android nem tudta elindítani a letöltést. Nyisd meg az alkalmazást, és próbáld újra.</string>
 </resources>

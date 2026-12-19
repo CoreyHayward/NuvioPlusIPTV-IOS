@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">הכותר הזה מוגן בבקרת הורים.</string>
     <string name="playlist_download_reconnect">לא ניתן לפתוח את הקובץ השמור. חברו שוב את %1$s ונסו שוב.</string>
     <string name="downloads_playlist_already_saved">הכותר הזה כבר בהורדות.</string>
+    <string name="playlist_download_folder_unavailable">תיקיית ההורדות אינה זמינה. חברו מחדש את הכונן ואשרו גישה לאותה תיקייה.</string>
+    <string name="playlist_download_name_conflict">קובץ בשם הזה כבר קיים בתיקיית ההורדות.</string>
+    <string name="playlist_download_no_video">פריט רשימת ההשמעה הזה לא החזיר קובץ וידאו שניתן להוריד.</string>
+    <string name="playlist_download_could_not_start">Android לא הצליח להתחיל את ההורדה. פתחו את האפליקציה ונסו שוב.</string>
 </resources>

@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">কার্ড</string>
     <string name="livetv_sports_match_incident_injury">চোট</string>
     <string name="livetv_sports_match_incident_tactical_change">কৌশল বদল</string>
+    <string name="livetv_sports_match_team_stats">দলের পরিসংখ্যান</string>
+    <string name="livetv_sports_match_form">ফর্ম</string>
+    <string name="livetv_sports_match_earlier_meetings">আগের মুখোমুখি</string>
+    <string name="livetv_sports_match_chances">সম্ভাবনা</string>
+    <string name="livetv_sports_match_win_probability">জয়ের সম্ভাবনা</string>
+    <string name="livetv_sports_match_info">ম্যাচের তথ্য</string>
+    <string name="livetv_sports_match_venue">ভেন্যু</string>
+    <string name="livetv_sports_match_weather">আবহাওয়া</string>
+    <string name="livetv_sports_match_referee">রেফারি</string>
+    <string name="livetv_sports_match_attendance">দর্শকসংখ্যা</string>
+    <string name="livetv_sports_match_draw">ড্র</string>
 </resources>

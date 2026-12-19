@@ -53,6 +53,9 @@ import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlin.random.Random
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_guide_my_group
+import org.jetbrains.compose.resources.getString
 
 /**
  * One stored preference value. The same five kinds the TV app's DataStore holds, so a setup
@@ -318,6 +321,8 @@ internal object LiveTvKeys {
     const val hiddenGroups = "hidden_groups"
     /** Groups starred with "Add to favorite groups": listed first. Per profile, like the TV app. */
     const val favoriteGroups = "favorite_groups"
+    // Favorites / your own groups arranged by hand while Name or Number sort is on.
+    const val ownOrderLists = "own_order_lists"
     /** Playlists (their ids) a profile doesn't show ("Show on Profiles"); the playlists stay shared. */
     const val hiddenPlaylists = "hidden_playlists"
     const val favorites = "favorites"
@@ -474,6 +479,7 @@ internal object LiveTvCodec {
                     xtreamServer = o.optString("xtreamServer"),
                     xtreamUsername = o.optString("xtreamUsername"),
                     xtreamPassword = o.optString("xtreamPassword"),
+                    xtreamBackupHosts = o.optJSONArray("xtreamBackupHosts")?.strings().orEmpty(),
                     lastUpdatedMs = o.optLong("lastUpdatedMs"),
                     lastError = o.optString("lastError").ifBlank { null },
                     channelCount = o.optInt("channelCount"),
@@ -498,6 +504,7 @@ internal object LiveTvCodec {
                     linkPassword = o.optString("linkPassword"),
                     vodInPlaylist = o.optBoolean("vodInPlaylist", false),
                     vodSwitchSet = o.optBoolean("vodSwitchSet", false),
+                    lineupM3uUrl = if ("lineupM3uUrl" in o) o.optString("lineupM3uUrl") else null,
                     addonType = o.optString("addonType"),
                     addonCatalog = o.optString("addonCatalog"),
                     guideNameMatch = o.optBoolean("guideNameMatch", true)
@@ -514,6 +521,7 @@ internal object LiveTvCodec {
                 put("fallbackUserAgent", s.fallbackUserAgent)
                 put("useEmbeddedEpg", s.useEmbeddedEpg)
                 put("xtreamServer", s.xtreamServer); put("xtreamUsername", s.xtreamUsername)
+                if (s.xtreamBackupHosts.isNotEmpty()) put("xtreamBackupHosts", JsonArray(s.xtreamBackupHosts.map(::JsonPrimitive)))
                 put("xtreamPassword", s.xtreamPassword)
                 if (s.guidesOff.isNotEmpty()) put("guidesOff", buildJsonArray { s.guidesOff.sorted().forEach { add(it) } })
                 put("linkServer", s.linkServer); put("linkUsername", s.linkUsername)
@@ -535,6 +543,7 @@ internal object LiveTvCodec {
                 s.stalker?.let { put("stalkerConfig", it.toJson()) }
                 if (s.addonCatalog.isNotBlank()) { put("addonType", s.addonType); put("addonCatalog", s.addonCatalog) }
                 if (!s.guideNameMatch) put("guideNameMatch", false)
+                if (s.isXtream) s.lineupM3uUrl?.let { put("lineupM3uUrl", it) }
             })
         }
     }.toString()
@@ -811,7 +820,7 @@ internal open class LiveTvPreferencesStore {
     )
     private val personalSetKeys: List<String> = listOf(
         LiveTvKeys.hiddenChannels, LiveTvKeys.hiddenGroups, LiveTvKeys.vodHiddenCategories,
-        LiveTvKeys.favoriteGroups, LiveTvKeys.hiddenPlaylists, LiveTvKeys.vodTidyHidden, LiveTvKeys.vodHiddenHome
+        LiveTvKeys.favoriteGroups, LiveTvKeys.ownOrderLists, LiveTvKeys.hiddenPlaylists, LiveTvKeys.vodTidyHidden, LiveTvKeys.vodHiddenHome
     )
 
     /**
@@ -846,7 +855,7 @@ internal open class LiveTvPreferencesStore {
         LiveTvKeys.favorites, LiveTvKeys.groupOrder, LiveTvKeys.customGroups, LiveTvKeys.channelOrder,
         LiveTvKeys.channelCopies, LiveTvKeys.vodGroupOrder, LiveTvKeys.vodSorts, LiveTvKeys.vodTidy, LiveTvKeys.vodTidyHidden, LiveTvKeys.vodHiddenHome, LiveTvKeys.sportsMine, LiveTvKeys.homeRows,
         LiveTvKeys.hiddenChannels, LiveTvKeys.hiddenGroups, LiveTvKeys.vodHiddenCategories,
-        LiveTvKeys.favoriteGroups, LiveTvKeys.hiddenPlaylists,
+        LiveTvKeys.favoriteGroups, LiveTvKeys.ownOrderLists, LiveTvKeys.hiddenPlaylists,
         LiveTvKeys.calendarFollows, LiveTvKeys.calendarHiddenShows
     ) + menuBoolKeys + menuStringKeys + LiveTvKeys.sportsInSidebar
 
@@ -1556,6 +1565,7 @@ internal open class LiveTvPreferencesStore {
             hiddenGroups = p.strSet(LiveTvKeys.hiddenGroups) ?: emptySet(),
             hiddenPlaylists = p.strSet(LiveTvKeys.hiddenPlaylists) ?: emptySet(),
             favoriteGroups = p.strSet(LiveTvKeys.favoriteGroups) ?: emptySet(),
+            ownOrderLists = p.strSet(LiveTvKeys.ownOrderLists) ?: emptySet(),
             favorites = LiveTvCodec.decodeStringList(p.str(LiveTvKeys.favorites)),
             recent = LiveTvCodec.decodeStringList(p.str(LiveTvKeys.recent)),
             lastChannelKey = p.str(LiveTvKeys.lastChannel),
@@ -1941,7 +1951,11 @@ internal open class LiveTvPreferencesStore {
 
     fun createCustomGroup(name: String): String {
         val id = ChannelGroup.CUSTOM_PREFIX + randomId(8)
-        updateCustomGroups { it + CustomGroup(id, name.trim().ifBlank { "My group" }) }
+        // A blank name gets "My group" in the current language; like every stored group name,
+        // it keeps the language it was created under.
+        updateCustomGroups { it + CustomGroup(id, name.trim().ifBlank {
+            com.nuvio.app.features.livetv.record.LiveTvRecorder.text("My group") { getString(Res.string.livetv_guide_my_group) }
+        }) }
         return id
     }
 
@@ -2458,6 +2472,12 @@ internal open class LiveTvPreferencesStore {
 
     /** Shows playlist [playlistId] on the profile in use (for when it's hidden there with no other profiles to pick). */
     fun showPlaylistOnThisProfile(playlistId: String) = setPlaylistShownOn(playlistId, currentProfile, true)
+
+    /** Favorites (or one of your own groups) now keeps your hand-made order even with Name / Number sort. */
+    fun markOwnOrder(listId: String) = edit { p ->
+        val cur = p.strSet(my(LiveTvKeys.ownOrderLists)) ?: emptySet()
+        if (listId !in cur) p[my(LiveTvKeys.ownOrderLists)] = cur + listId
+    }
 
     /** Stars a group (or takes the star off), for this profile. */
     fun setGroupFavorite(groupId: String, favorite: Boolean) = edit { p ->

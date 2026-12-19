@@ -2,6 +2,7 @@ package com.nuvio.app.features.livetv.ui
 
 import androidx.compose.foundation.layout.widthIn
 import com.nuvio.app.features.livetv.sports.GameState
+import com.nuvio.app.features.livetv.sports.MatchReason
 import com.nuvio.app.features.livetv.sports.SportsEvent
 import com.nuvio.app.features.livetv.sports.TeamInfo
 import com.nuvio.app.features.livetv.sports.SportsCatalog
@@ -585,7 +586,7 @@ private fun PanelChannelRow(channel: LiveChannel, now: EpgProgram?, nowMs: Long,
             ).joinToString("  ")
             if (head.isNotBlank()) Text(head, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             if (now != null) {
-                Text(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(now.title), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                Text(localizedGuideTitle(now.title), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis)
                 NuvioProgressBar(progress = now.progress(nowMs), height = NuvioTokens.Space.s3, fillColor = tokens.colors.accent)
             }
         }
@@ -704,7 +705,7 @@ private fun MiniGuideRow(
                             .padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
                     ) {
                         Column {
-                            Text(com.nuvio.app.features.livetv.record.RecordingRules.shownTitle(p.title), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(localizedGuideTitle(p.title), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
                             if (w > 60.dp) Text(formatClock(p.startMs), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
                         }
                     }
@@ -718,8 +719,8 @@ private fun MiniGuideRow(
 private data class PlayerBackups(
     val eventId: String?,
     val gameTitle: String?,
-    /** Other channels showing the game; the text is the add-on's line ("From HighFly") for add-on streams. */
-    val gameChannels: List<Pair<LiveChannel, String?>>,
+    /** Other channels showing the game; the reason is the add-on's line (FromAddon) for add-on streams. */
+    val gameChannels: List<Pair<LiveChannel, MatchReason?>>,
     /** The same channel from your other playlists. */
     val copies: List<LiveChannel>,
 ) {

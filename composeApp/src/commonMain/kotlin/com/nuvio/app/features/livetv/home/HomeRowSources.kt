@@ -9,6 +9,7 @@ import com.nuvio.app.features.livetv.ondemand.VodKind
 import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsSettings
+import com.nuvio.app.features.livetv.sports.Sport
 import com.nuvio.app.features.livetv.ui.LiveTvListState
 
 /** A selectable source or a section heading in the existing Home row sheet. */
@@ -65,12 +66,14 @@ internal fun homeSportsSourceChoices(
     sportsHeading: String,
     leaguesHeading: String,
     allSportsLabel: String? = null,
+    /** How a sport's name reads; callers in composable code pass the resolved label. Defaults to the enum name (tests only). */
+    sportLabel: (Sport) -> String = { it.name },
 ): List<HomeRowSourceChoice> {
     val leagues = SportsCatalog.ordered(settings).filter { SportsCatalog.shown(it, settings) }
     val sports = leagues.map { it.sport }.distinct()
     return listOfNotNull(allSportsLabel?.let { HomeRowSourceChoice("", it) }) +
         listOf(HomeRowSourceChoice("", sportsHeading, heading = true)) +
-        sports.map { HomeRowSourceChoice("sport:${it.name}", "${it.icon}  ${it.label}") } +
+        sports.map { HomeRowSourceChoice("sport:${it.name}", "${it.icon}  ${sportLabel(it)}") } +
         listOf(HomeRowSourceChoice("", leaguesHeading, heading = true)) +
         leagues.map { HomeRowSourceChoice("league:${it.id}", "${it.sport.icon}  ${it.name}") }
 }

@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Tento titul je chráněn rodičovskou kontrolou.</string>
     <string name="playlist_download_reconnect">Uložený soubor nelze otevřít. Znovu připojte %1$s a zkuste to znovu.</string>
     <string name="downloads_playlist_already_saved">Tento titul už je ve stažených.</string>
+    <string name="playlist_download_folder_unavailable">Složka pro stahování není k dispozici. Znovu připojte disk a povolte přístup ke stejné složce.</string>
+    <string name="playlist_download_name_conflict">Soubor s tímto názvem už ve složce pro stahování existuje.</string>
+    <string name="playlist_download_no_video">Tato položka playlistu nevrátila žádný videosoubor ke stažení.</string>
+    <string name="playlist_download_could_not_start">Android nemohl zahájit stahování. Otevřete aplikaci a zkuste to znovu.</string>
 </resources>

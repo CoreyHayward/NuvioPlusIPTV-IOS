@@ -12,6 +12,8 @@ import com.nuvio.app.features.livetv.player.LiveTvCaptions
 import com.nuvio.app.features.livetv.multiview.LocalOpenMultiview
 import com.nuvio.app.features.livetv.multiview.isMultiviewSupported
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
+import com.nuvio.app.features.livetv.sports.SportsGameChannels
+import com.nuvio.app.features.livetv.sports.SportsLive
 import com.nuvio.app.features.livetv.sports.measuredSportsQuality
 import com.nuvio.app.features.livetv.sports.sportsFeedFailures
 import com.nuvio.app.features.livetv.ui.LiveTvPlayerOverlay
@@ -19,6 +21,7 @@ import com.nuvio.app.features.livetv.ui.LiveTvViewState
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.collectLatest
+import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.filterNotNull
 import kotlinx.coroutines.launch
@@ -55,6 +58,21 @@ internal fun PlayerScreenRuntime.RememberPlayingChannelQuality() {
             if (key == activePlaybackKey && generation == livePlaybackGeneration &&
                 controller === playerController && playerControllerSourceUrl == url && showingVideo()) {
                 sportsFeedFailures.recovered(profileId, channelKey, failure)
+            }
+        }
+    }
+    // A game's channel that has played properly for a few seconds: the next time this game is
+    // played (card, Watch, player), this channel is tried first.
+    LaunchedEffect(controller, url, key, generation) {
+        if (LiveTvPlayback.isCatchup(url) || LiveTvPlayback.isRecording(url) || LiveTvPlayback.isSportsClip(url)) return@LaunchedEffect
+        fun showingVideo() = playbackSnapshotKey == key && errorMessage == null && playbackSnapshot.isPlaying &&
+            !playbackSnapshot.isLoading && playbackSnapshot.videoHeight > 0
+        combine(snapshotFlow { showingVideo() }, SportsLive.picked) { playing, picked -> playing to picked }.collectLatest { (playing, picked) ->
+            if (!playing || picked == null || picked.first != channelKey) return@collectLatest
+            delay(5_000)
+            if (key == activePlaybackKey && generation == livePlaybackGeneration && controller === playerController &&
+                playerControllerSourceUrl == url && showingVideo() && SportsLive.picked.value == picked) {
+                SportsGameChannels.remember(LiveTvPreferences.activeProfile.value, picked.second, channelKey)
             }
         }
     }

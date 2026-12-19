@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">এই ফোন এই চ্যানেলের ছবি বা শব্দ চালাতে পারেনি</string>
     <string name="livetv_error_drm">এই চ্যানেলটি সুরক্ষিত এবং আনলক করা যায়নি</string>
     <string name="livetv_error_not_playing">এই চ্যানেলটি এখন সম্প্রচার করছে না</string>
+    <string name="livetv_playback_zone_unknown">\"%1$s\" তার টাইম জোন বলেনি, তাই রিপ্লে ভুল সময়ে শুরু হতে পারে। Live TV সেটিংসে প্লেলিস্টের মেনুতে ক্যাচ আপ টাইম জোনের অধীনে এটি বাছুন</string>
 </resources>
