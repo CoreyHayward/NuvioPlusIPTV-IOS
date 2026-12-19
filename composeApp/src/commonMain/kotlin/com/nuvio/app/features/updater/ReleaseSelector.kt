@@ -1,6 +1,28 @@
 package com.nuvio.app.features.updater
 
 internal object ReleaseSelector {
+    private const val RETURN_PREFIX = "stable-return-"
+    private val publicBeta = Regex("""(\d+)\.(\d+)\.(\d+)-beta\.([1-9]\d{0,2})""")
+
+    // A return is a separately signed rebuild of the previous Stable tag. Only
+    // look it up for a public Beta of the immediately following patch.
+    fun returnTag(installed: String, stable: String): String? {
+        val match = publicBeta.matchEntire(installed) ?: return null
+        val (major, minor, patch, _) = match.destructured
+        val previous = (patch.toIntOrNull() ?: return null) - 1
+        return "test-$installed".takeIf { stable == "$major.$minor.$previous" }
+    }
+
+    fun returnAssets(installed: String, stable: String, release: GitHubReleaseDto): List<GitHubAssetDto> {
+        val expected = returnTag(installed, stable) ?: return emptyList()
+        if (release.draft || !release.prerelease || release.tagName != expected) return emptyList()
+        return release.assets.filter {
+            it.name.startsWith("$RETURN_PREFIX$stable-for-$installed-") &&
+                it.name.endsWith(".apk") && it.browserDownloadUrl.startsWith("https://") &&
+                UpdateChecksum.fromDigest(it.digest) != null
+        }
+    }
+
     private val prereleaseNamePattern = Regex(
         "(?:^|[\\s._-])(alpha|beta|rc|preview)(?:[\\s._-]|$)",
         RegexOption.IGNORE_CASE
@@ -19,7 +41,10 @@ internal object ReleaseSelector {
             val release = if (tag != null && tag.startsWith("test-")) {
                 val build = tag.removePrefix("test-")
                 if (!published.prerelease || !VersionUtils.isPrerelease(build)) return@mapNotNull null
-                published.copy(tagName = build)
+                published.copy(
+                    tagName = build,
+                    assets = published.assets.filterNot { it.name.startsWith(RETURN_PREFIX) }
+                )
             } else published
             val version = releaseVersion(release) ?: return@mapNotNull null
             ReleaseCandidate(

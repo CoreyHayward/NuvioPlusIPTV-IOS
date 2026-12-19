@@ -236,7 +236,7 @@ Requires **Android 7.0 or newer**. It installs **alongside** the official Nuvio 
 
 **On iPhone or iPad?** Corey has brought the app to iOS, up to date with the Android version. Get it from his **[latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)** (it's installed by sideloading).
 
-**Updates** appear inside the app. **Stable** is the default. To try frequent test builds, open **Settings → About → Update channel**, select **Beta** and confirm the warning. Test builds can be unstable. If you return to Stable, the installed version stays in place until a newer stable release is available.
+**Updates** appear inside the app. **Stable** is the default. To try frequent test builds, open **Settings → About → Update channel**, select **Beta** and confirm the warning. Test builds can be unstable. Switching back checks for a newer Stable release first. If you’re ahead, it offers the last Stable version when a compatible build is available for your Beta. Otherwise you’ll receive the next Stable release.
 
 ---
 

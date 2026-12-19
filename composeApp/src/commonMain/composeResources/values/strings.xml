@@ -2398,10 +2398,11 @@
     <string name="updates_channel_stable">Stable</string>
     <string name="updates_channel_beta">Beta</string>
     <string name="updates_channel_confirm_title">Switch to Beta?</string>
-    <string name="updates_channel_confirm_message">You may receive several test builds a day. They can be unstable, crash or break features. If you switch back to Stable, you’ll stay on the installed build until a newer stable release is available.</string>
+    <string name="updates_channel_confirm_message">You may receive several test builds a day. They can be unstable, crash or break features. Switching back offers the last Stable version when compatible. Otherwise, you’ll get the next Stable release.</string>
     <string name="updates_channel_confirm_action">Switch to Beta</string>
     <string name="updates_channel_stable_description">Intended for everyday use.</string>
     <string name="updates_channel_beta_description">Early updates that may contain bugs, break features, or behave unexpectedly.</string>
+    <string name="updates_return_stable">Return to Stable %1$s</string>
     <string name="updates_waiting_for_stable">You’ll receive the next stable release when it becomes available</string>
     <string name="updates_release_missing_title">Release has no tag or name</string>
     <!-- Continue Watching air date display -->

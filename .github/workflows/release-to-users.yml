@@ -160,6 +160,37 @@ jobs:
           done
           ls -la out
 
+      # Keep the published Stable release immutable. Its exact source is rebuilt
+      # with the code immediately above this Beta, for an explicit switch back.
+      - name: Build compatible return to Stable
+        if: inputs.beta && steps.ver.outputs.return_tag != ''
+        env:
+          STABLE: ${{ steps.ver.outputs.return_tag }}
+          CODE: ${{ steps.ver.outputs.return_code }}
+          BETA: ${{ steps.ver.outputs.version }}
+          LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
+        run: |
+          folder="$RUNNER_TEMP/stable"
+          git worktree add --detach "$folder" "refs/tags/$STABLE"
+          cp local.properties "$folder/"
+          sed -i -E 's/^org.gradle.jvmargs=.*/org.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m/; s/^kotlin.daemon.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5120M/' "$folder/gradle.properties"
+          echo 'org.gradle.workers.max=3' >> "$folder/gradle.properties"
+          out="$PWD/out"
+          cd "$folder"
+          chmod +x gradlew
+          ./gradlew :androidApp:assembleFullRelease --stacktrace \
+            -Pnuvio.app.versionCode="$CODE" -Pnuvio.app.versionName="$STABLE+from.$BETA"
+          python3 vpn-android/ci/package-openvpn2-sources.py --output "$out/stable-openvpn2-corresponding-source.tar.gz"
+          found=false
+          while IFS= read -r -d '' apk; do
+            name=$(basename "$apk")
+            suffix=${name#androidApp-full-}
+            test -f "$out/NuvioMobilePlusIPTV-$BETA-$suffix"
+            cp "$apk" "$out/stable-return-$STABLE-for-$BETA-$suffix"
+            found=true
+          done < <(find androidApp/build/outputs/apk/full/release -name '*.apk' -print0)
+          if [ "$found" != true ]; then echo "::error::No Stable APK built"; exit 1; fi
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
@@ -170,7 +201,7 @@ jobs:
           make_latest: ${{ !inputs.beta }}
           files: |
             out/*.apk
-            out/openvpn2-corresponding-source.tar.gz
+            out/*openvpn2-corresponding-source.tar.gz
           body_path: out/release-notes.md
 
       # Clear only lines that made it into this public Beta. Newer edits stay on dev.

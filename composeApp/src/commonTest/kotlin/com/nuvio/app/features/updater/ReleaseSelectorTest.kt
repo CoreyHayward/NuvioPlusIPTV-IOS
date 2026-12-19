@@ -5,6 +5,36 @@ import kotlin.test.Test
 
 class ReleaseSelectorTest {
     @Test
+    fun `return APK belongs only to its exact Beta and Stable pair`() {
+        val installed = "1.2.1-beta.2"
+        val asset = GitHubAssetDto(
+            name = "stable-return-1.2.0-for-$installed-universal.apk",
+            browserDownloadUrl = "https://example.org/return.apk",
+            digest = "sha256:" + "a".repeat(64)
+        )
+        val regular = asset.copy(name = "beta.apk")
+        val build = GitHubReleaseDto(tagName = "test-$installed", prerelease = true, assets = listOf(asset, regular))
+        fun returns(dto: GitHubReleaseDto) = ReleaseSelector.returnAssets(installed, "1.2.0", dto)
+        assertEquals(listOf(asset), returns(build))
+        assertEquals(listOf(regular), ReleaseSelector.eligibleReleases(listOf(build), UpdateChannel.BETA).single().assets)
+        assertEquals(emptyList<GitHubAssetDto>(), returns(build.copy(draft = true)))
+        assertEquals(emptyList<GitHubAssetDto>(), returns(build.copy(prerelease = false)))
+        assertEquals(emptyList<GitHubAssetDto>(), returns(build.copy(assets = listOf(asset.copy(digest = null)))))
+        assertEquals(emptyList<GitHubAssetDto>(), returns(build.copy(tagName = "test-1.2.1-beta.1")))
+        assertEquals(null, ReleaseSelector.returnTag(installed, "1.2.1"))
+        assertEquals(null, ReleaseSelector.returnTag("1.2.1-test.200", "1.2.0"))
+    }
+
+    @Test
+    fun `return waits for a newer Beta or the next Stable`() {
+        val returned = "1.2.0+from.1.2.1-beta.2"
+        assertEquals(false, VersionUtils.isRemoteNewer("1.2.0", returned))
+        assertEquals(false, VersionUtils.isRemoteNewer("1.2.1-beta.2", returned))
+        assertEquals(true, VersionUtils.isRemoteNewer("1.2.1-beta.3", returned))
+        assertEquals(true, VersionUtils.isRemoteNewer("1.2.1", returned))
+    }
+
+    @Test
     fun `stable channel excludes GitHub and tag prereleases`() {
         val releases = listOf(
             release("1.1.0-beta.2", prerelease = true),
