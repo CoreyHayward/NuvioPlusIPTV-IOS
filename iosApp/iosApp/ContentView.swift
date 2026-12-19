@@ -1035,8 +1035,8 @@ private struct DetailDestinationView: View {
                     route: wrapper.route,
                     coordinator: coordinator,
                     appCoordinator: appCoordinator,
-                    libraryToolbarItem: libraryToolbar.item,
-                    sideInsets: sideInsets
+                    sideInsets: sideInsets,
+                    libraryToolbarItem: libraryToolbar.item
                 )
             }
 
