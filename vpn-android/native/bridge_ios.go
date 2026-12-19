@@ -71,7 +71,7 @@ func nuvioStartProfile(profile *C.char) C.longlong {
 	if profile == nil {
 		return failedIosStart("profile missing")
 	}
-	input, err := parseWireGuardProfile(C.GoString(profile))
+	input, err := profileForConnection(C.GoString(profile))
 	if err != nil {
 		return failedIosStart(err.Error())
 	}

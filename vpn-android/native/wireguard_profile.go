@@ -2,6 +2,7 @@ package main
 
 import (
 	"bufio"
+	"context"
 	"encoding/base64"
 	"encoding/hex"
 	"errors"
@@ -9,6 +10,7 @@ import (
 	"net/netip"
 	"strconv"
 	"strings"
+	"time"
 )
 
 type wireGuardPeer struct {
@@ -19,6 +21,24 @@ type wireGuardPeer struct {
 // Android tunnel and turns it into the userspace device UAPI. Secret material is never returned
 // in an error or diagnostic string.
 func parseWireGuardProfile(contents string) (tunnelInput, error) {
+	return parseProfileWithResolver(contents, nil)
+}
+
+// Validation stays offline. Only a connection attempt resolves peer names,
+// before WireGuard's numeric-only endpoint parser sees the configuration.
+func profileForConnection(contents string) (tunnelInput, error) {
+	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
+	defer cancel()
+	return parseProfileWithResolver(contents, func(host string) (netip.Addr, error) {
+		addresses, err := net.DefaultResolver.LookupNetIP(ctx, "ip", host)
+		if err != nil || len(addresses) == 0 {
+			return netip.Addr{}, errors.New("peer endpoint DNS lookup failed")
+		}
+		return addresses[0].Unmap(), nil
+	})
+}
+
+func parseProfileWithResolver(contents string, resolve func(string) (netip.Addr, error)) (tunnelInput, error) {
 	var input tunnelInput
 	if len(contents) == 0 || len(contents) > 1<<20 {
 		return input, errors.New("profile size")
@@ -158,7 +178,17 @@ func parseWireGuardProfile(contents string) (tunnelInput, error) {
 		if err != nil || portNumber < 1 || portNumber > 65535 {
 			return input, errors.New("peer endpoint")
 		}
-		uapi.WriteString("endpoint=" + net.JoinHostPort(host, port) + "\n")
+		if resolve != nil {
+			address, err := netip.ParseAddr(host)
+			if err != nil {
+				address, err = resolve(host)
+				if err != nil || !address.IsValid() {
+					return input, errors.New("peer endpoint DNS lookup failed")
+				}
+			}
+			host = address.String()
+		}
+		uapi.WriteString("endpoint=" + net.JoinHostPort(host, strconv.Itoa(portNumber)) + "\n")
 		allowedIPs := splitCSV(fields["allowedips"])
 		if len(allowedIPs) == 0 {
 			return input, errors.New("peer routes")
