@@ -731,6 +731,13 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                     ev.state != GameState.POST && firstChannel != null -> stringResource(Res.string.iptv_rec_watch) to { SportsAutoplay.watch(ev, actions, matches.ifEmpty { gameMatches }) }
                     else -> null
                 }
+                if (ev.state == GameState.LIVE && showScore && sides.size == 2 && settings.pinnedScores != false) {
+                    val pinned by SportsLive.pins.collectAsStateWithLifecycle()
+                    val selected = ev.id in pinned.visible(profileId, settings)
+                    androidx.compose.material3.TextButton(onClick = { SportsLive.toggleScore(profileId, ev.id) }) {
+                        Text(if (selected) "Unpin score" else "Pin score during playback")
+                    }
+                }
                 if (main != null || (isMultiviewSupported && ev.state == GameState.LIVE)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8), verticalAlignment = Alignment.CenterVertically) {
                         if (main != null) {

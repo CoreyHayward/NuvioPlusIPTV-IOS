@@ -905,7 +905,10 @@ internal object SportsRepository {
         val force = forceAll.also { forceAll = false }
         val data = leagueData.value
         val playingKey = LiveTvPlayback.currentKey
-        val playingLeagues = if (playingKey == null) emptySet() else visibleChannelMatches.value
+        val scoreIds = SportsLive.pins.value.visible(prefs.activeProfile.value, s)
+        val pinnedLeagues = if (scoreIds.isEmpty()) emptySet() else events.value
+            .filter { it.id in scoreIds && it.state == GameState.LIVE }.map { it.leagueId }.toSet()
+        val playingLeagues = pinnedLeagues + if (playingKey == null) emptySet() else visibleChannelMatches.value
             .filter { (_, list) -> list.any { it.channel.key == playingKey && it.sure } }
             .keys.mapNotNull { id -> events.value.firstOrNull { it.id == id && it.state == GameState.LIVE }?.leagueId }.toSet()
         // A league counts as "fast" when it needs to be right up to date: one you follow, one
@@ -925,7 +928,7 @@ internal object SportsRepository {
                 force -> age > 15_000
                 viewing && (live || nearNow) -> age > (if (live) 30_000 else 5 * MINUTE)
                 viewing && fastLeague(l) -> age > (if (live) 30_000 else 5 * MINUTE)
-                l.id in playingLeagues && s.scoreOnInfoBar -> age > 60_000
+                l.id in pinnedLeagues || (l.id in playingLeagues && s.scoreOnInfoBar) -> age > 60_000
                 mine && live -> age > (if (s.scoringAlerts || l.id in alertLeagueIds(f)) 45_000 else 90_000)
                 mine -> age > 30 * MINUTE
                 d == null -> age > 6 * HOUR
@@ -2750,6 +2753,8 @@ object SportsLive {
     val alerts: SharedFlow<SportsAlert> = _alerts
     /** The game being watched in the player: no scoring alerts for it (you're already seeing it). */
     val watching = MutableStateFlow<String?>(null)
+    val pins = MutableStateFlow(ScorePins())
+    fun toggleScore(profile: Int, event: String) { pins.value = pins.value.toggle(profile, event) }
     fun alert(a: SportsAlert) { if (a.event.id != watching.value) _alerts.tryEmit(a) }
 }
 

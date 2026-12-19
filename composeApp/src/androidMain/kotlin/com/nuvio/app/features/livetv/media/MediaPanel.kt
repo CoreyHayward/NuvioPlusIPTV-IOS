@@ -38,10 +38,16 @@ import androidx.media3.exoplayer.ExoPlayer
 import com.nuvio.app.R
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.ui.MediaPages
+import com.nuvio.app.features.livetv.sports.SportsArtwork
+import com.nuvio.app.features.livetv.sports.SportsLogoResolver
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
 internal fun installMediaPages(app: Context) {
+    SportsArtwork.crest = { team ->
+        kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.IO) { SportsLogoResolver.resolve(app, team)?.url }
+    }
+    SportsArtwork.league = { league, url -> SportsLogoResolver.resolveLeague(app, league.id, league.name, url) }
     MediaPages.forget = { id ->
         if (id > 1) {
             if (NuTubeDownloads.status.value?.profile == id) NuTubeDownloads.cancel(app)

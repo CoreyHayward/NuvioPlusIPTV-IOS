@@ -289,6 +289,17 @@ internal fun LiveTvPlayerOverlay(
         val landscape = maxWidth > maxHeight
         val guide = showGuide ?: tablet
 
+        if (enabled && controlsVisible && !panelOpen && goalNote == null &&
+            sportsSettings.showInSidebar && sportsSettings.scoreOnInfoBar && sportsSettings.cornerCard != false) {
+            val cards by SportsLive.cardByChannel.collectAsStateWithLifecycle()
+            currentKey?.let { cards[it] }?.let { game ->
+                com.nuvio.app.features.livetv.ui.sports.ScoreBadge(
+                    game, sportsSettings.hideScores,
+                    Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
+                )
+            }
+        }
+
         // A few seconds of "what's on" after a swipe.
         AnimatedVisibility(
             visible = banner != null && !panelOpen,

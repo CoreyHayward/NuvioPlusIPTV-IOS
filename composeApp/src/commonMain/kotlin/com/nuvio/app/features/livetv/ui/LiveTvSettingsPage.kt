@@ -1536,6 +1536,22 @@ internal fun LiveTvSettingsBody(
                     isTablet = isTablet,
                     onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(scoreOnInfoBar = on) } },
                 )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = "Game corner card",
+                    description = "Show the current game when Live TV controls are open.",
+                    checked = sports.cornerCard != false,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(cornerCard = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = "Pinned scores",
+                    description = "Pin up to three live games from their game pages during playback.",
+                    checked = sports.pinnedScores != false,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(pinnedScores = on) } },
+                )
                 if (!sports.hideScores) {
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
