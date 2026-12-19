@@ -59,6 +59,22 @@ class ReleaseSelectorTest {
         assertEquals(listOf("1.1.0"), selected.map { it.tagName })
     }
 
+    @Test
+    fun testTagsRequireBetaAndGiveWayToTheNextStableRelease() {
+        val releases = listOf(
+            release("test-1.2.1-beta.12", name = "Nuvio + IPTV 1.2.1-beta.12", prerelease = true),
+            release("test-1.2.1-beta.2", prerelease = true),
+            release("test-2.0.0", prerelease = true),
+            release("test-2.0.0-beta.1"),
+            release("1.2.0")
+        )
+        assertEquals(listOf("1.2.0"), ReleaseSelector.eligibleReleases(releases, UpdateChannel.STABLE).map { it.tagName })
+        val beta = ReleaseSelector.eligibleReleases(releases, UpdateChannel.BETA)
+        assertEquals(listOf("1.2.1-beta.12", "1.2.1-beta.2", "1.2.0"), beta.map { it.tagName })
+        val promoted = ReleaseSelector.eligibleReleases(releases + release("1.2.1"), UpdateChannel.BETA)
+        assertEquals("1.2.1", promoted.first().tagName)
+    }
+
     private fun release(
         tag: String,
         name: String = tag,

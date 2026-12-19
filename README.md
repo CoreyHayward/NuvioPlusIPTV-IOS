@@ -9,7 +9,7 @@
 
 **Everything in Nuvio Mobile, plus everything IPTV: a Live TV guide, Multiview, a Sports hub that finds every game on your own channels with a live game panel, a Calendar of your shows, movies and games, pause and rewind, catch-up, recordings that skip the commercials, your provider's movies and series in a tidy Nuvio-style view, downloads to watch offline, and a built-in VPN for your playback, all in one app for Android phones and tablets, and now on [iPhone and iPad](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest) too. Your Live TV setup follows your Nuvio account, so it's the same on your phone and on your TV.**
 
-[![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV-Mobile?include_prereleases&label=latest&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)
+[![Latest release](https://img.shields.io/github/v/release/homelessbrian/NuvioPlusIPTV-Mobile?label=stable&style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases/latest)
 [![Downloads](https://img.shields.io/github/downloads/homelessbrian/NuvioPlusIPTV-Mobile/total?style=for-the-badge)](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
 [![Based on Nuvio Mobile](https://img.shields.io/badge/based%20on-NuvioMedia%2FNuvioMobile-8A2BE2?style=for-the-badge)](https://github.com/NuvioMedia/NuvioMobile)
@@ -219,7 +219,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 
 ## 📥 Installation
 
-1. Open the **[latest release](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases)**.
+1. Open the **[latest release](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases/latest)**.
 2. Download the APK for your device:
 
    | Device | APK |
@@ -236,7 +236,7 @@ Requires **Android 7.0 or newer**. It installs **alongside** the official Nuvio 
 
 **On iPhone or iPad?** Corey has brought the app to iOS, up to date with the Android version. Get it from his **[latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)** (it's installed by sideloading).
 
-**Updating:** updates appear **inside the app**.
+**Updates** appear inside the app. **Stable** is the default. To try frequent test builds, open **Settings → About → Update channel**, select **Beta** and confirm the warning. Test builds can be unstable. If you return to Stable, the installed version stays in place until a newer stable release is available.
 
 ---
 

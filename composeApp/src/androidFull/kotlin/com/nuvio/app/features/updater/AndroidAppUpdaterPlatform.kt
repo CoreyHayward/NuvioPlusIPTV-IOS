@@ -29,6 +29,8 @@ object AndroidAppUpdaterPlatform {
     private const val preferencesName = "nuvio_updater"
     private const val ignoredTagKey = "ignored_release_tag"
     private const val updateChannelKey = "update_channel"
+    // Never copied by setup sync. A restored channel cannot enroll a new phone.
+    private const val betaConfirmedKey = "beta_test_builds_confirmed"
 
     private val httpClient = OkHttpClient.Builder()
         .connectTimeout(60, TimeUnit.SECONDS)
@@ -60,10 +62,19 @@ object AndroidAppUpdaterPlatform {
         }.apply()
     }
 
-    fun getUpdateChannel(): String? = preferences().getString(updateChannelKey, null)
+    fun getUpdateChannel(): String? {
+        val prefs = preferences()
+        val stored = prefs.getString(updateChannelKey, null)
+        return stored?.takeIf {
+            it == UpdateChannel.resolve(it, prefs.getBoolean(betaConfirmedKey, false)).storedValue
+        }
+    }
 
     fun setUpdateChannel(channel: String) {
-        preferences().edit().putString(updateChannelKey, channel).apply()
+        preferences().edit()
+            .putString(updateChannelKey, channel)
+            .putBoolean(betaConfirmedKey, channel == UpdateChannel.BETA.storedValue)
+            .apply()
     }
 
     fun deleteDownloadedApk(path: String) {

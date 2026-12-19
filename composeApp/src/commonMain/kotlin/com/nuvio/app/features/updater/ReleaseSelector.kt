@@ -12,7 +12,15 @@ internal object ReleaseSelector {
     ): List<GitHubReleaseDto> = releases
         .asSequence()
         .filterNot(GitHubReleaseDto::draft)
-        .mapNotNull { release ->
+        .mapNotNull { published ->
+            // Older apps opted everyone into prereleases. Only the new updater
+            // understands test-* tags. Keep titles non-versioned for the same reason.
+            val tag = published.tagName
+            val release = if (tag != null && tag.startsWith("test-")) {
+                val build = tag.removePrefix("test-")
+                if (!published.prerelease || !VersionUtils.isPrerelease(build)) return@mapNotNull null
+                published.copy(tagName = build)
+            } else published
             val version = releaseVersion(release) ?: return@mapNotNull null
             ReleaseCandidate(
                 release = release,

@@ -1,32 +1,22 @@
 name: Build Test App
 
-# Run it by hand from the Actions tab. The steps live in test-app-steps.yml and always come from the
-# dev branch, so it works the same whichever branch "Use workflow from" is set to.
+# Always use dev and the regular application ID. Only users who confirmed Beta
+# can discover these prereleases in the public app. No private tester key is needed.
 on:
   workflow_dispatch:
     inputs:
-      branch:
-        description: "Branch to build"
-        required: false
-        default: dev
-        type: string
       notes:
-        description: "What changed (blank = TEST_NOTES.md, or the last commit's title if that's empty)"
+        description: "What changed (blank uses TEST_NOTES.md or the last commit title)"
         required: false
         type: string
 
-# Write lets the build take the lines it used out of TEST_NOTES.md.
 permissions:
   contents: write
 
-concurrency:
-  group: mobile-test-build
-  cancel-in-progress: true
-
 jobs:
   build:
-    uses: homelessbrian/NuvioPlusIPTV-Mobile/.github/workflows/test-app-steps.yml@dev
+    uses: homelessbrian/NuvioPlusIPTV-Mobile/.github/workflows/release-to-users.yml@dev
     with:
-      branch: ${{ inputs.branch }}
+      beta: true
       notes: ${{ inputs.notes }}
     secrets: inherit
