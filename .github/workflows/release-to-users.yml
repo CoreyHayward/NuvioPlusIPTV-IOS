@@ -181,11 +181,26 @@ jobs:
           ./gradlew :androidApp:assembleFullRelease --stacktrace \
             -Pnuvio.app.versionCode="$CODE" -Pnuvio.app.versionName="$STABLE+from.$BETA"
           python3 vpn-android/ci/package-openvpn2-sources.py --output "$out/stable-openvpn2-corresponding-source.tar.gz"
+          # A mismatched signing key, package or version cannot update the installed Beta.
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          test -x "$signer"
+          verify_apk() {
+            set -o pipefail
+            local info
+            info=$("${signer%/*}/aapt" dump badging "$1") || return 1
+            [[ "$info" == *"package: name='com.nuvio.livetv.mobile' versionCode='$2' versionName='$3'"* ]] || return 1
+            "$signer" verify --print-certs "$1" | sed -n '/^Signer #[0-9]* certificate SHA-256 digest:/p'
+          }
           found=false
           while IFS= read -r -d '' apk; do
             name=$(basename "$apk")
             suffix=${name#androidApp-full-}
-            test -f "$out/NuvioMobilePlusIPTV-$BETA-$suffix"
+            beta_cert=$(verify_apk "$out/NuvioMobilePlusIPTV-$BETA-$suffix" "$((CODE - 1))" "$BETA")
+            return_cert=$(verify_apk "$apk" "$CODE" "$STABLE+from.$BETA")
+            if [ -z "$beta_cert" ] || [ "$beta_cert" != "$return_cert" ]; then
+              echo "::error::Stable return signing certificate differs from Beta"
+              exit 1
+            fi
             cp "$apk" "$out/stable-return-$STABLE-for-$BETA-$suffix"
             found=true
           done < <(find androidApp/build/outputs/apk/full/release -name '*.apk' -print0)
