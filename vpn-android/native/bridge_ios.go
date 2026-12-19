@@ -142,6 +142,15 @@ func nuvioToken(id C.longlong) *C.char {
 	return nil
 }
 
+//export nuvioProxyCounts
+func nuvioProxyCounts(id C.longlong, output *C.longlong) {
+	values := (*[3]C.longlong)(unsafe.Pointer(output))
+	*values = [3]C.longlong{}
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		*values = [3]C.longlong{C.longlong(tunnel.proxyChallenges.Load()), C.longlong(tunnel.proxyAccepted.Load()), C.longlong(tunnel.upstream407.Load())}
+	}
+}
+
 //export nuvioStats
 func nuvioStats(id C.longlong, output *C.longlong) {
 	values := (*[3]C.longlong)(unsafe.Pointer(output))

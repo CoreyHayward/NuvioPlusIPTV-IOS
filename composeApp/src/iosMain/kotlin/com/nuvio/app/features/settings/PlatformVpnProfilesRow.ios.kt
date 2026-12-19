@@ -104,6 +104,9 @@ private data class ProfileRow(val id: String, val name: String)
 
 @Serializable
 private data class WireGuardSnapshot(
+    val proxyChallenges: Long = 0,
+    val proxyAccepted: Long = 0,
+    val upstream407: Long = 0,
     val status: String = "disconnected",
     val detail: String = "",
     val profileName: String = "",
@@ -246,6 +249,12 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                     color = MaterialTheme.nuvio.colors.textPrimary,
                     fontWeight = FontWeight.Medium,
                 )
+                if (snapshot.status == "connected") {
+                    Text(
+                        "Local proxy · ${snapshot.proxyAccepted} accepted · ${snapshot.proxyChallenges} auth challenges · ${snapshot.upstream407} upstream HTTP 407s",
+                        color = MaterialTheme.nuvio.colors.textMuted,
+                    )
+                }
                 if (snapshot.detail.isNotBlank()) Text(snapshot.detail, color = MaterialTheme.nuvio.colors.textMuted)
                 SettingsSwitchRow(
                     title = autoConnectTitle,

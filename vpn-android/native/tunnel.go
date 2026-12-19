@@ -16,6 +16,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.zx2c4.com/wireguard/conn"
@@ -37,6 +38,9 @@ type tunnelInput struct {
 const refreshProxyHeader = "X-Nuvio-Vpn-Refresh"
 
 type httpTunnel struct {
+	proxyChallenges  atomic.Int64
+	proxyAccepted    atomic.Int64
+	upstream407      atomic.Int64
 	device           *device.Device
 	packetLink       io.Closer
 	transport        *http.Transport
@@ -183,10 +187,12 @@ func (t *httpTunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
 func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepare func(context.Context, string) playbackPreparation) {
 	wanted := "Basic " + base64.StdEncoding.EncodeToString([]byte("nuvio:"+t.token))
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Proxy-Authorization")), []byte(wanted)) != 1 {
+		t.proxyChallenges.Add(1)
 		w.Header().Set("Proxy-Authenticate", `Basic realm="Nuvio playback"`)
 		http.Error(w, "Proxy authentication required", http.StatusProxyAuthRequired)
 		return
 	}
+	t.proxyAccepted.Add(1)
 	address := r.URL.String()
 	if r.Method == http.MethodConnect {
 		address = "https://" + r.Host
@@ -216,6 +222,12 @@ func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepa
 		return
 	}
 	proxy := &httputil.ReverseProxy{
+		ModifyResponse: func(response *http.Response) error {
+			if response.StatusCode == http.StatusProxyAuthRequired {
+				t.upstream407.Add(1)
+			}
+			return nil
+		},
 		Rewrite: func(request *httputil.ProxyRequest) {
 			request.Out.Header.Del("Proxy-Authorization")
 			request.Out.Header.Del(refreshProxyHeader)

@@ -758,10 +758,15 @@ final class MPVPlayerViewController: UIViewController {
                 isPlayerLoading = false
                 return
             }
-            setStringProperty("file-local-options/stream-lavf-o", "http_proxy=\(proxyURL)")
+            // File-local properties expire when loadfile replaces the current item.
+            guard mpv_set_property_string(mpv, "stream-lavf-o", "http_proxy=\(proxyURL)") >= 0 else {
+                setPlaybackError("The player could not configure the WireGuard proxy.")
+                isPlayerLoading = false
+                return
+            }
             videoURL = routed
         } else {
-            setStringProperty("file-local-options/stream-lavf-o", "")
+            setStringProperty("stream-lavf-o", "")
             videoURL = request.urlString
         }
 

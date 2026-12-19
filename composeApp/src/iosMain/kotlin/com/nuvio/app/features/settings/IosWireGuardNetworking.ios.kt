@@ -93,7 +93,9 @@ internal fun createIosVpnDarwinClient(
                     )
                 }
                 handleChallenge { _, _, challenge, completionHandler ->
-                    if (challenge.protectionSpace.isProxy() && challenge.previousFailureCount == 0L) {
+                    val space = challenge.protectionSpace
+                    if (space.isProxy() && space.host == config.host && space.port == config.port.toLong() &&
+                        space.realm == "Nuvio playback" && challenge.previousFailureCount == 0L) {
                         completionHandler(
                             NSURLSessionAuthChallengeUseCredential,
                             NSURLCredential.create(

@@ -16,6 +16,8 @@ private func goNuvioStop(_ handle: Int64)
 private func goNuvioPort(_ handle: Int64) -> Int32
 @_silgen_name("nuvioToken")
 private func goNuvioToken(_ handle: Int64) -> UnsafeMutablePointer<CChar>?
+@_silgen_name("nuvioProxyCounts")
+private func goNuvioProxyCounts(_ handle: Int64, _ output: UnsafeMutablePointer<Int64>?)
 @_silgen_name("nuvioStats")
 private func goNuvioStats(_ handle: Int64, _ output: UnsafeMutablePointer<Int64>?)
 @_silgen_name("nuvioProbe")
@@ -46,7 +48,25 @@ final class IosWireGuardRuntime {
     private var generation = 0
     private var handle: Int64 = 0
     private var port: Int32 = 0
-    private var proxyToken: String?
+    private var proxyCredentials: [(URLProtectionSpace, URLCredential)] = []
+    private var proxyToken: String? {
+        didSet {
+            let storage = URLCredentialStorage.shared
+            for (space, credential) in proxyCredentials {
+                storage.remove(credential, for: space)
+            }
+            proxyCredentials.removeAll()
+            guard let token = proxyToken, port > 0 else { return }
+            // CFNetwork can handle CONNECT authentication before a task delegate sees it.
+            let credential = URLCredential(user: "nuvio", password: token, persistence: .forSession)
+            for kind in [NSURLProtectionSpaceHTTPProxy, NSURLProtectionSpaceHTTPSProxy] {
+                let space = URLProtectionSpace(proxyHost: "127.0.0.1", port: Int(port),
+                    type: kind, realm: "Nuvio playback", authenticationMethod: NSURLAuthenticationMethodHTTPBasic)
+                storage.setDefaultCredential(credential, for: space)
+                proxyCredentials.append((space, credential))
+            }
+        }
+    }
     private var protectionRequested = UserDefaults.standard.bool(forKey: "nuvio.wireguard.protection-requested")
     private var status = "disconnected"
     private var detail = ""
@@ -78,7 +98,12 @@ final class IosWireGuardRuntime {
         refreshStatusFromHandshakeLocked()
         let id = defaults.string(forKey: selectedProfileKey)
         let name = id.flatMap { readProfile(id: $0)?.name }
+        var counts = [Int64](repeating: 0, count: 3)
+        if handle != 0 {
+            counts.withUnsafeMutableBufferPointer { goNuvioProxyCounts(handle, $0.baseAddress) }
+        }
         let snapshot: [String: Any] = [
+            "proxyChallenges": counts[0], "proxyAccepted": counts[1], "upstream407": counts[2],
             "status": status,
             "detail": detail,
             "profileName": name ?? "",
