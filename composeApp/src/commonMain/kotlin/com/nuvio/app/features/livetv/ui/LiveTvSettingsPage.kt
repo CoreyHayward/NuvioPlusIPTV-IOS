@@ -189,6 +189,8 @@ import nuvio.composeapp.generated.resources.mobile_show_episode_numbers
 import nuvio.composeapp.generated.resources.mobile_show_episode_numbers_desc
 import nuvio.composeapp.generated.resources.mobile_show_program_times
 import nuvio.composeapp.generated.resources.mobile_show_program_times_desc
+import nuvio.composeapp.generated.resources.sharing_f_live_show_quality_badges
+import nuvio.composeapp.generated.resources.mobile_show_quality_badges_desc
 import nuvio.composeapp.generated.resources.mobile_show_group_counts
 import nuvio.composeapp.generated.resources.mobile_show_group_counts_desc
 import nuvio.composeapp.generated.resources.mobile_group_icons
@@ -1084,6 +1086,14 @@ internal fun LiveTvSettingsBody(
                     checked = settings.showProgramTimes,
                     isTablet = isTablet,
                     onCheckedChange = { on -> update { it.copy(showProgramTimes = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.sharing_f_live_show_quality_badges),
+                    description = stringResource(Res.string.mobile_show_quality_badges_desc),
+                    checked = settings.showQualityBadges,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(showQualityBadges = on) } },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(

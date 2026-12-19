@@ -12,6 +12,7 @@
     <string name="mobile_show_episode_numbers_desc">Include episode numbers when available.</string>
     <string name="mobile_show_program_times">Programme times</string>
     <string name="mobile_show_program_times_desc">Show start and end times beside the current programme in channel lists.</string>
+    <string name="mobile_show_quality_badges_desc">Show the last played quality in the guide, or the quality listed in the channel name or group.</string>
     <string name="mobile_show_group_counts">Channel counts</string>
     <string name="mobile_show_group_counts_desc">Show how many channels each group contains.</string>
     <string name="mobile_group_icons">Group icons</string>

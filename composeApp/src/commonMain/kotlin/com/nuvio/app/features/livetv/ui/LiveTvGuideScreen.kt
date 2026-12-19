@@ -91,6 +91,8 @@ import com.nuvio.app.features.livetv.model.ChannelGroup
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.data.CatchupUrlBuilder
 import com.nuvio.app.features.livetv.model.LiveChannel
+import com.nuvio.app.features.livetv.model.GuideQuality
+import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.model.GuideCoverage
 import com.nuvio.app.features.livetv.model.GuideCoverageFilter
@@ -542,8 +544,13 @@ fun LiveTvGuideScreen(
                 val provider = programs[channel.key].orEmpty()
                 val event = scheduledPrograms[channel.key]?.takeIf { channel.key in cachedPrograms && it.stopMs > now }
                 val display = remember(channel, provider, event) { EventGuidePrograms.merge(channel, provider, event) }
+                val quality = if (settings.showQualityBadges) {
+                    val measured = GuideQuality.lastPlayed(channel, userState.channelQuality)
+                    remember(channel, measured) { GuideQuality.badge(channel, measured) }
+                } else null
                 GuideRow(
                     channel = channel,
+                    quality = quality,
                     isFavorite = channel.key in state.favoriteKeys,
                     programs = display,
                 loaded = channel.key in cachedPrograms,
@@ -601,6 +608,7 @@ private fun NowLine(gridStart: Long, now: Long, pxPerMs: () -> Float, height: Dp
 @Composable
 private fun GuideRow(
     channel: LiveChannel,
+    quality: String?,
     isFavorite: Boolean,
     programs: List<EpgProgram>,
     loaded: Boolean,
@@ -623,6 +631,8 @@ private fun GuideRow(
     Row(modifier = Modifier.fillMaxWidth().height(rowHeight)) {
         GuideChannelTile(
             channel = channel,
+            settings = settings,
+            quality = quality,
             isFavorite = isFavorite,
             onPlay = onPlay,
             modifier = Modifier.width(ChannelColumnWidth).fillMaxHeight().padding(start = NuvioTokens.Space.s8, end = NuvioTokens.Space.s6),
@@ -738,9 +748,15 @@ private fun GuideRow(
 
 /** The channel's tile in the guide: logo, name and number, as the Channel Display settings say. */
 @Composable
-private fun GuideChannelTile(channel: LiveChannel, isFavorite: Boolean, onPlay: () -> Unit, modifier: Modifier = Modifier) {
+private fun GuideChannelTile(
+    channel: LiveChannel,
+    settings: LiveTvSettings,
+    quality: String?,
+    isFavorite: Boolean,
+    onPlay: () -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val tokens = MaterialTheme.nuvio
-    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val showLogo = settings.phoneChannelLogos
     val showName = settings.phoneChannelNames
     val showNumber = settings.phoneChannelNumbers
@@ -753,6 +769,7 @@ private fun GuideChannelTile(channel: LiveChannel, isFavorite: Boolean, onPlay: 
                 .background(tokens.colors.surface)
                 .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
                 .clickable(onClick = onPlay)
+                .padding(top = if (!showLogo && quality != null) NuvioTokens.Space.s12 else 0.dp)
                 .padding(NuvioTokens.Space.s3),
             horizontalAlignment = Alignment.CenterHorizontally,
             verticalArrangement = Arrangement.Center,
@@ -791,6 +808,18 @@ private fun GuideChannelTile(channel: LiveChannel, isFavorite: Boolean, onPlay: 
                     }
                 }
             }
+        }
+        if (quality != null) {
+            Text(
+                quality,
+                modifier = Modifier.align(Alignment.TopStart).padding(NuvioTokens.Space.s3)
+                    .background(Color.Black.copy(alpha = 0.78f), RoundedCornerShape(4.dp))
+                    .padding(horizontal = NuvioTokens.Space.s3),
+                style = MaterialTheme.typography.labelSmall,
+                fontWeight = FontWeight.Bold,
+                color = Color.White,
+                maxLines = 1,
+            )
         }
         // Favorites: a small star on the tile's corner.
         if (isFavorite) {
