@@ -46,6 +46,13 @@ object AndroidAppUpdaterPlatform {
         appContext = context.applicationContext
     }
 
+    // A re-signed Stable APK still has its original AppVersionConfig constants.
+    @Suppress("DEPRECATION")
+    internal fun installedCode(): Int {
+        val context = appContext ?: return 0
+        return context.packageManager.getPackageInfo(context.packageName, 0).versionCode
+    }
+
     fun getSupportedAbis(): List<String> = Build.SUPPORTED_ABIS?.toList().orEmpty()
 
     fun isDebugBuild(): Boolean {
