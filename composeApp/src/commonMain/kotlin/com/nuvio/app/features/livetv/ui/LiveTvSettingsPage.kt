@@ -1118,6 +1118,28 @@ internal fun LiveTvSettingsBody(
                     onCheckedChange = { on -> update { it.copy(rememberLastGroup = on) } },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
+                if (com.nuvio.app.features.livetv.multiview.isMultiviewSupported) {
+                    SettingsSwitchRow(
+                        title = "Preview Home channels on long press",
+                        description = "Hold a channel to preview it. With this off, use Preview channel in its menu.",
+                        checked = settings.previewHomeChannels,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(previewHomeChannels = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = "Start Home previews muted",
+                        description = "You can change the sound in the preview.",
+                        checked = settings.muteHomePreview,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(muteHomePreview = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    HomePreviewDuration(settings.homePreviewMinutes) { minutes ->
+                        update { it.copy(homePreviewMinutes = minutes) }
+                    }
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
                 if (MediaPages.videosAvailable) {
                     SettingsSwitchRow(
                         title = stringResource(Res.string.mobile_videos_enabled),
@@ -3508,4 +3530,13 @@ private fun SportsAutoplayMode.hintResource(): StringResource = when (this) {
     SportsAutoplayMode.OFF -> Res.string.livetv_sports_autoplay_off_hint
     SportsAutoplayMode.IMMEDIATE -> Res.string.livetv_sports_autoplay_immediate_hint
     SportsAutoplayMode.CHECK -> Res.string.livetv_sports_autoplay_check_hint
+}
+
+@androidx.compose.runtime.Composable
+private fun HomePreviewDuration(minutes: Int, set: (Int) -> Unit) {
+    androidx.compose.material3.TextButton(onClick = {
+        set(when (minutes) { 0 -> 1; 1 -> 5; 5 -> 10; 10 -> 15; 15 -> 30; else -> 0 })
+    }) {
+        androidx.compose.material3.Text(if (minutes > 0) "Stop Home previews after $minutes min" else "Home previews · No timer")
+    }
 }

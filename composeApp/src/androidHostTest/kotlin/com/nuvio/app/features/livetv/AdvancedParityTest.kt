@@ -52,6 +52,20 @@ class AdvancedParityTest {
         assertTrue(eligible(600_000, 240_000))
     }
 
+    @Test fun panelOnlyOpensVisibleShortcutsAndPreservesDisabledOnes() {
+        val settings = LiveTvSettings(panelRowLists = "1|hidden\n1|news\n1|news\n0|films\n1|sports",
+            panelRowLast = "sports", panelRowOpens = "last")
+        val allowed = setOf("news", "sports", "films")
+        assertEquals(listOf("news", "sports"), com.nuvio.app.features.livetv.model.panelShortcuts(settings, allowed))
+        assertEquals("sports", com.nuvio.app.features.livetv.model.openingShortcut(settings, allowed))
+        assertEquals("news", com.nuvio.app.features.livetv.model.openingShortcut(settings.copy(panelRowOpens = "first"), allowed))
+        assertEquals("news", com.nuvio.app.features.livetv.model.openingShortcut(settings, setOf("news")))
+        val lists = com.nuvio.app.features.livetv.model.PanelRowLists
+        val disabled = lists.setShown(settings, false)
+        assertNull(com.nuvio.app.features.livetv.model.openingShortcut(disabled, allowed))
+        assertEquals(lists.parse(settings), lists.parse(lists.setShown(disabled, true)))
+    }
+
     @Test fun defaultsRespectOriginAndAvailability() {
         val settings = LiveTvSettings(showInSidebar = true, onDemandEnabled = true, searchStartGuide = "catalog",
             searchStartOnDemand = "live", searchOrder = "catalog,ondemand,live")

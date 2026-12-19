@@ -271,6 +271,13 @@ internal object LiveTvKeys {
     const val guideBackdrop = "guide_backdrop"
     const val recentInPanel = "recent_in_panel"
     const val panelRow = "panel_row"
+    const val panelRowLists = "panel_row_lists"
+    const val panelRowLast = "panel_row_last"
+    const val panelRowOpens = "panel_row_opens"
+    const val overlayKeepOpen = "overlay_keep_open"
+    const val previewHomeChannels = "preview_home_channels"
+    const val muteHomePreview = "mute_home_preview"
+    const val homePreviewMinutes = "home_preview_minutes"
     const val channelSurf = "channel_surf"
     const val barHidden = "bar_hidden"
     const val guideInfoHidden = "guide_info_hidden"
@@ -1498,6 +1505,13 @@ internal open class LiveTvPreferencesStore {
             recentInPanel = p.bool(LiveTvKeys.recentInPanel) ?: d.recentInPanel,
             // Before the choice existed it was an on / off switch for Recent.
             panelRow = p.str(LiveTvKeys.panelRow) ?: if (p.bool(LiveTvKeys.recentInPanel) == false) "OFF" else d.panelRow,
+            panelRowLists = p.str(LiveTvKeys.panelRowLists) ?: d.panelRowLists,
+            panelRowLast = p.str(LiveTvKeys.panelRowLast) ?: d.panelRowLast,
+            panelRowOpens = p.str(LiveTvKeys.panelRowOpens) ?: d.panelRowOpens,
+            overlayKeepOpen = p.bool(LiveTvKeys.overlayKeepOpen) ?: d.overlayKeepOpen,
+            previewHomeChannels = p.bool(LiveTvKeys.previewHomeChannels) ?: d.previewHomeChannels,
+            muteHomePreview = p.bool(LiveTvKeys.muteHomePreview) ?: d.muteHomePreview,
+            homePreviewMinutes = p.int(LiveTvKeys.homePreviewMinutes) ?: d.homePreviewMinutes,
             channelSurf = p.bool(LiveTvKeys.channelSurf) ?: d.channelSurf,
             barHidden = p.str(LiveTvKeys.barHidden) ?: d.barHidden,
             guideInfoHidden = p.str(LiveTvKeys.guideInfoHidden) ?: d.guideInfoHidden,
@@ -1904,6 +1918,13 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.guideBackdrop] = s.guideBackdrop
         p[LiveTvKeys.recentInPanel] = s.recentInPanel
         p[LiveTvKeys.panelRow] = s.panelRow
+        p[LiveTvKeys.panelRowLists] = s.panelRowLists
+        p[LiveTvKeys.panelRowLast] = s.panelRowLast
+        p[LiveTvKeys.panelRowOpens] = s.panelRowOpens
+        p[LiveTvKeys.overlayKeepOpen] = s.overlayKeepOpen
+        p[LiveTvKeys.previewHomeChannels] = s.previewHomeChannels
+        p[LiveTvKeys.muteHomePreview] = s.muteHomePreview
+        p[LiveTvKeys.homePreviewMinutes] = s.homePreviewMinutes
         p[LiveTvKeys.channelSurf] = s.channelSurf
         p[LiveTvKeys.barHidden] = s.barHidden
         p[LiveTvKeys.guideInfoHidden] = s.guideInfoHidden

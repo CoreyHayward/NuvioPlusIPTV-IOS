@@ -716,6 +716,13 @@ data class LiveTvSettings(
     val recentInPanel: Boolean = true,
     /** The row at the bottom of the full info panel: "RECENT", "FAVORITES" or "OFF". */
     val panelRow: String = "RECENT",
+    val panelRowLists: String = "",
+    val panelRowLast: String = "",
+    val panelRowOpens: String = "last",
+    val overlayKeepOpen: Boolean = true,
+    val previewHomeChannels: Boolean = false,
+    val muteHomePreview: Boolean = true,
+    val homePreviewMinutes: Int = 0,
     /** Channel surfing: Up / Down show other channels on the info bar; OK switches. */
     val channelSurf: Boolean = false,
     /** Parts of the full-screen bar switched off (⚙ → Play bar layout), comma separated. */
