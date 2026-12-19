@@ -49,3 +49,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Fixed the test build not building after the translations and Nuvio update (no changes to what you see)
 - bArKEr's fixes: episodes with only a date stay "upcoming" until midnight where you are (no "New Episode" the night before). Sync change: the "sync this" switches in Profiles & Sync now apply to your whole account, and a replaced OpenVPN profile now reaches your other devices (test with two devices).
 - Seek thumbnails now work for downloads saved in a folder you picked, and for downloads whose names have special characters (like # or brackets). Test: play such a download and move through it.
+- Opening the app: the animated Nuvio intro now stays on its last frame (with the loading spinner) until the app is ready, then fades straight into it. The old "Nuvio + IPTV" loading screen no longer shows up after the animation. Test: open the app from closed.
