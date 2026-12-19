@@ -123,6 +123,7 @@ internal fun LiveTvSearchRow(
 ) {
     val list by LiveTvViewState.list.collectAsStateWithLifecycle()
     val programs by LiveTvRepository.programs.collectAsStateWithLifecycle()
+    val revision by LiveTvRepository.guideGeneration.collectAsStateWithLifecycle()
     var hits by remember { mutableStateOf(emptyList<LiveSearchHit>()) }
 
     LaunchedEffect(query) {
@@ -132,12 +133,35 @@ internal fun LiveTvSearchRow(
         }
         LiveTvRepository.ensureLoaded()
     }
-    LaunchedEffect(query, list.visible, programs) {
+    LaunchedEffect(query, list.visible, programs, revision) {
         if (query.trim().length < 2) return@LaunchedEffect
         delay(300)
-        hits = liveTvSearchHits(list.visible, programs, query, LiveTvClock.nowMs())
+        val now = LiveTvClock.nowMs()
+        hits = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
+            val visible = list.visible
+            if (!com.nuvio.app.features.livetv.data.GuideDemand.compact || programs.isNotEmpty()) {
+                return@withContext liveTvSearchHits(visible, programs, query, now)
+            }
+            // Preserve channel-first ranking and two-character searches. Never retain an entire
+            // guide for a search. Stop paging as soon as the same result limit has been reached.
+            val named = LiveTvViewState.search(visible, query.trim()).distinctBy { it.key }.take(MAX_HITS)
+            val active = LiveTvRepository.displayedNowNext(named.map { it.key }, now)
+            val out = named.map { LiveSearchHit(it, active[it.key]?.now, active[it.key]?.now != null) }.toMutableList()
+            val seen = named.mapTo(HashSet()) { it.key }
+            if (out.size < MAX_HITS) {
+                for (batch in visible.asSequence().filterNot { it.key in seen }.chunked(96)) {
+                    val guide = LiveTvRepository.programsIn(batch.map { it.key }, now, now + AHEAD_MS)
+                    for (item in liveTvSearchHits(batch, guide, query, now)) {
+                        if (seen.add(item.channel.key)) out += item
+                        if (out.size == MAX_HITS) return@withContext out
+                    }
+                }
+            }
+            out
+        }
     }
     if (hits.isEmpty() || query.trim().length < 2) return
+    val layout = LiveTvPreferences.settings.collectAsStateWithLifecycle().value.searchResultsView
 
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
@@ -146,38 +170,50 @@ internal fun LiveTvSearchRow(
             fontWeight = FontWeight.SemiBold,
             modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
         )
-        LazyRow(
+        if (layout == "list") {
+            androidx.compose.foundation.lazy.LazyColumn(
+                Modifier.height(240.dp), contentPadding = PaddingValues(horizontal = 16.dp)
+            ) {
+                items(hits, key = { it.channel.key }) { hit ->
+                    androidx.compose.material3.ListItem(
+                        headlineContent = { Text(hit.channel.name) },
+                        supportingContent = { Text(hit.program?.title?.let { localizedGuideTitle(it) }.orEmpty()) },
+                        modifier = Modifier.clickable { LiveTvDeepLinks.handle(LiveTvDeepLinks.channelUrl(hit.channel.key)) }
+                    )
+                }
+            }
+        } else LazyRow(
             contentPadding = PaddingValues(horizontal = 16.dp),
             horizontalArrangement = Arrangement.spacedBy(10.dp),
         ) {
             items(hits, key = { it.channel.key }) { hit ->
-                LiveSearchCard(hit)
+                LiveSearchCard(hit, layout == "posters")
             }
         }
     }
 }
 
 @Composable
-private fun LiveSearchCard(hit: LiveSearchHit) {
+private fun LiveSearchCard(hit: LiveSearchHit, poster: Boolean) {
     val now = LiveTvClock.nowMs()
     val p = hit.program
     val image = p?.icon ?: hit.channel.logo
     Column(
         modifier = Modifier
-            .width(200.dp)
+            .width(if (poster) 130.dp else 200.dp)
             .clip(RoundedCornerShape(10.dp))
             .background(MaterialTheme.colorScheme.surfaceVariant)
             .clickable { LiveTvDeepLinks.handle(LiveTvDeepLinks.channelUrl(hit.channel.key)) },
     ) {
         Box(
-            modifier = Modifier.fillMaxWidth().height(112.dp).background(MaterialTheme.colorScheme.surface),
+            modifier = Modifier.fillMaxWidth().height(if (poster) 188.dp else 112.dp).background(MaterialTheme.colorScheme.surface),
         ) {
             if (image != null) {
                 AsyncImage(
                     model = image,
                     contentDescription = null,
                     contentScale = if (p?.icon != null) ContentScale.Crop else ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().height(112.dp).padding(if (p?.icon != null) 0.dp else 16.dp),
+                    modifier = Modifier.fillMaxWidth().height(if (poster) 188.dp else 112.dp).padding(if (p?.icon != null) 0.dp else 16.dp),
                 )
             }
             Text(
@@ -327,7 +363,17 @@ internal fun OnDemandSearchRows(
                         style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold,
                         modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
                     )
-                    LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
+                    if (settings.searchResultsView == "list") {
+                        androidx.compose.foundation.lazy.LazyColumn(Modifier.height(240.dp)) {
+                            items(items, key = { it.uid }) { item ->
+                                androidx.compose.material3.ListItem(
+                                    headlineContent = { Text(item.displayTitle) },
+                                    supportingContent = { Text(item.year?.toString().orEmpty()) },
+                                    modifier = Modifier.clickable { if (admitted()) selected = item },
+                                )
+                            }
+                        }
+                    } else LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp),
                         modifier = Modifier.padding(bottom = 12.dp)) {
                         items(items, key = { it.uid }) { item ->
                             val match = rememberVodMatch(item)

@@ -595,6 +595,9 @@ data class LiveTvSettings(
     val onDemandAutoPlay: Boolean = false,
     /** The order of Nuvio's search results: "live", "ondemand" and "catalog", comma separated. */
     val searchOrder: String = "live,ondemand,catalog",
+    val searchStartGuide: String = "",
+    val searchStartOnDemand: String = "",
+    val searchResultsView: String = "cards",
     /** OK on a channel in search plays it behind the results first (OK again: full screen). */
     val searchPreview: Boolean = true,
     /** On Demand posters from your own addons (off = the provider's images only). */

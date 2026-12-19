@@ -840,7 +840,8 @@ internal object LiveTvRepository {
                 val g0 = LiveTvClock.nowMs()
                 loadGuideWindow()
                 _autoMatches.value = withContext(Dispatchers.Default) { EpgStore.autoMatches() }
-                REPORT.add("Stored guide used: ${_programs.value.size} channels with listings in ${LiveTvClock.nowMs() - g0} ms")
+                if (GuideDemand.compact) REPORT.add("Stored guide ready for on-demand display")
+                else REPORT.add("Stored guide used: ${_programs.value.size} channels with listings in ${LiveTvClock.nowMs() - g0} ms")
             } else if (_channels.value.isNotEmpty() && targets.any { LiveTvFiles.exists(LiveTvDirs.EPG, epgFile(it.fileId)) }) {
                 REPORT.add(if (stored == null) "No stored guide yet" else "Stored guide out of date (a playlist, guide or guide setting changed since)")
                 if (stored != null) {
@@ -1741,7 +1742,7 @@ internal object LiveTvRepository {
 
     private suspend fun loadGuideWindow() = withContext(Dispatchers.Default) {
         val (from, to) = defaultWindow()
-        _programs.value = EpgStore.range(from, to, light = true)
+        _programs.value = if (GuideDemand.compact) emptyMap() else EpgStore.range(from, to, light = true)
         _guideGeneration.value++
     }
 
@@ -2077,7 +2078,7 @@ internal object LiveTvRepository {
             runCatching { LiveTvFiles.delete(LiveTvDirs.STATE, GUIDE_COLLAPSE_FILE) }
         }
         setStatus(loading = true, message = getString(Res.string.livetv_repository_storing_guide))
-        runCatching { EpgStore.replaceAll(guideFingerprint(settings, targets), programs, auto) }
+        val storedGuide = runCatching { EpgStore.replaceAll(guideFingerprint(settings, targets), programs, auto) }
             .onFailure {
                 REPORT.add("Guide couldn't be stored (${it.message?.take(120) ?: it::class.simpleName}): the stored guide stays as it was until the next update")
                 // Storage full: say so (a failure always gets its own message), and keep the guide from before.
@@ -2089,6 +2090,13 @@ internal object LiveTvRepository {
         // (A picker opened during the update reads its own lists, see ensureSourceLists.)
         if (keepLists && listsWanted > 0) _epgSources.value = sourceLists
         val (from, to) = defaultWindow(now)
+        if (GuideDemand.compact && storedGuide.isSuccess) {
+            // SQLite now owns the revision. Do not build a second all-channel display window.
+            _programs.value = emptyMap()
+            _guideGeneration.value++
+            REPORT.add("Guide stored for on-demand display: ${programs.size} channels")
+            return@withContext
+        }
         val copies = GuideWindowCopies(from, to)
         val window = HashMap<String, List<EpgProgram>>(best.size)
         best.forEach { (key, c) ->
@@ -2234,6 +2242,17 @@ internal object LiveTvRepository {
     }
 
     // ---------------------------------------------------------------- guide reads
+
+    /** Read only the requesting surface's channels, preserving original and copied spot keys. */
+    suspend fun displayedNowNext(keys: Collection<String>, nowMs: Long = LiveTvClock.nowMs()): Map<String, NowNext> {
+        if (!GuideDemand.compact || _programs.value.isNotEmpty()) return nowNext(keys, nowMs)
+        if (keys.isEmpty()) return emptyMap()
+        return withContext(Dispatchers.Default) {
+            val aliases = keys.associateWith { guideKeyFor(it) }
+            val rows = EpgStore.nowNext(aliases.values.toSet(), nowMs)
+            buildMap { aliases.forEach { (key, base) -> rows[base]?.let { put(key, it) } } }
+        }
+    }
 
     /** What's on now and next for each channel, from the hours kept in memory. */
     fun nowNext(keys: Collection<String>, nowMs: Long = LiveTvClock.nowMs()): Map<String, NowNext> {

@@ -39,6 +39,11 @@ internal object LiveTvPreferencesAndroid {
         LiveTvFiles.initialize(context)
         // The DNS setting, before any Live TV request.
         com.nuvio.app.features.livetv.data.ForkDns.init(context)
+        val manager = context.getSystemService(android.app.ActivityManager::class.java)
+        val ram = android.app.ActivityManager.MemoryInfo().also { manager?.getMemoryInfo(it) }
+        com.nuvio.app.features.livetv.data.GuideDemand.configure(
+            manager?.isLowRamDevice == true, ram.totalMem, Runtime.getRuntime().maxMemory()
+        )
         EpgStore.initialize(context)
         OnDemandStore.initialize(context)
         RecordingPlatform.initialize(context)

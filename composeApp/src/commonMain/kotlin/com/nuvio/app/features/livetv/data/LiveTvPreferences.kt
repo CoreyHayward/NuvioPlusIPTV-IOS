@@ -183,6 +183,9 @@ internal object LiveTvKeys {
     const val onDemandStreamsPosition = "on_demand_streams_position"
     const val onDemandAutoPlay = "on_demand_auto_play"
     const val searchOrder = "search_order"
+    const val searchResultsView = "search_results_view"
+    const val searchStartOnDemand = "search_start_on_demand"
+    const val searchStartGuide = "search_start_guide"
     const val searchPreview = "search_preview"
     const val onDemandAddonPosters = "on_demand_addon_posters"
     const val groupPlaylistHeadings = "group_playlist_headings"
@@ -1418,6 +1421,9 @@ internal open class LiveTvPreferencesStore {
             onDemandStreamsPosition = p.str(LiveTvKeys.onDemandStreamsPosition) ?: d.onDemandStreamsPosition,
             onDemandAutoPlay = p.bool(LiveTvKeys.onDemandAutoPlay) ?: d.onDemandAutoPlay,
             searchOrder = p.str(LiveTvKeys.searchOrder) ?: d.searchOrder,
+            searchResultsView = p.str(LiveTvKeys.searchResultsView) ?: d.searchResultsView,
+            searchStartOnDemand = p.str(LiveTvKeys.searchStartOnDemand) ?: d.searchStartOnDemand,
+            searchStartGuide = p.str(LiveTvKeys.searchStartGuide) ?: d.searchStartGuide,
             searchPreview = p.bool(LiveTvKeys.searchPreview) ?: d.searchPreview,
             onDemandAddonPosters = p.bool(LiveTvKeys.onDemandAddonPosters) ?: d.onDemandAddonPosters,
             groupPlaylistHeadings = p.bool(LiveTvKeys.groupPlaylistHeadings) ?: d.groupPlaylistHeadings,
@@ -1820,6 +1826,9 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.onDemandStreamsPosition] = s.onDemandStreamsPosition
         p[LiveTvKeys.onDemandAutoPlay] = s.onDemandAutoPlay
         p[LiveTvKeys.searchOrder] = s.searchOrder
+        p[LiveTvKeys.searchResultsView] = s.searchResultsView
+        p[LiveTvKeys.searchStartOnDemand] = s.searchStartOnDemand
+        p[LiveTvKeys.searchStartGuide] = s.searchStartGuide
         p[LiveTvKeys.searchPreview] = s.searchPreview
         p[LiveTvKeys.onDemandAddonPosters] = s.onDemandAddonPosters
         p[LiveTvKeys.groupPlaylistHeadings] = s.groupPlaylistHeadings

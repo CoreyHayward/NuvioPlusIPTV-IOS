@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -58,6 +59,22 @@ internal fun LiveTvSearchOptionsDialog(onDismiss: () -> Unit) {
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.livetv_search_options),
         modifier = Modifier.heightIn(max = 640.dp)) {
         Column(Modifier.weight(1f, fill = false).verticalScroll(rememberScrollState())) {
+            val choices = listOf("" to "Use switches", "everything" to "Everything") +
+                buildList {
+                    if (settings.showInSidebar) add("live" to "Live TV")
+                    if (settings.onDemandEnabled) add("ondemand" to "On demand")
+                    add("catalog" to "Catalog")
+                }
+            SearchChoices("Start from guide", choices, settings.searchStartGuide) { value ->
+                LiveTvPreferences.updateSettings { it.copy(searchStartGuide = value) }
+            }
+            SearchChoices("Start from on demand", choices, settings.searchStartOnDemand) { value ->
+                LiveTvPreferences.updateSettings { it.copy(searchStartOnDemand = value) }
+            }
+            SearchChoices("IPTV results", listOf("cards" to "Cards", "posters" to "Posters", "list" to "List"),
+                settings.searchResultsView) { value ->
+                LiveTvPreferences.updateSettings { it.copy(searchResultsView = value) }
+            }
             Text(stringResource(Res.string.livetv_search_from_guide), style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(NuvioTokens.Space.s16))
             SettingsGroup(isTablet = false) {
@@ -96,5 +113,16 @@ internal fun LiveTvSearchOptionsDialog(onDismiss: () -> Unit) {
             }
         }
         DialogButtons { DialogButton(text = stringResource(Res.string.action_done), onClick = onDismiss) }
+    }
+}
+
+
+@Composable
+private fun SearchChoices(title: String, choices: List<Pair<String, String>>, value: String, set: (String) -> Unit) {
+    Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+        choices.forEach { (wire, label) ->
+            androidx.compose.material3.FilterChip(value == wire, { set(wire) }, { Text(label) }, Modifier.padding(end = 6.dp))
+        }
     }
 }

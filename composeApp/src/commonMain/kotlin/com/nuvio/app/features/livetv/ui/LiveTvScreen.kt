@@ -216,7 +216,7 @@ fun LiveTvScreen(
         LiveTvViewState.list
     }.collectAsStateWithLifecycle()
     val status by LiveTvRepository.status.collectAsStateWithLifecycle()
-    val programs by LiveTvRepository.programs.collectAsStateWithLifecycle()
+    val generation by LiveTvRepository.guideGeneration.collectAsStateWithLifecycle()
     val now by produceState(LiveTvClock.nowMs()) {
         while (true) {
             value = LiveTvClock.nowMs()
@@ -267,9 +267,6 @@ fun LiveTvScreen(
     }
     val searchResults by remember(state.visible, query, playlistId) {
         derivedStateOf { LiveTvViewState.search(state.visible.filter { playlistId == null || it.sourceId == playlistId }, query) }
-    }
-    val nowNext: Map<String, NowNext> = remember(programs, now) {
-        LiveTvRepository.nowNext(programs.keys, now)
     }
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
@@ -390,7 +387,8 @@ fun LiveTvScreen(
                             }
                             items(searchResults.size, key = { "s:" + searchResults[it].key }) { i ->
                                 val c = searchResults[i]
-                                ChannelRow(c, nowNext[c.key], now, c.key in state.favoriteKeys, onClick = { onPlayChannel(c, nowNext[c.key]?.now?.title) }, onLongClick = {
+                                val listing = visibleListing(c.key, now, generation)
+                                ChannelRow(c, listing, now, c.key in state.favoriteKeys, onClick = { onPlayChannel(c, listing?.now?.title) }, onLongClick = {
                                     haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetChannelGroupId = c.groupId; sheetChannel = c
                                 })
                             }
@@ -429,10 +427,11 @@ fun LiveTvScreen(
                     if (!isCollapsed) {
                         items(section.channels.size, key = { "$id/" + section.channels[it].key }) { i ->
                             val c = section.channels[i]
-                            ChannelRow(c, nowNext[c.key], now, c.key in state.favoriteKeys, onClick = {
+                            val listing = visibleListing(c.key, now, generation)
+                            ChannelRow(c, listing, now, c.key in state.favoriteKeys, onClick = {
                                 LiveTvListMemory.expanded = expanded.value + id
                                 LiveTvListMemory.saveScroll(listState.firstVisibleItemIndex, listState.firstVisibleItemScrollOffset)
-                                onPlayChannel(c, nowNext[c.key]?.now?.title)
+                                onPlayChannel(c, listing?.now?.title)
                             }, onLongClick = {
                                 haptics.performHapticFeedback(HapticFeedbackType.LongPress); sheetChannelGroupId = id; sheetChannel = c
                             }, modifier = Modifier.padding(start = NuvioTokens.Space.s12))
@@ -476,14 +475,15 @@ fun LiveTvScreen(
     }
 
     sheetChannel?.let { channel ->
+        val listing = visibleListing(channel.key, now, generation)
         ChannelActionsSheet(
             channel = channel,
             isFavorite = channel.key in state.favoriteKeys,
             customGroups = state.customGroups,
             currentGroupId = sheetChannelGroupId,
             onDismiss = { sheetChannel = null },
-            onPlay = { onPlayChannel(channel, nowNext[channel.key]?.now?.title) },
-            onWatchFromStart = nowNext[channel.key]?.now
+            onPlay = { onPlayChannel(channel, listing?.now?.title) },
+            onWatchFromStart = listing?.now
                 ?.takeIf { LiveTvCatchup.canWatchFromStart(channel, it, now) }
                 ?.let { program -> { onPlayCatchup(channel, program) } },
             extraRows = { close ->
@@ -924,5 +924,18 @@ private fun HeaderButton(a: HeaderAction, modifier: Modifier = Modifier) {
     ) {
         Icon(if (a.showClose) Icons.Rounded.Close else a.icon, contentDescription = a.label, tint = a.tint, modifier = Modifier.size(24.dp))
         Text(a.short, style = MaterialTheme.typography.labelSmall.copy(fontSize = 11.sp), color = if (a.tint == tokens.colors.textPrimary) tokens.colors.textSecondary else a.tint, maxLines = 1, softWrap = false, overflow = TextOverflow.Clip)
+    }
+}
+
+
+/** A lazy-list item is the owner. Scrolling away cancels a pending read and releases its two rows. */
+@Composable
+internal fun visibleListing(channel: String, now: Long, generation: Int): NowNext? {
+    val owner by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    return androidx.compose.runtime.key(owner, channel, generation) {
+        val entry by produceState<NowNext?>(null, now) {
+            value = LiveTvRepository.displayedNowNext(listOf(channel), now)[channel]
+        }
+        entry
     }
 }

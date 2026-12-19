@@ -142,7 +142,7 @@ internal fun LiveTvPlayerOverlay(
 ) {
     val tokens = MaterialTheme.nuvio
     val state by remember { LiveTvRepository.ensureLoaded(); LiveTvViewState.list }.collectAsStateWithLifecycle()
-    val programs by LiveTvRepository.programs.collectAsStateWithLifecycle()
+    val generation by LiveTvRepository.guideGeneration.collectAsStateWithLifecycle()
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
     val now by produceState(LiveTvClock.nowMs()) {
@@ -168,7 +168,23 @@ internal fun LiveTvPlayerOverlay(
         ?: sections.firstOrNull { s -> s.channels.any { it.key == currentKey } }
         ?: sections.firstOrNull()
 
-    fun nowTitle(c: LiveChannel): String? = programs[c.key]?.firstOrNull { it.startMs <= now && it.stopMs > now }?.title
+    val adjacent = remember(section, currentKey, banner) {
+        val channels = section?.channels.orEmpty()
+        val index = channels.indexOfFirst { it.key == currentKey }
+        buildSet {
+            currentKey?.let { add(it) }
+            banner?.let { add(it.key) }
+            if (channels.isNotEmpty()) {
+                add(channels[(index + 1) % channels.size].key)
+                add(channels[(index - 1 + channels.size).coerceAtLeast(0) % channels.size].key)
+            }
+        }
+    }
+    val nearby by produceState(emptyMap<String, String>(), adjacent, now, generation) {
+        value = LiveTvRepository.displayedNowNext(adjacent, now)
+            .mapNotNull { (key, entry) -> entry.now?.title?.let { key to it } }.toMap()
+    }
+    fun nowTitle(c: LiveChannel): String? = nearby[c.key]
 
     // Backups: other channels showing the game on now (yours, then your sports addons' streams),
     // then the same channel from your other playlists.
@@ -458,7 +474,7 @@ internal fun LiveTvPlayerOverlay(
                         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
                     ) {
                         items(channels, key = { it.key }) { c ->
-                            val nn = programs[c.key]?.let { list -> list.firstOrNull { it.startMs <= now && it.stopMs > now } }
+                            val nn = visibleListing(c.key, now, generation)?.now
                             PanelChannelRow(c, nn, now, playing = c.key == currentKey) { onSwitch(c, nn?.title) }
                         }
                     }
