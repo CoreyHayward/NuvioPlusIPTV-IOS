@@ -307,8 +307,16 @@ internal fun LiveTvPlayerOverlay(
 
         if (enabled && controlsVisible && !panelOpen && goalNote == null &&
             sportsSettings.showInSidebar && sportsSettings.scoreOnInfoBar && sportsSettings.cornerCard != false) {
-            val cards by SportsLive.cardByChannel.collectAsStateWithLifecycle()
-            currentKey?.let { cards[it] }?.let { game ->
+            val picked by SportsLive.picked.collectAsStateWithLifecycle()
+            // Backup candidates can include a likely network or a fixture about to start.
+            // Only identify the currently playing game from a pick or unambiguous evidence.
+            val playing = remember(currentKey, picked, sportsEvents, sportsMatches, now / 1000) {
+                val id = com.nuvio.app.features.livetv.sports.playingEventId(
+                    currentKey, sportsEvents, sportsMatches, now, picked?.takeIf { it.first == currentKey }?.second,
+                )
+                if (id == null) null else sportsEvents.firstOrNull { it.id == id }
+            }
+            playing?.let { game ->
                 com.nuvio.app.features.livetv.ui.sports.ScoreBadge(
                     game, sportsSettings.hideScores,
                     Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
