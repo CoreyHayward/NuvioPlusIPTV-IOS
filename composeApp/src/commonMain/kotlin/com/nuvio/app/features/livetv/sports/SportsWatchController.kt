@@ -78,7 +78,7 @@ internal class SportsWatchController(private val profileId: Int?) {
         }, unlocked)
     }
 
-    private val allowed = combine(LiveTvRepository.displayChannels, repo.matches, permissionRules,
+    private val allowed = combine(LiveTvRepository.allDisplayChannels, repo.matches, permissionRules,
         LiveTvPreferences.activeProfile, ProfileRepository.state) { channels, matches, rules, _, _ ->
         if (!profileIsCurrent()) emptyMap() else SportsWatchPolicy.allowedChannels(channels, matches, rules)
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
@@ -194,13 +194,13 @@ internal class SportsWatchController(private val profileId: Int?) {
     fun overtimeChannel(event: SportsEvent, candidate: LiveChannel, matched: Boolean): LiveChannel? {
         if (!profileIsCurrent()) return null
         val channel = if (candidate.sourceId == SportsAddonSource.SOURCE_ID) candidate
-            else LiveTvRepository.displayChannels.value.firstOrNull { it.key == candidate.key }
+            else LiveTvRepository.allDisplayChannels.value.firstOrNull { it.key == candidate.key }
         return channel?.takeIf { rules().permitsOvertime(event, it, matched) && profileIsCurrent() }
     }
 
     fun seedChannel(key: String?): LiveChannel? {
         if (key == null || !profileIsCurrent()) return null
-        val source = LiveTvRepository.displayChannels.value.firstOrNull { it.key == key }
+        val source = LiveTvRepository.allDisplayChannels.value.firstOrNull { it.key == key }
             ?: repo.matches.value.values.asSequence().flatten().firstOrNull { it.channel.key == key }?.channel
         return source?.let { freshSource(it, rules()) }?.takeIf { profileIsCurrent() }
     }
@@ -219,7 +219,7 @@ internal class SportsWatchController(private val profileId: Int?) {
                 .firstOrNull { it.channel.key == candidate.key }?.channel ?: return null
             return current.takeIf(rules::permitsAddon)
         }
-        return LiveTvRepository.displayChannels.value.firstOrNull { it.key == candidate.key }?.takeIf(rules::permits)
+        return LiveTvRepository.allDisplayChannels.value.firstOrNull { it.key == candidate.key }?.takeIf(rules::permits)
     }
 
     fun close() {

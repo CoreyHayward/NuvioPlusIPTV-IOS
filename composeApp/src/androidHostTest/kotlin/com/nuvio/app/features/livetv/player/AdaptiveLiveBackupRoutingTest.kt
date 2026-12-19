@@ -37,7 +37,7 @@ class AdaptiveLiveBackupRoutingTest {
                 PlaylistSource(it.sourceId, it.sourceName, "https://example.invalid/${it.sourceId}.m3u")
             }
         }
-        justRun { LiveTvPreferences.recordWatched(any(), any()) }
+        justRun { LiveTvPreferences.recordWatched(any(), any(), any()) }
         every { LiveTvRepository.displayChannels } returns inventory
     }
 
@@ -60,6 +60,12 @@ class AdaptiveLiveBackupRoutingTest {
         inventory.value = listOf(primary, locked, alias, broken, first, second)
         assertEquals(second.key, LiveTvPlayback.fallbackFor(first.url)?.channel?.key)
         assertNull(LiveTvPlayback.backupForStalledChannel(second.url, second.key, stillCurrent = { true }))
+    }
+
+    @Test fun sportsOnlyChannelsStayOutOfTheOrdinaryCopiesMenu() {
+        inventory.value = listOf(primary)
+        every { LiveTvRepository.allDisplayChannels } returns MutableStateFlow(listOf(primary, channel("sports")))
+        assertEquals(emptyList<LiveChannel>(), LiveTvPlayback.copiesOf(primary))
     }
 
     @Test fun disabledStaleOrExhaustedBackupDoesNotChangeTheWorkingChannel() = runTest {

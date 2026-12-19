@@ -282,7 +282,7 @@ internal object LiveTvPlayback {
     suspend fun prepare(channel: LiveChannel, profileId: Int, nowTitle: String? = null): Long = withSportsPlaybackHandoff {
         val launch = launchFor(channel, profileId, nowTitle)
         // Adult channels never go in Recently watched.
-        LiveTvPreferences.recordWatched(channel.key, addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
+        LiveTvPreferences.recordWatched(channel.key, sourceId = channel.sourceId, addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
         PlayerLaunchStore.put(launch)
     }
 
@@ -307,7 +307,7 @@ internal object LiveTvPlayback {
         val req = requestFor(channel, refreshAddon = currentKey == channel.key)
         // A sports add-on's stream (from the Backups list) isn't one of your channels: not kept as Recent or last channel.
         if (channel.sourceId != com.nuvio.app.features.livetv.sports.SportsAddonSource.SOURCE_ID)
-            LiveTvPreferences.recordWatched(channel.key, addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
+            LiveTvPreferences.recordWatched(channel.key, sourceId = channel.sourceId, addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
         synchronized(lock) {
             backupTried.clear()
             portalRetried.clear()
@@ -476,7 +476,7 @@ internal object LiveTvPlayback {
             catchups[req.url] = CatchupContext(channel, program, ArrayDeque(links.drop(1)), plan.url,
                 startsAtMs = program.startMs + offsetMs.coerceAtLeast(0), carried = carried)
         }
-        prefs.recordWatched(channel.key)
+        prefs.recordWatched(channel.key, sourceId = channel.sourceId)
         val launch = PlayerLaunch(
             profileId = profileId,
             title = localizedGuideTitleSuspend(program.title),
@@ -654,7 +654,7 @@ internal object LiveTvPlayback {
         val req = requestFor(next)
         synchronized(lock) { playing[req.url] = next; backupTried += next.key }
         currentKey = next.key
-        LiveTvPreferences.recordWatched(next.key, addToRecent = false)
+        LiveTvPreferences.recordWatched(next.key, sourceId = next.sourceId, addToRecent = false)
         return LiveFallback(next, req, switchedFrom = channel)
     }
 
@@ -672,7 +672,7 @@ internal object LiveTvPlayback {
         return request(channel, channel.url)
     }
 
-    private fun prefsRecordWatched(channel: LiveChannel) = LiveTvPreferences.recordWatched(channel.key,
+    private fun prefsRecordWatched(channel: LiveChannel) = LiveTvPreferences.recordWatched(channel.key, sourceId = channel.sourceId,
         addToRecent = !com.nuvio.app.features.livetv.parental.ParentalControls.isAdultChannel(channel))
 
     /** The current feed still works. Resolve a distinct same-channel backup before handing it over. */
@@ -716,7 +716,7 @@ internal object LiveTvPlayback {
                 }
             }
             if (accepted) {
-                LiveTvPreferences.recordWatched(candidate.key, addToRecent = false)
+                LiveTvPreferences.recordWatched(candidate.key, sourceId = candidate.sourceId, addToRecent = false)
                 return LiveFallback(candidate, req, switchedFrom = from)
             }
         }
@@ -795,6 +795,8 @@ internal object LiveTvPlayback {
         return runCatching { gameFailover?.invoke(failed.key, tried) }.getOrNull()?.takeIf { it.key != failed.key && it.key !in tried }
     }
 
+    // Regular channel handoff and the copies menu must not expose Sports-only sources.
+    // Sports event failover uses SportsRepository's separate match list.
     private fun displayIndex(): Map<String, LiveChannel> {
         val list = LiveTvRepository.displayChannels.value
         return synchronized(lock) {

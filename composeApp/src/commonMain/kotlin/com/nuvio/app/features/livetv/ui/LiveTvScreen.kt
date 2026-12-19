@@ -121,6 +121,8 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.emptyFlow
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.mobile_videos_enabled
+import nuvio.composeapp.generated.resources.mobile_music_enabled
 import nuvio.composeapp.generated.resources.livetv_add_playlist
 import nuvio.composeapp.generated.resources.livetv_empty_body
 import nuvio.composeapp.generated.resources.livetv_empty_title
@@ -186,6 +188,13 @@ fun LiveTvScreen(
     }
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    var media by androidx.compose.runtime.saveable.rememberSaveable(profile) { mutableStateOf<String?>(null) }
+    val showVideos = MediaPages.videosAvailable && settings.videosEnabled
+    val showMusic = MediaPages.available && settings.musicEnabled
+    if ((media == "videos" && showVideos) || (media == "music" && showMusic)) {
+        MediaPages.content?.invoke(media == "videos", profile) { media = null }
+    }
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
     val hasOnDemand by OnDemandRepository.hasContent.collectAsStateWithLifecycle()
     val showOnDemand = hasOnDemand || playlists.any { it.enabled && it.importVod }
@@ -311,13 +320,15 @@ fun LiveTvScreen(
                     NuvioScreenHeader(
                         title = stringResource(Res.string.livetv_title),
                         actions = {
-                            if (state.hasSources) {
+                            if (state.hasSources || showMusic || showVideos) {
                                 IconButton(onClick = { overflow = true }) {
-                                    Icon(Icons.Filled.MoreVert, contentDescription = null, tint = tokens.colors.textPrimary)
+                                    Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.livetv_manage_menu), tint = tokens.colors.textPrimary)
                                 }
                                 Menu(expanded = overflow, onDismissRequest = { overflow = false }) {
-                                    MenuItem(text = stringResource(Res.string.livetv_manage_menu), onClick = { overflow = false; onOpenManage() })
-                                    MenuItem(text = stringResource(Res.string.livetv_update_now), onClick = { overflow = false; LiveTvRepository.refreshAll(force = true) })
+                                    if (showVideos) MenuItem(text = stringResource(Res.string.mobile_videos_enabled), onClick = { overflow = false; media = "videos" })
+                                    if (showMusic) MenuItem(text = stringResource(Res.string.mobile_music_enabled), onClick = { overflow = false; media = "music" })
+                                    if (state.hasSources) MenuItem(text = stringResource(Res.string.livetv_manage_menu), onClick = { overflow = false; onOpenManage() })
+                                    if (state.hasSources) MenuItem(text = stringResource(Res.string.livetv_update_now), onClick = { overflow = false; LiveTvRepository.refreshAll(force = true) })
                                 }
                             }
                         },
@@ -541,7 +552,7 @@ private fun GroupCard(
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
     ) {
-        GroupIconBox(group, size = 40.dp)
+        if (settings.groupIcons || group.locked) GroupIconBox(group, size = 40.dp)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
                 Text(
@@ -580,7 +591,7 @@ private fun GroupCard(
                             ChannelLogo(it, width = 30.dp, height = 20.dp, inset = NuvioTokens.Space.s2, radius = NuvioTokens.Radius.xs)
                         }
                     }
-                    Text(
+                    if (settings.showGroupCounts) Text(
                         text = if (group.count == 1) stringResource(Res.string.livetv_group_one_channel) else stringResource(Res.string.livetv_group_channels, group.count),
                         style = MaterialTheme.typography.labelMedium,
                         color = tokens.colors.textMuted,
@@ -623,7 +634,8 @@ private fun PinnedGroupBar(group: ChannelGroup, onClose: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
     ) {
-        GroupIconBox(group, size = 28.dp)
+        val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+        if (settings.groupIcons || group.locked) GroupIconBox(group, size = 28.dp)
         Text(
             text = group.title,
             style = MaterialTheme.typography.titleSmall,
@@ -749,7 +761,7 @@ internal fun ChannelRow(
                             style = MaterialTheme.typography.bodyLarge,
                             color = tokens.colors.textPrimary,
                             fontWeight = FontWeight.Medium,
-                            maxLines = 1,
+                            maxLines = if (settings.twoLineChannelNames) 2 else 1,
                             overflow = TextOverflow.Ellipsis,
                             modifier = Modifier.weight(1f, fill = false),
                         )
@@ -773,7 +785,8 @@ internal fun ChannelRow(
             }
             if (current != null) {
                 Text(
-                    text = localizedGuideTitle(current.title) + (current.episode?.let { "  ·  $it" } ?: ""),
+                    text = (if (settings.showProgramTimes) formatClock(current.startMs) + " – " + formatClock(current.stopMs) + "  " else "") +
+                        localizedGuideTitle(current.title) + (current.episode?.takeIf { settings.showEpisodeNumbers }?.let { "  ·  $it" } ?: ""),
                     style = MaterialTheme.typography.bodyMedium,
                     color = if (showName) tokens.colors.textSecondary else tokens.colors.textPrimary,
                     fontWeight = if (showName) FontWeight.Normal else FontWeight.Medium,

@@ -142,14 +142,22 @@ internal object LiveTvRepository {
 
     /**
      * The channel list with your renames, numbers, group names, the channel name editor and
-     * logo choices applied: what every screen shows.
+     * logo choices applied, including Sports Hub only channels.
      */
-    val displayChannels: StateFlow<List<LiveChannel>> = displayChannelChanges(
+    internal val allDisplayChannels: StateFlow<List<LiveChannel>> = displayChannelChanges(
         _channels, prefs.userState, prefs.settings, _epgLogos,
         prefs.playlists.map { list -> list.filter { it.logoSource == "epg" }.mapTo(HashSet()) { it.id } }.distinctUntilChanged()
     ) { channels, overrides, cleanup, logos, preferEpg ->
-        withPickedLogos(withLogos(named(channels, overrides, cleanup.removals, cleanup.cleanGroups), logos, preferEpg), overrides.channelLogos)
+        withPickedLogos(withLogos(named(channels, overrides, cleanup.removals, cleanup.cleanGroups, cleanup.automatic), logos, preferEpg), overrides.channelLogos)
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** Filtering here keeps the persisted catalogue and the Sports matching order intact. */
+    val displayChannels: StateFlow<List<LiveChannel>> = combine(
+        allDisplayChannels,
+        prefs.playlists.map { sources -> sources.filter { it.sportsOnly }.mapTo(HashSet()) { it.id } }
+            .distinctUntilChanged(),
+    ) { all, excluded -> browsingChannels(all, excluded) }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private var initialized = false
     private var firstCheckDone = false
@@ -2360,11 +2368,12 @@ internal object LiveTvRepository {
 
     // ---------------------------------------------------------------- display names and logos
 
-    private fun named(channels: List<LiveChannel>, user: ChannelDisplayOverrides, nameRemovals: String, cleanGroups: Boolean = false): List<LiveChannel> {
+    private fun named(channels: List<LiveChannel>, user: ChannelDisplayOverrides, nameRemovals: String, cleanGroups: Boolean = false, automatic: Boolean = false): List<LiveChannel> {
         val terms = ChannelNameEditor.terms(nameRemovals)
-        if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty() && user.groupNames.isEmpty() && terms.isEmpty()) return channels
+        if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty() && user.groupNames.isEmpty() && terms.isEmpty() && !automatic) return channels
         val spaced = if (terms.isEmpty()) emptyMap() else channels.groupBy { it.sourceId }.mapValues { (_, list) -> ChannelNameEditor.spacePrefixes(list.map { it.name }, terms) }
-        val currentKeys = channels.mapTo(HashSet()) { it.key }
+        val currentKeys = if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty()) emptySet()
+            else channels.mapTo(HashSet()) { it.key }
         // A copy spot's rename/number belongs to that spot alone: never carried onto the original.
         val namesById = stableIndex(user.channelNames.filterKeys { it !in currentKeys && !ChannelPlacement.isPlacement(it) })
         val numbersById = stableIndex(user.channelNumbers.filterKeys { it !in currentKeys && !ChannelPlacement.isPlacement(it) })
@@ -2376,7 +2385,9 @@ internal object LiveTvRepository {
         return channels.map { c ->
             val id = stableId(c.key)
             val cleaned = if (terms.isEmpty()) null else ChannelNameEditor.clean(c.name, terms, spaced[c.sourceId].orEmpty()).takeIf { it != c.name }
-            val name = user.channelNames[c.key] ?: id?.let { namesById[it] } ?: cleaned ?: c.name
+            val name = user.channelNames[c.key] ?: id?.let { namesById[it] }
+                ?: if (automatic) com.nuvio.app.features.livetv.model.ChannelNameCleaner.clean(cleaned ?: c.name)
+                else cleaned ?: c.name
             val number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number
             val group = user.groupNames[c.groupId] ?: cleanedGroups[c.group]?.ifBlank { null } ?: c.group
             // Only channels that actually change are copied: the rest stay the same objects as
@@ -2563,3 +2574,6 @@ internal object LiveTvRepository {
         return n.filter { it.isLetterOrDigit() }
     }
 }
+
+internal fun browsingChannels(all: List<LiveChannel>, excluded: Set<String>): List<LiveChannel> =
+    if (excluded.isEmpty()) all else all.filterNot { it.sourceId in excluded }

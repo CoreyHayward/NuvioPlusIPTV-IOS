@@ -170,6 +170,41 @@ import nuvio.composeapp.generated.resources.livetv_recording_commercial_auto_des
 import nuvio.composeapp.generated.resources.livetv_recording_commercial_detect_title
 import nuvio.composeapp.generated.resources.livetv_recording_commercial_detect_description
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.mobile_auto_clean
+import nuvio.composeapp.generated.resources.mobile_auto_clean_desc
+import nuvio.composeapp.generated.resources.mobile_clean_terms
+import nuvio.composeapp.generated.resources.mobile_clean_terms_desc
+import nuvio.composeapp.generated.resources.mobile_card_design
+import nuvio.composeapp.generated.resources.mobile_card_design_desc
+import nuvio.composeapp.generated.resources.mobile_sports_restore
+import nuvio.composeapp.generated.resources.mobile_sports_only
+import nuvio.composeapp.generated.resources.mobile_sports_label
+import nuvio.composeapp.generated.resources.mobile_compact_rows
+import nuvio.composeapp.generated.resources.mobile_compact_rows_desc
+import nuvio.composeapp.generated.resources.mobile_detailed_guide_rows
+import nuvio.composeapp.generated.resources.mobile_detailed_guide_rows_desc
+import nuvio.composeapp.generated.resources.mobile_two_line_channel_names
+import nuvio.composeapp.generated.resources.mobile_two_line_channel_names_desc
+import nuvio.composeapp.generated.resources.mobile_show_episode_numbers
+import nuvio.composeapp.generated.resources.mobile_show_episode_numbers_desc
+import nuvio.composeapp.generated.resources.mobile_show_program_times
+import nuvio.composeapp.generated.resources.mobile_show_program_times_desc
+import nuvio.composeapp.generated.resources.mobile_show_group_counts
+import nuvio.composeapp.generated.resources.mobile_show_group_counts_desc
+import nuvio.composeapp.generated.resources.mobile_group_icons
+import nuvio.composeapp.generated.resources.mobile_group_icons_desc
+import nuvio.composeapp.generated.resources.mobile_show_all_channels_group
+import nuvio.composeapp.generated.resources.mobile_show_all_channels_group_desc
+import nuvio.composeapp.generated.resources.mobile_remember_last_group
+import nuvio.composeapp.generated.resources.mobile_remember_last_group_desc
+import nuvio.composeapp.generated.resources.mobile_videos_enabled
+import nuvio.composeapp.generated.resources.mobile_videos_enabled_desc
+import nuvio.composeapp.generated.resources.mobile_music_enabled
+import nuvio.composeapp.generated.resources.mobile_music_enabled_desc
+import nuvio.composeapp.generated.resources.mobile_music_while_browsing
+import nuvio.composeapp.generated.resources.mobile_music_while_browsing_desc
+import nuvio.composeapp.generated.resources.mobile_music_background_play
+import nuvio.composeapp.generated.resources.mobile_music_background_play_desc
 import nuvio.composeapp.generated.resources.livetv_pause_rewind
 import nuvio.composeapp.generated.resources.livetv_pause_rewind_description
 import nuvio.composeapp.generated.resources.livetv_rewind_anytime
@@ -728,6 +763,8 @@ private sealed interface LiveDialog {
     data object ParentalGroups : LiveDialog
     data object Reminders : LiveDialog
     data object ReminderLead : LiveDialog
+    data object CardDesign : LiveDialog
+    data object CleanupTerms : LiveDialog
     data object ScoreDelay : LiveDialog
     data object SportsChannelChecks : LiveDialog
     data object GameAutoplay : LiveDialog
@@ -1010,6 +1047,118 @@ internal fun LiveTvSettingsBody(
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_compact_rows),
+                    description = stringResource(Res.string.mobile_compact_rows_desc),
+                    checked = settings.compactRows,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(compactRows = on, detailedGuideRows = false) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_detailed_guide_rows),
+                    description = stringResource(Res.string.mobile_detailed_guide_rows_desc),
+                    checked = settings.detailedGuideRows,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(detailedGuideRows = on, compactRows = false) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_two_line_channel_names),
+                    description = stringResource(Res.string.mobile_two_line_channel_names_desc),
+                    checked = settings.twoLineChannelNames,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(twoLineChannelNames = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_show_episode_numbers),
+                    description = stringResource(Res.string.mobile_show_episode_numbers_desc),
+                    checked = settings.showEpisodeNumbers,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(showEpisodeNumbers = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_show_program_times),
+                    description = stringResource(Res.string.mobile_show_program_times_desc),
+                    checked = settings.showProgramTimes,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(showProgramTimes = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_show_group_counts),
+                    description = stringResource(Res.string.mobile_show_group_counts_desc),
+                    checked = settings.showGroupCounts,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(showGroupCounts = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_group_icons),
+                    description = stringResource(Res.string.mobile_group_icons_desc),
+                    checked = settings.groupIcons,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(groupIcons = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_show_all_channels_group),
+                    description = stringResource(Res.string.mobile_show_all_channels_group_desc),
+                    checked = settings.showAllChannelsGroup,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(showAllChannelsGroup = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_remember_last_group),
+                    description = stringResource(Res.string.mobile_remember_last_group_desc),
+                    checked = settings.rememberLastGroup,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(rememberLastGroup = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                if (MediaPages.videosAvailable) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.mobile_videos_enabled),
+                        description = stringResource(Res.string.mobile_videos_enabled_desc),
+                        checked = settings.videosEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(videosEnabled = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
+                if (MediaPages.available) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.mobile_music_enabled),
+                        description = stringResource(Res.string.mobile_music_enabled_desc),
+                        checked = settings.musicEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(musicEnabled = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
+                if (MediaPages.available && settings.musicEnabled) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.mobile_music_while_browsing),
+                        description = stringResource(Res.string.mobile_music_while_browsing_desc),
+                        checked = settings.musicWhileBrowsing,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(musicWhileBrowsing = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
+                if (MediaPages.available && settings.musicEnabled) {
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.mobile_music_background_play),
+                        description = stringResource(Res.string.mobile_music_background_play_desc),
+                        checked = settings.musicBackgroundPlay,
+                        isTablet = isTablet,
+                        onCheckedChange = { on -> update { it.copy(musicBackgroundPlay = on) } },
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                }
+                SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_now_line),
                     description = stringResource(Res.string.livetv_now_line_description),
                     checked = settings.showNowLine,
@@ -1025,7 +1174,21 @@ internal fun LiveTvSettingsBody(
                     onCheckedChange = { on -> update { it.copy(use24HourClock = on) } },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
-                // Channel Name Cleanup's words (set on the TV app, synced) taken off group names too.
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.mobile_auto_clean),
+                    description = stringResource(Res.string.mobile_auto_clean_desc),
+                    checked = settings.cleanChannelNames,
+                    isTablet = isTablet,
+                    onCheckedChange = { on -> update { it.copy(cleanChannelNames = on) } },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.mobile_clean_terms),
+                    description = stringResource(Res.string.mobile_clean_terms_desc),
+                    isTablet = isTablet,
+                    onClick = { dialog = LiveDialog.CleanupTerms },
+                )
+                SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_clean_group_names),
                     description = stringResource(Res.string.livetv_clean_group_names_description),
@@ -1339,6 +1502,14 @@ internal fun LiveTvSettingsBody(
                         onClick = { dialog = LiveDialog.SportsChannelChecks },
                     )
                 }
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(Res.string.mobile_card_design),
+                    description = stringResource(Res.string.mobile_card_design_desc),
+                    isTablet = isTablet,
+                    trailingContent = { ValueLabel(sports.cardDesign.replaceFirstChar { it.uppercase() }) },
+                    onClick = { dialog = LiveDialog.CardDesign },
+                )
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_sports_hide_scores),
@@ -1899,6 +2070,16 @@ internal fun LiveTvSettingsBody(
             subtitle = playlistStatus(d.source, accounts[d.source.id], hiddenHere = d.source.id in userState.hiddenPlaylists),
             onDismiss = close,
             actions = listOfNotNull(
+                if (!d.source.liveEnabled) null else stringResource(
+                    if (d.source.sportsOnly) Res.string.mobile_sports_restore else Res.string.mobile_sports_only
+                ) to {
+                    withLogins {
+                        LiveTvPreferences.updatePlaylists { list ->
+                            list.map { if (it.id == d.source.id) it.copy(sportsOnly = !d.source.sportsOnly) else it }
+                        }
+                        close()
+                    }
+                },
                 // Add-on lists have nothing to edit (their details come from the add-on).
                 if (d.source.isAddon) null else
                     stringResource(Res.string.action_edit) to { withLogins { dialog = LiveDialog.EditPlaylist(d.source) } },
@@ -2279,6 +2460,28 @@ internal fun LiveTvSettingsBody(
             selected = reminderLead,
             onDismiss = close,
         ) { v -> LiveTvPreferences.setReminderLeadMinutes(v) }
+        LiveDialog.CleanupTerms -> {
+            var words by remember { mutableStateOf(settings.nameRemovals) }
+            DialogSurface(
+                onDismissRequest = close, title = stringResource(Res.string.mobile_clean_terms),
+                message = stringResource(Res.string.mobile_clean_terms_desc),
+            ) {
+                NuvioInputField(value = words, onValueChange = { words = it }, placeholder = "HD, UHD, FHD")
+                DialogButtons {
+                    DialogButton(text = stringResource(Res.string.action_cancel), onClick = close)
+                    DialogButton(text = stringResource(Res.string.action_save), style = DialogButtonStyle.Primary, onClick = {
+                        LiveTvPreferences.updateSettings { it.copy(nameRemovals = words.trim()) }
+                        close()
+                    })
+                }
+            }
+        }
+        LiveDialog.CardDesign -> ChoiceDialog(
+            title = stringResource(Res.string.mobile_card_design),
+            options = listOf("gradient", "split", "ghost", "studio").map { key -> key to key.replaceFirstChar { it.uppercase() } },
+            selected = sports.cardDesign,
+            onDismiss = close,
+        ) { v -> SportsRepository.updateSettings { it.copy(cardDesign = v) } }
         LiveDialog.ScoreDelay -> ChoiceDialog(
             title = stringResource(Res.string.livetv_sports_score_delay),
             options = SportsScoreDelay.CHOICES.map { it to scoreDelayLabel(it) },
@@ -2376,6 +2579,7 @@ private fun streamFormatLabel(f: String) = when (f) { "ts" -> "MPEG-TS"; "m3u8" 
 private fun playlistStatus(pl: PlaylistSource, account: PlaylistAccount?, hiddenHere: Boolean = false): String {
     val parts = ArrayList<String>()
     if (!pl.enabled) parts += stringResource(Res.string.livetv_ui_off)
+    if (pl.sportsOnly) parts += stringResource(Res.string.mobile_sports_label)
     if (hiddenHere) parts += stringResource(Res.string.livetv_ui_playlist_profile_hidden)
     if ((pl.isXtream || pl.isStalker) && !pl.importLive) {
         // TV channels switched off for this login: nothing to update or count on the Live TV side.

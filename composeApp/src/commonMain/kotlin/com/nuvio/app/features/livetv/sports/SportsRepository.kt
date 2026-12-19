@@ -106,7 +106,7 @@ internal object SportsRepository {
      * changes; channels you've hidden or locked are left out.
      */
     val leagueNetworks: StateFlow<Map<String, List<LiveChannel>>> = combine(
-        liveRepo.displayChannels
+        liveRepo.allDisplayChannels
             .distinctUntilChangedBy { list -> list.size to list.fold(0) { h, c -> h * 31 + c.name.hashCode() } }
             .map { LeagueNetworks.find(it) }
             .flowOn(Dispatchers.Default),
@@ -1683,7 +1683,7 @@ internal object SportsRepository {
                 GamesKey(n, games, details)
             }.distinctUntilChanged(),
             // Your channels (any added, removed or renamed in a playlist update).
-            liveRepo.displayChannels.map { list ->
+            liveRepo.allDisplayChannels.map { list ->
                 var h = 17L
                 for (c in list) h = h * 31 + c.key.hashCode()
                 list.size to h
@@ -1720,7 +1720,7 @@ internal object SportsRepository {
         scope.launch {
             val saved = LiveTvFiles.readSmall(DIR, "matches.json")
             if (saved != null) {
-                val all = liveRepo.displayChannels.first { it.isNotEmpty() }
+                val all = liveRepo.allDisplayChannels.first { it.isNotEmpty() }
                 runCatching { restoreMatches(saved, all) }
             }
             val pendingWrite = synchronized(publishLock) {
@@ -1900,7 +1900,7 @@ internal object SportsRepository {
         manualSearch.withLock {
             val profile = prefs.activeProfile.value
             val generation = liveRepo.guideGeneration.value
-            val all = liveRepo.displayChannels.value
+            val all = liveRepo.allDisplayChannels.value
             check(all.isNotEmpty() || liveRepo.status.value.loadedOnce) { "Channels are still loading" }
             val before = prefs.sportsSettingsNow()
             val resolved = SportsPickedChannels.resolve(
@@ -1918,7 +1918,7 @@ internal object SportsRepository {
             val rows = found[current.id].orEmpty()
             synchronized(publishLock) {
                 check(profile == prefs.activeProfile.value && generation == liveRepo.guideGeneration.value &&
-                    before == prefs.sportsSettingsNow() && all === liveRepo.displayChannels.value &&
+                    before == prefs.sportsSettingsNow() && all === liveRepo.allDisplayChannels.value &&
                     live == prefs.currentSettings() && user == prefs.currentUserState()) {
                     "Channels or guide changed during the search"
                 }
@@ -1938,7 +1938,7 @@ internal object SportsRepository {
         val live = prefs.currentSettings()
         val ranking = BackupOrder.ranking(live)
         val user = prefs.currentUserState()
-        val all = liveRepo.displayChannels.value
+        val all = liveRepo.allDisplayChannels.value
         val saved = settings.value
         val s = SportsPickedChannels.resolve(saved, all)
         val channels = matchingChannels(all, live, user, s)
@@ -2045,7 +2045,7 @@ internal object SportsRepository {
     private fun keepPicksMadeMeanwhile(found: Map<String, List<ChannelMatch>>, before: SportsSettings): Map<String, List<ChannelMatch>> {
         val latest = settings.value
         if (latest.eventChannels == before.eventChannels && latest.blocked == before.blocked) return found
-        val channels = liveRepo.displayChannels.value
+        val channels = liveRepo.allDisplayChannels.value
         val now = SportsPickedChannels.resolve(latest, channels)
         // Only the picks that changed, not a lookup of every channel.
         val wanted = now.eventChannels.filter { (id, _) -> before.eventChannels[id] != latest.eventChannels[id] }
@@ -2618,7 +2618,7 @@ internal object SportsRepository {
             )
         }
         // Show it on the game straight away, and search again now.
-        liveRepo.displayChannels.value.firstOrNull { it.key == channelKey }?.let { ch ->
+        liveRepo.allDisplayChannels.value.firstOrNull { it.key == channelKey }?.let { ch ->
             val mine = ChannelMatch(ch, 200, MatchReason.YourPick, null, SportsMatcher.nameQuality(ch.name), false)
             synchronized(publishLock) {
                 _matches.update { old -> old + (ev.id to (listOf(mine) + old[ev.id].orEmpty().filter { it.channel.key != channelKey })) }
@@ -2662,7 +2662,7 @@ internal object SportsRepository {
         ?: guideData.value.values.firstNotNullOfOrNull { list -> list.firstOrNull { it.id == id } }
             ?.let { timed(it, LiveTvClock.nowMs()) }
 
-    fun channelsForPicker(): List<LiveChannel> = liveRepo.displayChannels.value
+    fun channelsForPicker(): List<LiveChannel> = liveRepo.allDisplayChannels.value
 
     /** League Networks: use this channel for the network (saved, and synced with the other Sports settings). */
     fun pickLeagueNetwork(networkId: String, channelKey: String) =

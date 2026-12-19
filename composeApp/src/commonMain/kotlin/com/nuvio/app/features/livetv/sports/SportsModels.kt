@@ -420,6 +420,11 @@ data class SportsSettings(
     val showCondensed: Boolean = true,
     val autoCheckChannels: Boolean = false,
     val checkChannelsDuringPlayback: Boolean = false,
+    val cardDesign: String = "gradient",
+    val cornerCard: Boolean = true,
+    val pinnedScores: Boolean = true,
+    val logoProvider: String = "auto",
+    val tsdbKey: String = "",
 ) {
     /** What tapping a live game does: open its page until a mode is picked. */
     val gameAutoplay: SportsAutoplayMode get() = gameAutoplayChoice ?: SportsAutoplayMode.OFF
@@ -430,6 +435,11 @@ data class SportsSettings(
         .put("hideScores", hideScores)
         .put("scoreDelaySeconds", scoreDelaySeconds)
         .put("scoreOnInfoBar", scoreOnInfoBar)
+        .put("cardDesign", cardDesign)
+        .put("cornerCard", cornerCard)
+        .put("pinnedScores", pinnedScores)
+        .put("logoProvider", logoProvider)
+        .put("tsdbKey", tsdbKey)
         .put("goalPopups", goalPopups)
         .put("bestChannelFirst", bestChannelFirst)
         .apply { gameAutoplayChoice?.let { put("gameAutoplay", it.name) } }
@@ -469,6 +479,11 @@ data class SportsSettings(
                     hideScores = o.optBoolean("hideScores", d.hideScores),
                     scoreDelaySeconds = o.optInt("scoreDelaySeconds", d.scoreDelaySeconds).coerceAtLeast(0),
                     scoreOnInfoBar = o.optBoolean("scoreOnInfoBar", d.scoreOnInfoBar),
+                    cardDesign = o.optString("cardDesign", d.cardDesign),
+                    cornerCard = o.optBoolean("cornerCard", d.cornerCard),
+                    pinnedScores = o.optBoolean("pinnedScores", d.pinnedScores),
+                    logoProvider = o.optString("logoProvider", d.logoProvider),
+                    tsdbKey = o.optString("tsdbKey", d.tsdbKey),
                     goalPopups = o.optBoolean("goalPopups", d.goalPopups),
                     bestChannelFirst = o.optBoolean("bestChannelFirst", d.bestChannelFirst),
                     gameAutoplayChoice = SportsAutoplayMode.entries.firstOrNull { it.name == o.optString("gameAutoplay") },

@@ -382,10 +382,23 @@ internal fun StateBadge(ev: SportsEvent, use24h: Boolean) {
  * A card's soft wash in the two teams' colours: the first team's on the left fading into the
  * second's, gone by the right edge (drawn over the card's own colour, so text stays readable).
  */
+@Composable
 internal fun gameWash(sides: List<Side>, strength: Float = 1f): Brush? {
     if (sides.size != 2) return null
     val a = bandColor(bandBase(sides[0].team))
     val b = bandColor(bandBase(sides[1].team))
+    val settings by com.nuvio.app.features.livetv.sports.SportsRepository.settings.collectAsStateWithLifecycle()
+    when (settings.cardDesign) {
+        "studio" -> return null
+        "split" -> return Brush.horizontalGradient(
+            0f to a.copy(alpha = 0.52f * strength), 0.499f to a.copy(alpha = 0.34f * strength),
+            0.501f to b.copy(alpha = 0.34f * strength), 1f to b.copy(alpha = 0.52f * strength),
+        )
+        "ghost" -> return Brush.horizontalGradient(
+            0f to a.copy(alpha = 0.22f * strength), 0.5f to Color.Transparent,
+            1f to b.copy(alpha = 0.22f * strength),
+        )
+    }
     return Brush.horizontalGradient(
         0f to a.copy(alpha = 0.50f * strength),
         0.55f to b.copy(alpha = 0.30f * strength),

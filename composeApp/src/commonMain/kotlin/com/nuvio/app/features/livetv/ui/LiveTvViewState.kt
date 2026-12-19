@@ -74,7 +74,7 @@ internal object LiveTvViewState {
         ParentalControls.unlocked,
     ) { (display, raw), user, s, playlists, unlocked ->
         val built = build(
-            display, user, s, playlists.any { it.liveEnabled }, unlocked,
+            display, user, s, playlists.any { it.liveEnabled && !it.sportsOnly }, unlocked,
             favoritesTitle = getString(Res.string.home_rows_pick_favorites),
             recentTitle = getString(Res.string.home_rows_pick_recent),
         )

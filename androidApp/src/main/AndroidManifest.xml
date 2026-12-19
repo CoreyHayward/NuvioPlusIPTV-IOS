@@ -2,6 +2,8 @@
 <manifest xmlns:android="http://schemas.android.com/apk/res/android">
 
     <uses-permission android:name="android.permission.INTERNET" />
+    <uses-permission android:name="android.permission.READ_MEDIA_AUDIO" />
+    <uses-permission android:name="android.permission.READ_EXTERNAL_STORAGE" android:maxSdkVersion="32" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
@@ -34,6 +36,10 @@
         android:localeConfig="@xml/locale_config"
         android:supportsRtl="true"
         android:theme="@style/Theme.Nuvio">
+        <service android:name="com.nuvio.app.features.livetv.media.VideoDownloadService"
+            android:exported="false" android:foregroundServiceType="dataSync" />
+        <service android:name="com.nuvio.app.features.livetv.media.MusicService"
+            android:exported="false" android:foregroundServiceType="mediaPlayback" />
         <service
             android:name="com.nuvio.app.features.livetv.record.documents.RecordingDocumentReadService"
             android:exported="false"
