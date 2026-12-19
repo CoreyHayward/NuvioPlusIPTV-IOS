@@ -193,6 +193,7 @@ internal class MusicSession(private val app: Context, val profile: Int) {
             index = start
             p.setMediaItems(items, start, 0)
             p.prepare()
+            pauseOnlineMusic()
             p.play()
         }.onFailure { failed = true }
     }

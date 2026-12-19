@@ -138,6 +138,7 @@ object MobileMedia {
             false -> Text("Online services could not start. Reopen this tab to retry.")
             true -> {
                 val accounts = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
+                LaunchedEffect(accounts) { accounts.refresh() }
                 if (video) Videos(owner, accounts, download, save, resume)
                 else Music(owner, accounts)
             }

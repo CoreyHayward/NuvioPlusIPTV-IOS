@@ -8,4 +8,73 @@
 
 package com.nuvio.app.features.livetv.media
 
+import android.content.Context
+import androidx.compose.foundation.layout.*
+import androidx.compose.material3.*
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.compose.runtime.*
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.mobilemedia.MobileMedia
+
 internal const val includesVideos = true
+
+internal fun pauseOnlineMusic() = MobileMedia.pause()
+
+internal suspend fun clearLinkedMedia(app: Context, id: Int) = MobileMedia.forget(app, id)
+
+@Composable
+internal fun LinkedLifecycle(app: Context, profile: Int, enabled: Boolean, background: Boolean) {
+    SideEffect { MobileMedia.beforeMusic = MusicPlayback::pause }
+    LaunchedEffect(app, profile, enabled) { MobileMedia.checkProfile(app, profile, enabled) }
+    androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) {
+        if (!background) pauseOnlineMusic()
+    }
+}
+
+@Composable
+internal fun LinkedMedia(video: Boolean, profile: Int, resume: String? = null, local: @Composable () -> Unit) {
+    val app = androidx.compose.ui.platform.LocalContext.current.applicationContext
+    val settings by LiveTvPreferences.settings.collectAsState()
+    MobileMedia.Panel(
+        profile = profile,
+        video = video,
+        resume = resume,
+        whileBrowsing = settings.musicWhileBrowsing,
+        download = { id, title, channel ->
+            if (VideoLibrary.id(id) == id) {
+                NuTubeDownloads.start(app, profile, Clip(id, title, channel))
+                android.widget.Toast.makeText(app, "Check Saved & downloads for progress", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
+        save = { key, id, title, channel ->
+            if (VideoLibrary.id(id) == id) {
+                val prefs = app.getSharedPreferences("nutube_$profile", 0)
+                val previous = VideoLibrary.decode(prefs.getString(key, null))
+                val clip = Clip(id, title, channel)
+                val updated = listOf(clip) + previous.filterNot { it.id == id }
+                prefs.edit().putString(key, VideoLibrary.encode(updated)).apply()
+                if (key != "history") android.widget.Toast.makeText(app, "Saved", android.widget.Toast.LENGTH_SHORT).show()
+            }
+        },
+        personal = local,
+    )
+}
+
+internal fun installContinueVideos() {
+    com.nuvio.app.features.livetv.ui.MediaPages.continueVideos = {
+        val profile by LiveTvPreferences.activeProfile.collectAsState()
+        val settings by LiveTvPreferences.settings.collectAsState()
+        if (settings.videosEnabled) com.nuvio.mobilemedia.ContinueVideos(profile) { id, close ->
+            Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
+                Surface(Modifier.fillMaxSize()) {
+                    Column(Modifier.safeDrawingPadding().imePadding()) {
+                        TextButton(close) { Text("Close NuTube") }
+                        LinkedMedia(true, profile, id) { VideoPage(profile) }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -73,10 +73,11 @@ internal class MusicService : MediaSessionService() {
 
 @Composable
 internal fun MusicLifecycle() {
-    val session = MusicPlayback.current ?: return
     val profile by LiveTvPreferences.activeProfile.collectAsState()
     val settings by LiveTvPreferences.settings.collectAsState()
     val context = LocalContext.current
+    LinkedLifecycle(context.applicationContext, profile, settings.musicEnabled, settings.musicBackgroundPlay)
+    val session = MusicPlayback.current ?: return
     LaunchedEffect(session, profile, settings.musicEnabled) {
         if (session.profile != profile || !settings.musicEnabled) MusicPlayback.close()
     }

@@ -15,5 +15,6 @@ internal object MediaPages {
     var content: (@Composable (videos: Boolean, profile: Int, close: () -> Unit) -> Unit)? = null
     val available get() = content != null
     var videosAvailable = false
+    var continueVideos: (@Composable () -> Unit)? = null
     var forget: ((Int) -> Unit)? = null
 }

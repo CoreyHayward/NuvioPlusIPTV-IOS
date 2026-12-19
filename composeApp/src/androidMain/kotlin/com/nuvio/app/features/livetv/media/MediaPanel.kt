@@ -48,11 +48,13 @@ internal fun installMediaPages(app: Context) {
             app.getSharedPreferences("nutube_$id", 0).edit().clear().apply()
             app.getSharedPreferences("music_library_$id", 0).edit().clear().apply()
             kotlinx.coroutines.CoroutineScope(kotlinx.coroutines.Dispatchers.IO).launch {
+                clearLinkedMedia(app, id)
                 NuTubeDownloads.directory(app, id).listFiles()?.forEach { it.delete() }
                 ProtectedProfilePreferences(app, "media_sources", "nuvio.media_sources").write(id, null)
             }
         }
     }
+    installContinueVideos()
     MediaPages.videosAvailable = includesVideos
     MediaPages.content = { videos, profile, close ->
         key(profile, videos) {
@@ -67,7 +69,9 @@ internal fun installMediaPages(app: Context) {
                                 style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
                             TextButton(onClick = close) { Text(stringResource(R.string.nt_close)) }
                         }
-                        if (videos) VideoPage(profile) else MusicPage(profile)
+                        LinkedMedia(videos, profile) {
+                            if (videos) VideoPage(profile) else MusicPage(profile)
+                        }
                     }
                 }
             }

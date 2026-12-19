@@ -120,6 +120,7 @@ internal fun ColumnScope.VideoPage(profile: Int) {
                 val uri = if (withContext(Dispatchers.IO) { local.isFile }) Uri.fromFile(local)
                 else Uri.parse(checkNotNull(TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(clip.watch)))
                 ensureActive()
+                pauseOnlineMusic()
                 MusicPlayback.pause()
                 player.setMediaItem(MediaItem.Builder().setUri(uri)
                     .setMediaMetadata(MediaMetadata.Builder().setTitle(clip.title).build()).build())
