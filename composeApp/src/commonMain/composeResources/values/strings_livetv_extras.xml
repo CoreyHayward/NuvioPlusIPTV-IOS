@@ -270,7 +270,7 @@
 <string name="livetv_status_sync_too_big">Your Live TV setup is too big to save to the cloud.</string>
 <string name="livetv_status_sync_limit">Too many saves today. Syncing continues tomorrow.</string>
 <string name="livetv_status_sync_unreachable">Couldn\'t reach sync. Will try again.</string>
-<string name="livetv_status_sync_local_settings">Couldn\'t prepare this phone\'s Live TV settings for sync. Try again.</string>
+<string name="livetv_status_sync_local_settings">Couldn't prepare this phone's Live TV settings for sync. Try again.</string>
 <string name="livetv_xtream_login_failed">Login failed: check the username and password</string>
 <string name="livetv_xtream_account_status">Account %1$s</string>
 <string name="livetv_xtream_account_expired">Account expired on %1$s</string>
@@ -333,7 +333,7 @@
 <string name="livetv_mv_paused_by_app">Playback paused by another app. Select a tile to resume.</string>
 <string name="livetv_mv_connection_lost">Lost the connection to this stream. Select Retry or choose another channel.</string>
 <string name="livetv_mv_could_not_start">Playback could not start. Check the channel and VPN settings.</string>
-<string name="livetv_mv_limit_reached">The provider\'s connection limit was reached. Try fewer panes.</string>
+<string name="livetv_mv_limit_reached">The provider's connection limit was reached. Try fewer panes.</string>
 <string name="livetv_mv_channel_refused">The provider refused this channel. Check your subscription or choose another channel.</string>
 <string name="livetv_mv_cannot_decode">This stream cannot be decoded. Try fewer panes or another channel.</string>
 <string name="livetv_mv_protected_stream">This protected stream could not be opened on this device.</string>
