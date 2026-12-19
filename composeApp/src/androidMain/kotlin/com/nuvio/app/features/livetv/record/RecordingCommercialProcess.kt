@@ -12,6 +12,7 @@ import android.os.PowerManager
 import android.system.Os
 import android.system.OsConstants
 import kotlinx.coroutines.*
+import com.nuvio.app.features.livetv.data.NoFollowFileAttributes
 import java.io.File
 import java.util.UUID
 import java.util.concurrent.atomic.AtomicBoolean
@@ -290,8 +291,7 @@ internal class RecordingCommercialWorkspace(private val parent: File, val work: 
 @android.annotation.SuppressLint("NewApi")
 private object JvmCommercialWorkspace {
     fun identity(file: File): Pair<Char, String> {
-        val attr = java.nio.file.Files.readAttributes(file.toPath(), java.nio.file.attribute.BasicFileAttributes::class.java,
-            java.nio.file.LinkOption.NOFOLLOW_LINKS)
+        val attr = NoFollowFileAttributes.read(file)
         val kind = when { attr.isDirectory -> 'd'; attr.isRegularFile -> 'f'; attr.isSymbolicLink -> 'l'; else -> '?' }
         return kind to checkNotNull(attr.fileKey()).toString()
     }

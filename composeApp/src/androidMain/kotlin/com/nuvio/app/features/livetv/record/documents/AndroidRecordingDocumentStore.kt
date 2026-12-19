@@ -5,6 +5,7 @@ import android.system.Os
 import android.system.OsConstants
 import android.util.AtomicFile
 import java.io.ByteArrayOutputStream
+import com.nuvio.app.features.livetv.data.NoFollowFileAttributes
 import java.io.File
 import java.io.FileOutputStream
 
@@ -138,8 +139,7 @@ internal class AndroidRecordingDocumentStore(private val filesRoot: File) : Reco
 
 @androidx.annotation.RequiresApi(26)
 private object DocumentStoreNio {
-    private fun attributes(file: File) = java.nio.file.Files.readAttributes(file.toPath(),
-        java.nio.file.attribute.BasicFileAttributes::class.java, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+    private fun attributes(file: File) = NoFollowFileAttributes.read(file)
     fun directory(file: File): Pair<String, String>? {
         val stat = attributes(file)
         if (!stat.isDirectory || stat.isSymbolicLink || link(file)) return null

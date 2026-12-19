@@ -642,6 +642,8 @@ kotlin {
             dependencies {
                 implementation("io.mockk:mockk:1.13.12")
                 implementation("org.robolectric:robolectric:4.16")
+                // Test-only access to Windows volume and file IDs where NIO returns a null fileKey.
+                implementation("net.java.dev.jna:jna-platform:5.6.0")
                 implementation("androidx.compose.ui:ui-test-junit4:${libs.versions.composeMultiplatform.get()}")
                 implementation("androidx.compose.ui:ui-test-manifest:${libs.versions.composeMultiplatform.get()}")
                 implementation("androidx.work:work-testing:${libs.versions.androidx.work.get()}")

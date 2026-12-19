@@ -107,8 +107,7 @@ internal class LiveTvAtomicSmallFile(private val filesRoot: File) {
 
 @androidx.annotation.RequiresApi(26)
 private object AtomicStateNio {
-    private fun attributes(file: File) = java.nio.file.Files.readAttributes(file.toPath(),
-        java.nio.file.attribute.BasicFileAttributes::class.java, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+    private fun attributes(file: File) = NoFollowFileAttributes.read(file)
     fun identity(file: File): Pair<String, String>? {
         val attributes = attributes(file)
         if (!attributes.isDirectory || attributes.isSymbolicLink || link(file)) return null

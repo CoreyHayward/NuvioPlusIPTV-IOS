@@ -7,6 +7,7 @@ import com.nuvio.app.features.livetv.record.RecordingStatus
 import com.nuvio.app.features.livetv.record.optimize.HevcConversionResult
 import kotlinx.coroutines.*
 import org.junit.Rule
+import com.nuvio.app.features.livetv.HostFileIdentityRule
 import org.junit.Test
 import org.junit.rules.TemporaryFolder
 import org.junit.runner.RunWith
@@ -21,6 +22,7 @@ import kotlin.test.*
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [34], application = Application::class)
 class RecordingDocumentHevcConversionTest {
+    @get:Rule val fileIdentity = HostFileIdentityRule()
     @get:Rule val temporary = TemporaryFolder()
     private val root by lazy { temporary.newFolder("private-cache") }
     private val workCount = AtomicInteger()

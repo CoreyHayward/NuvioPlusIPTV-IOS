@@ -4,6 +4,7 @@ import android.os.Build
 import android.system.Os
 import android.system.OsConstants
 import java.io.Closeable
+import com.nuvio.app.features.livetv.data.NoFollowFileAttributes
 import java.io.File
 import java.io.IOException
 import java.util.UUID
@@ -106,8 +107,7 @@ private fun nativeProof(file: File, directory: Boolean): String? = runCatching {
 @androidx.annotation.RequiresApi(26)
 private object RecordingDocumentHevcNio {
     fun proof(file: File, directory: Boolean): String {
-        val attrs = java.nio.file.Files.readAttributes(file.toPath(), java.nio.file.attribute.BasicFileAttributes::class.java,
-            java.nio.file.LinkOption.NOFOLLOW_LINKS)
+        val attrs = NoFollowFileAttributes.read(file)
         check(!attrs.isSymbolicLink && if (directory) attrs.isDirectory else attrs.isRegularFile)
         return attrs.fileKey()?.toString() ?: throw IOException("Native staging identity unavailable")
     }

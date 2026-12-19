@@ -5,6 +5,7 @@ import com.nuvio.app.features.livetv.data.LiveTvAtomicSmallFile
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import org.junit.After
 import org.junit.Before
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -16,8 +17,9 @@ import kotlin.test.*
 
 /** Real owned-file IO and AtomicFile recovery; no app/provider/device work. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class)
+@Config(sdk = [34], application = Application::class, shadows = [AtomicFileHostShadow::class])
 class LiveTvAtomicSmallFileTest {
+    @get:Rule val fileIdentity = HostFileIdentityRule()
     private lateinit var root: File
     private lateinit var store: LiveTvAtomicSmallFile
     private val name = "calendar_phone_plans_v1.json"
