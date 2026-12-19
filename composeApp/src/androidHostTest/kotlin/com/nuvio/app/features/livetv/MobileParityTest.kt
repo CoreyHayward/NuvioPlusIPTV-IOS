@@ -46,10 +46,17 @@ class MobileParityTest {
     }
 
     @Test fun sportsDesignAndTvOnlyChoicesSurviveAnEdit() {
-        val initial = com.nuvio.app.features.livetv.sports.SportsSettings(cardDesign = "split", pinnedScores = false, cornerCard = false)
-        val changed = com.nuvio.app.features.livetv.sports.SportsSettings.fromJson(initial.copy(hideScores = true).toJson())
+        val raw = """{"pinnedScores":false,"cornerCard":false,"logoProvider":"future"}"""
+        val edited = com.nuvio.app.features.livetv.sports.editSportsSettingsJson(raw) {
+            it.copy(cardDesign = "split", hideScores = true)
+        }
+        val changed = com.nuvio.app.features.livetv.sports.SportsSettings.fromJson(edited)
         assertEquals("split", changed.cardDesign)
-        assertFalse(changed.cornerCard || changed.pinnedScores)
+        val json = com.nuvio.app.features.livetv.data.liveTvJson.parseToJsonElement(edited) as kotlinx.serialization.json.JsonObject
+        assertEquals(kotlinx.serialization.json.JsonPrimitive(false), json["pinnedScores"])
+        assertEquals(kotlinx.serialization.json.JsonPrimitive(false), json["cornerCard"])
+        assertEquals(kotlinx.serialization.json.JsonPrimitive("future"), json["logoProvider"])
+        assertFalse("tsdbKey" in json)
     }
 
     @Test fun guideBoundsAtStartEndAndAfterGroupChange() {
