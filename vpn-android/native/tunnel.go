@@ -181,6 +181,10 @@ const (
 )
 
 func (t *httpTunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if !loopbackDirectAllowed() && r.Method == http.MethodPost && !r.URL.IsAbs() && r.URL.Path == "/nuvio-refresh" {
+		t.serveRefresh(w, r)
+		return
+	}
 	t.servePlayback(w, r, preparePlayback)
 }
 

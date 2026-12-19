@@ -7,11 +7,12 @@ import io.ktor.client.plugins.HttpTimeout
 import kotlinx.serialization.decodeFromString
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
-import platform.Foundation.create
-import platform.Foundation.NSURLCredential
-import platform.Foundation.NSURLCredentialPersistence
-import platform.Foundation.NSURLSessionAuthChallengePerformDefaultHandling
-import platform.Foundation.NSURLSessionAuthChallengeUseCredential
+import io.ktor.client.request.HttpRequestPipeline
+import io.ktor.http.HttpMethod
+import io.ktor.http.Url
+import io.ktor.http.takeFrom
+import io.ktor.http.ContentType
+import io.ktor.http.content.TextContent
 
 @Serializable
 internal data class IosVpnProxyConfiguration(
@@ -70,45 +71,35 @@ internal fun createIosVpnDarwinClient(
     }
     val routed = config.enabled
     val client = HttpClient(Darwin) {
-        this.followRedirects = followRedirects
+        this.followRedirects = followRedirects && !routed
         expectSuccess = false
         install(HttpTimeout) {
             this.connectTimeoutMillis = connectTimeoutMillis
             this.socketTimeoutMillis = socketTimeoutMillis
             this.requestTimeoutMillis = requestTimeoutMillis
         }
-        install(HttpRedirect) { this.allowHttpsDowngrade = allowHttpsDowngrade }
-        if (routed) {
+        if (!routed) {
+            install(HttpRedirect) { this.allowHttpsDowngrade = allowHttpsDowngrade }
+        } else {
+            // URLSession may surface a CONNECT challenge as a terminal 407.
+            // Send a fixed local request. Go owns every upstream hop and TLS.
             engine {
                 configureSession {
-                    // Use the URLSession proxy dictionary so HTTPS uses CONNECT. The old Ktor
-                    // Darwin ProxyConfig path only documents HTTP support for HTTPS targets.
-                    connectionProxyDictionary = mapOf(
-                        "HTTPEnable" to 1,
-                        "HTTPProxy" to config.host,
-                        "HTTPPort" to config.port,
-                        "HTTPSEnable" to 1,
-                        "HTTPSProxy" to config.host,
-                        "HTTPSPort" to config.port,
-                    )
-                }
-                handleChallenge { _, _, challenge, completionHandler ->
-                    val space = challenge.protectionSpace
-                    if (space.isProxy() && space.host == config.host && space.port == config.port.toLong() &&
-                        space.realm == "Nuvio playback" && challenge.previousFailureCount == 0L) {
-                        completionHandler(
-                            NSURLSessionAuthChallengeUseCredential,
-                            NSURLCredential.create(
-                                config.username,
-                                password = config.password,
-                                persistence = NSURLCredentialPersistence.NSURLCredentialPersistenceForSession,
-                            ),
-                        )
-                    } else {
-                        completionHandler(NSURLSessionAuthChallengePerformDefaultHandling, null)
-                    }
+                    connectionProxyDictionary = mapOf("HTTPEnable" to 0, "HTTPSEnable" to 0)
+                    HTTPShouldSetCookies = false
+                    URLCache = null
                 }
             }
+        }
+    }
+    if (routed) {
+        client.requestPipeline.intercept(HttpRequestPipeline.Before) {
+            check(context.method == HttpMethod.Get)
+            val target = context.url.build().toString()
+            context.url.takeFrom(Url("http://127.0.0.1:${config.port}/nuvio-refresh"))
+            context.method = HttpMethod.Post
+            context.headers.append("Authorization", "Bearer ${config.password}")
+            proceedWith(TextContent(target, ContentType.Text.Plain))
         }
     }
     return IosRoutedClient(client, routed)

@@ -4,10 +4,10 @@ This prototype runs WireGuard inside Nuvio and routes selected Nuvio requests th
 
 ## Routed requests
 
-- \`LiveTvFiles.download\` carries M3U and XMLTV refresh requests through a Ktor Darwin session configured with the local HTTP and HTTPS proxy. Xtream API calls use the same routed client.
+- \`LiveTvFiles.download\` carries M3U and XMLTV refresh requests through an authenticated loopback POST when protection is active. Xtream API calls use the same route. Go reads the target URL from the body, creates a fresh GET over the WireGuard refresh transport, validates HTTPS certificates, follows redirects within the tunnel, and streams the result. HTTPS downgrades are blocked.
 - libmpv HTTP(S) playback, audio tracks, and remote HTTP(S) subtitles use FFmpeg's \`lavf://\` protocol with the authenticated local proxy. Local media files remain local. Unsupported remote schemes fail closed while protection is requested.
-- HTTPS uses CONNECT. The local proxy forwards the encrypted TLS stream without terminating TLS, so certificate validation, redirects, media segments, and byte ranges remain end-to-end with the origin.
-- HTTP refresh requests use the same WireGuard netstack. A private routing hint selects the longer response-header timeout and is removed before forwarding.
+- Player HTTPS uses CONNECT. The local proxy forwards the encrypted TLS stream without terminating TLS, so certificate validation, redirects, media segments, and byte ranges remain end-to-end with the origin.
+- HTTP refresh requests use the same WireGuard netstack. Refresh requests use a longer response-header timeout. The loopback bearer token stays local.
 - Requests whose URL or CONNECT host are loopback are rejected on iOS. The iOS backend does not use the shared proxy's local-network direct bypass.
 
 The profile reader accepts a self-contained WireGuard \`.conf\` subset: one \`[Interface]\` with a private key, interface address, and DNS address; and one or more \`[Peer]\` sections with public keys, endpoints, and allowed IP prefixes. Persistent keepalive is optional. DNS is required so hostname lookups for routed requests stay in the userspace tunnel. Nonzero listen ports, nonzero fwmarks, save-config, hooks, includes, and unknown settings are rejected. Import is offline. On each connection attempt, the system resolver looks up peer hostnames before the tunnel is up. The first returned IP is used for each peer. Numeric endpoints skip DNS. Lookups share a ten-second timeout and failure stops startup without displaying the hostname.

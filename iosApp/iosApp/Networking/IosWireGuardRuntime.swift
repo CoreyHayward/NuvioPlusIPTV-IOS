@@ -48,25 +48,7 @@ final class IosWireGuardRuntime {
     private var generation = 0
     private var handle: Int64 = 0
     private var port: Int32 = 0
-    private var proxyCredentials: [(URLProtectionSpace, URLCredential)] = []
-    private var proxyToken: String? {
-        didSet {
-            let storage = URLCredentialStorage.shared
-            for (space, credential) in proxyCredentials {
-                storage.remove(credential, for: space)
-            }
-            proxyCredentials.removeAll()
-            guard let token = proxyToken, port > 0 else { return }
-            // CFNetwork can handle CONNECT authentication before a task delegate sees it.
-            let credential = URLCredential(user: "nuvio", password: token, persistence: .forSession)
-            for kind in [NSURLProtectionSpaceHTTPProxy, NSURLProtectionSpaceHTTPSProxy] {
-                let space = URLProtectionSpace(proxyHost: "127.0.0.1", port: Int(port),
-                    type: kind, realm: "Nuvio playback", authenticationMethod: NSURLAuthenticationMethodHTTPBasic)
-                storage.setDefaultCredential(credential, for: space)
-                proxyCredentials.append((space, credential))
-            }
-        }
-    }
+    private var proxyToken: String?
     private var protectionRequested = UserDefaults.standard.bool(forKey: "nuvio.wireguard.protection-requested")
     private var status = "disconnected"
     private var detail = ""

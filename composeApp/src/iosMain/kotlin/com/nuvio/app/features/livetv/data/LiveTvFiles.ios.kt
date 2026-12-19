@@ -128,11 +128,6 @@ internal actual object LiveTvFiles {
                 header(HttpHeaders.UserAgent, userAgent.ifBlank { XtreamClient.DEFAULT_UA })
                 header(HttpHeaders.Accept, "*/*")
                 header(HttpHeaders.AcceptEncoding, "gzip")
-                // The Go proxy removes this routing hint before forwarding plaintext HTTP. For
-                // HTTPS, CONNECT keeps the request opaque and the native tunnel needs no hint.
-                if (routed.protected && requestUrl.startsWith("http://", ignoreCase = true)) {
-                    header("X-Nuvio-Vpn-Refresh", "1")
-                }
             }.execute { response ->
                 if (checkPlaylist && (response.status.value == 403 || response.status.value == 406)) {
                     throw NotAPlaylistException("an error (${XtreamClient.httpError(response.status.value)})")
