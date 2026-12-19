@@ -61,6 +61,26 @@ public final class MediaStorageTest {
         assertArrayEquals("before".getBytes(java.nio.charset.StandardCharsets.UTF_8), Files.readAllBytes(saved));
     }
 
+    @Test public void startupReportUriIsReadableAndReadOnlyOnAndroid() throws IOException {
+        android.content.Context app = InstrumentationRegistry.getInstrumentation().getTargetContext();
+        String report = "Offline fixture · guide ☃";
+        android.content.Intent share = com.nuvio.app.features.livetv.ui.ReportSharing_androidKt
+            .createStartupReportShareIntent(app, "Synthetic report", report);
+        android.net.Uri uri = share.getClipData().getItemAt(0).getUri();
+        assertEquals(app.getPackageName() + ".fileprovider", uri.getAuthority());
+        assertEquals("nuvio_startup_reports", uri.getPathSegments().get(0));
+        assertTrue((share.getFlags() & android.content.Intent.FLAG_GRANT_READ_URI_PERMISSION) != 0);
+        assertEquals(0, share.getFlags() & android.content.Intent.FLAG_GRANT_WRITE_URI_PERMISSION);
+        try (java.io.InputStream stream = app.getContentResolver().openInputStream(uri)) {
+            assertNotNull(stream);
+            byte[] bytes = report.getBytes(java.nio.charset.StandardCharsets.UTF_8);
+            for (byte b : bytes) assertEquals(b & 0xff, stream.read());
+            assertEquals(-1, stream.read());
+        } finally {
+            new File(new File(app.getCacheDir(), "startup-reports"), uri.getLastPathSegment()).delete();
+        }
+    }
+
     @Test public void conversionWorkIdentifiesAndCleansOnlyItsOwnFiles() throws IOException {
         File input;
         try (RecordingDocumentHevcWork work = RecordingDocumentHevcWork.Companion.open(root.toFile())) {

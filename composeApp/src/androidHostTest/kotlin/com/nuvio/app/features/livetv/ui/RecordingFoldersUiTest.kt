@@ -7,6 +7,8 @@ import androidx.compose.runtime.mutableStateOf
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.SemanticsActions
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.assertCountEquals
+import androidx.compose.ui.test.onAllNodesWithText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
@@ -82,7 +84,10 @@ class RecordingFoldersUiTest {
         val second = compose.onNodeWithText("S01E02")
         first.assertIsDisplayed()
         compose.onNodeWithText("An old letter arrives.").assertIsDisplayed()
-        compose.onNodeWithText("The guest", substring = true).assertDoesNotExist()
+        // Each recording now shows the episode name, followed by its number. The raw
+        // description marker must never be rendered or included in the synopsis.
+        compose.onAllNodesWithText("The guest").assertCountEquals(2)
+        compose.onNodeWithText("\u2063", substring = true).assertDoesNotExist()
         second.assertIsDisplayed()
         assertTrue(first.fetchSemanticsNode().boundsInRoot.top < second.fetchSemanticsNode().boundsInRoot.top)
         compose.onNodeWithText("Play · S01E01").performClick()

@@ -472,9 +472,11 @@ class MultiviewAndroidPlayerTest {
                 server.start()
                 fun request(recordDiagnostics: Boolean) {
                     server.enqueue(MockResponse().setBody("stream"))
-                    val factory = PlayerPlaybackNetworking.createHttpDataSourceFactory(
+                    val wrapped = PlayerPlaybackNetworking.createHttpDataSourceFactory(
                         recordDiagnostics = recordDiagnostics, recordVpnMedia = false,
-                    ) as OkHttpDataSource.Factory
+                    )
+                    assertTrue(wrapped is com.nuvio.app.features.livetv.data.XtreamMediaDataSourceFactory)
+                    val factory = ReflectionHelpers.getField<OkHttpDataSource.Factory>(wrapped, "upstream")
                     val protectedCalls = ReflectionHelpers.getField<Call.Factory>(factory, "callFactory")
                     assertTrue(protectedCalls is VpnHttpClient)
                     // Exercise the exact scoped baseline while isolating this diagnostics test

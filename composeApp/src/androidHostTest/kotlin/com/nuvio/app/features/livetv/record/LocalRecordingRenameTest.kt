@@ -171,8 +171,9 @@ class LocalRecordingRenameTest {
     private fun writerJobs() = LiveTvRecorder.javaClass.getDeclaredField("jobs").apply { isAccessible = true }
         .get(LiveTvRecorder) as MutableMap<String, kotlinx.coroutines.Job>
 
-    private fun forceFinish() {
-        LiveTvRecorder.javaClass.getDeclaredMethod("forceFinish", String::class.java).apply { isAccessible = true }
-            .invoke(LiveTvRecorder, rec.id)
+    private suspend fun forceFinish(): Unit = kotlin.coroutines.intrinsics.suspendCoroutineUninterceptedOrReturn { continuation ->
+        LiveTvRecorder.javaClass.getDeclaredMethod(
+            "forceFinish", String::class.java, kotlin.coroutines.Continuation::class.java
+        ).apply { isAccessible = true }.invoke(LiveTvRecorder, rec.id, continuation)
     }
 }
