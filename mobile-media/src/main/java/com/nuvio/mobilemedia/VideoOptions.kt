@@ -94,6 +94,10 @@ internal fun VideoOptions(feed: YouTubeViewModel) = with(YouTubeSettings) {
         }
         Text("Browse", style = MaterialTheme.typography.titleMedium)
         Toggle("Continue watching on Home", continueWatchingOnHome(ctx)) { change { setContinueWatchingOnHome(ctx, it) } }
+        Toggle("Muted video preview in More", videoPreviews(ctx)) { change { setVideoPreviews(ctx, it) } }
+        Toggle("Show clock on tablet", showClock(ctx)) { change { setShowClock(ctx, it) } }
+        Text("Maximum columns on tablet")
+        Strip { (3..5).forEach { Choice(it.toString(), posterColumns(ctx) == it) { change { setPosterColumns(ctx, it) } } } }
         Toggle("Remember last tab", rememberLastTab(ctx)) { change { setRememberLastTab(ctx, it) } }
         Toggle("Hide Shorts", hideShorts(ctx)) { change { setHideShorts(ctx, it) } }
         Toggle("Hide watched", hideWatched(ctx)) { change { setHideWatched(ctx, it) } }

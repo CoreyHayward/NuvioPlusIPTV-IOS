@@ -182,6 +182,12 @@ internal fun ColumnScope.MusicPage(profile: Int) {
             TextButton(enabled = session.ready, onClick = { server = "Navidrome" }) { Text(stringResource(R.string.nt_setup)) }
         }
     }
+    if (page?.kind == "server" && page.id.isBlank()) {
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            Text("Send now playing and plays to Navidrome", Modifier.weight(1f))
+            Switch(checked = session.reportPlays, onCheckedChange = session::reportNavidromePlays)
+        }
+    }
     if (session.queue.isNotEmpty()) {
         val queueLabel = stringResource(R.string.nt_queue)
         ActionStrip {
@@ -213,6 +219,21 @@ internal fun ColumnScope.MusicPage(profile: Int) {
                 Column(Modifier.weight(1f)) {
                     Text(song.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(song.artist, style = MaterialTheme.typography.bodySmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                if (song.starred != null && (page?.kind == "album" || page?.kind == "playlist")) {
+                    var starred by remember(song) { mutableStateOf(song.starred == true) }
+                    var busy by remember(song) { mutableStateOf(false) }
+                    val localScope = rememberCoroutineScope()
+                    TextButton(enabled = !busy, onClick = {
+                        busy = true
+                        val api = session.navidrome()
+                        val value = !starred
+                        localScope.launch {
+                            val result = withContext(Dispatchers.IO) { api.setStarred(song, value) }
+                            if (result.isSuccess) starred = value else failed = true
+                            busy = false
+                        }
+                    }) { Text(if (starred) "Unstar" else "Star") }
                 }
                 if (page?.kind == "collection") TextButton(onClick = {
                     session.save(page.id, listing.tracks.toMutableList().also { it.remove(song) })

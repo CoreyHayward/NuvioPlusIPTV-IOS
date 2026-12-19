@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -39,7 +40,7 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel) {
     val playlists by MusicLibrary.playlists.collectAsState()
     val likes by MusicLibrary.liked.collectAsState()
     val recent by MusicLibrary.recents.collectAsState()
-    var panel by remember { mutableStateOf("") }
+    var panel by rememberSaveable { mutableStateOf("") }
     var selected by remember { mutableStateOf<Song?>(null) }
     var playlist by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }

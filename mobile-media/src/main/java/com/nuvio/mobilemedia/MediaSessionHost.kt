@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -77,7 +78,7 @@ object MobileMedia {
         personal: @Composable () -> Unit,
     ) {
         val app = LocalContext.current.applicationContext
-        var online by remember(profile, video) { mutableStateOf(resume != null) }
+        var online by rememberSaveable(profile, video) { mutableStateOf(resume != null) }
         val local = if (video) "Saved & downloads" else "Device & servers"
         val remote = if (video) "Discover & account" else "Online music"
         Strip {
@@ -203,7 +204,7 @@ internal fun Accounts(accounts: YouTubeAccountViewModel, name: String) {
             } else if (state.checked) Strip {
                 Choice(if (state.signedIn) "Add account" else "Sign in") { accounts.startSignIn() }
                 if (state.signedIn) Choice("Sign out") { accounts.signOut() }
-                Choice("Refresh") { accounts.refresh() }
+                Choice("Refresh") { if (state.signedIn) accounts.refreshAccountInfo() else accounts.refresh() }
             }
         }
     }

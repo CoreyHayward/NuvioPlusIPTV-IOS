@@ -15,5 +15,6 @@ internal data class Song(
     val durationText: String? = null,
     val albumId: String? = null,
     val albumName: String? = null,
-    val localUri: String
+    val localUri: String,
+    val starred: Boolean? = null,
 )

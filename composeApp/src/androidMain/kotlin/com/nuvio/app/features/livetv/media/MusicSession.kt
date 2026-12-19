@@ -53,6 +53,53 @@ internal class MusicSession(private val app: Context, val profile: Int) {
     private var sources = JSONObject()
     private var web = WebDavConfig()
     private var navi = NavidromeConfig()
+    var reportPlays by mutableStateOf(false)
+        private set
+    private var reporting: Job? = null
+    private var announced = false
+    private var submitted = false
+
+    fun reportNavidromePlays(enable: Boolean) {
+        reportPlays = enable && hasNavi
+        library.edit().putBoolean("nav_scrobble", reportPlays).apply()
+        updateReporting()
+    }
+
+    // Same threshold as TV. Use actual listening time so seeking past halfway doesn't submit a play.
+    private fun updateReporting(newTrack: Boolean = false) {
+        if (newTrack) {
+            reporting?.cancel()
+            announced = false
+            submitted = false
+            listened = 0L
+        }
+        val current = player
+        val track = song
+        if (!reportPlays || current == null || !current.isPlaying || track == null ||
+            !track.localUri.startsWith("navidrome:") || submitted) {
+            reporting?.cancel()
+            return
+        }
+        if (reporting?.isActive == true) return
+        val server = navidrome()
+        reporting = scope.launch {
+            if (!announced) {
+                announced = true
+                launch(Dispatchers.IO) { server.scrobble(track, submission = false) }
+            }
+            while (current.isPlaying && current.currentMediaItem?.mediaId == track.videoId) {
+                delay(1_000)
+                listened += 1_000L
+                if (eligibleForScrobble(current.duration, listened)) {
+                    submitted = true
+                    withContext(Dispatchers.IO) { server.scrobble(track, submission = true) }
+                    break
+                }
+            }
+        }
+    }
+
+    private var listened = 0L
     var ready by mutableStateOf(false)
         private set
     var hasWeb by mutableStateOf(false)
@@ -106,6 +153,7 @@ internal class MusicSession(private val app: Context, val profile: Int) {
         navi = NavidromeConfig(data.optString("nav"), data.optString("account"), data.optString("token"), data.optString("salt"))
         hasWeb = web.configured
         hasNavi = navi.configured
+        reportPlays = hasNavi && library.getBoolean("nav_scrobble", false)
     }
 
     suspend fun configure(dav: Boolean, url: String, username: String, password: String) {
@@ -126,6 +174,7 @@ internal class MusicSession(private val app: Context, val profile: Int) {
             store.write(profile, data.toString())
         }
         resetPlayer()
+        if (!dav) reportNavidromePlays(false)
         restore(data)
     }
 
@@ -159,6 +208,9 @@ internal class MusicSession(private val app: Context, val profile: Int) {
                         if (player !== this@MusicSession.player) return
                         playing = player.playWhenReady && player.playbackState != Player.STATE_ENDED
                         index = player.currentMediaItemIndex
+                        if (events.containsAny(Player.EVENT_MEDIA_ITEM_TRANSITION, Player.EVENT_IS_PLAYING_CHANGED)) {
+                            updateReporting(events.contains(Player.EVENT_MEDIA_ITEM_TRANSITION))
+                        }
                     }
                     override fun onPlayerError(error: PlaybackException) {
                         failed = true
@@ -226,6 +278,7 @@ internal class MusicSession(private val app: Context, val profile: Int) {
     }
 
     fun resetPlayer() {
+        reporting?.cancel()
         MusicPlayback.releaseSession()
         app.stopService(android.content.Intent(app, MusicService::class.java))
         player?.release()
@@ -240,3 +293,6 @@ internal class MusicSession(private val app: Context, val profile: Int) {
         resetPlayer()
     }
 }
+
+internal fun eligibleForScrobble(durationMs: Long, listenedMs: Long): Boolean =
+    durationMs >= 30_000 && listenedMs >= minOf(durationMs / 2, 240_000L)

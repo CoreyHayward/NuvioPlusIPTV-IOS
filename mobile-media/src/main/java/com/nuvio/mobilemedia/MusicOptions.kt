@@ -69,10 +69,22 @@ internal fun MusicOptions() {
         Strip { MusicEqualizerPreset.entries.forEach { Choice(it.label, it == equalizer) { player.setEqualizerPreset(it) } } }
         Text("Music add-ons", style = MaterialTheme.typography.titleMedium)
         Toggle("Prefer add-on sources", prefer, settings::setPreferAddonSources)
+        var testStatus by remember { mutableStateOf("") }
+        if (testStatus.isNotEmpty()) Text(testStatus)
         addons.forEach { addon ->
             Toggle(addon.name, addon.enabled) { registry.setEnabled(addon.id, it) }
             Strip {
                 addon.qualities.forEach { Choice(it.label, addon.quality == it.value) { registry.setQuality(addon.id, it.value) } }
+                Choice("Test connection") {
+                    if (!busy) scope.launch {
+                        busy = true
+                        try {
+                            testStatus = "Checking “${addon.name}”…"
+                            val ok = withContext(Dispatchers.IO) { registry.test(addon.baseUrl).isSuccess }
+                            testStatus = if (ok) "Connected to “${addon.name}”" else "Could not reach “${addon.name}”"
+                        } finally { busy = false }
+                    }
+                }
                 Confirm("Remove add-on") { registry.remove(addon.id) }
             }
         }

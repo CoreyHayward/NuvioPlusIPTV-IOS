@@ -17,6 +17,13 @@ import org.junit.Assert.*
 import org.junit.Test
 
 class MobileMediaTest {
+    @Test fun phoneUsesOneColumnAndLargerDisplaysRespectUserAndWidth() {
+        assertEquals(1, videoColumns(420, 5))
+        assertEquals(3, videoColumns(600, 5))
+        assertEquals(3, videoColumns(1280, 3))
+        assertEquals(5, videoColumns(1280, 5))
+    }
+
     @Test fun activationRequiresADeviceCode() {
         assertNull(YouTubeAccountState().activateLink)
         assertEquals("https://www.youtube.com/activate?user_code=AB-CD",

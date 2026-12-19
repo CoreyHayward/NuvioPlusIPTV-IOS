@@ -42,6 +42,16 @@ class AdvancedParityTest {
         assertNull(SportsSettings.fromJson(SportsSettings().toJson()).pinnedScores)
     }
 
+    @Test fun navidromeExcludesShortAndUnknownTracksAndCapsThreshold() {
+        fun eligible(duration: Long, heard: Long) =
+            com.nuvio.app.features.livetv.media.eligibleForScrobble(duration, heard)
+        assertFalse(eligible(-1, 240_000))
+        assertFalse(eligible(29_999, 29_999))
+        assertFalse(eligible(60_000, 29_999))
+        assertTrue(eligible(60_000, 30_000))
+        assertTrue(eligible(600_000, 240_000))
+    }
+
     @Test fun defaultsRespectOriginAndAvailability() {
         val settings = LiveTvSettings(showInSidebar = true, onDemandEnabled = true, searchStartGuide = "catalog",
             searchStartOnDemand = "live", searchOrder = "catalog,ondemand,live")

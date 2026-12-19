@@ -161,6 +161,20 @@ internal class MusicNavidrome(private val config: NavidromeConfig, private val c
 
     fun stream(id: String): String = apiUrl(config, "stream", mapOf("id" to id, "format" to "raw"))
 
+    fun setStarred(track: Song, value: Boolean) =
+        send(track, if (value) "star" else "unstar", emptyMap())
+
+    fun scrobble(track: Song, submission: Boolean) =
+        send(track, "scrobble", mapOf("submission" to submission.toString()))
+
+    private fun send(track: Song, endpoint: String, params: Map<String, String>): Result<Unit> {
+        if (!config.configured || !track.localUri.startsWith("navidrome:") ||
+            track.localUri != track.videoId || track.videoId.length <= "navidrome:".length) {
+            return Result.failure(IllegalArgumentException("Not a Navidrome track"))
+        }
+        return request(config, endpoint, params + ("id" to track.videoId.substringAfter(':'))).map { }
+    }
+
     private fun request(
         config: NavidromeConfig,
         endpoint: String,
@@ -218,6 +232,7 @@ internal class MusicNavidrome(private val config: NavidromeConfig, private val c
                 durationText = formatDuration(duration),
                 albumId = item.optString("albumId").takeIf { it.isNotBlank() },
                 albumName = item.optString("album").takeIf { it.isNotBlank() },
+                starred = item.has("starred") && !item.isNull("starred"),
                 localUri = "navidrome:$id"
             )
         }

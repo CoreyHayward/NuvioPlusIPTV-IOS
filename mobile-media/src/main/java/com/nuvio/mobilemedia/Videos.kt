@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
@@ -27,6 +28,8 @@ import com.nuvio.mobilemedia.music.*
 import com.nuvio.mobilemedia.youtube.*
 import kotlinx.coroutines.*
 
+import androidx.compose.foundation.lazy.grid.*
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalFocusManager
 import com.liskovsoft.youtubeapi.service.data.YouTubeMediaItem
 
@@ -49,11 +52,11 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
     val menu by feed.menu.collectAsState()
     val suggestions by feed.suggestions.collectAsState()
     val focus = LocalFocusManager.current
-    var panel by remember { mutableStateOf("") }
+    var panel by rememberSaveable { mutableStateOf("") }
     var playing by remember { mutableStateOf<YtPlayable?>(null) }
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
-    val list = rememberLazyListState()
+    val list = rememberLazyGridState()
     val scope = rememberCoroutineScope()
     var previousAccount by remember { mutableStateOf<List<YtAccount>?>(null) }
     LaunchedEffect(account.checked, account.accounts) {
@@ -100,6 +103,9 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
             else -> feed.back()
         }
     }
+    if (YouTubeSettings.showClock(app) && LocalConfiguration.current.screenWidthDp >= 600) {
+        AndroidClock()
+    }
     Strip {
         Choice("Account", panel == "Account") { panel = if (panel != "Account") "Account" else "" }
         Choice("Settings", panel == "Settings") { panel = if (panel == "Settings") "" else "Settings" }
@@ -120,8 +126,12 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
             SearchBox(query, "Search NuTube", { query = it; searching = true; feed.suggest(it) }) { search(query) }
             if (searching) Strip { suggestions.forEach { Choice(it) { search(it) } } }
             if (resolving != null || state.loading || state.loadingMore) LinearProgressIndicator(Modifier.fillMaxWidth())
-            LazyColumn(state = list) {
-                item {
+            val count = videoColumns(LocalConfiguration.current.screenWidthDp, YouTubeSettings.posterColumns(app))
+            val across: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan =
+                { GridItemSpan(maxLineSpan) }
+            LazyVerticalGrid(columns = GridCells.Fixed(count), state = list,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                item(span = across) { Column {
                     if (feed.canGoBack) Choice("Back") { feed.back() }
                     state.subTitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                     (error ?: state.error)?.let { Text(it) }
@@ -133,21 +143,31 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                             }
                         }
                     }
-                }
-                fun LazyListScope.cards(group: List<YtItem>) {
+                } }
+                fun LazyGridScope.cards(group: List<YtItem>) {
                     items(group) { item ->
-                        Entry(item.title, listOfNotNull(item.author, item.meta, item.badge,
-                            item.percentWatched.takeIf { it > 0 }?.let { "$it% watched" }).joinToString(" · "),
-                            item.thumbnail, { feed.openMenu(item) }) { choose(item, group) }
+                        val progress = remember(item.videoId, item.percentWatched) {
+                            maxOf(item.percentWatched, YouTubeProgress.localPercent(app, item.videoId))
+                        }
+                        val detail = listOfNotNull(item.author, item.meta, item.badge,
+                            progress.takeIf { it > 0 }?.let { "$it% watched" }).joinToString(" · ")
+                        if (count == 1) {
+                            Entry(item.title, detail, item.thumbnail, { feed.openMenu(item) }) { choose(item, group) }
+                        } else Column(Modifier.fillMaxWidth().clickable { choose(item, group) }) {
+                            AsyncImage(item.thumbnail, null, Modifier.fillMaxWidth().aspectRatio(16f / 9))
+                            Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(detail, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            TextButton({ feed.openMenu(item) }) { Text("More") }
+                        }
                     }
                 }
                 cards(state.grid)
                 state.rows.forEachIndexed { index, row ->
-                    item { Text(row.title, style = MaterialTheme.typography.titleMedium) }
+                    item(span = across) { Text(row.title, style = MaterialTheme.typography.titleMedium) }
                     cards(row.items)
-                    if (row.canLoadMore) item { Choice("More from ${row.title}") { feed.loadMoreRow(index) } }
+                    if (row.canLoadMore) item(span = across) { Choice("More from ${row.title}") { feed.loadMoreRow(index) } }
                 }
-                if (state.canLoadMore) item { Choice("Load more") { feed.loadMore() } }
+                if (state.canLoadMore) item(span = across) { Choice("Load more") { feed.loadMore() } }
             }
         }
     }
@@ -162,6 +182,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                     if (m.busy || m.loadingPlaylists || m.loadingChannel) LinearProgressIndicator()
                     m.message?.let { Text(it) }
                     item.videoId?.takeIf { item.kind == YtKind.VIDEO }?.let { id ->
+                        if (!item.isLive && YouTubeSettings.videoPreviews(app)) MutedPreview(item, feed)
                         ClipActions(id, item.title, item.author.orEmpty(), item.isLive, save, download)
                     }
                     item.channelId?.let { id ->

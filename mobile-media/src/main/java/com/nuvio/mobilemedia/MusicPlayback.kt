@@ -41,6 +41,10 @@ import androidx.media3.ui.PlayerView
 internal fun Queue(owner: PanelOwner, state: MusicPlayerStore.State, select: (Song) -> Unit, lyrics: () -> Unit) {
     val app = LocalContext.current.applicationContext
     val player = MusicPlayer
+    DisposableEffect(player) {
+        player.setFastProgress(true)
+        onDispose { player.setFastProgress(false) }
+    }
     val current = state.song
     var showVideo by remember(current?.videoId) { mutableStateOf(false) }
     val clip = state.videoSong
@@ -100,7 +104,7 @@ internal fun Queue(owner: PanelOwner, state: MusicPlayerStore.State, select: (So
                     Choice("Shuffle", state.shuffle) { player.setShuffle(!state.shuffle) }
                     Choice("Repeat ${state.repeatMode}") { player.cycleRepeat() }
                     Choice("Save queue") { MusicLibrary.importPlaylist(current.title, state.queue) }
-                    Choice("Clear upcoming") { player.clearUpcoming() }
+                    Choice("Clear upcoming") { player.clearUpcoming(); MusicPartyManager.clearAdditions() }
                 }
                 Text("Sleep timer")
                 Strip { listOf(0, 15, 30, 45, 60, 90).forEach {
@@ -111,8 +115,12 @@ internal fun Queue(owner: PanelOwner, state: MusicPlayerStore.State, select: (So
             }
         }
         itemsIndexed(state.queue) { i, song ->
-            Entry(song.title, if (i == state.index) "Playing" else song.artist, song.thumbnailUrl, { select(song) }) { player.jumpTo(i) }
-            if (i > state.index) Choice("Remove") { player.removeUpcoming(song.videoId) }
+            val guest = MusicPartyManager.addedBy(song.videoId)
+            val detail = listOfNotNull(if (i == state.index) "Playing" else song.artist, guest?.let { "Added by $it" })
+            Entry(song.title, detail.joinToString(" · "), song.thumbnailUrl, { select(song) }) { player.jumpTo(i) }
+            if (i > state.index) Choice("Remove") {
+                if (player.removeUpcoming(song.videoId)) MusicPartyManager.forgetAddition(song.videoId)
+            }
         }
     }
 }
