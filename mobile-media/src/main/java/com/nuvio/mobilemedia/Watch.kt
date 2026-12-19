@@ -1,0 +1,282 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV-Mobile
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+package com.nuvio.mobilemedia
+
+import android.content.Context
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.unit.sp
+import androidx.compose.ui.platform.LocalConfiguration
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import com.nuvio.mobilemedia.music.*
+import com.nuvio.mobilemedia.youtube.*
+import kotlinx.coroutines.*
+
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.compose.ui.window.Dialog
+import androidx.compose.ui.window.DialogProperties
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.media3.common.*
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
+import androidx.media3.ui.PlayerView
+import kotlin.math.pow
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePlayerViewModel,
+                   switch: (YtPlayable) -> Unit, download: Download, save: SaveClip, close: () -> Unit) = key(video) {
+    val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val state by details.state.collectAsState()
+    val chat by details.chat.collectAsState()
+    val upNext by feed.upNext.collectAsState()
+    val prompt by SponsorBlockUi.label.collectAsState()
+    var captionLanguage by remember { mutableStateOf<String?>(null) }
+    var full by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf(false) }
+    var page by remember { mutableStateOf("Details") }
+    var waiting by remember { mutableStateOf(false) }
+    var active by remember { mutableStateOf(true) }
+    val player = remember {
+        ExoPlayer.Builder(context)
+            .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
+            .setAudioAttributes(AudioAttributes.DEFAULT, true).build()
+    }
+    val sponsor = remember { if (video.isLive) null else SponsorBlockSession(context, video.videoId) }
+    fun record() {
+        if (!video.isLive && player.duration > 0) YouTubeProgress.record(
+            context, video.videoId, player.currentPosition, player.duration, video.title, state.info?.author, video.poster)
+    }
+    fun playNext(playable: YtPlayable) {
+        waiting = false
+        if (active && lifecycle.currentState.isAtLeast(Lifecycle.State.RESUMED)) switch(playable)
+    }
+    fun advance(previous: Boolean) {
+        if (waiting) return
+        waiting = true
+        val none = { waiting = false }
+        if (previous) feed.playPrevious(video.videoId, ::playNext, none)
+        else feed.playNext(video.videoId, ::playNext, none)
+    }
+    DisposableEffect(player) {
+        val observer = LifecycleEventObserver { _, e ->
+            if (e == Lifecycle.Event.ON_PAUSE) { player.pause(); record() }
+        }
+        lifecycle.addObserver(observer)
+        val listener = object : Player.Listener {
+            override fun onTracksChanged(tracks: Tracks) {
+                captionLanguage = tracks.groups.firstNotNullOfOrNull { group ->
+                    if (group.type != C.TRACK_TYPE_TEXT) null
+                    else (0 until group.length).firstOrNull(group::isTrackSelected)?.let { group.getTrackFormat(it).language }
+                }?.takeIf { YouTubeMpdServer.hasTranslatedTrack(video.videoId, it) }
+            }
+            override fun onPlayerError(e: PlaybackException) { error = true }
+            override fun onPlaybackStateChanged(playbackState: Int) {
+                if (playbackState == Player.STATE_ENDED) {
+                    record()
+                    if (YouTubeSettings.autoplayNext(context)) advance(false)
+                }
+            }
+            override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
+                if (!video.isLive) YouTubeSettings.setPlaybackSpeed(context, playbackParameters.speed)
+            }
+        }
+        val max = YouTubeSettings.effectivePreferredHeight(context)
+        player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+            .setPreferredVideoMimeTypes(*YouTubeSettings.codecMimeOrder(context).toTypedArray())
+            .apply { if (max > 0) setMaxVideoSize(Int.MAX_VALUE, max) }
+            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context)).build()
+        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
+        if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(.25f, 2f))
+        player.addListener(listener)
+        val item = MediaItem.Builder().setUri(video.url)
+        if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
+        if (video.isLive) player.setMediaItem(item.build())
+        else player.setMediaItem(item.build(), YouTubeProgress.resumeMs(context, video.videoId))
+        player.prepare()
+        player.play()
+        details.load(video.videoId)
+        feed.prepareNext(video.videoId)
+        onDispose {
+            active = false
+            record()
+            lifecycle.removeObserver(observer)
+            player.removeListener(listener)
+            details.stopChat()
+            SponsorBlockUi.clear()
+            player.release()
+        }
+    }
+    LaunchedEffect(player) {
+        var tick = 0
+        while (true) {
+            delay(400)
+            if (player.isPlaying) {
+                sponsor?.onPosition(player.currentPosition) { player.seekTo(it) }
+                if (++tick % 25 == 0) record()
+            }
+        }
+    }
+    BackHandler { close() }
+    @Composable fun surface(mod: Modifier) {
+        Box(mod) {
+            AndroidView(factory = { PlayerView(it).apply {
+                setShowSubtitleButton(true)
+                setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
+                setFullscreenButtonClickListener { full = !full }
+                this.player = player
+            } }, modifier = Modifier.fillMaxSize(), onRelease = { it.player = null })
+            TranslatedLines(player, video.videoId, captionLanguage)
+            if (full && page == "Live chat") LiveChatOverlay(chat)
+            prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterEnd)) { Text("Skip $it") } }
+            if (error) Button({ player.prepare(); player.play(); error = false }, Modifier.align(Alignment.Center)) { Text("Retry") }
+        }
+    }
+    if (full) Dialog({ full = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        surface(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
+    } else surface(Modifier.fillMaxWidth().heightIn(
+        max = (LocalConfiguration.current.screenHeightDp.dp * 0.32f).coerceAtMost(245.dp)
+    ).aspectRatio(16f / 9))
+    Strip {
+        Choice("Close video") { close() }
+        Choice("Full screen") { full = true }
+        Choice("Previous") { advance(true) }
+        Choice("Next") { advance(false) }
+        Choice("Repeat") { player.repeatMode = if (player.repeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE }
+    }
+    val info = state.info
+    Strip {
+        for (label in listOf("Details", "Related", "Comments", "Chapters", "Playlists", "Live chat")) {
+            if (label == "Live chat" && info?.liveChatKey == null) continue
+            Choice(label, page == label) {
+                if (page == "Live chat") details.stopChat()
+                page = label
+                when (label) {
+                    "Related" -> details.loadRelated()
+                    "Comments" -> details.loadComments()
+                    "Playlists" -> details.loadPlaylists()
+                    "Live chat" -> details.startChat()
+                }
+            }
+        }
+    }
+    LazyColumn {
+        item {
+            state.message?.let { Text(it) }
+            if (state.loading || state.commentsLoading || state.relatedLoading || waiting) LinearProgressIndicator()
+        }
+        when (page) {
+            "Details" -> item {
+                Text(video.title, style = MaterialTheme.typography.titleMedium)
+                Text(listOfNotNull(info?.author, info?.subscribers, info?.viewCount, info?.publishedDate).joinToString(" · "))
+                ClipActions(video.videoId, video.title, info?.author.orEmpty(), video.isLive, save, download)
+                Strip {
+                    if (state.signedIn && info != null) {
+                        Choice("Like ${info.likeCount.orEmpty()}", info.liked) { details.toggleLike() }
+                        Choice("Dislike", info.disliked) { details.toggleDislike() }
+                        Choice(if (info.subscribed) "Unsubscribe" else "Subscribe") { details.toggleSubscribe() }
+                    }
+                    info?.channelId?.let { id ->
+                        Choice("View channel") { close(); feed.openChannel(id, info.author) }
+                        Choice("Hide channel") { details.hideChannel() }
+                    }
+                }
+                upNext?.let { Entry("Next · ${it.title}", it.author, it.thumbnail) { advance(false) } }
+            }
+            "Comments" -> {
+                item { Strip {
+                    Choice("Top") { details.clearReplies(); details.loadComments(false) }
+                    Choice("Newest") { details.clearReplies(); details.loadComments(true) }
+                    if (state.replies.isNotEmpty()) Choice("Back to comments") { details.clearReplies() }
+                } }
+                items(state.replies.ifEmpty { state.comments }) { comment ->
+                    Text(comment.author, style = MaterialTheme.typography.titleSmall)
+                    Text(comment.text)
+                    Strip {
+                        if (state.signedIn) Choice("Like ${comment.likes.orEmpty()}", comment.liked) { details.toggleCommentLike(comment) }
+                        comment.replyKey?.let { key -> Choice("Replies") { details.loadReplies(key) } }
+                    }
+                }
+                item {
+                    if (state.replies.isNotEmpty() && state.canLoadMoreReplies) Choice("More replies") { details.loadMoreReplies() }
+                    else if (state.canLoadMoreComments) Choice("More comments") { details.loadMoreComments() }
+                }
+            }
+            "Playlists" -> items(state.playlists.orEmpty()) { row -> Choice(row.title, row.contains) { details.togglePlaylist(row) } }
+            "Chapters" -> items(info?.chapters.orEmpty()) { (label, ms) -> Entry(label) { player.seekTo(ms) } }
+            "Related" -> items(state.related) { row ->
+                Entry(row.title, row.author, row.thumbnail) { feed.activate(row, state.related, ::playNext) }
+            }
+            "Live chat" -> items(chat.asReversed()) { line -> ChatMessage(line) }
+        }
+    }
+}
+
+// Adapted from Nuvio One / Nuvio + IPTV TV VideoControls. See MEDIA_CREDITS.md.
+@Composable
+internal fun BoxScope.TranslatedLines(player: Player, id: String, language: String?) {
+    if (language == null) return
+    var line by remember(id, language) { mutableStateOf<String?>(null) }
+    LaunchedEffect(player, id, language) {
+        val translated = YouTubeTranslatedCaptions(id, language)
+        while (isActive) {
+            line = if (player.currentCues.cues.isEmpty()) {
+                try { translated.lineAt(player.currentPosition) }
+                catch (cancel: CancellationException) { throw cancel }
+                catch (_: Exception) { null }
+            } else null
+            delay(180)
+        }
+    }
+    line?.let { Text(it, color = Color.White, textAlign = androidx.compose.ui.text.style.TextAlign.Center,
+        modifier = Modifier.align(Alignment.BottomCenter).padding(bottom = 62.dp)
+            .background(Color.Black.copy(alpha = .8f)).padding(6.dp)) }
+}
+
+@Composable
+private fun ChatMessage(line: YtChatLine) {
+    val ctx = LocalContext.current
+    val font = when (YouTubeSettings.chatSize(ctx)) { "small" -> 12.sp; "large" -> 18.sp; else -> 15.sp }
+    Text(androidx.compose.ui.text.buildAnnotatedString {
+        append(androidx.compose.ui.text.AnnotatedString(line.author + "  ",
+            androidx.compose.ui.text.SpanStyle(color = Color(YouTubeSettings.chatNameColor(ctx)))))
+        append(line.message)
+    }, color = Color(YouTubeSettings.chatTextColor(ctx)), fontSize = font, maxLines = 4)
+}
+
+@Composable
+private fun BoxScope.LiveChatOverlay(chat: List<YtChatLine>) {
+    val ctx = LocalContext.current
+    val position = when (YouTubeSettings.chatPosition(ctx)) {
+        "top_start" -> Alignment.TopStart
+        "top_end" -> Alignment.TopEnd
+        "bottom_start" -> Alignment.BottomStart
+        "bottom_end" -> Alignment.BottomEnd
+        "center_start" -> Alignment.CenterStart
+        else -> Alignment.CenterEnd
+    }
+    Column(Modifier.align(position).fillMaxWidth(.36f).fillMaxHeight(.5f)
+        .background(Color.Black.copy(alpha = YouTubeSettings.chatBackgroundOpacity(ctx).coerceIn(0,100) / 100f))
+        .padding(6.dp), verticalArrangement = Arrangement.Bottom) {
+        chat.takeLast(5).forEach { ChatMessage(it) }
+    }
+}

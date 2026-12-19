@@ -1,0 +1,8 @@
+<resources>
+<plurals name="music_share_track_count">
+        <item quantity="one">"%1$d utwór"</item>
+        <item quantity="few">"%1$d utwory"</item>
+        <item quantity="many">"%1$d utworów"</item>
+        <item quantity="other">"%1$d utworu"</item>
+    </plurals>
+</resources>
