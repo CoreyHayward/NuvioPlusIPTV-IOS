@@ -1700,6 +1700,11 @@ internal open class LiveTvPreferencesStore {
         edit { p ->
             val before = readSettings(withMyMenu(p, currentProfile))
             val after = transform(before)
+            if (before.showQualityBadges != after.showQualityBadges) {
+                // An explicit edit must be distinguishable from an older phone replaying its layout.
+                val key = LiveTvKeys.showQualityBadges
+                p.remove(MobileSetupSettings.LAYOUT + SharingLiveRouting.key(key, currentProfile, key))
+            }
             if (before.copy(recordingOptimization = after.recordingOptimization,
                     showCommercialSkip = after.showCommercialSkip, autoSkipCommercials = after.autoSkipCommercials,
                     detectCommercials = after.detectCommercials,

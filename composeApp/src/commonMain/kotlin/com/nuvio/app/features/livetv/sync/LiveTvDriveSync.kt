@@ -5,6 +5,7 @@ import com.nuvio.app.features.livetv.data.LiveTvBackupApply
 import com.nuvio.app.features.livetv.data.DeviceLocalSettingsBackup
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
+import com.nuvio.app.features.livetv.data.LiveTvKeys
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.data.MobileSetupSettings
@@ -504,6 +505,16 @@ internal object LiveTvDriveSync {
             if (k.replace(PROFILE_SUFFIX, "") in ITEM_KEYS) {
                 if (!local.containsKey(k) && base.containsKey(k)) return@forEach
                 if (!remote.containsKey(k) && local.containsKey(k)) { out[k] = local.getValue(k); return@forEach }
+            }
+            // Older phones saved the incoming TV setting in the sync base, then applied a
+            // conflicting layout copy locally. Do not send that copy straight back as an edit.
+            // An intentional phone edit removes its alias. Compare only the same profile slot.
+            if (k.startsWith(LiveTvKeys.showQualityBadges) && k.replace(PROFILE_SUFFIX, "") == LiveTvKeys.showQualityBadges) {
+                val alias = MobileSetupSettings.LAYOUT + k
+                val prior = base[alias]
+                if (prior != null && prior == local[alias] && prior == local[k] &&
+                    base[k] != null && base[k] != prior && remote[k] == base[k]
+                ) return@forEach
             }
             val l = local[k]?.toString()
             val b = base[k]?.toString()
