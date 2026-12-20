@@ -45,16 +45,14 @@ internal fun LinkedMedia(
 ) {
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val settings by LiveTvPreferences.settings.collectAsState()
+    var pendingDownload by remember(profile, video) { mutableStateOf<Clip?>(null) }
     MobileMedia.Panel(
         profile = profile,
         video = video,
         resume = resume,
         whileBrowsing = settings.musicWhileBrowsing,
         download = { id, title, channel ->
-            if (VideoLibrary.id(id) == id) {
-                NuTubeDownloads.start(app, profile, Clip(id, title, channel))
-                android.widget.Toast.makeText(app, "Check Saved & downloads for progress", android.widget.Toast.LENGTH_SHORT).show()
-            }
+            if (VideoLibrary.id(id) == id) pendingDownload = Clip(id, title, channel)
         },
         save = { key, id, title, channel ->
             if (VideoLibrary.id(id) == id) {
@@ -70,6 +68,9 @@ internal fun LinkedMedia(
         onBack = onBack,
         personal = local,
     )
+    pendingDownload?.let { clip ->
+        VideoDownloadDialog(profile, clip) { pendingDownload = null }
+    }
 }
 
 internal fun installContinueVideos() {

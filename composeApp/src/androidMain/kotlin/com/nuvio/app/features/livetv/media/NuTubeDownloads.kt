@@ -26,6 +26,7 @@ import androidx.media3.common.MimeTypes
 import androidx.media3.transformer.Composition
 import androidx.media3.transformer.ExportException
 import androidx.media3.transformer.ExportResult
+import androidx.media3.transformer.InAppMp4Muxer
 import androidx.media3.transformer.ProgressHolder
 import androidx.media3.transformer.Transformer
 import com.nuvio.app.R
@@ -42,6 +43,7 @@ import kotlin.coroutines.resumeWithException
 internal data class Transfer(
     val profile: Int,
     val clip: Clip,
+    val quality: VideoDownloadQuality? = null,
     val percent: Int = -1,
     val failed: Boolean = false,
     val requestId: String = UUID.randomUUID().toString(),
@@ -66,16 +68,18 @@ object NuTubeDownloads {
                 .getOrNull() ?: Clip(id, id)
         }
 
-    internal fun start(context: Context, profile: Int, clip: Clip) {
+    internal fun start(context: Context, profile: Int, clip: Clip, quality: VideoDownloadQuality? = null): Boolean {
         val previous = status.value
-        if (previous?.failed == false || VideoLibrary.id(clip.id) != clip.id) return
-        val request = Transfer(profile, clip)
-        if (!status.compareAndSet(previous, request)) return
+        if (previous?.failed == false || VideoLibrary.id(clip.id) != clip.id) return false
+        val request = Transfer(profile, clip, quality)
+        if (!status.compareAndSet(previous, request)) return false
         try {
             ContextCompat.startForegroundService(context, Intent(context, VideoDownloadService::class.java)
                 .putExtra("request", request.requestId))
+            return true
         } catch (_: RuntimeException) {
             status.compareAndSet(request, request.copy(failed = true))
+            return false
         }
     }
 
@@ -85,14 +89,16 @@ object NuTubeDownloads {
     }
 
     /** Publish only complete, playable files. Never present an HLS manifest as an MP4. */
-    fun hasAudioAndVideo(file: File): Boolean {
+    fun hasAudioAndVideo(file: File, expectedHeight: Int? = null): Boolean {
         val extractor = MediaExtractor()
         return try {
             extractor.setDataSource(file.path)
             val types = (0 until extractor.trackCount).mapNotNull {
                 val format = extractor.getTrackFormat(it)
+                val type = format.getString(MediaFormat.KEY_MIME)?.substringBefore('/')
                 if (format.containsKey(MediaFormat.KEY_DURATION) && format.getLong(MediaFormat.KEY_DURATION) <= 0) null
-                else format.getString(MediaFormat.KEY_MIME)?.substringBefore('/')
+                else if (type == "video" && expectedHeight != null && format.getInteger(MediaFormat.KEY_HEIGHT) != expectedHeight) null
+                else type
             }
             "video" in types && "audio" in types
         } finally {
@@ -101,8 +107,14 @@ object NuTubeDownloads {
     }
 
     /** Media3 reads the HLS master (including separate audio), or a single progressive stream. */
-    suspend fun export(context: Context, source: String, part: File, progress: (Int) -> Unit) = coroutineScope {
-        val exporter = Transformer.Builder(context).build()
+    suspend fun export(context: Context, quality: VideoDownloadQuality, part: File, progress: (Int) -> Unit) = coroutineScope {
+        val exporter = Transformer.Builder(context).apply {
+            // The framework MP4 writer can lose H.264 parameter sets from TS segments.
+            // Keep the platform path for single files.
+            if (quality.item.localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8) {
+                setMuxerFactory(InAppMp4Muxer.Factory())
+            }
+        }.build()
         val monitor = launch {
             val holder = ProgressHolder()
             while (isActive) {
@@ -120,7 +132,7 @@ object NuTubeDownloads {
                         if (continuation.isActive) continuation.resumeWithException(exportException)
                     }
                 })
-                exporter.start(MediaItem.fromUri(source), part.path)
+                exporter.start(quality.item, part.path)
             }
         } finally {
             monitor.cancel()
@@ -199,7 +211,8 @@ internal class VideoDownloadService : Service() {
                     NuTubeDownloads.revision.value++
                     return@launch
                 }
-                val source = checkNotNull(TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(clip.watch))
+                val source = request.quality ?: VideoDownloadQuality(null,
+                    MediaItem.fromUri(checkNotNull(TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(clip.watch))))
                 ensureActive()
                 NuTubeDownloads.export(this@VideoDownloadService, source, part) { percent ->
                     val current = NuTubeDownloads.status.value
@@ -210,7 +223,7 @@ internal class VideoDownloadService : Service() {
                     }
                 }
                 withContext(Dispatchers.IO) {
-                    check(NuTubeDownloads.hasAudioAndVideo(part))
+                    check(NuTubeDownloads.hasAudioAndVideo(part, request.quality?.height))
                     ensureActive()
                     check(profile == LiveTvPreferences.activeProfile.value && LiveTvPreferences.settings.value.videosEnabled)
                     check(NuTubeDownloads.status.value?.requestId == id)
