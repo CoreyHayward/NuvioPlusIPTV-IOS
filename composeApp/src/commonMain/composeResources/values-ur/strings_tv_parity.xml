@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">گائیڈ گروپ یاد رکھیں</string>
     <string name="mobile_remember_last_group_desc">آخری منتخب کردہ چینل گروپ دوبارہ کھولیں۔</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Live TV مینو سے ویڈیوز تلاش کریں، چلائیں اور ڈاؤن لوڈ کریں۔</string>
+    <string name="mobile_videos_enabled_desc">ویڈیوز تلاش کریں، چلائیں اور ڈاؤن لوڈ کریں۔</string>
     <string name="mobile_music_enabled">موسیقی</string>
-    <string name="mobile_music_enabled_desc">Live TV مینو سے اپنی موسیقی کی لائبریری کھولیں۔</string>
+    <string name="mobile_music_enabled_desc">اپنی لائبریری سے موسیقی چلائیں۔</string>
     <string name="mobile_music_while_browsing">براؤز کرتے ہوئے موسیقی چلائیں</string>
     <string name="mobile_music_while_browsing_desc">موسیقی سے نکلنے پر بھی سنتے رہیں۔</string>
     <string name="mobile_music_background_play">پس منظر میں موسیقی</string>

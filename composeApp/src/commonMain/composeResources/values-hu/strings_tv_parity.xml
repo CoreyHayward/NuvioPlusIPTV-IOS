@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Csoport megjegyzése</string>
     <string name="mobile_remember_last_group_desc">A legutóbb választott csatornacsoport újbóli megnyitása.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Videók keresése, lejátszása és letöltése a Live TV menüből.</string>
+    <string name="mobile_videos_enabled_desc">Videók keresése, lejátszása és letöltése.</string>
     <string name="mobile_music_enabled">Zene</string>
-    <string name="mobile_music_enabled_desc">Zenei könyvtár megnyitása a Live TV menüből.</string>
+    <string name="mobile_music_enabled_desc">Zene lejátszása a saját könyvtáradból.</string>
     <string name="mobile_music_while_browsing">Zene böngészés közben</string>
     <string name="mobile_music_while_browsing_desc">Hallgatás folytatása a Zene elhagyása után.</string>
     <string name="mobile_music_background_play">Háttérzene</string>

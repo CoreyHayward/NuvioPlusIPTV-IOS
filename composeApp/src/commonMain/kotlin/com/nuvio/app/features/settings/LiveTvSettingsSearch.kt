@@ -36,7 +36,7 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
                 key = "live-tv-" + title,
                 title = title,
                 description = summary?.let { stringResource(it) }.orEmpty(),
-                page = if (targetPage == page) pageTitle else sharingTitle,
+                page = when (targetPage) { page -> pageTitle; SettingsPage.Sharing -> sharingTitle; else -> stringResource(targetPage.titleRes) },
                 section = stringResource(section),
                 category = "",
                 icon = targetPage.icon,
@@ -77,10 +77,22 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     row(Res.string.mobile_group_icons, Res.string.mobile_group_icons_desc)
     row(Res.string.mobile_show_all_channels_group, Res.string.mobile_show_all_channels_group_desc)
     row(Res.string.mobile_remember_last_group, Res.string.mobile_remember_last_group_desc)
-    if (com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable) row(Res.string.mobile_videos_enabled, Res.string.mobile_videos_enabled_desc)
-    if (com.nuvio.app.features.livetv.ui.MediaPages.available) row(Res.string.mobile_music_enabled, Res.string.mobile_music_enabled_desc)
-    if (com.nuvio.app.features.livetv.ui.MediaPages.available) row(Res.string.mobile_music_while_browsing, Res.string.mobile_music_while_browsing_desc)
-    if (com.nuvio.app.features.livetv.ui.MediaPages.available) row(Res.string.mobile_music_background_play, Res.string.mobile_music_background_play_desc)
+    // NuTube and Music have their own pages (Settings › NuTube, Settings › Music).
+    val channelDisplay = section
+    if (com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable) {
+        targetPage = SettingsPage.NuTube
+        section = Res.string.mobile_videos_enabled
+        row(Res.string.mobile_videos_enabled, Res.string.mobile_videos_enabled_desc)
+    }
+    if (com.nuvio.app.features.livetv.ui.MediaPages.available) {
+        targetPage = SettingsPage.Music
+        section = Res.string.mobile_music_enabled
+        row(Res.string.mobile_music_enabled, Res.string.mobile_music_enabled_desc)
+        row(Res.string.mobile_music_while_browsing, Res.string.mobile_music_while_browsing_desc)
+        row(Res.string.mobile_music_background_play, Res.string.mobile_music_background_play_desc)
+    }
+    targetPage = page
+    section = channelDisplay
     row(Res.string.mobile_auto_clean, Res.string.mobile_auto_clean_desc)
     row(Res.string.mobile_clean_terms, Res.string.mobile_clean_terms_desc)
     row(Res.string.livetv_now_line, Res.string.livetv_now_line_description)

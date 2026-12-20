@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">ガイドのグループを記憶</string>
     <string name="mobile_remember_last_group_desc">最後に選んだチャンネルグループを再び開きます。</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Live TVメニューから動画を検索、再生、ダウンロードします。</string>
+    <string name="mobile_videos_enabled_desc">動画を検索、再生、ダウンロードします。</string>
     <string name="mobile_music_enabled">音楽</string>
-    <string name="mobile_music_enabled_desc">Live TVメニューから音楽ライブラリを開きます。</string>
+    <string name="mobile_music_enabled_desc">自分のライブラリの音楽を再生します。</string>
     <string name="mobile_music_while_browsing">閲覧中も音楽を再生</string>
     <string name="mobile_music_while_browsing_desc">音楽を離れても再生を続けます。</string>
     <string name="mobile_music_background_play">バックグラウンド再生</string>

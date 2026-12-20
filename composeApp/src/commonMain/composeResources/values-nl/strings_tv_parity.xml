@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Gidsgroep onthouden</string>
     <string name="mobile_remember_last_group_desc">De laatst gekozen kanaalgroep opnieuw openen.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Video’s zoeken, afspelen en downloaden vanuit het Live TV-menu.</string>
+    <string name="mobile_videos_enabled_desc">Video\'s zoeken, afspelen en downloaden.</string>
     <string name="mobile_music_enabled">Muziek</string>
-    <string name="mobile_music_enabled_desc">Je muziekbibliotheek openen vanuit het Live TV-menu.</string>
+    <string name="mobile_music_enabled_desc">Muziek uit je eigen bibliotheek afspelen.</string>
     <string name="mobile_music_while_browsing">Muziek tijdens bladeren</string>
     <string name="mobile_music_while_browsing_desc">Blijven luisteren als je Muziek verlaat.</string>
     <string name="mobile_music_background_play">Achtergrondmuziek</string>

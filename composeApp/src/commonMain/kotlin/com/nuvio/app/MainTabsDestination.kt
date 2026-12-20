@@ -51,6 +51,7 @@ import nuvio.composeapp.generated.resources.livetv_title
 import nuvio.composeapp.generated.resources.livetv_sports
 import nuvio.composeapp.generated.resources.sidebar_library
 import nuvio.composeapp.generated.resources.sidebar_search
+import nuvio.composeapp.generated.resources.phone_menu_more
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -96,7 +97,63 @@ internal fun MainTabsDestination(
             val availableTab = sportsNavigationFallback(selectedTab, showSportsTab, showLiveTvTab)
             if (rootRouteActive && availableTab != selectedTab) onTabSelected(availableTab)
         }
-        val floatingNavigationItems = listOfNotNull(
+        // Settings › Menu & Features: the pages the person put in the bar, then More for the rest.
+        // iPhone's own (native) tab bar keeps the fixed tabs below.
+        val useMenu = PhoneMenu.supported && !useNativeNavigation
+        LaunchedEffect(useMenu) { PhoneMenu.setInUse(useMenu) }
+        val menuLayout by remember { PhoneMenu.layout }.collectAsStateWithLifecycle(PhoneMenu.current())
+        val visiblePages = rememberVisibleMenuPages()
+        val barPages = PhoneMenu.barPages(menuLayout, visiblePages)
+        val showMore = PhoneMenu.morePages(menuLayout, visiblePages).isNotEmpty()
+        val pageLabels = MenuPage.entries.associateWith { it.label() }
+        val moreLabel = stringResource(Res.string.phone_menu_more)
+        val profileLabel = stringResource(Res.string.compose_nav_profile)
+        val selectedMenuPage = MenuPage.ofTab(selectedTab)
+        val moreSelected = selectedTab == AppScreenTab.More ||
+            (useMenu && selectedMenuPage != null && selectedMenuPage !in barPages)
+        fun pageSelected(page: MenuPage) = page.tab != null && page.tab == selectedTab
+        fun openPage(page: MenuPage) {
+            val tab = page.tab
+            if (tab != null) onTabSelected(tab) else tabActions.onOpenMenuPage(page)
+        }
+        LaunchedEffect(rootRouteActive, selectedTab, showMore, useMenu) {
+            if (rootRouteActive && selectedTab == AppScreenTab.More && (!useMenu || !showMore)) onTabSelected(AppScreenTab.Home)
+        }
+        val menuItems = barPages.map { page ->
+            if (page == MenuPage.Settings) {
+                FloatingNavigationItem(
+                    selected = selectedTab == AppScreenTab.Settings,
+                    onClick = { onTabSelected(AppScreenTab.Settings) },
+                    label = profileLabel,
+                    content = { onClick ->
+                        ProfileSwitcherTab(
+                            selected = selectedTab == AppScreenTab.Settings,
+                            onClick = onClick,
+                            onProfileSelected = onProfileSelected,
+                            onAddProfileRequested = onAddProfileRequested,
+                            hazeState = navBarHazeState,
+                            popupBelowAnchor = isTabletLayout,
+                        )
+                    },
+                )
+            } else {
+                FloatingNavigationItem(
+                    selected = pageSelected(page),
+                    onClick = { openPage(page) },
+                    icon = if (page.drawable == null) page.vector else null,
+                    drawable = page.drawable,
+                    label = pageLabels.getValue(page),
+                )
+            }
+        } + listOfNotNull(
+            if (showMore) FloatingNavigationItem(
+                selected = moreSelected,
+                onClick = { onTabSelected(AppScreenTab.More) },
+                icon = MoreTabIcon,
+                label = moreLabel,
+            ) else null,
+        )
+        val legacyNavigationItems = listOfNotNull(
             FloatingNavigationItem(
                 selected = selectedTab == AppScreenTab.Home,
                 onClick = { onTabSelected(AppScreenTab.Home) },
@@ -143,6 +200,7 @@ internal fun MainTabsDestination(
                 },
             ),
         )
+        val floatingNavigationItems = if (useMenu) menuItems else legacyNavigationItems
 
         Scaffold(
             modifier = Modifier
@@ -151,7 +209,46 @@ internal fun MainTabsDestination(
             containerColor = Color.Transparent,
             contentWindowInsets = WindowInsets(0),
             bottomBar = {
-                if (!isTabletLayout && !useNativeBottomTabs && navBarStyleSetting == NavBarStyle.CLASSIC) {
+                if (!isTabletLayout && !useNativeBottomTabs && navBarStyleSetting == NavBarStyle.CLASSIC && useMenu) {
+                    NuvioClassicNavigationBar(itemCount = floatingNavigationItems.size) {
+                        barPages.forEach { page ->
+                            val drawable = page.drawable
+                            when {
+                                page == MenuPage.Settings -> NavItem(
+                                    selected = selectedTab == AppScreenTab.Settings,
+                                    onClick = { onTabSelected(AppScreenTab.Settings) },
+                                ) {
+                                    ProfileSwitcherTab(
+                                        selected = selectedTab == AppScreenTab.Settings,
+                                        onClick = { onTabSelected(AppScreenTab.Settings) },
+                                        onProfileSelected = onProfileSelected,
+                                        onAddProfileRequested = onAddProfileRequested,
+                                    )
+                                }
+                                drawable != null -> NavItem(
+                                    selected = pageSelected(page),
+                                    onClick = { openPage(page) },
+                                    icon = drawable,
+                                    contentDescription = pageLabels.getValue(page),
+                                )
+                                else -> NavItem(
+                                    selected = pageSelected(page),
+                                    onClick = { openPage(page) },
+                                    icon = page.vector,
+                                    contentDescription = pageLabels.getValue(page),
+                                )
+                            }
+                        }
+                        if (showMore) {
+                            NavItem(
+                                selected = moreSelected,
+                                onClick = { onTabSelected(AppScreenTab.More) },
+                                icon = MoreTabIcon,
+                                contentDescription = moreLabel,
+                            )
+                        }
+                    }
+                } else if (!isTabletLayout && !useNativeBottomTabs && navBarStyleSetting == NavBarStyle.CLASSIC) {
                     NuvioClassicNavigationBar(itemCount = floatingNavigationItems.size) {
                         NavItem(
                             selected = selectedTab == AppScreenTab.Home,

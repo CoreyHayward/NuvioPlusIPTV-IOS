@@ -119,6 +119,10 @@ internal data class AppTabActions(
         onPlay = { _, _ -> }, onPlayCatchup = { _, _ -> }, onOpenGame = {}, onOpenLeague = {},
     ),
     val onLiveTvMultiviewClick: () -> Unit = {},
+    /** Opens a page from the menu bar or the More tab (Settings › Menu & Features). */
+    val onOpenMenuPage: (MenuPage) -> Unit = {},
+    /** Opens Settings › Menu & Features. */
+    val onEditMenuClick: () -> Unit = {},
 )
 
 @Composable
@@ -204,6 +208,15 @@ internal fun AppTabHost(
                 SportsScreen(
                     onBack = actions.onSportsBack,
                     actions = actions.sportsActions,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
+            AppScreenTab.More -> {
+                MoreScreen(
+                    onOpenPage = actions.onOpenMenuPage,
+                    onEditMenu = actions.onEditMenuClick,
+                    onSwitchProfile = actions.onSwitchProfile,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

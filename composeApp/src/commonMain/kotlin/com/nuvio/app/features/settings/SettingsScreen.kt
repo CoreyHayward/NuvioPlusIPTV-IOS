@@ -122,6 +122,9 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         SettingsPage.Usenet, SettingsPage.UsenetSorting, SettingsPage.UsenetDiagnostics, SettingsPage.UsenetStats ->
             UsenetRepository.isSupported
         SettingsPage.PlaybackBuffer -> !isIos
+        SettingsPage.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable
+        SettingsPage.Music -> com.nuvio.app.features.livetv.ui.MediaPages.available
+        SettingsPage.PhoneMenu -> com.nuvio.app.PhoneMenu.supported
         else -> true
     }
 
@@ -846,6 +849,9 @@ private fun MobileSettingsScreen(
                     onCommentsEnabledChange = TraktCommentsSettings::setEnabled,
                 )
                 SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = false, onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true })
+                SettingsPage.NuTube -> com.nuvio.app.features.livetv.ui.nuTubeSettingsContent(isTablet = false)
+                SettingsPage.Music -> com.nuvio.app.features.livetv.ui.musicSettingsContent(isTablet = false)
+                SettingsPage.PhoneMenu -> com.nuvio.app.phoneMenuSettingsContent(isTablet = false)
             }
         }
         }
@@ -1285,6 +1291,9 @@ private fun TabletSettingsScreen(
                         onCommentsEnabledChange = TraktCommentsSettings::setEnabled,
                     )
                     SettingsPage.LiveTv -> liveTvSettingsContent(isTablet = true, onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true })
+                    SettingsPage.NuTube -> com.nuvio.app.features.livetv.ui.nuTubeSettingsContent(isTablet = true)
+                    SettingsPage.Music -> com.nuvio.app.features.livetv.ui.musicSettingsContent(isTablet = true)
+                    SettingsPage.PhoneMenu -> com.nuvio.app.phoneMenuSettingsContent(isTablet = true)
                 }
             }
             }

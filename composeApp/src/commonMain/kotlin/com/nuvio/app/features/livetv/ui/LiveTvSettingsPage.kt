@@ -199,14 +199,6 @@ import nuvio.composeapp.generated.resources.mobile_show_all_channels_group
 import nuvio.composeapp.generated.resources.mobile_show_all_channels_group_desc
 import nuvio.composeapp.generated.resources.mobile_remember_last_group
 import nuvio.composeapp.generated.resources.mobile_remember_last_group_desc
-import nuvio.composeapp.generated.resources.mobile_videos_enabled
-import nuvio.composeapp.generated.resources.mobile_videos_enabled_desc
-import nuvio.composeapp.generated.resources.mobile_music_enabled
-import nuvio.composeapp.generated.resources.mobile_music_enabled_desc
-import nuvio.composeapp.generated.resources.mobile_music_while_browsing
-import nuvio.composeapp.generated.resources.mobile_music_while_browsing_desc
-import nuvio.composeapp.generated.resources.mobile_music_background_play
-import nuvio.composeapp.generated.resources.mobile_music_background_play_desc
 import nuvio.composeapp.generated.resources.livetv_pause_rewind
 import nuvio.composeapp.generated.resources.livetv_pause_rewind_description
 import nuvio.composeapp.generated.resources.livetv_rewind_anytime
@@ -1148,46 +1140,6 @@ internal fun LiveTvSettingsBody(
                     HomePreviewDuration(settings.homePreviewMinutes) { minutes ->
                         update { it.copy(homePreviewMinutes = minutes) }
                     }
-                    SettingsGroupDivider(isTablet = isTablet)
-                }
-                if (MediaPages.videosAvailable) {
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.mobile_videos_enabled),
-                        description = stringResource(Res.string.mobile_videos_enabled_desc),
-                        checked = settings.videosEnabled,
-                        isTablet = isTablet,
-                        onCheckedChange = { on -> update { it.copy(videosEnabled = on) } },
-                    )
-                    SettingsGroupDivider(isTablet = isTablet)
-                }
-                if (MediaPages.available) {
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.mobile_music_enabled),
-                        description = stringResource(Res.string.mobile_music_enabled_desc),
-                        checked = settings.musicEnabled,
-                        isTablet = isTablet,
-                        onCheckedChange = { on -> update { it.copy(musicEnabled = on) } },
-                    )
-                    SettingsGroupDivider(isTablet = isTablet)
-                }
-                if (MediaPages.available && settings.musicEnabled) {
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.mobile_music_while_browsing),
-                        description = stringResource(Res.string.mobile_music_while_browsing_desc),
-                        checked = settings.musicWhileBrowsing,
-                        isTablet = isTablet,
-                        onCheckedChange = { on -> update { it.copy(musicWhileBrowsing = on) } },
-                    )
-                    SettingsGroupDivider(isTablet = isTablet)
-                }
-                if (MediaPages.available && settings.musicEnabled) {
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.mobile_music_background_play),
-                        description = stringResource(Res.string.mobile_music_background_play_desc),
-                        checked = settings.musicBackgroundPlay,
-                        isTablet = isTablet,
-                        onCheckedChange = { on -> update { it.copy(musicBackgroundPlay = on) } },
-                    )
                     SettingsGroupDivider(isTablet = isTablet)
                 }
                 SettingsSwitchRow(

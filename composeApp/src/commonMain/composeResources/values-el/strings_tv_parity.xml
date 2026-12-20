@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Απομνημόνευση ομάδας οδηγού</string>
     <string name="mobile_remember_last_group_desc">Επαναφορά της τελευταίας ομάδας καναλιών που επιλέξατε.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Αναζήτηση, αναπαραγωγή και λήψη βίντεο από το μενού του Live TV.</string>
+    <string name="mobile_videos_enabled_desc">Αναζητήστε, αναπαράγετε και κατεβάστε βίντεο.</string>
     <string name="mobile_music_enabled">Μουσική</string>
-    <string name="mobile_music_enabled_desc">Άνοιγμα της μουσικής βιβλιοθήκης από το μενού του Live TV.</string>
+    <string name="mobile_music_enabled_desc">Αναπαράγετε μουσική από τη δική σας βιβλιοθήκη.</string>
     <string name="mobile_music_while_browsing">Μουσική κατά την περιήγηση</string>
     <string name="mobile_music_while_browsing_desc">Συνεχίστε να ακούτε όταν φεύγετε από τη Μουσική.</string>
     <string name="mobile_music_background_play">Μουσική στο παρασκήνιο</string>

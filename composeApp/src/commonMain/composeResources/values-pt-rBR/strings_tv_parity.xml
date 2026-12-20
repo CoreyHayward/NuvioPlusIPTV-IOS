@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Lembrar grupo do guia</string>
     <string name="mobile_remember_last_group_desc">Reabrir o último grupo de canais que você escolheu.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Pesquise, reproduza e baixe vídeos pelo menu do Live TV.</string>
+    <string name="mobile_videos_enabled_desc">Pesquise, reproduza e baixe vídeos.</string>
     <string name="mobile_music_enabled">Música</string>
-    <string name="mobile_music_enabled_desc">Abra sua biblioteca de música pelo menu do Live TV.</string>
+    <string name="mobile_music_enabled_desc">Toque músicas da sua própria biblioteca.</string>
     <string name="mobile_music_while_browsing">Música enquanto navega</string>
     <string name="mobile_music_while_browsing_desc">Continue ouvindo ao sair da Música.</string>
     <string name="mobile_music_background_play">Música em segundo plano</string>

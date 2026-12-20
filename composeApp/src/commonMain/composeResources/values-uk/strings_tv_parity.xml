@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Запам’ятовувати групу телегіду</string>
     <string name="mobile_remember_last_group_desc">Знову відкривати останню вибрану групу каналів.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Шукайте, дивіться й завантажуйте відео з меню Live TV.</string>
+    <string name="mobile_videos_enabled_desc">Шукайте, дивіться та завантажуйте відео.</string>
     <string name="mobile_music_enabled">Музика</string>
-    <string name="mobile_music_enabled_desc">Відкривайте свою музичну бібліотеку з меню Live TV.</string>
+    <string name="mobile_music_enabled_desc">Слухайте музику з власної бібліотеки.</string>
     <string name="mobile_music_while_browsing">Музика під час перегляду</string>
     <string name="mobile_music_while_browsing_desc">Продовжувати слухати після виходу з розділу «Музика».</string>
     <string name="mobile_music_background_play">Фонова музика</string>

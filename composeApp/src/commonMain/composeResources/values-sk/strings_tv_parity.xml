@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Pamätať si skupinu sprievodcu</string>
     <string name="mobile_remember_last_group_desc">Znova otvoriť naposledy vybranú skupinu kanálov.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Hľadať, prehrávať a sťahovať videá z ponuky Live TV.</string>
+    <string name="mobile_videos_enabled_desc">Vyhľadávajte, prehrávajte a sťahujte videá.</string>
     <string name="mobile_music_enabled">Hudba</string>
-    <string name="mobile_music_enabled_desc">Otvoriť hudobnú knižnicu z ponuky Live TV.</string>
+    <string name="mobile_music_enabled_desc">Prehrávajte hudbu z vlastnej knižnice.</string>
     <string name="mobile_music_while_browsing">Prehrávať hudbu pri prehliadaní</string>
     <string name="mobile_music_while_browsing_desc">Počúvať ďalej aj po odchode z Hudby.</string>
     <string name="mobile_music_background_play">Hudba na pozadí</string>

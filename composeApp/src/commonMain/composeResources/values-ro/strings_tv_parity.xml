@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Ține minte grupul din ghid</string>
     <string name="mobile_remember_last_group_desc">Redeschide ultimul grup de canale ales.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Caută, redă și descarcă videoclipuri din meniul Live TV.</string>
+    <string name="mobile_videos_enabled_desc">Caută, redă și descarcă videoclipuri.</string>
     <string name="mobile_music_enabled">Muzică</string>
-    <string name="mobile_music_enabled_desc">Deschide biblioteca de muzică din meniul Live TV.</string>
+    <string name="mobile_music_enabled_desc">Redă muzică din propria bibliotecă.</string>
     <string name="mobile_music_while_browsing">Muzică în timpul navigării</string>
     <string name="mobile_music_while_browsing_desc">Continuă ascultarea când părăsești Muzică.</string>
     <string name="mobile_music_background_play">Muzică în fundal</string>

@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">记住指南分组</string>
     <string name="mobile_remember_last_group_desc">重新打开你上次选择的频道分组。</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">从 Live TV 菜单搜索、播放和下载视频。</string>
+    <string name="mobile_videos_enabled_desc">搜索、播放和下载视频。</string>
     <string name="mobile_music_enabled">音乐</string>
-    <string name="mobile_music_enabled_desc">从 Live TV 菜单打开你的音乐库。</string>
+    <string name="mobile_music_enabled_desc">播放你自己的音乐库中的音乐。</string>
     <string name="mobile_music_while_browsing">浏览时播放音乐</string>
     <string name="mobile_music_while_browsing_desc">离开音乐后继续收听。</string>
     <string name="mobile_music_background_play">后台音乐</string>

@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">গাইড গ্রুপ মনে রাখুন</string>
     <string name="mobile_remember_last_group_desc">শেষবার বেছে নেওয়া চ্যানেল গ্রুপ আবার খুলুন।</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Live TV মেনু থেকে ভিডিও খুঁজুন, চালান ও ডাউনলোড করুন।</string>
+    <string name="mobile_videos_enabled_desc">ভিডিও খুঁজুন, চালান ও ডাউনলোড করুন।</string>
     <string name="mobile_music_enabled">মিউজিক</string>
-    <string name="mobile_music_enabled_desc">Live TV মেনু থেকে আপনার মিউজিক লাইব্রেরি খুলুন।</string>
+    <string name="mobile_music_enabled_desc">নিজের লাইব্রেরি থেকে গান চালান।</string>
     <string name="mobile_music_while_browsing">ব্রাউজ করার সময় মিউজিক চালান</string>
     <string name="mobile_music_while_browsing_desc">মিউজিক থেকে বের হলেও শোনা চালিয়ে যান।</string>
     <string name="mobile_music_background_play">ব্যাকগ্রাউন্ড মিউজিক</string>

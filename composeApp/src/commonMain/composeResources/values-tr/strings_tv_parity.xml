@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Rehber grubunu hatırla</string>
     <string name="mobile_remember_last_group_desc">Son seçtiğiniz kanal grubunu yeniden açar.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Live TV menüsünden video arayın, oynatın ve indirin.</string>
+    <string name="mobile_videos_enabled_desc">Video arayın, oynatın ve indirin.</string>
     <string name="mobile_music_enabled">Müzik</string>
-    <string name="mobile_music_enabled_desc">Müzik kitaplığınızı Live TV menüsünden açın.</string>
+    <string name="mobile_music_enabled_desc">Kendi kitaplığınızdan müzik çalın.</string>
     <string name="mobile_music_while_browsing">Gezinirken müzik çal</string>
     <string name="mobile_music_while_browsing_desc">Müzik’ten çıkınca dinlemeye devam eder.</string>
     <string name="mobile_music_background_play">Arka planda müzik</string>

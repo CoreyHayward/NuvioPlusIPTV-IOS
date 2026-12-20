@@ -49,6 +49,7 @@ import androidx.compose.material.icons.filled.ExpandLess
 import androidx.compose.material.icons.filled.ExpandMore
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.GridView
+import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.FiberManualRecord
 import androidx.compose.material.icons.filled.Movie
@@ -189,12 +190,9 @@ fun LiveTvScreen(
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
-    var media by androidx.compose.runtime.saveable.rememberSaveable(profile) { mutableStateOf<String?>(null) }
     val showVideos = MediaPages.videosAvailable && settings.videosEnabled
+    val menuInUse by com.nuvio.app.PhoneMenu.inUse.collectAsStateWithLifecycle()
     val showMusic = MediaPages.available && settings.musicEnabled
-    if ((media == "videos" && showVideos) || (media == "music" && showMusic)) {
-        MediaPages.content?.invoke(media == "videos", profile) { media = null }
-    }
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
     val hasOnDemand by OnDemandRepository.hasContent.collectAsStateWithLifecycle()
     val showOnDemand = hasOnDemand || playlists.any { it.enabled && it.importVod }
@@ -307,23 +305,27 @@ fun LiveTvScreen(
                     val headerActions = buildList {
                         add(HeaderAction(Icons.Filled.Search, stringResource(Res.string.livetv_search_hint), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_header_search), showClose = searching) { searching = !searching; if (!searching) query = "" })
                         add(HeaderAction(Icons.Filled.CalendarViewDay, stringResource(Res.string.livetv_guide), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_header_guide)) { onOpenGuide() })
-                        if (isMultiviewSupported) add(HeaderAction(Icons.Filled.GridView, stringResource(Res.string.livetv_ui_multiview), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_ui_multiview)) { onOpenMultiview() })
-                        add(HeaderAction(Icons.Filled.CalendarMonth, stringResource(Res.string.livetv_calendar), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_calendar)) { onOpenCalendar() })
-                        if (showOnDemand) add(HeaderAction(Icons.Filled.Movie, stringResource(Res.string.livetv_on_demand), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_on_demand)) { onOpenOnDemand() })
-                        if (sportsOn) add(HeaderAction(Icons.Filled.SportsSoccer, stringResource(Res.string.livetv_sports), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_sports)) { onOpenSports() })
-                        if (showRecordings) add(HeaderAction(Icons.Filled.FiberManualRecord, stringResource(Res.string.livetv_recordings), if (recordings.any { it.isRecording }) tokens.colors.danger else tokens.colors.textPrimary, short = stringResource(Res.string.livetv_recordings)) { onOpenRecordings() })
+                        if (isMultiviewSupported) add(HeaderAction(Icons.Filled.Dashboard, stringResource(Res.string.livetv_ui_multiview), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_ui_multiview)) { onOpenMultiview() })
+                        // With the menu bar set up (Settings › Menu & Features), these pages are in the bar or
+                        // under More, so Live TV keeps only its own buttons.
+                        if (!menuInUse) {
+                            add(HeaderAction(Icons.Filled.CalendarMonth, stringResource(Res.string.livetv_calendar), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_calendar)) { onOpenCalendar() })
+                            if (showOnDemand) add(HeaderAction(Icons.Filled.Movie, stringResource(Res.string.livetv_on_demand), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_on_demand)) { onOpenOnDemand() })
+                            if (sportsOn) add(HeaderAction(Icons.Filled.SportsSoccer, stringResource(Res.string.livetv_sports), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_sports)) { onOpenSports() })
+                            if (showRecordings) add(HeaderAction(Icons.Filled.FiberManualRecord, stringResource(Res.string.livetv_recordings), if (recordings.any { it.isRecording }) tokens.colors.danger else tokens.colors.textPrimary, short = stringResource(Res.string.livetv_recordings)) { onOpenRecordings() })
+                        }
                         add(HeaderAction(Icons.Filled.Settings, stringResource(Res.string.livetv_settings), tokens.colors.textPrimary, short = stringResource(Res.string.livetv_header_settings)) { onOpenSettings() })
                     }
                     NuvioScreenHeader(
                         title = stringResource(Res.string.livetv_title),
                         actions = {
-                            if (state.hasSources || showMusic || showVideos) {
+                            if (state.hasSources || (!menuInUse && (showMusic || showVideos))) {
                                 IconButton(onClick = { overflow = true }) {
                                     Icon(Icons.Filled.MoreVert, contentDescription = stringResource(Res.string.livetv_manage_menu), tint = tokens.colors.textPrimary)
                                 }
                                 Menu(expanded = overflow, onDismissRequest = { overflow = false }) {
-                                    if (showVideos) MenuItem(text = stringResource(Res.string.mobile_videos_enabled), onClick = { overflow = false; media = "videos" })
-                                    if (showMusic) MenuItem(text = stringResource(Res.string.mobile_music_enabled), onClick = { overflow = false; media = "music" })
+                                    if (showVideos && !menuInUse) MenuItem(text = stringResource(Res.string.mobile_videos_enabled), onClick = { overflow = false; MediaPages.open(MediaPages.VIDEOS) })
+                                    if (showMusic && !menuInUse) MenuItem(text = stringResource(Res.string.mobile_music_enabled), onClick = { overflow = false; MediaPages.open(MediaPages.MUSIC) })
                                     if (state.hasSources) MenuItem(text = stringResource(Res.string.livetv_manage_menu), onClick = { overflow = false; onOpenManage() })
                                     if (state.hasSources) MenuItem(text = stringResource(Res.string.livetv_update_now), onClick = { overflow = false; LiveTvRepository.refreshAll(force = true) })
                                 }

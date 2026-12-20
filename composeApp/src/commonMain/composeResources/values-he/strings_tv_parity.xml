@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">לזכור את קבוצת המדריך</string>
     <string name="mobile_remember_last_group_desc">לפתוח שוב את קבוצת הערוצים האחרונה שבחרתם.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">לחפש, לנגן ולהוריד סרטונים מתפריט Live TV.</string>
+    <string name="mobile_videos_enabled_desc">חיפוש, הפעלה והורדה של סרטונים.</string>
     <string name="mobile_music_enabled">מוזיקה</string>
-    <string name="mobile_music_enabled_desc">לפתוח את ספריית המוזיקה מתפריט Live TV.</string>
+    <string name="mobile_music_enabled_desc">השמעת מוזיקה מהספרייה שלך.</string>
     <string name="mobile_music_while_browsing">מוזיקה בזמן גלישה</string>
     <string name="mobile_music_while_browsing_desc">להמשיך להאזין כשיוצאים ממוזיקה.</string>
     <string name="mobile_music_background_play">מוזיקה ברקע</string>

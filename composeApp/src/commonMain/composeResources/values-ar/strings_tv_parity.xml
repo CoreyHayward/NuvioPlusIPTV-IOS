@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">تذكر مجموعة الدليل</string>
     <string name="mobile_remember_last_group_desc">إعادة فتح آخر مجموعة قنوات اخترتها.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">البحث عن الفيديوهات وتشغيلها وتنزيلها من قائمة Live TV.</string>
+    <string name="mobile_videos_enabled_desc">ابحث عن الفيديوهات وشغّلها ونزّلها.</string>
     <string name="mobile_music_enabled">الموسيقى</string>
-    <string name="mobile_music_enabled_desc">فتح مكتبة الموسيقى من قائمة Live TV.</string>
+    <string name="mobile_music_enabled_desc">شغّل الموسيقى من مكتبتك الخاصة.</string>
     <string name="mobile_music_while_browsing">تشغيل الموسيقى أثناء التصفح</string>
     <string name="mobile_music_while_browsing_desc">مواصلة الاستماع عند مغادرة الموسيقى.</string>
     <string name="mobile_music_background_play">الموسيقى في الخلفية</string>

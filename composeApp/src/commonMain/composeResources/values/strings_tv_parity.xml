@@ -22,9 +22,9 @@
     <string name="mobile_remember_last_group">Remember guide group</string>
     <string name="mobile_remember_last_group_desc">Reopen the last channel group you selected.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Search, play and download videos from the Live TV menu.</string>
+    <string name="mobile_videos_enabled_desc">Search, play and download videos.</string>
     <string name="mobile_music_enabled">Music</string>
-    <string name="mobile_music_enabled_desc">Open your music library from the Live TV menu.</string>
+    <string name="mobile_music_enabled_desc">Play music from your own library.</string>
     <string name="mobile_music_while_browsing">Play music while browsing</string>
     <string name="mobile_music_while_browsing_desc">Keep listening when you leave Music.</string>
     <string name="mobile_music_background_play">Background music</string>

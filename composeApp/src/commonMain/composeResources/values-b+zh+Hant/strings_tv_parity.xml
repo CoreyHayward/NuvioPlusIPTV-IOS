@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">記住指南群組</string>
     <string name="mobile_remember_last_group_desc">重新開啟你上次選擇的頻道群組。</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">從 Live TV 選單搜尋、播放和下載影片。</string>
+    <string name="mobile_videos_enabled_desc">搜尋、播放和下載影片。</string>
     <string name="mobile_music_enabled">音樂</string>
-    <string name="mobile_music_enabled_desc">從 Live TV 選單開啟你的音樂庫。</string>
+    <string name="mobile_music_enabled_desc">播放你自己的音樂庫中的音樂。</string>
     <string name="mobile_music_while_browsing">瀏覽時播放音樂</string>
     <string name="mobile_music_while_browsing_desc">離開音樂後繼續收聽。</string>
     <string name="mobile_music_background_play">背景音樂</string>

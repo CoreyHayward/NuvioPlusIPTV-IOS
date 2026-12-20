@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Запомняне на групата</string>
     <string name="mobile_remember_last_group_desc">Повторно отваряне на последната избрана група канали.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Търсене, пускане и изтегляне на видеоклипове от менюто на Live TV.</string>
+    <string name="mobile_videos_enabled_desc">Търсете, гледайте и изтегляйте видеа.</string>
     <string name="mobile_music_enabled">Музика</string>
-    <string name="mobile_music_enabled_desc">Отваряне на музикалната библиотека от менюто на Live TV.</string>
+    <string name="mobile_music_enabled_desc">Слушайте музика от собствената си библиотека.</string>
     <string name="mobile_music_while_browsing">Музика по време на разглеждане</string>
     <string name="mobile_music_while_browsing_desc">Продължаване на слушането, когато напуснете Музика.</string>
     <string name="mobile_music_background_play">Музика на заден план</string>

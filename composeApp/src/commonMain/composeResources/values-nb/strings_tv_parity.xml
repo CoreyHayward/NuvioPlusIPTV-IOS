@@ -23,9 +23,9 @@
     <string name="mobile_remember_last_group">Husk guidegruppe</string>
     <string name="mobile_remember_last_group_desc">Åpne den sist valgte kanalgruppen igjen.</string>
     <string name="mobile_videos_enabled">NuTube</string>
-    <string name="mobile_videos_enabled_desc">Søk, spill av og last ned videoer fra Live TV-menyen.</string>
+    <string name="mobile_videos_enabled_desc">Søk etter, spill av og last ned videoer.</string>
     <string name="mobile_music_enabled">Musikk</string>
-    <string name="mobile_music_enabled_desc">Åpne musikkbiblioteket fra Live TV-menyen.</string>
+    <string name="mobile_music_enabled_desc">Spill av musikk fra ditt eget bibliotek.</string>
     <string name="mobile_music_while_browsing">Spill musikk mens du blar</string>
     <string name="mobile_music_while_browsing_desc">Fortsett å lytte når du forlater Musikk.</string>
     <string name="mobile_music_background_play">Bakgrunnsmusikk</string>
