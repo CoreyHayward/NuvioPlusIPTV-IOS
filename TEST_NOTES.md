@@ -8,6 +8,7 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 -->
 
 ## Live TV
+- Playlists set to "Prefer logos from EPG" show the guide's logos again right after opening the app (they showed the playlist's logos until the guide was next matched).
 
 ## Recordings
 
