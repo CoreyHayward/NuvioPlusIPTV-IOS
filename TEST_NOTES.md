@@ -18,6 +18,3 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
-- NuTube: you can pick the video quality before downloading, videos keep playing when a phone rotates into the tablet layout, and a video that comes back empty is retried once instead of showing an internal error.
-- Menu & Features: every page except Home and Settings can be turned Off again.
-- The Edit menu no longer shows through NuTube and Music on phones.
