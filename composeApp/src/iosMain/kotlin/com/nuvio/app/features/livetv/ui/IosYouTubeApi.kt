@@ -20,6 +20,11 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.touch_youtube_search_all
+import nuvio.composeapp.generated.resources.touch_youtube_search_channels
+import nuvio.composeapp.generated.resources.touch_youtube_search_live
+import nuvio.composeapp.generated.resources.touch_youtube_search_shorts
+import nuvio.composeapp.generated.resources.touch_youtube_search_videos
 
 internal data class IosYouTubePlaylist(val id: String, val title: String, val videoCount: String)
 internal data class IosYouTubeLibrary(

@@ -58,7 +58,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalConfiguration
+import androidx.compose.ui.ExperimentalComposeUiApi
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalWindowInfo
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.uikit.LocalUIViewController
@@ -100,6 +102,54 @@ import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.ios_media_double_tap_seek
+import nuvio.composeapp.generated.resources.ios_media_music_player_note
+import nuvio.composeapp.generated.resources.ios_media_open_fullscreen
+import nuvio.composeapp.generated.resources.ios_media_stream_info_limit
+import nuvio.composeapp.generated.resources.ios_media_stream_quality_note
+import nuvio.composeapp.generated.resources.mobile_music_background_play
+import nuvio.composeapp.generated.resources.mobile_music_while_browsing
+import nuvio.composeapp.generated.resources.mopt_autoplay
+import nuvio.composeapp.generated.resources.mopt_autoplay_next
+import nuvio.composeapp.generated.resources.mopt_playback
+import nuvio.composeapp.generated.resources.mopt_seconds
+import nuvio.composeapp.generated.resources.mopt_speed
+import nuvio.composeapp.generated.resources.touch_detail_comments_title
+import nuvio.composeapp.generated.resources.touch_live_tv_ui_manage
+import nuvio.composeapp.generated.resources.touch_media_delete
+import nuvio.composeapp.generated.resources.touch_media_download
+import nuvio.composeapp.generated.resources.touch_media_more_and_quality
+import nuvio.composeapp.generated.resources.touch_media_save
+import nuvio.composeapp.generated.resources.touch_media_watch_later
+import nuvio.composeapp.generated.resources.touch_music_settings_title
+import nuvio.composeapp.generated.resources.touch_music_ui_info
+import nuvio.composeapp.generated.resources.touch_music_ui_like
+import nuvio.composeapp.generated.resources.touch_player_toolbar_button_quality
+import nuvio.composeapp.generated.resources.touch_youtube_search_all
+import nuvio.composeapp.generated.resources.touch_youtube_search_live
+import nuvio.composeapp.generated.resources.touch_youtube_search_shorts
+import nuvio.composeapp.generated.resources.touch_youtube_search_videos
+import nuvio.composeapp.generated.resources.touch_youtube_subs_all
+import nuvio.composeapp.generated.resources.touch_youtube_subs_all_subscriptions
+import nuvio.composeapp.generated.resources.touch_youtube_subs_az
+import nuvio.composeapp.generated.resources.touch_youtube_subs_back
+import nuvio.composeapp.generated.resources.touch_youtube_subs_done
+import nuvio.composeapp.generated.resources.touch_youtube_subs_empty_channels
+import nuvio.composeapp.generated.resources.touch_youtube_subs_most_relevant
+import nuvio.composeapp.generated.resources.touch_youtube_subs_new_activity
+import nuvio.composeapp.generated.resources.touch_youtube_subs_new_videos
+import nuvio.composeapp.generated.resources.touch_youtube_subs_unwatched
+import nuvio.composeapp.generated.resources.touch_youtube_ui_dislike
+import nuvio.composeapp.generated.resources.touch_youtube_ui_like_comment
+import nuvio.composeapp.generated.resources.touch_youtube_ui_liked
+import nuvio.composeapp.generated.resources.touch_youtube_ui_no_comments_to_show
+import nuvio.composeapp.generated.resources.touch_youtube_ui_open
+import nuvio.composeapp.generated.resources.touch_youtube_ui_replies
+import nuvio.composeapp.generated.resources.touch_youtube_ui_save_to_playlist
+import nuvio.composeapp.generated.resources.touch_youtube_ui_subscribe
+import nuvio.composeapp.generated.resources.touch_youtube_ui_subscribed
+import nuvio.composeapp.generated.resources.touch_youtube_ui_unlike_comment
+import nuvio.composeapp.generated.resources.touch_yt_tab_playlists
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
@@ -208,7 +258,7 @@ internal object IosMediaStorage {
         }.getOrNull().orEmpty()
         val next = buildJsonObject {
             current.forEach { (id, value) -> if (id != videoId) put(id, value) }
-            put(videoId, percent.coerceIn(0, 100))
+            put(videoId, JsonPrimitive(percent.coerceIn(0, 100)))
         }
         defaults.setObject(next.toString(), forKey = videoProgressKey(profile))
     }
@@ -883,6 +933,7 @@ private fun IosMediaPage(videos: Boolean, profile: Int, onClose: () -> Unit, mod
     }
 }
 
+@OptIn(ExperimentalComposeUiApi::class)
 @Composable
 private fun IosNuTubePage(profile: Int) {
     val scope = rememberCoroutineScope()
@@ -986,9 +1037,11 @@ private fun IosNuTubePage(profile: Int) {
         val topIds = top.map { it.channelId }.toSet()
         top + subscriptionData?.channels.orEmpty().filterNot { it.channelId in topIds }
     }
-    val configuration = LocalConfiguration.current
-    val landscapePhone = configuration.screenWidthDp > configuration.screenHeightDp &&
-        minOf(configuration.screenWidthDp, configuration.screenHeightDp) < 600
+    val windowSize = LocalWindowInfo.current.containerSize
+    val density = LocalDensity.current
+    val windowWidth = with(density) { windowSize.width.toDp() }
+    val windowHeight = with(density) { windowSize.height.toDp() }
+    val landscapePhone = windowWidth > windowHeight && minOf(windowWidth, windowHeight) < 600.dp
 
     LaunchedEffect(landscapePhone, active?.id, fullScreen) {
         if (!landscapePhone) {
