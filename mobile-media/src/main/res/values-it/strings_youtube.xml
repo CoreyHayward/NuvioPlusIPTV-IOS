@@ -58,4 +58,6 @@
     <string name="nutube_sign_in_channel">Accesso a YouTube</string>
     <string name="nutube_sign_in_waiting">In attesa dell\'accesso a YouTube</string>
     <string name="nutube_copy_code">Copia codice</string>
+    <string name="nutube_search_all">Tutti</string>
+    <string name="nutube_search_videos">Video</string>
 </resources>

@@ -18,4 +18,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- NuTube search works like YouTube's: results come in YouTube's own order instead of a long list of channels first. A channel card only shows at the top when you searched for that channel by name. New chips under the search (All, Videos, Shorts, Channels, Live) narrow the results, and Shorts show as a sideways shelf of tall cards instead of filling the screen one by one.
 - NuTube videos: Full screen now stays full screen instead of flipping back upright, and turning the phone sideways while a video plays shows it full screen (like YouTube) instead of a jumbled page. Leaving full screen while sideways turns the screen upright until you turn the phone upright too.

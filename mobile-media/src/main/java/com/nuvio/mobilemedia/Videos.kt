@@ -126,6 +126,16 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
             val previews = YouTubeSettings.videoPreviews(app) && menu == null && !searching && resolving == null
             if (feed.canGoBack) Choice("Back") { feed.back() }
             state.subTitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+            // YouTube's filter chips over search results; picking one swaps the results in place.
+            state.search?.let { search ->
+                Strip {
+                    com.nuvio.mobilemedia.youtube.YtSearchFilter.entries.forEach { filter ->
+                        Choice(androidx.compose.ui.res.stringResource(filter.labelRes), search.filter == filter) {
+                            feed.setSearchFilter(filter)
+                        }
+                    }
+                }
+            }
             (error ?: state.error)?.let { Text(it) }
             if (!account.signedIn && state.tab.needsSignIn) Choice("Sign in") { panel = "Account" }
             if (state.tab == YtTab.HOME && state.subTitle == null) Strip {
@@ -134,7 +144,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                 }
             }
             CompositionLocalProvider(LocalVideoMenu provides feed::openMenu) {
-                feedScroll.SaveableStateProvider("feed") { key(state.tab, state.subTitle) {
+                feedScroll.SaveableStateProvider("feed") { key(state.tab, state.subTitle, state.search?.filter) {
                     when {
                         state.isEmpty && !state.loading && state.error == null ->
                             Text(androidx.compose.ui.res.stringResource(R.string.touch_youtube_empty_nothing))

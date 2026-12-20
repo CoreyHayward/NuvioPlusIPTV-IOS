@@ -58,4 +58,6 @@
     <string name="nutube_sign_in_channel">Вход в YouTube</string>
     <string name="nutube_sign_in_waiting">Ожидание входа в YouTube</string>
     <string name="nutube_copy_code">Копировать код</string>
+    <string name="nutube_search_all">Все</string>
+    <string name="nutube_search_videos">Видео</string>
 </resources>

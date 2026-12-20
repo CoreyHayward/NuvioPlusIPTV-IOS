@@ -58,4 +58,6 @@
     <string name="nutube_sign_in_channel">Inicio de sesión en YouTube</string>
     <string name="nutube_sign_in_waiting">Esperando el inicio de sesión en YouTube</string>
     <string name="nutube_copy_code">Copiar código</string>
+    <string name="nutube_search_all">Todo</string>
+    <string name="nutube_search_videos">Vídeos</string>
 </resources>

@@ -58,4 +58,6 @@
     <string name="nutube_sign_in_channel">YouTube oturumu açma</string>
     <string name="nutube_sign_in_waiting">YouTube oturumu açılması bekleniyor</string>
     <string name="nutube_copy_code">Kodu kopyala</string>
+    <string name="nutube_search_all">Tümü</string>
+    <string name="nutube_search_videos">Videolar</string>
 </resources>

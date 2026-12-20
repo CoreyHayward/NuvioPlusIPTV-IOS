@@ -58,4 +58,6 @@
     <string name="nutube_sign_in_channel">تسجيل الدخول إلى YouTube</string>
     <string name="nutube_sign_in_waiting">في انتظار تسجيل الدخول إلى YouTube</string>
     <string name="nutube_copy_code">نسخ الرمز</string>
+    <string name="nutube_search_all">الكل</string>
+    <string name="nutube_search_videos">الفيديوهات</string>
 </resources>

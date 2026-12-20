@@ -96,6 +96,13 @@ internal fun FeedRows(
                     )
                 }
             }
+            // A row of Shorts is a sideways shelf of tall cards, like the YouTube app (full-width 9:16 cards filled the screen).
+            if (row.items.size > 1 && row.items.all { it.isShorts }) {
+                item(span = { GridItemSpan(maxLineSpan) }, key = "s:$rowIndex") {
+                    ShortsShelf(row.items, row.canLoadMore, { onMoreRow(rowIndex) }) { onItem(it, row.items) }
+                }
+                return@forEachIndexed
+            }
             itemsIndexed(row.items, key = { index, item -> "$VIDEO_KEY_PREFIX$rowIndex:$index:${item.videoId ?: item.title}" }) { index, item ->
                 // Ask for the row's next page when you get near its end.
                 if (row.canLoadMore && index >= row.items.size - 4) {
@@ -244,13 +251,20 @@ internal fun FeedGrid(
         isScrolling = { gridState.isScrollInProgress },
         candidates = { gridState.previewCandidates() },
     )
+    // A page of Shorts (the Shorts search chip) gets tall cards two or more across, like the YouTube app.
+    val allShorts = state.grid.isNotEmpty() && state.grid.all { it.isShorts }
     LazyVerticalGrid(
         state = gridState,
-        columns = GridCells.Adaptive(minSize = 340.dp),
+        columns = GridCells.Adaptive(minSize = if (allShorts) 150.dp else 340.dp),
         contentPadding = PaddingValues(12.dp),
         horizontalArrangement = Arrangement.spacedBy(12.dp),
+        verticalArrangement = Arrangement.spacedBy(if (allShorts) 12.dp else 0.dp),
     ) {
         itemsIndexed(state.grid, key = { index, item -> "$VIDEO_KEY_PREFIX$index:${item.videoId ?: item.title}" }) { index, item ->
+            if (allShorts) {
+                VideoCard(item, Modifier.fillMaxWidth()) { onItem(item) }
+                return@itemsIndexed
+            }
             BigVideoCard(
                 item = item,
                 active = activeKey == "$VIDEO_KEY_PREFIX$index:${item.videoId ?: item.title}",
@@ -265,6 +279,25 @@ internal fun FeedGrid(
                 LaunchedEffect(state.grid.size) { onMore() }
                 Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
             }
+        }
+    }
+}
+
+/** A sideways row of tall Shorts cards; asks for more as you near its end. */
+@Composable
+private fun ShortsShelf(items: List<YtItem>, canLoadMore: Boolean, onMore: () -> Unit, onItem: (YtItem) -> Unit) {
+    val listState = rememberLazyListState()
+    LaunchedEffect(listState, canLoadMore, items.size) {
+        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
+            .collect { last -> if (canLoadMore && last >= items.size - 4) onMore() }
+    }
+    LazyRow(
+        state = listState,
+        modifier = Modifier.padding(bottom = 18.dp),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+    ) {
+        items(items, key = { it.videoId ?: it.title }) { item ->
+            VideoCard(item, Modifier.width(150.dp)) { onItem(item) }
         }
     }
 }
