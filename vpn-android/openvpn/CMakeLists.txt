@@ -35,7 +35,12 @@ fetch_source(asio chriskohlhoff/asio 231cb29bab30f82712fcd54faaea42424cc6e710)
 fetch_source(mbedtls Mbed-TLS/mbedtls 068ff080b369adfac81509f9b57b2afabaf82dc5)
 fetch_source(lz4 lz4/lz4 ebb370ca83af193212df4dcbadcc5d87bc0de2f0)
 add_subdirectory(${mbedtls_SOURCE_DIR} mbedtls-build EXCLUDE_FROM_ALL)
-add_library(nuvio-openvpn SHARED session.cpp
+if(IOS OR NUVIO_IOS_HOST_CHECK)
+    set(session STATIC session_ios.cpp)
+else()
+    set(session SHARED session.cpp)
+endif()
+add_library(nuvio-openvpn ${session}
     ${ovpn_SOURCE_DIR}/client/ovpncli.cpp ${ovpn_SOURCE_DIR}/openvpn/crypto/data_epoch.cpp
     ${lz4_SOURCE_DIR}/lib/lz4.c)
 # OpenVPN verifies the profile's CA, server certificate role and optional
@@ -60,7 +65,22 @@ adapt_core_header("openvpn/mbedtls/crypto/cipher.hpp" "// set key and encrypt/de
     "if (mbedtls_cipher_info_get_mode(ci) == MBEDTLS_MODE_CBC && mbedtls_cipher_set_padding_mode(&ctx, MBEDTLS_PADDING_PKCS7) != 0) throw mbedtls_cipher_error(\"CBC padding\");")
 target_include_directories(nuvio-openvpn PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/overlay" ${ovpn_SOURCE_DIR} ${asio_SOURCE_DIR}/asio/include ${lz4_SOURCE_DIR}/lib)
 target_compile_definitions(nuvio-openvpn PRIVATE ASIO_STANDALONE USE_ASIO USE_MBEDTLS HAVE_LZ4 OPENVPN_CORE_API_VISIBILITY_HIDDEN)
-target_link_libraries(nuvio-openvpn PRIVATE mbedtls mbedx509 mbedcrypto log)
+target_link_libraries(nuvio-openvpn PRIVATE mbedtls mbedx509 mbedcrypto)
+if(IOS OR NUVIO_IOS_HOST_CHECK)
+    # Do not include UIKit or send UIDevice.identifierForVendor as peer hardware ID.
+    # Fall through to the core's empty hardware address on iPhone.
+    adapt_core_header("openvpn/netconf/hwaddr.hpp" "#elif defined(TARGET_OS_IPHONE)" "#elif 0")
+    # Our datagram pair carries raw IP and transfers ownership to the core.
+    # The default iPhone builder expects a retained utun descriptor with AF headers.
+    adapt_core_header("openvpn/client/cliopt.hpp"
+        "tunconf->retain_sd = true;\n                tunconf->tun_prefix = true;"
+        "tunconf->retain_sd = false;\n                tunconf->tun_prefix = false;")
+    if(NUVIO_IOS_HOST_CHECK)
+        target_compile_definitions(nuvio-openvpn PRIVATE USE_TUN_BUILDER)
+    endif()
+    return()
+endif()
+target_link_libraries(nuvio-openvpn PRIVATE log)
 set_target_properties(nuvio-openvpn PROPERTIES CXX_VISIBILITY_PRESET hidden VISIBILITY_INLINES_HIDDEN ON)
 target_link_options(nuvio-openvpn PRIVATE "-Wl,--exclude-libs,ALL" "-Wl,--gc-sections" "-Wl,-z,max-page-size=16384")
 set_property(SOURCE "${ovpn_SOURCE_DIR}/client/ovpncli.cpp" APPEND PROPERTY OBJECT_DEPENDS

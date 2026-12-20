@@ -1,5 +1,9 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.isIos
+import com.nuvio.app.features.sharing.SharingController
+import com.nuvio.app.features.sharing.SharingPolicy
+import com.nuvio.app.features.livetv.sync.WireGuardAccountSync
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material3.MaterialTheme
@@ -219,7 +223,7 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
                     )
                 } else SyncPart.entries.forEach { part ->
                     SettingsGroupDivider(isTablet = isTablet)
-                    SettingsSwitchRow(
+                    if (isIos && part == SyncPart.VPN) VpnAccountSyncRow(isTablet) else SettingsSwitchRow(
                         title = syncPartLabel(part),
                         description = syncPartDescription(part),
                         checked = partOn[part] == true,
@@ -284,4 +288,29 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
             }
         }
     }
+}
+
+/** The same account-bound consent is shown from VPN, Setup Sync and sharing settings. */
+@Composable
+internal fun VpnAccountSyncRow(isTablet: Boolean) {
+    val state by LiveTvCloudSync.state.collectAsStateWithLifecycle()
+    val busy by SharingController.busy.collectAsStateWithLifecycle()
+    val rules by SharingPolicy.state.collectAsStateWithLifecycle()
+    val revision by SyncParts.revision.collectAsStateWithLifecycle()
+    var failed by remember { mutableStateOf(false) }
+    val checked = remember(state, rules, revision) {
+        LiveTvCloudSync.vpnSyncEnabled() && WireGuardAccountSync.allowed()
+    }
+    SettingsSwitchRow(
+        title = "VPN profiles and protection",
+        description = when {
+            failed -> "Could not save this setting. Try again."
+            !state.enabled -> "Enable Live TV Setup Sync to share VPN settings."
+            else -> "Share both VPN types, private keys, passwords and automatic protection settings with your account. Turning off keeps saved copies."
+        },
+        checked = checked, enabled = !busy && (state.enabled || checked), isTablet = isTablet,
+        onCheckedChange = { enabled ->
+            failed = runCatching { LiveTvCloudSync.setVpnSync(enabled) }.isFailure
+        },
+    )
 }

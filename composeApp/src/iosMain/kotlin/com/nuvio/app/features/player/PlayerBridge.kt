@@ -9,6 +9,7 @@ import platform.UIKit.UIViewController
 interface NuvioPlayerBridge {
     fun createPlayerViewController(): UIViewController
     fun loadFile(url: String)
+    fun setPlaybackProxy(proxyUrl: String?, protectionRequired: Boolean)
     fun loadFileWithAudio(
         videoUrl: String,
         audioUrl: String?,
