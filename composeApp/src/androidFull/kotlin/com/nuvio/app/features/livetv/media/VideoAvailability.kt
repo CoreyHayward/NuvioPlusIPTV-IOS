@@ -49,6 +49,13 @@ internal fun LinkedMedia(
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val settings by LiveTvPreferences.settings.collectAsState()
     var pendingDownload by remember(profile, video) { mutableStateOf<Clip?>(null) }
+    // Music's "Save songs to › With your other downloads": the folder the app's films and shows download to.
+    SideEffect {
+        MobileMedia.downloadsFolder = {
+            app.getSharedPreferences("playlist_download_folders", Context.MODE_PRIVATE)
+                .getString("uri_${com.nuvio.app.features.profiles.ProfileRepository.activeProfileId}", null)
+        }
+    }
     MobileMedia.Panel(
         profile = profile,
         video = video,
@@ -69,7 +76,11 @@ internal fun LinkedMedia(
         },
         title = title,
         onBack = onBack,
-        personal = local,
+        personal = {
+            // Music › Local's Navidrome / WebDAV / Saved queues open the phone's own page at that spot.
+            MobileMedia.takeLocalStart()?.let { com.nuvio.app.features.livetv.ui.MediaPages.localStart = it }
+            local()
+        },
     )
     pendingDownload?.let { clip ->
         VideoDownloadDialog(profile, clip) { pendingDownload = null }

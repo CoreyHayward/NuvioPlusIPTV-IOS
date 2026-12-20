@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Descargadas</string>
+    <string name="music_dl_downloading_pct">Descargando %1$d%%</string>
+    <string name="music_dl_waiting">En espera</string>
+    <string name="music_dl_paused">En pausa</string>
+    <string name="music_dl_failed">No terminó</string>
+    <string name="music_dl_pause">Pausar</string>
+    <string name="music_dl_resume">Reanudar</string>
+    <string name="music_dl_cancel">Cancelar</string>
+    <string name="music_dl_try_again">Reintentar</string>
+    <string name="music_dl_remove">Quitar</string>
+    <string name="music_dl_remove_download">Quitar descarga</string>
+    <string name="music_dl_cancel_download">Cancelar descarga</string>
+    <string name="music_dl_download">Descargar</string>
+    <string name="music_dl_play">Reproducir</string>
+    <string name="music_dl_play_all">Reproducir todo</string>
+    <string name="music_dl_shuffle">Aleatorio</string>
+    <string name="music_dl_add_queue">Añadir a la cola</string>
+    <string name="music_dl_options">Opciones de descarga</string>
+    <string name="music_dl_move_to">Mover a…</string>
+    <string name="music_dl_moving">Moviendo archivos…</string>
+    <string name="music_dl_remove_q">¿Quitar %1$s?</string>
+    <string name="music_dl_remove_album">Quita las %1$d canciones descargadas de %2$s.</string>
+    <string name="music_dl_save_songs_to">Guardar canciones en</string>
+    <string name="music_dl_save_hint">Dónde se guardan las canciones descargadas. Las ya descargadas se quedan donde están.</string>
+    <string name="music_dl_folder_music">Carpeta Música del teléfono</string>
+    <string name="music_dl_folder_music_short">Música › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Música › Nuvio + IPTV · otras apps de música también las ven</string>
+    <string name="music_dl_folder_downloads">Con tus otras descargas</string>
+    <string name="music_dl_folder_downloads_sub">La carpeta donde se descargan tus películas y series</string>
+    <string name="music_dl_folder_downloads_none">Primero elige una carpeta de descargas en la página Descargas</string>
+    <string name="music_dl_folder_pick">Elegir una carpeta…</string>
+    <string name="music_dl_folder_pick_sub">Cualquier carpeta de este teléfono o de una tarjeta SD</string>
+    <string name="music_dl_pause_all">Pausar todas las descargas</string>
+    <string name="music_dl_resume_all">Reanudar descargas</string>
+    <string name="music_dl_share">Compartir en tu red</string>
+    <string name="music_dl_share_sub">Otros dispositivos de tu Wi-Fi pueden reproducirlas</string>
+    <string name="music_dl_share_stop">Dejar de compartir</string>
+    <string name="music_dl_sharing">Compartiendo en %1$s</string>
+    <string name="music_dl_drive">Subir a Google Drive</string>
+    <string name="music_dl_drive_sub">Copia tus canciones a Drive</string>
+    <string name="music_dl_remove_all">Quitar todas las descargas</string>
+    <string name="music_dl_remove_all_q">¿Quitar todas las descargas?</string>
+    <string name="music_dl_remove_all_body">Borra todas las canciones descargadas de este teléfono.</string>
+    <string name="music_local_on_phone">En este teléfono</string>
+    <string name="music_local_phone_music">Música del teléfono</string>
+    <string name="music_local_phone_sub">Otras canciones de este teléfono</string>
+    <string name="music_local_navidrome_sub">Tu servidor de música</string>
+    <string name="music_local_webdav_sub">Carpeta de red</string>
+    <string name="music_local_queues">Colas guardadas</string>
+    <string name="music_local_queues_sub">Colas que guardaste</string>
+    <string name="music_local_empty">Las canciones que descargues aparecen aquí. Mantén pulsada una canción y elige Descargar.</string>
+    <string name="music_local_permission">Permitir acceso a la música de este teléfono</string>
+    <string name="music_local_phone_empty">No se encontraron otras canciones en este teléfono.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d canción</item>
+        <item quantity="other">%d canciones</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Mueve %d archivo de canción a otra carpeta</item>
+        <item quantity="other">Mueve %d archivos de canción a otra carpeta</item>
+    </plurals>
+</resources>

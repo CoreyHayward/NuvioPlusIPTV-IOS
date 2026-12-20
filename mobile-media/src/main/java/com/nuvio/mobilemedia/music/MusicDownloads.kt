@@ -72,7 +72,10 @@ data class MusicDownloadItem(
     val progress: Float,
     val bytes: Long,
     val totalBytes: Long,
-    val failureReason: Int = 0
+    val failureReason: Int = 0,
+    /** Saved as a file (new downloads); false for the older ones kept in Music's own store. */
+    val file: Boolean = false,
+    val error: String? = null,
 ) {
     val videoId: String get() = song.videoId
 }
@@ -131,6 +134,9 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     private var manager: DownloadManager? = null
     private var initialized = false
     private val executor = Executors.newFixedThreadPool(2)
+    /** Songs saved as real files ("Save songs to"); new downloads go here. */
+    internal val songFiles = SongFileStore(library, scope)
+    @Volatile private var fileItems: List<MusicDownloadItem> = emptyList()
 
     fun close() {
         manager?.removeListener(listener)
@@ -181,6 +187,25 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         updateRequirements()
         refresh()
 
+        songFiles.init(app)
+        scope.launch {
+            songFiles.files.collect { list ->
+                fileItems = list.map { f ->
+                    MusicDownloadItem(
+                        song = f.song,
+                        status = f.status,
+                        progress = if (f.total > 0) (f.bytes.toFloat() / f.total).coerceIn(0f, 1f) else 0f,
+                        bytes = f.bytes,
+                        totalBytes = if (f.status == MusicDownloadStatus.COMPLETE) f.bytes else f.total.coerceAtLeast(0L),
+                        file = true,
+                        error = f.error,
+                    )
+                }
+                refresh()
+            }
+        }
+        scope.launch { songFiles.paused.collect { refresh() } }
+
         scope.launch {
             MusicSettings.wifiOnlyDownloads.collect {
                 updateRequirements()
@@ -207,86 +232,37 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         return manager ?: error("MusicDownloads.init() failed")
     }
 
+    /**
+     * Downloads [song] as a file into the "Save songs to" folder (the phone's Music folder unless another was
+     * picked). Songs already downloaded the older way stay where they are.
+     */
     fun download(song: Song) {
         if (appContext == null) return
         val id = song.videoId
-        if (id.isBlank()) return
-        if (manager?.downloadIndex?.getDownload(id) != null) return
+        if (id.isBlank() || !song.localUri.isNullOrBlank()) return
         if (preparingJobs.containsKey(id)) return
-
-        val job = scope.launch(start = CoroutineStart.LAZY) {
-            _state.update { it.copy(starting = it.starting + (id to song), error = null) }
-            prefetchArtwork(song)
-            try {
-                val request = prepareMutex.withLock {
-                    val stream = withContext(Dispatchers.IO) {
-                        MusicStreamResolver.resolve(song.videoId)
-                    }
-                    withContext(Dispatchers.Main.immediate) {
-                        val app = appContext ?: error("Downloads haven't been initialized")
-                        val item = MediaItem.Builder()
-                            .setUri(stream.url)
-                            .setMediaId(song.videoId)
-                            .setMimeType(stream.mimeType)
-                            .setMediaMetadata(
-                                MediaMetadata.Builder()
-                                    .setTitle(song.title)
-                                    .setArtist(song.artist)
-                                    .setAlbumTitle(song.albumName)
-                                    .setArtworkUri(song.thumbnailUrl?.let(Uri::parse))
-                                    .build()
-                            )
-                            .build()
-                        val params = TrackSelectionParameters.Builder()
-                            .setTrackTypeDisabled(C.TRACK_TYPE_VIDEO, true)
-                            .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, true)
-                            .setMaxAudioBitrate(
-                                MusicSettings.downloadQuality.value.maxKbps * 1000
-                            )
-                            .build()
-                        val helper = DownloadHelper.forMediaItem(
-                            item,
-                            params,
-                            DefaultRenderersFactory(app),
-                            downloadUpstreamFactory()
-                        )
-                        try {
-                            awaitPrepared(helper)
-                            helper.getDownloadRequest(song.videoId, song.toDownloadData())
-                        } finally {
-                            helper.release()
-                        }
-                    }
-                }
-                withContext(Dispatchers.Main.immediate) {
-                    val app = appContext ?: return@withContext
-                    manager?.addDownload(request)
-                    manager?.resumeDownloads()
-                    MusicDownloadService.start(app)
-                }
-                refresh()
-            } catch (cancelled: CancellationException) {
-                throw cancelled
-            } catch (error: Exception) {
-                _state.update {
-                    it.copy(error = error.message ?: "Couldn't download this track.")
-                }
-            } finally {
-                preparingJobs.remove(id)
-                _state.update { it.copy(starting = it.starting - id) }
-                refresh()
-            }
+        val old = manager?.downloadIndex?.getDownload(id)
+        if (old != null && old.state != Download.STATE_FAILED) return
+        if (songFiles.has(id)) return
+        if (songFiles.folder.value == SongFolder.OtherDownloads && com.nuvio.mobilemedia.MobileMedia.downloadsFolder() == null) {
+            _state.update { it.copy(error = "Choose a download folder first (Save songs to).") }
+            return
         }
-        preparingJobs[id] = job
-        _state.update { it.copy(starting = it.starting + (id to song)) }
-        job.start()
+        // An older download of it that failed in Music's own store makes way for the file.
+        if (old != null) manager?.removeDownload(id)
+        prefetchArtwork(song)
+        _state.update { it.copy(error = null) }
+        songFiles.add(song)
     }
 
     fun downloadAll(songs: List<Song>) {
         songs.filter { it.videoId.isNotBlank() }.forEach(::download)
     }
 
+    private fun isFile(videoId: String) = songFiles.has(videoId)
+
     fun cancel(videoId: String) {
+        if (isFile(videoId)) { songFiles.remove(videoId); return }
         retries.remove(videoId)
         preparingJobs.remove(videoId)?.cancel()
         manager?.removeDownload(videoId)
@@ -295,13 +271,20 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     }
 
     fun remove(videoId: String) {
+        if (isFile(videoId)) { songFiles.remove(videoId); return }
         retries.remove(videoId)
         preparingJobs.remove(videoId)?.cancel()
         manager?.removeDownload(videoId)
         refresh()
     }
 
+    /** Stops one song's download where it is. */
+    fun pause(videoId: String) = songFiles.pause(videoId)
+
+    fun resume(videoId: String) = songFiles.resume(videoId)
+
     fun retry(item: MusicDownloadItem) {
+        if (item.file) { songFiles.resume(item.videoId); return }
         // Removal is asynchronous. Retrying before onDownloadRemoved just finds
         // the old index entry and exits without requesting the track.
         retries[item.videoId] = item.song
@@ -309,11 +292,13 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     }
 
     fun pauseAll() {
+        songFiles.pauseAll()
         manager?.pauseDownloads()
         refresh()
     }
 
     fun resumeAll() {
+        songFiles.resumeAll()
         manager?.resumeDownloads()
         appContext?.let { runCatching { MusicDownloadService.start(it) } }
         refresh()
@@ -327,6 +312,24 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         refresh()
     }
 
+    /** Every download, finished or not, older ones included, with their files. */
+    fun removeAll() {
+        songFiles.removeAll()
+        downloads().forEach { manager?.removeDownload(it.request.id) }
+        refresh()
+    }
+
+    /**
+     * Downloaded songs as files sharing on the network and Google Drive can read, with the phone's other
+     * songs it has scanned. Each has its file in localUri and a name with its real extension in localPath.
+     */
+    fun shareableSongs(): List<Song> {
+        val files = songFiles.files.value.filter { it.status == MusicDownloadStatus.COMPLETE && it.uri != null }
+            .map { it.song.copy(localUri = it.uri, localPath = it.name ?: "${it.song.title}.${it.extension}") }
+        val seen = files.mapNotNull { it.localUri }.toSet()
+        return files + LocalMusicRepository.tracks.value.filter { it.localUri !in seen }
+    }
+
     fun downloadedSong(videoId: String): Song? =
         _state.value.completed.firstOrNull { it.videoId == videoId }?.song
 
@@ -336,6 +339,21 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
      * offline cache even after the process restarts.
      */
     fun downloadedMediaItem(song: Song): MediaItem? {
+        // A song saved as a file plays from it (works with no internet).
+        songFiles.finished(song.videoId)?.uri?.let { uri ->
+            return MediaItem.Builder()
+                .setUri(uri)
+                .setMediaId(song.videoId)
+                .setMediaMetadata(
+                    MediaMetadata.Builder()
+                        .setTitle(song.title)
+                        .setArtist(song.artist)
+                        .setAlbumTitle(song.albumName)
+                        .setArtworkUri(song.thumbnailUrl?.let(Uri::parse))
+                        .build()
+                )
+                .build()
+        }
         val download = manager?.downloadIndex?.getDownload(song.videoId) ?: return null
         if (download.state != Download.STATE_COMPLETED) return null
         return download.request.toMediaItem(
@@ -353,7 +371,8 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     }
 
     fun isDownloaded(videoId: String): Boolean =
-        manager?.downloadIndex?.getDownload(videoId)?.state == Download.STATE_COMPLETED
+        manager?.downloadIndex?.getDownload(videoId)?.state == Download.STATE_COMPLETED ||
+            songFiles.finished(videoId) != null
 
     private fun updateRequirements() {
         val m = manager ?: return
@@ -369,7 +388,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
     private fun refresh() {
         scope.launch {
             val m = manager ?: return@launch
-            val items = downloads()
+            val older = downloads()
                 .mapNotNull { download ->
                     val song = songFromDownloadData(download.request.data)
                         ?: Song(
@@ -387,6 +406,9 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
                         failureReason = download.failureReason
                     )
                 }
+            // A song in both (an older copy and a file) shows once: the file.
+            val files = fileItems
+            val items = (files + older.filter { o -> files.none { it.videoId == o.videoId } })
                 .sortedWith(
                     compareBy<MusicDownloadItem> {
                         when (it.status) {
@@ -401,7 +423,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
             _state.update {
                 it.copy(
                     items = items,
-                    paused = m.downloadsPaused,
+                    paused = m.downloadsPaused || songFiles.paused.value,
                     waitingForWifi = m.isWaitingForRequirements
                 )
             }
@@ -515,33 +537,9 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         }
     }
 
-    private fun Song.toDownloadData(): ByteArray = JSONObject().apply {
-        put("videoId", videoId)
-        put("title", title)
-        put("artist", artist)
-        put("thumbnailUrl", thumbnailUrl ?: JSONObject.NULL)
-        put("durationText", durationText ?: JSONObject.NULL)
-        put("artistId", artistId ?: JSONObject.NULL)
-        put("albumId", albumId ?: JSONObject.NULL)
-        put("albumName", albumName ?: JSONObject.NULL)
-        put("isVideo", isVideo)
-    }.toString().toByteArray(Charsets.UTF_8)
+    private fun Song.toDownloadData(): ByteArray = songToData(this)
 
-    private fun songFromDownloadData(data: ByteArray?): Song? = runCatching {
-        val json = JSONObject(String(data ?: return null, Charsets.UTF_8))
-        val videoId = json.optString("videoId").takeIf { it.isNotBlank() } ?: return null
-        Song(
-            videoId = videoId,
-            title = json.optString("title", videoId),
-            artist = json.optString("artist"),
-            thumbnailUrl = json.stringOrNull("thumbnailUrl"),
-            durationText = json.stringOrNull("durationText"),
-            artistId = json.stringOrNull("artistId"),
-            albumId = json.stringOrNull("albumId"),
-            albumName = json.stringOrNull("albumName"),
-            isVideo = json.optBoolean("isVideo", false)
-        )
-    }.getOrNull()
+    private fun songFromDownloadData(data: ByteArray?): Song? = songFromData(data)
 
     private fun JSONObject.stringOrNull(name: String): String? =
         if (isNull(name)) null else optString(name).takeIf { it.isNotBlank() }

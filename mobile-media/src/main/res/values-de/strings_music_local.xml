@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Heruntergeladen</string>
+    <string name="music_dl_downloading_pct">Wird heruntergeladen %1$d%%</string>
+    <string name="music_dl_waiting">Wartet</string>
+    <string name="music_dl_paused">Pausiert</string>
+    <string name="music_dl_failed">Nicht fertig</string>
+    <string name="music_dl_pause">Pausieren</string>
+    <string name="music_dl_resume">Fortsetzen</string>
+    <string name="music_dl_cancel">Abbrechen</string>
+    <string name="music_dl_try_again">Erneut versuchen</string>
+    <string name="music_dl_remove">Entfernen</string>
+    <string name="music_dl_remove_download">Download entfernen</string>
+    <string name="music_dl_cancel_download">Download abbrechen</string>
+    <string name="music_dl_download">Herunterladen</string>
+    <string name="music_dl_play">Abspielen</string>
+    <string name="music_dl_play_all">Alle abspielen</string>
+    <string name="music_dl_shuffle">Zufallswiedergabe</string>
+    <string name="music_dl_add_queue">Zur Warteschlange</string>
+    <string name="music_dl_options">Download-Optionen</string>
+    <string name="music_dl_move_to">Verschieben nach…</string>
+    <string name="music_dl_moving">Dateien werden verschoben…</string>
+    <string name="music_dl_remove_q">%1$s entfernen?</string>
+    <string name="music_dl_remove_album">Entfernt die %1$d heruntergeladenen Songs von %2$s.</string>
+    <string name="music_dl_save_songs_to">Songs speichern unter</string>
+    <string name="music_dl_save_hint">Wohin heruntergeladene Songs gehen. Bereits heruntergeladene bleiben, wo sie sind.</string>
+    <string name="music_dl_folder_music">Musik-Ordner des Handys</string>
+    <string name="music_dl_folder_music_short">Musik › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Musik › Nuvio + IPTV · auch andere Musik-Apps sehen sie</string>
+    <string name="music_dl_folder_downloads">Bei deinen anderen Downloads</string>
+    <string name="music_dl_folder_downloads_sub">Der Ordner, in den Filme und Serien geladen werden</string>
+    <string name="music_dl_folder_downloads_none">Wähle zuerst auf der Downloads-Seite einen Download-Ordner</string>
+    <string name="music_dl_folder_pick">Ordner wählen…</string>
+    <string name="music_dl_folder_pick_sub">Ein beliebiger Ordner auf diesem Handy oder einer SD-Karte</string>
+    <string name="music_dl_pause_all">Alle Downloads pausieren</string>
+    <string name="music_dl_resume_all">Downloads fortsetzen</string>
+    <string name="music_dl_share">Im Netzwerk teilen</string>
+    <string name="music_dl_share_sub">Andere Geräte in deinem WLAN können sie abspielen</string>
+    <string name="music_dl_share_stop">Teilen beenden</string>
+    <string name="music_dl_sharing">Wird geteilt unter %1$s</string>
+    <string name="music_dl_drive">Zu Google Drive hochladen</string>
+    <string name="music_dl_drive_sub">Kopiert deine Songs in Drive</string>
+    <string name="music_dl_remove_all">Alle Downloads entfernen</string>
+    <string name="music_dl_remove_all_q">Alle Downloads entfernen?</string>
+    <string name="music_dl_remove_all_body">Löscht alle heruntergeladenen Songs von diesem Handy.</string>
+    <string name="music_local_on_phone">Auf diesem Handy</string>
+    <string name="music_local_phone_music">Handy-Musik</string>
+    <string name="music_local_phone_sub">Andere Songs auf diesem Handy</string>
+    <string name="music_local_navidrome_sub">Dein Musikserver</string>
+    <string name="music_local_webdav_sub">Netzwerkordner</string>
+    <string name="music_local_queues">Gespeicherte Warteschlangen</string>
+    <string name="music_local_queues_sub">Von dir gespeicherte Warteschlangen</string>
+    <string name="music_local_empty">Heruntergeladene Songs erscheinen hier. Halte einen Song gedrückt und wähle Herunterladen.</string>
+    <string name="music_local_permission">Zugriff auf Musik auf diesem Handy erlauben</string>
+    <string name="music_local_phone_empty">Keine anderen Songs auf diesem Handy gefunden.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d Song</item>
+        <item quantity="other">%d Songs</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Verschiebt %d Songdatei in einen anderen Ordner</item>
+        <item quantity="other">Verschiebt %d Songdateien in einen anderen Ordner</item>
+    </plurals>
+</resources>

@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Pobrane</string>
+    <string name="music_dl_downloading_pct">Pobieranie %1$d%%</string>
+    <string name="music_dl_waiting">Czeka</string>
+    <string name="music_dl_paused">Wstrzymano</string>
+    <string name="music_dl_failed">Nie ukończono</string>
+    <string name="music_dl_pause">Wstrzymaj</string>
+    <string name="music_dl_resume">Wznów</string>
+    <string name="music_dl_cancel">Anuluj</string>
+    <string name="music_dl_try_again">Spróbuj ponownie</string>
+    <string name="music_dl_remove">Usuń</string>
+    <string name="music_dl_remove_download">Usuń pobrany plik</string>
+    <string name="music_dl_cancel_download">Anuluj pobieranie</string>
+    <string name="music_dl_download">Pobierz</string>
+    <string name="music_dl_play">Odtwórz</string>
+    <string name="music_dl_play_all">Odtwórz wszystko</string>
+    <string name="music_dl_shuffle">Losowo</string>
+    <string name="music_dl_add_queue">Dodaj do kolejki</string>
+    <string name="music_dl_options">Opcje pobierania</string>
+    <string name="music_dl_move_to">Przenieś do…</string>
+    <string name="music_dl_moving">Przenoszenie plików…</string>
+    <string name="music_dl_remove_q">Usunąć %1$s?</string>
+    <string name="music_dl_remove_album">Usuwa %1$d pobranych utworów z %2$s.</string>
+    <string name="music_dl_save_songs_to">Zapisuj utwory w</string>
+    <string name="music_dl_save_hint">Gdzie trafiają pobrane utwory. Już pobrane zostają tam, gdzie są.</string>
+    <string name="music_dl_folder_music">Folder Muzyka telefonu</string>
+    <string name="music_dl_folder_music_short">Muzyka › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Muzyka › Nuvio + IPTV · widzą je też inne aplikacje muzyczne</string>
+    <string name="music_dl_folder_downloads">Razem z innymi pobranymi</string>
+    <string name="music_dl_folder_downloads_sub">Folder, do którego pobierają się filmy i seriale</string>
+    <string name="music_dl_folder_downloads_none">Najpierw wybierz folder pobierania na stronie Pobrane</string>
+    <string name="music_dl_folder_pick">Wybierz folder…</string>
+    <string name="music_dl_folder_pick_sub">Dowolny folder w tym telefonie lub na karcie SD</string>
+    <string name="music_dl_pause_all">Wstrzymaj wszystkie pobierania</string>
+    <string name="music_dl_resume_all">Wznów pobieranie</string>
+    <string name="music_dl_share">Udostępnij w sieci</string>
+    <string name="music_dl_share_sub">Inne urządzenia w Twojej sieci Wi-Fi mogą je odtwarzać</string>
+    <string name="music_dl_share_stop">Zatrzymaj udostępnianie</string>
+    <string name="music_dl_sharing">Udostępniane pod %1$s</string>
+    <string name="music_dl_drive">Prześlij na Dysk Google</string>
+    <string name="music_dl_drive_sub">Kopiuje Twoje utwory na Dysk</string>
+    <string name="music_dl_remove_all">Usuń wszystkie pobrane</string>
+    <string name="music_dl_remove_all_q">Usunąć wszystkie pobrane?</string>
+    <string name="music_dl_remove_all_body">Usuwa z tego telefonu wszystkie pobrane utwory.</string>
+    <string name="music_local_on_phone">Na tym telefonie</string>
+    <string name="music_local_phone_music">Muzyka z telefonu</string>
+    <string name="music_local_phone_sub">Inne utwory na tym telefonie</string>
+    <string name="music_local_navidrome_sub">Twój serwer muzyki</string>
+    <string name="music_local_webdav_sub">Folder sieciowy</string>
+    <string name="music_local_queues">Zapisane kolejki</string>
+    <string name="music_local_queues_sub">Zapisane przez Ciebie kolejki</string>
+    <string name="music_local_empty">Pobrane utwory pojawią się tutaj. Przytrzymaj utwór i wybierz Pobierz.</string>
+    <string name="music_local_permission">Zezwól na dostęp do muzyki na tym telefonie</string>
+    <string name="music_local_phone_empty">Nie znaleziono innych utworów na tym telefonie.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d utwór</item>
+        <item quantity="few">%d utwory</item>
+        <item quantity="many">%d utworów</item>
+        <item quantity="other">%d utworów</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Przenosi %d plik utworu do innego folderu</item>
+        <item quantity="few">Przenosi %d pliki utworów do innego folderu</item>
+        <item quantity="many">Przenosi %d plików utworów do innego folderu</item>
+        <item quantity="other">Przenosi %d plików utworów do innego folderu</item>
+    </plurals>
+</resources>

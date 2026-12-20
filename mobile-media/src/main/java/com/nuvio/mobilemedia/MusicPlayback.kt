@@ -61,36 +61,17 @@ internal fun Queue(state: MusicPlayerStore.State, select: (Song) -> Unit) {
     }
 }
 
+/** Google Drive for downloaded songs (opened from Music › Local's ⋯): connect, upload them all, disconnect. */
 @Composable
-internal fun MusicTransfers() {
+internal fun MusicDrivePage() {
     val context = LocalContext.current.applicationContext
-    val manager = MusicDownloads
-    val state by manager.state.collectAsState()
     val drive = MusicDriveUploader
     val cloud by drive.state.collectAsState()
-    val share = MusicShareServerManager
-    val link by share.state.collectAsState()
     val clients = library.integrations
     val credentials by clients.drive.collectAsState()
     LaunchedEffect(drive, credentials) { drive.init(context) }
     LazyColumn {
         item {
-            if (state.waitingForWifi) Text("Waiting for Wi-Fi")
-            state.error?.let { Text(it) }
-            if (state.starting.isNotEmpty()) LinearProgressIndicator()
-            if (state.items.isEmpty() && !state.busy) Text("Download tracks from the More menu.")
-            Strip {
-                Choice(if (state.paused) "Resume all" else "Pause all") {
-                    if (state.paused) manager.resumeAll() else manager.pauseAll()
-                }
-                if (state.completed.isNotEmpty()) Confirm("Remove downloaded tracks") { manager.clearCompleted() }
-            }
-            if (link.running) {
-                Text(link.url.orEmpty())
-                Choice("Stop sharing") { share.stop() }
-            } else if (state.completed.isNotEmpty()) Confirm("Share downloads on the local network") { share.start(context) }
-            link.error?.let { Text(it) }
-            Text("Google Drive", style = MaterialTheme.typography.titleMedium)
             if (!credentials.ready) {
                 ClientForm(true)
             } else {
@@ -110,18 +91,6 @@ internal fun MusicTransfers() {
                         Choice("Disconnect Drive") { drive.disconnect() }
                     }
                 } else Choice("Connect Drive") { drive.connect(context) }
-            }
-        }
-        items(state.items) { item ->
-            Entry(item.song.title, "${item.status} · ${item.song.artist}", item.song.thumbnailUrl) {
-                if (item.status == MusicDownloadStatus.COMPLETE) MusicPlayer.playQueue(listOf(item.song))
-            }
-            Strip {
-                when (item.status) {
-                    MusicDownloadStatus.FAILED -> Choice("Retry") { manager.retry(item) }
-                    MusicDownloadStatus.COMPLETE -> Confirm("Remove download") { manager.remove(item.videoId) }
-                    else -> Choice("Cancel") { manager.cancel(item.videoId) }
-                }
             }
         }
     }

@@ -44,6 +44,8 @@ internal class MediaUi {
     var searchOpen by mutableStateOf(false)
     var videoTab by mutableStateOf<YtTab?>(null)
     var musicTab by mutableStateOf(MusicTab.HOME)
+    /** Music › Local opened the phone's own music page at this spot (navidrome, webdav, queues); null when closed. */
+    var personal by mutableStateOf<String?>(null)
     /** A video is playing full page: the heading and tabs step aside. */
     var watching by mutableStateOf(false)
 }

@@ -144,6 +144,18 @@ internal fun ColumnScope.MusicPage(profile: Int) {
     val page = history.lastOrNull()
     fun open(next: LibraryPage) { history = history + next; search = "" }
     val device = LibraryPage(stringResource(R.string.nt_device), "device")
+    // Opened from Music › Local's Navidrome or WebDAV line: go straight there (or to its set-up when it isn't set up).
+    var start by remember { mutableStateOf(com.nuvio.app.features.livetv.ui.MediaPages.localStart) }
+    LaunchedEffect(session.ready, start) {
+        val spot = start ?: return@LaunchedEffect
+        if (!session.ready) return@LaunchedEffect
+        start = null
+        com.nuvio.app.features.livetv.ui.MediaPages.localStart = null
+        when (spot) {
+            "navidrome" -> if (session.hasNavi) open(LibraryPage("Navidrome", "server")) else server = "Navidrome"
+            "webdav" -> if (session.hasWeb) open(LibraryPage("WebDAV", "dav")) else server = "WebDAV"
+        }
+    }
     val permission = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) {
         if (it) open(device) else failed = true
     }

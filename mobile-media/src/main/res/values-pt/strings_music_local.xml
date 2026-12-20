@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Transferidas</string>
+    <string name="music_dl_downloading_pct">A transferir %1$d%%</string>
+    <string name="music_dl_waiting">Em espera</string>
+    <string name="music_dl_paused">Em pausa</string>
+    <string name="music_dl_failed">Não terminou</string>
+    <string name="music_dl_pause">Pausar</string>
+    <string name="music_dl_resume">Retomar</string>
+    <string name="music_dl_cancel">Cancelar</string>
+    <string name="music_dl_try_again">Tentar de novo</string>
+    <string name="music_dl_remove">Remover</string>
+    <string name="music_dl_remove_download">Remover transferência</string>
+    <string name="music_dl_cancel_download">Cancelar transferência</string>
+    <string name="music_dl_download">Transferir</string>
+    <string name="music_dl_play">Reproduzir</string>
+    <string name="music_dl_play_all">Reproduzir tudo</string>
+    <string name="music_dl_shuffle">Aleatório</string>
+    <string name="music_dl_add_queue">Adicionar à fila</string>
+    <string name="music_dl_options">Opções de transferência</string>
+    <string name="music_dl_move_to">Mover para…</string>
+    <string name="music_dl_moving">A mover ficheiros…</string>
+    <string name="music_dl_remove_q">Remover %1$s?</string>
+    <string name="music_dl_remove_album">Remove as %1$d músicas transferidas de %2$s.</string>
+    <string name="music_dl_save_songs_to">Guardar músicas em</string>
+    <string name="music_dl_save_hint">Para onde vão as músicas transferidas. As já transferidas ficam onde estão.</string>
+    <string name="music_dl_folder_music">Pasta Música do telemóvel</string>
+    <string name="music_dl_folder_music_short">Música › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Música › Nuvio + IPTV · outras apps de música também as veem</string>
+    <string name="music_dl_folder_downloads">Com as outras transferências</string>
+    <string name="music_dl_folder_downloads_sub">A pasta para onde os filmes e séries são transferidos</string>
+    <string name="music_dl_folder_downloads_none">Escolha primeiro uma pasta de transferências na página Transferências</string>
+    <string name="music_dl_folder_pick">Escolher uma pasta…</string>
+    <string name="music_dl_folder_pick_sub">Qualquer pasta deste telemóvel ou de um cartão SD</string>
+    <string name="music_dl_pause_all">Pausar todas as transferências</string>
+    <string name="music_dl_resume_all">Retomar transferências</string>
+    <string name="music_dl_share">Partilhar na sua rede</string>
+    <string name="music_dl_share_sub">Outros dispositivos no seu Wi-Fi podem reproduzi-las</string>
+    <string name="music_dl_share_stop">Parar de partilhar</string>
+    <string name="music_dl_sharing">A partilhar em %1$s</string>
+    <string name="music_dl_drive">Enviar para o Google Drive</string>
+    <string name="music_dl_drive_sub">Copia as suas músicas para o Drive</string>
+    <string name="music_dl_remove_all">Remover todas as transferências</string>
+    <string name="music_dl_remove_all_q">Remover todas as transferências?</string>
+    <string name="music_dl_remove_all_body">Apaga todas as músicas transferidas deste telemóvel.</string>
+    <string name="music_local_on_phone">Neste telemóvel</string>
+    <string name="music_local_phone_music">Música do telemóvel</string>
+    <string name="music_local_phone_sub">Outras músicas neste telemóvel</string>
+    <string name="music_local_navidrome_sub">O seu servidor de música</string>
+    <string name="music_local_webdav_sub">Pasta de rede</string>
+    <string name="music_local_queues">Filas guardadas</string>
+    <string name="music_local_queues_sub">Filas que guardou</string>
+    <string name="music_local_empty">As músicas que transferir aparecem aqui. Mantenha premida uma música e escolha Transferir.</string>
+    <string name="music_local_permission">Permitir acesso à música deste telemóvel</string>
+    <string name="music_local_phone_empty">Não foram encontradas outras músicas neste telemóvel.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d música</item>
+        <item quantity="other">%d músicas</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Move %d ficheiro de música para outra pasta</item>
+        <item quantity="other">Move %d ficheiros de música para outra pasta</item>
+    </plurals>
+</resources>

@@ -78,8 +78,7 @@ import androidx.compose.ui.res.stringResource
 private enum class LibraryFilter(val labelRes: Int) {
     RECENTS(R.string.touch_music_ui_recently_played),
     LIKED(R.string.touch_music_ui_liked_songs),
-    PLAYLISTS(R.string.touch_yt_tab_playlists),
-    DOWNLOADS(R.string.touch_compose_settings_root_downloads_title)
+    PLAYLISTS(R.string.touch_yt_tab_playlists)
 }
 
 @Composable
@@ -100,17 +99,13 @@ internal fun MusicLibraryScreen(
     onPlayLiked: (Int) -> Unit,
     onPlayRecents: (Int) -> Unit,
     onOpenPlaylist: (StoredPlaylist) -> Unit,
-    onOpenDownloads: () -> Unit,
-    onPlayDownloaded: (List<Song>, Int) -> Unit,
     modifier: Modifier = Modifier
 ) {
     val playback by MusicPlayer.state.collectAsState()
-    val downloads by MusicDownloads.state.collectAsState()
     var filter by remember { mutableStateOf(LibraryFilter.RECENTS) }
     val firstFilterFocus = remember { FocusRequester() }
     val contentState = rememberLazyListState()
 
-    val downloadedSongs = remember(downloads.completed) { downloads.completed.map { it.song } }
     val likedCount = liked.size + accountLiked.size
     val playlistCount = playlists.size + accountPlaylists.size
 
@@ -181,13 +176,6 @@ internal fun MusicLibraryScreen(
                         selected = filter == LibraryFilter.PLAYLISTS,
                         onSelect = { filter = LibraryFilter.PLAYLISTS }
                     )
-                    LibraryFilterPill(
-                        icon = Icons.Default.Download,
-                        label = stringResource(LibraryFilter.DOWNLOADS.labelRes),
-                        count = downloads.completed.size,
-                        selected = filter == LibraryFilter.DOWNLOADS,
-                        onSelect = { filter = LibraryFilter.DOWNLOADS }
-                    )
                 }
             } else {
                 LibraryFilterRow(
@@ -214,32 +202,12 @@ internal fun MusicLibraryScreen(
                     selected = filter == LibraryFilter.PLAYLISTS,
                     onSelect = { filter = LibraryFilter.PLAYLISTS }
                 )
-                Spacer(Modifier.height(6.dp))
-                LibraryFilterRow(
-                    icon = Icons.Default.Download,
-                    label = stringResource(LibraryFilter.DOWNLOADS.labelRes),
-                    count = downloads.completed.size,
-                    selected = filter == LibraryFilter.DOWNLOADS,
-                    onSelect = { filter = LibraryFilter.DOWNLOADS }
-                )
             }
 
             if (!compact) {
                 Spacer(Modifier.weight(1f))
 
                 RailNewPlaylistButton(onClick = onCreatePlaylist)
-                Spacer(Modifier.height(8.dp))
-                Text(
-                    text = if (downloads.totalBytes > 0L) {
-                        "${formatDownloadBytes(downloads.totalBytes)} on this device"
-                    } else {
-                        stringResource(R.string.touch_music_ui_nothing_downloaded_yet)
-                    },
-                    color = MusicPalette.textMuted,
-                    fontSize = 10.5.sp,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
-                )
             }
         }
     }
@@ -312,27 +280,6 @@ internal fun MusicLibraryScreen(
                             secondaryLabel = if (firstLocal != null) stringResource(R.string.touch_music_ui_open_first) else null,
                             onSecondary = if (firstLocal != null) {
                                 ({ onOpenPlaylist(firstLocal) })
-                            } else {
-                                null
-                            }
-                        )
-                    }
-                    LibraryFilter.DOWNLOADS -> {
-                        LibraryHeroModel(
-                            badge = stringResource(R.string.touch_music_ui_offline),
-                            title = stringResource(R.string.touch_music_ui_offline_library),
-                            subtitle = if (downloadedSongs.isEmpty()) {
-                                stringResource(R.string.touch_music_ui_save_albums_and_playlists_for_offline_listening)
-                            } else {
-                                "${downloadedSongs.size} tracks · " +
-                                    "${formatDownloadBytes(downloads.totalBytes)} · plays offline"
-                            },
-                            artworkUrl = downloadedSongs.firstOrNull()?.thumbnailUrl,
-                            primaryLabel = stringResource(R.string.touch_music_ui_open_downloads),
-                            onPrimary = onOpenDownloads,
-                            secondaryLabel = if (downloadedSongs.isNotEmpty()) stringResource(R.string.touch_music_ui_play_all) else null,
-                            onSecondary = if (downloadedSongs.isNotEmpty()) {
-                                ({ onPlayDownloaded(downloadedSongs, 0) })
                             } else {
                                 null
                             }
@@ -536,49 +483,6 @@ internal fun MusicLibraryScreen(
                                 onClick = onCreatePlaylist
                             )
                         )
-                    }
-                }
-
-                LibraryFilter.DOWNLOADS -> {
-                    item(key = "downloads-card") {
-                        DownloadsLibraryRow(
-                            count = downloads.completed.size,
-                            bytes = downloads.totalBytes,
-                            active = downloads.active.size + downloads.starting.size,
-                            onClick = onOpenDownloads,
-                            modifier = Modifier.fillMaxWidth()
-                        )
-                    }
-                    item(key = "downloads-hint") {
-                        LibraryHint(
-                            icon = Icons.Default.Download,
-                            text = stringResource(R.string.touch_music_ui_manage_downloads_retry_failures_and_free_space_in_the_downlo),
-                            horizontalPadding = 0.dp
-                        )
-                    }
-                    if (downloadedSongs.isNotEmpty()) {
-                        item(key = "downloaded-tracks-header") {
-                            LibrarySectionHeader(
-                                icon = Icons.Default.Download,
-                                title = stringResource(R.string.touch_music_ui_downloaded_tracks),
-                                count = downloadedSongs.size,
-                                horizontalPadding = 0.dp,
-                                onPlayAll = { onPlayDownloaded(downloadedSongs, 0) }
-                            )
-                        }
-                        item(key = "downloaded-tracks-grid") {
-                            LibraryTileGrid(
-                                columns = if (compact) 2 else 4,
-                                items = downloadedSongs.take(12).mapIndexed { index, song ->
-                                    LibraryTile(
-                                        artworkUrl = song.thumbnailUrl,
-                                        title = song.title,
-                                        subtitle = song.artist,
-                                        onClick = { onPlayDownloaded(downloadedSongs, index) }
-                                    )
-                                }
-                            )
-                        }
                     }
                 }
             }
@@ -1107,78 +1011,6 @@ private fun LibraryHint(
             text = text,
             color = MusicPalette.textSecondary,
             fontSize = 14.sp
-        )
-    }
-}
-
-@Composable
-private fun DownloadsLibraryRow(
-    count: Int,
-    bytes: Long,
-    active: Int,
-    onClick: () -> Unit,
-    modifier: Modifier = Modifier
-) {
-    var focused by remember { mutableStateOf(false) }
-    Row(
-        modifier
-            .fillMaxWidth()
-            .height(72.dp)
-            .clip(RoundedCornerShape(12.dp))
-            .background(
-                if (focused) MusicPalette.surfaceFocused else MusicPalette.surface
-            )
-            .border(
-                2.dp,
-                if (focused) Color.White else MusicPalette.border,
-                RoundedCornerShape(12.dp)
-            )
-            .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
-            .padding(horizontal = 16.dp),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
-    ) {
-        Box(
-            Modifier
-                .size(44.dp)
-                .clip(RoundedCornerShape(10.dp))
-                .background(MusicPalette.accentSoft),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                Icons.Default.Download,
-                contentDescription = null,
-                tint = MusicPalette.accent,
-                modifier = Modifier.size(23.dp)
-            )
-        }
-        Column(Modifier.weight(1f)) {
-            Text(
-                text = stringResource(R.string.touch_compose_settings_root_downloads_title),
-                color = MusicPalette.text,
-                fontSize = 15.5.sp,
-                fontWeight = FontWeight.SemiBold
-            )
-            Spacer(Modifier.height(2.dp))
-            Text(
-                text = when {
-                    active > 0 -> "$active downloading · $count on this device"
-                    count > 0 -> "$count track" + (if (count == 1) "" else "s") +
-                        " · ${formatDownloadBytes(bytes)} · plays offline"
-                    else -> stringResource(R.string.touch_music_ui_save_offline_hint)
-                },
-                color = if (count > 0) MusicPalette.accentTeal else MusicPalette.textSecondary,
-                fontSize = 11.5.sp,
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
-        Icon(
-            Icons.AutoMirrored.Filled.KeyboardArrowRight,
-            contentDescription = stringResource(R.string.touch_music_ui_open_downloads),
-            tint = if (focused) MusicPalette.text else MusicPalette.textMuted,
-            modifier = Modifier.size(22.dp)
         )
     }
 }

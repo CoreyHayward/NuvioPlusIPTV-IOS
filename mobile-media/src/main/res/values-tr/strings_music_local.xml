@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">İndirilenler</string>
+    <string name="music_dl_downloading_pct">İndiriliyor %%%1$d</string>
+    <string name="music_dl_waiting">Bekliyor</string>
+    <string name="music_dl_paused">Duraklatıldı</string>
+    <string name="music_dl_failed">Tamamlanmadı</string>
+    <string name="music_dl_pause">Duraklat</string>
+    <string name="music_dl_resume">Devam et</string>
+    <string name="music_dl_cancel">İptal</string>
+    <string name="music_dl_try_again">Tekrar dene</string>
+    <string name="music_dl_remove">Kaldır</string>
+    <string name="music_dl_remove_download">İndirmeyi kaldır</string>
+    <string name="music_dl_cancel_download">İndirmeyi iptal et</string>
+    <string name="music_dl_download">İndir</string>
+    <string name="music_dl_play">Oynat</string>
+    <string name="music_dl_play_all">Tümünü oynat</string>
+    <string name="music_dl_shuffle">Karıştır</string>
+    <string name="music_dl_add_queue">Sıraya ekle</string>
+    <string name="music_dl_options">İndirme seçenekleri</string>
+    <string name="music_dl_move_to">Taşı…</string>
+    <string name="music_dl_moving">Dosyalar taşınıyor…</string>
+    <string name="music_dl_remove_q">%1$s kaldırılsın mı?</string>
+    <string name="music_dl_remove_album">%2$s albümünün indirilmiş %1$d şarkısını kaldırır.</string>
+    <string name="music_dl_save_songs_to">Şarkıları kaydet</string>
+    <string name="music_dl_save_hint">İndirilen şarkıların gideceği yer. Önceden indirilenler olduğu yerde kalır.</string>
+    <string name="music_dl_folder_music">Telefonun Müzik klasörü</string>
+    <string name="music_dl_folder_music_short">Müzik › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Müzik › Nuvio + IPTV · diğer müzik uygulamaları da görür</string>
+    <string name="music_dl_folder_downloads">Diğer indirmelerinle</string>
+    <string name="music_dl_folder_downloads_sub">Film ve dizilerinin indirildiği klasör</string>
+    <string name="music_dl_folder_downloads_none">Önce İndirilenler sayfasında bir indirme klasörü seç</string>
+    <string name="music_dl_folder_pick">Klasör seç…</string>
+    <string name="music_dl_folder_pick_sub">Bu telefondaki ya da SD karttaki herhangi bir klasör</string>
+    <string name="music_dl_pause_all">Tüm indirmeleri duraklat</string>
+    <string name="music_dl_resume_all">İndirmeleri sürdür</string>
+    <string name="music_dl_share">Ağında paylaş</string>
+    <string name="music_dl_share_sub">Wi-Fi ağındaki diğer cihazlar bunları oynatabilir</string>
+    <string name="music_dl_share_stop">Paylaşımı durdur</string>
+    <string name="music_dl_sharing">%1$s adresinde paylaşılıyor</string>
+    <string name="music_dl_drive">Google Drive\'a yükle</string>
+    <string name="music_dl_drive_sub">Şarkılarını Drive\'a kopyalar</string>
+    <string name="music_dl_remove_all">Tüm indirmeleri kaldır</string>
+    <string name="music_dl_remove_all_q">Tüm indirmeler kaldırılsın mı?</string>
+    <string name="music_dl_remove_all_body">İndirilen tüm şarkıları bu telefondan siler.</string>
+    <string name="music_local_on_phone">Bu telefonda</string>
+    <string name="music_local_phone_music">Telefon müziği</string>
+    <string name="music_local_phone_sub">Bu telefondaki diğer şarkılar</string>
+    <string name="music_local_navidrome_sub">Müzik sunucun</string>
+    <string name="music_local_webdav_sub">Ağ klasörü</string>
+    <string name="music_local_queues">Kayıtlı sıralar</string>
+    <string name="music_local_queues_sub">Kaydettiğin sıralar</string>
+    <string name="music_local_empty">İndirdiğin şarkılar burada görünür. Bir şarkıya basılı tut ve İndir\'i seç.</string>
+    <string name="music_local_permission">Bu telefondaki müziğe erişime izin ver</string>
+    <string name="music_local_phone_empty">Bu telefonda başka şarkı bulunamadı.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d şarkı</item>
+        <item quantity="other">%d şarkı</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">%d şarkı dosyasını başka bir klasöre taşır</item>
+        <item quantity="other">%d şarkı dosyasını başka bir klasöre taşır</item>
+    </plurals>
+</resources>

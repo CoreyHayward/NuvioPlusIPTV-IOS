@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Scaricati</string>
+    <string name="music_dl_downloading_pct">Download %1$d%%</string>
+    <string name="music_dl_waiting">In attesa</string>
+    <string name="music_dl_paused">In pausa</string>
+    <string name="music_dl_failed">Non completato</string>
+    <string name="music_dl_pause">Pausa</string>
+    <string name="music_dl_resume">Riprendi</string>
+    <string name="music_dl_cancel">Annulla</string>
+    <string name="music_dl_try_again">Riprova</string>
+    <string name="music_dl_remove">Rimuovi</string>
+    <string name="music_dl_remove_download">Rimuovi download</string>
+    <string name="music_dl_cancel_download">Annulla download</string>
+    <string name="music_dl_download">Scarica</string>
+    <string name="music_dl_play">Riproduci</string>
+    <string name="music_dl_play_all">Riproduci tutto</string>
+    <string name="music_dl_shuffle">Casuale</string>
+    <string name="music_dl_add_queue">Aggiungi alla coda</string>
+    <string name="music_dl_options">Opzioni download</string>
+    <string name="music_dl_move_to">Sposta in…</string>
+    <string name="music_dl_moving">Spostamento file…</string>
+    <string name="music_dl_remove_q">Rimuovere %1$s?</string>
+    <string name="music_dl_remove_album">Rimuove i %1$d brani scaricati di %2$s.</string>
+    <string name="music_dl_save_songs_to">Salva i brani in</string>
+    <string name="music_dl_save_hint">Dove vanno i brani scaricati. Quelli già scaricati restano dove sono.</string>
+    <string name="music_dl_folder_music">Cartella Musica del telefono</string>
+    <string name="music_dl_folder_music_short">Musica › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Musica › Nuvio + IPTV · li vedono anche le altre app musicali</string>
+    <string name="music_dl_folder_downloads">Con gli altri download</string>
+    <string name="music_dl_folder_downloads_sub">La cartella in cui si scaricano film e serie</string>
+    <string name="music_dl_folder_downloads_none">Prima scegli una cartella di download nella pagina Download</string>
+    <string name="music_dl_folder_pick">Scegli una cartella…</string>
+    <string name="music_dl_folder_pick_sub">Qualsiasi cartella del telefono o di una scheda SD</string>
+    <string name="music_dl_pause_all">Metti in pausa tutti i download</string>
+    <string name="music_dl_resume_all">Riprendi i download</string>
+    <string name="music_dl_share">Condividi sulla rete</string>
+    <string name="music_dl_share_sub">Gli altri dispositivi del tuo Wi-Fi possono riprodurli</string>
+    <string name="music_dl_share_stop">Interrompi condivisione</string>
+    <string name="music_dl_sharing">Condivisione su %1$s</string>
+    <string name="music_dl_drive">Carica su Google Drive</string>
+    <string name="music_dl_drive_sub">Copia i tuoi brani su Drive</string>
+    <string name="music_dl_remove_all">Rimuovi tutti i download</string>
+    <string name="music_dl_remove_all_q">Rimuovere tutti i download?</string>
+    <string name="music_dl_remove_all_body">Elimina tutti i brani scaricati da questo telefono.</string>
+    <string name="music_local_on_phone">Su questo telefono</string>
+    <string name="music_local_phone_music">Musica del telefono</string>
+    <string name="music_local_phone_sub">Altri brani su questo telefono</string>
+    <string name="music_local_navidrome_sub">Il tuo server musicale</string>
+    <string name="music_local_webdav_sub">Cartella di rete</string>
+    <string name="music_local_queues">Code salvate</string>
+    <string name="music_local_queues_sub">Code che hai salvato</string>
+    <string name="music_local_empty">I brani che scarichi compaiono qui. Tieni premuto un brano e scegli Scarica.</string>
+    <string name="music_local_permission">Consenti l\'accesso alla musica di questo telefono</string>
+    <string name="music_local_phone_empty">Nessun altro brano trovato su questo telefono.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d brano</item>
+        <item quantity="other">%d brani</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Sposta %d file del brano in un\'altra cartella</item>
+        <item quantity="other">Sposta %d file dei brani in un\'altra cartella</item>
+    </plurals>
+</resources>

@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Gedownload</string>
+    <string name="music_dl_downloading_pct">Downloaden %1$d%%</string>
+    <string name="music_dl_waiting">Wacht</string>
+    <string name="music_dl_paused">Gepauzeerd</string>
+    <string name="music_dl_failed">Niet voltooid</string>
+    <string name="music_dl_pause">Pauzeren</string>
+    <string name="music_dl_resume">Hervatten</string>
+    <string name="music_dl_cancel">Annuleren</string>
+    <string name="music_dl_try_again">Opnieuw proberen</string>
+    <string name="music_dl_remove">Verwijderen</string>
+    <string name="music_dl_remove_download">Download verwijderen</string>
+    <string name="music_dl_cancel_download">Download annuleren</string>
+    <string name="music_dl_download">Downloaden</string>
+    <string name="music_dl_play">Afspelen</string>
+    <string name="music_dl_play_all">Alles afspelen</string>
+    <string name="music_dl_shuffle">Shuffle</string>
+    <string name="music_dl_add_queue">Aan wachtrij toevoegen</string>
+    <string name="music_dl_options">Downloadopties</string>
+    <string name="music_dl_move_to">Verplaatsen naar…</string>
+    <string name="music_dl_moving">Bestanden verplaatsen…</string>
+    <string name="music_dl_remove_q">%1$s verwijderen?</string>
+    <string name="music_dl_remove_album">Verwijdert de %1$d gedownloade nummers van %2$s.</string>
+    <string name="music_dl_save_songs_to">Nummers opslaan in</string>
+    <string name="music_dl_save_hint">Waar gedownloade nummers heen gaan. Al gedownloade nummers blijven waar ze zijn.</string>
+    <string name="music_dl_folder_music">Muziekmap van de telefoon</string>
+    <string name="music_dl_folder_music_short">Muziek › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Muziek › Nuvio + IPTV · ook andere muziekapps zien ze</string>
+    <string name="music_dl_folder_downloads">Bij je andere downloads</string>
+    <string name="music_dl_folder_downloads_sub">De map waarin je films en series downloaden</string>
+    <string name="music_dl_folder_downloads_none">Kies eerst een downloadmap op de pagina Downloads</string>
+    <string name="music_dl_folder_pick">Map kiezen…</string>
+    <string name="music_dl_folder_pick_sub">Elke map op deze telefoon of een SD-kaart</string>
+    <string name="music_dl_pause_all">Alle downloads pauzeren</string>
+    <string name="music_dl_resume_all">Downloads hervatten</string>
+    <string name="music_dl_share">Delen op je netwerk</string>
+    <string name="music_dl_share_sub">Andere apparaten op je wifi kunnen ze afspelen</string>
+    <string name="music_dl_share_stop">Stoppen met delen</string>
+    <string name="music_dl_sharing">Gedeeld op %1$s</string>
+    <string name="music_dl_drive">Uploaden naar Google Drive</string>
+    <string name="music_dl_drive_sub">Kopieert je nummers naar Drive</string>
+    <string name="music_dl_remove_all">Alle downloads verwijderen</string>
+    <string name="music_dl_remove_all_q">Alle downloads verwijderen?</string>
+    <string name="music_dl_remove_all_body">Wist alle gedownloade nummers van deze telefoon.</string>
+    <string name="music_local_on_phone">Op deze telefoon</string>
+    <string name="music_local_phone_music">Telefoonmuziek</string>
+    <string name="music_local_phone_sub">Andere nummers op deze telefoon</string>
+    <string name="music_local_navidrome_sub">Je muziekserver</string>
+    <string name="music_local_webdav_sub">Netwerkmap</string>
+    <string name="music_local_queues">Opgeslagen wachtrijen</string>
+    <string name="music_local_queues_sub">Wachtrijen die je hebt opgeslagen</string>
+    <string name="music_local_empty">Nummers die je downloadt verschijnen hier. Houd een nummer ingedrukt en kies Downloaden.</string>
+    <string name="music_local_permission">Toegang tot muziek op deze telefoon toestaan</string>
+    <string name="music_local_phone_empty">Geen andere nummers gevonden op deze telefoon.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d nummer</item>
+        <item quantity="other">%d nummers</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Verplaatst %d nummerbestand naar een andere map</item>
+        <item quantity="other">Verplaatst %d nummerbestanden naar een andere map</item>
+    </plurals>
+</resources>

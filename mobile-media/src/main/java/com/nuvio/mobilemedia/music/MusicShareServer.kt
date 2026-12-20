@@ -99,7 +99,7 @@ private class MusicShareServer(
         if (uri != prefix && !uri.startsWith("$prefix/")) return forbidden()
 
         val path = uri.removePrefix(prefix).trimStart('/')
-        val tracks = LocalMusicRepository.tracks.value
+        val tracks = MusicDownloads.shareableSongs()
         return runCatching {
             when {
                 path.isEmpty() -> webPlayerPage(tracks)

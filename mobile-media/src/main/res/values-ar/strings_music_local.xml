@@ -1,0 +1,73 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">المنزّلة</string>
+    <string name="music_dl_downloading_pct">جارٍ التنزيل %1$d%%</string>
+    <string name="music_dl_waiting">في الانتظار</string>
+    <string name="music_dl_paused">متوقف مؤقتًا</string>
+    <string name="music_dl_failed">لم يكتمل</string>
+    <string name="music_dl_pause">إيقاف مؤقت</string>
+    <string name="music_dl_resume">استئناف</string>
+    <string name="music_dl_cancel">إلغاء</string>
+    <string name="music_dl_try_again">إعادة المحاولة</string>
+    <string name="music_dl_remove">إزالة</string>
+    <string name="music_dl_remove_download">إزالة التنزيل</string>
+    <string name="music_dl_cancel_download">إلغاء التنزيل</string>
+    <string name="music_dl_download">تنزيل</string>
+    <string name="music_dl_play">تشغيل</string>
+    <string name="music_dl_play_all">تشغيل الكل</string>
+    <string name="music_dl_shuffle">ترتيب عشوائي</string>
+    <string name="music_dl_add_queue">إضافة إلى قائمة الانتظار</string>
+    <string name="music_dl_options">خيارات التنزيل</string>
+    <string name="music_dl_move_to">نقل إلى…</string>
+    <string name="music_dl_moving">جارٍ نقل الملفات…</string>
+    <string name="music_dl_remove_q">إزالة %1$s؟</string>
+    <string name="music_dl_remove_album">يزيل %1$d من الأغاني المنزّلة من %2$s.</string>
+    <string name="music_dl_save_songs_to">حفظ الأغاني في</string>
+    <string name="music_dl_save_hint">مكان حفظ الأغاني المنزّلة. تبقى الأغاني المنزّلة سابقًا في مكانها.</string>
+    <string name="music_dl_folder_music">مجلد الموسيقى في الهاتف</string>
+    <string name="music_dl_folder_music_short">الموسيقى › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">الموسيقى › Nuvio + IPTV · تراها تطبيقات الموسيقى الأخرى أيضًا</string>
+    <string name="music_dl_folder_downloads">مع تنزيلاتك الأخرى</string>
+    <string name="music_dl_folder_downloads_sub">المجلد الذي تُنزَّل إليه أفلامك ومسلسلاتك</string>
+    <string name="music_dl_folder_downloads_none">اختر أولًا مجلد تنزيل من صفحة التنزيلات</string>
+    <string name="music_dl_folder_pick">اختيار مجلد…</string>
+    <string name="music_dl_folder_pick_sub">أي مجلد على هذا الهاتف أو بطاقة SD</string>
+    <string name="music_dl_pause_all">إيقاف كل التنزيلات مؤقتًا</string>
+    <string name="music_dl_resume_all">استئناف التنزيلات</string>
+    <string name="music_dl_share">المشاركة على شبكتك</string>
+    <string name="music_dl_share_sub">يمكن للأجهزة الأخرى على شبكة Wi-Fi تشغيلها</string>
+    <string name="music_dl_share_stop">إيقاف المشاركة</string>
+    <string name="music_dl_sharing">تتم المشاركة على %1$s</string>
+    <string name="music_dl_drive">الرفع إلى Google Drive</string>
+    <string name="music_dl_drive_sub">ينسخ أغانيك إلى Drive</string>
+    <string name="music_dl_remove_all">إزالة كل التنزيلات</string>
+    <string name="music_dl_remove_all_q">إزالة كل التنزيلات؟</string>
+    <string name="music_dl_remove_all_body">يحذف كل الأغاني المنزّلة من هذا الهاتف.</string>
+    <string name="music_local_on_phone">على هذا الهاتف</string>
+    <string name="music_local_phone_music">موسيقى الهاتف</string>
+    <string name="music_local_phone_sub">أغانٍ أخرى على هذا الهاتف</string>
+    <string name="music_local_navidrome_sub">خادم الموسيقى الخاص بك</string>
+    <string name="music_local_webdav_sub">مجلد الشبكة</string>
+    <string name="music_local_queues">قوائم الانتظار المحفوظة</string>
+    <string name="music_local_queues_sub">قوائم الانتظار التي حفظتها</string>
+    <string name="music_local_empty">تظهر هنا الأغاني التي تنزّلها. اضغط مطولًا على أي أغنية واختر تنزيل.</string>
+    <string name="music_local_permission">السماح بالوصول إلى الموسيقى على هذا الهاتف</string>
+    <string name="music_local_phone_empty">لم يُعثر على أغانٍ أخرى على هذا الهاتف.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="zero">%d أغنية</item>
+        <item quantity="one">أغنية واحدة (%d)</item>
+        <item quantity="two">أغنيتان (%d)</item>
+        <item quantity="few">%d أغانٍ</item>
+        <item quantity="many">%d أغنية</item>
+        <item quantity="other">%d أغنية</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="zero">ينقل %d ملف أغنية إلى مجلد آخر</item>
+        <item quantity="one">ينقل ملف أغنية واحدًا (%d) إلى مجلد آخر</item>
+        <item quantity="two">ينقل ملفي أغنيتين (%d) إلى مجلد آخر</item>
+        <item quantity="few">ينقل %d ملفات أغانٍ إلى مجلد آخر</item>
+        <item quantity="many">ينقل %d ملف أغنية إلى مجلد آخر</item>
+        <item quantity="other">ينقل %d ملف أغنية إلى مجلد آخر</item>
+    </plurals>
+</resources>

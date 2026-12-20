@@ -10,6 +10,21 @@
 package com.nuvio.mobilemedia
 
 import androidx.activity.compose.BackHandler
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.PlaylistAdd
+import androidx.compose.material.icons.filled.Album
+import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Favorite
+import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Folder
+import androidx.compose.material.icons.filled.Person
+import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Radio
+import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Timer
+import androidx.compose.ui.res.stringResource
 import androidx.compose.foundation.*
 import androidx.compose.foundation.gestures.detectTransformGestures
 import androidx.compose.ui.geometry.Offset
@@ -222,7 +237,7 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                         "Account" -> Accounts(accounts, "Music")
                         "Settings" -> MusicOptions()
                         "Party" -> Party()
-                        "Downloads" -> MusicTransfers()
+                        "Drive" -> MusicDrivePage()
                         "Queue" -> Queue(playerState.value, { selected = it })
                         else -> when {
                             state.detail.open -> MusicDetailScreen(
@@ -343,9 +358,12 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                                 onPlayRecents = { index ->
                                     play(recents.map { it.toSong() }, index)
                                 },
-                                onOpenPlaylist = { playlist = it.id },
-                                onOpenDownloads = { panel = "Downloads" },
-                                onPlayDownloaded = { songs, index -> play(songs, index) }
+                                onOpenPlaylist = { playlist = it.id }
+                            )
+                            state.tab == MusicTab.LOCAL -> MusicLocalScreen(
+                                ui = ui,
+                                onPlay = { songs, index -> play(songs, index) },
+                                onOpenDrive = { panel = "Drive" }
                             )
                             else -> MusicSearchScreen(
                                 state = state.search,
@@ -469,31 +487,58 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
     }
     selected?.let { song ->
         var newName by remember(song) { mutableStateOf("") }
+        var saveTo by remember(song) { mutableStateOf(false) }
         val liked = likedTracks.any { it.videoId == song.videoId }
-        AlertDialog(onDismissRequest = { selected = null }, title = { Text(song.title, maxLines = 2) },
-            confirmButton = { TextButton({ selected = null }) { Text("Done") } },
-            text = { Column(Modifier.verticalScroll(rememberScrollState())) {
-                Choice(if (liked) "Unlike" else "Like", liked) {
+        val downloads by MusicDownloads.state.collectAsState()
+        val entry = downloads.entry(song.videoId)
+        if (saveTo) {
+            SongFolderSheet(FolderSheetMode.SaveTo) { saveTo = false; selected = null }
+            return@let
+        }
+        // Long-press a song anywhere in Music: Play, Add to queue, Download (or Cancel/Try again/Remove), Save songs to, then the rest.
+        LocalSheet(onDismiss = { selected = null }) {
+            SheetHeader(song.thumbnailUrl, song.title, listOfNotNull(song.artist.takeIf { it.isNotBlank() }, song.albumName).joinToString(" · "))
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                SheetRow(Icons.Default.PlayArrow, stringResource(R.string.music_dl_play)) { play(listOf(song), 0); selected = null }
+                SheetRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.music_dl_add_queue)) { MusicPlayer.enqueue(song); selected = null }
+                if (song.localUri.isNullOrBlank()) when (entry?.status) {
+                    null -> SheetRow(Icons.Default.Download, stringResource(R.string.music_dl_download),
+                        if (MusicDownloads.songFiles.folder.value == SongFolder.PhoneMusic) stringResource(R.string.music_dl_folder_music_short) else null) {
+                        MusicDownloads.download(song); selected = null
+                    }
+                    MusicDownloadStatus.COMPLETE -> SheetRow(Icons.Default.Delete, stringResource(R.string.music_dl_remove_download), danger = true) {
+                        MusicDownloads.remove(song.videoId); selected = null
+                    }
+                    MusicDownloadStatus.FAILED -> SheetRow(Icons.Default.Refresh, stringResource(R.string.music_dl_try_again), entry?.error) {
+                        entry?.let { MusicDownloads.retry(it) }; selected = null
+                    }
+                    else -> SheetRow(Icons.Default.Close, stringResource(R.string.music_dl_cancel_download)) {
+                        MusicDownloads.cancel(song.videoId); selected = null
+                    }
+                }
+                SheetRow(Icons.Default.Folder, stringResource(R.string.music_dl_save_songs_to)) { saveTo = true }
+                SheetRow(if (liked) Icons.Default.Favorite else Icons.Default.FavoriteBorder, if (liked) "Unlike" else "Like") {
                     val value = MusicLibrary.toggleLike(song)
                     if (account.signedIn) {
                         val accountRepo = MusicAccountRepository
                         scope.launch(Dispatchers.IO) { accountRepo.syncLike(song, value) }
                     }
                 }
-                if (song.localUri.isNullOrBlank()) Choice("Download") { MusicDownloads.download(song); selected = null }
-                Choice("Add to queue") { MusicPlayer.enqueue(song); selected = null }
-                Choice("Start radio") { MusicPlayer.startRadio(song); selected = null }
-                Choice("Artist") { panel = ""; vm.openArtist(song); selected = null }
-                Choice("Album") { panel = ""; vm.openAlbum(song); selected = null }
-                Choice("Manage queue & sleep timer") { showNowPlaying = false; panel = "Queue"; selected = null }
-                SearchBox(newName, "New playlist", { newName = it }, "Add") {
-                    if (newName.isNotBlank()) {
-                        MusicLibrary.addToPlaylist(MusicLibrary.createPlaylist(newName).id, song)
-                        selected = null
+                SheetRow(Icons.Default.Radio, "Start radio") { MusicPlayer.startRadio(song); selected = null }
+                SheetRow(Icons.Default.Person, "Artist") { panel = ""; vm.openArtist(song); selected = null }
+                SheetRow(Icons.Default.Album, "Album") { panel = ""; vm.openAlbum(song); selected = null }
+                SheetRow(Icons.Default.Timer, "Manage queue & sleep timer") { showNowPlaying = false; panel = "Queue"; selected = null }
+                Column(Modifier.padding(horizontal = 20.dp, vertical = 6.dp)) {
+                    SearchBox(newName, "New playlist", { newName = it }, "Add") {
+                        if (newName.isNotBlank()) {
+                            MusicLibrary.addToPlaylist(MusicLibrary.createPlaylist(newName).id, song)
+                            selected = null
+                        }
                     }
                 }
-                playlists.forEach { Choice("Add to ${it.name}") { MusicLibrary.addToPlaylist(it.id, song); selected = null } }
-            } })
+                playlists.forEach { SheetRow(Icons.AutoMirrored.Filled.PlaylistAdd, "Add to ${it.name}") { MusicLibrary.addToPlaylist(it.id, song); selected = null } }
+            }
+        }
     }
 }
 

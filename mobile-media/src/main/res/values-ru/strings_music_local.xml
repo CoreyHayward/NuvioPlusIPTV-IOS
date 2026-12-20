@@ -1,0 +1,69 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Скачанные</string>
+    <string name="music_dl_downloading_pct">Загрузка %1$d%%</string>
+    <string name="music_dl_waiting">Ожидание</string>
+    <string name="music_dl_paused">Приостановлено</string>
+    <string name="music_dl_failed">Не завершено</string>
+    <string name="music_dl_pause">Пауза</string>
+    <string name="music_dl_resume">Продолжить</string>
+    <string name="music_dl_cancel">Отмена</string>
+    <string name="music_dl_try_again">Повторить</string>
+    <string name="music_dl_remove">Удалить</string>
+    <string name="music_dl_remove_download">Удалить загрузку</string>
+    <string name="music_dl_cancel_download">Отменить загрузку</string>
+    <string name="music_dl_download">Скачать</string>
+    <string name="music_dl_play">Воспроизвести</string>
+    <string name="music_dl_play_all">Воспроизвести все</string>
+    <string name="music_dl_shuffle">Перемешать</string>
+    <string name="music_dl_add_queue">Добавить в очередь</string>
+    <string name="music_dl_options">Параметры загрузки</string>
+    <string name="music_dl_move_to">Переместить в…</string>
+    <string name="music_dl_moving">Перемещение файлов…</string>
+    <string name="music_dl_remove_q">Удалить %1$s?</string>
+    <string name="music_dl_remove_album">Удаляет скачанные песни (%1$d) из %2$s.</string>
+    <string name="music_dl_save_songs_to">Сохранять песни в</string>
+    <string name="music_dl_save_hint">Куда попадают скачанные песни. Уже скачанные остаются на месте.</string>
+    <string name="music_dl_folder_music">Папка «Музыка» телефона</string>
+    <string name="music_dl_folder_music_short">Музыка › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Музыка › Nuvio + IPTV · их видят и другие музыкальные приложения</string>
+    <string name="music_dl_folder_downloads">Вместе с другими загрузками</string>
+    <string name="music_dl_folder_downloads_sub">Папка, куда скачиваются фильмы и сериалы</string>
+    <string name="music_dl_folder_downloads_none">Сначала выберите папку загрузок на странице «Загрузки»</string>
+    <string name="music_dl_folder_pick">Выбрать папку…</string>
+    <string name="music_dl_folder_pick_sub">Любая папка на этом телефоне или SD-карте</string>
+    <string name="music_dl_pause_all">Приостановить все загрузки</string>
+    <string name="music_dl_resume_all">Продолжить загрузки</string>
+    <string name="music_dl_share">Поделиться в сети</string>
+    <string name="music_dl_share_sub">Другие устройства в вашей сети Wi-Fi смогут их воспроизводить</string>
+    <string name="music_dl_share_stop">Прекратить доступ</string>
+    <string name="music_dl_sharing">Доступно по адресу %1$s</string>
+    <string name="music_dl_drive">Загрузить в Google Диск</string>
+    <string name="music_dl_drive_sub">Копирует ваши песни на Диск</string>
+    <string name="music_dl_remove_all">Удалить все загрузки</string>
+    <string name="music_dl_remove_all_q">Удалить все загрузки?</string>
+    <string name="music_dl_remove_all_body">Удаляет все скачанные песни с этого телефона.</string>
+    <string name="music_local_on_phone">На этом телефоне</string>
+    <string name="music_local_phone_music">Музыка телефона</string>
+    <string name="music_local_phone_sub">Другие песни на этом телефоне</string>
+    <string name="music_local_navidrome_sub">Ваш музыкальный сервер</string>
+    <string name="music_local_webdav_sub">Сетевая папка</string>
+    <string name="music_local_queues">Сохранённые очереди</string>
+    <string name="music_local_queues_sub">Очереди, которые вы сохранили</string>
+    <string name="music_local_empty">Скачанные песни появятся здесь. Удерживайте песню и выберите «Скачать».</string>
+    <string name="music_local_permission">Разрешить доступ к музыке на этом телефоне</string>
+    <string name="music_local_phone_empty">Других песен на этом телефоне не найдено.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d песня</item>
+        <item quantity="few">%d песни</item>
+        <item quantity="many">%d песен</item>
+        <item quantity="other">%d песен</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Перемещает %d файл песни в другую папку</item>
+        <item quantity="few">Перемещает %d файла песен в другую папку</item>
+        <item quantity="many">Перемещает %d файлов песен в другую папку</item>
+        <item quantity="other">Перемещает %d файлов песен в другую папку</item>
+    </plurals>
+</resources>

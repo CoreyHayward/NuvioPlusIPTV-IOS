@@ -256,7 +256,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
             _state.value = _state.value.copy(message = context.getString(R.string.music_drive_connect_first))
             return
         }
-        val tracks = LocalMusicRepository.tracks.value
+        val tracks = MusicDownloads.shareableSongs()
         if (tracks.isEmpty()) {
             _state.value = _state.value.copy(message = context.getString(R.string.music_drive_no_local))
             return

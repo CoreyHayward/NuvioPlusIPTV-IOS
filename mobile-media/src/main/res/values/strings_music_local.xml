@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Downloaded</string>
+    <string name="music_dl_downloading_pct">Downloading %1$d%%</string>
+    <string name="music_dl_waiting">Waiting</string>
+    <string name="music_dl_paused">Paused</string>
+    <string name="music_dl_failed">Didn\'t finish</string>
+    <string name="music_dl_pause">Pause</string>
+    <string name="music_dl_resume">Resume</string>
+    <string name="music_dl_cancel">Cancel</string>
+    <string name="music_dl_try_again">Try again</string>
+    <string name="music_dl_remove">Remove</string>
+    <string name="music_dl_remove_download">Remove download</string>
+    <string name="music_dl_cancel_download">Cancel download</string>
+    <string name="music_dl_download">Download</string>
+    <string name="music_dl_play">Play</string>
+    <string name="music_dl_play_all">Play all</string>
+    <string name="music_dl_shuffle">Shuffle</string>
+    <string name="music_dl_add_queue">Add to queue</string>
+    <string name="music_dl_options">Download options</string>
+    <string name="music_dl_move_to">Move to…</string>
+    <string name="music_dl_moving">Moving files…</string>
+    <string name="music_dl_remove_q">Remove %1$s?</string>
+    <string name="music_dl_remove_album">Removes the %1$d downloaded songs of %2$s.</string>
+    <string name="music_dl_save_songs_to">Save songs to</string>
+    <string name="music_dl_save_hint">Where downloaded songs go. Songs already downloaded stay where they are.</string>
+    <string name="music_dl_folder_music">Phone\'s Music folder</string>
+    <string name="music_dl_folder_music_short">Music › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · other music apps see them too</string>
+    <string name="music_dl_folder_downloads">With your other downloads</string>
+    <string name="music_dl_folder_downloads_sub">The folder your movies and shows download to</string>
+    <string name="music_dl_folder_downloads_none">Choose a download folder on the Downloads page first</string>
+    <string name="music_dl_folder_pick">Choose a folder…</string>
+    <string name="music_dl_folder_pick_sub">Any folder on this phone or an SD card</string>
+    <string name="music_dl_pause_all">Pause all downloads</string>
+    <string name="music_dl_resume_all">Resume downloads</string>
+    <string name="music_dl_share">Share on your network</string>
+    <string name="music_dl_share_sub">Other devices on your Wi-Fi can play them</string>
+    <string name="music_dl_share_stop">Stop sharing</string>
+    <string name="music_dl_sharing">Sharing at %1$s</string>
+    <string name="music_dl_drive">Upload to Google Drive</string>
+    <string name="music_dl_drive_sub">Copies your songs to Drive</string>
+    <string name="music_dl_remove_all">Remove all downloads</string>
+    <string name="music_dl_remove_all_q">Remove all downloads?</string>
+    <string name="music_dl_remove_all_body">Deletes every downloaded song from this phone.</string>
+    <string name="music_local_on_phone">On this phone</string>
+    <string name="music_local_phone_music">Phone music</string>
+    <string name="music_local_phone_sub">Other songs on this phone</string>
+    <string name="music_local_navidrome_sub">Your music server</string>
+    <string name="music_local_webdav_sub">Network folder</string>
+    <string name="music_local_queues">Saved queues</string>
+    <string name="music_local_queues_sub">Queues you saved</string>
+    <string name="music_local_empty">Songs you download show here. Long-press any song and pick Download.</string>
+    <string name="music_local_permission">Allow access to music on this phone</string>
+    <string name="music_local_phone_empty">No other songs found on this phone.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d song</item>
+        <item quantity="other">%d songs</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Moves its %d song file to another folder</item>
+        <item quantity="other">Moves its %d song files to another folder</item>
+    </plurals>
+</resources>

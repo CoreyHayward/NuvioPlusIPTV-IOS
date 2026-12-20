@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
+<resources>
+    <string name="music_dl_downloaded">Téléchargés</string>
+    <string name="music_dl_downloading_pct">Téléchargement %1$d%%</string>
+    <string name="music_dl_waiting">En attente</string>
+    <string name="music_dl_paused">En pause</string>
+    <string name="music_dl_failed">Pas terminé</string>
+    <string name="music_dl_pause">Pause</string>
+    <string name="music_dl_resume">Reprendre</string>
+    <string name="music_dl_cancel">Annuler</string>
+    <string name="music_dl_try_again">Réessayer</string>
+    <string name="music_dl_remove">Supprimer</string>
+    <string name="music_dl_remove_download">Supprimer le téléchargement</string>
+    <string name="music_dl_cancel_download">Annuler le téléchargement</string>
+    <string name="music_dl_download">Télécharger</string>
+    <string name="music_dl_play">Lire</string>
+    <string name="music_dl_play_all">Tout lire</string>
+    <string name="music_dl_shuffle">Aléatoire</string>
+    <string name="music_dl_add_queue">Ajouter à la file</string>
+    <string name="music_dl_options">Options de téléchargement</string>
+    <string name="music_dl_move_to">Déplacer vers…</string>
+    <string name="music_dl_moving">Déplacement des fichiers…</string>
+    <string name="music_dl_remove_q">Supprimer %1$s ?</string>
+    <string name="music_dl_remove_album">Supprime les %1$d titres téléchargés de %2$s.</string>
+    <string name="music_dl_save_songs_to">Enregistrer les titres dans</string>
+    <string name="music_dl_save_hint">Où vont les titres téléchargés. Ceux déjà téléchargés restent où ils sont.</string>
+    <string name="music_dl_folder_music">Dossier Musique du téléphone</string>
+    <string name="music_dl_folder_music_short">Musique › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">Musique › Nuvio + IPTV · les autres applis musicales les voient aussi</string>
+    <string name="music_dl_folder_downloads">Avec vos autres téléchargements</string>
+    <string name="music_dl_folder_downloads_sub">Le dossier où se téléchargent vos films et séries</string>
+    <string name="music_dl_folder_downloads_none">Choisissez d\'abord un dossier de téléchargement sur la page Téléchargements</string>
+    <string name="music_dl_folder_pick">Choisir un dossier…</string>
+    <string name="music_dl_folder_pick_sub">N\'importe quel dossier de ce téléphone ou d\'une carte SD</string>
+    <string name="music_dl_pause_all">Mettre en pause tous les téléchargements</string>
+    <string name="music_dl_resume_all">Reprendre les téléchargements</string>
+    <string name="music_dl_share">Partager sur votre réseau</string>
+    <string name="music_dl_share_sub">Les autres appareils de votre Wi-Fi peuvent les lire</string>
+    <string name="music_dl_share_stop">Arrêter le partage</string>
+    <string name="music_dl_sharing">Partagé sur %1$s</string>
+    <string name="music_dl_drive">Envoyer vers Google Drive</string>
+    <string name="music_dl_drive_sub">Copie vos titres dans Drive</string>
+    <string name="music_dl_remove_all">Supprimer tous les téléchargements</string>
+    <string name="music_dl_remove_all_q">Supprimer tous les téléchargements ?</string>
+    <string name="music_dl_remove_all_body">Efface tous les titres téléchargés de ce téléphone.</string>
+    <string name="music_local_on_phone">Sur ce téléphone</string>
+    <string name="music_local_phone_music">Musique du téléphone</string>
+    <string name="music_local_phone_sub">Autres titres de ce téléphone</string>
+    <string name="music_local_navidrome_sub">Votre serveur de musique</string>
+    <string name="music_local_webdav_sub">Dossier réseau</string>
+    <string name="music_local_queues">Files enregistrées</string>
+    <string name="music_local_queues_sub">Les files que vous avez enregistrées</string>
+    <string name="music_local_empty">Les titres que vous téléchargez apparaissent ici. Appuyez longuement sur un titre et choisissez Télécharger.</string>
+    <string name="music_local_permission">Autoriser l\'accès à la musique de ce téléphone</string>
+    <string name="music_local_phone_empty">Aucun autre titre trouvé sur ce téléphone.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%d titre</item>
+        <item quantity="other">%d titres</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Déplace %d fichier de titre vers un autre dossier</item>
+        <item quantity="other">Déplace %d fichiers de titres vers un autre dossier</item>
+    </plurals>
+</resources>

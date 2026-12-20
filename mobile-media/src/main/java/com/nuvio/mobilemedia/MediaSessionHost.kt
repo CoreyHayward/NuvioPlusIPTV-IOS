@@ -44,6 +44,11 @@ object MobileMedia {
     /** Fixed playback stage, HTTP code and timing only. Never include URLs or account data. */
     @Volatile var report: (String) -> Unit = {}
     var beforeMusic: () -> Unit = {}
+    /** The app's download folder (a picked folder's address), for Music's "Save songs to › With your other downloads". */
+    @Volatile var downloadsFolder: () -> String? = { null }
+    /** Where the phone's own music page opens when Music › Local sends you there (navidrome, webdav, queues); read once. */
+    @Volatile var localStart: String? = null
+    fun takeLocalStart(): String? = localStart.also { localStart = null }
     private var music: MusicOwner? = null
     private val switching = Mutex()
     private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
@@ -159,6 +164,7 @@ object MobileMedia {
             "Queue" -> stringResource(R.string.media_queue)
             "Lyrics" -> stringResource(R.string.media_lyrics)
             "Downloads" -> stringResource(R.string.media_downloads)
+            "Drive" -> "Google Drive"
             else -> null
         }
         if (ui.watching && online) {
@@ -168,17 +174,17 @@ object MobileMedia {
         } else {
             MediaHeader(title, onBack) {
                 MediaIconButton(MediaIcons.Search, stringResource(R.string.media_search)) {
-                    online = true
+                    online = true; ui.personal = null
                     if (video) ui.searchOpen = !ui.searchOpen else ui.musicTab = MusicTab.SEARCH
                 }
                 if (!video) MediaIconButton(MediaIcons.Party, stringResource(R.string.media_party)) {
-                    online = true; ui.panel = "Party"
+                    online = true; ui.personal = null; ui.panel = "Party"
                 }
                 MediaIconButton(MediaIcons.Account, stringResource(R.string.media_account)) {
-                    online = true; ui.panel = "Account"
+                    online = true; ui.personal = null; ui.panel = "Account"
                 }
                 MediaIconButton(MediaIcons.Settings, stringResource(R.string.media_settings)) {
-                    online = true; ui.panel = "Settings"
+                    online = true; ui.personal = null; ui.panel = "Settings"
                 }
             }
             // Places to browse only; the page's own saved things (NuTube) or this phone's music come last.
@@ -193,16 +199,20 @@ object MobileMedia {
                         }
                     }
                 } else {
-                    listOf(MusicTab.HOME, MusicTab.DISCOVER, MusicTab.EXPLORE, MusicTab.LIBRARY).forEach { tab ->
-                        MediaChip(stringResource(tab.titleRes), online && ui.musicTab == tab) {
-                            online = true; ui.musicTab = tab
+                    // Local (downloaded songs, this phone's music and your servers) sits with the other tabs, like the TV.
+                    listOf(MusicTab.HOME, MusicTab.DISCOVER, MusicTab.EXPLORE, MusicTab.LIBRARY, MusicTab.LOCAL).forEach { tab ->
+                        val picked = if (tab == MusicTab.LOCAL) ui.musicTab == tab || ui.personal != null else ui.personal == null && ui.musicTab == tab
+                        MediaChip(stringResource(tab.titleRes), picked) {
+                            online = true; ui.personal = null; ui.panel = ""; ui.musicTab = tab
                         }
                     }
                 }
-                MediaChip(local, !online) { online = false; ui.panel = "" }
+                if (video) MediaChip(local, !online) { online = false; ui.panel = "" }
             }
         }
-        if (!online) {
+        if (if (video) !online else ui.personal != null) {
+            // Music › Local's Navidrome, WebDAV and saved queues: the phone's own music page. Back returns to Local.
+            if (!video) androidx.activity.compose.BackHandler { ui.personal = null }
             personal()
             return
         }
