@@ -25,7 +25,7 @@ private func goNuvioProbe(_ handle: Int64) -> UnsafeMutablePointer<CChar>?
 @_silgen_name("nuvioEgressAt")
 private func goNuvioEgressAt(_ handle: Int64, _ endpoint: UnsafePointer<CChar>?) -> UnsafeMutablePointer<CChar>?
 
-private struct StoredWireGuardProfile: Codable {
+private struct StoredWireGuardProfile: Codable, Equatable {
     let name: String
     let contents: String
 }
@@ -62,6 +62,8 @@ final class IosWireGuardRuntime {
     }
 
     func profilesJson() -> String {
+        lock.lock()
+        defer { lock.unlock() }
         let rows = profileIds().compactMap { id -> IosWireGuardProfileRow? in
             guard let profile = readProfile(id: id) else { return nil }
             return IosWireGuardProfileRow(id: id, name: profile.name)
@@ -114,6 +116,9 @@ final class IosWireGuardRuntime {
     }
 
     func importProfile(name rawName: String, contents: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard profileIds().count < 32 else { return false }
         let contents = contents.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !contents.isEmpty, contents.utf8.count <= 1_048_576,
               contents.withCString({ goNuvioValidateProfile($0) }) == 1 else { return false }
@@ -132,10 +137,9 @@ final class IosWireGuardRuntime {
     }
 
     func selectProfile(id: String) {
-        guard profileIds().contains(id), readProfile(id: id) != nil else { return }
         lock.lock()
         defer { lock.unlock() }
-        guard !protectionRequested else { return }
+        guard !protectionRequested, profileIds().contains(id), readProfile(id: id) != nil else { return }
         defaults.set(id, forKey: selectedProfileKey)
     }
 
@@ -143,13 +147,10 @@ final class IosWireGuardRuntime {
         lock.lock()
         defer { lock.unlock() }
         guard !protectionRequested || defaults.string(forKey: selectedProfileKey) != id else { return }
-        let query: [String: Any] = [
-            kSecClass as String: kSecClassGenericPassword,
-            kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: id,
-        ]
-        let result = SecItemDelete(query as CFDictionary)
-        guard result == errSecSuccess || result == errSecItemNotFound else { return }
+        guard profileIds().contains(id), deleteItem(storageId(id)) else { return }
+        var mapping = storageIds
+        mapping.removeValue(forKey: id)
+        defaults.set(mapping, forKey: storageIdsKey)
         defaults.set(profileIds().filter { $0 != id }, forKey: profileIdsKey)
         if defaults.string(forKey: selectedProfileKey) == id {
             defaults.removeObject(forKey: selectedProfileKey)
@@ -417,11 +418,90 @@ final class IosWireGuardRuntime {
         defaults.stringArray(forKey: profileIdsKey) ?? []
     }
 
-    private func readProfile(id: String) -> StoredWireGuardProfile? {
+    // Stage changed profiles under fresh Keychain accounts before publishing their IDs.
+    private let storageIdsKey = "nuvio.wireguard.storage-ids"
+    private var storageIds: [String: String] {
+        defaults.dictionary(forKey: storageIdsKey) as? [String: String] ?? [:]
+    }
+    private func storageId(_ id: String) -> String { storageIds[id] ?? id }
+
+    @discardableResult
+    private func deleteItem(_ account: String) -> Bool {
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
-            kSecAttrAccount as String: id,
+            kSecAttrAccount as String: account,
+        ]
+        let result = SecItemDelete(query as CFDictionary)
+        return result == errSecSuccess || result == errSecItemNotFound
+    }
+
+    func accountProfilesJson() -> String? {
+        lock.lock()
+        defer { lock.unlock() }
+        var rows = [[String: String]]()
+        for id in profileIds().sorted() {
+            guard let profile = readProfile(id: id) else { return nil }
+            rows.append(["id": id, "name": profile.name, "protocol": "WIREGUARD", "configuration": profile.contents])
+        }
+        let value: [String: Any] = ["version": 1, "profiles": rows, "scope": "OFF",
+            "selected": defaults.string(forKey: selectedProfileKey) as Any? ?? NSNull()]
+        guard let data = try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]) else { return nil }
+        return String(data: data, encoding: .utf8)
+    }
+
+    func applyAccountProfiles(value: String, expected: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard accountProfilesJson() == expected, value.utf8.count <= 8 * 1024 * 1024,
+              let payload = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any],
+              let rows = payload["profiles"] as? [[String: Any]], rows.count <= 32 else { return false }
+        let previous = profileIds()
+        let active = defaults.string(forKey: selectedProfileKey)
+        var incoming = [String: StoredWireGuardProfile]()
+        for row in rows {
+            guard row["protocol"] as? String == "WIREGUARD", let id = row["id"] as? String,
+                  UUID(uuidString: id)?.uuidString.lowercased() == id, incoming[id] == nil,
+                  let name = row["name"] as? String, !name.isEmpty, name.utf8.count <= 256,
+                  let config = row["configuration"] as? String, !config.utf8.contains(0),
+                  config.utf8.count <= 1_048_576, config.withCString({ goNuvioValidateProfile($0) }) == 1 else { return false }
+            incoming[id] = StoredWireGuardProfile(name: name, contents: config)
+        }
+        let selected = payload["selected"] as? String
+        if let selected, incoming[selected] == nil { return false }
+        let changesTarget = selected != active || active.map { incoming[$0] != readProfile(id: $0) } == true
+        if protectionRequested && changesTarget { return false }
+        var staged = [String]()
+        var published = false
+        defer { if !published { for key in staged { deleteItem(key) } } }
+        var mapping = [String: String]()
+        let oldKeys = previous.map { storageId($0) }
+        for (id, profile) in incoming {
+            if previous.contains(id), readProfile(id: id) == profile {
+                mapping[id] = storageId(id)
+            } else {
+                let key = "sync-" + UUID().uuidString
+                guard let data = try? JSONEncoder().encode(profile), writeProfile(id: key, data: data) else { return false }
+                staged.append(key)
+                mapping[id] = key
+            }
+        }
+        defaults.set(mapping, forKey: storageIdsKey)
+        defaults.set(incoming.keys.sorted(), forKey: profileIdsKey)
+        defaults.set(selected, forKey: selectedProfileKey)
+        if changesTarget || selected == nil { defaults.set(false, forKey: autoConnectKey) }
+        published = true
+        for key in oldKeys where !mapping.values.contains(key) { deleteItem(key) }
+        return true
+    }
+
+    private func readProfile(id: String) -> StoredWireGuardProfile? {
+        lock.lock()
+        defer { lock.unlock() }
+        let query: [String: Any] = [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService,
+            kSecAttrAccount as String: storageId(id),
             kSecReturnData as String: true,
             kSecMatchLimit as String: kSecMatchLimitOne,
         ]
@@ -527,6 +607,10 @@ private final class NoRedirectDelegate: NSObject, URLSessionDataDelegate {
 }
 
 final class NuvioIosWireGuardBridge: NSObject, IosWireGuardBridge {
+    func accountProfilesJson() -> String? { IosWireGuardRuntime.shared.accountProfilesJson() }
+    func applyAccountProfiles(value: String, expected: String) -> Bool {
+        IosWireGuardRuntime.shared.applyAccountProfiles(value: value, expected: expected)
+    }
     func profilesJson() -> String { IosWireGuardRuntime.shared.profilesJson() }
     func snapshotJson() -> String { IosWireGuardRuntime.shared.snapshotJson() }
     func proxyConfigurationJson() -> String { IosWireGuardRuntime.shared.proxyConfigurationJson() }

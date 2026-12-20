@@ -33,3 +33,13 @@ Use a valid synthetic M3U, XMLTV document, and small MP4 or HLS asset. Correlate
 The route does not cover backend/API calls outside the listed Live TV paths, artwork and metadata requests, Safari, other apps, iOS system services, arbitrary sockets, UDP media, RTSP, or background transfers. Nuvio's WireGuard UDP packets themselves use the current network to reach the configured peer. Peer-hostname DNS resolution occurs before tunnel startup. Split-tunnel profiles only reach destinations included in their \`AllowedIPs\`; an uncovered route fails closed.
 
 The Linux source checkout cannot produce an iPhone IPA. Build and exercise an exact iPhone artifact on the repository's macOS Xcode 27 workflow after selecting a revision and incrementing \`CURRENT_PROJECT_VERSION\` once for that candidate. On-device egress and origin-log checks are required to confirm the configured route on the target iPhone.
+
+## WireGuard account sync
+
+Enable Live TV Setup Sync and include VPN profiles in sharing settings. In Settings → In-app VPN, turn on **Sync WireGuard profiles** and tap **Sync now**. Consent applies to all WireGuard profiles on this installation. Signing into another account requires fresh consent. Turning sync off leaves existing account and device copies in place.
+
+The account service receives the portable configuration including private keys over HTTPS. This feature adds no end-to-end encryption. The iOS exporter does not read Keychain profiles for Drive or file backups. The local sync baseline stores IDs and fingerprints. Auto-connect and diagnostics stay local. A change to the selected target disables auto-connect and waits for disconnection if protection is active.
+
+First sync combines different profile IDs. The account version wins simultaneous edits to the same ID. Removing a previously synced profile can remove it on other devices. OpenVPN entries remain in the account and cannot be connected on iOS.
+
+For device verification, use disposable compatible profiles on two devices. Confirm first sync keeps both, then change the selection and remove a synced profile. Check the other device after each sync, including removal of the last profile. Verify an active tunnel stays unchanged when its profile changes remotely. Disconnect and sync again to apply the change. Confirm a device with sync off retains its local profiles.

@@ -38,6 +38,9 @@ import androidx.compose.ui.window.DialogProperties
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.livetv.data.LiveTvFiles
+import com.nuvio.app.features.livetv.sync.LiveTvCloudSync
+import com.nuvio.app.features.livetv.sync.WireGuardAccountSync
+import androidx.compose.runtime.collectAsState
 import com.nuvio.app.core.ui.nuvio
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
@@ -148,6 +151,12 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
     val saveVerificationTitle = stringResource(Res.string.settings_vpn_save_verification)
     val validationNote = stringResource(Res.string.settings_vpn_validation_note)
     val bridge = remember { IosWireGuardBridgeFactory.create() }
+    val cloud by LiveTvCloudSync.state.collectAsState()
+    var syncEnabled by remember { mutableStateOf(LiveTvCloudSync.wireGuardSyncEnabled()) }
+    var syncAllowed by remember { mutableStateOf(false) }
+    fun profilesChanged() {
+        if (LiveTvCloudSync.wireGuardSyncEnabled()) LiveTvCloudSync.syncNow()
+    }
     var snapshot by remember { mutableStateOf(WireGuardSnapshot()) }
     var profiles by remember { mutableStateOf(ProfileRows()) }
     var importMessage by remember { mutableStateOf("") }
@@ -162,6 +171,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
         if (name == null || contents == null || bridge == null) {
             importMessage = failure.orEmpty()
         } else if (bridge.importProfile(name, contents)) {
+            profilesChanged()
             importMessage = importedMessage
         } else {
             importMessage = importFailedMessage
@@ -181,6 +191,8 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                 profiles = runCatching { settingsJson.decodeFromString<ProfileRows>(bridge.profilesJson()) }
                     .getOrDefault(ProfileRows())
                 playerCheckStatus = bridge.playerCheckStatus()
+                syncEnabled = LiveTvCloudSync.wireGuardSyncEnabled()
+                syncAllowed = LiveTvCloudSync.state.value.enabled && WireGuardAccountSync.allowed()
             }
             delay(1_000)
         }
@@ -236,12 +248,19 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                         RadioButton(
                             enabled = !snapshot.protectionRequested,
                             selected = profile.id == profiles.selectedId,
-                            onClick = { bridge?.selectProfile(profile.id) },
+                            onClick = {
+                                bridge?.selectProfile(profile.id)
+                                profilesChanged()
+                            },
                         )
                         Text(profile.name, modifier = Modifier.weight(1f), color = MaterialTheme.nuvio.colors.textPrimary)
                         TextButton(
                             enabled = !snapshot.protectionRequested || profile.id != profiles.selectedId,
-                            onClick = { bridge?.removeProfile(profile.id) },
+                            onClick = {
+                                bridge?.removeProfile(profile.id)
+                                LiveTvCloudSync.wireGuardRemoved(profile.id)
+                                profilesChanged()
+                            },
                         ) { Text(removeTitle) }
                     }
                 }
@@ -272,6 +291,31 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                     onCheckedChange = { bridge?.setAutoConnect(it) },
                 )
 
+                HorizontalDivider()
+                if (syncAllowed || syncEnabled) {
+                    SettingsSwitchRow(
+                        title = "Sync WireGuard profiles",
+                        description = "Share all saved WireGuard profiles, including private keys, with your signed-in Nuvio account and its synced devices. Auto-connect stays on this device.",
+                        checked = syncEnabled,
+                        isTablet = false,
+                        onCheckedChange = {
+                            LiveTvCloudSync.setWireGuardSync(it)
+                            syncEnabled = LiveTvCloudSync.wireGuardSyncEnabled()
+                        },
+                    )
+                    if (syncEnabled && syncAllowed) {
+                        OutlinedButton(
+                            modifier = Modifier.fillMaxWidth(),
+                            enabled = !cloud.busy,
+                            onClick = { LiveTvCloudSync.syncNow() },
+                        ) { Text(if (cloud.busy) "Syncing…" else "Sync now") }
+                        cloud.message?.let { Text(it, color = MaterialTheme.nuvio.colors.textMuted) }
+                    }
+                }
+                if (!syncAllowed) {
+                    Text("To sync WireGuard profiles, enable Live TV Setup Sync and include VPN profiles in what syncs.",
+                        color = MaterialTheme.nuvio.colors.textMuted)
+                }
                 HorizontalDivider()
                 TextButton(onClick = { showDiagnostics = !showDiagnostics }) {
                     Text(if (showDiagnostics) "Hide diagnostics" else "IP check and diagnostics")
