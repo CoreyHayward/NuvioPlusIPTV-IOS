@@ -102,7 +102,7 @@ internal fun YouTubePlayerPanel(videoId: String, vm: YouTubePlayerViewModel, pla
                 .align(if (wide) Alignment.CenterEnd else Alignment.BottomCenter)
                 .then(if (wide) Modifier.fillMaxHeight().widthIn(max = 440.dp) else Modifier.fillMaxWidth().height(maxHeight * 0.75f))
                 .clickable(indication = null, interactionSource = remember { androidx.compose.foundation.interaction.MutableInteractionSource() }) {},
-            color = Color(0xF2141414),
+            color = MaterialTheme.colorScheme.surface.copy(alpha = 0.95f),
             shape = if (wide) RoundedCornerShape(topStart = 20.dp, bottomStart = 20.dp) else RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp),
         ) {
             CompositionLocalProvider(LocalContentColor provides Color.White) {
@@ -163,7 +163,7 @@ private fun Header(videoId: String, info: YtVideoInfo?, mode: PanelMode, onBack:
                 Text(
                     listOfNotNull(info.author, info.subscribers).joinToString("  ·  "),
                     maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
-                    color = Color(0xFFB0B0B0),
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -218,7 +218,7 @@ private fun Main(state: YtPlayerState, vm: YouTubePlayerViewModel, player: andro
         if (!state.signedIn) {
             Text(
                 stringResource(R.string.touch_youtube_ui_sign_in_on_the_youtube_page_to_like_subscribe_or_save),
-                style = MaterialTheme.typography.bodySmall, color = Color(0xFFB0B0B0), modifier = Modifier.padding(top = 8.dp),
+                style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 8.dp),
             )
         }
     }
@@ -228,12 +228,12 @@ private fun Main(state: YtPlayerState, vm: YouTubePlayerViewModel, player: andro
 private fun Action(label: String, modifier: Modifier = Modifier, detail: String? = null, highlighted: Boolean = false, onClick: () -> Unit) {
     Surface(
         modifier = modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp)).clickable(onClick = onClick),
-        color = if (highlighted) Color(0xFFE53935) else Color(0xFF262626),
+        color = if (highlighted) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.surfaceVariant,
         shape = RoundedCornerShape(12.dp),
     ) {
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
-            detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color(0xFFD0D0D0), maxLines = 1, overflow = TextOverflow.Ellipsis) }
+            detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
         }
     }
 }
@@ -254,7 +254,7 @@ private fun Quality(player: androidx.media3.exoplayer.ExoPlayer) {
     var codec by remember { mutableStateOf(YouTubeSettings.codecPreference(context)) }
     LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
         item {
-            Text(stringResource(R.string.touch_stream_info_codec), style = MaterialTheme.typography.bodySmall, color = Color(0xFFB0B0B0))
+            Text(stringResource(R.string.touch_stream_info_codec), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(Modifier.padding(top = 4.dp).horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 YouTubeSettings.codecChoices.forEach { choice ->
                     FilterChip(
@@ -271,7 +271,7 @@ private fun Quality(player: androidx.media3.exoplayer.ExoPlayer) {
                     )
                 }
             }
-            Text(stringResource(R.string.touch_youtube_ui_size), style = MaterialTheme.typography.bodySmall, color = Color(0xFFB0B0B0), modifier = Modifier.padding(top = 12.dp))
+            Text(stringResource(R.string.touch_youtube_ui_size), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 12.dp))
         }
         item {
             Action(label = stringResource(R.string.touch_youtube_settings_auto), highlighted = pinned == 0, onClick = { player.selectQuality(context, 0); version++ })
@@ -307,7 +307,7 @@ private fun Playlists(state: YtPlayerState, vm: YouTubePlayerViewModel) {
 private fun Comments(state: YtPlayerState, vm: YouTubePlayerViewModel, onReplies: (String) -> Unit) {
     Column(Modifier.fillMaxSize()) {
         Row(Modifier.padding(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(8.dp), verticalAlignment = Alignment.CenterVertically) {
-            Text(stringResource(R.string.touch_live_tv_ui_sort_by), style = MaterialTheme.typography.bodySmall, color = Color(0xFFB0B0B0))
+            Text(stringResource(R.string.touch_live_tv_ui_sort_by), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             FilterChip(selected = state.commentsSort == 0, onClick = { vm.loadComments(newest = false) }, label = { Text(stringResource(R.string.touch_settings_stream_badge_position_top)) })
             FilterChip(selected = state.commentsSort == 1, onClick = { vm.loadComments(newest = true) }, label = { Text(stringResource(R.string.touch_youtube_ui_newest)) })
         }
@@ -349,13 +349,13 @@ private fun Replies(state: YtPlayerState, vm: YouTubePlayerViewModel) {
 @Composable
 private fun CommentRow(c: YtComment, onLike: () -> Unit, onReplies: ((String) -> Unit)?) {
     Column {
-        Text(c.author, style = MaterialTheme.typography.labelMedium, color = Color(0xFFB0B0B0))
+        Text(c.author, style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
         Spacer(Modifier.height(2.dp))
         Text(c.text, style = MaterialTheme.typography.bodyMedium)
         val meta = listOfNotNull(c.published, c.likes?.let { "$it likes" }).joinToString("  ·  ")
         Row(verticalAlignment = Alignment.CenterVertically) {
             if (meta.isNotEmpty()) {
-                Text(meta, style = MaterialTheme.typography.bodySmall, color = Color(0xFF909090))
+                Text(meta, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             }
             Spacer(Modifier.width(8.dp))
             TextButton(
@@ -366,13 +366,13 @@ private fun CommentRow(c: YtComment, onLike: () -> Unit, onReplies: ((String) ->
                     Icons.Filled.ThumbUp,
                     contentDescription = if (c.liked) stringResource(R.string.touch_youtube_ui_unlike_comment) else stringResource(R.string.touch_youtube_ui_like_comment),
                     modifier = Modifier.size(14.dp),
-                    tint = if (c.liked) MaterialTheme.colorScheme.primary else Color(0xFF909090),
+                    tint = if (c.liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Spacer(Modifier.width(4.dp))
                 Text(
                     if (c.liked) stringResource(R.string.touch_youtube_ui_liked) else stringResource(R.string.touch_music_ui_like),
                     style = MaterialTheme.typography.labelSmall,
-                    color = if (c.liked) MaterialTheme.colorScheme.primary else Color(0xFF909090),
+                    color = if (c.liked) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
                 )
             }
         }
@@ -387,6 +387,6 @@ private fun CommentRow(c: YtComment, onLike: () -> Unit, onReplies: ((String) ->
 @Composable
 private fun Centered(text: String) {
     Box(Modifier.fillMaxSize().padding(24.dp), contentAlignment = Alignment.Center) {
-        Text(text, style = MaterialTheme.typography.bodyMedium, color = Color(0xFFB0B0B0))
+        Text(text, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
     }
 }

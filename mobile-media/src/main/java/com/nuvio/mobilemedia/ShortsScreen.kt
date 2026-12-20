@@ -98,7 +98,7 @@ internal fun ShortsScreen(
             .pointerInput(player) { detectTapGestures { toggle() } })
         Row(Modifier.statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
             ShortAction(Icons.AutoMirrored.Filled.ArrowBack, "Close Shorts", action = close)
-            Text("Shorts", color = Color.White, style = MaterialTheme.typography.titleLarge,
+            Text(androidx.compose.ui.res.stringResource(R.string.nutube_tab_shorts), color = Color.White, style = MaterialTheme.typography.titleLarge,
                 fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp).weight(1f))
             ShortAction(if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
                 if (paused) "Play" else "Pause", action = ::toggle)
@@ -119,11 +119,11 @@ internal fun ShortsScreen(
             Box {
                 ShortAction(Icons.Default.MoreVert, "More actions") { menu = true }
                 DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-                    DropdownMenuItem({ Text("More & quality") }, { menu = false; comments = false; panel = true })
-                    DropdownMenuItem({ Text("Save") }, { menu = false; save("saved", video.videoId, video.title, info?.author.orEmpty()) })
-                    DropdownMenuItem({ Text("Watch later") }, { menu = false; save("later", video.videoId, video.title, info?.author.orEmpty()) })
-                    DropdownMenuItem({ Text("Download") }, { menu = false; download(video.videoId, video.title, info?.author.orEmpty()) })
-                    if (info?.channelId != null) DropdownMenuItem({ Text("Hide channel") }, { menu = false; details.hideChannel() })
+                    DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_more_and_quality)) }, { menu = false; comments = false; panel = true })
+                    DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_save)) }, { menu = false; save("saved", video.videoId, video.title, info?.author.orEmpty()) })
+                    DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_watch_later)) }, { menu = false; save("later", video.videoId, video.title, info?.author.orEmpty()) })
+                    DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_media_download)) }, { menu = false; download(video.videoId, video.title, info?.author.orEmpty()) })
+                    if (info?.channelId != null) DropdownMenuItem({ Text(androidx.compose.ui.res.stringResource(R.string.touch_youtube_ui_hide_this_channel)) }, { menu = false; details.hideChannel() })
                 }
             }
         }

@@ -39,6 +39,12 @@ import com.music.bitchord.data.model.*
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
 internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: MediaUi) {
+    com.nuvio.mobilemedia.music.MusicTheme { MusicPage(owner, accounts, ui) }
+}
+
+@OptIn(ExperimentalFoundationApi::class)
+@Composable
+private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: MediaUi) {
     val app = LocalContext.current.applicationContext
     val vm = viewModel<MusicViewModel>(viewModelStoreOwner = owner) { MusicViewModel(app) }
     val account by accounts.state.collectAsState()
@@ -286,7 +292,7 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: Med
                                 val picks = state.home.curation
                                 item {
                                     if (state.home.curationLoading || state.home.loading) LinearProgressIndicator()
-                                    if (picks.isEmpty) Text("Play and like tracks to build your mixes.")
+                                    if (picks.isEmpty) Text(androidx.compose.ui.res.stringResource(R.string.touch_music_mixes_empty))
                                 }
                                 songs("Quick picks", picks.quickPicks)
                                 picks.discoverWeekly?.let { songs(it.name, it.tracks) }
@@ -401,7 +407,12 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: Med
                 }
             }
 
-            if (showNowPlaying) {
+            if (showNowPlaying) androidx.compose.ui.window.Dialog(
+                onDismissRequest = { showNowPlaying = false },
+                properties = androidx.compose.ui.window.DialogProperties(
+                    usePlatformDefaultWidth = false, decorFitsSystemWindows = false),
+            ) {
+                // Its own window: Now Playing covers the whole screen, the app's menu bar included.
                 MusicNowPlayingScreen(
                     onManageQueue = { showNowPlaying = false; panel = "Queue" },
                     onClose = { showNowPlaying = false },
@@ -492,7 +503,7 @@ internal fun Confirm(label: String, run: () -> Unit) {
     Choice(label) { confirm = true }
     if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("$label?") },
         confirmButton = { TextButton({ confirm = false; run() }) { Text("Confirm") } },
-        dismissButton = { TextButton({ confirm = false }) { Text("Cancel") } })
+        dismissButton = { TextButton({ confirm = false }) { Text(androidx.compose.ui.res.stringResource(R.string.touch_action_cancel)) } })
 }
 
 @Composable
@@ -505,9 +516,9 @@ private fun Playlist(item: StoredPlaylist, back: () -> Unit, play: (Int) -> Unit
         }
         MusicLocalPlaylistScreen(item, back, play, { confirm = true })
     }
-    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text("Delete playlist?") },
-        confirmButton = { TextButton({ MusicLibrary.deletePlaylist(item.id); back() }) { Text("Delete") } },
-        dismissButton = { TextButton({ confirm = false }) { Text("Cancel") } })
+    if (confirm) AlertDialog(onDismissRequest = { confirm = false }, title = { Text(androidx.compose.ui.res.stringResource(R.string.touch_music_delete_playlist_question)) },
+        confirmButton = { TextButton({ MusicLibrary.deletePlaylist(item.id); back() }) { Text(androidx.compose.ui.res.stringResource(R.string.touch_media_delete)) } },
+        dismissButton = { TextButton({ confirm = false }) { Text(androidx.compose.ui.res.stringResource(R.string.touch_action_cancel)) } })
 }
 
 private data class MusicVideoRequest(val video: Song, val startPositionMs: Long)

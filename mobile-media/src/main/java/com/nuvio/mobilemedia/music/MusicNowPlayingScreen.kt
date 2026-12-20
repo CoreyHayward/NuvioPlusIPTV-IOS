@@ -974,7 +974,7 @@ internal fun MusicNowPlayingScreen(
                         .fillMaxWidth()
                         .fillMaxHeight(0.82f)
                         .clip(RoundedCornerShape(topStart = 28.dp, topEnd = 28.dp))
-                        .background(Color(0xFF17161D))
+                        .background(MusicPalette.surface)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null
@@ -1120,7 +1120,7 @@ private fun SignalPathDialog(
                     .widthIn(max = 560.dp)
                     .heightIn(max = 760.dp)
                     .clip(RoundedCornerShape(topStart = 26.dp, topEnd = 26.dp))
-                    .background(Color(0xFF211F22))
+                    .background(MusicPalette.surface)
                     .verticalScroll(rememberScrollState())
                     .padding(horizontal = 20.dp, vertical = 17.dp),
             ) {

@@ -273,7 +273,7 @@ internal fun FeedGrid(
 private fun VideoCard(item: YtItem, modifier: Modifier, onClick: () -> Unit) {
     val menu = LocalVideoMenu.current
     Column(modifier.clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = onClick, onLongClick = { menu(item) })) {
-        Box(Modifier.fillMaxWidth().aspectRatio(if (item.isShorts) 9f / 16f else 16f / 9f).clip(RoundedCornerShape(12.dp)).background(Color(0xFF222222))) {
+        Box(Modifier.fillMaxWidth().aspectRatio(if (item.isShorts) 9f / 16f else 16f / 9f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {
             AsyncImage(
                 model = item.thumbnail,
                 contentDescription = null,
@@ -294,7 +294,7 @@ private fun VideoCard(item: YtItem, modifier: Modifier, onClick: () -> Unit) {
             val watched = remember(item.videoId) { maxOf(item.percentWatched, YouTubeProgress.localPercent(appContext, item.videoId)) }
             if (watched > 0) {
                 Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp).background(Color(0x66FFFFFF))) {
-                    Box(Modifier.fillMaxWidth(watched.coerceIn(0, 100) / 100f).height(3.dp).background(Color(0xFFE53935)))
+                    Box(Modifier.fillMaxWidth(watched.coerceIn(0, 100) / 100f).height(3.dp).background(MaterialTheme.colorScheme.primary))
                 }
             }
         }

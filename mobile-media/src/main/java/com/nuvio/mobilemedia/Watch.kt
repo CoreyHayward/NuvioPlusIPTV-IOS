@@ -200,7 +200,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         LaunchedEffect(video.videoId) { feed.prepareNext(video.videoId, shortsOnly = true) }
         ShortsScreen(video, player, details, feed, ::advance, save, download, close) {
             playbackStatus()
-            prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterStart)) { Text("Skip $it") } }
+            prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterStart)) { Text(androidx.compose.ui.res.stringResource(R.string.touch_media_skip_segment, it)) } }
         }
         return
     }
@@ -278,7 +278,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             }
             TranslatedLines(player, video.videoId, captionLanguage)
             if (full && page == "Live chat") LiveChatOverlay(chat)
-            prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterEnd)) { Text("Skip $it") } }
+            prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterEnd)) { Text(androidx.compose.ui.res.stringResource(R.string.touch_media_skip_segment, it)) } }
             playbackStatus()
         }
     }

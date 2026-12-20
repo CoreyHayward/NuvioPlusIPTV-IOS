@@ -97,46 +97,68 @@ import com.nuvio.mobilemedia.R
 import kotlin.math.abs
 import kotlin.math.max
 import androidx.compose.ui.res.stringResource
+import androidx.compose.material3.ColorScheme
+import androidx.compose.material3.darkColorScheme
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.LocalTextStyle
+import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.ui.graphics.lerp
+import androidx.compose.ui.graphics.compositeOver
 
-/** Nuvio One's Music palette: an ink canvas with album-derived violet/cyan light. */
+/**
+ * Music colours and font follow the app's theme, so Music changes with the rest of the app.
+ * [MusicTheme] sets them from MaterialTheme at the top of the Music page; until then
+ * default dark colours are used.
+ */
 internal object MusicPalette {
-    val background = Color(0xFF08070B)
-    val backgroundTop = Color(0xFF0E0C14)
-    val surface = Color(0xFF14111C)
-    val surfaceRaised = Color(0xFF1C1826)
-    val surfaceFocused = Color(0xFF271F35)
-    val border = Color(0xFF2A2436)
-    val text = Color(0xFFF8F6FF)
-    val textSecondary = Color(0xFFA9A4B8)
-    val textMuted = Color(0xFF6D677E)
-    val accent = Color(0xFFA78BFA)
-    val accentPurple = Color(0xFF7C3AED)
-    val accentSoft = Color(0xFF231A33)
-    val accentTeal = Color(0xFF5EEAD4)
-    val accentCoral = Color(0xFFFB7185)
-    val error = Color(0xFFFF6B6B)
+    private var scheme by mutableStateOf<ColorScheme?>(null)
+    private val fallback = darkColorScheme()
+    private val cs get() = scheme ?: fallback
+
+    internal fun use(colors: ColorScheme) { if (scheme != colors) scheme = colors }
+
+    val background get() = cs.background
+    val backgroundTop get() = lerp(cs.background, cs.surface, 0.5f)
+    val surface get() = cs.surface
+    val surfaceRaised get() = cs.surfaceVariant
+    val surfaceFocused get() = cs.primaryContainer
+    val border get() = cs.outline
+    val text get() = cs.onBackground
+    val textSecondary get() = cs.onSurfaceVariant
+    val textMuted get() = cs.onSurfaceVariant.copy(alpha = 0.7f)
+    val accent get() = cs.primary
+    val accentPurple get() = cs.secondary
+    val accentSoft get() = cs.primary.copy(alpha = 0.18f).compositeOver(cs.surface)
+    val accentTeal get() = cs.secondary
+    val accentCoral get() = cs.error
+    val error get() = cs.error
 }
 
-/** Use the system font so it follows the device. */
-internal val MusicSans = FontFamily.Default
+private var musicFont by mutableStateOf<FontFamily?>(null)
+
+/** The app's own font (from its text styles). */
+internal val MusicSans: FontFamily get() = musicFont ?: FontFamily.Default
 
 /** The display face is the same family, so headings and lyrics share one voice. */
-internal val MusicDisplay = MusicSans
+internal val MusicDisplay: FontFamily get() = MusicSans
 
-private val MusicAuroraPairs = listOf(
-    Color(0xFF7C3AED) to Color(0xFF22D3EE),
-    Color(0xFFFB7185) to Color(0xFFF59E0B),
-    Color(0xFF5EEAD4) to Color(0xFF3B82F6),
-    Color(0xFFA78BFA) to Color(0xFFF472B6),
-    Color(0xFFF59E0B) to Color(0xFFEF4444),
-    Color(0xFFA3E635) to Color(0xFF06B6D4)
-)
-
-/** Deterministic album colours, so a shelf always wears the same light. */
-internal fun musicAuroraColors(seed: String?): Pair<Color, Color> {
-    val index = abs((seed ?: "nuvio").hashCode()) % MusicAuroraPairs.size
-    return MusicAuroraPairs[index]
+/** Picks up the app's theme colours and font for every Music screen below it. */
+@Composable
+internal fun MusicTheme(content: @Composable () -> Unit) {
+    val colors = MaterialTheme.colorScheme
+    val font = MaterialTheme.typography.bodyLarge.fontFamily
+    MusicPalette.use(colors)
+    if (font != null && musicFont != font) musicFont = font
+    CompositionLocalProvider(
+        LocalTextStyle provides LocalTextStyle.current.merge(TextStyle(fontFamily = font)),
+        content = content,
+    )
 }
+
+/** Album light uses the theme, like the TV: raised card colour into the accent. */
+@Suppress("UNUSED_PARAMETER")
+internal fun musicAuroraColors(seed: String?): Pair<Color, Color> =
+    MusicPalette.surfaceRaised to MusicPalette.accent
 
 /** The spinning record that peeks out from behind the artwork. */
 @Composable

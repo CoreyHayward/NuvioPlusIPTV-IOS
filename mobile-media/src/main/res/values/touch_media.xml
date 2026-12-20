@@ -105,7 +105,7 @@
     <string name="touch_music_ui_no_songs_yet">No songs yet</string>
     <string name="touch_music_ui_not_liked">Not liked</string>
     <string name="touch_music_ui_nothing_downloaded_yet">Nothing downloaded yet</string>
-    <string name="touch_music_ui_nothing_matched">Nothing matched "%1$s". Try another spelling.</string>
+    <string name="touch_music_ui_nothing_matched">Nothing matched \"%1$s\". Try another spelling.</string>
     <string name="touch_music_ui_nothing_playing">Nothing playing</string>
     <string name="touch_music_ui_nothing_to_explore">Nothing to explore</string>
     <string name="touch_music_ui_nothing_to_play">Nothing to play</string>
@@ -212,4 +212,12 @@
         <item quantity="one">%d playlist</item>
         <item quantity="other">%d playlists</item>
     </plurals>
+    <string name="touch_media_skip_segment">Skip %1$s</string>
+    <string name="touch_media_more_and_quality">More &amp; quality</string>
+    <string name="touch_media_save">Save</string>
+    <string name="touch_media_watch_later">Watch later</string>
+    <string name="touch_media_download">Download</string>
+    <string name="touch_media_delete">Delete</string>
+    <string name="touch_music_mixes_empty">Play and like tracks to build your mixes.</string>
+    <string name="touch_music_delete_playlist_question">Delete playlist?</string>
 </resources>

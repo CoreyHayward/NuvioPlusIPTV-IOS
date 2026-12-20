@@ -5,6 +5,7 @@
 
 package com.nuvio.mobilemedia.youtube
 
+import androidx.compose.material3.MaterialTheme
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
@@ -49,7 +50,7 @@ internal fun NextVideoCard(item: YtItem?, remaining: Long, start: () -> Unit) {
                 .padding(end = 12.dp, bottom = 12.dp)
                 .width(140.dp)
                 .clip(RoundedCornerShape(10.dp))
-                .background(Color(0xE6111114))
+                .background(MaterialTheme.colorScheme.surface.copy(alpha = 0.95f))
                 .clickable { start() }
         ) {
             Box(Modifier.fillMaxWidth().aspectRatio(16f / 9f)) {
@@ -61,7 +62,7 @@ internal fun NextVideoCard(item: YtItem?, remaining: Long, start: () -> Unit) {
                 )
             }
             Column(Modifier.padding(horizontal = 9.dp, vertical = 7.dp)) {
-                Text(stringResource(R.string.touch_youtube_ui_up_next_in, seconds), color = Color(0xFFBBBBBB), fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
+                Text(stringResource(R.string.touch_youtube_ui_up_next_in, seconds), color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = 11.sp, fontWeight = FontWeight.SemiBold)
                 Text(item.title, color = Color.White, fontSize = 12.sp, maxLines = 2, overflow = TextOverflow.Ellipsis)
             }
         }
