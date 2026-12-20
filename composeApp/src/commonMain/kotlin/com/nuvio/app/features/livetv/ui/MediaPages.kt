@@ -54,8 +54,16 @@ internal object MediaPages {
     internal var openedFromNativeTab: Boolean = false
 
     fun open(which: String, fromNativeTab: Boolean = false) {
-        openedFromNativeTab = fromNativeTab
+        val nativeTab = when (which) {
+            VIDEOS -> "NuTube"
+            MUSIC -> "Music"
+            else -> null
+        }
+        val select = selectNativeTab
+        val routeToNativeTab = !fromNativeTab && nativeTab != null && select != null
+        openedFromNativeTab = fromNativeTab || routeToNativeTab
         _showing.value = which
+        if (routeToNativeTab) select?.invoke(nativeTab!!)
     }
     fun openFromHome(which: String) {
         val nativeTab = when (which) {
@@ -64,7 +72,10 @@ internal object MediaPages {
             else -> null
         }
         val select = selectNativeTab
-        if (nativeTab != null && select != null) select(nativeTab) else open(which)
+        if (nativeTab != null && select != null) {
+            open(which, fromNativeTab = true)
+            select(nativeTab)
+        } else open(which)
     }
     fun close() {
         openedFromNativeTab = false

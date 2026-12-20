@@ -44,11 +44,19 @@ internal fun IosYouTubeAccountsDialog(
     var activationLink by remember(profile, feature) { mutableStateOf<String?>(null) }
     var error by remember(profile, feature) { mutableStateOf<String?>(null) }
     var signInJob by remember(profile, feature) { mutableStateOf<Job?>(null) }
+    var activationBrowser by remember(profile, feature) { mutableStateOf<SFSafariViewController?>(null) }
     val title = if (feature == "music") "YouTube Music account" else "NuTube account"
+
+    fun closeActivationBrowser() {
+        val browser = activationBrowser ?: return
+        activationBrowser = null
+        browser.dismissViewControllerAnimated(true, null)
+    }
 
     fun cancelSignIn() {
         signInJob?.cancel()
         signInJob = null
+        closeActivationBrowser()
         working = false
         activationCode = null
         activationLink = null
@@ -73,6 +81,7 @@ internal fun IosYouTubeAccountsDialog(
             } catch (failure: Exception) {
                 error = failure.message ?: "YouTube sign-in failed."
             } finally {
+                closeActivationBrowser()
                 working = false
                 signInJob = null
             }
@@ -147,7 +156,9 @@ internal fun IosYouTubeAccountsDialog(
                             val url = requireNotNull(NSURL.URLWithString(activationLink ?: "https://www.youtube.com/activate"))
                             // Keep the device-code poll alive and prevent YouTube's universal link
                             // from handing the activation page to the YouTube app.
-                            presenter.presentViewController(SFSafariViewController(uRL = url), true, null)
+                            val browser = SFSafariViewController(uRL = url)
+                            activationBrowser = browser
+                            presenter.presentViewController(browser, true, null)
                         }
                             .onFailure { error = it.message ?: "Could not open the activation page." }
                     }) { Text("Open activation page") }

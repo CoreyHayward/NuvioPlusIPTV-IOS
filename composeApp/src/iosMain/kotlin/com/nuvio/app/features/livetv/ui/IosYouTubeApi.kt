@@ -15,6 +15,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
@@ -26,6 +27,15 @@ internal data class IosYouTubeLibrary(
     val continuation: String?,
 )
 internal data class IosYouTubeVideoPage(val videos: List<IosVideoClip>, val continuation: String?)
+internal data class IosYouTubeComment(
+    val id: String,
+    val author: String,
+    val text: String,
+    val likes: String,
+    val age: String,
+    val repliesContinuation: String?,
+)
+internal data class IosYouTubeCommentPage(val comments: List<IosYouTubeComment>, val continuation: String?)
 
 /** Authenticated TVHTML5 InnerTube calls used by both NuTube and the YouTube Music source. */
 internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
@@ -56,6 +66,11 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
     suspend fun trendingPage(): IosYouTubeVideoPage =
         videoPage("browse", buildJsonObject { put("browseId", "FEtrending") }, requireSignIn = false)
 
+    suspend fun shortsPage(): IosYouTubeVideoPage {
+        val page = videoPage("browse", buildJsonObject { put("browseId", "FEshorts") }, requireSignIn = false)
+        return page.copy(videos = page.videos.filterNot { it.isLive }.map { it.copy(isShort = true) })
+    }
+
     suspend fun categoryPage(browseId: String): IosYouTubeVideoPage =
         videoPage("browse", buildJsonObject { put("browseId", browseId) }, requireSignIn = false)
 
@@ -64,8 +79,8 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         return videoPage("browse", buildJsonObject { put("browseId", channelId) }, requireSignIn = false)
     }
 
-    suspend fun continuationPage(token: String): IosYouTubeVideoPage =
-        videoPage("browse", buildJsonObject { put("continuation", token) }, requireSignIn = false)
+    suspend fun continuationPage(token: String, requireSignIn: Boolean = true): IosYouTubeVideoPage =
+        videoPage("browse", buildJsonObject { put("continuation", token) }, requireSignIn = requireSignIn)
 
     suspend fun subscriptionsPage(): IosYouTubeVideoPage =
         videoPage("browse", buildJsonObject { put("browseId", "FEsubscriptions") }, requireSignIn = true)
@@ -92,6 +107,53 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
 
     suspend fun playlistPage(playlistId: String): IosYouTubeVideoPage =
         videoPage("browse", buildJsonObject { put("browseId", "VL${playlistId.removePrefix("VL")}") })
+
+    suspend fun commentsPage(videoId: String, token: String? = null): IosYouTubeCommentPage {
+        val body = buildJsonObject {
+            if (token == null) put("videoId", videoId) else put("continuation", token)
+        }
+        val root = request("next", body, requireSignIn = false)
+        return IosYouTubeCommentPage(parseComments(root), continuation(root))
+    }
+
+    suspend fun setVideoRating(videoId: String, rating: String) {
+        require(rating in setOf("like", "dislike", "remove"))
+        val endpoint = when (rating) {
+            "like" -> "like/like"
+            "dislike" -> "like/dislike"
+            else -> "like/removelike"
+        }
+        request(endpoint, buildJsonObject { putJsonObject("target") { put("videoId", videoId) } })
+    }
+
+    suspend fun setCommentRating(commentId: String, rating: String) {
+        require(commentId.isNotBlank() && rating in setOf("like", "remove"))
+        request(
+            if (rating == "like") "like/like" else "like/removelike",
+            buildJsonObject { putJsonObject("target") { put("commentId", commentId) } },
+        )
+    }
+
+    suspend fun setChannelSubscription(channelId: String, subscribed: Boolean) {
+        require(channelId.startsWith("UC") && channelId.length > 2) { "This channel cannot be subscribed to." }
+        val endpoint = if (subscribed) "subscription/subscribe" else "subscription/unsubscribe"
+        request(endpoint, buildJsonObject {
+            put("channelIds", kotlinx.serialization.json.buildJsonArray { add(kotlinx.serialization.json.JsonPrimitive(channelId)) })
+        })
+    }
+
+    suspend fun addVideoToPlaylist(playlistId: String, videoId: String) {
+        require(playlistId.isNotBlank() && IosVideoLibrary.isVideoId(videoId))
+        request("playlist/edit", buildJsonObject {
+            put("playlistId", playlistId.removePrefix("VL"))
+            put("actions", kotlinx.serialization.json.buildJsonArray {
+                add(buildJsonObject {
+                    put("action", "ACTION_ADD_VIDEO")
+                    put("addedVideoId", videoId)
+                })
+            })
+        })
+    }
 
     private suspend fun videos(endpoint: String, body: JsonObject): List<IosVideoClip> =
         parseVideos(request(endpoint, body))
@@ -166,6 +228,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                         "compactVideoRenderer",
                         "playlistVideoRenderer",
                         "playlistPanelVideoRenderer",
+                        "reelItemRenderer",
                     ).firstNotNullOfOrNull { value[it] as? JsonObject }
                     if (renderer != null) {
                         val id = renderer.string("videoId").takeIf(IosVideoLibrary::isVideoId)
@@ -179,6 +242,11 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                                 duration = renderer.label("lengthText")
                                     .ifBlank { renderer.label("lengthSeconds") },
                                 channelId = renderer.ownerChannelId(),
+                                isShort = value.containsKey("reelItemRenderer"),
+                                isLive = renderer.containsKey("upcomingEventData") ||
+                                    renderer.label("badges").contains("live", ignoreCase = true) ||
+                                    renderer.label("lengthText").equals("LIVE", ignoreCase = true),
+                                thumbnailUrl = renderer.thumbnailUrl(),
                             )
                         }
                     } else value.values.forEach { visit(it, depth + 1) }
@@ -215,8 +283,57 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         return IosYouTubeLibrary(videos, playlists.values.toList(), continuation(root))
     }
 
+    private fun parseComments(root: JsonElement): List<IosYouTubeComment> {
+        val found = linkedMapOf<String, IosYouTubeComment>()
+        fun visit(value: JsonElement, depth: Int) {
+            if (depth > 36 || found.size >= 200) return
+            when (value) {
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val thread = value["commentThreadRenderer"] as? JsonObject
+                    val renderer = thread?.obj("comment")?.obj("commentRenderer") ?: value["commentRenderer"] as? JsonObject
+                    if (renderer != null) {
+                        val id = renderer.string("commentId")
+                        val text = renderer.label("contentText")
+                        if (id.isNotBlank() && text.isNotBlank()) {
+                            found[id] = IosYouTubeComment(
+                                id = id,
+                                author = renderer.label("authorText").ifBlank { "YouTube user" },
+                                text = text,
+                                likes = renderer.label("voteCount"),
+                                age = renderer.label("publishedTimeText"),
+                                repliesContinuation = thread?.obj("replies")?.let(::continuation),
+                            )
+                        }
+                    } else value.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
+        return found.values.toList()
+    }
+
     private fun JsonObject.string(key: String): String =
         (this[key] as? JsonPrimitive)?.content.orEmpty()
+
+    private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
+
+    private fun JsonObject.thumbnailUrl(): String {
+        fun visit(value: JsonElement, depth: Int): String? {
+            if (depth > 24) return null
+            return when (value) {
+                is JsonArray -> value.firstNotNullOfOrNull { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val thumbnails = value["thumbnails"] as? JsonArray
+                    val url = thumbnails?.mapNotNull { (it as? JsonObject)?.string("url") }?.lastOrNull()
+                    url ?: value.values.firstNotNullOfOrNull { visit(it, depth + 1) }
+                }
+                else -> null
+            }
+        }
+        return visit(this, 0).orEmpty()
+    }
 
     private fun JsonObject.label(key: String): String {
         val value = this[key] as? JsonObject ?: return string(key)

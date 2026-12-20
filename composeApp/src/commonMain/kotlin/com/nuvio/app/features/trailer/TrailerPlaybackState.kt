@@ -38,6 +38,12 @@ internal class TrailerPlaybackState {
         }
     }
 
+    fun play() {
+        playWhenReady = true
+        snapshot = snapshot.copy(isEnded = false)
+        controller?.play()
+    }
+
     fun seekTo(positionMs: Long) {
         val position = positionMs.coerceIn(0L, snapshot.durationMs.coerceAtLeast(0L))
         controller?.seekTo(position)

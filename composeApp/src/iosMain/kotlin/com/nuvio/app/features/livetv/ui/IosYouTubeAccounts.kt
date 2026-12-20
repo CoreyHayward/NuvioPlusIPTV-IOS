@@ -239,18 +239,18 @@ internal class IosYouTubeAccounts(
                         val pageId = item.findString("pageId")
                         val dataSyncId = normalizeDataSyncId(item.findString("datasyncIdToken"))
                         if (name.isNotBlank() && (pageId != null || dataSyncId != null)) {
-                        val identity = pageId ?: dataSyncId!!
-                        val id = "${refreshToken.hashCode().toString(16)}_${identity.hashCode().toString(16)}"
-                        found[id] = IosYouTubeAccount(
-                            id = id,
-                            name = name,
-                            email = item.label("channelHandle").ifBlank { item.label("accountByline") },
-                            avatarUrl = item.avatarUrl(),
-                            pageIdToken = pageId.orEmpty(),
-                            dataSyncId = dataSyncId.orEmpty(),
-                            refreshToken = refreshToken,
-                            selected = item.boolean("isSelected"),
-                        )
+                            val identity = pageId ?: requireNotNull(dataSyncId)
+                            val id = "${refreshToken.hashCode().toString(16)}_${identity.hashCode().toString(16)}"
+                            found[id] = IosYouTubeAccount(
+                                id = id,
+                                name = name,
+                                email = item.label("channelHandle").ifBlank { item.label("accountByline") },
+                                avatarUrl = item.avatarUrl(),
+                                pageIdToken = pageId.orEmpty(),
+                                dataSyncId = dataSyncId.orEmpty(),
+                                refreshToken = refreshToken,
+                                selected = item.boolean("isSelected"),
+                            )
                         }
                     }
                     value.values.forEach { visit(it, depth + 1) }

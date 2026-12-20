@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -48,11 +49,15 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.downloads.DownloadEnqueueResult
 import com.nuvio.app.features.downloads.DownloadStatus
@@ -68,6 +73,7 @@ import com.nuvio.app.features.trailer.TrailerProgressiveDownloadOption
 import com.nuvio.app.features.trailer.TrailerPlayer
 import com.nuvio.app.features.player.FullscreenPlayerDialog
 import com.nuvio.app.features.player.LockPlayerToLandscape
+import com.nuvio.app.features.player.PlayerMediaInfo
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
@@ -76,20 +82,21 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.URLBuilder
 import kotlinx.cinterop.ExperimentalForeignApi
+import kotlinx.cinterop.readBytes
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import nuvio.composeapp.generated.resources.Res
+import org.jetbrains.compose.resources.stringResource
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
-import platform.AVFoundation.AVMetadataFormatID3Metadata
-import platform.AVFoundation.AVMetadataFormatiTunesMetadata
-import platform.AVFoundation.AVURLAsset
+import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
 import platform.Foundation.NSUserDefaults
@@ -97,9 +104,9 @@ import platform.Foundation.NSURL
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerMode
 import platform.UIKit.UIDocumentPickerViewController
+import platform.UIKit.UIPasteboard
 import platform.darwin.NSObject
 import kotlin.random.Random
-import kotlin.coroutines.resume
 
 internal data class IosVideoClip(
     val id: String,
@@ -107,6 +114,9 @@ internal data class IosVideoClip(
     val channel: String = "",
     val duration: String = "",
     val channelId: String = "",
+    val isShort: Boolean = false,
+    val isLive: Boolean = false,
+    val thumbnailUrl: String = "",
 ) {
     val watchUrl: String get() = "https://www.youtube.com/watch?v=$id"
 }
@@ -120,6 +130,7 @@ internal data class IosMusicTrack(
     val duration: String = "",
     val starred: Boolean? = null,
     val playlistEntryId: String? = null,
+    val thumbnailUrl: String = "",
 )
 
 internal object IosMediaStorage {
@@ -158,6 +169,7 @@ internal object IosMediaStorage {
                 artist = row.getOrNull(3).stringOrNull().orEmpty().ifBlank { "Unknown Artist" },
                 albumName = row.getOrNull(4).stringOrNull(),
                 duration = row.getOrNull(5).stringOrNull().orEmpty(),
+                thumbnailUrl = row.getOrNull(6).stringOrNull().orEmpty(),
             )
         }.distinctBy { it.id }
     }
@@ -199,6 +211,7 @@ internal object IosMediaStorage {
                     id, title, uri,
                     row.getOrNull(3).stringOrNull().orEmpty().ifBlank { "Unknown Artist" },
                     row.getOrNull(4).stringOrNull(), row.getOrNull(5).stringOrNull().orEmpty(),
+                    thumbnailUrl = row.getOrNull(6).stringOrNull().orEmpty(),
                 )
             }
             name to tracks
@@ -212,6 +225,7 @@ internal object IosMediaStorage {
                     JsonArray(listOf(
                         JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
                         JsonPrimitive(track.artist), JsonPrimitive(track.albumName.orEmpty()), JsonPrimitive(track.duration),
+                        JsonPrimitive(track.thumbnailUrl),
                     ))
                 }))
             }
@@ -241,7 +255,11 @@ internal object IosMediaStorage {
 
     private fun encodeVideos(clips: List<IosVideoClip>): String = buildJsonArray {
         clips.distinctBy { it.id }.forEach { clip ->
-            add(JsonArray(listOf(JsonPrimitive(clip.id), JsonPrimitive(clip.title), JsonPrimitive(clip.channel), JsonPrimitive(clip.duration), JsonPrimitive(clip.channelId))))
+            add(JsonArray(listOf(
+                JsonPrimitive(clip.id), JsonPrimitive(clip.title), JsonPrimitive(clip.channel),
+                JsonPrimitive(clip.duration), JsonPrimitive(clip.channelId), JsonPrimitive(clip.isShort), JsonPrimitive(clip.isLive),
+                JsonPrimitive(clip.thumbnailUrl),
+            )))
         }
     }.toString()
 
@@ -251,6 +269,7 @@ internal object IosMediaStorage {
                 add(JsonArray(listOf(
                     JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
                     JsonPrimitive(track.artist), JsonPrimitive(track.albumName.orEmpty()), JsonPrimitive(track.duration),
+                    JsonPrimitive(track.thumbnailUrl),
                 )))
             }
         }
@@ -269,6 +288,7 @@ internal object IosMediaStorage {
                 artist = row.getOrNull(3).stringOrNull().orEmpty().ifBlank { "Unknown Artist" },
                 albumName = row.getOrNull(4).stringOrNull(),
                 duration = row.getOrNull(5).stringOrNull().orEmpty(),
+                thumbnailUrl = row.getOrNull(6).stringOrNull().orEmpty(),
             )
         }.let { if (preserveDuplicates) it else it.distinctBy { track -> track.id } }
     }
@@ -284,6 +304,9 @@ internal object IosMediaStorage {
                 channel = row.getOrNull(2).stringOrNull().orEmpty(),
                 duration = row.getOrNull(3).stringOrNull().orEmpty(),
                 channelId = row.getOrNull(4).stringOrNull().orEmpty(),
+                isShort = (row.getOrNull(5) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
+                isLive = (row.getOrNull(6) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
+                thumbnailUrl = row.getOrNull(7).stringOrNull().orEmpty(),
             )
         }.distinctBy { it.id }
     }
@@ -376,6 +399,21 @@ internal object IosVideoLibrary {
             return runs.firstOrNull()?.let { (it as? JsonObject)?.get("text") as? JsonPrimitive }
                 ?.content.orEmpty()
         }
+        fun thumbnailUrl(root: JsonObject): String {
+            fun visit(value: JsonElement, depth: Int): String? {
+                if (depth > 24) return null
+                return when (value) {
+                    is JsonArray -> value.firstNotNullOfOrNull { visit(it, depth + 1) }
+                    is JsonObject -> {
+                        val thumbs = value["thumbnails"] as? JsonArray
+                        thumbs?.mapNotNull { (it as? JsonObject)?.get("url")?.let { url -> (url as? JsonPrimitive)?.content } }?.lastOrNull()
+                            ?: value.values.firstNotNullOfOrNull { visit(it, depth + 1) }
+                    }
+                    else -> null
+                }
+            }
+            return visit(root, 0).orEmpty()
+        }
         fun visit(element: JsonElement, depth: Int) {
             if (depth > 24 || clips.size >= 50) return
             when (element) {
@@ -389,6 +427,7 @@ internal object IosVideoLibrary {
                             label(video, "title").ifBlank { id },
                             label(video, "ownerText").ifBlank { label(video, "longBylineText") },
                             label(video, "lengthText"),
+                            thumbnailUrl = thumbnailUrl(video),
                         )
                     } else element.values.forEach { visit(it, depth + 1) }
                 }
@@ -513,16 +552,37 @@ private fun IosNuTubePage(profile: Int) {
     var selectedDownloadOption by remember(profile) { mutableStateOf<TrailerProgressiveDownloadOption?>(null) }
     var error by remember(profile) { mutableStateOf<String?>(null) }
     var status by remember(profile) { mutableStateOf<String?>(null) }
+    var qualityOptions by remember(profile) { mutableStateOf(emptyList<TrailerProgressiveDownloadOption>()) }
+    var showQuality by remember(profile) { mutableStateOf(false) }
+    var prefetchedClip by remember(profile) { mutableStateOf<IosVideoClip?>(null) }
+    var prefetchedSource by remember(profile) { mutableStateOf<TrailerPlaybackSource?>(null) }
+    var qualityLoading by remember(profile) { mutableStateOf(false) }
+    var showPlayerPanel by remember(profile) { mutableStateOf(false) }
+    var playerPanelTab by remember(profile) { mutableStateOf("Actions") }
+    var playerComments by remember(profile) { mutableStateOf(emptyList<IosYouTubeComment>()) }
+    var playerCommentsContinuation by remember(profile) { mutableStateOf<String?>(null) }
+    var playerCommentBusy by remember(profile) { mutableStateOf(false) }
+    var playerCommentError by remember(profile) { mutableStateOf<String?>(null) }
+    var playerCommentGeneration by remember(profile) { mutableIntStateOf(0) }
+    var playerReplyTo by remember(profile) { mutableStateOf<IosYouTubeComment?>(null) }
+    var playerPanelPlaylists by remember(profile) { mutableStateOf(emptyList<IosYouTubePlaylist>()) }
+    var playerPanelError by remember(profile) { mutableStateOf<String?>(null) }
+    var videoLiked by remember(profile) { mutableStateOf(false) }
+    var videoDisliked by remember(profile) { mutableStateOf(false) }
+    var channelSubscribed by remember(profile) { mutableStateOf(false) }
+    var playerMediaInfo by remember(profile) { mutableStateOf<PlayerMediaInfo?>(null) }
+    var playerMediaInfoLoading by remember(profile) { mutableStateOf(false) }
+    var playerLikedComments by remember(profile) { mutableStateOf(emptySet<String>()) }
     var searchGeneration by remember(profile) { mutableIntStateOf(0) }
     var remoteRequestGeneration by remember(profile) { mutableIntStateOf(0) }
-    val tabs = listOf("Search", "Home", "Trending", "Music", "Gaming", "Sports", "Subscriptions", "Library", "YouTube later", "History", "Saved", "Local later", "Downloads")
+    val tabs = listOf("Search", "Home", "Trending", "Music", "Gaming", "Sports", "Subscriptions", "Library", "YouTube later", "History", "Saved", "Local later", "Downloads", "Shorts")
     val downloadState by DownloadsRepository.uiState.collectAsStateWithLifecycle()
     val downloaded = downloadState.items.filter { it.parentMetaId.startsWith("youtube:") }.map { item ->
         IosVideoClip(item.videoId.ifBlank { item.parentMetaId.removePrefix("youtube:") }, item.title)
     }.filter { IosVideoLibrary.isVideoId(it.id) }.distinctBy { it.id }
     val rows = when {
         selectedChannel != null -> remoteRows
-        tab in 1..8 -> remoteRows
+        tab in 1..8 || tab == 13 -> remoteRows
         tab == 9 -> if (accountStore.selected() != null && remoteRows.isNotEmpty()) remoteRows else history
         tab == 10 -> saved
         tab == 11 -> later
@@ -540,7 +600,7 @@ private fun IosNuTubePage(profile: Int) {
         val generation = ++playbackGeneration
         IosMusicPlayback.pause()
         active = clip
-        fullScreen = defaultFullscreen
+        fullScreen = defaultFullscreen || clip.isShort
         source = null
         error = null
         history = (listOf(clip) + history.filterNot { it.id == clip.id }).take(100)
@@ -554,6 +614,14 @@ private fun IosNuTubePage(profile: Int) {
             return
         }
         resolving = true
+        val prefetched = if (prefetchedClip?.id == clip.id) prefetchedSource else null
+        if (prefetched != null) {
+            source = prefetched
+            resolving = false
+            prefetchedClip = null
+            prefetchedSource = null
+            return
+        }
         scope.launch {
             try {
                 val resolved = TrailerPlaybackResolver.resolveFromYouTubeUrl(clip.watchUrl)
@@ -624,9 +692,44 @@ private fun IosNuTubePage(profile: Int) {
         }
     }
 
+    fun loadPlayerComments(clip: IosVideoClip, token: String? = null, append: Boolean = false) {
+        val generation = ++playerCommentGeneration
+        playerCommentBusy = true
+        playerCommentError = null
+        scope.launch {
+            try {
+                val page = youtube.commentsPage(clip.id, token)
+                if (generation == playerCommentGeneration && active?.id == clip.id) {
+                    playerComments = if (append) (playerComments + page.comments).distinctBy { it.id } else page.comments
+                    playerCommentsContinuation = page.continuation
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (generation == playerCommentGeneration) playerCommentError = failure.message ?: "Could not load YouTube comments."
+            } finally {
+                if (generation == playerCommentGeneration) playerCommentBusy = false
+            }
+        }
+    }
+
+    fun runPlayerAction(clip: IosVideoClip, action: suspend () -> Unit, onSuccess: () -> Unit = {}) {
+        scope.launch {
+            playerPanelError = null
+            try {
+                action()
+                if (active?.id == clip.id) onSuccess()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                playerPanelError = failure.message ?: "YouTube could not complete this action."
+            }
+        }
+    }
+
     LaunchedEffect(profile, tab, accountRevision, selectedPlaylist, selectedChannel) {
         val requestGeneration = ++remoteRequestGeneration
-        if ((tab !in 1..9 && selectedChannel == null) || (tab == 7 && selectedPlaylist != null)) return@LaunchedEffect
+        if ((tab !in 1..9 && tab != 13 && selectedChannel == null) || (tab == 7 && selectedPlaylist != null)) return@LaunchedEffect
         val signedIn = accountStore.selected() != null
         val requiresAccount = selectedChannel == null && tab in 6..9
         remoteRows = emptyList()
@@ -712,6 +815,13 @@ private fun IosNuTubePage(profile: Int) {
                         remoteContinuation = page.continuation
                     }
                 }
+                tab == 13 -> {
+                        val page = youtube.shortsPage()
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
+                }
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
@@ -730,31 +840,192 @@ private fun IosNuTubePage(profile: Int) {
       val current = active
       if (current != null) {
         val playerState = remember(current.id) { TrailerPlaybackState() }
+        var recoveryUsed by remember(current.id) { mutableStateOf(false) }
+        val currentRowIndex = rows.indexOfFirst { it.id == current.id }
+        val nextClip = rows.getOrNull(currentRowIndex + 1)
+        val remainingMs = (playerState.snapshot.durationMs - playerState.snapshot.positionMs).coerceAtLeast(0L)
         val skip: (Boolean) -> Unit = { forward ->
             val delta = if (forward) skipSeconds * 1_000L else -skipSeconds * 1_000L
             playerState.seekTo((playerState.snapshot.positionMs + delta).coerceAtLeast(0L))
         }
+        LaunchedEffect(playerState.error, current.id) {
+            val statusCode = Regex("\\b(403|410|416)\\b").find(playerState.error.orEmpty())?.groupValues?.getOrNull(1)?.toIntOrNull()
+            val resume = playerState.snapshot.positionMs
+            if (statusCode == null || statusCode !in setOf(403, 410, 416) || resume <= 0L || recoveryUsed) return@LaunchedEffect
+            recoveryUsed = true
+            val generation = ++playbackGeneration
+            playerState.error = null
+            playerState.changePresentation()
+            playerState.snapshot = playerState.snapshot.copy(positionMs = resume, isEnded = false)
+            source = null
+            resolving = true
+            error = null
+            try {
+                val refreshed = TrailerPlaybackResolver.resolveFromYouTubeUrl(current.watchUrl)
+                    ?: throw IllegalStateException("YouTube did not provide a replacement playback stream.")
+                if (generation == playbackGeneration && active?.id == current.id) source = refreshed
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (generation == playbackGeneration) {
+                    playerState.error = "The YouTube playback URL expired. Try Retry to look up a fresh stream."
+                }
+            } finally {
+                if (generation == playbackGeneration) resolving = false
+            }
+        }
+        LaunchedEffect(current.id, nextClip?.id, autoPlayNext, current.isShort) {
+            if (!autoPlayNext || current.isShort || nextClip == null) return@LaunchedEffect
+            while (true) {
+                val duration = playerState.snapshot.durationMs
+                val position = playerState.snapshot.positionMs
+                if (duration > 0L && duration - position in 1L..45_000L) break
+                delay(500)
+            }
+            if (prefetchedClip?.id != nextClip.id) {
+                try {
+                    val resolved = TrailerPlaybackResolver.resolveFromYouTubeUrl(nextClip.watchUrl)
+                    if (active?.id == current.id) {
+                        prefetchedClip = nextClip
+                        prefetchedSource = resolved
+                    }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // Playback still resolves normally at the end if prefetch is unavailable.
+                }
+            }
+        }
         LaunchedEffect(playerState.snapshot.isEnded, current.id, autoPlayNext, rows) {
-            if (playerState.snapshot.isEnded && autoPlayNext) {
+            if (playerState.snapshot.isEnded && current.isShort) {
+                playerState.seekTo(0L)
+                playerState.togglePlayback()
+            } else if (playerState.snapshot.isEnded && autoPlayNext) {
                 val currentIndex = rows.indexOfFirst { it.id == current.id }
                 rows.getOrNull(currentIndex + 1)?.let(::play)
             }
         }
+        LaunchedEffect(current.id) {
+            playerCommentGeneration++
+            playerComments = emptyList()
+            playerCommentsContinuation = null
+            playerReplyTo = null
+            playerPanelError = null
+            videoLiked = false
+            videoDisliked = false
+            channelSubscribed = false
+            playerMediaInfo = null
+            playerLikedComments = emptySet()
+        }
+        fun requestQuality() {
+            scope.launch {
+                qualityLoading = true
+                try {
+                    qualityOptions = TrailerPlaybackResolver.resolveProgressiveMp4OptionsFromYouTubeUrl(current.watchUrl)
+                    showQuality = true
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (failure: Exception) {
+                    error = failure.message ?: "Could not load available video formats."
+                } finally {
+                    qualityLoading = false
+                }
+            }
+        }
         if (fullScreen) {
-            LockPlayerToLandscape()
+            if (!current.isShort) LockPlayerToLandscape()
             FullscreenPlayerDialog(onDismiss = { fullScreen = false }) {
-                TrailerPlayer(
-                    source = source,
-                    state = playerState,
-                    isLoading = resolving,
-                    errorMessage = error,
-                    onRetry = { play(current) },
-                    modifier = Modifier.fillMaxSize(),
-                    title = current.title,
-                    onExitFullscreen = { fullScreen = false },
-                    onDoubleTapSeek = skip,
-                    doubleTapSeekSeconds = skipSeconds,
-                )
+                val shortRows = rows.filter { it.isShort }
+                val shortsModifier = if (current.isShort) Modifier.pointerInput(current.id, shortRows, remoteContinuation) {
+                    var drag = 0f
+                    detectVerticalDragGestures(
+                        onVerticalDrag = { _, amount -> drag += amount },
+                        onDragEnd = {
+                            val direction = when {
+                                drag < -64f -> 1
+                                drag > 64f -> -1
+                                else -> 0
+                            }
+                            drag = 0f
+                            if (direction != 0) {
+                                val currentIndex = shortRows.indexOfFirst { it.id == current.id }
+                                val target = currentIndex + direction
+                                if (target in shortRows.indices) play(shortRows[target])
+                                else if (direction > 0 && tab == 13 && remoteContinuation != null) {
+                                    val token = remoteContinuation
+                                    val generation = ++remoteRequestGeneration
+                                    if (token != null) {
+                                        scope.launch {
+                                            try {
+                                                val nextPage = youtube.continuationPage(token, requireSignIn = false)
+                                                if (generation == remoteRequestGeneration && tab == 13) {
+                                                    val nextRows = nextPage.videos.filter { it.isShort && !it.isLive }
+                                                    remoteRows = (remoteRows + nextRows).distinctBy { it.id }
+                                                    remoteContinuation = nextPage.continuation
+                                                    nextRows.firstOrNull()?.let(::play)
+                                                }
+                                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                                throw cancelled
+                                            } catch (failure: Exception) {
+                                                error = failure.message ?: "Could not load the next Shorts page."
+                                            }
+                                        }
+                                    }
+                                }
+                            }
+                        },
+                    )
+                } else Modifier
+                Box(Modifier.fillMaxSize().then(shortsModifier)) {
+                    TrailerPlayer(
+                        source = source,
+                        state = playerState,
+                        isLoading = resolving,
+                        errorMessage = error,
+                        onRetry = { play(current) },
+                        modifier = Modifier.fillMaxSize(),
+                        title = current.title,
+                        resizeMode = if (current.isShort) com.nuvio.app.features.player.PlayerResizeMode.Fill else com.nuvio.app.features.player.PlayerResizeMode.Fit,
+                        onExitFullscreen = { fullScreen = false },
+                        onDoubleTapSeek = skip,
+                        doubleTapSeekSeconds = skipSeconds,
+                    )
+                    if (!current.isShort) TextButton(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
+                        onClick = ::requestQuality,
+                    ) { Text(if (qualityLoading) "Loading quality…" else "Quality") }
+                    TextButton(
+                        modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
+                        onClick = { playerPanelTab = "Actions"; showPlayerPanel = true },
+                    ) { Text("More") }
+                    if (autoPlayNext && !current.isShort && nextClip != null && remainingMs in 1L..12_000L) {
+                        Surface(
+                            modifier = Modifier.align(Alignment.BottomEnd).padding(20.dp)
+                                .clickable { play(nextClip) },
+                            shape = RoundedCornerShape(14.dp),
+                            tonalElevation = 6.dp,
+                        ) {
+                            Row(Modifier.padding(horizontal = 10.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                                if (nextClip.thumbnailUrl.isNotBlank()) AsyncImage(
+                                    model = nextClip.thumbnailUrl,
+                                    contentDescription = null,
+                                    contentScale = ContentScale.Crop,
+                                    modifier = Modifier.size(92.dp, 52.dp).clip(RoundedCornerShape(6.dp)),
+                                )
+                                Column {
+                                    Text("Up next in ${(remainingMs + 999L) / 1_000L}", style = MaterialTheme.typography.labelMedium)
+                                    Text(nextClip.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
+                            }
+                        }
+                    }
+                    if (current.isShort) Text(
+                        "Shorts · swipe up or down",
+                        modifier = Modifier.align(Alignment.TopStart).padding(16.dp),
+                        color = androidx.compose.ui.graphics.Color.White,
+                        style = MaterialTheme.typography.labelLarge,
+                    )
+                }
             }
         } else {
             TrailerPlayer(
@@ -770,6 +1041,8 @@ private fun IosNuTubePage(profile: Int) {
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                 TextButton(onClick = { fullScreen = true }) { Text("Full screen") }
+                TextButton(onClick = { playerPanelTab = "Actions"; showPlayerPanel = true }) { Text("More") }
+                TextButton(onClick = ::requestQuality) { Text(if (qualityLoading) "Loading quality…" else "Quality") }
                 TextButton(onClick = { saved = changeList("saved", saved, current) }) {
                     Text(if (saved.any { it.id == current.id }) "Remove saved" else "Save")
                 }
@@ -782,13 +1055,189 @@ private fun IosNuTubePage(profile: Int) {
                 }
                 TextButton(onClick = { active = null; source = null }) { Text("Back") }
             }
+            if (autoPlayNext && !current.isShort && nextClip != null && remainingMs in 1L..12_000L) {
+                TextButton(onClick = { play(nextClip) }) {
+                    Text("Up next in ${(remainingMs + 999L) / 1_000L}: ${nextClip.title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
+        if (showQuality) AlertDialog(
+            onDismissRequest = { showQuality = false },
+            title = { Text("Video quality") },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    if (qualityOptions.isEmpty()) {
+                        Text("The iOS player keeps adaptive quality on Auto. No direct MP4 formats are available for manual selection.")
+                    } else {
+                        Text("Choose a direct MP4 format. Auto remains available in the player by closing this panel.", style = MaterialTheme.typography.bodySmall)
+                        qualityOptions.forEach { option ->
+                            TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                                val resume = playerState.snapshot.positionMs
+                                playerState.changePresentation()
+                                playerState.snapshot = playerState.snapshot.copy(positionMs = resume, isEnded = false)
+                                source = TrailerPlaybackSource(videoUrl = option.url)
+                                error = null
+                                showQuality = false
+                            }) { Text(option.label, modifier = Modifier.fillMaxWidth()) }
+                        }
+                    }
+                }
+            },
+            confirmButton = { TextButton(onClick = { showQuality = false }) { Text("Done") } },
+        )
+        if (showPlayerPanel) androidx.compose.ui.window.Dialog(
+            onDismissRequest = { showPlayerPanel = false },
+            properties = androidx.compose.ui.window.DialogProperties(usePlatformDefaultWidth = false),
+        ) {
+            Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.surface) {
+                Column(
+                    Modifier.fillMaxSize().padding(WindowInsets.safeDrawing.asPaddingValues()).padding(horizontal = 18.dp, vertical = 12.dp),
+                    verticalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Text(current.title, Modifier.weight(1f), style = MaterialTheme.typography.titleLarge, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                        TextButton(onClick = { showPlayerPanel = false }) { Text("Done") }
+                    }
+                    Text(current.channel, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        listOf(
+                            "Actions" to stringResource(Res.string.touch_media_more_and_quality),
+                            "Comments" to stringResource(Res.string.touch_detail_comments_title),
+                            "Playlists" to stringResource(Res.string.touch_yt_tab_playlists),
+                            "Info" to stringResource(Res.string.touch_music_ui_info),
+                        ).forEach { (panelTab, label) ->
+                            TextButton(onClick = {
+                                playerPanelTab = panelTab
+                                if (panelTab == "Comments" && playerComments.isEmpty()) loadPlayerComments(current)
+                                if (panelTab == "Playlists" && playerPanelPlaylists.isEmpty()) runPlayerAction(current, {
+                                    playerPanelPlaylists = youtube.library().playlists
+                                })
+                            }) { Text(label, color = if (playerPanelTab == panelTab) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant) }
+                        }
+                        if (playerReplyTo != null) TextButton(onClick = { playerReplyTo = null; playerPanelTab = "Comments" }) { Text(stringResource(Res.string.touch_youtube_ui_replies)) }
+                    }
+                    playerPanelError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                    when (playerPanelTab) {
+                        "Comments", "Replies" -> {
+                            playerCommentError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                            if (playerCommentBusy) CircularProgressIndicator(Modifier.padding(8.dp))
+                            if (!playerCommentBusy && playerComments.isEmpty() && playerCommentError == null) Text(stringResource(Res.string.touch_youtube_ui_no_comments_to_show), modifier = Modifier.padding(12.dp))
+                            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                items(playerComments, key = { it.id }) { comment ->
+                                    Surface(shape = RoundedCornerShape(12.dp), tonalElevation = 1.dp) {
+                                        Column(Modifier.fillMaxWidth().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                                            Text(comment.author, style = MaterialTheme.typography.titleSmall)
+                                            Text(comment.text)
+                                            Text(listOf(comment.age, comment.likes.takeIf(String::isNotBlank)?.let { "$it likes" }).filterNotNull().joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                                            TextButton(enabled = accountStore.selected() != null, onClick = {
+                                                val liked = comment.id in playerLikedComments
+                                                runPlayerAction(current, { youtube.setCommentRating(comment.id, if (liked) "remove" else "like") }) {
+                                                    playerLikedComments = if (liked) playerLikedComments - comment.id else playerLikedComments + comment.id
+                                                }
+                                            }) { Text(stringResource(if (comment.id in playerLikedComments) Res.string.touch_youtube_ui_unlike_comment else Res.string.touch_youtube_ui_like_comment)) }
+                                            if (comment.repliesContinuation != null) TextButton(onClick = {
+                                                playerReplyTo = comment
+                                                playerPanelTab = "Replies"
+                                                loadPlayerComments(current, comment.repliesContinuation)
+                                            }) { Text(stringResource(Res.string.touch_youtube_ui_replies)) }
+                                        }
+                                    }
+                                }
+                                if (!playerCommentBusy && playerCommentsContinuation != null) item {
+                                    TextButton(onClick = { loadPlayerComments(current, playerCommentsContinuation, append = true) }) { Text("Load more comments") }
+                                }
+                            }
+                        }
+                        "Playlists" -> {
+                            if (playerPanelPlaylists.isEmpty() && !playerCommentBusy) Text("YouTube did not return any playlists.", modifier = Modifier.padding(12.dp))
+                            LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+                                items(playerPanelPlaylists, key = { it.id }) { playlist ->
+                                    TextButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                                        runPlayerAction(current, { youtube.addVideoToPlaylist(playlist.id, current.id) }) {
+                                            status = "Saved to ${playlist.title}."
+                                            showPlayerPanel = false
+                                        }
+                                    }) { Text(playlist.title, modifier = Modifier.fillMaxWidth()) }
+                                }
+                            }
+                        }
+                        "Info" -> {
+                            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = {
+                                    scope.launch {
+                                        playerMediaInfoLoading = true
+                                        try {
+                                            playerMediaInfo = playerState.controller?.getMediaInfo()
+                                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                            throw cancelled
+                                        } catch (failure: Exception) {
+                                            playerPanelError = failure.message ?: "Playback information is unavailable."
+                                        } finally {
+                                            playerMediaInfoLoading = false
+                                        }
+                                    }
+                                }) { Text(if (playerMediaInfoLoading) "Loading…" else "Refresh playback info") }
+                                playerMediaInfo?.let { info ->
+                                    listOfNotNull(
+                                        info.videoCodec?.let { "Video codec: $it" },
+                                        if (info.videoWidth != null && info.videoHeight != null) "Picture: ${info.videoWidth} × ${info.videoHeight}" else null,
+                                        info.videoFrameRate?.let { "Frame rate: ${it} fps" },
+                                        info.bitDepth?.let { "Video bit depth: $it-bit" },
+                                        info.hdr.takeIf { it.isNotEmpty() }?.let { "HDR: ${it.joinToString()}" },
+                                        info.audioCodec?.let { "Audio codec: $it" },
+                                        info.audioChannels?.let { "Audio channels: $it" },
+                                        info.audioSampleRate?.let { "Audio sample rate: $it Hz" },
+                                    ).forEach { Text(it) }
+                                } ?: Text("MPV has not reported a decoded picture yet.", style = MaterialTheme.typography.bodySmall)
+                                Text(stringResource(Res.string.ios_media_stream_info_limit), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                        else -> {
+                            Column(Modifier.weight(1f).verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+                                TextButton(onClick = {
+                                    runPlayerAction(current, { youtube.setVideoRating(current.id, if (videoLiked) "remove" else "like") }) {
+                                        videoLiked = !videoLiked
+                                        if (videoLiked) videoDisliked = false
+                                    }
+                                }) { Text(stringResource(if (videoLiked) Res.string.touch_youtube_ui_liked else Res.string.touch_music_ui_like)) }
+                                TextButton(onClick = {
+                                    runPlayerAction(current, { youtube.setVideoRating(current.id, if (videoDisliked) "remove" else "dislike") }) {
+                                        videoDisliked = !videoDisliked
+                                        if (videoDisliked) videoLiked = false
+                                    }
+                                }) { Text(if (videoDisliked) "Remove dislike" else stringResource(Res.string.touch_youtube_ui_dislike)) }
+                                if (current.channelId.isNotBlank()) TextButton(onClick = {
+                                    runPlayerAction(current, { youtube.setChannelSubscription(current.channelId, !channelSubscribed) }) {
+                                        channelSubscribed = !channelSubscribed
+                                    }
+                                }) { Text(if (channelSubscribed) "Unsubscribe from ${current.channel}" else "${stringResource(Res.string.touch_youtube_ui_subscribe)} ${current.channel}") }
+                                TextButton(onClick = {
+                                    UIPasteboard.generalPasteboard.string = current.watchUrl
+                                    status = "Video link copied."
+                                }) { Text("Copy video link") }
+                                TextButton(onClick = { saved = changeList("saved", saved, current); status = "Updated Saved videos." }) { Text(stringResource(Res.string.touch_media_save)) }
+                                TextButton(onClick = { later = changeList("later", later, current); status = "Updated Watch later." }) { Text(stringResource(Res.string.touch_media_watch_later)) }
+                                TextButton(onClick = { showPlayerPanel = false; requestQuality() }) { Text(stringResource(Res.string.touch_player_toolbar_button_quality)) }
+                                TextButton(onClick = { showPlayerPanel = false; download(current) }) { Text(stringResource(Res.string.touch_media_download)) }
+                                TextButton(onClick = { playerPanelTab = "Comments"; loadPlayerComments(current) }) { Text(stringResource(Res.string.touch_detail_comments_title)) }
+                                TextButton(onClick = { playerPanelTab = "Playlists"; runPlayerAction(current, { playerPanelPlaylists = youtube.library().playlists }) }) { Text(stringResource(Res.string.touch_youtube_ui_save_to_playlist)) }
+                                TextButton(onClick = {
+                                    playerPanelTab = "Info"
+                                    scope.launch { playerMediaInfoLoading = true; playerMediaInfo = runCatching { playerState.controller?.getMediaInfo() }.getOrNull(); playerMediaInfoLoading = false }
+                                }) { Text("Playback info") }
+                                if (accountStore.selected() == null) Text("Sign in to YouTube to like, subscribe or save videos.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
         }
       } else {
         Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
             TextButton(onClick = { showAccounts = true }) {
                 Text(accountStore.selected()?.name ?: "Sign in to YouTube")
             }
-            if (tab in 1..9) TextButton(onClick = { accountRevision++ }) { Text("Refresh") }
+            if (tab in 1..9 || tab == 13) TextButton(onClick = { accountRevision++ }) { Text("Refresh") }
             TextButton(onClick = { showSettings = true }) { Text("Settings") }
         }
         Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
@@ -901,13 +1350,19 @@ private fun IosNuTubePage(profile: Int) {
             items(rows, key = { it.id }) { clip ->
                 Surface(shape = RoundedCornerShape(12.dp), tonalElevation = 1.dp) {
                     Row(
-                        Modifier.fillMaxWidth().clickable { play(clip) }.padding(horizontal = 14.dp, vertical = 12.dp),
+                        Modifier.fillMaxWidth().clickable { play(clip) }.padding(horizontal = 12.dp, vertical = 10.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
+                        if (clip.thumbnailUrl.isNotBlank()) AsyncImage(
+                            model = clip.thumbnailUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(118.dp, 66.dp).clip(RoundedCornerShape(8.dp)),
+                        )
                         Column(Modifier.weight(1f)) {
-                            Text(clip.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                            Text(clip.title, modifier = Modifier.padding(start = 10.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
                             val subtitle = listOf(clip.channel, clip.duration).filter { it.isNotBlank() }.joinToString(" · ")
-                            if (subtitle.isNotBlank()) Text(subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            if (subtitle.isNotBlank()) Text(subtitle, modifier = Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                         }
                         TextButton(onClick = { play(clip) }) { Text("Play") }
                         if (clip.channelId.isNotBlank()) TextButton(onClick = {
@@ -927,7 +1382,7 @@ private fun IosNuTubePage(profile: Int) {
                     }
                 }
             }
-            if (remoteContinuation != null && (tab == 0 || selectedChannel != null || tab in 1..9)) {
+            if (remoteContinuation != null && (tab == 0 || selectedChannel != null || tab in 1..9 || tab == 13)) {
                 item(key = "youtube_continuation") {
                     TextButton(enabled = !resolving, onClick = {
                         val token = remoteContinuation ?: return@TextButton
@@ -938,12 +1393,16 @@ private fun IosNuTubePage(profile: Int) {
                         resolving = true
                         scope.launch {
                             try {
-                                val nextPage = youtube.continuationPage(token)
+                                val nextPage = youtube.continuationPage(
+                                    token,
+                                    requireSignIn = tab in 6..9 || accountStore.selected() != null,
+                                )
                                 if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision && requestTab == tab && requestChannel == selectedChannel?.first) {
                                     if (tab == 0 && selectedChannel == null) {
                                         searchResults = (searchResults + nextPage.videos).distinctBy { it.id }
                                     } else {
-                                        remoteRows = (remoteRows + nextPage.videos).distinctBy { it.id }
+                                        val appended = if (tab == 13) nextPage.videos.filter { it.isShort && !it.isLive } else nextPage.videos
+                                        remoteRows = (remoteRows + appended).distinctBy { it.id }
                                     }
                                     remoteContinuation = nextPage.continuation
                                 }
@@ -1072,6 +1531,7 @@ private fun IosMusicPage(profile: Int) {
     var scrub by remember(profile) { mutableStateOf<Float?>(null) }
     var showAccounts by remember(profile) { mutableStateOf(false) }
     var showMusicSettings by remember(profile) { mutableStateOf(false) }
+    var showNowPlaying by remember(profile) { mutableStateOf(false) }
     var accountRevision by remember(profile) { mutableIntStateOf(0) }
     var musicLoadGeneration by remember(profile) { mutableIntStateOf(0) }
     var remoteLikedIds by remember(profile) { mutableStateOf(emptySet<String>()) }
@@ -1217,6 +1677,7 @@ private fun IosMusicPage(profile: Int) {
         scope.launch {
             try {
                 IosMusicPlayback.play(profile, rows, index, sources)
+                showNowPlaying = true
                 recent = IosMediaStorage.readMusicShelf(profile, "history")
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -1375,6 +1836,7 @@ private fun IosMusicPage(profile: Int) {
                         Text("${musicClock(scrub?.let { (duration * it).toLong() } ?: playback.snapshot.positionMs)} / ${musicClock(duration)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        TextButton(onClick = { showNowPlaying = true }) { Text("Now Playing") }
                         TextButton(onClick = { runPlaybackAction { IosMusicPlayback.previous(sources) } }) { Text("Previous") }
                         TextButton(onClick = { IosMusicPlayback.toggle() }) { Text(if (playback.snapshot.isPlaying) "Pause" else "Play") }
                         TextButton(onClick = { runPlaybackAction { IosMusicPlayback.next(sources) } }) { Text("Next") }
@@ -1727,6 +2189,52 @@ private fun IosMusicPage(profile: Int) {
         confirmButton = { TextButton(onClick = { showMusicSettings = false }) { Text("Done") } },
     )
 
+    if (showNowPlaying && current != null) {
+        val currentTrack = current
+        val isCurrentFavorite = favorites.any { it.id == currentTrack.id } || currentTrack.starred == true ||
+            (currentTrack.uri.startsWith("youtube:") && selectedYoutubeAccount != null && currentTrack.id in remoteLikedIds)
+        IosMusicNowPlayingDialog(
+            profile = profile,
+            track = currentTrack,
+            sources = sources,
+            collections = collections,
+            navidromePlaylists = navidromePlaylists,
+            youtubePlaylists = youtubePlaylists,
+            isFavorite = isCurrentFavorite,
+            onToggleFavorite = {
+                runPlaybackAction {
+                    if (currentTrack.uri.startsWith("youtube:") && selectedYoutubeAccount != null) {
+                        val liked = currentTrack.id in remoteLikedIds || currentTrack.starred == true
+                        youtubeMusic.setLiked(currentTrack.uri, !liked)
+                        remoteLikedIds = if (liked) remoteLikedIds - currentTrack.id else remoteLikedIds + currentTrack.id
+                    } else {
+                        IosMediaStorage.toggleMusicFavorite(profile, currentTrack)
+                        favorites = IosMediaStorage.readMusicShelf(profile, "favorites")
+                    }
+                    revision++
+                }
+            },
+            onAddToCollection = { name ->
+                val updated = (collections[name].orEmpty() + currentTrack).distinctBy { it.id }
+                collections = collections + (name to updated)
+                IosMediaStorage.writeCollections(profile, collections)
+                revision++
+            },
+            onCreateCollection = { name ->
+                collections = collections + (name to listOf(currentTrack))
+                IosMediaStorage.writeCollections(profile, collections)
+                revision++
+            },
+            onAddToNavidromePlaylist = { playlist ->
+                runPlaybackAction { sources.addToPlaylist(playlist.id, currentTrack) }
+            },
+            onAddToYouTubePlaylist = { playlist ->
+                runPlaybackAction { youtubeMusic.addToPlaylist(playlist.id, currentTrack.uri) }
+            },
+            onDismiss = { showNowPlaying = false },
+        )
+    }
+
     serverDialog?.let { selected ->
         var connecting by remember(selected) { mutableStateOf(false) }
         var dialogError by remember(selected) { mutableStateOf<String?>(null) }
@@ -1838,24 +2346,164 @@ private data class IosImportedAudioMetadata(
 )
 
 @OptIn(ExperimentalForeignApi::class)
-private suspend fun loadImportedAudioMetadata(path: String): IosImportedAudioMetadata =
-    suspendCancellableCoroutine { continuation ->
-        val asset = AVURLAsset(uRL = NSURL.fileURLWithPath(path), options = null)
-        asset.loadMetadataForFormat(AVMetadataFormatID3Metadata) { id3Items, _ ->
-            asset.loadMetadataForFormat(AVMetadataFormatiTunesMetadata) { iTunesItems, _ ->
-                if (continuation.isActive) {
-                    val metadataItems = id3Items.orEmpty() + iTunesItems.orEmpty()
-                    fun valueFor(commonKey: String): String? = metadataItems.firstNotNullOfOrNull { item ->
-                        item.stringValue?.trim()?.takeIf { item.commonKey == commonKey && it.isNotEmpty() }
-                    }
-                    continuation.resume(
-                        IosImportedAudioMetadata(
-                            title = valueFor("title"),
-                            artist = valueFor("artist"),
-                            album = valueFor("albumName"),
-                        ),
-                    )
-                }
+private fun loadImportedAudioMetadata(path: String): IosImportedAudioMetadata {
+    val data = runCatching { NSData.dataWithContentsOfFile(path) }.getOrNull()
+        ?: return IosImportedAudioMetadata(null, null, null)
+    val bytes = runCatching { data.bytes?.readBytes(data.length.toInt()) }.getOrNull()
+        ?: return IosImportedAudioMetadata(null, null, null)
+    val id3 = readId3Metadata(bytes)
+    val mp4 = readMp4Metadata(bytes)
+    return IosImportedAudioMetadata(
+        title = id3.title ?: mp4.title,
+        artist = id3.artist ?: mp4.artist,
+        album = id3.album ?: mp4.album,
+    )
+}
+
+private fun readId3Metadata(bytes: ByteArray): IosImportedAudioMetadata {
+    if (bytes.size >= 10 && bytes[0] == 'I'.code.toByte() && bytes[1] == 'D'.code.toByte() && bytes[2] == '3'.code.toByte()) {
+        val version = bytes.u8(3)
+        if (version in 2..4) {
+            val tagEnd = (10L + bytes.syncSafeInt(6)).coerceAtMost(bytes.size.toLong()).toInt()
+            val frameHeaderLength = if (version == 2) 6 else 10
+            val frameIdLength = if (version == 2) 3 else 4
+            var offset = 10
+            if (bytes.u8(5) and 0x40 != 0 && offset + 4 <= tagEnd) {
+                val extensionSize = if (version == 4) bytes.syncSafeInt(offset) else bytes.bigEndianInt(offset)
+                offset = (offset + 4L + extensionSize.coerceAtLeast(0)).coerceAtMost(tagEnd.toLong()).toInt()
             }
+            var title: String? = null
+            var artist: String? = null
+            var album: String? = null
+            while (offset + frameHeaderLength <= tagEnd) {
+                val frameId = bytes.ascii(offset, frameIdLength)
+                if (frameId.all { it == '\u0000' || it == ' ' }) break
+                val frameSize = if (version == 2) bytes.u24(offset + 3)
+                else if (version == 4) bytes.syncSafeInt(offset + 4)
+                else bytes.bigEndianInt(offset + 4)
+                if (frameSize <= 0) break
+                val valueStart = offset + frameHeaderLength
+                val valueEnd = (valueStart.toLong() + frameSize).coerceAtMost(tagEnd.toLong()).toInt()
+                if (valueEnd <= valueStart) break
+                val value = when (frameId) {
+                    "TIT2", "TT2", "TPE1", "TP1", "TALB", "TAL" -> decodeId3Text(bytes, valueStart, valueEnd)
+                    else -> null
+                }
+                when (frameId) {
+                    "TIT2", "TT2" -> if (title == null) title = value
+                    "TPE1", "TP1" -> if (artist == null) artist = value
+                    "TALB", "TAL" -> if (album == null) album = value
+                }
+                offset = valueEnd
+            }
+            if (title != null || artist != null || album != null) return IosImportedAudioMetadata(title, artist, album)
         }
     }
+
+    if (bytes.size >= 128 && bytes.ascii(bytes.size - 128, 3) == "TAG") {
+        val start = bytes.size - 125
+        return IosImportedAudioMetadata(
+            title = bytes.latin1(start, 30),
+            artist = bytes.latin1(start + 30, 30),
+            album = bytes.latin1(start + 60, 30),
+        )
+    }
+    return IosImportedAudioMetadata(null, null, null)
+}
+
+private fun readMp4Metadata(bytes: ByteArray): IosImportedAudioMetadata {
+    var title: String? = null
+    var artist: String? = null
+    var album: String? = null
+
+    fun readItems(start: Int, end: Int, depth: Int) {
+        if (depth > 8) return
+        var offset = start
+        while (offset + 8 <= end) {
+            val size = bytes.bigEndianUnsignedInt(offset)
+            if (size < 8 || size > Int.MAX_VALUE || offset.toLong() + size > end.toLong()) break
+            val itemType = bytes.ascii(offset + 4, 4)
+            val itemEnd = offset + size.toInt()
+            var child = offset + 8
+            while (child + 8 <= itemEnd) {
+                val childSize = bytes.bigEndianUnsignedInt(child)
+                if (childSize < 8 || childSize > Int.MAX_VALUE || child.toLong() + childSize > itemEnd.toLong()) break
+                if (bytes.ascii(child + 4, 4) == "data" && childSize >= 16) {
+                    val value = bytes.copyOfRange(child + 16, child + childSize.toInt())
+                        .decodeToString().trim('\u0000', ' ', '\n', '\r')
+                    if (value.isNotEmpty()) when (itemType) {
+                        "\u00A9nam" -> if (title == null) title = value
+                        "\u00A9ART", "aART" -> if (artist == null) artist = value
+                        "\u00A9alb" -> if (album == null) album = value
+                    }
+                    break
+                }
+                child += childSize.toInt()
+            }
+            offset = itemEnd
+        }
+    }
+
+    fun scan(start: Int, end: Int, depth: Int) {
+        if (depth > 8) return
+        var offset = start
+        while (offset + 8 <= end) {
+            val size = bytes.bigEndianUnsignedInt(offset)
+            if (size < 8 || size > Int.MAX_VALUE || offset.toLong() + size > end.toLong()) break
+            val type = bytes.ascii(offset + 4, 4)
+            val atomEnd = offset + size.toInt()
+            val contentStart = offset + 8 + if (type == "meta") 4 else 0
+            when (type) {
+                "moov", "udta", "meta" -> scan(contentStart.coerceAtMost(atomEnd), atomEnd, depth + 1)
+                "ilst" -> readItems(contentStart.coerceAtMost(atomEnd), atomEnd, depth + 1)
+            }
+            offset = atomEnd
+        }
+    }
+
+    scan(0, bytes.size, 0)
+    return IosImportedAudioMetadata(title, artist, album)
+}
+
+private fun decodeId3Text(bytes: ByteArray, start: Int, end: Int): String? {
+    if (start >= end) return null
+    val encoding = bytes.u8(start)
+    var offset = start + 1
+    val value = when (encoding) {
+        0 -> bytes.latin1(offset, end - offset)
+        1, 2 -> {
+            var littleEndian = encoding == 1
+            if (offset + 1 < end && bytes.u8(offset) == 0xFE && bytes.u8(offset + 1) == 0xFF) {
+                littleEndian = false
+                offset += 2
+            } else if (offset + 1 < end && bytes.u8(offset) == 0xFF && bytes.u8(offset + 1) == 0xFE) {
+                littleEndian = true
+                offset += 2
+            }
+            val chars = mutableListOf<Char>()
+            while (offset + 1 < end) {
+                val first = bytes.u8(offset)
+                val second = bytes.u8(offset + 1)
+                if (first == 0 && second == 0) break
+                chars += if (littleEndian) ((second shl 8) or first).toChar() else ((first shl 8) or second).toChar()
+                offset += 2
+            }
+            chars.joinToString("")
+        }
+        3 -> bytes.copyOfRange(offset, end).decodeToString().substringBefore('\u0000')
+        else -> null
+    }
+    return value?.trim()?.takeIf(String::isNotEmpty)
+}
+
+private fun ByteArray.u8(index: Int): Int = this[index].toInt() and 0xff
+private fun ByteArray.u24(index: Int): Int = (u8(index) shl 16) or (u8(index + 1) shl 8) or u8(index + 2)
+private fun ByteArray.syncSafeInt(index: Int): Int = (u8(index) shl 21) or (u8(index + 1) shl 14) or (u8(index + 2) shl 7) or u8(index + 3)
+private fun ByteArray.bigEndianInt(index: Int): Int = (u8(index) shl 24) or (u8(index + 1) shl 16) or (u8(index + 2) shl 8) or u8(index + 3)
+private fun ByteArray.bigEndianUnsignedInt(index: Int): Long =
+    (u8(index).toLong() shl 24) or (u8(index + 1).toLong() shl 16) or (u8(index + 2).toLong() shl 8) or u8(index + 3).toLong()
+private fun ByteArray.ascii(start: Int, length: Int): String =
+    if (start < 0 || length < 0 || start.toLong() + length > size.toLong()) "" else CharArray(length) { u8(start + it).toChar() }.concatToString()
+private fun ByteArray.latin1(start: Int, length: Int): String? =
+    if (start < 0 || length < 0 || start.toLong() + length > size.toLong()) null else CharArray(length) { u8(start + it).toChar() }
+        .concatToString().trim('\u0000', ' ')

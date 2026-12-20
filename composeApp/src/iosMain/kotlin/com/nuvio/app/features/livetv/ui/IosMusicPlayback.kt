@@ -24,6 +24,9 @@ import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import kotlin.random.Random
+import kotlin.time.Duration.Companion.milliseconds
+import kotlin.time.TimeMark
+import kotlin.time.TimeSource
 
 /** The iOS engine belongs to the app host so Music keeps playing across page navigation. */
 internal object IosMusicPlayback {
@@ -38,6 +41,9 @@ internal object IosMusicPlayback {
         private set
     var shuffle by mutableStateOf(false)
     var repeatMode by mutableIntStateOf(0) // 0 off, 1 all, 2 one
+    private var sleepTimerEndMark: TimeMark? = null
+    var sleepTimerRemainingMs by mutableStateOf<Long?>(null)
+        private set
     val current get() = if (source == null) null else queue.getOrNull(index)
 
     fun restoreQueue(profileId: Int, tracks: List<IosMusicTrack>) {
@@ -91,6 +97,29 @@ internal object IosMusicPlayback {
 
     fun toggle() = state.togglePlayback()
 
+    fun setSleepTimer(minutes: Int?) {
+        if (minutes == null) {
+            sleepTimerEndMark = null
+            sleepTimerRemainingMs = null
+        } else {
+            require(minutes in 1..180)
+            val durationMs = minutes * 60_000L
+            sleepTimerEndMark = TimeSource.Monotonic.markNow() + durationMs.milliseconds
+            sleepTimerRemainingMs = durationMs
+        }
+    }
+
+    fun updateSleepTimer() {
+        val deadline = sleepTimerEndMark ?: return
+        val remaining = (deadline - TimeSource.Monotonic.markNow()).inWholeMilliseconds.coerceAtLeast(0L)
+        sleepTimerRemainingMs = remaining
+        if (remaining == 0L) {
+            sleepTimerEndMark = null
+            sleepTimerRemainingMs = null
+            pause()
+        }
+    }
+
     suspend fun enqueue(profileId: Int, track: IosMusicTrack, sources: IosMusicSources) {
         if (queue.isEmpty() || profile != profileId) {
             play(profileId, listOf(track), 0, sources)
@@ -140,6 +169,7 @@ internal object IosMusicPlayback {
     fun seekTo(positionMs: Long) = state.seekTo(positionMs)
 
     fun stop(preserveSavedQueue: Boolean = true) {
+        setSleepTimer(null)
         if (!preserveSavedQueue) profile?.let { IosMediaStorage.writeMusicShelf(it, "queue", emptyList()) }
         state.controller?.pause()
         state.controller?.clearNowPlayingInfo()
@@ -202,6 +232,12 @@ internal fun IosMusicPlaybackHost() {
             } catch (failure: Exception) {
                 state.error = failure.message ?: "The next track could not be played."
             }
+        }
+    }
+    LaunchedEffect(profile) {
+        while (true) {
+            kotlinx.coroutines.delay(1_000L)
+            IosMusicPlayback.updateSleepTimer()
         }
     }
     DisposableEffect(settings.musicBackgroundPlay) {

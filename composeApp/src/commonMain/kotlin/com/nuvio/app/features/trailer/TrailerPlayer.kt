@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,6 +42,7 @@ internal fun TrailerPlayer(
     onRetry: (() -> Unit)?,
     modifier: Modifier = Modifier,
     title: String = "",
+    resizeMode: PlayerResizeMode = PlayerResizeMode.Fit,
     onExitFullscreen: (() -> Unit)? = null,
     onDoubleTapSeek: ((forward: Boolean) -> Unit)? = null,
     doubleTapSeekSeconds: Int = 10,
@@ -49,11 +51,13 @@ internal fun TrailerPlayer(
     EnterImmersivePlayerMode(keepScreenAwake = error == null && state.playWhenReady && !state.snapshot.isEnded)
     Box(modifier = modifier.background(Color.Black), contentAlignment = Alignment.Center) {
         if (source != null && !isLoading && error == null) {
-            TrailerPlaybackSurface(
-                source = source,
-                state = state,
-                resizeMode = PlayerResizeMode.Fit,
-            )
+            key(state.presentationId) {
+                TrailerPlaybackSurface(
+                    source = source,
+                    state = state,
+                    resizeMode = resizeMode,
+                )
+            }
         }
         when {
             error == null && (isLoading || source != null && state.snapshot.isLoading) -> {

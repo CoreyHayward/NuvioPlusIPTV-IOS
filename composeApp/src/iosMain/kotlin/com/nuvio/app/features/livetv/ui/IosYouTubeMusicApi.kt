@@ -290,6 +290,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                 artist = artist.ifBlank { "YouTube Music" },
                                 albumName = album.takeIf(String::isNotBlank),
                                 duration = duration,
+                                thumbnailUrl = findThumbnailUrl(renderer).orEmpty(),
                                 playlistEntryId = findText(renderer, "playlistSetVideoId").takeIf(String::isNotBlank),
                             )
                             result[track.id] = track
@@ -301,6 +302,24 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         }
         visit(root, 0)
         return result.values.toList()
+    }
+
+    private fun findThumbnailUrl(root: JsonElement): String? {
+        fun visit(value: JsonElement, depth: Int): String? {
+            if (depth > 24) return null
+            return when (value) {
+                is JsonArray -> value.firstNotNullOfOrNull { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val thumbnails = value["thumbnails"] as? JsonArray
+                    val found = thumbnails?.mapNotNull { item ->
+                        (item as? JsonObject)?.get("url")?.let { it as? JsonPrimitive }?.content
+                    }?.lastOrNull()
+                    found ?: value.values.firstNotNullOfOrNull { visit(it, depth + 1) }
+                }
+                else -> null
+            }
+        }
+        return visit(root, 0)
     }
 
     private fun parsePlaylists(root: JsonElement): List<IosYouTubeMusicPlaylist> {

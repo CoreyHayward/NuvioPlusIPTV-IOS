@@ -5,12 +5,20 @@ candidate.
 
 ## Upstream audit
 
-Compared upstream `dev` at `c0c4340e482b06c67d57c7d156d504e2e3c5439e` with upstream
-snapshot `6173a63d1d8d4e0854beb35a0371d99e5bf93be3`. Product changes after the snapshot that
-apply to iOS are included or adapted as follows:
+The fork's `origin/dev` tip `0695878ece42418b4d29c5f9258ac007fe12c309` was merged into this
+candidate by `d3df1a738` before the final media port. The build therefore includes the current fork
+dev baseline as well as the targeted upstream Mobile changes below.
+
+Compared upstream snapshot `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` through the current upstream
+`dev` head `e92fba10fb8b7139cd495e3e8d0584115311cae0`. PR #139 was merged as `5108486f4` and its
+follow-up UI/localization changes are included or adapted as follows:
 
 - `dcc1a9c57` adds real fullscreen NuTube playback and double-tap seeking. The iOS player already
   had its platform-specific landscape fullscreen and seek gestures; those remain available.
+- `42c878b9a` and `0a54486d3` refine optional media pages and the Android phone More menu. iOS keeps
+  the selected navigation design: enabled NuTube/Music follow the saved tab order, and the native
+  tab controller puts overflow after five items in More. Existing settings switches control whether
+  each item appears. Settings stays separate.
 - `ee6361139` persists matched guide logos across launches. The candidate already restores this
   cache and only replaces it after a guide update is stored successfully, preserving the last good
   logos when a broken guide is rejected.
@@ -22,17 +30,15 @@ apply to iOS are included or adapted as follows:
 - `d790d8a72` keeps Android playback alive while crossing the phone/tablet menu breakpoint. iOS
   uses its own root navigation and landscape fullscreen presentation, so this Android breakpoint
   change does not apply directly.
-- `0a54486d3` and `42c878b9a` refine Android's custom phone More menu and optional pages. On iOS,
-  enabled NuTube and Music are native tabs, and SwiftUI's native tab controller supplies More once
-  the bar exceeds its five-item capacity. Existing feature switches govern visibility; Profile/
-  Settings stays outside the tab bar.
 - `3336659fb` avoids opening YouTube's activation link in the YouTube app. iOS presents the link in
   `SFSafariViewController`, keeping device-code polling active in the app.
 - `c0c4340e4` collapses On Demand and add-on copies of a title in Continue Watching and removes the
   hidden copies when the visible card is removed. This shared fix is ported.
-
-The remaining commits in the range only update Android UI strings or test notes, or are merge
-commits for the changes above; they do not add separate iOS product behavior.
+- `e92fba10f` makes the Android Music palette use the app theme, presents Now Playing full screen,
+  and translates the touch media surfaces. iOS Now Playing is already a full-screen Compose dialog
+  and now reads the app Material color scheme. The ported touch-media strings are available in the
+  iOS Compose resource bundles for Arabic, German, Spanish, French, Italian, Dutch, Polish,
+  Portuguese, Russian, and Turkish; other locales use the English fallback.
 
 ## Navigation and NuTube
 
@@ -52,6 +58,59 @@ commits for the changes above; they do not add separate iOS product behavior.
   locks video to landscape and shows seek feedback.
 - Added a download quality picker for available progressive MP4 formats, then starts the selected
   format in the existing Downloads queue.
+- Settings, Live TV, Home, and other NuTube/Music entry points now select the enabled native tab
+  when the native tab controller is present. The full-screen overlay remains a fallback for hosts
+  without native tab navigation. This avoids the old Settings-only modal path.
+
+## PR #139 touch media port
+
+Reviewed [NuvioPlusIPTV-Mobile PR #139](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/pull/139)
+at head `5621438f69dc5baff0561617358339e32232b614`. The PR is an Android `mobile-media` rewrite
+adapted from Nuvio One M under GPL-3.0. The iOS implementation ports its user-facing behavior
+through Compose and the existing MPV player instead of copying Android UI or Media3 code:
+
+- NuTube feed cards now show available video artwork. The player has an Actions panel for rating,
+  subscribing, comments and replies, saving to YouTube playlists, copy-link, local Saved/Watch
+  later, downloads, and available quality choices.
+- Added a Shorts feed with portrait fill playback, vertical swipe navigation, page continuation,
+  and loop-on-end behavior. Live entries are excluded when YouTube marks them as live.
+- Autoplay shows an Up Next card for the final 12 seconds and resolves the next source up to 45
+  seconds ahead. One fresh stream lookup is attempted after a playback error containing HTTP 403,
+  410, or 416, preserving the seek position.
+- Added a playback information panel using MPV's reported video/audio codec, dimensions, frame
+  rate, bit depth, sample rate, channel count, and HDR transfer data. The values come from the
+  active player and exclude signed URLs and account data.
+- Music playback now opens a full-screen Now Playing view with artwork, synced or plain lyrics,
+  queue editing/selection, repeat, shuffle, favorites, local/provider playlist selection, active
+  stream information, a sleep timer, and a YouTube Music video view that returns to the matching
+  song position.
+- Lyrics are fetched from LRCLIB when the Lyrics view opens using the track title and artist, with
+  album and duration when available. Synced lines follow the current playback position.
+
+## iOS adaptations and limits
+
+- The iOS player supports Auto adaptive playback and manual progressive MP4 choices returned by
+  the resolver. HLS-to-file conversion, Android Media3 track selection/codec preferences, decoder
+  identity, and display HDR capability are not exposed by this iOS MPV bridge.
+- Android seek storyboard extraction needs a second video/image pipeline. The iOS player bridge
+  does not expose storyboard frames and the existing iOS seek-thumbnail platform remains disabled;
+  NuTube scrubbing shows time and seek controls without preview images.
+- NuTube supports local Saved and Watch later, account comments/ratings/subscriptions, and saves to
+  returned YouTube playlists. InnerTube is an undocumented web client, so YouTube can reject or
+  change these authenticated operations. Playlist edits can also fail for playlists the account
+  does not own.
+- Media3 notifications, Android media-session/launcher actions, phone/tablet Android layouts, and
+  hardware decoder/HDR diagnostics are Android-only. iOS uses the app-hosted MPV surface and its
+  existing background audio setup.
+- The Music Info panel reports audio codec, sample rate, and channel count when MPV provides them.
+  iOS does not expose the Android equalizer, device output rate, bit-perfect status, or hardware
+  decoder identity through this player bridge.
+- Music video playback uses the iOS MPV YouTube resolver and pauses the audio stream while video
+  plays. There is no separate Android-style Media3 video session or native picture-in-picture
+  implementation in this port.
+- Lyrics requests send the current track title and artist to LRCLIB only when the Lyrics view is
+  selected. Imported local audio stays on device; its title, artist, and album are extracted from
+  ID3/MP4 tags where present, but embedded cover art is not extracted.
 
 ## Music
 
@@ -72,7 +131,7 @@ commits for the changes above; they do not add separate iOS product behavior.
   for playlists the signed-in account owns. New playlists are created as private. Local playlists,
   favorites, listening history, and Navidrome playlist/favorite operations remain available.
 
-## iOS adaptations and limits
+## Existing account, storage, and playback notes
 
 - NuTube/Music tab visibility follows the existing videos/music feature switches. Settings › Menu &
   Features controls visibility and ordering of optional root tabs; the iOS tab controller exposes
@@ -83,11 +142,10 @@ commits for the changes above; they do not add separate iOS product behavior.
 - The YouTube account path uses the same TV device-code flow as Android and reads account data with
   authenticated InnerTube requests. YouTube's web client configuration and response schema are not
   a stable public API, so service changes can require updates.
-- NuTube account feeds, remote subscriptions, playlists, watch-later, and history are read-only;
-  NuTube saved/watch-later actions and video history are stored locally. YouTube Music likes and
-  playlists can be changed through authenticated InnerTube calls when YouTube accepts the request.
-  Saved playlists the account does not own may reject edits. Local favorites and playlists remain
-  available, and Navidrome favorites/playlists are writable through its Subsonic API.
+- NuTube account feeds, remote watch-later, and history are read-only; NuTube saved/watch-later
+  actions and video history are stored locally. YouTube ratings, subscriptions, comments, and
+  playlist writes use authenticated InnerTube calls when YouTube accepts the request. Local Music
+  favorites/playlists and Navidrome favorites/playlists remain writable through their providers.
 - YouTube Music history is read from the account. iOS playback does not submit YouTube's private
   playback-tracking requests, so a song played here may not appear in remote YouTube history; the
   app keeps its own recently played list.

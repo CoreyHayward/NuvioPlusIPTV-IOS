@@ -1,0 +1,8 @@
+<resources>
+    <string name="ios_music_sleep_timer">Sleep timer</string>
+    <string name="ios_music_sleep_timer_running">Sleep · %1$d min</string>
+    <string name="ios_music_sleep_timer_cancel">Cancel timer</string>
+    <string name="ios_music_refresh_stream_info">Refresh stream info</string>
+    <string name="ios_music_stream_info_limit">iOS reports the active stream format. Hardware output rate, equalizer state and bit-perfect status are not exposed by this player.</string>
+    <string name="ios_media_stream_info_limit">iOS reports the active MPV stream format. Hardware decoder identity and display HDR capability are not exposed by this player bridge.</string>
+</resources>
