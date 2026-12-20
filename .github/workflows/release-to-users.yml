@@ -1,9 +1,7 @@
 name: Release to Users
 
-# Publishes the phone app to users from the main branch (what was tested and approved), whichever
-# branch is picked in the Run workflow menu. Unfinished work on dev is never released.
-# The version number is picked automatically: Nuvio Mobile 1.1.0-beta.2 -> 1.1.0-beta.2-iptv.1, .2, ...
-# The app's built-in updater offers each new release.
+# Stable ships main to everyone. Beta is a manually published test of dev
+# with the same application ID and signing config. Private tester APKs stay separate.
 on:
   workflow_dispatch:
     inputs:
@@ -11,6 +9,14 @@ on:
         description: "What changed (leave empty to use RELEASE_NOTES.md)"
         required: false
         type: string
+  workflow_call:
+    inputs:
+      beta:
+        type: boolean
+        required: true
+      notes:
+        type: string
+        required: false
 
 permissions:
   contents: write
@@ -28,45 +34,41 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          ref: main
+          ref: ${{ inputs.beta && 'dev' || 'main' }}
           fetch-depth: 0
 
       - name: Work out the version number
         id: ver
         env:
-          GH_TOKEN: ${{ github.token }}
+          CHANNEL: ${{ inputs.beta && 'beta' || 'stable' }}
         run: |
           BASE=$(sed -nE 's/^[[:space:]]*MARKETING_VERSION[[:space:]]*=[[:space:]]*([^[:space:]#]+).*$/\1/p' iosApp/Configuration/Version.xcconfig | head -1)
-          NUM=$(sed -nE 's/^[[:space:]]*CURRENT_PROJECT_VERSION[[:space:]]*=[[:space:]]*([0-9]+).*$/\1/p' iosApp/Configuration/Version.xcconfig | head -1)
-          if [ -z "$BASE" ] || [ -z "$NUM" ]; then echo "::error::Couldn't read the Nuvio Mobile version"; exit 1; fi
-          # 0.6.12-beta -> 0.6.12-beta-iptv.N, 1.1.0-beta.2 -> 1.1.0-beta.2-iptv.N, 1.0.0 -> 1.0.0-iptv.N
-          PREFIX="$BASE-iptv."
-          LAST=$(gh release list -R "$GITHUB_REPOSITORY" --limit 200 --json tagName -q '.[].tagName' \
-            | grep -F "$PREFIX" | sed "s/^$(printf '%s' "$PREFIX" | sed 's/[.[\*^$/]/\\&/g')//" \
-            | grep -E '^[0-9]+$' | sort -n | tail -1 || true)
-          N=$(( ${LAST:-0} + 1 ))
-          if [ "$N" -gt 99 ]; then echo "::error::Too many releases on one Nuvio Mobile version (max 99)"; exit 1; fi
-          TAG="$PREFIX$N"
-          echo "Nuvio Mobile $BASE -> release $TAG (version code $((NUM * 100 + N)))"
-          echo "tag=$TAG" >> "$GITHUB_OUTPUT"
-          echo "code=$((NUM * 100 + N))" >> "$GITHUB_OUTPUT"
+          python3 .github/scripts/test_update_version.py
+          python3 .github/scripts/update_version.py "$BASE" "$CHANNEL"
+          echo "commit=$(git rev-parse HEAD)" >> "$GITHUB_OUTPUT"
 
       # The release text: what's typed in the "What changed" box, or else RELEASE_NOTES.md from main
       # (its first line becomes "# Nuvio + IPTV Mobile <version>"). Stops before building if the file
       # hasn't changed since the last release, so old notes are never published again.
       - name: Release notes
         env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ steps.ver.outputs.tag }}
+          TAG: ${{ steps.ver.outputs.version }}
           TYPED: ${{ inputs.notes }}
+          CHANNEL: ${{ inputs.beta && 'beta' || 'stable' }}
         run: |
           mkdir -p out
           if [ -n "$(printf '%s' "$TYPED" | tr -d '[:space:]')" ]; then
             printf '%s\n' "$TYPED" > out/release-notes.md
             echo "Using the notes typed in the box."
+          elif [ "$CHANNEL" = beta ]; then
+            if [ -s TEST_NOTES.md ] && python3 .github/test-notes.py build TEST_NOTES.md out/release-notes.md; then
+              touch out/used-test-notes
+            else
+              git log -1 --pretty=%s > out/release-notes.md
+            fi
           else
             if [ ! -s RELEASE_NOTES.md ]; then echo "::error::RELEASE_NOTES.md is missing or empty, and no notes were typed."; exit 1; fi
-            LAST_TAG=$(gh release list -R "$GITHUB_REPOSITORY" --limit 50 --json tagName -q '.[].tagName' | grep -vx downloader | head -1 || true)
+            LAST_TAG=$(git tag --sort=-v:refname | grep -E '^[0-9]+\.[0-9]+\.[0-9]+$' | head -1 || true)
             if [ -n "$LAST_TAG" ] && git rev-parse -q --verify "refs/tags/$LAST_TAG" >/dev/null \
                 && git diff --quiet "$LAST_TAG" HEAD -- RELEASE_NOTES.md; then
               echo "::error::RELEASE_NOTES.md hasn't changed since $LAST_TAG. Update it on main, or type the notes in the box."
@@ -130,7 +132,7 @@ jobs:
 
       - name: Build APK
         env:
-          TAG: ${{ steps.ver.outputs.tag }}
+          TAG: ${{ steps.ver.outputs.version }}
           CODE: ${{ steps.ver.outputs.code }}
           # The app key for cloud sync and the sports files (same as APP_KEY in the Worker).
           LIVETV_APP_KEY: ${{ secrets.LIVETV_APP_KEY }}
@@ -149,7 +151,7 @@ jobs:
 
       - name: Collect APKs
         env:
-          TAG: ${{ steps.ver.outputs.tag }}
+          TAG: ${{ steps.ver.outputs.version }}
         run: |
           mkdir -p out
           for f in $(find androidApp/build/outputs/apk/full/release -name "*.apk"); do
@@ -158,19 +160,55 @@ jobs:
           done
           ls -la out
 
+      # Reuse the published binaries, keeping Stable and Downloader untouched.
+      - name: Prepare compatible return to Stable
+        if: inputs.beta && steps.ver.outputs.return_tag != ''
+        env:
+          STABLE: ${{ steps.ver.outputs.return_tag }}
+          CODE: ${{ steps.ver.outputs.return_code }}
+          BETA: ${{ steps.ver.outputs.version }}
+          NUVIO_RELEASE_STORE_FILE: ${{ runner.temp }}/release.jks
+          NUVIO_RELEASE_STORE_PASSWORD: ${{ secrets.NUVIO_RELEASE_STORE_PASSWORD }}
+          NUVIO_RELEASE_KEY_ALIAS: ${{ secrets.NUVIO_RELEASE_KEY_ALIAS }}
+          NUVIO_RELEASE_KEY_PASSWORD: ${{ secrets.NUVIO_RELEASE_KEY_PASSWORD }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          signer=$(find "$ANDROID_HOME/build-tools" -type f -name apksigner | sort -V | tail -n 1)
+          export BUILD_TOOLS="${signer%/*}"
+          if python3 .github/scripts/stable_return.py; then
+            mv out/returns/* out/
+          else
+            echo "::warning::No verified Stable return available. Users leaving Beta will wait for the next Stable."
+          fi
+
       - name: Publish release
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.ver.outputs.tag }}
-          target_commitish: main
-          name: Nuvio Mobile + IPTV ${{ steps.ver.outputs.tag }}
-          prerelease: true
+          target_commitish: ${{ steps.ver.outputs.commit }}
+          name: Nuvio Mobile + IPTV ${{ steps.ver.outputs.version }}
+          prerelease: ${{ inputs.beta || false }}
+          make_latest: ${{ !inputs.beta }}
           files: |
             out/*.apk
-            out/openvpn2-corresponding-source.tar.gz
+            out/*openvpn2-corresponding-source.tar.gz
           body_path: out/release-notes.md
 
+      # Clear only lines that made it into this public Beta. Newer edits stay on dev.
+      - name: Clear published test notes
+        if: inputs.beta && hashFiles('out/used-test-notes') != ''
+        run: |
+          git fetch --no-tags origin dev
+          git worktree add --detach "$RUNNER_TEMP/notes" origin/dev
+          python3 .github/test-notes.py clear "$RUNNER_TEMP/notes/TEST_NOTES.md" out/release-notes.md
+          cd "$RUNNER_TEMP/notes"
+          if git diff --quiet -- TEST_NOTES.md; then exit 0; fi
+          git -c user.name="github-actions[bot]" -c user.email="41898282+github-actions[bot]@users.noreply.github.com" \
+            commit -m "Clear published Beta notes" -- TEST_NOTES.md
+          git push origin HEAD:dev || echo "::warning::Beta is published. Check TEST_NOTES.md for concurrent edits."
+
       - name: Update the Downloader link
+        if: ${{ !inputs.beta }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
@@ -185,6 +223,7 @@ jobs:
       # Brings the README from dev onto main, so the front page shows the newest one. Only the README
       # changes on main; the app that was just released is untouched.
       - name: Update the README on main
+        if: ${{ !inputs.beta }}
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
