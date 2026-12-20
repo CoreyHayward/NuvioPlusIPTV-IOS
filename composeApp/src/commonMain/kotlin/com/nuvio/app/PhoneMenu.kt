@@ -55,6 +55,7 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.PrefValue
 import com.nuvio.app.features.livetv.data.str
+import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.ui.MediaPages
@@ -118,8 +119,13 @@ internal enum class MenuPage(val id: String, val tab: AppScreenTab?) {
     Settings("settings", AppScreenTab.Settings),
     ;
 
-    /** Pages with an on/off switch of their own (the same synced switch as in their settings). */
-    val canTurnOff: Boolean get() = this == LiveTv || this == Sports || this == NuTube || this == Music
+    val canTurnOff: Boolean get() = this != Home && this != Settings
+
+    /** Hiding these shortcuts must leave their other entry points and background work intact. */
+    val localShortcut: Boolean get() = when (this) {
+        Search, Library, Calendar, Recordings, Downloads -> true
+        else -> false
+    }
 
     companion object {
         fun ofId(id: String): MenuPage? = entries.firstOrNull { it.id == id }
@@ -127,7 +133,11 @@ internal enum class MenuPage(val id: String, val tab: AppScreenTab?) {
     }
 }
 
-internal data class PhoneMenuLayout(val order: List<MenuPage>, val bar: Set<MenuPage>)
+internal data class PhoneMenuLayout(
+    val order: List<MenuPage>,
+    val bar: Set<MenuPage>,
+    val hidden: Set<MenuPage> = emptySet(),
+)
 
 internal object PhoneMenu {
     const val MAX_BAR = 5
@@ -160,11 +170,15 @@ internal object PhoneMenu {
         if (raw.isNullOrBlank()) return defaultLayout
         val order = mutableListOf<MenuPage>()
         val bar = mutableSetOf<MenuPage>()
+        val hidden = mutableSetOf<MenuPage>()
         raw.split(',').forEach { part ->
             val page = MenuPage.ofId(part.substringBefore(':').trim()) ?: return@forEach
             if (page in order) return@forEach
             order += page
-            if (part.substringAfter(':', "bar").trim() == "bar") bar += page
+            when (part.substringAfter(':', "bar").trim()) {
+                "bar" -> bar += page
+                "off" -> if (page.localShortcut) hidden += page
+            }
         }
         // Pages added in a later version go at the end, under More.
         MenuPage.entries.filter { it !in order }.forEach { order += it }
@@ -172,11 +186,17 @@ internal object PhoneMenu {
         order.remove(MenuPage.Home)
         order.add(0, MenuPage.Home)
         bar += MenuPage.Home
-        return PhoneMenuLayout(order, bar)
+        return PhoneMenuLayout(order, bar, hidden)
     }
 
     fun encode(layout: PhoneMenuLayout): String =
-        layout.order.joinToString(",") { it.id + ":" + if (it in layout.bar) "bar" else "more" }
+        layout.order.joinToString(",") { page ->
+            when (page) {
+                in layout.hidden -> "${page.id}:off"
+                in layout.bar -> "${page.id}:bar"
+                else -> "${page.id}:more"
+            }
+        }
 
     /** Bumped on every change, so the Menu & Features list (a lazy list) redraws in the new order. */
     private val changes = androidx.compose.runtime.mutableIntStateOf(0)
@@ -201,11 +221,11 @@ internal object PhoneMenu {
 
     /** The pages that show in the bar, in order, and whether More is needed for the rest. */
     fun barPages(layout: PhoneMenuLayout, visible: Set<MenuPage>): List<MenuPage> =
-        layout.order.filter { it in visible && it in layout.bar }.take(MAX_BAR)
+        layout.order.filter { it in visible && it !in layout.hidden && it in layout.bar }.take(MAX_BAR)
 
     fun morePages(layout: PhoneMenuLayout, visible: Set<MenuPage>): List<MenuPage> {
         val bar = barPages(layout, visible).toSet()
-        return layout.order.filter { it in visible && it !in bar }
+        return layout.order.filter { it in visible && it !in layout.hidden && it !in bar }
     }
 
     /**
@@ -215,17 +235,16 @@ internal object PhoneMenu {
     fun setPlace(page: MenuPage, inBar: Boolean, visible: Set<MenuPage>): MenuPage? {
         if (page == MenuPage.Home) return null
         val l = current()
-        if (inBar == (page in l.bar)) return null
         var bar = if (inBar) l.bar + page else l.bar - page
         var moved: MenuPage? = null
         if (inBar) {
-            val shown = l.order.filter { it in bar && (it in visible || it == page) }
+            val shown = l.order.filter { it in bar && (it in visible || it == page) }.take(MAX_BAR + 1)
             if (shown.size > MAX_BAR) {
                 moved = shown.lastOrNull { it != page && it != MenuPage.Home }
                 if (moved != null) bar = bar - moved
             }
         }
-        save(l.copy(bar = bar))
+        if (bar != l.bar || page in l.hidden) save(l.copy(bar = bar, hidden = l.hidden - page))
         return moved
     }
 
@@ -246,19 +265,31 @@ internal object PhoneMenu {
         return true
     }
 
-    fun isOn(page: MenuPage, liveTvOn: Boolean, sportsOn: Boolean, videosOn: Boolean, musicOn: Boolean): Boolean =
+    fun isOn(page: MenuPage, layout: PhoneMenuLayout, live: LiveTvSettings, sportsOn: Boolean): Boolean =
         when (page) {
-            MenuPage.LiveTv -> liveTvOn
+            MenuPage.LiveTv -> live.showInSidebar
             MenuPage.Sports -> sportsOn
-            MenuPage.NuTube -> videosOn
-            MenuPage.Music -> musicOn
-            else -> true
+            MenuPage.OnDemand -> live.onDemandEnabled
+            MenuPage.NuTube -> live.videosEnabled
+            MenuPage.Music -> live.musicEnabled
+            else -> page !in layout.hidden
         }
 
-    fun setOn(page: MenuPage, on: Boolean) {
+    fun turnOff(page: MenuPage) {
+        if (!page.canTurnOff) return
+        if (page.localShortcut) {
+            val layout = current()
+            save(layout.copy(bar = layout.bar - page, hidden = layout.hidden + page))
+        } else {
+            setFeatureEnabled(page, false)
+        }
+    }
+
+    fun setFeatureEnabled(page: MenuPage, on: Boolean) {
         when (page) {
             MenuPage.LiveTv -> LiveTvPreferences.updateSettings { it.copy(showInSidebar = on) }
             MenuPage.Sports -> SportsRepository.updateSettings { it.copy(showInSidebar = on) }
+            MenuPage.OnDemand -> LiveTvPreferences.updateSettings { it.copy(onDemandEnabled = on) }
             MenuPage.NuTube -> LiveTvPreferences.updateSettings { it.copy(videosEnabled = on) }
             MenuPage.Music -> LiveTvPreferences.updateSettings { it.copy(musicEnabled = on) }
             else -> Unit
@@ -469,7 +500,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.PhoneMenuRow(
     val visible = rememberVisibleMenuPages()
     val movedText = stringResource(Res.string.phone_menu_moved)
     val labels = MenuPage.entries.associateWith { it.label() }
-    val on = PhoneMenu.isOn(page, live.showInSidebar, sports.showInSidebar, live.videosEnabled, live.musicEnabled)
+    val on = PhoneMenu.isOn(page, layout, live, sports.showInSidebar)
     val inBar = page in layout.bar
     NuvioReorderableItem(key = PhoneMenu.rowKey(page), enabled = page != MenuPage.Home) { handle, dragging ->
         Column(modifier = Modifier.settingsCardSegment(isFirst = isFirst, isLast = isLast, isLifted = dragging)) {
@@ -495,18 +526,18 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.PhoneMenuRow(
                 if (page != MenuPage.Home) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         PlaceChip(stringResource(Res.string.phone_menu_bar), selected = on && inBar) {
-                            if (!on) PhoneMenu.setOn(page, true)
+                            if (!on) PhoneMenu.setFeatureEnabled(page, true)
                             PhoneMenu.setPlace(page, true, visible + page)?.let { moved ->
                                 NuvioToastController.show(movedText.replace("%1\$s", labels.getValue(moved)))
                             }
                         }
                         PlaceChip(stringResource(Res.string.phone_menu_more), selected = on && !inBar) {
-                            if (!on) PhoneMenu.setOn(page, true)
+                            if (!on) PhoneMenu.setFeatureEnabled(page, true)
                             PhoneMenu.setPlace(page, false, visible)
                         }
                         if (page.canTurnOff) {
                             PlaceChip(stringResource(Res.string.phone_menu_off), selected = !on) {
-                                PhoneMenu.setOn(page, false)
+                                PhoneMenu.turnOff(page)
                             }
                         }
                     }

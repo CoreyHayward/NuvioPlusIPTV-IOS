@@ -97,10 +97,6 @@ internal fun MainTabsDestination(
         val sportsSettings by remember { SportsRepository.settings }.collectAsStateWithLifecycle()
         val showSportsTab = sportsSettings.showInSidebar && !useNativeNavigation
         val sportsLabel = stringResource(Res.string.livetv_sports)
-        LaunchedEffect(rootRouteActive, selectedTab, showSportsTab, showLiveTvTab) {
-            val availableTab = sportsNavigationFallback(selectedTab, showSportsTab, showLiveTvTab)
-            if (rootRouteActive && availableTab != selectedTab) onTabSelected(availableTab)
-        }
         // Settings › Menu & Features: the pages the person put in the bar, then More for the rest.
         // iPhone's own (native) tab bar keeps the fixed tabs below.
         val useMenu = PhoneMenu.supported && !useNativeNavigation
@@ -129,8 +125,14 @@ internal fun MainTabsDestination(
             if (page != MenuPage.NuTube && page != MenuPage.Music) MediaPages.close()
             if (tab != null) onTabSelected(tab) else tabActions.onOpenMenuPage(page)
         }
-        LaunchedEffect(rootRouteActive, selectedTab, showMore, useMenu) {
-            if (rootRouteActive && selectedTab == AppScreenTab.More && (!useMenu || !showMore)) onTabSelected(AppScreenTab.Home)
+        val availableTab = when {
+            selectedTab == AppScreenTab.More && (!useMenu || !showMore) -> AppScreenTab.Home
+            useMenu && selectedMenuPage in menuLayout.hidden -> AppScreenTab.Home
+            useMenu && selectedTab == AppScreenTab.LiveTv && !showLiveTvTab -> AppScreenTab.Home
+            else -> sportsNavigationFallback(selectedTab, showSportsTab, showLiveTvTab)
+        }
+        LaunchedEffect(rootRouteActive, selectedTab, availableTab) {
+            if (rootRouteActive && availableTab != selectedTab) onTabSelected(availableTab)
         }
         val menuItems = barPages.map { page ->
             if (page == MenuPage.Settings) {
