@@ -8,17 +8,14 @@
 
 package com.nuvio.mobilemedia
 
-import android.content.Context
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -58,8 +55,6 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
     var playing by remember { mutableStateOf<YtPlayable?>(null) }
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
-    val list = rememberLazyGridState()
-    val scope = rememberCoroutineScope()
     var previousAccount by remember { mutableStateOf<List<YtAccount>?>(null) }
     LaunchedEffect(account.checked, account.accounts) {
         if (account.checked) {
@@ -78,20 +73,26 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
     }
     fun choose(it: YtItem, items: List<YtItem>) {
         feed.activate(it, items, ::play)
-        if (it.kind != YtKind.VIDEO) scope.launch { list.scrollToItem(0) }
     }
     fun search(text: String) {
         query = text.trim()
         searching = false
         focus.clearFocus()
         if (query.isNotEmpty()) feed.search(query)
-        scope.launch { list.scrollToItem(0) }
     }
     LaunchedEffect(feed, resume) {
         if (resume != null) {
             val card = videoCard(resume, "NuTube", null)
             choose(card, listOf(card))
         }
+    }
+    val feedScroll = androidx.compose.runtime.saveable.rememberSaveableStateHolder()
+    // The tab picked in the page's tab row.
+    LaunchedEffect(ui.videoTab) {
+        val tab = ui.videoTab ?: return@LaunchedEffect
+        searching = false
+        query = ""
+        if (tab != state.tab || feed.canGoBack) feed.selectTab(tab)
     }
     val video = playing
     // The page heading and tabs step aside while a video plays.
@@ -111,14 +112,6 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
     if (YouTubeSettings.showClock(app) && LocalConfiguration.current.screenWidthDp >= 600) {
         AndroidClock()
     }
-    // The tab picked in the page's tab row.
-    LaunchedEffect(ui.videoTab) {
-        val tab = ui.videoTab ?: return@LaunchedEffect
-        searching = false
-        query = ""
-        if (tab != state.tab || feed.canGoBack) feed.selectTab(tab)
-        list.scrollToItem(0)
-    }
     when (panel) {
         "Account" -> Accounts(accounts, "NuTube")
         "Settings" -> VideoOptions(feed)
@@ -129,57 +122,32 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
             }
             if (searching) Strip { suggestions.forEach { Choice(it) { search(it) } } }
             if (resolving != null || state.loading || state.loadingMore) LinearProgressIndicator(Modifier.fillMaxWidth())
-            val count = videoColumns(LocalConfiguration.current.screenWidthDp, YouTubeSettings.posterColumns(app))
-            val across: androidx.compose.foundation.lazy.grid.LazyGridItemSpanScope.() -> GridItemSpan =
-                { GridItemSpan(maxLineSpan) }
-            LazyVerticalGrid(columns = GridCells.Fixed(count), state = list,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                item(span = across) { Column {
-                    if (feed.canGoBack) Choice("Back") { feed.back() }
-                    state.subTitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-                    (error ?: state.error)?.let { Text(it) }
-                    if (!account.signedIn && state.tab.needsSignIn) Choice("Sign in") { panel = "Account" }
-                    if (state.tab == YtTab.HOME) {
-                        Strip {
-                            YouTubeSettings.pinnedPlaylists(app).forEach { (id, title) ->
-                                Choice(title) { feed.openPlaylistById(id, title) }
-                            }
-                        }
+            val compact = LocalConfiguration.current.screenWidthDp < 600
+            val previews = YouTubeSettings.videoPreviews(app) && menu == null && !searching && resolving == null
+            if (feed.canGoBack) Choice("Back") { feed.back() }
+            state.subTitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+            (error ?: state.error)?.let { Text(it) }
+            if (!account.signedIn && state.tab.needsSignIn) Choice("Sign in") { panel = "Account" }
+            if (state.tab == YtTab.HOME && state.subTitle == null) Strip {
+                YouTubeSettings.pinnedPlaylists(app).forEach { (id, title) ->
+                    Choice(title) { feed.openPlaylistById(id, title) }
+                }
+            }
+            CompositionLocalProvider(LocalVideoMenu provides feed::openMenu) {
+                feedScroll.SaveableStateProvider("feed") { key(state.tab, state.subTitle) {
+                    when {
+                        state.isEmpty && !state.loading && state.error == null ->
+                            Text(androidx.compose.ui.res.stringResource(R.string.touch_youtube_empty_nothing))
+                        state.tab == YtTab.CHANNELS && state.subTitle == null && state.grid.isNotEmpty() ->
+                            ChannelsList(state, feed, split = !compact, onItem = ::choose)
+                        state.grid.isNotEmpty() && compact -> FeedGrid(
+                            state, previews, feed::feedPreview, { choose(it, state.grid) }, feed::loadMore)
+                        state.grid.isNotEmpty() -> FeedGridClassic(
+                            state, { choose(it, state.grid) }, feed::loadMore)
+                        compact -> FeedRows(state, previews, feed::feedPreview, ::choose, feed::loadMoreRow)
+                        else -> FeedRowsClassic(state, ::choose, feed::loadMoreRow)
                     }
                 } }
-                fun LazyGridScope.cards(group: List<YtItem>) {
-                    items(group) { item ->
-                        val progress = remember(item.videoId, item.percentWatched) {
-                            maxOf(item.percentWatched, YouTubeProgress.localPercent(app, item.videoId))
-                        }
-                        val detail = listOfNotNull(item.author, item.meta, item.badge,
-                            progress.takeIf { it > 0 }?.let { "$it% watched" }).joinToString(" · ")
-                        // A big picture, then the title and channel, with ⋮ for the video's menu.
-                        Column(Modifier.fillMaxWidth().padding(bottom = 14.dp).clickable { choose(item, group) }) {
-                            AsyncImage(item.thumbnail, null, Modifier.fillMaxWidth().aspectRatio(16f / 9)
-                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-                            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.Top) {
-                                Column(Modifier.weight(1f)) {
-                                    Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                    if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall,
-                                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                                }
-                                IconButton(onClick = { feed.openMenu(item) }, modifier = Modifier.size(32.dp)) {
-                                    Icon(MediaIcons.More, androidx.compose.ui.res.stringResource(R.string.media_more_options),
-                                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
-                                }
-                            }
-                        }
-                    }
-                }
-                cards(state.grid)
-                state.rows.forEachIndexed { index, row ->
-                    item(span = across) { Text(row.title, style = MaterialTheme.typography.titleMedium) }
-                    cards(row.items)
-                    if (row.canLoadMore) item(span = across) { Choice("More from ${row.title}") { feed.loadMoreRow(index) } }
-                }
-                if (state.canLoadMore) item(span = across) { Choice("Load more") { feed.loadMore() } }
             }
         }
     }

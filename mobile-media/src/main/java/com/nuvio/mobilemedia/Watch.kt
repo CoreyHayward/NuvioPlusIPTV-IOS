@@ -56,6 +56,11 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
     var page by remember { mutableStateOf("Details") }
     var waiting by remember { mutableStateOf(false) }
     var active by remember { mutableStateOf(true) }
+    var showPanel by remember { mutableStateOf(false) }
+    var looping by remember { mutableStateOf(false) }
+    var controls by remember { mutableStateOf(true) }
+    var remaining by remember { mutableLongStateOf(0L) }
+    val autoplay = !video.isLive && YouTubeSettings.autoplayNext(context)
     val player = remember {
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
@@ -77,6 +82,11 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         if (previous) feed.playPrevious(video.videoId, ::playNext, none)
         else feed.playNext(video.videoId, ::playNext, none)
     }
+    fun toggleLoop() {
+        looping = !looping
+        player.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        if (looping) remaining = 0L
+    }
     DisposableEffect(player) {
         val observer = LifecycleEventObserver { _, e ->
             if (e == Lifecycle.Event.ON_PAUSE) { player.pause(); record() }
@@ -93,7 +103,7 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED) {
                     record()
-                    if (YouTubeSettings.autoplayNext(context)) advance(false)
+                    if (autoplay && !looping) advance(false)
                 }
             }
             override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
@@ -115,7 +125,6 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         player.prepare()
         player.play()
         details.load(video.videoId)
-        feed.prepareNext(video.videoId)
         onDispose {
             active = false
             record()
@@ -131,6 +140,10 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         while (true) {
             delay(400)
             if (player.isPlaying) {
+                if (autoplay && player.repeatMode == Player.REPEAT_MODE_OFF) {
+                    remaining = autoplayRemaining(player.duration, player.currentPosition)
+                    if (remaining > 0L) feed.prepareNext(video.videoId)
+                } else remaining = 0L
                 sponsor?.onPosition(player.currentPosition) { player.seekTo(it) }
                 if (++tick % 25 == 0) record()
             }
@@ -158,6 +171,9 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         Box(mod) {
             AndroidView(factory = { PlayerView(it).apply {
                 setShowSubtitleButton(true)
+                setControllerVisibilityListener(PlayerView.ControllerVisibilityListener {
+                    controls = it == android.view.View.VISIBLE
+                })
                 setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                 setFullscreenButtonClickListener { full = !full }
                 val view = this
@@ -181,24 +197,48 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
                 modifier = Modifier.align(if (skipped > 0) Alignment.CenterEnd else Alignment.CenterStart).padding(24.dp)
                     .background(Color.Black.copy(alpha = .55f), androidx.compose.foundation.shape.RoundedCornerShape(50))
                     .padding(horizontal = 14.dp, vertical = 8.dp))
+            if (!waiting && !controls) NextVideoCard(upNext, remaining) { advance(false) }
+            if (controls && full) {
+                Row(
+                    Modifier.align(Alignment.TopStart).statusBarsPadding()
+                        .horizontalScroll(rememberScrollState()).padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Choice("NuTube") { showPanel = true }
+                    Choice("Previous") { advance(true) }
+                    Choice("Next") { advance(false) }
+                    Choice("Repeat", looping) { toggleLoop() }
+                    if (state.info?.liveChatKey != null) Choice("Live chat", page == "Live chat") {
+                        if (page == "Live chat") {
+                            details.stopChat()
+                            page = "Details"
+                        } else {
+                            details.startChat()
+                            page = "Live chat"
+                        }
+                    }
+                }
+            }
             TranslatedLines(player, video.videoId, captionLanguage)
             if (full && page == "Live chat") LiveChatOverlay(chat)
             prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterEnd)) { Text("Skip $it") } }
             if (error) Button({ player.prepare(); player.play(); error = false }, Modifier.align(Alignment.Center)) { Text("Retry") }
         }
     }
-    if (full) Dialog({ full = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    if (full) Dialog({ if (showPanel) showPanel = false else full = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         FullScreenWindow()
         surface(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
+        if (showPanel) YouTubePlayerPanel(video.videoId, details, player) { showPanel = false }
     } else surface(Modifier.fillMaxWidth().heightIn(
         max = (LocalConfiguration.current.screenHeightDp.dp * 0.32f).coerceAtMost(245.dp)
     ).aspectRatio(16f / 9))
     Strip {
         Choice("Close video") { close() }
         Choice("Full screen") { full = true }
+        Choice("More & quality") { showPanel = true }
         Choice("Previous") { advance(true) }
         Choice("Next") { advance(false) }
-        Choice("Repeat") { player.repeatMode = if (player.repeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE }
+        Choice("Repeat", looping) { toggleLoop() }
     }
     val info = state.info
     Strip {
@@ -265,6 +305,10 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
             }
             "Live chat" -> items(chat.asReversed()) { line -> ChatMessage(line) }
         }
+    }
+    if (!full && showPanel) Dialog({ showPanel = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        YouTubePlayerPanel(video.videoId, details, player) { showPanel = false }
     }
 }
 

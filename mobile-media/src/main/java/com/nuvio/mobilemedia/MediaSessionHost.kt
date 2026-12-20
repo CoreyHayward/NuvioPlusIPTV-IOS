@@ -191,7 +191,9 @@ object MobileMedia {
                 val accounts = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
                 LaunchedEffect(accounts) { accounts.refresh() }
                 if (video) Videos(owner, accounts, download, save, resume, ui)
-                else Music(owner, accounts, ui)
+                else CompositionLocalProvider(androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner provides owner) {
+                    Music(owner, accounts, ui)
+                }
             }
         }
     }

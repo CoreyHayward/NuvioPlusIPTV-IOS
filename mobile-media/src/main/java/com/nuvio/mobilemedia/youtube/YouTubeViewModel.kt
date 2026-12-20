@@ -1179,6 +1179,13 @@ class YouTubeViewModel(
 
     suspend fun previewVideo(item: YtItem): YtPlayable? = lookup(item).await().getOrNull()
 
+    /** Dispose an offscreen preview without cancelling a tap that shares its lookup. */
+    internal suspend fun feedPreview(item: YtItem): YtPlayable? = try {
+        previewVideo(item)
+    } finally {
+        cancelPreview(item)
+    }
+
     /**
      * Starts looking up [item]'s stream while its card is highlighted, so pressing OK is instant.
      * Waits a moment first so scrolling past cards doesn't fire a request for each one, and drops

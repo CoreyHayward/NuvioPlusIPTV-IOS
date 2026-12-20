@@ -77,6 +77,7 @@ data class MusicRelatedArtist(
  */
 data class MusicCuration(
     val quickPicks: List<Song> = emptyList(),
+    val musicVideos: List<Song> = emptyList(),
     val dailyMixes: List<MusicCuratedMix> = emptyList(),
     val onRepeat: List<Song> = emptyList(),
     val forgotten: List<Song> = emptyList(),
@@ -88,7 +89,7 @@ data class MusicCuration(
     val fingerprint: String = ""
 ) {
     val isEmpty: Boolean
-        get() = quickPicks.isEmpty() && dailyMixes.isEmpty() && onRepeat.isEmpty() &&
+        get() = quickPicks.isEmpty() && musicVideos.isEmpty() && dailyMixes.isEmpty() && onRepeat.isEmpty() &&
             forgotten.isEmpty() && because.isEmpty() && discoverWeekly == null &&
             releaseRadar.isEmpty() && fansAlsoLike.isEmpty()
 }
@@ -373,7 +374,10 @@ internal object MusicCurator {
             }
             radioJobs.mapValues { it.value.await() } to overviewJobs.awaitAll().filterNotNull()
         }
-        fun radioOf(seed: Song) = radios[seed.videoId].orEmpty()
+        // Use the same radio responses for the mobile video shelf, without more requests.
+        val musicVideos = radios.values.asSequence().flatten().filter { it.isVideo && it.isUsable() }
+            .distinctBy { it.videoId }.take(24).toList()
+        fun radioOf(seed: Song) = radios[seed.videoId].orEmpty().filterNot { it.isVideo }
         val known = taste.weightOf.filterValues { it >= 1.0 }.keys
         val used = HashSet<String>()
 
@@ -509,6 +513,7 @@ internal object MusicCurator {
 
         MusicCuration(
             quickPicks = quickPicks,
+            musicVideos = musicVideos,
             dailyMixes = dailyMixes,
             onRepeat = onRepeat,
             forgotten = forgotten,
@@ -557,6 +562,7 @@ internal object MusicCurator {
     private data class CachedCuration(
         val version: Int = 1,
         val quickPicks: List<StoredSong> = emptyList(),
+        val musicVideos: List<StoredSong> = emptyList(),
         val dailyMixes: List<CachedMix> = emptyList(),
         val onRepeat: List<StoredSong> = emptyList(),
         val forgotten: List<StoredSong> = emptyList(),
@@ -610,6 +616,7 @@ internal object MusicCurator {
         if (cached.version != 1) return null
         MusicCuration(
             quickPicks = cached.quickPicks.map { it.toSong() },
+            musicVideos = cached.musicVideos.map { it.toSong() },
             dailyMixes = cached.dailyMixes.map { it.toMix() },
             onRepeat = cached.onRepeat.map { it.toSong() },
             forgotten = cached.forgotten.map { it.toSong() },
@@ -633,6 +640,7 @@ internal object MusicCurator {
     fun save(context: Context, curation: MusicCuration) = runCatching {
         val cached = CachedCuration(
             quickPicks = curation.quickPicks.map { it.toCache() },
+            musicVideos = curation.musicVideos.map { it.toCache() },
             dailyMixes = curation.dailyMixes.map { it.toCache() },
             onRepeat = curation.onRepeat.map { it.toCache() },
             forgotten = curation.forgotten.map { it.toCache() },

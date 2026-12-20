@@ -100,8 +100,10 @@ class MusicPartyService : Service() {
         )
         .build()
 
-    private fun openAppIntent(): PendingIntent {
-        val intent = requireNotNull(packageManager.getLaunchIntentForPackage(packageName)).apply {
+    private fun openAppIntent(): PendingIntent? {
+        // The launcher alias may be unavailable. Keep notification controls and playback working.
+        val intent = packageManager.getLaunchIntentForPackage(packageName) ?: return null
+        intent.apply {
             flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
         }
         return PendingIntent.getActivity(

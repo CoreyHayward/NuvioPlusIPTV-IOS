@@ -18,6 +18,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
@@ -70,6 +71,10 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         val isBuffering: Boolean = false,
         /** Where the current stream came from: YouTube, an addon name, WebDAV, Navidrome, a download. */
         val playbackSource: String? = null,
+        val audioCodec: String? = null,
+        val audioSampleRateHz: Int? = null,
+        val audioChannelCount: Int? = null,
+        val audioBitrate: Int? = null,
         val positionMs: Long = 0L,
         val durationMs: Long = 0L,
         val repeatMode: RepeatMode = RepeatMode.OFF,
@@ -369,6 +374,26 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         playCurrent()
     }
 
+    /** Select a video queue entry without also resolving its audio stream (Nuvio One M). */
+    internal fun selectPaused(index: Int) {
+        val song = _state.value.queue.getOrNull(index) ?: return
+        pause()
+        videoJob?.cancel()
+        resolvedVideoSong = null
+        videoPreparedFor = null
+        // A return to audio must not seek in the previous track.
+        player?.clearMediaItems()
+        _state.update {
+            it.copy(
+                index = index, song = song, positionMs = 0L, durationMs = song.durationMillis(),
+                error = null, videoAvailable = false, videoLoading = false, videoSong = null,
+                playbackSource = null, audioCodec = null, audioSampleRateHz = null,
+                audioChannelCount = null, audioBitrate = null
+            )
+        }
+        persistQueue()
+    }
+
     /** Maps a moment in [videoId] back to the current audio track for a seamless switch. */
     fun audioPositionForVideo(videoId: String, videoPositionMs: Long): Long {
         val audio = _state.value.song ?: return videoPositionMs.coerceAtLeast(0L)
@@ -652,6 +677,10 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             _state.update {
                 it.copy(
                     song = song,
+                    audioCodec = null,
+                    audioSampleRateHz = null,
+                    audioChannelCount = null,
+                    audioBitrate = null,
                     isBuffering = true,
                     isPlaying = false,
                     playbackSource = sourceLabel(song),
@@ -877,6 +906,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     private val playerListener = object : Player.Listener {
+        override fun onTracksChanged(tracks: Tracks) = updateSignalPath(tracks)
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             when (playbackState) {
                 Player.STATE_BUFFERING -> _state.update { it.copy(isBuffering = true) }
@@ -999,6 +1030,32 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 }
                 else -> super.onMediaButtonEvent(session, controller, intent)
             }
+        }
+    }
+
+    // Signal path for the mobile Now Playing panel, adapted from Nuvio One M 4039fe24.
+    fun refreshSignalPath() {
+        player?.currentTracks?.let(::updateSignalPath)
+    }
+
+    private fun updateSignalPath(tracks: Tracks) {
+        val format = tracks.groups
+            .asSequence()
+            .filter { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
+            .flatMap { group ->
+                (0 until group.length).asSequence()
+                    .filter(group::isTrackSelected)
+                    .map(group::getTrackFormat)
+            }
+            .firstOrNull()
+        _state.update {
+            it.copy(
+                audioCodec = format?.codecs?.substringBefore(',')?.takeIf(String::isNotBlank)
+                    ?: format?.sampleMimeType?.substringAfter('/')?.takeIf(String::isNotBlank),
+                audioSampleRateHz = format?.sampleRate?.takeIf { rate -> rate > 0 },
+                audioChannelCount = format?.channelCount?.takeIf { channels -> channels > 0 },
+                audioBitrate = format?.bitrate?.takeIf { bitrate -> bitrate > 0 },
+            )
         }
     }
 
