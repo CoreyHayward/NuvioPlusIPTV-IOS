@@ -410,7 +410,7 @@ private object IosBackgroundDownloads : NSObject(), NSURLSessionDownloadDelegate
 
         isPreparing = true
         backgroundSession().getAllTasksWithCompletionHandler { tasks ->
-            tasks.filterIsInstance<NSURLSessionDownloadTask>().forEach { task ->
+            tasks.orEmpty().filterIsInstance<NSURLSessionDownloadTask>().forEach { task ->
                 val downloadId = task.taskDescription?.trim().orEmpty()
                 if (downloadId.isBlank()) return@forEach
                 if (task.state == NSURLSessionTaskStateCanceling) {
