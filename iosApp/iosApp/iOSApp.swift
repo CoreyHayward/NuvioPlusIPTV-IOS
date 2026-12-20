@@ -5,6 +5,9 @@ import os
 final class ProcessMemory: NSObject, AppHeadroomProvider {
     static let shared = ProcessMemory()
     private var timer: Timer?
+    private let smallDevice = AppMemoryBridge.shared.smallDevice
+    private var nextTrim: TimeInterval = 0
+    private static let historyQueue = DispatchQueue(label: "Nuvio.memoryHistory", qos: .utility)
     private var low = false
     private var playing = false
     private var warningUntil: TimeInterval = 0
@@ -16,13 +19,20 @@ final class ProcessMemory: NSObject, AppHeadroomProvider {
         NotificationCenter.default.addObserver(self, selector: #selector(memoryWarning(_:)),
                                                name: UIApplication.didReceiveMemoryWarningNotification, object: nil)
         sample()
-        let timer = Timer(timeInterval: 2, repeats: true) { _ in ProcessMemory.shared.sample() }
+        if timer == nil { schedule(interval: 2) }
+    }
+
+    private func schedule(interval: TimeInterval) {
+        guard timer?.timeInterval != interval else { return }
+        timer?.invalidate()
+        let timer = Timer(timeInterval: interval, repeats: true) { _ in ProcessMemory.shared.sample() }
         RunLoop.main.add(timer, forMode: .common)
         self.timer = timer
     }
 
     @objc private func memoryWarning(_ notification: Notification) {
         warningUntil = ProcessInfo.processInfo.systemUptime + 30
+        if smallDevice { schedule(interval: 0.5) }
         low = true
         record("warning")
         AppMemoryBridge.shared.warning()
@@ -31,8 +41,16 @@ final class ProcessMemory: NSObject, AppHeadroomProvider {
     private func sample() {
         let now = ProcessInfo.processInfo.systemUptime
         // Hysteresis avoids repeatedly evicting caches near the threshold.
-        let constrained = now < warningUntil || availableBytes() < (low ? 768 : 512) * 1024 * 1024
+        let available = availableBytes()
+        let constrained = now < warningUntil || available < (low ? 768 : 512) * 1024 * 1024
         let active = AppMemoryBridge.shared.sample(low: constrained)
+        if smallDevice {
+            schedule(interval: constrained || active ? 0.5 : 2)
+            if constrained && now >= nextTrim {
+                AppMemoryBridge.shared.trimForPressure(critical: available < 256 * 1024 * 1024)
+                nextTrim = now + 5
+            }
+        }
         if now >= nextLog || low != constrained || playing != active {
             record(active ? "playback" : "browse")
             nextLog = now + (active || constrained ? 4 : 15)
@@ -43,7 +61,9 @@ final class ProcessMemory: NSObject, AppHeadroomProvider {
 
     // No URLs, account information, titles or subtitle text in diagnostics.
     func record(_ event: String) {
-        #if DEBUG
+        #if !DEBUG
+        guard smallDevice else { return }
+        #endif
         var info = task_vm_info_data_t()
         var count = mach_msg_type_number_t(MemoryLayout<task_vm_info_data_t>.size / MemoryLayout<integer_t>.size)
         let capacity = Int(count)
@@ -55,8 +75,23 @@ final class ProcessMemory: NSObject, AppHeadroomProvider {
         let used = result == KERN_SUCCESS ? Int64(info.phys_footprint / 1048576) : -1
         let heap = AppMemoryBridge.shared.lastHeapBytes()
         let line = "NuvioMemory \(event) footprintMiB=\(used) availableMiB=\(availableBytes() / 1048576) lastKotlinHeapBytes=\(heap)"
+        #if DEBUG
         os_log("%{public}@", log: .default, type: .default, line)
         #endif
+        guard smallDevice else { return }
+        let entry = "\(Int(Date().timeIntervalSince1970)) \(line)"
+        Self.historyQueue.async {
+            let defaults = UserDefaults.standard
+            let key = "NuvioMemoryHistory"
+            var history = defaults.stringArray(forKey: key) ?? []
+            history.append(entry)
+            defaults.set(Array(history.suffix(48)), forKey: key)
+        }
+    }
+
+    func trimAfterTabChange() {
+        guard smallDevice && low else { return }
+        AppMemoryBridge.shared.trimForPressure(critical: false)
     }
 
     func availableBytes() -> Int64 {

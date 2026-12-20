@@ -117,7 +117,8 @@ object HomeRepository {
             var firstErrorMessage: String? = null
             var batchIndex = 0
 
-            prioritizedRequests.chunked(HOME_CATALOG_FETCH_BATCH_SIZE).forEach { batch ->
+            val batchSize = if (com.nuvio.app.isLowMemoryIosDevice) 2 else HOME_CATALOG_FETCH_BATCH_SIZE
+            prioritizedRequests.chunked(batchSize).forEach { batch ->
                 com.nuvio.app.core.concurrent.PlaybackMemory.awaitBackgroundSlot()
                 if (activeRequestKey != requestKey) return@launch
                 val results = batch.map { request ->

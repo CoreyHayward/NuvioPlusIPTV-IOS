@@ -2,6 +2,9 @@ package com.nuvio.app.features.home.components
 
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.collectAsState
+import com.nuvio.app.core.concurrent.PlaybackMemory
+import com.nuvio.app.isLowMemoryIosDevice
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -92,9 +95,11 @@ internal actual fun CollectionCardRemoteImage(
     contentScale: ContentScale,
     animateIfPossible: Boolean,
 ) {
-    if (!animateIfPossible) {
+    val staticOnly = animateIfPossible && isLowMemoryIosDevice &&
+        PlaybackMemory.staticArtwork.collectAsState().value
+    if (!animateIfPossible || staticOnly) {
         AsyncImage(
-            model = imageUrl,
+            model = if (staticOnly) fallbackImageUrl?.takeIf { it.isNotBlank() } ?: imageUrl else imageUrl,
             contentDescription = contentDescription,
             modifier = modifier,
             contentScale = contentScale,
@@ -190,9 +195,10 @@ private fun storeGifImage(imageUrl: String, decoded: DecodedGifImage) {
 private suspend fun loadGifImage(imageUrl: String): UIImage? {
     cachedGifImage(imageUrl)?.let { return it }
 
-    com.nuvio.app.core.concurrent.PlaybackMemory.awaitBackgroundSlot()
+    PlaybackMemory.awaitBackgroundSlot()
     val request = gifImageInFlight[imageUrl] ?: gifDecodeScope.async {
         gifLoadSemaphore.withPermit {
+            if (isLowMemoryIosDevice && PlaybackMemory.pressure) return@withPermit null
             runCatching {
                 val bytes = gifHttpClient.get(imageUrl).body<ByteArray>()
                 bytes
@@ -215,7 +221,7 @@ private suspend fun loadGifImage(imageUrl: String): UIImage? {
         }
     }
 
-    if (decoded != null && !com.nuvio.app.core.concurrent.PlaybackMemory.compact) {
+    if (decoded != null && !PlaybackMemory.compact) {
         storeGifImage(imageUrl, decoded)
     }
 
@@ -256,6 +262,7 @@ private fun UIImage.Companion.gifImageWithBytes(
                 val frames = mutableListOf<GifFrame>()
 
                 for (index in 0 until count) {
+                    if (isLowMemoryIosDevice && PlaybackMemory.pressure) return null
                     val imageRef: CGImageRef = CGImageSourceCreateImageAtIndex(source, index.toULong(), null) ?: continue
                     try {
                         frames.add(

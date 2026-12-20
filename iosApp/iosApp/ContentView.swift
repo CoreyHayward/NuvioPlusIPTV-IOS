@@ -602,6 +602,7 @@ final class NativeTabIconStore: ObservableObject {
 final class AppNavigationCoordinator: ObservableObject {
     @Published var selectedTab: NuvioAppTab = .home {
         didSet {
+            if selectedTab != oldValue { ProcessMemory.shared.trimAfterTabChange() }
             if usesSingleTabletRoot {
                 appGateController.selectTabletTab(tabName: selectedTab.rawValue)
             }

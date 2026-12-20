@@ -21,7 +21,7 @@ internal actual fun ImageLoader.Builder.configurePlatformImageLoader(
     // Coil 3.6.3 on iOS passes request extras to the decoder without loader defaults.
     components.add(Interceptor { chain ->
         val request = chain.request.newBuilder()
-            .maxBitmapSize(if (PlaybackMemory.compact) Size(1280, 1280) else Size(2560, 2560))
+            .maxBitmapSize(if (isLowMemoryIosDevice || PlaybackMemory.compact) Size(1280, 1280) else Size(2560, 2560))
             .build()
         chain.withRequest(request).proceed()
     })
@@ -35,13 +35,22 @@ internal actual fun ImageLoader.Builder.configurePlatformImageLoader(
 // Shared across native tabs.
 private val artworkCache by lazy {
     MemoryCache.Builder()
-        .maxSizeBytes(64L * 1024 * 1024)
+        .maxSizeBytes((if (isLowMemoryIosDevice) 24L else 64L) * 1024 * 1024)
         .build()
 }
 
 // Called on the main thread. Trim on entry, not on every poll while pressure persists.
 @OptIn(kotlin.native.runtime.NativeRuntimeApi::class, ExperimentalStdlibApi::class)
 object AppMemoryBridge {
+    val smallDevice: Boolean get() = isLowMemoryIosDevice
+
+    // Only low-memory devices call this. Keep navigation and visible images intact.
+    fun trimForPressure(critical: Boolean) {
+        if (!isLowMemoryIosDevice) return
+        artworkCache.trimToSize((if (critical) 6L else 12L) * 1024 * 1024)
+        if (critical) trimGifCache()
+    }
+
     fun lastHeapBytes(): Long =
         kotlin.native.runtime.GC.lastGCInfo?.memoryUsageAfter?.get("heap")?.totalObjectsSizeBytes ?: -1L
 
