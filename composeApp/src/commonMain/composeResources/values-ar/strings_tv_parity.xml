@@ -36,4 +36,9 @@
     <string name="mobile_clean_terms_desc">افصل التسميات بفواصل. تُخفى البادئات واللواحق المطابقة دون تغيير معرّفات القنوات.</string>
     <string name="mobile_card_design">نمط بطاقة المباراة</string>
     <string name="mobile_card_design_desc">اختر كيف تظهر ألوان الفرق خلف المباريات.</string>
+    <string name="mopt_playback">التشغيل</string>
+    <string name="mopt_autoplay_next">تشغيل التالي تلقائيًا</string>
+    <string name="mopt_autoplay">تشغيل تلقائي</string>
+    <string name="mopt_speed">سرعة التشغيل</string>
+    <string name="mopt_seconds">%1$d ث</string>
 </resources>

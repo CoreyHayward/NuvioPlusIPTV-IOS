@@ -29,6 +29,15 @@
     <string name="mobile_music_while_browsing_desc">Keep listening when you leave Music.</string>
     <string name="mobile_music_background_play">Background music</string>
     <string name="mobile_music_background_play_desc">Continue playback when you leave the app or turn off the screen.</string>
+    <string name="mopt_playback">Playback</string>
+    <string name="mopt_autoplay_next">Autoplay next</string>
+    <string name="mopt_autoplay">Autoplay</string>
+    <string name="mopt_speed">Playback speed</string>
+    <string name="mopt_seconds">%1$d s</string>
+    <string name="ios_media_open_fullscreen">Open videos full screen</string>
+    <string name="ios_media_double_tap_seek">Double-tap seek</string>
+    <string name="ios_media_stream_quality_note">Adaptive video quality is managed by the iOS player.</string>
+    <string name="ios_media_music_player_note">Playback speed is saved for this app profile and applies to the active music player.</string>
     <string name="mobile_auto_clean">Automatic channel name cleanup</string>
     <string name="mobile_auto_clean_desc">Remove isolated country and language tags. Keep names you edited yourself.</string>
     <string name="mobile_clean_terms">Words to remove</string>

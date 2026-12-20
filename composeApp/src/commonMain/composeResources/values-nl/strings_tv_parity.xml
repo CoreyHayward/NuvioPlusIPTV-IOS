@@ -36,4 +36,9 @@
     <string name="mobile_clean_terms_desc">Scheid labels met komma’s. Overeenkomende voor- en achtervoegsels worden verborgen zonder kanaal-ID’s te wijzigen.</string>
     <string name="mobile_card_design">Stijl van wedstrijdkaart</string>
     <string name="mobile_card_design_desc">Kies hoe teamkleuren achter wedstrijden verschijnen.</string>
+    <string name="mopt_playback">Afspelen</string>
+    <string name="mopt_autoplay_next">Volgende automatisch afspelen</string>
+    <string name="mopt_autoplay">Automatisch afspelen</string>
+    <string name="mopt_speed">Afspeelsnelheid</string>
+    <string name="mopt_seconds">%1$d s</string>
 </resources>

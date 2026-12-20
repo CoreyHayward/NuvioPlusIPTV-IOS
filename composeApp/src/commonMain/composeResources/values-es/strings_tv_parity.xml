@@ -36,4 +36,9 @@
     <string name="mobile_clean_terms_desc">Separa las etiquetas con comas. Los prefijos y sufijos coincidentes se ocultan sin cambiar los ID de canal.</string>
     <string name="mobile_card_design">Estilo de tarjeta de partido</string>
     <string name="mobile_card_design_desc">Elige cómo aparecen los colores de los equipos detrás de los partidos.</string>
+    <string name="mopt_playback">Reproducción</string>
+    <string name="mopt_autoplay_next">Reproducir el siguiente automáticamente</string>
+    <string name="mopt_autoplay">Reproducción automática</string>
+    <string name="mopt_speed">Velocidad de reproducción</string>
+    <string name="mopt_seconds">%1$d s</string>
 </resources>

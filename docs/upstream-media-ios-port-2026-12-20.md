@@ -9,9 +9,9 @@ The fork's `origin/dev` tip `0695878ece42418b4d29c5f9258ac007fe12c309` was merge
 candidate by `d3df1a738` before the final media port. The build therefore includes the current fork
 dev baseline as well as the targeted upstream Mobile changes below.
 
-Compared upstream snapshot `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` through the current upstream
-`dev` head `e92fba10fb8b7139cd495e3e8d0584115311cae0`. PR #139 was merged as `5108486f4` and its
-follow-up UI/localization changes are included or adapted as follows:
+Compared upstream snapshot `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` through upstream `dev`
+`84f46a4662c48da1363af8384a096e37b3e60057`, including PR #139 (merged as `5108486f4`) and the
+later `6170508ee`, `7531b373`, `4d4f3ad2`, and `84f46a466` changes. The audit and iOS adaptations are:
 
 - `dcc1a9c57` adds real fullscreen NuTube playback and double-tap seeking. The iOS player already
   had its platform-specific landscape fullscreen and seek gestures; those remain available.
@@ -39,6 +39,29 @@ follow-up UI/localization changes are included or adapted as follows:
   and now reads the app Material color scheme. The ported touch-media strings are available in the
   iOS Compose resource bundles for Arabic, German, Spanish, French, Italian, Dutch, Polish,
   Portuguese, Russian, and Turkish; other locales use the English fallback.
+- `6170508ee` orders search results like YouTube, adds All/Videos/Shorts/Channels/Live filters, and
+  shows one channel result only when its name or handle matches the query. iOS now has the same
+  filter choices, uses the corresponding YouTube search parameters, preserves result order, places
+  a matching channel first, parses channel and Shorts cards, and groups consecutive Shorts into a
+  horizontal portrait-card shelf. Load-more remains an explicit iOS button.
+- `7531b373` keeps the NuTube player fullscreen when switching videos, enters fullscreen when a
+  phone rotates to landscape, and avoids immediately re-entering after the user exits while still
+  sideways. iOS keeps fullscreen across video changes, uses its app orientation coordinator for
+  landscape, and waits for portrait before auto-entering fullscreen again. This automatic behavior
+  is limited to phone-sized windows.
+- `4d4f3ad2` moves subscribed channels into the Subscriptions page, adds channel selection and new
+  activity markers, filters for All/Videos/Shorts/Live/Unwatched, and adds an all-channel list with
+  sorting and unsubscribe management. iOS now reads the Subscriptions page plus the full channel
+  list, shows the channel strip and its filters, uses account/local watch progress for Unwatched,
+  and supports A–Z/activity sorting and unsubscribe actions. Selecting a channel opens its uploads
+  directly; iOS does not add another nested channel-detail screen.
+- `84f46a466` shares NuTube and Music options between each page's settings and Settings › NuTube/Music,
+  adds the Music app switches to its page settings, and translates the settings labels. The iOS Settings
+  pages now render the same platform-supported controls as the page settings. Music autoplay and
+  playback speed are saved per app profile; NuTube autoplay, fullscreen, and seek preferences remain
+  shared across both settings entry points. Labels use upstream translations for the ten locales
+  supplied by the upstream media module.
+- `dc13d682` only removes old test-build notes; it contains no application change to port.
 
 ## Navigation and NuTube
 
@@ -56,11 +79,22 @@ follow-up UI/localization changes are included or adapted as follows:
   channel identities never use `NSUserDefaults`.
 - Added autoplay-next, initial fullscreen, and configurable double-tap seek preferences. Fullscreen
   locks video to landscape and shows seek feedback.
+- Added YouTube-style search filters for All, Videos, Shorts, Channels, and Live. Results retain
+  YouTube's order; All may add one matching channel card at the top. Consecutive Shorts render in a
+  horizontal portrait-card shelf.
+- Added the YouTube-style Subscriptions channel strip, Shorts shelf, All/Videos/Shorts/Live/Unwatched
+  feed filters, per-channel Videos/Shorts/Live filters, new activity markers, full channel list,
+  sorting, and unsubscribe management.
+- Fullscreen stays active when the next or previous video starts. On phone-sized windows, landscape
+  rotation enters fullscreen and leaving it while sideways waits for portrait before re-entry.
 - Added a download quality picker for available progressive MP4 formats, then starts the selected
   format in the existing Downloads queue.
 - Settings, Live TV, Home, and other NuTube/Music entry points now select the enabled native tab
   when the native tab controller is present. The full-screen overlay remains a fallback for hosts
   without native tab navigation. This avoids the old Settings-only modal path.
+- Settings › NuTube and Settings › Music show the same iOS-supported playback controls as the
+  corresponding page settings. Music's page settings also include the shared play-while-browsing and
+  background-play switches.
 
 ## PR #139 touch media port
 
@@ -105,6 +139,11 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - The Music Info panel reports audio codec, sample rate, and channel count when MPV provides them.
   iOS does not expose the Android equalizer, device output rate, bit-perfect status, or hardware
   decoder identity through this player bridge.
+- The translated Android Music settings also expose stream/download quality, Wi-Fi-only downloads,
+  skip silence, fade, equalizer, add-on providers, and Last.fm. This iOS source/player stack has no
+  matching remote-track download pipeline, silence-skip/fade/equalizer DSP, add-on manifest runtime,
+  or Last.fm account/scrobble client. iOS exposes supported autoplay, speed, background-play, and
+  source/account controls instead of showing settings that have no effect.
 - Music video playback uses the iOS MPV YouTube resolver and pauses the audio stream while video
   plays. There is no separate Android-style Media3 video session or native picture-in-picture
   implementation in this port.
@@ -127,6 +166,8 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   repeat, seek, and app-hosted playback.
 - Added source, account, refresh, and Music settings controls. The browsing and background playback
   switches are available, and the iOS app declares the audio background mode.
+- Added per-profile Music autoplay and playback-speed preferences. Both are applied by the app-hosted
+  MPV player, including when it prepares the next queue item.
 - Added YouTube Music account history, account-backed likes, and create/add/remove/delete actions
   for playlists the signed-in account owns. New playlists are created as private. Local playlists,
   favorites, listening history, and Navidrome playlist/favorite operations remain available.
@@ -150,11 +191,17 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   playback-tracking requests, so a song played here may not appear in remote YouTube history; the
   app keeps its own recently played list.
 - Restricted or private videos that require account cookies may not play through the iOS resolver.
+- The Unwatched filter uses InnerTube account progress and iOS's saved playback progress where
+  available; if YouTube omits progress data, the video is treated as unwatched. iOS uses the
+  available Subscriptions/FEchannels page data for the channel list, so YouTube schema changes can
+  make channel details or new-activity markers incomplete.
 - iOS download quality selection currently supports the progressive MP4 formats returned by
   YouTube. HLS-to-file conversion and its quality-specific muxing path are not supported by the
   current iOS Downloads pipeline; HLS-only videos cannot be downloaded.
-- Fullscreen video uses landscape presentation. The existing iOS player system-bar hook does not
-  explicitly hide the status bar or home indicator for this Compose player.
+- Fullscreen video uses landscape presentation and persists across NuTube track changes. Phone
+  rotation auto-enters fullscreen; iPad-sized windows do not use that automatic rule. The existing
+  iOS player system-bar hook does not explicitly hide the status bar or home indicator for this
+  Compose player.
 - Remote Music sources stream on demand; only Files imports are guaranteed to remain available
   offline. Imported title, artist, and album tags are read where present; embedded cover art is not
   extracted.

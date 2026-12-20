@@ -168,6 +168,13 @@ internal object IosMusicPlayback {
 
     fun seekTo(positionMs: Long) = state.seekTo(positionMs)
 
+    fun updatePlaybackSpeed(profileId: Int, speed: Float) {
+        val supported = listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f)
+        val selected = supported.minByOrNull { kotlin.math.abs(it - speed) } ?: 1f
+        IosMediaStorage.writeFloatPreference(profileId, "music", "playback_speed", selected)
+        if (profile == profileId) state.controller?.setPlaybackSpeed(selected)
+    }
+
     fun stop(preserveSavedQueue: Boolean = true) {
         setSleepTimer(null)
         if (!preserveSavedQueue) profile?.let { IosMediaStorage.writeMusicShelf(it, "queue", emptyList()) }
@@ -224,7 +231,7 @@ internal fun IosMusicPlaybackHost() {
         }
     }
     LaunchedEffect(state.snapshot.isEnded, state.presentationId) {
-        if (state.snapshot.isEnded) {
+        if (state.snapshot.isEnded && IosMediaStorage.readBoolPreference(profile, "music", "autoplay_next", true)) {
             try {
                 IosMusicPlayback.next(sources, automatic = true)
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -258,6 +265,7 @@ internal fun IosMusicPlaybackHost() {
             useNativeController = false,
             onControllerReady = { controller ->
                 state.controller = controller
+                controller.setPlaybackSpeed(IosMediaStorage.readFloatPreference(profile, "music", "playback_speed", 1f).coerceIn(0.5f, 2f))
                 state.currentTrackMetadata()?.let(controller::updateNowPlayingMetadata)
             },
             onSnapshot = { snapshot -> state.snapshot = snapshot },

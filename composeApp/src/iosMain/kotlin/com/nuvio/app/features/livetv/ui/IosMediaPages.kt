@@ -17,6 +17,7 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.rememberScrollState
@@ -32,12 +33,16 @@ import androidx.compose.material.icons.rounded.OndemandVideo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
+import androidx.compose.material3.DropdownMenu
+import androidx.compose.material3.DropdownMenuItem
+import androidx.compose.material3.FilterChip
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Slider
+import androidx.compose.material3.Switch
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
@@ -53,6 +58,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.uikit.LocalUIViewController
@@ -118,6 +124,10 @@ internal data class IosVideoClip(
     val isShort: Boolean = false,
     val isLive: Boolean = false,
     val thumbnailUrl: String = "",
+    val isChannel: Boolean = false,
+    val channelHandle: String = "",
+    val hasNew: Boolean = false,
+    val percentWatched: Int = 0,
 ) {
     val watchUrl: String get() = "https://www.youtube.com/watch?v=$id"
 }
@@ -133,6 +143,26 @@ internal data class IosMusicTrack(
     val playlistEntryId: String? = null,
     val thumbnailUrl: String = "",
 )
+
+private enum class IosSubscriptionsFilter(val label: org.jetbrains.compose.resources.StringResource) {
+    ALL(Res.string.touch_youtube_search_all),
+    VIDEOS(Res.string.touch_youtube_search_videos),
+    SHORTS(Res.string.touch_youtube_search_shorts),
+    LIVE(Res.string.touch_youtube_search_live),
+    UNWATCHED(Res.string.touch_youtube_subs_unwatched),
+}
+
+private enum class IosChannelFilter(val label: org.jetbrains.compose.resources.StringResource) {
+    VIDEOS(Res.string.touch_youtube_search_videos),
+    SHORTS(Res.string.touch_youtube_search_shorts),
+    LIVE(Res.string.touch_youtube_search_live),
+}
+
+private enum class IosSubscriptionsSort(val label: org.jetbrains.compose.resources.StringResource) {
+    RELEVANT(Res.string.touch_youtube_subs_most_relevant),
+    NEW_ACTIVITY(Res.string.touch_youtube_subs_new_activity),
+    AZ(Res.string.touch_youtube_subs_az),
+}
 
 internal object IosMediaStorage {
     private val defaults get() = NSUserDefaults.standardUserDefaults
@@ -155,6 +185,32 @@ internal object IosMediaStorage {
 
     fun writeIntPreference(profile: Int, feature: String, name: String, value: Int) {
         defaults.setObject(value.toString(), forKey = preferenceKey(profile, feature, name))
+    }
+
+    fun readFloatPreference(profile: Int, feature: String, name: String, default: Float): Float =
+        defaults.stringForKey(preferenceKey(profile, feature, name))?.toFloatOrNull() ?: default
+
+    fun writeFloatPreference(profile: Int, feature: String, name: String, value: Float) {
+        defaults.setObject(value.toString(), forKey = preferenceKey(profile, feature, name))
+    }
+
+    fun readVideoProgress(profile: Int, videoId: String): Int {
+        val root = runCatching {
+            Json.parseToJsonElement(defaults.stringForKey(videoProgressKey(profile)) ?: "{}") as? JsonObject
+        }.getOrNull() ?: return 0
+        return (root[videoId] as? JsonPrimitive)?.content?.toIntOrNull()?.coerceIn(0, 100) ?: 0
+    }
+
+    fun writeVideoProgress(profile: Int, videoId: String, percent: Int) {
+        if (!IosVideoLibrary.isVideoId(videoId)) return
+        val current = runCatching {
+            Json.parseToJsonElement(defaults.stringForKey(videoProgressKey(profile)) ?: "{}") as? JsonObject
+        }.getOrNull().orEmpty()
+        val next = buildJsonObject {
+            current.forEach { (id, value) -> if (id != videoId) put(id, value) }
+            put(videoId, percent.coerceIn(0, 100))
+        }
+        defaults.setObject(next.toString(), forKey = videoProgressKey(profile))
     }
 
     fun readMusic(profile: Int): List<IosMusicTrack> {
@@ -238,6 +294,7 @@ internal object IosMediaStorage {
     fun forgetProfile(profile: Int) {
         if (IosMusicPlayback.profile == profile) IosMusicPlayback.stop(preserveSavedQueue = false)
         listOf("saved", "later", "history").forEach { defaults.removeObjectForKey(videoKey(profile, it)) }
+        defaults.removeObjectForKey(videoProgressKey(profile))
         val importedFolder = "${NSHomeDirectory()}/Documents/NuvioMusic/"
         readMusic(profile).filter { it.uri.startsWith("file:") }.forEach { track ->
             val path = NSURL(string = track.uri)?.path
@@ -250,6 +307,9 @@ internal object IosMediaStorage {
         defaults.removeObjectForKey(collectionsKey(profile))
         listOf("autoplay_next", "fullscreen", "skip_seconds").forEach {
             defaults.removeObjectForKey(preferenceKey(profile, "nutube", it))
+        }
+        listOf("autoplay_next", "playback_speed").forEach {
+            defaults.removeObjectForKey(preferenceKey(profile, "music", it))
         }
         IosMusicSources(profile).clear()
     }
@@ -317,6 +377,7 @@ internal object IosMediaStorage {
     private fun musicKey(profile: Int) = "ios_media_music_p$profile"
     private fun collectionsKey(profile: Int) = "ios_media_music_collections_p$profile"
     private fun preferenceKey(profile: Int, feature: String, name: String) = "ios_media_${feature}_p${profile}_setting_$name"
+    private fun videoProgressKey(profile: Int) = "ios_media_nutube_p${profile}_progress"
 }
 
 internal object IosVideoLibrary {
@@ -334,12 +395,18 @@ internal object IosVideoLibrary {
 
     fun isVideoId(value: String): Boolean = idPattern.matches(value)
 
-    suspend fun search(rawQuery: String): List<IosVideoClip> = withContext(Dispatchers.Default) {
+    suspend fun search(
+        rawQuery: String,
+        filter: IosYouTubeSearchFilter = IosYouTubeSearchFilter.ALL,
+    ): List<IosVideoClip> = withContext(Dispatchers.Default) {
         val query = rawQuery.trim().take(250)
         require(query.isNotBlank())
-        idFromInput(query)?.let { return@withContext listOf(IosVideoClip(it, it)) }
+        if (filter == IosYouTubeSearchFilter.ALL) {
+            idFromInput(query)?.let { return@withContext listOf(IosVideoClip(it, it)) }
+        }
         val url = URLBuilder("https://www.youtube.com/results").apply {
             parameters.append("search_query", query)
+            filter.innerTubeParams?.let { parameters.append("sp", it.replace("%3D", "=")) }
         }.buildString()
         val response = client.get(url) {
             header("User-Agent", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1")
@@ -348,7 +415,7 @@ internal object IosVideoLibrary {
         check(response.status.value in 200..299) { "YouTube search returned HTTP ${response.status.value}." }
         val page = response.bodyAsText()
         require(page.length <= 8 * 1024 * 1024) { "YouTube search response is too large." }
-        parseResults(parseInitialData(page))
+        parseResults(parseInitialData(page), includeChannels = filter == IosYouTubeSearchFilter.CHANNELS)
     }
 
     private fun idFromInput(value: String): String? {
@@ -391,7 +458,7 @@ internal object IosVideoLibrary {
         error("YouTube search data was incomplete.")
     }
 
-    private fun parseResults(root: JsonElement): List<IosVideoClip> {
+    private fun parseResults(root: JsonElement, includeChannels: Boolean): List<IosVideoClip> {
         val clips = linkedMapOf<String, IosVideoClip>()
         fun label(row: JsonObject, key: String): String {
             val value = row[key] as? JsonObject ?: return ""
@@ -406,7 +473,7 @@ internal object IosVideoLibrary {
                 return when (value) {
                     is JsonArray -> value.firstNotNullOfOrNull { visit(it, depth + 1) }
                     is JsonObject -> {
-                        val thumbs = value["thumbnails"] as? JsonArray
+                        val thumbs = (value["thumbnails"] as? JsonArray) ?: (value["sources"] as? JsonArray)
                         thumbs?.mapNotNull { (it as? JsonObject)?.get("url")?.let { url -> (url as? JsonPrimitive)?.content } }?.lastOrNull()
                             ?: value.values.firstNotNullOfOrNull { visit(it, depth + 1) }
                     }
@@ -421,7 +488,40 @@ internal object IosVideoLibrary {
                 is JsonArray -> element.forEach { visit(it, depth + 1) }
                 is JsonObject -> {
                     val video = element["videoRenderer"] as? JsonObject
-                    if (video != null) {
+                    val channel = if (includeChannels) sequenceOf("channelRenderer", "gridChannelRenderer", "compactChannelRenderer")
+                        .firstNotNullOfOrNull { element[it] as? JsonObject } else null
+                    val shorts = element["shortsLockupViewModel"] as? JsonObject
+                    when {
+                        channel != null -> {
+                            val id = (channel["channelId"] as? JsonPrimitive)?.content.orEmpty()
+                                .ifBlank { channel.browseChannelId() }
+                            if (id.startsWith("UC") && id.length > 2) {
+                                clips[id] = IosVideoClip(
+                                    id = id,
+                                    title = label(channel, "title").ifBlank { "YouTube channel" },
+                                    channel = label(channel, "subscriberCountText"),
+                                    channelId = id,
+                                    thumbnailUrl = thumbnailUrl(channel),
+                                    isChannel = true,
+                                    channelHandle = label(channel, "channelHandleText").ifBlank { channel.findChannelHandle() },
+                                )
+                            }
+                        }
+                        shorts != null -> {
+                            val id = shorts.findString("videoId")?.takeIf(::isVideoId)
+                            if (id != null) {
+                                val overlay = shorts["overlayMetadata"] as? JsonObject
+                                clips[id] = IosVideoClip(
+                                    id = id,
+                                    title = overlay?.let { label(it, "primaryText") }.orEmpty().ifBlank { id },
+                                    channel = overlay?.let { label(it, "secondaryText") }.orEmpty(),
+                                    isShort = true,
+                                    thumbnailUrl = thumbnailUrl(shorts),
+                                )
+                            }
+                            shorts.values.forEach { visit(it, depth + 1) }
+                        }
+                        video != null -> {
                         val id = (video["videoId"] as? JsonPrimitive)?.content?.takeIf(::isVideoId) ?: return
                         clips[id] = IosVideoClip(
                             id,
@@ -430,7 +530,9 @@ internal object IosVideoLibrary {
                             label(video, "lengthText"),
                             thumbnailUrl = thumbnailUrl(video),
                         )
-                    } else element.values.forEach { visit(it, depth + 1) }
+                        }
+                        else -> element.values.forEach { visit(it, depth + 1) }
+                    }
                 }
                 else -> Unit
             }
@@ -438,10 +540,163 @@ internal object IosVideoLibrary {
         visit(root, 0)
         return clips.values.toList()
     }
+
+    private fun JsonObject.browseChannelId(): String {
+        fun find(value: JsonElement, depth: Int): String? {
+            if (depth > 16) return null
+            return when (value) {
+                is JsonArray -> value.firstNotNullOfOrNull { find(it, depth + 1) }
+                is JsonObject -> {
+                    val id = (value["browseId"] as? JsonPrimitive)?.content?.takeIf { it.startsWith("UC") }
+                    id ?: value.values.firstNotNullOfOrNull { find(it, depth + 1) }
+                }
+                else -> null
+            }
+        }
+        return find(this, 0).orEmpty()
+    }
+
+    private fun JsonObject.findString(key: String, depth: Int = 0): String? {
+        if (depth > 24) return null
+        (this[key] as? JsonPrimitive)?.content?.takeIf(String::isNotBlank)?.let { return it }
+        return values.firstNotNullOfOrNull { value ->
+            when (value) {
+                is JsonArray -> value.firstNotNullOfOrNull { (it as? JsonObject)?.findString(key, depth + 1) }
+                is JsonObject -> value.findString(key, depth + 1)
+                else -> null
+            }
+        }
+    }
+
+    private fun JsonObject.findChannelHandle(): String {
+        fun find(value: JsonElement, depth: Int): String? {
+            if (depth > 24) return null
+            return when (value) {
+                is JsonArray -> value.firstNotNullOfOrNull { find(it, depth + 1) }
+                is JsonObject -> value.values.firstNotNullOfOrNull { find(it, depth + 1) }
+                is JsonPrimitive -> Regex("@[\\w.\\-]+").find(value.content)?.value
+                else -> null
+            }
+        }
+        return find(this, 0).orEmpty()
+    }
+}
+
+private fun groupContiguousYouTubeShorts(clips: List<IosVideoClip>): List<List<IosVideoClip>> {
+    val groups = mutableListOf<List<IosVideoClip>>()
+    var index = 0
+    while (index < clips.size) {
+        if (!clips[index].isShort) {
+            groups += listOf(clips[index])
+            index++
+        } else {
+            val start = index
+            while (index < clips.size && clips[index].isShort) index++
+            groups += clips.subList(start, index)
+        }
+    }
+    return groups
+}
+
+@Composable
+private fun IosYouTubeClipCard(
+    clip: IosVideoClip,
+    isSaved: Boolean,
+    isLater: Boolean,
+    downloadStatus: String?,
+    canDownload: Boolean,
+    onOpen: () -> Unit,
+    onChannel: () -> Unit,
+    onSave: () -> Unit,
+    onLater: () -> Unit,
+    onDownload: () -> Unit,
+    onRemoveDownload: () -> Unit,
+) {
+    Surface(shape = RoundedCornerShape(12.dp), tonalElevation = 1.dp) {
+        Column {
+            Row(
+                Modifier.fillMaxWidth().clickable(onClick = onOpen).padding(horizontal = 12.dp, vertical = 10.dp),
+                verticalAlignment = Alignment.CenterVertically,
+            ) {
+                if (clip.thumbnailUrl.isNotBlank()) AsyncImage(
+                    model = clip.thumbnailUrl,
+                    contentDescription = null,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.size(if (clip.isChannel) 64.dp else 118.dp, if (clip.isChannel) 64.dp else 66.dp)
+                        .clip(RoundedCornerShape(if (clip.isChannel) 32.dp else 8.dp)),
+                )
+                Column(Modifier.weight(1f).padding(start = 10.dp)) {
+                    Text(clip.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    val subtitle = if (clip.isChannel) {
+                        listOf(clip.channelHandle, clip.channel).filter(String::isNotBlank).joinToString(" · ")
+                    } else {
+                        listOf(clip.channel, clip.duration, if (clip.isShort) "Short" else "")
+                            .filter(String::isNotBlank).joinToString(" · ")
+                    }
+                    if (subtitle.isNotBlank()) Text(
+                        subtitle,
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+                TextButton(onClick = onOpen) { Text(if (clip.isChannel) stringResource(Res.string.touch_youtube_ui_open) else "Play") }
+                if (!clip.isChannel && clip.channelId.isNotBlank()) TextButton(onClick = onChannel) { Text("Channel") }
+            }
+            if (!clip.isChannel) Row(
+                Modifier.fillMaxWidth().padding(horizontal = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+            ) {
+                TextButton(onClick = onSave) { Text(if (isSaved) "Saved" else stringResource(Res.string.touch_media_save)) }
+                TextButton(onClick = onLater) { Text(if (isLater) "Later" else stringResource(Res.string.touch_media_watch_later)) }
+                if (downloadStatus == null) TextButton(enabled = canDownload, onClick = onDownload) {
+                    Text(stringResource(Res.string.touch_media_download))
+                } else {
+                    Text(downloadStatus, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    TextButton(onClick = onRemoveDownload) { Text(stringResource(Res.string.touch_media_delete)) }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IosYouTubeShortsShelf(clips: List<IosVideoClip>, onPlay: (IosVideoClip) -> Unit) {
+    Column {
+        Text(stringResource(Res.string.touch_youtube_search_shorts), style = MaterialTheme.typography.titleSmall)
+        Row(
+            Modifier.horizontalScroll(rememberScrollState()),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+        ) {
+            clips.forEach { clip ->
+                Surface(
+                    modifier = Modifier.size(width = 148.dp, height = 270.dp).clickable { onPlay(clip) },
+                    shape = RoundedCornerShape(12.dp),
+                    tonalElevation = 1.dp,
+                ) {
+                    Column {
+                        if (clip.thumbnailUrl.isNotBlank()) AsyncImage(
+                            model = clip.thumbnailUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxWidth().height(216.dp),
+                        )
+                        Text(
+                            clip.title,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        }
+    }
 }
 
 internal fun installIosMediaPages() {
     MediaPages.videosAvailable = AppFeaturePolicy.youTubeTrailerPlaybackEnabled
+    MediaPages.options = { videos, profile -> IosMediaOptionsContent(videos, profile) }
     MediaPages.continueVideos = { IosMediaQuickAccess() }
     MediaPages.forget = { profile ->
         IosMediaStorage.forgetProfile(profile)
@@ -501,6 +756,113 @@ private fun IosMediaQuickAccess() {
 }
 
 @Composable
+private fun IosMediaOptionsContent(
+    videos: Boolean,
+    profile: Int,
+    modifier: Modifier = Modifier,
+    includeMusicSwitches: Boolean = false,
+    autoplayNext: Boolean? = null,
+    fullscreen: Boolean? = null,
+    skipSeconds: Int? = null,
+    onAutoplayNextChange: ((Boolean) -> Unit)? = null,
+    onFullscreenChange: ((Boolean) -> Unit)? = null,
+    onSkipSecondsChange: ((Int) -> Unit)? = null,
+) {
+    var savedAutoplay by remember(profile, videos) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, if (videos) "nutube" else "music", "autoplay_next", !videos))
+    }
+    var savedFullscreen by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "fullscreen", false))
+    }
+    var savedSkipSeconds by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "skip_seconds", 10).coerceIn(5, 30))
+    }
+    var savedPlaybackSpeed by remember(profile) {
+        mutableStateOf(IosMediaStorage.readFloatPreference(profile, "music", "playback_speed", 1f).coerceIn(0.5f, 2f))
+    }
+    val autoplayValue = autoplayNext ?: savedAutoplay
+    val fullscreenValue = fullscreen ?: savedFullscreen
+    val skipValue = skipSeconds ?: savedSkipSeconds
+    val appSettings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+
+    Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text(stringResource(Res.string.mopt_playback), style = MaterialTheme.typography.titleMedium)
+        if (videos) {
+            IosMediaSwitchRow(stringResource(Res.string.mopt_autoplay_next), autoplayValue) { value ->
+                savedAutoplay = value
+                IosMediaStorage.writeBoolPreference(profile, "nutube", "autoplay_next", value)
+                onAutoplayNextChange?.invoke(value)
+            }
+            IosMediaSwitchRow(stringResource(Res.string.ios_media_open_fullscreen), fullscreenValue) { value ->
+                savedFullscreen = value
+                IosMediaStorage.writeBoolPreference(profile, "nutube", "fullscreen", value)
+                onFullscreenChange?.invoke(value)
+            }
+            Text(stringResource(Res.string.ios_media_double_tap_seek))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(5, 10, 15, 20, 25, 30).forEach { seconds ->
+                    FilterChip(
+                        selected = skipValue == seconds,
+                        onClick = {
+                            savedSkipSeconds = seconds
+                            IosMediaStorage.writeIntPreference(profile, "nutube", "skip_seconds", seconds)
+                            onSkipSecondsChange?.invoke(seconds)
+                        },
+                        label = { Text(stringResource(Res.string.mopt_seconds, seconds)) },
+                    )
+                }
+            }
+            Text(
+                stringResource(Res.string.ios_media_stream_quality_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        } else {
+            if (includeMusicSwitches) {
+                IosMediaSwitchRow(
+                    stringResource(Res.string.mobile_music_while_browsing),
+                    appSettings.musicWhileBrowsing,
+                ) { enabled -> LiveTvPreferences.updateSettings { it.copy(musicWhileBrowsing = enabled) } }
+                IosMediaSwitchRow(
+                    stringResource(Res.string.mobile_music_background_play),
+                    appSettings.musicBackgroundPlay,
+                ) { enabled -> LiveTvPreferences.updateSettings { it.copy(musicBackgroundPlay = enabled) } }
+            }
+            IosMediaSwitchRow(stringResource(Res.string.mopt_autoplay), savedAutoplay) { enabled ->
+                savedAutoplay = enabled
+                IosMediaStorage.writeBoolPreference(profile, "music", "autoplay_next", enabled)
+            }
+            Text(stringResource(Res.string.mopt_speed))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(0.5f, 0.75f, 1f, 1.25f, 1.5f, 2f).forEach { speed ->
+                    FilterChip(
+                        selected = savedPlaybackSpeed == speed,
+                        onClick = {
+                            savedPlaybackSpeed = speed
+                            IosMusicPlayback.updatePlaybackSpeed(profile, speed)
+                        },
+                        label = { Text("${speed}×") },
+                    )
+                }
+            }
+            Text(
+                stringResource(Res.string.ios_media_music_player_note),
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+        }
+    }
+}
+
+@Composable
+private fun IosMediaSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+        Text(label, modifier = Modifier.weight(1f))
+        Switch(checked = checked, onCheckedChange = onCheckedChange)
+    }
+}
+
+@Composable
 private fun IosMediaPage(videos: Boolean, profile: Int, onClose: () -> Unit, modifier: Modifier, showClose: Boolean) {
     Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
@@ -544,6 +906,7 @@ private fun IosNuTubePage(profile: Int) {
     var defaultFullscreen by remember(profile) { mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "fullscreen", false)) }
     var skipSeconds by remember(profile) { mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "skip_seconds", 10).coerceIn(5, 30)) }
     var fullScreen by remember(profile) { mutableStateOf(false) }
+    var holdFullscreenUntilPortrait by remember(profile) { mutableStateOf(false) }
     var active by remember(profile) { mutableStateOf<IosVideoClip?>(null) }
     var source by remember(profile) { mutableStateOf<TrailerPlaybackSource?>(null) }
     var resolving by remember(profile) { mutableStateOf(false) }
@@ -575,13 +938,23 @@ private fun IosNuTubePage(profile: Int) {
     var playerMediaInfoLoading by remember(profile) { mutableStateOf(false) }
     var playerLikedComments by remember(profile) { mutableStateOf(emptySet<String>()) }
     var searchGeneration by remember(profile) { mutableIntStateOf(0) }
+    var searchFilter by remember(profile) { mutableStateOf(IosYouTubeSearchFilter.ALL) }
+    var searchedQuery by remember(profile) { mutableStateOf<String?>(null) }
+    var subscriptionData by remember(profile) { mutableStateOf<IosYouTubeSubscriptions?>(null) }
+    var subscriptionsFilter by remember(profile) { mutableStateOf(IosSubscriptionsFilter.ALL) }
+    var channelFilter by remember(profile) { mutableStateOf(IosChannelFilter.VIDEOS) }
+    var showAllSubscriptions by remember(profile) { mutableStateOf(false) }
+    var manageSubscriptions by remember(profile) { mutableStateOf(false) }
+    var subscriptionsSort by remember(profile) { mutableStateOf(IosSubscriptionsSort.RELEVANT) }
+    var showSubscriptionsSortMenu by remember(profile) { mutableStateOf(false) }
+    var subscriptionMutation by remember(profile) { mutableStateOf<String?>(null) }
     var remoteRequestGeneration by remember(profile) { mutableIntStateOf(0) }
     val tabs = listOf("Search", "Home", "Trending", "Music", "Gaming", "Sports", "Subscriptions", "Library", "YouTube later", "History", "Saved", "Local later", "Downloads", "Shorts")
     val downloadState by DownloadsRepository.uiState.collectAsStateWithLifecycle()
     val downloaded = downloadState.items.filter { it.parentMetaId.startsWith("youtube:") }.map { item ->
         IosVideoClip(item.videoId.ifBlank { item.parentMetaId.removePrefix("youtube:") }, item.title)
     }.filter { IosVideoLibrary.isVideoId(it.id) }.distinctBy { it.id }
-    val rows = when {
+    val baseRows = when {
         selectedChannel != null -> remoteRows
         tab in 1..8 || tab == 13 -> remoteRows
         tab == 9 -> if (accountStore.selected() != null && remoteRows.isNotEmpty()) remoteRows else history
@@ -589,6 +962,98 @@ private fun IosNuTubePage(profile: Int) {
         tab == 11 -> later
         tab == 12 -> downloaded
         else -> searchResults
+    }
+    val rows = if (tab != 6) baseRows else if (selectedChannel != null) {
+        when (channelFilter) {
+            IosChannelFilter.VIDEOS -> remoteRows.filter { !it.isShort && !it.isLive }
+            IosChannelFilter.SHORTS -> remoteRows.filter { it.isShort && !it.isLive }
+            IosChannelFilter.LIVE -> remoteRows.filter { it.isLive }
+        }
+    } else {
+        when (subscriptionsFilter) {
+            IosSubscriptionsFilter.ALL -> remoteRows
+            IosSubscriptionsFilter.VIDEOS -> remoteRows.filter { !it.isShort && !it.isLive }
+            IosSubscriptionsFilter.SHORTS -> (subscriptionData?.shorts.orEmpty() + remoteRows.filter { it.isShort && !it.isLive })
+                .distinctBy { it.id }
+            IosSubscriptionsFilter.LIVE -> remoteRows.filter { it.isLive }
+            IosSubscriptionsFilter.UNWATCHED -> remoteRows.filter {
+                maxOf(it.percentWatched, IosMediaStorage.readVideoProgress(profile, it.id)) < 90
+            }
+        }
+    }
+    val subscriptionChannels = remember(subscriptionData?.topChannels, subscriptionData?.channels) {
+        val top = subscriptionData?.topChannels.orEmpty()
+        val topIds = top.map { it.channelId }.toSet()
+        top + subscriptionData?.channels.orEmpty().filterNot { it.channelId in topIds }
+    }
+    val configuration = LocalConfiguration.current
+    val landscapePhone = configuration.screenWidthDp > configuration.screenHeightDp &&
+        minOf(configuration.screenWidthDp, configuration.screenHeightDp) < 600
+
+    LaunchedEffect(landscapePhone, active?.id, fullScreen) {
+        if (!landscapePhone) {
+            holdFullscreenUntilPortrait = false
+        } else if (active != null && !fullScreen && !holdFullscreenUntilPortrait) {
+            fullScreen = true
+        }
+    }
+
+    fun leaveFullscreen() {
+        if (landscapePhone) holdFullscreenUntilPortrait = true
+        fullScreen = false
+    }
+
+    fun channelMatches(term: String, channel: IosVideoClip): Boolean {
+        fun normalize(value: String) = value.lowercase().filter(Char::isLetterOrDigit)
+        val normalizedQuery = normalize(term)
+        if (normalizedQuery.isBlank()) return false
+        val normalizedName = normalize(channel.title)
+        if (normalizedName == normalizedQuery) return true
+        if (normalizedQuery.length >= 4 && normalizedName.startsWith(normalizedQuery) && normalizedQuery.length * 10 >= normalizedName.length * 6) return true
+        val handles = Regex("@([\\w.\\-]+)").findAll("${channel.channelHandle} ${channel.channel}")
+            .map { normalize(it.groupValues[1]) }
+        return handles.any { it == normalizedQuery }
+    }
+
+    fun startSearch(filter: IosYouTubeSearchFilter, rawQuery: String = query) {
+        val term = rawQuery.trim().take(250)
+        if (term.isBlank()) return
+        val generation = ++searchGeneration
+        searchFilter = filter
+        searchedQuery = term
+        resolving = true
+        error = null
+        status = null
+        remoteContinuation = null
+        searchResults = emptyList()
+        scope.launch {
+            try {
+                val signedIn = accountStore.selected() != null
+                val page = if (signedIn) youtube.searchPage(term, filter) else null
+                val result = page?.videos ?: IosVideoLibrary.search(term, filter)
+                val matchingChannel = if (filter == IosYouTubeSearchFilter.ALL) {
+                    val channels = try {
+                        if (signedIn) youtube.searchPage(term, IosYouTubeSearchFilter.CHANNELS).videos
+                        else IosVideoLibrary.search(term, IosYouTubeSearchFilter.CHANNELS)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
+                    channels.firstOrNull { it.isChannel && channelMatches(term, it) }
+                } else null
+                if (generation == searchGeneration) {
+                    remoteContinuation = page?.continuation
+                    searchResults = listOfNotNull(matchingChannel) + result.filterNot { it.id == matchingChannel?.id }
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (generation == searchGeneration) error = failure.message ?: "Search failed."
+            } finally {
+                if (generation == searchGeneration) resolving = false
+            }
+        }
     }
 
     fun changeList(key: String, old: List<IosVideoClip>, clip: IosVideoClip): List<IosVideoClip> {
@@ -600,8 +1065,10 @@ private fun IosNuTubePage(profile: Int) {
     fun play(clip: IosVideoClip) {
         val generation = ++playbackGeneration
         IosMusicPlayback.pause()
+        val keepFullscreen = fullScreen
         active = clip
-        fullScreen = defaultFullscreen || clip.isShort
+        fullScreen = keepFullscreen || defaultFullscreen || clip.isShort
+        holdFullscreenUntilPortrait = false
         source = null
         error = null
         history = (listOf(clip) + history.filterNot { it.id == clip.id }).take(100)
@@ -728,6 +1195,25 @@ private fun IosNuTubePage(profile: Int) {
         }
     }
 
+    fun mutateSubscription(channelId: String, subscribe: Boolean) {
+        scope.launch {
+            subscriptionMutation = channelId
+            error = null
+            try {
+                youtube.setChannelSubscription(channelId, subscribe)
+                status = if (subscribe) "Subscribed to channel." else "Unsubscribed from channel."
+                if (!subscribe && selectedChannel?.first == channelId) selectedChannel = null
+                accountRevision++
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                error = failure.message ?: "Could not update this subscription."
+            } finally {
+                subscriptionMutation = null
+            }
+        }
+    }
+
     LaunchedEffect(profile, tab, accountRevision, selectedPlaylist, selectedChannel) {
         val requestGeneration = ++remoteRequestGeneration
         if ((tab !in 1..9 && tab != 13 && selectedChannel == null) || (tab == 7 && selectedPlaylist != null)) return@LaunchedEffect
@@ -736,6 +1222,7 @@ private fun IosNuTubePage(profile: Int) {
         remoteRows = emptyList()
         playlists = emptyList()
         remoteContinuation = null
+        if (tab == 6 && selectedChannel == null) subscriptionData = null
         if (requiresAccount && !signedIn) {
             remoteRows = if (tab == 9) history else emptyList()
             if (tab != 9) error = "Sign in to YouTube to browse subscriptions, playlists, watch later and account history."
@@ -788,8 +1275,9 @@ private fun IosNuTubePage(profile: Int) {
                     }
                 }
                 tab == 6 -> {
-                    val page = youtube.subscriptionsPage()
+                    val page = youtube.subscriptionsData()
                     if (requestGeneration == remoteRequestGeneration) {
+                        subscriptionData = page
                         remoteRows = page.videos
                         remoteContinuation = page.continuation
                     }
@@ -841,6 +1329,19 @@ private fun IosNuTubePage(profile: Int) {
       val current = active
       if (current != null) {
         val playerState = remember(current.id) { TrailerPlaybackState() }
+        LaunchedEffect(current.id, playerState) {
+            while (true) {
+                delay(5_000)
+                val snapshot = playerState.snapshot
+                if (snapshot.durationMs > 0L && snapshot.positionMs > 0L) {
+                    IosMediaStorage.writeVideoProgress(
+                        profile,
+                        current.id,
+                        ((snapshot.positionMs * 100L) / snapshot.durationMs).toInt().coerceIn(0, 100),
+                    )
+                }
+            }
+        }
         var recoveryUsed by remember(current.id) { mutableStateOf(false) }
         val currentRowIndex = rows.indexOfFirst { it.id == current.id }
         val nextClip = rows.getOrNull(currentRowIndex + 1)
@@ -935,7 +1436,7 @@ private fun IosNuTubePage(profile: Int) {
         }
         if (fullScreen) {
             if (!current.isShort) LockPlayerToLandscape()
-            FullscreenPlayerDialog(onDismiss = { fullScreen = false }) {
+            FullscreenPlayerDialog(onDismiss = ::leaveFullscreen) {
                 val shortRows = rows.filter { it.isShort }
                 val shortsModifier = if (current.isShort) Modifier.pointerInput(current.id, shortRows, remoteContinuation) {
                     var drag = 0f
@@ -987,7 +1488,7 @@ private fun IosNuTubePage(profile: Int) {
                         modifier = Modifier.fillMaxSize(),
                         title = current.title,
                         resizeMode = if (current.isShort) com.nuvio.app.features.player.PlayerResizeMode.Fill else com.nuvio.app.features.player.PlayerResizeMode.Fit,
-                        onExitFullscreen = { fullScreen = false },
+                        onExitFullscreen = ::leaveFullscreen,
                         onDoubleTapSeek = skip,
                         doubleTapSeekSeconds = skipSeconds,
                     )
@@ -1041,7 +1542,7 @@ private fun IosNuTubePage(profile: Int) {
                 doubleTapSeekSeconds = skipSeconds,
             )
             Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { fullScreen = true }) { Text("Full screen") }
+                TextButton(onClick = { holdFullscreenUntilPortrait = false; fullScreen = true }) { Text("Full screen") }
                 TextButton(onClick = { playerPanelTab = "Actions"; showPlayerPanel = true }) { Text("More") }
                 TextButton(onClick = ::requestQuality) { Text(if (qualityLoading) "Loading quality…" else "Quality") }
                 TextButton(onClick = { saved = changeList("saved", saved, current) }) {
@@ -1246,6 +1747,7 @@ private fun IosNuTubePage(profile: Int) {
                 TextButton(onClick = {
                     tab = index
                     selectedChannel = null
+                    showAllSubscriptions = false
                     if (index != 7) selectedPlaylist = null
                     status = null
                 }) {
@@ -1253,10 +1755,75 @@ private fun IosNuTubePage(profile: Int) {
                 }
             }
         }
+        if (tab == 6 && !showAllSubscriptions && subscriptionChannels.isNotEmpty()) {
+            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.Top) {
+                LazyRow(
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(10.dp),
+                ) {
+                    items(subscriptionChannels, key = { "subscription:${it.channelId}" }) { channel ->
+                        val selected = selectedChannel?.first == channel.channelId
+                        Column(
+                            Modifier.clickable {
+                                selectedChannel = if (selected) null else channel.channelId to channel.title
+                                selectedPlaylist = null
+                                channelFilter = IosChannelFilter.VIDEOS
+                            }.padding(horizontal = 4.dp, vertical = 4.dp),
+                            horizontalAlignment = Alignment.CenterHorizontally,
+                        ) {
+                            if (channel.thumbnailUrl.isNotBlank()) AsyncImage(
+                                model = channel.thumbnailUrl,
+                                contentDescription = channel.title,
+                                contentScale = ContentScale.Crop,
+                                modifier = Modifier.size(52.dp).clip(RoundedCornerShape(26.dp)),
+                            )
+                            Text(
+                                channel.title,
+                                maxLines = 1,
+                                overflow = TextOverflow.Ellipsis,
+                                style = MaterialTheme.typography.labelSmall,
+                                color = if (selected) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                                modifier = Modifier.padding(top = 4.dp),
+                            )
+                            Text(if (channel.hasNew) "•" else " ", color = MaterialTheme.colorScheme.primary, style = MaterialTheme.typography.labelSmall)
+                        }
+                    }
+                }
+                TextButton(onClick = { showAllSubscriptions = true }) {
+                    Text(stringResource(Res.string.touch_youtube_subs_all))
+                }
+            }
+        }
         if (selectedChannel != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { selectedChannel = null }) { Text("‹ Back") }
-                Text(selectedChannel?.second.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                TextButton(onClick = { selectedChannel = null }) { Text("‹ ${stringResource(Res.string.touch_youtube_subs_back)}") }
+                Text(selectedChannel?.second.orEmpty(), modifier = Modifier.weight(1f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (tab == 6 && accountStore.selected() != null) TextButton(
+                    enabled = subscriptionMutation == null,
+                    onClick = { selectedChannel?.first?.let { mutateSubscription(it, subscribe = false) } },
+                ) { Text(stringResource(Res.string.touch_youtube_ui_subscribed)) }
+            }
+        }
+        if (tab == 6 && selectedChannel == null && !showAllSubscriptions) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                IosSubscriptionsFilter.entries.forEach { filter ->
+                    FilterChip(
+                        selected = subscriptionsFilter == filter,
+                        onClick = { subscriptionsFilter = filter },
+                        label = { Text(stringResource(filter.label)) },
+                    )
+                }
+            }
+        }
+        if (tab == 6 && selectedChannel != null) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                IosChannelFilter.entries.forEach { filter ->
+                    FilterChip(
+                        selected = channelFilter == filter,
+                        onClick = { channelFilter = filter },
+                        label = { Text(stringResource(filter.label)) },
+                    )
+                }
             }
         }
         if (tab == 7 && selectedPlaylist != null) {
@@ -1274,38 +1841,113 @@ private fun IosNuTubePage(profile: Int) {
                     singleLine = true,
                     label = { Text("Search YouTube or paste a link") },
                 )
-                Button(enabled = query.isNotBlank() && !resolving, onClick = {
-                    val generation = ++searchGeneration
-                    resolving = true
-                    error = null
-                    status = null
-                    remoteContinuation = null
-                    scope.launch {
-                        try {
-                            val result = if (accountStore.selected() != null) {
-                                val page = youtube.searchPage(query)
-                                if (generation == searchGeneration) remoteContinuation = page.continuation
-                                page.videos
-                            } else IosVideoLibrary.search(query)
-                            if (generation == searchGeneration) searchResults = result
-                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                            throw cancelled
-                        } catch (failure: Exception) {
-                            if (generation == searchGeneration) error = failure.message ?: "Search failed."
-                        } finally {
-                            if (generation == searchGeneration) resolving = false
-                        }
-                    }
-                }) { Text("Search") }
+                Button(enabled = query.isNotBlank() && !resolving, onClick = { startSearch(searchFilter) }) { Text("Search") }
+            }
+        }
+        if (tab == 0 && selectedChannel == null && searchedQuery != null) {
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                IosYouTubeSearchFilter.entries.forEach { filter ->
+                    FilterChip(
+                        selected = searchFilter == filter,
+                        onClick = { if (!resolving) startSearch(filter, searchedQuery.orEmpty()) },
+                        label = { Text(stringResource(filter.label)) },
+                    )
+                }
             }
         }
         if (resolving) CircularProgressIndicator(Modifier.padding(10.dp))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 6.dp)) }
         status?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp)) }
-        if (rows.isEmpty() && !resolving && error == null) {
+        if (rows.isEmpty() && !resolving && error == null && !(tab == 6 && showAllSubscriptions)) {
             Text(if (tab == 0) "Search for a video to get started." else "Nothing here yet.", modifier = Modifier.padding(16.dp))
         }
+        val displayGroups = remember(rows) { groupContiguousYouTubeShorts(rows) }
+        val orderedSubscriptionChannels = when (subscriptionsSort) {
+            IosSubscriptionsSort.RELEVANT -> subscriptionChannels
+            IosSubscriptionsSort.NEW_ACTIVITY -> subscriptionChannels.sortedWith(
+                compareByDescending<IosVideoClip> { it.hasNew }.thenBy { it.title.lowercase() },
+            )
+            IosSubscriptionsSort.AZ -> subscriptionChannels.sortedBy { it.title.lowercase() }
+        }
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            if (tab == 6 && showAllSubscriptions) {
+                item(key = "subscriptions_all_title") {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                        TextButton(onClick = { showAllSubscriptions = false }) {
+                            Text("‹ ${stringResource(Res.string.touch_youtube_subs_back)}")
+                        }
+                        Text(
+                            stringResource(Res.string.touch_youtube_subs_all_subscriptions),
+                            modifier = Modifier.weight(1f),
+                            style = MaterialTheme.typography.titleMedium,
+                        )
+                    }
+                }
+                item(key = "subscriptions_all_controls") {
+                    Row(Modifier.fillMaxWidth().padding(horizontal = 12.dp), verticalAlignment = Alignment.CenterVertically) {
+                        Box(Modifier.weight(1f)) {
+                            TextButton(onClick = { showSubscriptionsSortMenu = true }) {
+                                Text("${stringResource(subscriptionsSort.label)} ▾")
+                            }
+                            DropdownMenu(
+                                expanded = showSubscriptionsSortMenu,
+                                onDismissRequest = { showSubscriptionsSortMenu = false },
+                            ) {
+                                IosSubscriptionsSort.entries.forEach { sort ->
+                                    DropdownMenuItem(
+                                        text = { Text(stringResource(sort.label)) },
+                                        onClick = { subscriptionsSort = sort; showSubscriptionsSortMenu = false },
+                                    )
+                                }
+                            }
+                        }
+                        TextButton(onClick = { manageSubscriptions = !manageSubscriptions }) {
+                            Text(stringResource(if (manageSubscriptions) Res.string.touch_youtube_subs_done else Res.string.touch_live_tv_ui_manage))
+                        }
+                    }
+                }
+                if (orderedSubscriptionChannels.isEmpty()) {
+                    item(key = "subscriptions_all_empty") {
+                        Text(
+                            stringResource(Res.string.touch_youtube_subs_empty_channels),
+                            modifier = Modifier.padding(horizontal = 16.dp, vertical = 12.dp),
+                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        )
+                    }
+                }
+                items(orderedSubscriptionChannels, key = { "all-subscription:${it.channelId}" }) { channel ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp)
+                            .clickable(enabled = !manageSubscriptions) {
+                                selectedChannel = channel.channelId to channel.title
+                                channelFilter = IosChannelFilter.VIDEOS
+                                selectedPlaylist = null
+                                showAllSubscriptions = false
+                            },
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        if (channel.thumbnailUrl.isNotBlank()) AsyncImage(
+                            model = channel.thumbnailUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(44.dp).clip(RoundedCornerShape(22.dp)),
+                        )
+                        Column(Modifier.weight(1f).padding(start = 12.dp)) {
+                            Text(channel.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            if (channel.hasNew) Text(
+                                stringResource(Res.string.touch_youtube_subs_new_videos),
+                                style = MaterialTheme.typography.bodySmall,
+                                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        if (manageSubscriptions) TextButton(
+                            enabled = subscriptionMutation == null,
+                            onClick = { mutateSubscription(channel.channelId, subscribe = false) },
+                        ) { Text(stringResource(Res.string.touch_youtube_ui_subscribe)) }
+                        else if (channel.hasNew) Text("●", color = MaterialTheme.colorScheme.primary)
+                    }
+                }
+            } else {
             if (tab == 7 && selectedPlaylist == null && playlists.isNotEmpty()) {
                 item(key = "youtube_library_playlists_heading") {
                     Text("Playlists", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
@@ -1348,42 +1990,44 @@ private fun IosNuTubePage(profile: Int) {
                     }
                 }
             }
-            items(rows, key = { it.id }) { clip ->
-                Surface(shape = RoundedCornerShape(12.dp), tonalElevation = 1.dp) {
-                    Row(
-                        Modifier.fillMaxWidth().clickable { play(clip) }.padding(horizontal = 12.dp, vertical = 10.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                    ) {
-                        if (clip.thumbnailUrl.isNotBlank()) AsyncImage(
-                            model = clip.thumbnailUrl,
-                            contentDescription = null,
-                            contentScale = ContentScale.Crop,
-                            modifier = Modifier.size(118.dp, 66.dp).clip(RoundedCornerShape(8.dp)),
+            itemsIndexed(displayGroups, key = { _, group -> "youtube:${group.first().id}" }) { groupIndex, group ->
+                if (group.size > 1 && group.all(IosVideoClip::isShort)) {
+                    IosYouTubeShortsShelf(group, ::play)
+                } else {
+                    group.forEach { clip ->
+                        val download = if (clip.isChannel) null else downloadState.items.firstOrNull {
+                            it.videoId == clip.id && it.parentMetaId == "youtube:${clip.id}"
+                        }
+                        IosYouTubeClipCard(
+                            clip = clip,
+                            isSaved = saved.any { it.id == clip.id },
+                            isLater = later.any { it.id == clip.id },
+                            downloadStatus = download?.status?.name,
+                            canDownload = !resolving,
+                            onOpen = {
+                                if (clip.isChannel) {
+                                    selectedChannel = clip.channelId to clip.title
+                                    selectedPlaylist = null
+                                } else play(clip)
+                            },
+                            onChannel = {
+                                selectedChannel = clip.channelId to clip.channel.ifBlank { "Channel" }
+                                selectedPlaylist = null
+                            },
+                            onSave = { saved = changeList("saved", saved, clip) },
+                            onLater = { later = changeList("later", later, clip) },
+                            onDownload = { download(clip) },
+                            onRemoveDownload = { download?.let { DownloadsRepository.cancelDownload(it.id) } },
                         )
-                        Column(Modifier.weight(1f)) {
-                            Text(clip.title, modifier = Modifier.padding(start = 10.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            val subtitle = listOf(clip.channel, clip.duration).filter { it.isNotBlank() }.joinToString(" · ")
-                            if (subtitle.isNotBlank()) Text(subtitle, modifier = Modifier.padding(start = 10.dp), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                        }
-                        TextButton(onClick = { play(clip) }) { Text("Play") }
-                        if (clip.channelId.isNotBlank()) TextButton(onClick = {
-                            selectedChannel = clip.channelId to clip.channel.ifBlank { "Channel" }
-                            selectedPlaylist = null
-                        }) { Text("Channel") }
-                    }
-                    Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { saved = changeList("saved", saved, clip) }) { Text(if (saved.any { it.id == clip.id }) "Saved" else "Save") }
-                        TextButton(onClick = { later = changeList("later", later, clip) }) { Text(if (later.any { it.id == clip.id }) "Later" else "Watch later") }
-                        val item = downloadState.items.firstOrNull { it.videoId == clip.id && it.parentMetaId == "youtube:${clip.id}" }
-                        if (item == null) TextButton(enabled = !resolving, onClick = { download(clip) }) { Text("Download") }
-                        else {
-                            Text(item.status.name, modifier = Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            TextButton(onClick = { DownloadsRepository.cancelDownload(item.id) }) { Text("Remove") }
-                        }
                     }
                 }
+                if (tab == 6 && selectedChannel == null && subscriptionsFilter == IosSubscriptionsFilter.ALL &&
+                    groupIndex == 0 && !subscriptionData?.shorts.isNullOrEmpty()
+                ) {
+                    IosYouTubeShortsShelf(subscriptionData?.shorts.orEmpty(), ::play)
+                }
             }
-            if (remoteContinuation != null && (tab == 0 || selectedChannel != null || tab in 1..9 || tab == 13)) {
+            if (!showAllSubscriptions && remoteContinuation != null && (tab == 0 || selectedChannel != null || tab in 1..9 || tab == 13)) {
                 item(key = "youtube_continuation") {
                     TextButton(enabled = !resolving, onClick = {
                         val token = remoteContinuation ?: return@TextButton
@@ -1397,6 +2041,7 @@ private fun IosNuTubePage(profile: Int) {
                                 val nextPage = youtube.continuationPage(
                                     token,
                                     requireSignIn = tab in 6..9 || accountStore.selected() != null,
+                                    filter = if (tab == 0 && selectedChannel == null) searchFilter else IosYouTubeSearchFilter.ALL,
                                 )
                                 if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision && requestTab == tab && requestChannel == selectedChannel?.first) {
                                     if (tab == 0 && selectedChannel == null) {
@@ -1420,6 +2065,7 @@ private fun IosNuTubePage(profile: Int) {
                     }) { Text("Load more") }
                 }
             }
+            }
         }
       }
     }
@@ -1432,7 +2078,11 @@ private fun IosNuTubePage(profile: Int) {
             searchGeneration++
             remoteRequestGeneration++
             searchResults = emptyList()
+            searchedQuery = null
             remoteRows = emptyList()
+            subscriptionData = null
+            showAllSubscriptions = false
+            manageSubscriptions = false
             playlists = emptyList()
             selectedPlaylist = null
             selectedChannel = null
@@ -1476,25 +2126,20 @@ private fun IosNuTubePage(profile: Int) {
     }
     if (showSettings) AlertDialog(
         onDismissRequest = { showSettings = false },
-        title = { Text("NuTube playback settings") },
+        title = { Text(stringResource(Res.string.mopt_playback)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = {
-                    autoPlayNext = !autoPlayNext
-                    IosMediaStorage.writeBoolPreference(profile, "nutube", "autoplay_next", autoPlayNext)
-                }) { Text("Play next result automatically: " + if (autoPlayNext) "On" else "Off") }
-                TextButton(onClick = {
-                    defaultFullscreen = !defaultFullscreen
-                    IosMediaStorage.writeBoolPreference(profile, "nutube", "fullscreen", defaultFullscreen)
-                }) { Text("Open video full screen: " + if (defaultFullscreen) "On" else "Off") }
-                TextButton(onClick = {
-                    skipSeconds = if (skipSeconds >= 30) 5 else skipSeconds + 5
-                    IosMediaStorage.writeIntPreference(profile, "nutube", "skip_seconds", skipSeconds)
-                }) { Text("Double-tap seek: $skipSeconds seconds") }
-                Text("Stream quality follows the iOS player and available YouTube stream formats.", style = MaterialTheme.typography.bodySmall)
-            }
+            IosMediaOptionsContent(
+                videos = true,
+                profile = profile,
+                autoplayNext = autoPlayNext,
+                fullscreen = defaultFullscreen,
+                skipSeconds = skipSeconds,
+                onAutoplayNextChange = { autoPlayNext = it },
+                onFullscreenChange = { defaultFullscreen = it },
+                onSkipSecondsChange = { skipSeconds = it },
+            )
         },
-        confirmButton = { TextButton(onClick = { showSettings = false }) { Text("Done") } },
+        confirmButton = { TextButton(onClick = { showSettings = false }) { Text(stringResource(Res.string.touch_youtube_subs_done)) } },
     )
 }
 
@@ -2171,23 +2816,11 @@ private fun IosMusicPage(profile: Int) {
 
     if (showMusicSettings) AlertDialog(
         onDismissRequest = { showMusicSettings = false },
-        title = { Text("Music settings") },
+        title = { Text(stringResource(Res.string.touch_music_settings_title)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = {
-                    LiveTvPreferences.updateSettings { it.copy(musicWhileBrowsing = !settings.musicWhileBrowsing) }
-                }) { Text("Keep playing while browsing: " + if (settings.musicWhileBrowsing) "On" else "Off") }
-                TextButton(onClick = {
-                    LiveTvPreferences.updateSettings { it.copy(musicBackgroundPlay = !settings.musicBackgroundPlay) }
-                }) { Text("Play in the background: " + if (settings.musicBackgroundPlay) "On" else "Off") }
-                Text(
-                    "Music uses the app-hosted player and the app's iOS audio background mode.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                )
-            }
+            IosMediaOptionsContent(videos = false, profile = profile, includeMusicSwitches = true)
         },
-        confirmButton = { TextButton(onClick = { showMusicSettings = false }) { Text("Done") } },
+        confirmButton = { TextButton(onClick = { showMusicSettings = false }) { Text(stringResource(Res.string.touch_youtube_subs_done)) } },
     )
 
     if (showNowPlaying && current != null) {
