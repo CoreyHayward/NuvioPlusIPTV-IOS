@@ -1683,6 +1683,9 @@ internal fun MainAppContent(
                 )
             } else {
                 WatchProgressRepository.removeProgress(contentId = item.parentMetaId)
+                // Live TV fork: the same title's other copies (provider / addons) go with it.
+                com.nuvio.app.features.livetv.ondemand.VodContinueTwins.twinsOf(item.parentMetaId)
+                    .forEach { WatchProgressRepository.removeProgress(contentId = it) }
             }
         }
 

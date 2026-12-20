@@ -128,10 +128,12 @@ internal fun List<WatchProgressEntry>.continueWatchingEntries(
         limit = limit,
     )
     val identityKeys = domainEntries.map { record -> record.identityKey }.toSet()
-    return selectionEntries
+    val inProgress = selectionEntries
         .filter { entry -> entry.resolvedProgressKey() in identityKeys }
         .filter { entry -> entry.shouldTreatAsInProgressForContinueWatching() }
         .sortedByDescending { it.lastUpdatedEpochMs }
+    // Live TV fork: a title watched from your provider and from your addons shows once.
+    return com.nuvio.app.features.livetv.ondemand.VodContinueTwins.collapse(inProgress)
 }
 
 internal fun WatchProgressEntry.shouldTreatAsInProgressForContinueWatching(): Boolean {
