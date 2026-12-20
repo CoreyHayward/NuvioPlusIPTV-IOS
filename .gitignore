@@ -38,8 +38,10 @@ AGENTS.md
 PERFORMANCE_FINDINGS.md
 scripts/*
 !scripts/prepare-ios-dependencies.sh
+!scripts/build-ios-wireguard.sh
 !scripts/ios-gradle-cache.sh
 !scripts/sign-ios-device-app.py
+!scripts/codemagic-ipa.py
 iosApp/Configuration/DeviceSigning.local.json
 
 # Local MPVKit iOS build environment (sparse APFS image, see MPVKit docs)

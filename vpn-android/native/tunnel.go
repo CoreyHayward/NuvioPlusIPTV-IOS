@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/subtle"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -12,9 +13,11 @@ import (
 	"net/http"
 	"net/http/httputil"
 	"net/netip"
+	"net/url"
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"golang.zx2c4.com/wireguard/conn"
@@ -36,21 +39,25 @@ type tunnelInput struct {
 const refreshProxyHeader = "X-Nuvio-Vpn-Refresh"
 
 type httpTunnel struct {
-	device           *device.Device
-	packetLink       io.Closer
-	transport        *http.Transport
-	refreshTransport *http.Transport
-	direct           *http.Transport
-	server           *http.Server
-	listener         net.Listener
-	token            string
-	tunnelHTTPS      bool
-	mu               sync.Mutex
-	closed           bool
-	probeGate        chan struct{}
-	probeCancel      context.CancelFunc
-	hijacked         map[net.Conn]bool
-	once             sync.Once
+	httpOnly, allowLAN atomic.Bool
+	proxyChallenges    atomic.Int64
+	proxyAccepted      atomic.Int64
+	upstream407        atomic.Int64
+	device             *device.Device
+	packetLink         io.Closer
+	transport          *http.Transport
+	refreshTransport   *http.Transport
+	direct             *http.Transport
+	server             *http.Server
+	listener           net.Listener
+	token              string
+	tunnelHTTPS        bool
+	mu                 sync.Mutex
+	closed             bool
+	probeGate          chan struct{}
+	probeCancel        context.CancelFunc
+	hijacked           map[net.Conn]bool
+	once               sync.Once
 }
 
 func decodeInput(encoded string) (tunnelInput, error) {
@@ -113,12 +120,13 @@ func (t *httpTunnel) configure(input tunnelInput) error {
 	}
 	quiet := func(string, ...any) {}
 	dev := device.NewDevice(tun, conn.NewDefaultBind(), &device.Logger{Verbosef: quiet, Errorf: quiet})
-	if err = dev.IpcSet(input.UAPI); err == nil {
-		err = dev.Up()
-	}
-	if err != nil {
+	if err = dev.IpcSet(input.UAPI); err != nil {
 		dev.Close()
-		return errors.New("wireguard initialization")
+		return errors.New("WireGuard profile configuration was rejected")
+	}
+	if err = dev.Up(); err != nil {
+		dev.Close()
+		return errors.New("WireGuard device startup failed")
 	}
 	transport := privateTransport(network.DialContext)
 	refresh := newRefreshTransport(transport)
@@ -175,16 +183,22 @@ const (
 )
 
 func (t *httpTunnel) ServeHTTP(w http.ResponseWriter, r *http.Request) {
+	if !loopbackDirectAllowed() && r.Method == http.MethodPost && !r.URL.IsAbs() && r.URL.Path == "/nuvio-refresh" {
+		t.serveRefresh(w, r)
+		return
+	}
 	t.servePlayback(w, r, preparePlayback)
 }
 
 func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepare func(context.Context, string) playbackPreparation) {
 	wanted := "Basic " + base64.StdEncoding.EncodeToString([]byte("nuvio:"+t.token))
 	if subtle.ConstantTimeCompare([]byte(r.Header.Get("Proxy-Authorization")), []byte(wanted)) != 1 {
+		t.proxyChallenges.Add(1)
 		w.Header().Set("Proxy-Authenticate", `Basic realm="Nuvio playback"`)
 		http.Error(w, "Proxy authentication required", http.StatusProxyAuthRequired)
 		return
 	}
+	t.proxyAccepted.Add(1)
 	address := r.URL.String()
 	if r.Method == http.MethodConnect {
 		address = "https://" + r.Host
@@ -193,6 +207,15 @@ func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepa
 		return
 	}
 	decision := prepare(r.Context(), address)
+	if decision == useProxyScope {
+		host := r.URL.Hostname()
+		if r.Method == http.MethodConnect {
+			host, _, _ = net.SplitHostPort(r.Host)
+		}
+		if t.bypass(host, r.Method == http.MethodConnect) {
+			decision = useLocalNetwork
+		}
+	}
 	if (decision != useProxyScope && decision != useLocalNetwork) || t.isClosed() {
 		http.Error(w, "Protected stream unavailable", 503)
 		return
@@ -203,7 +226,7 @@ func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepa
 	}
 	t.mu.Lock()
 	transport := t.transport
-	if decision == useLocalNetwork || isLoopback(r.URL.Hostname()) {
+	if decision == useLocalNetwork || (loopbackDirectAllowed() && isLoopback(r.URL.Hostname())) {
 		transport = t.direct
 	} else if r.Header.Get(refreshProxyHeader) == "1" {
 		transport = t.refreshTransport
@@ -214,6 +237,12 @@ func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepa
 		return
 	}
 	proxy := &httputil.ReverseProxy{
+		ModifyResponse: func(response *http.Response) error {
+			if response.StatusCode == http.StatusProxyAuthRequired {
+				t.upstream407.Add(1)
+			}
+			return nil
+		},
 		Rewrite: func(request *httputil.ProxyRequest) {
 			request.Out.Header.Del("Proxy-Authorization")
 			request.Out.Header.Del(refreshProxyHeader)
@@ -244,7 +273,7 @@ func (t *httpTunnel) connect(w http.ResponseWriter, r *http.Request, decision pl
 	host, _, _ := net.SplitHostPort(r.Host)
 	t.mu.Lock()
 	transport := t.direct
-	if t.tunnelHTTPS && decision != useLocalNetwork && !isLoopback(host) {
+	if t.tunnelHTTPS && decision != useLocalNetwork && (!loopbackDirectAllowed() || !isLoopback(host)) {
 		transport = t.transport
 	}
 	t.mu.Unlock()
@@ -410,32 +439,75 @@ func (t *httpTunnel) probeResultContext(parent context.Context) probeReport {
 }
 
 func (t *httpTunnel) egress() string {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	return t.egressAt("https://api.ipify.org")
+}
+
+// egressAt checks a user-selected HTTPS echo endpoint over the private VPN transport. Redirects are
+// intentionally not followed, credentials in the URL are rejected, and the response is bounded.
+func (t *httpTunnel) egressAt(endpoint string) string {
+	address, _ := t.lookupEgress(endpoint, 5*time.Second)
+	return address
+}
+
+// Only fixed diagnostic codes cross the bridge. Never return URLs, errors or response text.
+func (t *httpTunnel) lookupEgress(endpoint string, budget time.Duration) (string, string) {
+	ctx, cancel := context.WithTimeout(context.Background(), budget)
 	defer cancel()
-	request, _ := http.NewRequestWithContext(ctx, http.MethodGet, "https://api.ipify.org", nil)
+	parsed, err := url.Parse(endpoint)
+	if err != nil || !strings.EqualFold(parsed.Scheme, "https") || parsed.Host == "" || parsed.User != nil {
+		return "", "url"
+	}
+	request, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
+	if err != nil {
+		return "", "url"
+	}
 	t.mu.Lock()
 	transport := t.transport
 	t.mu.Unlock()
 	if transport == nil {
-		return ""
+		return "", "unavailable"
 	}
+	request.Header.Set("Accept", "text/plain")
 	response, err := transport.RoundTrip(request)
 	if err != nil {
-		return ""
+		var dns *net.DNSError
+		var cert *tls.CertificateVerificationError
+		var network net.Error
+		switch {
+		case errors.As(err, &dns):
+			return "", "dns"
+		case errors.As(err, &cert):
+			return "", "certificate"
+		case ctx.Err() != nil || (errors.As(err, &network) && network.Timeout()):
+			return "", "timeout"
+		}
+		return "", "connect"
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return ""
+		return "", "http " + strconv.Itoa(response.StatusCode)
 	}
 	body, err := io.ReadAll(io.LimitReader(response.Body, 65))
-	if err != nil || len(body) > 64 {
-		return ""
+	if err != nil {
+		if ctx.Err() != nil {
+			return "", "timeout"
+		}
+		return "", "read"
+	}
+	if len(body) > 64 {
+		return "", "format"
 	}
 	address, err := netip.ParseAddr(strings.TrimSpace(string(body)))
 	if err != nil {
-		return ""
+		return "", "format"
 	}
-	return address.String()
+	t.mu.Lock()
+	current := !t.closed && transport == t.transport
+	t.mu.Unlock()
+	if !current {
+		return "", "unavailable"
+	}
+	return address.String(), ""
 }
 
 func (t *httpTunnel) close() {

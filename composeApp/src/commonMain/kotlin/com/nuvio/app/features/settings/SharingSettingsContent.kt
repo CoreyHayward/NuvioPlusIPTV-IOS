@@ -292,7 +292,8 @@ private fun SettingChoicesDialog(s:SharingUiState,f:SharingField) {
       f.performance->stringResource(Res.string.sharing_sync_performance_note)
       else->stringResource(Res.string.sharing_sync_note)
      }
-     SettingsSwitchRow(stringResource(Res.string.sharing_sync_devices),note,remember(partsRevision,rules) {rules.canSync(f,active)},enabled=!busy,isTablet=false) {on->s.run {SharingController.setSync(f,on)}}
+     if (com.nuvio.app.isIos && f.id == "live/vpn_profiles_v1") com.nuvio.app.features.livetv.ui.VpnAccountSyncRow(false)
+     else SettingsSwitchRow(stringResource(Res.string.sharing_sync_devices),note,remember(partsRevision,rules) {rules.canSync(f,active)},enabled=!busy,isTablet=false) {on->s.run {SharingController.setSync(f,on)}}
     }
    }
   }

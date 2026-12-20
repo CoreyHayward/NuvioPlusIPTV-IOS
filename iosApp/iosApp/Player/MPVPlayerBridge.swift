@@ -22,6 +22,9 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
     }
 
     func loadFile(url: String) { ensurePlayerViewController().loadFile(url) }
+    func setPlaybackProxy(proxyUrl: String?, protectionRequired: Bool) {
+        ensurePlayerViewController().setPlaybackProxy(proxyUrl, protectionRequired: protectionRequired)
+    }
     func loadFileWithAudio(videoUrl: String, audioUrl: String?, headersJson: String?, subtitlesJson: String?, lavfOptions: String?) {
         ensurePlayerViewController().loadFile(
             videoUrl,
@@ -313,6 +316,8 @@ final class MPVPlayerViewController: UIViewController {
     private var pendingSurfaceLayoutWorkItems: [DispatchWorkItem] = []
     private var pendingLoadRequest: PendingLoadRequest?
     private var startupSubtitles: [PluginSubtitle] = []
+    private var playbackProxyURL: String?
+    private var playbackProtectionRequired = false
     /// mpv's sub-add needs a loaded file. An add-on subtitle selected before that (Nuvio restores
     /// the remembered one as soon as add-ons answer, often while the stream still opens) waits here.
     private var pendingSubtitleUrl: String?
@@ -679,6 +684,11 @@ final class MPVPlayerViewController: UIViewController {
         }
     }
 
+    func setPlaybackProxy(_ proxyURL: String?, protectionRequired: Bool) {
+        playbackProxyURL = proxyURL
+        playbackProtectionRequired = protectionRequired
+    }
+
     private func queueLoad(_ request: PendingLoadRequest) {
         pendingLoadRequest = request
         attemptStartPendingLoad()
@@ -739,6 +749,43 @@ final class MPVPlayerViewController: UIViewController {
         guard mpv != nil else { return }
         layoutMetalLayer()
         clearPlaybackError()
+
+        let videoURL: String
+        if playbackProtectionRequired {
+            guard let proxyURL = playbackProxyURL,
+                  let routed = routedLavfURL(request.urlString) else {
+                setPlaybackError("VPN protection is enabled, but this stream cannot use the protected HTTP/HTTPS route.")
+                isPlayerLoading = false
+                return
+            }
+            // File-local properties expire when loadfile replaces the current item.
+            guard mpv_set_property_string(mpv, "stream-lavf-o", "http_proxy=\(proxyURL)") >= 0 else {
+                setPlaybackError("The player could not configure the WireGuard proxy.")
+                isPlayerLoading = false
+                return
+            }
+            videoURL = routed
+        } else {
+            setStringProperty("stream-lavf-o", "")
+            videoURL = request.urlString
+        }
+
+        let audioURL: String?
+        if let value = request.audioUrl, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+            if playbackProtectionRequired {
+                guard let routed = routedLavfURL(value) else {
+                    setPlaybackError("VPN protection is enabled, but the selected audio track cannot use the protected route.")
+                    isPlayerLoading = false
+                    return
+                }
+                audioURL = routed
+            } else {
+                audioURL = value
+            }
+        } else {
+            audioURL = nil
+        }
+
         let sanitizedHeaders = sanitizeRequestHeaders(request.requestHeaders)
         activeRequestHeaders = sanitizedHeaders
         applyRequestHeaders(sanitizedHeaders)
@@ -749,13 +796,27 @@ final class MPVPlayerViewController: UIViewController {
         isFileLoaded = false
         applyAudioLanguagePreferences(preferredAudioLanguages)
         updatePacketBudget(newFile: true)
-        startupSubtitles = request.subtitles
-        command("loadfile", args: [request.urlString, "replace"])
-        if let audioUrl = request.audioUrl, !audioUrl.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
+        startupSubtitles = request.subtitles.compactMap { subtitle in
+            guard playbackProtectionRequired else { return subtitle }
+            guard let routed = routedLavfURL(subtitle.url) else { return nil }
+            return PluginSubtitle(url: routed, language: subtitle.language, name: subtitle.name, headers: subtitle.headers)
+        }
+        command("loadfile", args: [videoURL, "replace"])
+        if let audioUrl = audioURL {
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.2) { [weak self] in
                 self?.command("audio-add", args: [audioUrl, "select"], checkForErrors: false)
             }
         }
+    }
+
+    private func routedLavfURL(_ value: String) -> String? {
+        guard let components = URLComponents(string: value),
+              let scheme = components.scheme?.lowercased() else {
+            return value.hasPrefix("/") ? value : nil
+        }
+        if scheme == "file" { return value }
+        guard (scheme == "http" || scheme == "https"), components.host?.isEmpty == false else { return nil }
+        return "lavf://\(value)"
     }
 
     private func isViewportReadyForPlayback(queuedAtUptime: TimeInterval) -> Bool {
@@ -941,7 +1002,12 @@ final class MPVPlayerViewController: UIViewController {
             pendingSubtitleUrl = url
             return
         }
-        command("sub-add", args: [url, "select"])
+        if playbackProtectionRequired {
+            guard let routed = routedLavfURL(url) else { return }
+            command("sub-add", args: [routed, "select"])
+        } else {
+            command("sub-add", args: [url, "select"])
+        }
     }
 
     /// Loads the local file at `path` in place of the external track loaded from `replacedUrl`,
@@ -986,6 +1052,13 @@ final class MPVPlayerViewController: UIViewController {
 
     private func addSubtitle(_ subtitle: PluginSubtitle, mode: String) {
         guard mpv != nil else { return }
+        let subtitleURL: String
+        if playbackProtectionRequired {
+            guard let routed = routedLavfURL(subtitle.url) else { return }
+            subtitleURL = routed
+        } else {
+            subtitleURL = subtitle.url
+        }
         let subtitleHeaders = sanitizeRequestHeaders(subtitle.headers ?? [:])
         let previousHeaders = activeRequestHeaders
 
@@ -995,7 +1068,7 @@ final class MPVPlayerViewController: UIViewController {
 
         command(
             "sub-add",
-            args: [subtitle.url, mode, subtitle.name ?? subtitle.language, subtitle.language],
+            args: [subtitleURL, mode, subtitle.name ?? subtitle.language, subtitle.language],
             checkForErrors: false
         )
 
@@ -1388,7 +1461,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     private func appendPlaybackLog(prefix: String, level: String, text: String) {
-        let trimmed = text.trimmingCharacters(in: .whitespacesAndNewlines)
+        let trimmed = redactedPlaybackLog(text).trimmingCharacters(in: .whitespacesAndNewlines)
         guard !trimmed.isEmpty else { return }
         guard level == "warn" || level == "error" || level == "fatal" else { return }
 
@@ -1399,6 +1472,27 @@ final class MPVPlayerViewController: UIViewController {
             recentPlaybackLogs.removeFirst(recentPlaybackLogs.count - 4)
         }
         errorStateLock.unlock()
+    }
+
+    private func redactedPlaybackLog(_ text: String) -> String {
+        var value = text
+        if let playbackProxyURL {
+            value = value.replacingOccurrences(of: playbackProxyURL, with: "http://127.0.0.1:<protected>")
+            if let token = URLComponents(string: playbackProxyURL)?.password,
+               let encoded = "nuvio:\(token)".data(using: .utf8)?.base64EncodedString() {
+                value = value.replacingOccurrences(of: encoded, with: "[redacted]")
+            }
+        }
+        let patterns = [
+            #"(?i)\b(?:proxy-authorization|authorization|cookie|set-cookie)\s*:\s*[^\r\n]*"#,
+            #"(?i)(?:lavf://)?https?://[^\s"'<>]+"#,
+        ]
+        for pattern in patterns {
+            guard let expression = try? NSRegularExpression(pattern: pattern) else { continue }
+            let range = NSRange(value.startIndex..<value.endIndex, in: value)
+            value = expression.stringByReplacingMatches(in: value, range: range, withTemplate: "[redacted]")
+        }
+        return value
     }
 
     private func setPlaybackError(_ fallback: String) {
@@ -1460,8 +1554,9 @@ final class MPVPlayerViewController: UIViewController {
                         let endFile = UnsafePointer<mpv_event_end_file>(OpaquePointer(data)).pointee
                         if endFile.reason == MPV_END_FILE_REASON_ERROR {
                             let errorText = String(cString: mpv_error_string(endFile.error))
-                            self.setPlaybackError("[mpv] \(errorText)")
-                            print("[MPV] End file error: \(errorText)")
+                            let safeErrorText = self.redactedPlaybackLog(errorText)
+                            self.setPlaybackError("[mpv] \(safeErrorText)")
+                            print("[MPV] End file error: \(safeErrorText)")
                         }
                     }
                 case MPV_EVENT_SHUTDOWN:
@@ -1471,8 +1566,9 @@ final class MPVPlayerViewController: UIViewController {
                         let prefix = String(cString: msg.pointee.prefix!)
                         let level = String(cString: msg.pointee.level!)
                         let text = String(cString: msg.pointee.text!)
-                        self.appendPlaybackLog(prefix: prefix, level: level, text: text)
-                        print("[MPV][\(prefix)] \(level): \(text)", terminator: "")
+                        let safeText = self.redactedPlaybackLog(text)
+                        self.appendPlaybackLog(prefix: prefix, level: level, text: safeText)
+                        print("[MPV][\(prefix)] \(level): \(safeText)", terminator: "")
                     }
                 default:
                     break
