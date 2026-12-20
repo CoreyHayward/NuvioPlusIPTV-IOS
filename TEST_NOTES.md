@@ -18,3 +18,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- NuTube videos: Full screen now stays full screen instead of flipping back upright, and turning the phone sideways while a video plays shows it full screen (like YouTube) instead of a jumbled page. Leaving full screen while sideways turns the screen upright until you turn the phone upright too.

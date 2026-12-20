@@ -43,14 +43,66 @@ import kotlin.math.pow
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePlayerViewModel,
-                   switch: (YtPlayable) -> Unit, download: Download, save: SaveClip, close: () -> Unit) = key(video) {
-    WatchItem(video, feed, details, switch, download, save, close)
+                   switch: (YtPlayable) -> Unit, download: Download, save: SaveClip, close: () -> Unit) {
+    val screen = rememberWatchScreen()
+    key(video) { WatchItem(video, feed, details, switch, download, save, close, screen) }
+}
+
+/**
+ * Full screen for NuTube videos, kept outside each video so the next video stays full screen.
+ * On a phone, turning it sideways also shows the video full screen, like YouTube.
+ */
+internal class WatchScreen {
+    /** Full screen picked with the button: the phone is turned sideways for it. */
+    var asked by mutableStateOf(false)
+    /** Left full screen while sideways: the screen stays upright until the phone itself is turned upright. */
+    var holdUpright by mutableStateOf(false)
+}
+
+@Composable
+private fun rememberWatchScreen(): WatchScreen {
+    val screen = remember { WatchScreen() }
+    val context = LocalContext.current
+    val activity = remember(context) { context.findActivity() }
+    val original = remember(activity) { activity?.requestedOrientation }
+    val lock = when {
+        screen.asked -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        screen.holdUpright -> android.content.pm.ActivityInfo.SCREEN_ORIENTATION_PORTRAIT
+        else -> original
+    }
+    LaunchedEffect(activity, lock) {
+        if (activity != null && lock != null && activity.requestedOrientation != lock) activity.requestedOrientation = lock
+    }
+    DisposableEffect(activity) {
+        onDispose { if (activity != null && original != null) activity.requestedOrientation = original }
+    }
+    // Once the phone is held upright again, let it turn freely (sideways = full screen again).
+    if (screen.holdUpright) DisposableEffect(Unit) {
+        val listener = object : android.view.OrientationEventListener(context) {
+            override fun onOrientationChanged(degrees: Int) {
+                if (degrees != android.view.OrientationEventListener.ORIENTATION_UNKNOWN && (degrees < 25 || degrees > 335)) screen.holdUpright = false
+            }
+        }
+        if (listener.canDetectOrientation()) listener.enable() else screen.holdUpright = false
+        onDispose { listener.disable() }
+    }
+    return screen
+}
+
+private fun Context.findActivity(): android.app.Activity? {
+    var base: Context? = this
+    while (base is android.content.ContextWrapper) {
+        if (base is android.app.Activity) return base
+        base = base.baseContext
+    }
+    return null
 }
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
 private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePlayerViewModel,
-                      switch: (YtPlayable) -> Unit, download: Download, save: SaveClip, close: () -> Unit) {
+                      switch: (YtPlayable) -> Unit, download: Download, save: SaveClip, close: () -> Unit,
+                      screen: WatchScreen) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
     val view = androidx.compose.ui.platform.LocalView.current
@@ -59,7 +111,14 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     val upNext by feed.upNext.collectAsState()
     val prompt by SponsorBlockUi.label.collectAsState()
     var captionLanguage by remember { mutableStateOf<String?>(null) }
-    var full by remember { mutableStateOf(false) }
+    val configuration = LocalConfiguration.current
+    val sidewaysPhone = configuration.orientation == android.content.res.Configuration.ORIENTATION_LANDSCAPE &&
+        configuration.smallestScreenWidthDp < 600
+    val full = screen.asked || (sidewaysPhone && !screen.holdUpright)
+    val sideways by rememberUpdatedState(sidewaysPhone)
+    fun enterFull() { screen.holdUpright = false; screen.asked = true }
+    fun leaveFull() { screen.asked = false; if (sideways) screen.holdUpright = true }
+    fun toggleFull() { if (screen.asked || (sideways && !screen.holdUpright)) leaveFull() else enterFull() }
     val short = video.isShorts && !video.isLive
     val scope = rememberCoroutineScope()
     val recovery = remember { HttpStreamRecovery("NuTube") }
@@ -197,6 +256,8 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         }
     }
     if (short) {
+        // Shorts are upright: never keep a sideways full screen from the video before.
+        LaunchedEffect(Unit) { screen.asked = false; screen.holdUpright = false }
         LaunchedEffect(video.videoId) { feed.prepareNext(video.videoId, shortsOnly = true) }
         ShortsScreen(video, player, details, feed, ::advance, save, download, close) {
             playbackStatus()
@@ -231,7 +292,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     controls = it == android.view.View.VISIBLE
                 })
                 setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
-                setFullscreenButtonClickListener { full = !full }
+                setFullscreenButtonClickListener { toggleFull() }
                 val surfaceView = this
                 val taps = android.view.GestureDetector(it, object : android.view.GestureDetector.SimpleOnGestureListener() {
                     override fun onDown(e: android.view.MotionEvent) = true
@@ -282,16 +343,20 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             playbackStatus()
         }
     }
-    if (full) Dialog({ if (showPanel) showPanel = false else full = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    if (full) Dialog({ if (showPanel) showPanel = false else leaveFull() }, properties = DialogProperties(
+        usePlatformDefaultWidth = false, decorFitsSystemWindows = false, dismissOnClickOutside = false)) {
         FullScreenWindow()
         surface(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
         if (showPanel) YouTubePlayerPanel(video.videoId, details, player) { showPanel = false }
-    } else surface(Modifier.fillMaxWidth().heightIn(
-        max = (LocalConfiguration.current.screenHeightDp.dp * 0.32f).coerceAtMost(245.dp)
-    ).aspectRatio(16f / 9))
+    } else Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.Center) {
+        // Fits inside the space instead of spilling over the buttons when the screen is wide and short.
+        surface(Modifier.heightIn(
+            max = (LocalConfiguration.current.screenHeightDp.dp * 0.32f).coerceAtMost(245.dp)
+        ).aspectRatio(16f / 9))
+    }
     Strip {
         Choice("Close video") { close() }
-        Choice("Full screen") { full = true }
+        Choice("Full screen") { enterFull() }
         Choice("More & quality") { showPanel = true }
         Choice("Previous") { advance(true) }
         Choice("Next") { advance(false) }
@@ -369,19 +434,13 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     }
 }
 
-// Full screen fills the whole phone: turns it sideways and hides the status and navigation bars,
-// then puts everything back when you leave full screen.
+// Full screen fills the whole phone: hides the status and navigation bars, then puts them back when you
+// leave full screen. Turning the phone sideways is handled by rememberWatchScreen.
 @Composable
 private fun FullScreenWindow() {
     val view = androidx.compose.ui.platform.LocalView.current
-    val context = LocalContext.current
     val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
     DisposableEffect(window) {
-        var base = context
-        while (base is android.content.ContextWrapper && base !is android.app.Activity) base = base.baseContext
-        val activity = base as? android.app.Activity
-        val previous = activity?.requestedOrientation
-        activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
         val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView) }
         if (window != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
             window.attributes = window.attributes.apply {
@@ -390,10 +449,7 @@ private fun FullScreenWindow() {
         }
         controller?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
         controller?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-        onDispose {
-            controller?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
-            if (activity != null && previous != null) activity.requestedOrientation = previous
-        }
+        onDispose { controller?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars()) }
     }
 }
 
