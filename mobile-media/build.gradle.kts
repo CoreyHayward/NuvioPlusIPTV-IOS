@@ -22,6 +22,8 @@ android {
 dependencies {
     implementation(project(":mediaservicecore:youtubeapi"))
     implementation(project(":mediaservicecore:sharedutils"))
+    // NuTubeSearch calls the engine's search directly, so it needs Retrofit (same version the engine uses).
+    implementation("com.squareup.retrofit2:retrofit:2.9.0")
     implementation("com.grack:nanojson:1.7")
     implementation("androidx.security:security-crypto:1.1.0-alpha06")
     implementation("org.nanohttpd:nanohttpd:2.3.1")
