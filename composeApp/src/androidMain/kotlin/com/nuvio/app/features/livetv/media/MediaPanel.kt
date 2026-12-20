@@ -78,8 +78,9 @@ internal fun installMediaPages(app: Context) {
             if (inline != null) {
                 // In the menu bar: a page under the bar, which stays on screen. Back leaves the page.
                 androidx.activity.compose.BackHandler(onBack = close)
-                Surface(color = tokens.colors.background, contentColor = tokens.colors.textPrimary, modifier = inline) {
-                    Box(Modifier.statusBarsPadding()) { Page(onBack = null) }
+                Surface(color = tokens.colors.background, contentColor = tokens.colors.textPrimary, modifier = Modifier.fillMaxSize()) {
+                    // Keep the bar's clearance inside the surface so the tab below cannot show or receive taps.
+                    Box(inline.statusBarsPadding()) { Page(onBack = null) }
                 }
             } else {
                 // Opened from another page (More, Live TV, Settings): over everything, with a back arrow.
