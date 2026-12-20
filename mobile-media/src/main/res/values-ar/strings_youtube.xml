@@ -60,4 +60,16 @@
     <string name="nutube_copy_code">نسخ الرمز</string>
     <string name="nutube_search_all">الكل</string>
     <string name="nutube_search_videos">الفيديوهات</string>
+    <string name="nutube_subs_all">الكل</string>
+    <string name="nutube_subs_most_relevant">الأكثر صلة</string>
+    <string name="nutube_subs_az">أ–ي</string>
+    <string name="nutube_subs_unwatched">لم تتم مشاهدتها</string>
+    <string name="nutube_subs_view_channel">عرض القناة</string>
+    <string name="nutube_subs_shorts_from">Shorts من %1$s</string>
+    <string name="nutube_subs_back">رجوع</string>
+    <string name="nutube_subs_all_subscriptions">كل الاشتراكات</string>
+    <string name="nutube_subs_done">تم</string>
+    <string name="nutube_subs_top_channels">قنواتك الأكثر مشاهدة</string>
+    <string name="nutube_subs_new_videos">فيديوهات جديدة</string>
+    <string name="nutube_subs_new_activity">نشاط جديد</string>
 </resources>

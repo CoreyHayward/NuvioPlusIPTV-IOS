@@ -60,4 +60,16 @@
     <string name="nutube_copy_code">Copiar código</string>
     <string name="nutube_search_all">Todo</string>
     <string name="nutube_search_videos">Vídeos</string>
+    <string name="nutube_subs_all">Todo</string>
+    <string name="nutube_subs_most_relevant">Más relevantes</string>
+    <string name="nutube_subs_az">A–Z</string>
+    <string name="nutube_subs_unwatched">No vistos</string>
+    <string name="nutube_subs_view_channel">Ver canal</string>
+    <string name="nutube_subs_shorts_from">Shorts de %1$s</string>
+    <string name="nutube_subs_back">Atrás</string>
+    <string name="nutube_subs_all_subscriptions">Todas las suscripciones</string>
+    <string name="nutube_subs_done">Listo</string>
+    <string name="nutube_subs_top_channels">Tus canales principales</string>
+    <string name="nutube_subs_new_videos">Videos nuevos</string>
+    <string name="nutube_subs_new_activity">Actividad nueva</string>
 </resources>

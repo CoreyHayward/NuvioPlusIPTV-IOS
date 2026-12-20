@@ -60,4 +60,16 @@
     <string name="nutube_copy_code">Kodu kopyala</string>
     <string name="nutube_search_all">Tümü</string>
     <string name="nutube_search_videos">Videolar</string>
+    <string name="nutube_subs_all">Tümü</string>
+    <string name="nutube_subs_most_relevant">En alakalı</string>
+    <string name="nutube_subs_az">A–Z</string>
+    <string name="nutube_subs_unwatched">İzlenmeyenler</string>
+    <string name="nutube_subs_view_channel">Kanalı görüntüle</string>
+    <string name="nutube_subs_shorts_from">%1$s Shorts videoları</string>
+    <string name="nutube_subs_back">Geri</string>
+    <string name="nutube_subs_all_subscriptions">Tüm abonelikler</string>
+    <string name="nutube_subs_done">Bitti</string>
+    <string name="nutube_subs_top_channels">En çok izlediğin kanallar</string>
+    <string name="nutube_subs_new_videos">Yeni videolar</string>
+    <string name="nutube_subs_new_activity">Yeni etkinlik</string>
 </resources>

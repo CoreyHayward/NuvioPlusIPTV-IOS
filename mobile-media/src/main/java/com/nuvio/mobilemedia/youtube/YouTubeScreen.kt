@@ -172,68 +172,6 @@ internal fun FeedGridClassic(state: YtUiState, onItem: (YtItem) -> Unit, onMore:
     }
 }
 
-/** Your subscribed channels. Wide screens show the highlighted channel's videos beside the list; phones open a channel on tap. */
-@Composable
-internal fun ChannelsList(state: YtUiState, vm: YouTubeViewModel, split: Boolean, onItem: (YtItem, List<YtItem>) -> Unit) {
-    val preview by vm.preview.collectAsStateWithLifecycle()
-    var selected by remember { mutableStateOf(0) }
-    LaunchedEffect(state.grid.firstOrNull()?.title, split) {
-        if (split) state.grid.getOrNull(selected)?.let(vm::previewChannel)
-    }
-    val listState = rememberLazyListState()
-    LaunchedEffect(listState, state.canLoadMore, state.grid.size) {
-        snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-            .collect { last -> if (last >= state.grid.size - 5) vm.loadMore() }
-    }
-    val channelList: @Composable (Modifier) -> Unit = { m ->
-        LazyColumn(m, state = listState, contentPadding = PaddingValues(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            itemsIndexed(state.grid) { i, channel ->
-                val on = split && selected == i
-                Row(
-                    Modifier.fillMaxWidth().clip(RoundedCornerShape(12.dp))
-                        .background(if (on) MaterialTheme.colorScheme.surfaceVariant else Color.Transparent)
-                        .clickable { selected = i; if (split) vm.previewChannel(channel) else vm.open(channel) }
-                        .padding(8.dp),
-                    verticalAlignment = Alignment.CenterVertically,
-                ) {
-                    AsyncImage(
-                        model = channel.thumbnail,
-                        contentDescription = null,
-                        contentScale = ContentScale.Crop,
-                        modifier = Modifier.size(44.dp).clip(CircleShape),
-                    )
-                    Text(channel.title, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(start = 12.dp).weight(1f))
-                    if (split) TextButton(onClick = { vm.open(channel) }) { Text(stringResource(R.string.touch_youtube_ui_open)) }
-                }
-            }
-        }
-    }
-    if (!split) {
-        channelList(Modifier.fillMaxSize())
-        return
-    }
-    Row(Modifier.fillMaxSize()) {
-        channelList(Modifier.width(300.dp).fillMaxHeight())
-        Box(Modifier.weight(1f).fillMaxHeight()) {
-            val gridState = rememberLazyGridState()
-            LaunchedEffect(gridState, preview.canLoadMore, preview.title) {
-                snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-                    .collect { last -> if (last >= preview.items.size - 6) vm.previewMore() }
-            }
-            LazyVerticalGrid(
-                state = gridState,
-                columns = GridCells.Adaptive(minSize = 220.dp),
-                contentPadding = PaddingValues(12.dp),
-                horizontalArrangement = Arrangement.spacedBy(12.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp),
-            ) {
-                items(preview.items) { item -> VideoCard(item, Modifier.fillMaxWidth()) { onItem(item, preview.items) } }
-            }
-            if (preview.loading && preview.items.isEmpty()) CircularProgressIndicator(Modifier.align(Alignment.Center))
-        }
-    }
-}
-
 @Composable
 internal fun FeedGrid(
     state: YtUiState,
@@ -285,7 +223,7 @@ internal fun FeedGrid(
 
 /** A sideways row of tall Shorts cards; asks for more as you near its end. */
 @Composable
-private fun ShortsShelf(items: List<YtItem>, canLoadMore: Boolean, onMore: () -> Unit, onItem: (YtItem) -> Unit) {
+internal fun ShortsShelf(items: List<YtItem>, canLoadMore: Boolean, onMore: () -> Unit, onItem: (YtItem) -> Unit) {
     val listState = rememberLazyListState()
     LaunchedEffect(listState, canLoadMore, items.size) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
@@ -303,7 +241,7 @@ private fun ShortsShelf(items: List<YtItem>, canLoadMore: Boolean, onMore: () ->
 }
 
 @Composable
-private fun VideoCard(item: YtItem, modifier: Modifier, onClick: () -> Unit) {
+internal fun VideoCard(item: YtItem, modifier: Modifier, onClick: () -> Unit) {
     val menu = LocalVideoMenu.current
     Column(modifier.clip(RoundedCornerShape(12.dp)).combinedClickable(onClick = onClick, onLongClick = { menu(item) })) {
         Box(Modifier.fillMaxWidth().aspectRatio(if (item.isShorts) 9f / 16f else 16f / 9f).clip(RoundedCornerShape(12.dp)).background(MaterialTheme.colorScheme.surfaceVariant)) {

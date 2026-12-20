@@ -60,4 +60,16 @@
     <string name="nutube_copy_code">Копировать код</string>
     <string name="nutube_search_all">Все</string>
     <string name="nutube_search_videos">Видео</string>
+    <string name="nutube_subs_all">Все</string>
+    <string name="nutube_subs_most_relevant">Самые актуальные</string>
+    <string name="nutube_subs_az">А–Я</string>
+    <string name="nutube_subs_unwatched">Непросмотренные</string>
+    <string name="nutube_subs_view_channel">Открыть канал</string>
+    <string name="nutube_subs_shorts_from">Shorts канала %1$s</string>
+    <string name="nutube_subs_back">Назад</string>
+    <string name="nutube_subs_all_subscriptions">Все подписки</string>
+    <string name="nutube_subs_done">Готово</string>
+    <string name="nutube_subs_top_channels">Ваши основные каналы</string>
+    <string name="nutube_subs_new_videos">Новые видео</string>
+    <string name="nutube_subs_new_activity">Новая активность</string>
 </resources>

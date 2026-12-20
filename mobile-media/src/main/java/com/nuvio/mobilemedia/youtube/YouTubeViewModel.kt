@@ -63,7 +63,25 @@ data class YtItem(
     val channelId: String?,
     /** How much YouTube says you've watched (0-100), from your account. */
     val percentWatched: Int,
-    internal val source: MediaItem
+    internal val source: MediaItem,
+    /** A subscribed channel with videos you haven't seen yet (YouTube's dot under the channel). */
+    val hasNew: Boolean = false
+)
+
+/**
+ * The Subscriptions page's extra parts, read from YouTube's own page: the Shorts from your channels and the channel
+ * row along the top (YouTube's top channels first, then every channel A–Z). The newest-first list stays in
+ * [YtUiState.grid].
+ */
+data class YtSubsPage(
+    /** YouTube's own name for its "Most relevant" row when it sends one. */
+    val relevantTitle: String? = null,
+    val relevant: List<YtItem> = emptyList(),
+    val shorts: List<YtItem> = emptyList(),
+    /** The channels YouTube lists first (the ones you watch most). Can be empty. */
+    val topChannels: List<YtItem> = emptyList(),
+    /** Every channel you follow, A–Z. */
+    val channels: List<YtItem> = emptyList()
 )
 
 /** A Shorts swipe skips live items, regular videos, missing IDs and previously seen items. */
@@ -98,8 +116,8 @@ enum class YtTab(
     GAMING("Gaming", R.string.nutube_tab_gaming),
     NEWS("News", R.string.nutube_tab_news),
     SPORTS("Sports", R.string.nutube_tab_sports),
-    SHORTS("Shorts", R.string.nutube_tab_shorts, grid = true),
-    CHANNELS("Channels", R.string.nutube_tab_channels, needsSignIn = true, grid = true)
+    SHORTS("Shorts", R.string.nutube_tab_shorts, grid = true)
+    // No Channels tab: your channels are along the top of Subscriptions, like the YouTube app.
 }
 
 /** The filter chips over search results, in YouTube's order. */
@@ -124,10 +142,13 @@ data class YtUiState(
     val canLoadMore: Boolean = false,
     /** Set while looking at a channel, playlist or search opened from a feed; Back returns to the feed. */
     val subTitle: String? = null,
+    /** The Subscriptions page's Shorts and channel list; null on every other page. */
+    val subs: YtSubsPage? = null,
     /** What was searched and which filter chip is picked, while the page is a search; null otherwise. */
     val search: YtSearch? = null
 ) {
-    val isEmpty get() = rows.isEmpty() && grid.isEmpty()
+    val isEmpty get() = rows.isEmpty() && grid.isEmpty() &&
+        (subs == null || (subs.shorts.isEmpty() && subs.channels.isEmpty()))
 }
 
 /** A card's long-press menu: what it is, and what the menu has found out about it. */
@@ -308,9 +329,8 @@ class YouTubeViewModel(
                 YtTab.GAMING -> rows(content.gamingObserve.blockingFirst())
                 YtTab.NEWS -> rows(content.newsObserve.blockingFirst())
                 YtTab.SPORTS -> rows(content.sportsObserve.blockingFirst())
-                YtTab.SUBSCRIPTIONS -> grid(content.subscriptionsObserve.blockingFirst())
+                YtTab.SUBSCRIPTIONS -> subscriptionsFeed()
                 YtTab.SHORTS -> grid(content.shortsObserve.blockingFirst())
-                YtTab.CHANNELS -> grid(content.subscribedChannelsObserve.blockingFirst())
                 YtTab.HISTORY -> grid(content.historyObserve.blockingFirst())
                 YtTab.PLAYLISTS -> grid(content.playlistsObserve.blockingFirst())
             }
@@ -504,8 +524,8 @@ class YouTubeViewModel(
     private fun pushPage() {
         // A page that's still loading has nothing to come back to.
         if (!_state.value.loading) backStack.addLast(Page(_state.value, currentGroup, channelBlockOn))
-        // A channel or playlist opened from the results isn't a search page itself.
-        _state.update { it.copy(search = null) }
+        // A channel or playlist opened from the results isn't a search page itself, nor the Subscriptions page.
+        _state.update { it.copy(search = null, subs = null) }
     }
 
     /** Takes the top page off. Returns false when there's nothing to go back to. */
@@ -727,13 +747,83 @@ class YouTubeViewModel(
     private sealed interface Feed {
         data object Nothing : Feed
         class Rows(val rows: List<YtRow>) : Feed
-        class Grid(val group: MediaGroup, val forceShorts: Boolean = false) : Feed
+        class Grid(val group: MediaGroup, val forceShorts: Boolean = false, val subs: YtSubsPage? = null) : Feed
     }
 
     private fun rows(groups: List<MediaGroup>?): Feed =
         Feed.Rows(groups.orEmpty().map { YtRow(it.title.orEmpty(), toItems(it), it, it.nextPageKey != null) }.filter { it.items.isNotEmpty() })
 
     private fun grid(group: MediaGroup?): Feed = if (group == null) Feed.Nothing else Feed.Grid(group)
+
+    /**
+     * Subscriptions, laid out like the YouTube app: the newest-first list from the engine, plus your channels' Shorts
+     * and the channel row, which the engine leaves out ([SubscriptionsPage] reads them from the same YouTube page).
+     * If that read fails, the channel list and Shorts come from the engine instead.
+     */
+    private fun subscriptionsFeed(): Feed {
+        val latest = content.subscriptionsObserve.blockingFirst()
+        val page = runCatching { SubscriptionsPage.load() }
+            .onFailure { Log.w(TAG, "subscriptions page read failed", it) }
+            .getOrNull()
+        fun channel(c: SubscriptionsPage.Channel): YtItem? =
+            toItem(c.item)?.copy(kind = YtKind.CHANNEL, channelId = c.channelId, hasNew = c.item.hasNewContent())
+        // The page only lists the first handful of channels (YouTube sends the rest a batch at a time), so the full
+        // A–Z list comes from the engine's channel list. Channels the page has keep its version (it carries the
+        // new-video dot); the page's list is only used on its own if the engine's fails.
+        val allChannels = runCatching { content.subscribedChannelsByNameObserve.blockingFirst() }
+            .onFailure { Log.w(TAG, "subscribed channels read failed", it) }
+            .getOrNull()?.mediaItems.orEmpty()
+            .mapNotNull { i -> toItem(i)?.copy(kind = YtKind.CHANNEL, hasNew = i.hasNewContent()) }
+        fun channelKey(item: YtItem): String = item.channelId ?: item.title.lowercase()
+        fun fullList(fromPage: List<YtItem>): List<YtItem> {
+            val pageByKey = fromPage.associateBy(::channelKey)
+            val merged = LinkedHashMap<String, YtItem>()
+            allChannels.forEach { item ->
+                val key = channelKey(item)
+                val fromPageItem = pageByKey[key]
+                merged.putIfAbsent(key, if (fromPageItem != null) fromPageItem.copy(hasNew = fromPageItem.hasNew || item.hasNew) else item)
+            }
+            fromPage.forEach { merged.putIfAbsent(channelKey(it), it) }
+            return merged.values.sortedBy { it.title.lowercase() }
+        }
+        val subs = if (page != null) {
+            YtSubsPage(
+                relevantTitle = page.relevantTitle?.takeIf { it.isNotBlank() },
+                relevant = itemsOf(page.relevant),
+                shorts = itemsOf(page.shorts, true),
+                topChannels = page.topChannels.mapNotNull(::channel).distinctBy { it.channelId },
+                channels = fullList(page.allChannels.mapNotNull(::channel))
+            )
+        } else {
+            val shorts = runCatching { content.shortsObserve.blockingFirst() }.getOrNull()
+            YtSubsPage(
+                shorts = shorts?.let { toItems(it, forceShorts = true) }.orEmpty().take(30),
+                channels = fullList(emptyList()).distinctBy { it.uniqueKey() }
+            )
+        }
+        if (latest == null) {
+            _state.update { it.copy(subs = subs) }
+            return Feed.Nothing
+        }
+        return Feed.Grid(latest, subs = subs)
+    }
+
+    /**
+     * Subscribe to, or leave, [channelId] from the Subscriptions page (the picked channel's button, or Manage in the
+     * channel list). [done] gets whether it worked, on the main thread.
+     */
+    fun setSubscribed(channelId: String, subscribe: Boolean, done: (Boolean) -> Unit) {
+        viewModelScope.launch {
+            val ok = withContext(Dispatchers.IO) {
+                runCatching {
+                    val call = if (subscribe) service.mediaItemService.subscribeObserve(channelId)
+                        else service.mediaItemService.unsubscribeObserve(channelId)
+                    call.ignoreElements().blockingAwait()
+                }.isSuccess
+            }
+            done(ok)
+        }
+    }
 
     private fun load(label: String, fetch: () -> Feed) {
         refreshHidden()
@@ -758,7 +848,8 @@ class YouTubeViewModel(
                                     loading = false,
                                     rows = emptyList(),
                                     grid = toItems(feed.group, feed.forceShorts),
-                                    canLoadMore = feed.group.nextPageKey != null
+                                    canLoadMore = feed.group.nextPageKey != null,
+                                    subs = feed.subs
                                 )
                             }
                         }
@@ -798,7 +889,7 @@ class YouTubeViewModel(
     private fun fetchDeArrow() {
         if (!YouTubeSettings.deArrowTitles(context) && !YouTubeSettings.deArrowThumbnails(context)) return
         val s = _state.value
-        val ids = (s.rows.flatMap { it.items } + s.grid).mapNotNull { it.videoId }.filter { deArrowAsked.add(it) }.take(60)
+        val ids = (s.rows.flatMap { it.items } + s.grid + s.subs?.shorts.orEmpty()).mapNotNull { it.videoId }.filter { deArrowAsked.add(it) }.take(60)
         if (ids.isEmpty()) return
         viewModelScope.launch(Dispatchers.IO) {
             runCatching {
@@ -816,7 +907,11 @@ class YouTubeViewModel(
                                 else r.copy(items = r.items.map { if (it.videoId in done) deArrowCached(it) else it })
                             },
                             grid = if (st.grid.none { it.videoId in done }) st.grid
-                                else st.grid.map { if (it.videoId in done) deArrowCached(it) else it }
+                                else st.grid.map { if (it.videoId in done) deArrowCached(it) else it },
+                            subs = st.subs?.let { sp ->
+                                if (sp.shorts.none { it.videoId in done }) sp
+                                else sp.copy(shorts = sp.shorts.map { if (it.videoId in done) deArrowCached(it) else it })
+                            }
                         )
                     }
                 }
@@ -1124,7 +1219,13 @@ class YouTubeViewModel(
                         rows = st.rows
                             .map { row -> row.copy(items = row.items.filterNot { it.uniqueKey() == key }) }
                             .filter { it.items.isNotEmpty() },
-                        grid = st.grid.filterNot { it.uniqueKey() == key }
+                        grid = st.grid.filterNot { it.uniqueKey() == key },
+                        subs = st.subs?.let { sp ->
+                            sp.copy(
+                                relevant = sp.relevant.filterNot { it.uniqueKey() == key },
+                                shorts = sp.shorts.filterNot { it.uniqueKey() == key }
+                            )
+                        }
                     )
                 }
             } else {
@@ -1138,7 +1239,11 @@ class YouTubeViewModel(
         if (allShorts && filtersOn && !forceShorts &&
             (YouTubeSettings.hideShorts(context) || _state.value.tab == YtTab.SPORTS)
         ) return emptyList()
-        return g.mediaItems.orEmpty().filter(::allowed).mapNotNull(::toItem)
+        return itemsOf(g.mediaItems.orEmpty(), allShorts)
+    }
+
+    private fun itemsOf(list: List<MediaItem?>, allShorts: Boolean = false): List<YtItem> {
+        return list.filterNotNull().filter(::allowed).mapNotNull(::toItem)
             // Everything on the Shorts tab and on a "Shorts" shelf is a Short, even when YouTube leaves the mark off.
             .map { if (allShorts && it.kind == YtKind.VIDEO && !it.isLive && !it.isShorts) it.copy(isShorts = true) else it }
             // The engine can list a playlist twice (for example, once from the account and once from a

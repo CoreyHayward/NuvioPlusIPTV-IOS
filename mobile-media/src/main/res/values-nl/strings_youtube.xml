@@ -60,4 +60,16 @@
     <string name="nutube_copy_code">Code kopiëren</string>
     <string name="nutube_search_all">Alles</string>
     <string name="nutube_search_videos">Video\'s</string>
+    <string name="nutube_subs_all">Alles</string>
+    <string name="nutube_subs_most_relevant">Meest relevant</string>
+    <string name="nutube_subs_az">A–Z</string>
+    <string name="nutube_subs_unwatched">Niet bekeken</string>
+    <string name="nutube_subs_view_channel">Kanaal bekijken</string>
+    <string name="nutube_subs_shorts_from">Shorts van %1$s</string>
+    <string name="nutube_subs_back">Terug</string>
+    <string name="nutube_subs_all_subscriptions">Alle abonnementen</string>
+    <string name="nutube_subs_done">Klaar</string>
+    <string name="nutube_subs_top_channels">Je topkanalen</string>
+    <string name="nutube_subs_new_videos">Nieuwe video\'s</string>
+    <string name="nutube_subs_new_activity">Nieuwe activiteit</string>
 </resources>

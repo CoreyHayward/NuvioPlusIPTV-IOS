@@ -148,8 +148,9 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                     when {
                         state.isEmpty && !state.loading && state.error == null ->
                             Text(androidx.compose.ui.res.stringResource(R.string.touch_youtube_empty_nothing))
-                        state.tab == YtTab.CHANNELS && state.subTitle == null && state.grid.isNotEmpty() ->
-                            ChannelsList(state, feed, split = !compact, onItem = ::choose)
+                        // Subscriptions like the YouTube app: your channels along the top, then their videos.
+                        state.tab == YtTab.SUBSCRIPTIONS && state.subTitle == null && state.search == null && state.subs != null ->
+                            SubscriptionsFeed(state, feed, previews, feed::feedPreview, ::choose)
                         state.grid.isNotEmpty() && compact -> FeedGrid(
                             state, previews, feed::feedPreview, { choose(it, state.grid) }, feed::loadMore)
                         state.grid.isNotEmpty() -> FeedGridClassic(
