@@ -19,4 +19,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - A local station (like WWLP, NBC) no longer shows a regional sports game's score while it's showing something else (the Sharks game on Saturday Night Live). A channel also drops a game's score about 15 minutes after its guide moves on to a non-sports show.
 
 ## Other
+- Calendar: a show no longer appears twice on different days (e.g. Dexter: Resurrection on Friday and again on Sunday as "tmdb:259909") when it came in under two different ids; it also never shows a raw id like "tmdb:…" as the name.
 
