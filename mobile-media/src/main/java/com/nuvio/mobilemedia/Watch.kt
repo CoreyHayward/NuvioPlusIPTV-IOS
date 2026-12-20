@@ -137,14 +137,50 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         }
     }
     BackHandler { close() }
+    // Double-tap the left or right side of the video to go back or forward 10 seconds, like YouTube.
+    var skipped by remember { mutableIntStateOf(0) }
+    var skipTap by remember { mutableIntStateOf(0) }
+    LaunchedEffect(skipTap) {
+        if (skipTap == 0) return@LaunchedEffect
+        delay(800)
+        skipped = 0
+    }
+    fun skip(forward: Boolean) {
+        if (!player.isCurrentMediaItemSeekable) return
+        val step = if (forward) 10_000L else -10_000L
+        val end = player.duration.takeIf { it > 0 } ?: Long.MAX_VALUE
+        player.seekTo((player.currentPosition + step).coerceIn(0L, end))
+        val seconds = (step / 1000).toInt()
+        skipped = if (skipped != 0 && (skipped > 0) == forward) skipped + seconds else seconds
+        skipTap++
+    }
     @Composable fun surface(mod: Modifier) {
         Box(mod) {
             AndroidView(factory = { PlayerView(it).apply {
                 setShowSubtitleButton(true)
                 setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                 setFullscreenButtonClickListener { full = !full }
+                val view = this
+                val taps = android.view.GestureDetector(it, object : android.view.GestureDetector.SimpleOnGestureListener() {
+                    override fun onDown(e: android.view.MotionEvent) = true
+                    override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean { view.performClick(); return true }
+                    override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
+                        when {
+                            e.x < view.width * 0.4f -> skip(false)
+                            e.x > view.width * 0.6f -> skip(true)
+                            else -> view.performClick()
+                        }
+                        return true
+                    }
+                })
+                setOnTouchListener { _, event -> taps.onTouchEvent(event) }
                 this.player = player
-            } }, modifier = Modifier.fillMaxSize(), onRelease = { it.player = null })
+            } }, modifier = Modifier.fillMaxSize(), update = { it.setFullscreenButtonState(full) },
+                onRelease = { it.player = null })
+            if (skipped != 0) Text(if (skipped > 0) "+${skipped}s ▶▶" else "◀◀ ${skipped}s", color = Color.White,
+                modifier = Modifier.align(if (skipped > 0) Alignment.CenterEnd else Alignment.CenterStart).padding(24.dp)
+                    .background(Color.Black.copy(alpha = .55f), androidx.compose.foundation.shape.RoundedCornerShape(50))
+                    .padding(horizontal = 14.dp, vertical = 8.dp))
             TranslatedLines(player, video.videoId, captionLanguage)
             if (full && page == "Live chat") LiveChatOverlay(chat)
             prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterEnd)) { Text("Skip $it") } }
@@ -152,6 +188,7 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         }
     }
     if (full) Dialog({ full = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+        FullScreenWindow()
         surface(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
     } else surface(Modifier.fillMaxWidth().heightIn(
         max = (LocalConfiguration.current.screenHeightDp.dp * 0.32f).coerceAtMost(245.dp)
@@ -227,6 +264,34 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
                 Entry(row.title, row.author, row.thumbnail) { feed.activate(row, state.related, ::playNext) }
             }
             "Live chat" -> items(chat.asReversed()) { line -> ChatMessage(line) }
+        }
+    }
+}
+
+// Full screen fills the whole phone: turns it sideways and hides the status and navigation bars,
+// then puts everything back when you leave full screen.
+@Composable
+private fun FullScreenWindow() {
+    val view = androidx.compose.ui.platform.LocalView.current
+    val context = LocalContext.current
+    val window = (view.parent as? androidx.compose.ui.window.DialogWindowProvider)?.window
+    DisposableEffect(window) {
+        var base = context
+        while (base is android.content.ContextWrapper && base !is android.app.Activity) base = base.baseContext
+        val activity = base as? android.app.Activity
+        val previous = activity?.requestedOrientation
+        activity?.requestedOrientation = android.content.pm.ActivityInfo.SCREEN_ORIENTATION_SENSOR_LANDSCAPE
+        val controller = window?.let { androidx.core.view.WindowCompat.getInsetsController(it, it.decorView) }
+        if (window != null && android.os.Build.VERSION.SDK_INT >= android.os.Build.VERSION_CODES.P) {
+            window.attributes = window.attributes.apply {
+                layoutInDisplayCutoutMode = android.view.WindowManager.LayoutParams.LAYOUT_IN_DISPLAY_CUTOUT_MODE_SHORT_EDGES
+            }
+        }
+        controller?.systemBarsBehavior = androidx.core.view.WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
+        controller?.hide(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+        onDispose {
+            controller?.show(androidx.core.view.WindowInsetsCompat.Type.systemBars())
+            if (activity != null && previous != null) activity.requestedOrientation = previous
         }
     }
 }

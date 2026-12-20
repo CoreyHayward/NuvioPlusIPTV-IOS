@@ -18,3 +18,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- NuTube: Full screen now really fills the phone (turns sideways, hides the top and bottom bars) and goes back when you leave it. Double-tap the left or right side of a video to go back or forward 10 seconds, like YouTube.
