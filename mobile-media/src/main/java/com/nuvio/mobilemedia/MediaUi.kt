@@ -48,6 +48,8 @@ internal class MediaUi {
     var personal by mutableStateOf<String?>(null)
     /** A video is playing full page: the heading and tabs step aside. */
     var watching by mutableStateOf(false)
+    /** Shown as a page above the menu bar (true), or over another page with a back arrow (false). */
+    var inline = true
 }
 
 /** The page heading, as on the app's other pages: a big name on the left, round icons on the right. */
@@ -138,6 +140,9 @@ internal object MediaIcons {
     val Play = icon("M8,5v14l11,-7z")
     val Pause = icon("M6,19h4L10,5L6,5v14zM14,5v14h4L18,5h-4z")
     val Next = icon("M6,18l8.5,-6L6,6v12zM16,6v12h2V6h-2z")
+    val Previous = icon("M6,6h2v12L6,18zM9.5,12l8.5,6L18,6z")
+    val Shuffle = icon("M10.59,9.17L5.41,4 4,5.41l5.17,5.17 1.42,-1.41zM14.5,4l2.04,2.04L4,18.59 5.41,20 17.96,7.46 20,9.5L20,4h-5.5zM14.83,13.41l-1.41,1.41 3.13,3.13L14.5,20L20,20v-5.5l-2.04,2.04 -3.13,-3.13z")
+    val DragHandle = icon("M9,4c1.1,0 2,0.9 2,2s-0.9,2 -2,2 -2,-0.9 -2,-2 0.9,-2 2,-2zM15,4c1.1,0 2,0.9 2,2s-0.9,2 -2,2 -2,-0.9 -2,-2 0.9,-2 2,-2zM9,10c1.1,0 2,0.9 2,2s-0.9,2 -2,2 -2,-0.9 -2,-2 0.9,-2 2,-2zM15,10c1.1,0 2,0.9 2,2s-0.9,2 -2,2 -2,-0.9 -2,-2 0.9,-2 2,-2zM9,16c1.1,0 2,0.9 2,2s-0.9,2 -2,2 -2,-0.9 -2,-2 0.9,-2 2,-2zM15,16c1.1,0 2,0.9 2,2s-0.9,2 -2,2 -2,-0.9 -2,-2 0.9,-2 2,-2z")
     val More = icon("M12,8c1.1,0 2,-0.9 2,-2s-0.9,-2 -2,-2 -2,0.9 -2,2 0.9,2 2,2zM12,10c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2zM12,16c-1.1,0 -2,0.9 -2,2s0.9,2 2,2 2,-0.9 2,-2 -0.9,-2 -2,-2z")
 
     private fun icon(path: String): ImageVector =

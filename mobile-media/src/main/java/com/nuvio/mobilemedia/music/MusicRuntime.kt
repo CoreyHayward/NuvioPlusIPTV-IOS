@@ -82,15 +82,20 @@ internal class MusicRuntime(val profile: Int, val account: AccountScope) {
         LikeState.clear()
         YtMusicRepository.invalidateHistoryCache()
         current = null
+        _live.value = null
     }
 
     companion object {
         @Volatile var current: MusicRuntime? = null
             private set
 
+        private val _live = kotlinx.coroutines.flow.MutableStateFlow<MusicRuntime?>(null)
+        /** [current] as a flow, so the app-wide mini player knows when Music opens and closes. */
+        val live: kotlinx.coroutines.flow.StateFlow<MusicRuntime?> = _live
+
         fun attach(profile: Int, account: AccountScope): MusicRuntime {
             check(current == null)
-            return MusicRuntime(profile, account).also { current = it }
+            return MusicRuntime(profile, account).also { current = it; _live.value = it }
         }
     }
 }

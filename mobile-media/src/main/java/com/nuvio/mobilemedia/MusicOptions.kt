@@ -62,6 +62,15 @@ internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true) {
     @Composable fun s(id: Int) = stringResource(id)
     Column(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier) {
         if (appSwitches) MobileMedia.musicSwitches?.invoke()
+        // Which rows Music Home shows, and in what order.
+        var editHome by remember { mutableStateOf(false) }
+        ListItem(
+            headlineContent = { Text(s(R.string.mhome_home_rows)) },
+            supportingContent = { Text(s(R.string.mhome_home_rows_sub)) },
+            colors = ListItemDefaults.colors(containerColor = androidx.compose.ui.graphics.Color.Transparent),
+            modifier = Modifier.clickable { editHome = true },
+        )
+        if (editHome) MusicTheme { MusicHomeRowsSheet { editHome = false } }
         Text(s(R.string.mopt_streaming_quality))
         Strip { MusicAudioQuality.entries.forEach { Choice(s(it.labelRes), it == audio) { player.setAudioQuality(it) } } }
         Text(s(R.string.mopt_download_quality))

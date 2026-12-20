@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Made for you</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">REPEAT</string>
+    <string name="mhome_tag_for_you">FOR YOU</string>
+    <string name="mhome_tag_new">NEW</string>
+    <string name="mhome_on_repeat_sub">Your top songs lately</string>
+    <string name="mhome_rediscover">Rediscover</string>
+    <string name="mhome_rediscover_sub">Liked a while ago</string>
+    <string name="mhome_new_releases">New releases</string>
+    <string name="mhome_edit_title">Music Home</string>
+    <string name="mhome_edit_hint">Drag to change the order. Switch a row off to hide it. Opened from ⚙ › Home rows, or hold a row\'s title.</string>
+    <string name="mhome_reset">Reset to default order</string>
+    <string name="mhome_drag">Drag to move</string>
+    <string name="mhome_home_rows">Home rows</string>
+    <string name="mhome_home_rows_sub">Choose and order the rows on Music Home</string>
+    <string name="mhome_row_jump_sub">Big card at the top</string>
+    <string name="mhome_row_quick_sub">Songs picked from your listening</string>
+    <string name="mhome_row_made_sub">Daily mixes, On repeat, Rediscover</string>
+    <string name="mhome_row_recents_sub">Songs you played lately</string>
+    <string name="mhome_row_playlists_sub">Playlists you made here</string>
+    <string name="mhome_row_because">Because you listened to…</string>
+    <string name="mhome_row_because_sub">One row per favourite artist</string>
+    <string name="mhome_row_releases_sub">From artists you play, and artists like them</string>
+    <string name="mhome_row_videos_sub">Opens the video player</string>
+    <string name="mhome_row_service">Music service rows</string>
+    <string name="mhome_row_service_sub">Moods, charts and the rest of the feed</string>
+    <string name="nutube_cw_title">Continue Watching</string>
+    <string name="nutube_cw_left">%1$d min left</string>
+</resources>

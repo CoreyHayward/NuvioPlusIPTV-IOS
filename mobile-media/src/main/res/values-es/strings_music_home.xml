@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Hecho para ti</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">EN BUCLE</string>
+    <string name="mhome_tag_for_you">PARA TI</string>
+    <string name="mhome_tag_new">NUEVO</string>
+    <string name="mhome_on_repeat_sub">Tus canciones más escuchadas últimamente</string>
+    <string name="mhome_rediscover">Redescubre</string>
+    <string name="mhome_rediscover_sub">Te gustaron hace tiempo</string>
+    <string name="mhome_new_releases">Novedades</string>
+    <string name="mhome_edit_title">Inicio de Música</string>
+    <string name="mhome_edit_hint">Arrastra para cambiar el orden. Desactiva una fila para ocultarla. Se abre desde ⚙ › Filas de inicio o manteniendo pulsado el título de una fila.</string>
+    <string name="mhome_reset">Restablecer el orden predeterminado</string>
+    <string name="mhome_drag">Arrastra para mover</string>
+    <string name="mhome_home_rows">Filas de inicio</string>
+    <string name="mhome_home_rows_sub">Elige y ordena las filas del inicio de Música</string>
+    <string name="mhome_row_jump_sub">Tarjeta grande arriba</string>
+    <string name="mhome_row_quick_sub">Canciones elegidas según lo que escuchas</string>
+    <string name="mhome_row_made_sub">Mixes diarios, En bucle, Redescubre</string>
+    <string name="mhome_row_recents_sub">Canciones que has escuchado últimamente</string>
+    <string name="mhome_row_playlists_sub">Listas creadas aquí</string>
+    <string name="mhome_row_because">Porque escuchaste…</string>
+    <string name="mhome_row_because_sub">Una fila por artista favorito</string>
+    <string name="mhome_row_releases_sub">De artistas que escuchas y otros parecidos</string>
+    <string name="mhome_row_videos_sub">Abre el reproductor de vídeo</string>
+    <string name="mhome_row_service">Filas del servicio de música</string>
+    <string name="mhome_row_service_sub">Estados de ánimo, listas y el resto del feed</string>
+    <string name="nutube_cw_title">Seguir viendo</string>
+    <string name="nutube_cw_left">Quedan %1$d min</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Pour vous</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">EN BOUCLE</string>
+    <string name="mhome_tag_for_you">POUR VOUS</string>
+    <string name="mhome_tag_new">NOUVEAU</string>
+    <string name="mhome_on_repeat_sub">Vos titres les plus écoutés ces derniers temps</string>
+    <string name="mhome_rediscover">Redécouvrir</string>
+    <string name="mhome_rediscover_sub">Aimés il y a un moment</string>
+    <string name="mhome_new_releases">Nouveautés</string>
+    <string name="mhome_edit_title">Accueil Musique</string>
+    <string name="mhome_edit_hint">Faites glisser pour changer l’ordre. Désactivez une rangée pour la masquer. Ouvert depuis ⚙ › Rangées de l’accueil, ou en maintenant le titre d’une rangée.</string>
+    <string name="mhome_reset">Rétablir l’ordre par défaut</string>
+    <string name="mhome_drag">Faire glisser pour déplacer</string>
+    <string name="mhome_home_rows">Rangées de l’accueil</string>
+    <string name="mhome_home_rows_sub">Choisir et ordonner les rangées de l’accueil Musique</string>
+    <string name="mhome_row_jump_sub">Grande carte en haut</string>
+    <string name="mhome_row_quick_sub">Titres choisis selon vos écoutes</string>
+    <string name="mhome_row_made_sub">Mix quotidiens, En boucle, Redécouvrir</string>
+    <string name="mhome_row_recents_sub">Titres écoutés récemment</string>
+    <string name="mhome_row_playlists_sub">Playlists créées ici</string>
+    <string name="mhome_row_because">Parce que vous avez écouté…</string>
+    <string name="mhome_row_because_sub">Une rangée par artiste favori</string>
+    <string name="mhome_row_releases_sub">D’artistes que vous écoutez et d’artistes similaires</string>
+    <string name="mhome_row_videos_sub">Ouvre le lecteur vidéo</string>
+    <string name="mhome_row_service">Rangées du service musical</string>
+    <string name="mhome_row_service_sub">Ambiances, classements et le reste du fil</string>
+    <string name="nutube_cw_title">Reprendre la lecture</string>
+    <string name="nutube_cw_left">%1$d min restantes</string>
+</resources>

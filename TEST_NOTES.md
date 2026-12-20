@@ -20,3 +20,6 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Other
 
 - NuTube: new watch page like the YouTube app (player buttons on the video, title, channel with Subscribe, a row of Like / Share / Download / Save / Watch later / Add to playlist / Repeat, a comments preview, chapters and Up next). Full screen no longer shows the page's buttons over the video, and stays full screen until you leave it. Back or swiping the video down shrinks it to a bar above the menu bar so you can keep browsing; tap the bar to open it again, ✕ to close.
+- Music Home redone: a big "Jump back in" card at the top (Play and Shuffle), Quick picks two across, a "Made for you" row of picture cards (Daily mixes, On repeat, Rediscover, Discover Weekly), then your other rows, New releases and the music service's rows. The Discover tab is gone; everything it had is on Home now. Edit Music Home (⚙ › Home rows, or hold any row's title): drag rows to reorder, switch rows off, reset.
+- Music bar on every page: while a song is loaded, a small player sits just above the menu bar (cover, song, Previous / Play / Next, progress line). Swipe it left or right to skip, swipe it down to stop. Tap it for Now Playing without leaving the page you're on.
+- Home: the NuTube Continue Watching row has a new look (bigger thumbnails, minutes left, progress line, channel name).

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Senin için</string>
+    <string name="mhome_tag_mix">MİKS</string>
+    <string name="mhome_tag_repeat">TEKRARDA</string>
+    <string name="mhome_tag_for_you">SENİN İÇİN</string>
+    <string name="mhome_tag_new">YENİ</string>
+    <string name="mhome_on_repeat_sub">Son zamanlarda en çok dinlediklerin</string>
+    <string name="mhome_rediscover">Yeniden keşfet</string>
+    <string name="mhome_rediscover_sub">Bir süre önce beğenilenler</string>
+    <string name="mhome_new_releases">Yeni çıkanlar</string>
+    <string name="mhome_edit_title">Müzik Ana Sayfası</string>
+    <string name="mhome_edit_hint">Sırayı değiştirmek için sürükle. Gizlemek için bir satırı kapat. ⚙ › Ana sayfa satırları\'ndan ya da bir satır başlığını basılı tutarak açılır.</string>
+    <string name="mhome_reset">Varsayılan sıraya dön</string>
+    <string name="mhome_drag">Taşımak için sürükle</string>
+    <string name="mhome_home_rows">Ana sayfa satırları</string>
+    <string name="mhome_home_rows_sub">Müzik Ana Sayfası\'ndaki satırları seç ve sırala</string>
+    <string name="mhome_row_jump_sub">Üstte büyük kart</string>
+    <string name="mhome_row_quick_sub">Dinlediklerine göre seçilen şarkılar</string>
+    <string name="mhome_row_made_sub">Günlük miksler, Tekrarda, Yeniden keşfet</string>
+    <string name="mhome_row_recents_sub">Son zamanlarda çaldığın şarkılar</string>
+    <string name="mhome_row_playlists_sub">Burada oluşturulan çalma listeleri</string>
+    <string name="mhome_row_because">Dinlediğin için…</string>
+    <string name="mhome_row_because_sub">Her favori sanatçı için bir satır</string>
+    <string name="mhome_row_releases_sub">Dinlediğin sanatçılardan ve benzerlerinden</string>
+    <string name="mhome_row_videos_sub">Video oynatıcıyı açar</string>
+    <string name="mhome_row_service">Müzik hizmeti satırları</string>
+    <string name="mhome_row_service_sub">Ruh halleri, listeler ve akışın geri kalanı</string>
+    <string name="nutube_cw_title">İzlemeye devam et</string>
+    <string name="nutube_cw_left">%1$d dk kaldı</string>
+</resources>

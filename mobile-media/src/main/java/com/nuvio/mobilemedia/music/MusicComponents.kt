@@ -418,11 +418,14 @@ internal fun MusicShelfRow(
     shelf: HomeShelf,
     onItemClick: (ShelfItem, Int) -> Unit,
     compact: Boolean = false,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    /** Holding the row's title (Music Home: opens Edit Music Home). */
+    onTitleHold: (() -> Unit)? = null,
 ) {
     Column(modifier.fillMaxWidth()) {
         Column(
-            Modifier.padding(
+            Modifier.then(if (onTitleHold != null) Modifier.combinedClickable(onClick = {}, onLongClick = onTitleHold) else Modifier)
+                .padding(
                 start = if (compact) 24.dp else 26.dp,
                 end = if (compact) 16.dp else 26.dp
             )

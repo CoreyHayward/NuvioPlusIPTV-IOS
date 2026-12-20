@@ -63,6 +63,10 @@ internal fun installMediaPages(app: Context) {
     installContinueVideos()
     MediaPages.videosAvailable = includesVideos
     installMediaOptions()
+    MediaPages.musicBar = { modifier ->
+        val settings by com.nuvio.app.features.livetv.data.LiveTvPreferences.settings.collectAsState()
+        settings.musicEnabled && com.nuvio.mobilemedia.MusicBar(modifier) { MediaPages.open(MediaPages.MUSIC) }
+    }
     MediaPages.content = { videos, profile, close, inline ->
         key(profile, videos) {
             val tokens = MaterialTheme.nuvio

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Feito para você</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">NO REPEAT</string>
+    <string name="mhome_tag_for_you">PARA VOCÊ</string>
+    <string name="mhome_tag_new">NOVO</string>
+    <string name="mhome_on_repeat_sub">Suas músicas mais ouvidas ultimamente</string>
+    <string name="mhome_rediscover">Redescobrir</string>
+    <string name="mhome_rediscover_sub">Curtidas há um tempo</string>
+    <string name="mhome_new_releases">Lançamentos</string>
+    <string name="mhome_edit_title">Início da Música</string>
+    <string name="mhome_edit_hint">Arraste para mudar a ordem. Desligue uma linha para escondê-la. Aberto em ⚙ › Linhas do início, ou segurando o título de uma linha.</string>
+    <string name="mhome_reset">Restaurar a ordem padrão</string>
+    <string name="mhome_drag">Arraste para mover</string>
+    <string name="mhome_home_rows">Linhas do início</string>
+    <string name="mhome_home_rows_sub">Escolha e ordene as linhas do início da Música</string>
+    <string name="mhome_row_jump_sub">Cartão grande no topo</string>
+    <string name="mhome_row_quick_sub">Músicas escolhidas pelo que você ouve</string>
+    <string name="mhome_row_made_sub">Mixes diários, No repeat, Redescobrir</string>
+    <string name="mhome_row_recents_sub">Músicas que você ouviu recentemente</string>
+    <string name="mhome_row_playlists_sub">Playlists criadas aqui</string>
+    <string name="mhome_row_because">Porque você ouviu…</string>
+    <string name="mhome_row_because_sub">Uma linha por artista favorito</string>
+    <string name="mhome_row_releases_sub">De artistas que você ouve e parecidos</string>
+    <string name="mhome_row_videos_sub">Abre o player de vídeo</string>
+    <string name="mhome_row_service">Linhas do serviço de música</string>
+    <string name="mhome_row_service_sub">Climas, paradas e o resto do feed</string>
+    <string name="nutube_cw_title">Continuar assistindo</string>
+    <string name="nutube_cw_left">Faltam %1$d min</string>
+</resources>

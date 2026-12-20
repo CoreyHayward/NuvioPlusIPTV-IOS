@@ -156,6 +156,7 @@ object MobileMedia {
         val app = LocalContext.current.applicationContext
         var online by rememberSaveable(profile, video) { mutableStateOf(true) }
         val ui = remember(profile, video) { MediaUi() }
+        ui.inline = onBack == null
         // The heading: the page's name and its icons, or the page opened from them with a back arrow.
         val panelTitle = when (ui.panel) {
             "Account" -> stringResource(R.string.media_account)
@@ -200,7 +201,7 @@ object MobileMedia {
                     }
                 } else {
                     // Local (downloaded songs, this phone's music and your servers) sits with the other tabs, like the TV.
-                    listOf(MusicTab.HOME, MusicTab.DISCOVER, MusicTab.EXPLORE, MusicTab.LIBRARY, MusicTab.LOCAL).forEach { tab ->
+                    listOf(MusicTab.HOME, MusicTab.EXPLORE, MusicTab.LIBRARY, MusicTab.LOCAL).forEach { tab ->
                         val picked = if (tab == MusicTab.LOCAL) ui.musicTab == tab || ui.personal != null else ui.personal == null && ui.musicTab == tab
                         MediaChip(stringResource(tab.titleRes), picked) {
                             online = true; ui.personal = null; ui.panel = ""; ui.musicTab = tab

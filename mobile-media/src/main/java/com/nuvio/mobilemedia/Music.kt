@@ -92,7 +92,21 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
     val audio = MusicPlayer
     val artistLabel = androidx.compose.ui.res.stringResource(R.string.touch_music_ui_artist)
     val youtubeMusicAccountLabel = account.accountName.orEmpty()
-    SideEffect { ui.watching = showNowPlaying || (musicVideo != null && !musicVideoMinimized) }
+    SideEffect {
+        ui.watching = showNowPlaying || (musicVideo != null && !musicVideoMinimized)
+        MusicBarLink.covered = ui.watching
+    }
+    var editRows by remember { mutableStateOf(false) }
+    // The app-wide music bar: a tap opens this page's Now Playing; its Now Playing can send us to a page here.
+    DisposableEffect(Unit) {
+        MusicBarLink.pageOpen = true
+        onDispose { MusicBarLink.pageOpen = false; MusicBarLink.covered = false }
+    }
+    val barTaps = MusicBarLink.openNowPlaying
+    val seenTaps = remember { intArrayOf(barTaps) }
+    LaunchedEffect(barTaps) {
+        if (barTaps != seenTaps[0]) { seenTaps[0] = barTaps; musicVideo = null; showNowPlaying = true }
+    }
     fun back() {
         when {
             showNowPlaying -> showNowPlaying = false
@@ -219,6 +233,25 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
         musicVideoMinimized = false
     }
 
+    LaunchedEffect(MusicBarLink.pending) {
+        val action = MusicBarLink.pending ?: return@LaunchedEffect
+        MusicBarLink.pending = null
+        when (action) {
+            MusicPageAction.Queue -> { showNowPlaying = false; panel = "Queue" }
+            MusicPageAction.Settings -> { showNowPlaying = false; panel = "Settings" }
+            is MusicPageAction.Album -> {
+                panel = ""
+                if (!action.id.isNullOrBlank()) vm.openDetail(action.id, action.title, action.artist, action.cover, BrowseType.ALBUM)
+                else nowPlaying?.let { vm.openAlbum(it) }
+            }
+            is MusicPageAction.Artist -> {
+                panel = ""
+                if (!action.id.isNullOrBlank()) vm.openDetail(action.id, action.name, artistLabel, action.cover, BrowseType.ARTIST)
+                else nowPlaying?.let { vm.openArtist(it) }
+            }
+            is MusicPageAction.Video -> showVideoFor(action.song, action.startMs)
+        }
+    }
     // A track started elsewhere supersedes the minimized video.
     LaunchedEffect(playing) { if (playing) musicVideo = null }
     CompositionLocalProvider(LocalTrackMenu provides { selected = it }) {
@@ -271,6 +304,13 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                                 onShelfItemClick = ::openShelfItem,
                                 onPlayCurated = { songs, index -> play(songs, index) },
                                 onOpenLocalPlaylist = { playlist = it.id },
+                                onOpenRelease = { item ->
+                                    vm.openDetail(item.browseId, item.title, item.artist, item.thumbnailUrl, BrowseType.ALBUM)
+                                },
+                                onOpenArtist = { item ->
+                                    vm.openDetail(item.browseId, item.name, artistLabel, item.thumbnailUrl, BrowseType.ARTIST)
+                                },
+                                onEditRows = { editRows = true },
                                 onLoadMore = vm::loadMoreHome,
                                 onRetry = vm::loadHome
                             )
@@ -303,25 +343,6 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                                     )
                                 }
                             )
-                            state.tab == MusicTab.DISCOVER -> LazyColumn {
-                                val picks = state.home.curation
-                                item {
-                                    if (state.home.curationLoading || state.home.loading) LinearProgressIndicator()
-                                    if (picks.isEmpty) Text(androidx.compose.ui.res.stringResource(R.string.touch_music_mixes_empty))
-                                }
-                                songs("Quick picks", picks.quickPicks)
-                                picks.discoverWeekly?.let { songs(it.name, it.tracks) }
-                                picks.dailyMixes.forEach { songs(it.name, it.tracks) }
-                                songs("On repeat", picks.onRepeat)
-                                songs("Rediscover", picks.forgotten)
-                                picks.because.forEach { songs(it.title, it.tracks) }
-                                items(picks.releaseRadar) { item -> Entry(item.title, item.artist, item.thumbnailUrl) {
-                                    vm.openDetail(item.browseId, item.title, item.artist, item.thumbnailUrl, BrowseType.ALBUM)
-                                } }
-                                items(picks.fansAlsoLike) { item -> Entry(item.name, artwork = item.thumbnailUrl) {
-                                    vm.openDetail(item.browseId, item.name, "", item.thumbnailUrl, BrowseType.ARTIST)
-                                } }
-                            }
                             state.tab == MusicTab.LIBRARY -> MusicLibraryScreen(
                                 liked = likedTracks.map { it.toSong() },
                                 recents = recents.map { it.toSong() },
@@ -392,36 +413,9 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                         }
                     }
                 }
-                // Tapping the player bar opens Now Playing.
-                nowPlaying?.let { song ->
-                    if (panel != "Queue" && !showNowPlaying && musicVideo == null) Surface(
-                        onClick = { showNowPlaying = true },
-                        shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
-                        color = MaterialTheme.colorScheme.surfaceVariant,
-                        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-                    ) {
-                        Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
-                            AsyncImage(song.thumbnailUrl, null, Modifier.size(44.dp)
-                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
-                                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
-                            Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
-                                Text(song.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                Text(song.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
-                                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            }
-                            IconButton({ MusicPlayer.toggle() }) {
-                                Icon(if (playing) MediaIcons.Pause else MediaIcons.Play,
-                                    androidx.compose.ui.res.stringResource(if (playing) R.string.media_pause else R.string.media_play))
-                            }
-                            IconButton({ MusicPlayer.next() }) {
-                                Icon(MediaIcons.Next, androidx.compose.ui.res.stringResource(R.string.media_next))
-                            }
-                            IconButton({ selected = song }) {
-                                Icon(MediaIcons.More, androidx.compose.ui.res.stringResource(R.string.media_more_options),
-                                    tint = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
-                        }
-                    }
+                // Opened over another page, the app-wide music bar is behind this page: show it here too.
+                if (!ui.inline && panel != "Queue" && !showNowPlaying && musicVideo == null) {
+                    MusicBar(Modifier.padding(vertical = 8.dp)) {}
                 }
             }
 
@@ -485,6 +479,7 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
             }
         }
     }
+    if (editRows) MusicHomeRowsSheet { editRows = false }
     selected?.let { song ->
         var newName by remember(song) { mutableStateOf("") }
         var saveTo by remember(song) { mutableStateOf(false) }

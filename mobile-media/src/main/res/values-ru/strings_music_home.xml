@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Для вас</string>
+    <string name="mhome_tag_mix">МИКС</string>
+    <string name="mhome_tag_repeat">НА ПОВТОРЕ</string>
+    <string name="mhome_tag_for_you">ДЛЯ ВАС</string>
+    <string name="mhome_tag_new">НОВОЕ</string>
+    <string name="mhome_on_repeat_sub">Ваши самые слушаемые в последнее время</string>
+    <string name="mhome_rediscover">Вспомнить</string>
+    <string name="mhome_rediscover_sub">Понравились какое-то время назад</string>
+    <string name="mhome_new_releases">Новые релизы</string>
+    <string name="mhome_edit_title">Главная Музыки</string>
+    <string name="mhome_edit_hint">Перетаскивайте, чтобы изменить порядок. Выключите ряд, чтобы скрыть его. Открывается из ⚙ › Ряды главной или удержанием названия ряда.</string>
+    <string name="mhome_reset">Восстановить порядок по умолчанию</string>
+    <string name="mhome_drag">Перетащите, чтобы переместить</string>
+    <string name="mhome_home_rows">Ряды главной</string>
+    <string name="mhome_home_rows_sub">Выберите и упорядочьте ряды на главной Музыки</string>
+    <string name="mhome_row_jump_sub">Большая карточка сверху</string>
+    <string name="mhome_row_quick_sub">Песни, подобранные по вашему прослушиванию</string>
+    <string name="mhome_row_made_sub">Ежедневные миксы, На повторе, Вспомнить</string>
+    <string name="mhome_row_recents_sub">Песни, которые вы недавно слушали</string>
+    <string name="mhome_row_playlists_sub">Плейлисты, созданные здесь</string>
+    <string name="mhome_row_because">Потому что вы слушали…</string>
+    <string name="mhome_row_because_sub">Один ряд на любимого исполнителя</string>
+    <string name="mhome_row_releases_sub">От исполнителей, которых вы слушаете, и похожих</string>
+    <string name="mhome_row_videos_sub">Открывает видеоплеер</string>
+    <string name="mhome_row_service">Ряды музыкального сервиса</string>
+    <string name="mhome_row_service_sub">Настроения, чарты и остальная лента</string>
+    <string name="nutube_cw_title">Продолжить просмотр</string>
+    <string name="nutube_cw_left">Осталось %1$d мин</string>
+</resources>

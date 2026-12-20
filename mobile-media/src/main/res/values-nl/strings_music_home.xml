@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Voor jou gemaakt</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">OP HERHALING</string>
+    <string name="mhome_tag_for_you">VOOR JOU</string>
+    <string name="mhome_tag_new">NIEUW</string>
+    <string name="mhome_on_repeat_sub">Je topnummers van de laatste tijd</string>
+    <string name="mhome_rediscover">Herontdek</string>
+    <string name="mhome_rediscover_sub">Een tijd geleden geliket</string>
+    <string name="mhome_new_releases">Nieuwe releases</string>
+    <string name="mhome_edit_title">Muziek-start</string>
+    <string name="mhome_edit_hint">Sleep om de volgorde te wijzigen. Zet een rij uit om hem te verbergen. Geopend via ⚙ › Startrijen, of door de titel van een rij vast te houden.</string>
+    <string name="mhome_reset">Standaardvolgorde herstellen</string>
+    <string name="mhome_drag">Sleep om te verplaatsen</string>
+    <string name="mhome_home_rows">Startrijen</string>
+    <string name="mhome_home_rows_sub">Kies en orden de rijen op Muziek-start</string>
+    <string name="mhome_row_jump_sub">Grote kaart bovenaan</string>
+    <string name="mhome_row_quick_sub">Nummers gekozen op basis van wat je luistert</string>
+    <string name="mhome_row_made_sub">Dagelijkse mixen, Op herhaling, Herontdek</string>
+    <string name="mhome_row_recents_sub">Nummers die je onlangs speelde</string>
+    <string name="mhome_row_playlists_sub">Hier gemaakte afspeellijsten</string>
+    <string name="mhome_row_because">Omdat je luisterde naar…</string>
+    <string name="mhome_row_because_sub">Eén rij per favoriete artiest</string>
+    <string name="mhome_row_releases_sub">Van artiesten die je speelt en vergelijkbare artiesten</string>
+    <string name="mhome_row_videos_sub">Opent de videospeler</string>
+    <string name="mhome_row_service">Rijen van de muziekdienst</string>
+    <string name="mhome_row_service_sub">Stemmingen, hitlijsten en de rest van de feed</string>
+    <string name="nutube_cw_title">Verder kijken</string>
+    <string name="nutube_cw_left">Nog %1$d min</string>
+</resources>

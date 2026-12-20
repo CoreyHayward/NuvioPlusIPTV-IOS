@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">صُنع لك</string>
+    <string name="mhome_tag_mix">مزيج</string>
+    <string name="mhome_tag_repeat">يتكرر</string>
+    <string name="mhome_tag_for_you">لك</string>
+    <string name="mhome_tag_new">جديد</string>
+    <string name="mhome_on_repeat_sub">أكثر أغانيك استماعًا مؤخرًا</string>
+    <string name="mhome_rediscover">أعد الاكتشاف</string>
+    <string name="mhome_rediscover_sub">أُعجبت بها منذ مدة</string>
+    <string name="mhome_new_releases">إصدارات جديدة</string>
+    <string name="mhome_edit_title">الصفحة الرئيسية للموسيقى</string>
+    <string name="mhome_edit_hint">اسحب لتغيير الترتيب. أوقف صفًا لإخفائه. يُفتح من ⚙ › صفوف الرئيسية، أو بالضغط مطولًا على عنوان صف.</string>
+    <string name="mhome_reset">استعادة الترتيب الافتراضي</string>
+    <string name="mhome_drag">اسحب للنقل</string>
+    <string name="mhome_home_rows">صفوف الرئيسية</string>
+    <string name="mhome_home_rows_sub">اختر صفوف الصفحة الرئيسية للموسيقى ورتّبها</string>
+    <string name="mhome_row_jump_sub">بطاقة كبيرة في الأعلى</string>
+    <string name="mhome_row_quick_sub">أغانٍ مختارة مما تستمع إليه</string>
+    <string name="mhome_row_made_sub">مزيجات يومية، يتكرر، أعد الاكتشاف</string>
+    <string name="mhome_row_recents_sub">أغانٍ شغّلتها مؤخرًا</string>
+    <string name="mhome_row_playlists_sub">قوائم تشغيل أنشأتها هنا</string>
+    <string name="mhome_row_because">لأنك استمعت إلى…</string>
+    <string name="mhome_row_because_sub">صف لكل فنان مفضل</string>
+    <string name="mhome_row_releases_sub">من فنانين تستمع إليهم وفنانين مشابهين</string>
+    <string name="mhome_row_videos_sub">يفتح مشغّل الفيديو</string>
+    <string name="mhome_row_service">صفوف خدمة الموسيقى</string>
+    <string name="mhome_row_service_sub">الأمزجة والقوائم وباقي الخلاصة</string>
+    <string name="nutube_cw_title">متابعة المشاهدة</string>
+    <string name="nutube_cw_left">متبقٍ %1$d د</string>
+</resources>

@@ -16,6 +16,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -248,14 +250,46 @@ fun ContinueVideos(profile: Int, select: @Composable (String, () -> Unit) -> Uni
             else emptyList()
         }
     }
-    if (rows.isNotEmpty()) Column(Modifier.padding(horizontal = 16.dp, vertical = 8.dp)) {
-        Text("Continue watching · NuTube", style = MaterialTheme.typography.titleMedium)
-        LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+    // Home's NuTube row: thumbnails with time left and a progress line, like the main Continue Watching row.
+    if (rows.isNotEmpty()) Column(Modifier.fillMaxWidth().padding(vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            Text(stringResource(R.string.nutube_cw_title), style = MaterialTheme.typography.titleLarge,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+            Text("NuTube", Modifier.clip(androidx.compose.foundation.shape.RoundedCornerShape(9.dp))
+                .background(MaterialTheme.colorScheme.primary).padding(horizontal = 8.dp, vertical = 2.dp),
+                color = MaterialTheme.colorScheme.onPrimary, style = MaterialTheme.typography.labelMedium,
+                fontWeight = androidx.compose.ui.text.font.FontWeight.Bold)
+        }
+        LazyRow(contentPadding = PaddingValues(horizontal = 16.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
             items(rows, key = { it.videoId }) { item ->
-                Column(Modifier.width(168.dp).clickable { selected = item.videoId }) {
-                    AsyncImage(item.posterOrStill, null, Modifier.size(168.dp, 94.dp))
-                    LinearProgressIndicator(progress = { item.percent.coerceIn(0, 100) / 100f }, modifier = Modifier.fillMaxWidth())
-                    Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                val shape = androidx.compose.foundation.shape.RoundedCornerShape(10.dp)
+                Column(Modifier.width(200.dp).clip(shape).clickable { selected = item.videoId },
+                    verticalArrangement = Arrangement.spacedBy(2.dp)) {
+                    Box(Modifier.size(200.dp, 112.dp).clip(shape).background(MaterialTheme.colorScheme.surfaceVariant)) {
+                        AsyncImage(item.posterOrStill, null, Modifier.fillMaxSize(),
+                            contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                        val left = ((item.durationMs - item.positionMs) / 60_000L).toInt()
+                        if (item.durationMs > 0 && left > 0) Text(
+                            stringResource(R.string.nutube_cw_left, left),
+                            Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 9.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(4.dp))
+                                .background(androidx.compose.ui.graphics.Color.Black.copy(alpha = .8f))
+                                .padding(horizontal = 5.dp, vertical = 1.dp),
+                            color = androidx.compose.ui.graphics.Color.White, style = MaterialTheme.typography.labelSmall,
+                        )
+                        Box(Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp)
+                            .background(androidx.compose.ui.graphics.Color.White.copy(alpha = .25f))) {
+                            Box(Modifier.fillMaxWidth(item.percent.coerceIn(0, 100) / 100f).fillMaxHeight()
+                                .background(MaterialTheme.colorScheme.primary))
+                        }
+                    }
+                    Text(item.title, Modifier.padding(top = 4.dp), style = MaterialTheme.typography.bodyMedium,
+                        fontWeight = androidx.compose.ui.text.font.FontWeight.SemiBold, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    item.channel?.takeIf { it.isNotBlank() }?.let {
+                        Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    }
                 }
             }
         }

@@ -42,6 +42,11 @@ internal object MediaPages {
     var options: (@Composable (videos: Boolean, profile: Int) -> Unit)? = null
     var videosAvailable = false
     var continueVideos: (@Composable () -> Unit)? = null
+    /**
+     * The music bar shown above the menu bar on every page while a song is loaded (Android). Draws into the given
+     * modifier's spot and returns true while it's on screen; its own Now Playing opens the Music page when needed.
+     */
+    var musicBar: (@Composable (Modifier) -> Boolean)? = null
     var forget: ((Int) -> Unit)? = null
 
     private val _showing = MutableStateFlow<String?>(null)

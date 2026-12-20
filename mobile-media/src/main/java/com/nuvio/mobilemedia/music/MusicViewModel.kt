@@ -37,7 +37,6 @@ import kotlinx.coroutines.withContext
 /** The top tabs of the Music section. Library and Settings join these in a later wave. */
 enum class MusicTab(val title: String, @StringRes val titleRes: Int) {
     HOME("Home", R.string.music_tab_home),
-    DISCOVER("Discover", R.string.music_tab_discover),
     EXPLORE("Explore", R.string.music_tab_explore),
     LIBRARY("Library", R.string.music_tab_library),
     LOCAL("Local", R.string.music_tab_local),
@@ -228,7 +227,7 @@ class MusicViewModel constructor(
                 liked.size to playlists.size
             }.distinctUntilChanged().collectLatest {
                 delay(2_000L)
-                if (_state.value.tab == MusicTab.HOME || _state.value.tab == MusicTab.DISCOVER) {
+                if (_state.value.tab == MusicTab.HOME) {
                     loadCuration()
                 }
             }
@@ -257,13 +256,6 @@ class MusicViewModel constructor(
                 loadHome()
             } else {
                 // Cache/fingerprint check: rebuild only when likes, playlists or seeds changed.
-                loadCuration()
-            }
-            MusicTab.DISCOVER -> if (_state.value.home.curation.isEmpty &&
-                !_state.value.home.curationLoading
-            ) {
-                loadHome()
-            } else {
                 loadCuration()
             }
             MusicTab.EXPLORE -> if (_state.value.explore.sections.isEmpty() &&

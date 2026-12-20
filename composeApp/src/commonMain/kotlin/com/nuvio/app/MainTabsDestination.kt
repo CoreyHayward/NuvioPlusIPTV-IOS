@@ -20,6 +20,10 @@ import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.SideEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -225,6 +229,9 @@ internal fun MainTabsDestination(
             ),
         )
         val floatingNavigationItems = if (useMenu) menuItems else legacyNavigationItems
+        // The music bar above the menu bar (while a song is loaded): pages leave room for it.
+        var musicBarShown by remember { mutableStateOf(false) }
+        val musicBarRoom = if (musicBarShown) MusicBarRoom else 0.dp
 
         Scaffold(
             modifier = Modifier
@@ -325,7 +332,7 @@ internal fun MainTabsDestination(
         ) { innerPadding ->
             Box(modifier = Modifier.fillMaxSize()) {
                 CompositionLocalProvider(
-                    LocalNuvioBottomNavigationOverlayPadding provides if (useNativeBottomTabs) 49.dp else if (!isTabletLayout && navBarStyleSetting != NavBarStyle.CLASSIC) 72.dp else 0.dp,
+                    LocalNuvioBottomNavigationOverlayPadding provides (if (useNativeBottomTabs) 49.dp else if (!isTabletLayout && navBarStyleSetting != NavBarStyle.CLASSIC) 72.dp else 0.dp) + musicBarRoom,
                     LocalNuvioNavBarScrollState provides navBarScrollState,
                 ) {
                     AppTabHost(
@@ -350,7 +357,24 @@ internal fun MainTabsDestination(
                     val barRoom = if (navBarStyleSetting != NavBarStyle.CLASSIC) {
                         72.dp + WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
                     } else 0.dp
-                    MediaPagesInline(Modifier.fillMaxSize().padding(innerPadding).padding(bottom = barRoom))
+                    MediaPagesInline(Modifier.fillMaxSize().padding(innerPadding).padding(bottom = barRoom + musicBarRoom))
+                }
+
+                // Music playing: its bar sits just above the menu bar on every page.
+                val musicBar = MediaPages.musicBar
+                if (musicBar != null && rootRouteActive && !useNativeBottomTabs) {
+                    val navBottom = WindowInsets.navigationBars.asPaddingValues().calculateBottomPadding()
+                    val above = when {
+                        isTabletLayout -> navBottom + 8.dp
+                        navBarStyleSetting != NavBarStyle.CLASSIC -> navBottom + 72.dp
+                        else -> innerPadding.calculateBottomPadding() + 6.dp
+                    }
+                    val shown = musicBar(
+                        Modifier.align(Alignment.BottomCenter).widthIn(max = 560.dp).fillMaxWidth().padding(bottom = above),
+                    )
+                    SideEffect { musicBarShown = shown }
+                } else {
+                    SideEffect { musicBarShown = false }
                 }
 
                 if (isTabletLayout && !useNativeBottomTabs) {
@@ -387,3 +411,6 @@ internal fun MainTabsDestination(
         }
     }
 }
+
+/** Height the music bar takes above the menu bar, left free at the bottom of pages. */
+private val MusicBarRoom = 66.dp

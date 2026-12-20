@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Dla Ciebie</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">W KÓŁKO</string>
+    <string name="mhome_tag_for_you">DLA CIEBIE</string>
+    <string name="mhome_tag_new">NOWE</string>
+    <string name="mhome_on_repeat_sub">Twoje ostatnio najczęściej słuchane</string>
+    <string name="mhome_rediscover">Odkryj ponownie</string>
+    <string name="mhome_rediscover_sub">Polubione jakiś czas temu</string>
+    <string name="mhome_new_releases">Nowości</string>
+    <string name="mhome_edit_title">Muzyka – strona główna</string>
+    <string name="mhome_edit_hint">Przeciągnij, aby zmienić kolejność. Wyłącz wiersz, aby go ukryć. Otwierane z ⚙ › Wiersze strony głównej lub przez przytrzymanie tytułu wiersza.</string>
+    <string name="mhome_reset">Przywróć domyślną kolejność</string>
+    <string name="mhome_drag">Przeciągnij, aby przenieść</string>
+    <string name="mhome_home_rows">Wiersze strony głównej</string>
+    <string name="mhome_home_rows_sub">Wybierz i ułóż wiersze strony głównej Muzyki</string>
+    <string name="mhome_row_jump_sub">Duża karta na górze</string>
+    <string name="mhome_row_quick_sub">Utwory dobrane do tego, czego słuchasz</string>
+    <string name="mhome_row_made_sub">Codzienne miksy, W kółko, Odkryj ponownie</string>
+    <string name="mhome_row_recents_sub">Ostatnio odtwarzane utwory</string>
+    <string name="mhome_row_playlists_sub">Playlisty utworzone tutaj</string>
+    <string name="mhome_row_because">Bo słuchałeś…</string>
+    <string name="mhome_row_because_sub">Jeden wiersz na ulubionego wykonawcę</string>
+    <string name="mhome_row_releases_sub">Od wykonawców, których słuchasz, i podobnych</string>
+    <string name="mhome_row_videos_sub">Otwiera odtwarzacz wideo</string>
+    <string name="mhome_row_service">Wiersze serwisu muzycznego</string>
+    <string name="mhome_row_service_sub">Nastroje, listy przebojów i reszta kanału</string>
+    <string name="nutube_cw_title">Oglądaj dalej</string>
+    <string name="nutube_cw_left">Pozostało %1$d min</string>
+</resources>

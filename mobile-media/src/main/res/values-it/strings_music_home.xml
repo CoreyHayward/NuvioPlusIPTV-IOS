@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">Creati per te</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">IN LOOP</string>
+    <string name="mhome_tag_for_you">PER TE</string>
+    <string name="mhome_tag_new">NUOVO</string>
+    <string name="mhome_on_repeat_sub">I tuoi brani più ascoltati di recente</string>
+    <string name="mhome_rediscover">Riscopri</string>
+    <string name="mhome_rediscover_sub">Piaciuti tempo fa</string>
+    <string name="mhome_new_releases">Nuove uscite</string>
+    <string name="mhome_edit_title">Home Musica</string>
+    <string name="mhome_edit_hint">Trascina per cambiare l’ordine. Disattiva una riga per nasconderla. Si apre da ⚙ › Righe della Home, o tenendo premuto il titolo di una riga.</string>
+    <string name="mhome_reset">Ripristina l’ordine predefinito</string>
+    <string name="mhome_drag">Trascina per spostare</string>
+    <string name="mhome_home_rows">Righe della Home</string>
+    <string name="mhome_home_rows_sub">Scegli e ordina le righe della Home Musica</string>
+    <string name="mhome_row_jump_sub">Scheda grande in alto</string>
+    <string name="mhome_row_quick_sub">Brani scelti in base ai tuoi ascolti</string>
+    <string name="mhome_row_made_sub">Mix giornalieri, In loop, Riscopri</string>
+    <string name="mhome_row_recents_sub">Brani ascoltati di recente</string>
+    <string name="mhome_row_playlists_sub">Playlist create qui</string>
+    <string name="mhome_row_because">Perché hai ascoltato…</string>
+    <string name="mhome_row_because_sub">Una riga per artista preferito</string>
+    <string name="mhome_row_releases_sub">Da artisti che ascolti e artisti simili</string>
+    <string name="mhome_row_videos_sub">Apre il lettore video</string>
+    <string name="mhome_row_service">Righe del servizio musicale</string>
+    <string name="mhome_row_service_sub">Mood, classifiche e il resto del feed</string>
+    <string name="nutube_cw_title">Continua a guardare</string>
+    <string name="nutube_cw_left">Mancano %1$d min</string>
+</resources>
