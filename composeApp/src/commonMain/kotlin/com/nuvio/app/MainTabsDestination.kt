@@ -57,6 +57,12 @@ import nuvio.composeapp.generated.resources.sidebar_search
 import nuvio.composeapp.generated.resources.phone_menu_more
 import org.jetbrains.compose.resources.stringResource
 
+// On a phone, rotating for full screen can cross the tablet breakpoint. Switching between
+// the inline page and the dialog disposes the player, so keep its host until NuTube closes.
+@Composable
+internal fun rememberTabLayout(wide: Boolean, keepNuTubeHost: Boolean): Boolean =
+    if (keepNuTubeHost) remember { wide } else wide
+
 @Composable
 internal fun MainTabsDestination(
     selectedTab: AppScreenTab,
@@ -78,7 +84,12 @@ internal fun MainTabsDestination(
     PlatformBackHandler(enabled = rootRouteActive, onBack = onBack)
 
     BoxWithConstraints(modifier = Modifier.fillMaxSize()) {
-        val isTabletLayout = useTabletFloatingTabBar || maxWidth >= 768.dp
+        val useMenu = PhoneMenu.supported && !useNativeNavigation
+        val mediaShowing by MediaPages.showing.collectAsStateWithLifecycle()
+        val isTabletLayout = rememberTabLayout(
+            wide = useTabletFloatingTabBar || maxWidth >= 768.dp,
+            keepNuTubeHost = useMenu && mediaShowing == MediaPages.VIDEOS,
+        )
         val tabActions = remember(actions, isTabletLayout) { actions(isTabletLayout) }
         val useNativeBottomTabs = if (useNativeNavigation) {
             useNativeTabBar
@@ -102,7 +113,6 @@ internal fun MainTabsDestination(
         }
         // Settings › Menu & Features: the pages the person put in the bar, then More for the rest.
         // iPhone's own (native) tab bar keeps the fixed tabs below.
-        val useMenu = PhoneMenu.supported && !useNativeNavigation
         LaunchedEffect(useMenu) { PhoneMenu.setInUse(useMenu) }
         val menuLayout by remember { PhoneMenu.layout }.collectAsStateWithLifecycle(PhoneMenu.current())
         val visiblePages = rememberVisibleMenuPages()
@@ -115,7 +125,6 @@ internal fun MainTabsDestination(
         val moreSelected = selectedTab == AppScreenTab.More ||
             (useMenu && selectedMenuPage != null && selectedMenuPage !in barPages)
         // NuTube and Music show as pages above the menu bar: their item is the lit one while they're open.
-        val mediaShowing by MediaPages.showing.collectAsStateWithLifecycle()
         fun pageSelected(page: MenuPage) = when {
             page == MenuPage.NuTube -> mediaShowing == MediaPages.VIDEOS
             page == MenuPage.Music -> mediaShowing == MediaPages.MUSIC
