@@ -78,6 +78,7 @@ import io.ktor.http.URLBuilder
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.suspendCancellableCoroutine
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -86,6 +87,8 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import platform.AVFoundation.AVMetadataFormatID3Metadata
+import platform.AVFoundation.AVMetadataFormatiTunesMetadata
 import platform.AVFoundation.AVURLAsset
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
@@ -96,6 +99,7 @@ import platform.UIKit.UIDocumentPickerMode
 import platform.UIKit.UIDocumentPickerViewController
 import platform.darwin.NSObject
 import kotlin.random.Random
+import kotlin.coroutines.resume
 
 internal data class IosVideoClip(
     val id: String,
@@ -1803,7 +1807,7 @@ private fun rememberIosMusicImporter(onResult: (Result<IosMusicTrack>) -> Unit):
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun copyImportedAudio(url: NSURL): IosMusicTrack {
+private suspend fun copyImportedAudio(url: NSURL): IosMusicTrack {
     val accessed = url.startAccessingSecurityScopedResource()
     try {
         val source = requireNotNull(url.path) { "The selected audio file has no path." }
@@ -1814,24 +1818,44 @@ private fun copyImportedAudio(url: NSURL): IosMusicTrack {
         val destination = "$folder/${Random.nextLong().toULong().toString(16)}-$safeName"
         check(NSFileManager.defaultManager.copyItemAtPath(source, destination, null)) { "Could not copy the audio file." }
         val localUrl = NSURL.fileURLWithPath(destination).absoluteString ?: "file://$destination"
-        val metadata = runCatching {
-            AVURLAsset(uRL = NSURL.fileURLWithPath(destination), options = null)
-                .valueForKey("commonMetadata") as? List<*>
-        }.getOrNull().orEmpty()
-        fun metadataValue(key: String): String? = metadata.firstNotNullOfOrNull { item ->
-            val metadataItem = item as? NSObject ?: return@firstNotNullOfOrNull null
-            val commonKey = runCatching { metadataItem.valueForKey("commonKey") as? String }.getOrNull()
-            val value = runCatching { metadataItem.valueForKey("stringValue") as? String }.getOrNull()
-            value?.trim()?.takeIf { commonKey == key && it.isNotEmpty() }
-        }
+        val metadata = loadImportedAudioMetadata(destination)
         return IosMusicTrack(
             id = destination.substringAfterLast('/'),
-            title = metadataValue("title") ?: rawName.substringBeforeLast('.', rawName),
+            title = metadata.title ?: rawName.substringBeforeLast('.', rawName),
             uri = localUrl,
-            artist = metadataValue("artist") ?: "Unknown Artist",
-            albumName = metadataValue("albumName"),
+            artist = metadata.artist ?: "Unknown Artist",
+            albumName = metadata.album,
         )
     } finally {
         if (accessed) url.stopAccessingSecurityScopedResource()
     }
 }
+
+private data class IosImportedAudioMetadata(
+    val title: String?,
+    val artist: String?,
+    val album: String?,
+)
+
+@OptIn(ExperimentalForeignApi::class)
+private suspend fun loadImportedAudioMetadata(path: String): IosImportedAudioMetadata =
+    suspendCancellableCoroutine { continuation ->
+        val asset = AVURLAsset(uRL = NSURL.fileURLWithPath(path), options = null)
+        asset.loadMetadataForFormat(AVMetadataFormatID3Metadata) { id3Items, _ ->
+            asset.loadMetadataForFormat(AVMetadataFormatiTunesMetadata) { iTunesItems, _ ->
+                if (continuation.isActive) {
+                    val metadataItems = id3Items.orEmpty() + iTunesItems.orEmpty()
+                    fun valueFor(commonKey: String): String? = metadataItems.firstNotNullOfOrNull { item ->
+                        item.stringValue?.trim()?.takeIf { item.commonKey == commonKey && it.isNotEmpty() }
+                    }
+                    continuation.resume(
+                        IosImportedAudioMetadata(
+                            title = valueFor("title"),
+                            artist = valueFor("artist"),
+                            album = valueFor("albumName"),
+                        ),
+                    )
+                }
+            }
+        }
+    }
