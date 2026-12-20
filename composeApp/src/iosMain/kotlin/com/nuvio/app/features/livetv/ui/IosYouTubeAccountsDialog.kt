@@ -43,6 +43,7 @@ internal fun IosYouTubeAccountsDialog(
     var activationCode by remember(profile, feature) { mutableStateOf<String?>(null) }
     var activationLink by remember(profile, feature) { mutableStateOf<String?>(null) }
     var error by remember(profile, feature) { mutableStateOf<String?>(null) }
+    var signInAttempt by remember(profile, feature) { mutableStateOf(0) }
     var signInJob by remember(profile, feature) { mutableStateOf<Job?>(null) }
     var activationBrowser by remember(profile, feature) { mutableStateOf<SFSafariViewController?>(null) }
     val title = if (feature == "music") "YouTube Music account" else "NuTube account"
@@ -54,6 +55,7 @@ internal fun IosYouTubeAccountsDialog(
     }
 
     fun cancelSignIn() {
+        signInAttempt++
         signInJob?.cancel()
         signInJob = null
         closeActivationBrowser()
@@ -67,23 +69,32 @@ internal fun IosYouTubeAccountsDialog(
         working = true
         error = null
         activationCode = null
+        val attempt = ++signInAttempt
         signInJob = scope.launch {
             try {
                 rows = accounts.addAccount { code, link ->
                     activationCode = code
                     activationLink = link
                 }
-                activationCode = null
-                activationLink = null
                 onAccountChanged()
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                error = failure.message ?: "YouTube sign-in failed."
+                if (attempt != signInAttempt) return@launch
+                error = when (failure.message) {
+                    "YouTube sign-in was declined." -> "YouTube sign-in was declined."
+                    "YouTube sign-in timed out. Try again with a new code." -> "Code expired. Sign in again for a new code."
+                    "YouTube did not return any channel profiles for this account." -> "YouTube returned no channel profiles."
+                    else -> "Couldn’t complete YouTube sign-in. Check your connection and try again."
+                }
             } finally {
-                closeActivationBrowser()
-                working = false
-                signInJob = null
+                if (attempt == signInAttempt) {
+                    activationCode = null
+                    activationLink = null
+                    closeActivationBrowser()
+                    working = false
+                    signInJob = null
+                }
             }
         }
     }
@@ -99,7 +110,7 @@ internal fun IosYouTubeAccountsDialog(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                error = failure.message ?: "Could not refresh this account."
+                error = "Couldn’t refresh this account. Check your connection and try again."
             } finally {
                 working = false
             }
@@ -160,7 +171,7 @@ internal fun IosYouTubeAccountsDialog(
                             activationBrowser = browser
                             presenter.presentViewController(browser, true, null)
                         }
-                            .onFailure { error = it.message ?: "Could not open the activation page." }
+                            .onFailure { error = "Could not open the activation page." }
                     }) { Text("Open activation page") }
                     TextButton(onClick = { cancelSignIn() }) { Text("Cancel sign-in") }
                 }

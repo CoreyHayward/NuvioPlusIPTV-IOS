@@ -12,7 +12,11 @@ import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.contentType
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
+import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -119,34 +123,52 @@ internal class IosYouTubeAccounts(
         val activationLink = "$activation?user_code=${userCode.replace(" ", "-")}"
         showCode(userCode, activationLink)
 
-        val expiresSeconds = codeResponse.int("expires_in").coerceIn(60, 1800)
-        var intervalSeconds = codeResponse.int("interval").coerceIn(2, 15)
-        val attempts = (expiresSeconds / intervalSeconds).coerceAtLeast(1)
+        val lifetime = codeResponse.int("expires_in").takeIf { it > 0 } ?: 300
+        val deadline = LiveTvClock.nowMs() + lifetime.coerceAtMost(1800) * 1_000L
+        var intervalSeconds = codeResponse.int("interval").takeIf { it > 0 } ?: 5
+        var retrySeconds = intervalSeconds
+        val payload = buildJsonObject {
+            put("code", deviceCode)
+            put("client_id", oauth.clientId)
+            put("client_secret", oauth.clientSecret)
+            put("grant_type", "http://oauth.net/grant_type/device/1.0")
+        }.toString()
         var refreshToken: String? = null
-        for (attempt in 0 until attempts) {
-            delay(intervalSeconds * 1_000L)
-            val tokenResponse = postJson(
-                "https://www.youtube.com/o/oauth2/token",
-                buildJsonObject {
-                    put("code", deviceCode)
-                    put("client_id", oauth.clientId)
-                    put("client_secret", oauth.clientSecret)
-                    put("grant_type", "http://oauth.net/grant_type/device/1.0")
-                }.toString(),
-            )
+        while (true) {
+            val remaining = deadline - LiveTvClock.nowMs()
+            if (remaining <= 0) break
+            delay(minOf(remaining, retrySeconds * 1_000L))
+            if (LiveTvClock.nowMs() >= deadline) break
+            val tokenResponse = try {
+                postJson("https://www.youtube.com/o/oauth2/token", payload)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                currentCoroutineContext().ensureActive()
+                if (!failure.isTemporaryConnectionFailure()) throw failure
+                retrySeconds = maxOf(intervalSeconds, minOf(30L, retrySeconds * 2L).toInt())
+                continue
+            }
+            retrySeconds = intervalSeconds
             refreshToken = tokenResponse.string("refresh_token").takeIf(String::isNotBlank)
             if (refreshToken != null) break
             when (tokenResponse.string("error")) {
                 "authorization_pending" -> Unit
-                "slow_down" -> intervalSeconds = (intervalSeconds + 2).coerceAtMost(30)
+                "slow_down" -> {
+                    intervalSeconds = intervalSeconds.coerceAtMost(1800) + 5
+                    retrySeconds = intervalSeconds
+                }
+                "access_denied" -> error("YouTube sign-in was declined.")
+                "expired_token" -> break
                 "" -> if (tokenResponse.string("access_token").isNotBlank()) {
                     error("YouTube approved sign-in but did not return a refresh token.")
                 }
-                else -> error(tokenResponse.string("error_description").ifBlank { "YouTube sign-in was declined or expired." })
+                else -> error("YouTube could not complete sign-in. Try a new code.")
             }
         }
         val token = refreshToken ?: error("YouTube sign-in timed out. Try again with a new code.")
-        val next = loadProfiles(token)
+        val next = retryAccountConnection { loadProfiles(token) }
+        currentCoroutineContext().ensureActive()
         val current = accounts()
         val merged = mergeProfiles(current, next, next.firstOrNull { it.selected }?.id ?: next.firstOrNull()?.id)
         persist(merged)
@@ -310,6 +332,9 @@ internal class IosYouTubeAccounts(
             setBody(body)
         }
         val text = response.bodyAsText()
+        if (response.status.value in 500..599 || response.status.value == 408) {
+            throw IOException("YouTube is temporarily unavailable.")
+        }
         return runCatching { Json.parseToJsonElement(text).jsonObject }
             .getOrElse { error("YouTube returned unreadable sign-in data (HTTP ${response.status.value}).") }
     }
@@ -435,4 +460,23 @@ internal class IosYouTubeAccounts(
             listOf("nutube", "music").forEach { ServerStorage.write("ios_youtube_${it}_profile_$profile", null) }
         }
     }
+}
+
+private fun Throwable.isTemporaryConnectionFailure(): Boolean =
+    generateSequence(this) { it.cause }.take(5).any {
+        it is IOException || it.message.orEmpty().contains("NSURLErrorDomain Code=-1005")
+    }
+
+private suspend fun <T> retryAccountConnection(request: suspend () -> T): T {
+    for (attempt in 1..2) {
+        try {
+            return request()
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            if (!failure.isTemporaryConnectionFailure()) throw failure
+            delay(attempt * 2_000L)
+        }
+    }
+    return request()
 }
