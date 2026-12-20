@@ -59,6 +59,7 @@ private const val PROGRESS_MIN_INTERVAL_SECONDS = 0.5
 private const val PROGRESS_MIN_BYTE_DELTA = 512L * 1024L
 private const val BACKGROUND_DOWNLOAD_SESSION_IDENTIFIER = "com.nuvio.iptv.app.downloads.background"
 
+private val iosBackgroundDownloads by lazy { IosBackgroundDownloadsDelegate() }
 private val backgroundSessionCompletionHandlers = mutableMapOf<String, () -> Unit>()
 private val backgroundSessionCompletionScope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
@@ -71,14 +72,14 @@ fun handleDownloadsBackgroundEvents(
         return
     }
     backgroundSessionCompletionHandlers[identifier] = completionHandler
-    IosBackgroundDownloads.prepareForLaunch {
+    iosBackgroundDownloads.prepareForLaunch {
         DownloadsRepository.ensureLoaded()
     }
 }
 
 /** Recreate the stable URLSession during every launch so iOS can reconnect pending tasks. */
 fun prepareDownloadsForAppLaunch() {
-    IosBackgroundDownloads.prepareForLaunch()
+    iosBackgroundDownloads.prepareForLaunch()
 }
 
 fun pauseDownloadsForAppBackground() {
@@ -98,9 +99,9 @@ internal actual object DownloadsPlatformDownloader {
         val partialBytes = fileSizeOrNull(tempPath)?.coerceAtLeast(0L) ?: 0L
         if (
             request.canUseBackgroundSession() &&
-            (partialBytes == 0L || IosBackgroundDownloads.hasTask(request.item.id))
+            (partialBytes == 0L || iosBackgroundDownloads.hasTask(request.item.id))
         ) {
-            return IosBackgroundDownloads.start(
+            return iosBackgroundDownloads.start(
                 request = request,
                 onProgress = onProgress,
                 onSuccess = onSuccess,
@@ -197,7 +198,7 @@ internal actual object DownloadsPlatformDownloader {
             )
         }
 
-        return if (IosBackgroundDownloads.hasRestorableTask(item.id)) {
+        return if (iosBackgroundDownloads.hasRestorableTask(item.id)) {
             item
         } else {
             val partialBytes = fileSizeOrNull("$destinationPath.part")?.coerceAtLeast(0L) ?: 0L
@@ -304,19 +305,19 @@ private class IosBackgroundDownloadsTaskHandle(
     override fun pause() {
         if (isCancelled || isPaused) return
         isPaused = true
-        IosBackgroundDownloads.pause(this)
+        iosBackgroundDownloads.pause(this)
     }
 
     override fun cancel() {
         if (isCancelled) return
         isCancelled = true
-        IosBackgroundDownloads.cancel(this)
+        iosBackgroundDownloads.cancel(this)
     }
 }
 
 /** One persistent session lets iOS own eligible downloads outside the app process. */
 @OptIn(ExperimentalForeignApi::class)
-private object IosBackgroundDownloads : NSObject(), NSURLSessionDownloadDelegateProtocol {
+private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadDelegateProtocol {
     private val tasksById = mutableMapOf<String, NSURLSessionDownloadTask>()
     private val handlesById = mutableMapOf<String, IosBackgroundDownloadsTaskHandle>()
     private val callbacksById = mutableMapOf<String, IosBackgroundDownloadCallbacks>()
@@ -410,7 +411,7 @@ private object IosBackgroundDownloads : NSObject(), NSURLSessionDownloadDelegate
 
         isPreparing = true
         backgroundSession().getAllTasksWithCompletionHandler { tasks ->
-            tasks.filterIsInstance<NSURLSessionDownloadTask>().forEach { task ->
+            tasks.orEmpty().filterIsInstance<NSURLSessionDownloadTask>().forEach { task ->
                 val downloadId = task.taskDescription?.trim().orEmpty()
                 if (downloadId.isBlank()) return@forEach
                 if (task.state == NSURLSessionTaskStateCanceling) {
