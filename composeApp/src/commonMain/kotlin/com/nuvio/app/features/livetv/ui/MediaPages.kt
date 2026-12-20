@@ -38,6 +38,9 @@ internal object MediaPages {
     var videosAvailable = false
     var continueVideos: (@Composable () -> Unit)? = null
     var forget: ((Int) -> Unit)? = null
+    /** Optional platform-owned player surface that must stay mounted while its page is closed. */
+    var backgroundContent: (@Composable () -> Unit)? = null
+    var onClose: (() -> Unit)? = null
 
     private val _showing = MutableStateFlow<String?>(null)
     /** NuTube ([VIDEOS]) or Music ([MUSIC]) while one is open, from anywhere in the app. */
@@ -47,7 +50,10 @@ internal object MediaPages {
     internal var hostProfile: Int? = null
 
     fun open(which: String) { _showing.value = which }
-    fun close() { _showing.value = null }
+    fun close() {
+        _showing.value = null
+        onClose?.invoke()
+    }
 }
 
 /**
@@ -55,7 +61,8 @@ internal object MediaPages {
  * Settings). Put once near the top of the app.
  */
 @Composable
-internal fun MediaPagesHost() {
+internal fun MediaPagesHost(includeBackgroundContent: Boolean = true) {
+    if (includeBackgroundContent) MediaPages.backgroundContent?.invoke()
     val showing by MediaPages.showing.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()

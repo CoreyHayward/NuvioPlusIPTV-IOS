@@ -5,4 +5,7 @@ expect object TrailerPlaybackResolver {
 
     /** One URL with video and audio together, for playing a YouTube video as a stream. */
     suspend fun resolveSingleUrlFromYouTubeUrl(youtubeUrl: String): String?
+
+    /** A direct progressive MP4, when the source exposes one, for background file downloads. */
+    suspend fun resolveProgressiveMp4FromYouTubeUrl(youtubeUrl: String): String?
 }

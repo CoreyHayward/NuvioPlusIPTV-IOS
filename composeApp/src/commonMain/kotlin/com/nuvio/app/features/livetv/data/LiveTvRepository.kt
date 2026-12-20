@@ -2221,7 +2221,7 @@ internal object LiveTvRepository {
             _programs.value = emptyMap()
             _guideGeneration.value++
             REPORT.add("Guide stored for on-demand display: ${programs.size} channels")
-            return@withContext
+            return
         }
         val copies = GuideWindowCopies(from, to)
         val window = HashMap<String, List<EpgProgram>>(best.size)

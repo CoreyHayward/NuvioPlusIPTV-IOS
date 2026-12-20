@@ -2313,7 +2313,7 @@ internal fun MainAppContent(
             }
 
             // NuTube and Music open over everything, from the menu bar, More, Live TV or Settings.
-            com.nuvio.app.features.livetv.ui.MediaPagesHost()
+            com.nuvio.app.features.livetv.ui.MediaPagesHost(includeBackgroundContent = ownsAppRuntime)
 
             selectedPosterActionTarget?.let { posterActionTarget ->
                 key(posterActionTarget) {

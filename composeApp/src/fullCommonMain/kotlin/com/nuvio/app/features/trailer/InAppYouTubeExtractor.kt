@@ -146,15 +146,20 @@ class InAppYouTubeExtractor {
     suspend fun extractSingleUrl(youtubeUrl: String): String? =
         extract(youtubeUrl, singleUrl = true)?.videoUrl
 
+    /** Returns a progressive MP4 suitable for the app's HTTP download queue, if available. */
+    suspend fun extractProgressiveMp4Url(youtubeUrl: String): String? =
+        extract(youtubeUrl, singleUrl = true, progressiveMp4Only = true)?.videoUrl
+
     private suspend fun extract(
         youtubeUrl: String,
         singleUrl: Boolean,
+        progressiveMp4Only: Boolean = false,
     ): TrailerPlaybackSource? = withContext(Dispatchers.Default) {
         if (youtubeUrl.isBlank()) return@withContext null
 
         runCatching {
             withTimeout(EXTRACTOR_TIMEOUT_MS) {
-                extractPlaybackSourceInternal(youtubeUrl, singleUrl)
+                extractPlaybackSourceInternal(youtubeUrl, singleUrl, progressiveMp4Only)
             }
         }.onFailure {
             log.w { "Trailer extractor failed for $youtubeUrl: ${it.message}" }
@@ -164,6 +169,7 @@ class InAppYouTubeExtractor {
     private suspend fun extractPlaybackSourceInternal(
         youtubeUrl: String,
         singleUrl: Boolean,
+        progressiveMp4Only: Boolean,
     ): TrailerPlaybackSource? {
         val videoId = extractVideoId(youtubeUrl) ?: return null
 
@@ -313,6 +319,7 @@ class InAppYouTubeExtractor {
 
         val bestProgressive = sortCandidates(progressive).firstOrNull()
         if (singleUrl) {
+            if (progressiveMp4Only) return bestProgressive?.takeIf { it.ext == "mp4" }?.url
             return singleUrlSource(bestManifest, bestProgressive)
         }
         val bestVideo = pickBestForClient(adaptiveVideo, PREFERRED_SEPARATE_CLIENT)
