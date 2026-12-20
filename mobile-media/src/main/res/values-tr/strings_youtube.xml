@@ -55,4 +55,7 @@
     <string name="nutube_related_failed">"İlgili videolar yüklenemedi."</string>
     <string name="nutube_replies_failed">"Yanıtlar yüklenemedi."</string>
     <string name="nutube_results_for">"&quot;%1$s&quot; için sonuçlar"</string>
+    <string name="nutube_sign_in_channel">YouTube oturumu açma</string>
+    <string name="nutube_sign_in_waiting">YouTube oturumu açılması bekleniyor</string>
+    <string name="nutube_copy_code">Kodu kopyala</string>
 </resources>

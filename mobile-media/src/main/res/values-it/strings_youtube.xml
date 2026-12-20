@@ -55,4 +55,7 @@
     <string name="nutube_related_failed">"Impossibile caricare i video correlati."</string>
     <string name="nutube_replies_failed">"Impossibile caricare le risposte."</string>
     <string name="nutube_results_for">"Risultati per &quot;%1$s&quot;"</string>
+    <string name="nutube_sign_in_channel">Accesso a YouTube</string>
+    <string name="nutube_sign_in_waiting">In attesa dell\'accesso a YouTube</string>
+    <string name="nutube_copy_code">Copia codice</string>
 </resources>

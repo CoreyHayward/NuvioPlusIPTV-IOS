@@ -55,4 +55,7 @@
     <string name="nutube_related_failed">"Verwandte Videos konnten nicht geladen werden."</string>
     <string name="nutube_replies_failed">"Antworten konnten nicht geladen werden."</string>
     <string name="nutube_results_for">"Ergebnisse für „%1$s“"</string>
+    <string name="nutube_sign_in_channel">YouTube-Anmeldung</string>
+    <string name="nutube_sign_in_waiting">Warte auf YouTube-Anmeldung</string>
+    <string name="nutube_copy_code">Code kopieren</string>
 </resources>

@@ -55,4 +55,7 @@
     <string name="nutube_related_failed">"Не удалось загрузить похожие видео."</string>
     <string name="nutube_replies_failed">"Не удалось загрузить ответы."</string>
     <string name="nutube_results_for">"Результаты для «%1$s»"</string>
+    <string name="nutube_sign_in_channel">Вход в YouTube</string>
+    <string name="nutube_sign_in_waiting">Ожидание входа в YouTube</string>
+    <string name="nutube_copy_code">Копировать код</string>
 </resources>

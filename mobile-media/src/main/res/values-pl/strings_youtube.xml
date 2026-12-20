@@ -55,4 +55,7 @@
     <string name="nutube_related_failed">"Nie udało się wczytać powiązanych filmów."</string>
     <string name="nutube_replies_failed">"Nie udało się wczytać odpowiedzi."</string>
     <string name="nutube_results_for">"Wyniki dla „%1$s”"</string>
+    <string name="nutube_sign_in_channel">Logowanie do YouTube</string>
+    <string name="nutube_sign_in_waiting">Oczekiwanie na logowanie do YouTube</string>
+    <string name="nutube_copy_code">Kopiuj kod</string>
 </resources>

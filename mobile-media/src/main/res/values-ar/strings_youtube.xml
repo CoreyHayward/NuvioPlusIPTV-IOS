@@ -55,4 +55,7 @@
     <string name="nutube_related_failed">"تعذر تحميل مقاطع الفيديو ذات الصلة."</string>
     <string name="nutube_replies_failed">"تعذر تحميل الردود."</string>
     <string name="nutube_results_for">"نتائج ل &quot;%1$s&quot;"</string>
+    <string name="nutube_sign_in_channel">تسجيل الدخول إلى YouTube</string>
+    <string name="nutube_sign_in_waiting">في انتظار تسجيل الدخول إلى YouTube</string>
+    <string name="nutube_copy_code">نسخ الرمز</string>
 </resources>

@@ -18,3 +18,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- NuTube and Music: signing in to YouTube now opens the sign-in page in your browser, not the YouTube app, so it works with the YouTube app installed. The code has a Copy button, and the app comes back by itself once you approve.

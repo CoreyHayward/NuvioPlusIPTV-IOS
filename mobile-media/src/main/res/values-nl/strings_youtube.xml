@@ -55,4 +55,7 @@
     <string name="nutube_related_failed">"Kan gerelateerde video's niet laden."</string>
     <string name="nutube_replies_failed">"Kan antwoorden niet laden."</string>
     <string name="nutube_results_for">"Resultaten voor &quot;%1$s&quot;"</string>
+    <string name="nutube_sign_in_channel">YouTube-aanmelding</string>
+    <string name="nutube_sign_in_waiting">Wachten op YouTube-aanmelding</string>
+    <string name="nutube_copy_code">Code kopiëren</string>
 </resources>

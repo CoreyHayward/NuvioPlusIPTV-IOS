@@ -18,8 +18,10 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalClipboardManager
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
@@ -29,8 +31,6 @@ import com.nuvio.mobilemedia.music.*
 import com.nuvio.mobilemedia.youtube.*
 import kotlinx.coroutines.*
 
-import android.content.Intent
-import android.net.Uri
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 
@@ -242,14 +242,22 @@ internal fun Accounts(accounts: YouTubeAccountViewModel, name: String) {
         }
         item {
             val code = state.code
+            // Open the sign-in page once for each new code, in a browser (never the YouTube app).
+            var openedFor by rememberSaveable { mutableStateOf<String?>(null) }
+            LaunchedEffect(code) {
+                if (code != null && code != openedFor) {
+                    openedFor = code
+                    state.activateLink?.let { YouTubeSignInReturn.openActivatePage(context, it) }
+                }
+            }
             if (code != null) {
+                val clipboard = LocalClipboardManager.current
                 Text("Enter $code at ${state.url}", style = MaterialTheme.typography.titleMedium)
                 Strip {
                     Choice("Open activation") {
-                        val link = state.activateLink?.let(Uri::parse)
-                        if (link?.scheme == "https" && link.host == "www.youtube.com")
-                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, link)) }
+                        state.activateLink?.let { YouTubeSignInReturn.openActivatePage(context, it) }
                     }
+                    Choice(stringResource(R.string.nutube_copy_code)) { clipboard.setText(AnnotatedString(code)) }
                     Choice("Cancel") { accounts.cancelSignIn() }
                 }
             } else if (state.checked) Strip {
