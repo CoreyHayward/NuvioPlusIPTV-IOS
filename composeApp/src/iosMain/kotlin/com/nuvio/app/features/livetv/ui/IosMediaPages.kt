@@ -53,6 +53,7 @@ import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.downloads.DownloadEnqueueResult
 import com.nuvio.app.features.downloads.DownloadStatus
 import com.nuvio.app.features.downloads.DownloadsRepository
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import com.nuvio.app.features.trailer.TrailerPlaybackSource
@@ -165,7 +166,7 @@ private object IosMediaStorage {
 
     fun writeCollections(profile: Int, collections: Map<String, List<IosMusicTrack>>) {
         val root = buildJsonObject {
-            collections.toSortedMap().forEach { (name, tracks) ->
+            collections.entries.sortedBy { it.key }.forEach { (name, tracks) ->
                 put(name, JsonArray(tracks.distinctBy { it.id }.map { track ->
                     JsonArray(listOf(
                         JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
@@ -326,7 +327,7 @@ internal fun installIosMediaPages() {
     MediaPages.forget = { profile -> IosMediaStorage.forgetProfile(profile) }
     MediaPages.backgroundContent = { IosMusicPlaybackHost() }
     MediaPages.onClose = {
-        if (!com.nuvio.app.features.livetv.LiveTvPreferences.currentSettings().musicWhileBrowsing) {
+        if (!LiveTvPreferences.currentSettings().musicWhileBrowsing) {
             IosMusicPlayback.pause()
         }
     }

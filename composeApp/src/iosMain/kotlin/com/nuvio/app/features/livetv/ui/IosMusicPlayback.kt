@@ -1,6 +1,8 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.foundation.layout.size
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.key
@@ -12,7 +14,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import com.nuvio.app.features.livetv.LiveTvPreferences
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.player.PlatformPlayerSurface
 import com.nuvio.app.features.player.PlayerNowPlayingInfo
 import com.nuvio.app.features.player.PlayerResizeMode
@@ -152,13 +154,13 @@ internal fun IosMusicPlaybackHost() {
     LaunchedEffect(state.snapshot.isEnded, state.presentationId) {
         if (state.snapshot.isEnded) IosMusicPlayback.next(sources, automatic = true)
     }
-    androidx.compose.runtime.DisposableEffect(settings.musicBackgroundPlay) {
+    DisposableEffect(settings.musicBackgroundPlay) {
         val observer = NSNotificationCenter.defaultCenter.addObserverForName(
             name = UIApplicationDidEnterBackgroundNotification,
             `object` = null,
             queue = null,
         ) { if (!settings.musicBackgroundPlay) IosMusicPlayback.pause() }
-        androidx.compose.runtime.onDispose { NSNotificationCenter.defaultCenter.removeObserver(observer) }
+        onDispose { NSNotificationCenter.defaultCenter.removeObserver(observer) }
     }
     key(state.presentationId) {
         PlatformPlayerSurface(

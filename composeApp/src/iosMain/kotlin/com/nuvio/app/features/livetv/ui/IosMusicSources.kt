@@ -268,7 +268,7 @@ internal class IosMusicSources(private val profile: Int) {
         val root = Url(base)
         val target = Url(candidate)
         root.protocol == target.protocol && root.host == target.host && root.port == target.port &&
-            target.user.isBlank() && target.password.isBlank() &&
+            target.user.isNullOrBlank() && target.password.isNullOrBlank() &&
             (target.encodedPath.trimEnd('/') == root.encodedPath.trimEnd('/') ||
                 target.encodedPath.startsWith(root.encodedPath.trimEnd('/') + "/")) &&
             target.pathSegments.none { it == ".." || '/' in it || '\\' in it }

@@ -319,7 +319,11 @@ class InAppYouTubeExtractor {
 
         val bestProgressive = sortCandidates(progressive).firstOrNull()
         if (singleUrl) {
-            if (progressiveMp4Only) return bestProgressive?.takeIf { it.ext == "mp4" }?.url
+            if (progressiveMp4Only) {
+                return bestProgressive
+                    ?.takeIf { it.ext == "mp4" }
+                    ?.let { TrailerPlaybackSource(videoUrl = it.url) }
+            }
             return singleUrlSource(bestManifest, bestProgressive)
         }
         val bestVideo = pickBestForClient(adaptiveVideo, PREFERRED_SEPARATE_CLIENT)
