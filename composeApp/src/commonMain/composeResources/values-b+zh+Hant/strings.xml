@@ -2477,8 +2477,8 @@
     <string name="player_external_loading_subtitles">正在從附加元件載入字幕…</string>
     <string name="player_external_downloading_subtitles">正在下載字幕...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d 個標題</item>
-        <item quantity="other">%d 個標題</item>
+        <item quantity="one">%1$d 個標題</item>
+        <item quantity="other">%1$d 個標題</item>
     </plurals>
     <string name="settings_playback_auto_skip_segments">自動跳過</string>
     <string name="settings_playback_auto_skip_none">無</string>

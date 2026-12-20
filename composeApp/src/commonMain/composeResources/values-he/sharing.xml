@@ -494,9 +494,9 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">שאלה לאחר (פרקים)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">מעקב אחרי סדר התוספים</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d הגדרה</item>
+        <item quantity="one">%1$d הגדרה</item>
         <item quantity="two">שתי הגדרות</item>
-        <item quantity="other">%d הגדרות</item>
+        <item quantity="other">%1$d הגדרות</item>
     </plurals>
     <string name="sharing_err_account_changed_review">החשבון השתנה. בדקו שוב את ההעתק.</string>
     <string name="sharing_err_source_changed_review">הגדרות המקור השתנו. בדקו שוב את ההעתק.</string>

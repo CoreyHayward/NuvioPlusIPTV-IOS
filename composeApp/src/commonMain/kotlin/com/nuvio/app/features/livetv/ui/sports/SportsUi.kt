@@ -104,6 +104,9 @@ import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.sports.EventSource
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.League
+import com.nuvio.app.features.livetv.sports.SportsArtwork
+import androidx.compose.runtime.produceState
+import androidx.compose.runtime.key
 import com.nuvio.app.features.livetv.sports.LeagueKind
 import com.nuvio.app.features.livetv.sports.Side
 import com.nuvio.app.features.livetv.sports.Sport
@@ -322,7 +325,12 @@ internal fun TeamLogo(team: TeamInfo?, size: Dp) {
         modifier = Modifier.size(size).clip(CircleShape).background(Color.White.copy(alpha = 0.92f)),
         contentAlignment = Alignment.Center,
     ) {
-        val logo = team?.logo?.takeIf { it.isNotBlank() }
+        val original = team?.logo?.takeIf { it.isNotBlank() }
+        val logo by key(team?.id, team?.leagueId, original) {
+            produceState(original) {
+                if (team != null) value = SportsArtwork.crest?.invoke(team) ?: original
+            }
+        }
         if (logo != null) {
             AsyncImage(model = logo, contentDescription = null, modifier = Modifier.fillMaxSize().padding(size / 8), contentScale = ContentScale.Fit)
         } else {
@@ -339,7 +347,12 @@ internal fun TeamLogo(team: TeamInfo?, size: Dp) {
 /** A league's logo (from ESPN or the nuvio-data files), or its short name on its colour. */
 @Composable
 internal fun LeagueMark(league: League?, size: Dp) {
-    val logo = league?.let { SportsFeeds.leagueLogos[it.id] }
+    val original = league?.let { SportsFeeds.leagueLogos[it.id] }
+    val logo by key(league?.id, original) {
+        produceState(original) {
+            if (league != null) value = SportsArtwork.league?.invoke(league, original) ?: original
+        }
+    }
     Box(
         modifier = Modifier.size(size).clip(RoundedCornerShape(NuvioTokens.Radius.sm)).background(leagueColor(league)),
         contentAlignment = Alignment.Center,
@@ -387,10 +400,23 @@ internal fun StateBadge(ev: SportsEvent, use24h: Boolean) {
  * A card's soft wash in the two teams' colours: the first team's on the left fading into the
  * second's, gone by the right edge (drawn over the card's own colour, so text stays readable).
  */
+@Composable
 internal fun gameWash(sides: List<Side>, strength: Float = 1f): Brush? {
     if (sides.size != 2) return null
     val a = bandColor(bandBase(sides[0].team))
     val b = bandColor(bandBase(sides[1].team))
+    val settings by com.nuvio.app.features.livetv.sports.SportsRepository.settings.collectAsStateWithLifecycle()
+    when (settings.cardDesign) {
+        "studio" -> return null
+        "split" -> return Brush.horizontalGradient(
+            0f to a.copy(alpha = 0.52f * strength), 0.499f to a.copy(alpha = 0.34f * strength),
+            0.501f to b.copy(alpha = 0.34f * strength), 1f to b.copy(alpha = 0.52f * strength),
+        )
+        "ghost" -> return Brush.horizontalGradient(
+            0f to a.copy(alpha = 0.22f * strength), 0.5f to Color.Transparent,
+            1f to b.copy(alpha = 0.22f * strength),
+        )
+    }
     return Brush.horizontalGradient(
         0f to a.copy(alpha = 0.50f * strength),
         0.55f to b.copy(alpha = 0.30f * strength),

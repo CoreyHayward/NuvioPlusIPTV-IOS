@@ -1,5 +1,8 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.features.livetv.ui.musicSettingsContent
+import com.nuvio.app.features.livetv.ui.nuTubeSettingsContent
+import com.nuvio.app.phoneMenuSettingsContent
 import com.nuvio.app.core.build.AppFeaturePolicy
 
 import androidx.compose.foundation.layout.Arrangement
@@ -122,6 +125,9 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         SettingsPage.Usenet, SettingsPage.UsenetSorting, SettingsPage.UsenetDiagnostics, SettingsPage.UsenetStats ->
             UsenetRepository.isSupported
         SettingsPage.PlaybackBuffer -> !isIos
+        SettingsPage.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable
+        SettingsPage.Music -> com.nuvio.app.features.livetv.ui.MediaPages.available
+        SettingsPage.PhoneMenu -> com.nuvio.app.PhoneMenu.supported
         else -> true
     }
 
@@ -640,6 +646,7 @@ private fun MobileSettingsScreen(
         val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
         SettingsSearchLanding(settingTitle, listState, headerPadding = if (showInternalHeader) 68.dp else 0.dp) {
         NuvioScreen(
+            titleAddsStatusBar = showInternalHeader,
             modifier = Modifier.nestedScroll(rootSearchRevealConnection),
             listState = listState,
             onReorder = ::moveSettingsListRow,
@@ -852,6 +859,9 @@ private fun MobileSettingsScreen(
                     onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true },
                     onIosAvailabilityClick = { onPageChange(SettingsPage.IosAvailability) },
                 )
+                SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = false)
+                SettingsPage.Music -> musicSettingsContent(isTablet = false)
+                SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = false)
             }
         }
         }
@@ -1297,6 +1307,9 @@ private fun TabletSettingsScreen(
                         onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true },
                         onIosAvailabilityClick = { openInlinePage(SettingsPage.IosAvailability) },
                     )
+                    SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = true)
+                    SettingsPage.Music -> musicSettingsContent(isTablet = true)
+                    SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = true)
                 }
             }
             }

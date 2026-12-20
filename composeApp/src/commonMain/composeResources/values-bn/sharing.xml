@@ -494,8 +494,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">পরে জিজ্ঞাসা করুন (পর্ব)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">অ্যাডনের ক্রম অনুসরণ করুন</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%dটি সেটিং</item>
-        <item quantity="other">%dটি সেটিং</item>
+        <item quantity="one">%1$dটি সেটিং</item>
+        <item quantity="other">%1$dটি সেটিং</item>
     </plurals>
     <string name="sharing_err_account_changed_review">অ্যাকাউন্ট বদলে গেছে। কপিটি আবার দেখে নিন।</string>
     <string name="sharing_err_source_changed_review">সোর্সের সেটিংস বদলে গেছে। কপিটি আবার দেখে নিন।</string>

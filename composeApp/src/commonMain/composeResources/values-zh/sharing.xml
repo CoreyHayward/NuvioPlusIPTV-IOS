@@ -494,7 +494,7 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">询问间隔（集数）</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">跟随扩展顺序</string>
     <plurals name="sharing_settings_count">
-        <item quantity="other">%d 项设置</item>
+        <item quantity="other">%1$d 项设置</item>
     </plurals>
     <string name="sharing_err_account_changed_review">账户已更改。请重新检查副本。</string>
     <string name="sharing_err_source_changed_review">源设置已更改。请重新检查副本。</string>

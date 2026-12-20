@@ -420,6 +420,11 @@ data class SportsSettings(
     val showCondensed: Boolean = true,
     val autoCheckChannels: Boolean = false,
     val checkChannelsDuringPlayback: Boolean = false,
+    val cardDesign: String = "gradient",
+    // Preserve absence when editing a backup made before these controls existed.
+    val cornerCard: Boolean? = null,
+    val pinnedScores: Boolean? = null,
+    val tsdbKey: String? = null,
 ) {
     /** What tapping a live game does: open its page until a mode is picked. */
     val gameAutoplay: SportsAutoplayMode get() = gameAutoplayChoice ?: SportsAutoplayMode.OFF
@@ -430,6 +435,12 @@ data class SportsSettings(
         .put("hideScores", hideScores)
         .put("scoreDelaySeconds", scoreDelaySeconds)
         .put("scoreOnInfoBar", scoreOnInfoBar)
+        .put("cardDesign", cardDesign)
+        .apply {
+            cornerCard?.let { put("cornerCard", it) }
+            pinnedScores?.let { put("pinnedScores", it) }
+            tsdbKey?.let { put("tsdbKey", it) }
+        }
         .put("goalPopups", goalPopups)
         .put("bestChannelFirst", bestChannelFirst)
         .apply { gameAutoplayChoice?.let { put("gameAutoplay", it.name) } }
@@ -469,6 +480,10 @@ data class SportsSettings(
                     hideScores = o.optBoolean("hideScores", d.hideScores),
                     scoreDelaySeconds = o.optInt("scoreDelaySeconds", d.scoreDelaySeconds).coerceAtLeast(0),
                     scoreOnInfoBar = o.optBoolean("scoreOnInfoBar", d.scoreOnInfoBar),
+                    cardDesign = o.optString("cardDesign", d.cardDesign),
+                    cornerCard = if (o.has("cornerCard")) o.optBoolean("cornerCard", true) else null,
+                    pinnedScores = if (o.has("pinnedScores")) o.optBoolean("pinnedScores", true) else null,
+                    tsdbKey = if (o.has("tsdbKey")) o.optString("tsdbKey", "") else null,
                     goalPopups = o.optBoolean("goalPopups", d.goalPopups),
                     bestChannelFirst = o.optBoolean("bestChannelFirst", d.bestChannelFirst),
                     gameAutoplayChoice = SportsAutoplayMode.entries.firstOrNull { it.name == o.optString("gameAutoplay") },

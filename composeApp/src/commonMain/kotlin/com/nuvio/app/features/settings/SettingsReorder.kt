@@ -28,6 +28,8 @@ internal fun moveSettingsListRow(fromKey: Any, toKey: Any): Boolean {
         fromCatalogKey != null && toCatalogKey != null ->
             HomeCatalogSettingsRepository.moveByKey(fromCatalogKey, toCatalogKey)
         isAddonListRowKey(fromKey) && isAddonListRowKey(toKey) -> moveAddonListRow(fromKey, toKey)
+        com.nuvio.app.PhoneMenu.isRowKey(fromKey) && com.nuvio.app.PhoneMenu.isRowKey(toKey) ->
+            com.nuvio.app.PhoneMenu.moveByKey(fromKey, toKey)
         else -> false
     }
 }

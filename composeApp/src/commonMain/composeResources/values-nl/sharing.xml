@@ -494,8 +494,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Vragen na (afleveringen)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Add-onvolgorde volgen</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d instelling</item>
-        <item quantity="other">%d instellingen</item>
+        <item quantity="one">%1$d instelling</item>
+        <item quantity="other">%1$d instellingen</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Het account is gewijzigd. Bekijk de kopie opnieuw.</string>
     <string name="sharing_err_source_changed_review">De broninstellingen zijn gewijzigd. Bekijk de kopie opnieuw.</string>

@@ -83,10 +83,15 @@ fun NuvioScreen(
     topPadding: Dp? = null,
     listState: LazyListState = rememberLazyListState(),
     onReorder: ((fromKey: Any, toKey: Any) -> Boolean)? = null,
+    titleAddsStatusBar: Boolean = false,
     content: LazyListScope.() -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
     val statusBarTop = WindowInsets.statusBars.asPaddingValues().calculateTopPadding()
+    // Pages that open with a pinned NuvioScreenHeader: the title already keeps clear of the status bar
+    // (it needs to once pinned), so the list doesn't add it again (that doubled the gap above titles).
+    // iOS with SwiftUI navigation keeps its own spacing.
+    val listStatusBarTop = if (titleAddsStatusBar && !LocalUseNativeNavigation.current) 0.dp else statusBarTop
     NuvioReorderableLazyColumn(
         state = listState,
         onReorder = onReorder,
@@ -96,7 +101,7 @@ fun NuvioScreen(
             .background(tokens.colors.background),
         contentPadding = PaddingValues(
             start = horizontalPadding,
-            top = topPadding ?: tokens.spacing.screenTop + statusBarTop + nuvioPlatformExtraTopPadding,
+            top = topPadding ?: tokens.spacing.screenTop + listStatusBarTop + nuvioPlatformExtraTopPadding,
             end = horizontalPadding,
             bottom = nuvioSafeBottomPadding(tokens.spacing.screenBottom),
         ).withVerticalBar(),

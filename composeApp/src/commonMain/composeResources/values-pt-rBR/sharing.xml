@@ -494,9 +494,9 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Perguntar após (episódios)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Seguir ordem dos addons</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d configuração</item>
-        <item quantity="many">%d configurações</item>
-        <item quantity="other">%d configurações</item>
+        <item quantity="one">%1$d configuração</item>
+        <item quantity="many">%1$d configurações</item>
+        <item quantity="other">%1$d configurações</item>
     </plurals>
     <string name="sharing_err_account_changed_review">A conta mudou. Revise a cópia novamente.</string>
     <string name="sharing_err_source_changed_review">As configurações de origem mudaram. Revise a cópia novamente.</string>

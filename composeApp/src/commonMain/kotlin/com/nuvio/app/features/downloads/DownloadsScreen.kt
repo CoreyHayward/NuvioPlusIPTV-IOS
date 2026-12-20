@@ -139,7 +139,7 @@ fun DownloadsScreen(
         selectedShowId = null
     }
 
-    NuvioScreen {
+    NuvioScreen(titleAddsStatusBar = true) {
         stickyHeader {
             NuvioScreenHeader(
                 title = if (selectedShowId == null) {

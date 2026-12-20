@@ -20,6 +20,9 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
@@ -265,6 +268,21 @@ internal enum class SettingsPage(
         category = SettingsCategory.Watch,
         parentPage = Root,
     ),
+    NuTube(
+        titleRes = Res.string.mobile_videos_enabled,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    Music(
+        titleRes = Res.string.mobile_music_enabled,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    PhoneMenu(
+        titleRes = Res.string.phone_menu_title,
+        category = SettingsCategory.Look,
+        parentPage = Root,
+    ),
 }
 
 internal val SettingsPage.opensInlineOnTablet: Boolean
@@ -324,4 +342,7 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.PlaybackBuffer -> Icons.Default.NetworkCheck
         SettingsPage.PlaybackP2p -> Icons.Default.Hub
         SettingsPage.LiveTv -> Icons.Default.LiveTv
+        SettingsPage.NuTube -> Icons.Default.OndemandVideo
+        SettingsPage.Music -> Icons.Default.MusicNote
+        SettingsPage.PhoneMenu -> Icons.Default.Edit
     }

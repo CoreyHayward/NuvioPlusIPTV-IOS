@@ -493,8 +493,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Ask after (episodes)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Follow addon order</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d setting</item>
-        <item quantity="other">%d settings</item>
+        <item quantity="one">%1$d setting</item>
+        <item quantity="other">%1$d settings</item>
     </plurals>
 <string name="sharing_err_account_changed_review">The account changed. Review the copy again.</string>
 <string name="sharing_err_source_changed_review">The source settings changed. Review the copy again.</string>

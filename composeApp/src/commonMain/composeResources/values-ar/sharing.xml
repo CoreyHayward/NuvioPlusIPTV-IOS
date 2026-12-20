@@ -495,11 +495,11 @@
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">اتباع ترتيب الإضافات</string>
     <plurals name="sharing_settings_count">
         <item quantity="zero">لا توجد إعدادات</item>
-        <item quantity="one">%d إعداد</item>
+        <item quantity="one">%1$d إعداد</item>
         <item quantity="two">إعدادان</item>
-        <item quantity="few">%d إعدادات</item>
-        <item quantity="many">%d إعدادًا</item>
-        <item quantity="other">%d إعداد</item>
+        <item quantity="few">%1$d إعدادات</item>
+        <item quantity="many">%1$d إعدادًا</item>
+        <item quantity="other">%1$d إعداد</item>
     </plurals>
     <string name="sharing_err_account_changed_review">تغيّر الحساب. راجع النسخة مجددًا.</string>
     <string name="sharing_err_source_changed_review">تغيّرت إعدادات المصدر. راجع النسخة مجددًا.</string>

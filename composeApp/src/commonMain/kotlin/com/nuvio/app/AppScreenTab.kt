@@ -9,6 +9,8 @@ enum class AppScreenTab {
     LiveTv,
     Sports,
     Settings,
+    /** The phone menu's More tab: pages that aren't in the bar (Settings › Menu & Features). */
+    More,
     ;
 
     companion object {
@@ -23,6 +25,7 @@ internal enum class AppRootContent {
     Library,
     LiveTv,
     Sports,
+    More,
     Settings,
 }
 
@@ -32,6 +35,7 @@ internal fun AppScreenTab.toRootContent(): AppRootContent = when (this) {
     AppScreenTab.Library -> AppRootContent.Library
     AppScreenTab.LiveTv -> AppRootContent.LiveTv
     AppScreenTab.Sports -> AppRootContent.Sports
+    AppScreenTab.More -> AppRootContent.More
     AppScreenTab.Settings -> AppRootContent.Settings
 }
 
@@ -57,6 +61,7 @@ internal fun AppScreenTab.toNativeNavigationTab(): NativeNavigationTab = when (t
     AppScreenTab.LiveTv -> NativeNavigationTab.LiveTv
     AppScreenTab.Sports -> NativeNavigationTab.Sports
     AppScreenTab.Settings -> NativeNavigationTab.Settings
+    AppScreenTab.More -> NativeNavigationTab.More
 }
 
 internal fun NativeNavigationTab.toAppScreenTab(): AppScreenTab = when (this) {
@@ -66,6 +71,7 @@ internal fun NativeNavigationTab.toAppScreenTab(): AppScreenTab = when (this) {
     NativeNavigationTab.LiveTv -> AppScreenTab.LiveTv
     NativeNavigationTab.Sports -> AppScreenTab.Sports
     NativeNavigationTab.Settings -> AppScreenTab.Settings
+    NativeNavigationTab.More -> AppScreenTab.More
 }
 
 /** Keep the root selection reachable when a synced tab visibility setting changes. */

@@ -494,10 +494,10 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Запитувати після (епізодів)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Дотримуватися порядку аддонів</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d налаштування</item>
-        <item quantity="few">%d налаштування</item>
-        <item quantity="many">%d налаштувань</item>
-        <item quantity="other">%d налаштування</item>
+        <item quantity="one">%1$d налаштування</item>
+        <item quantity="few">%1$d налаштування</item>
+        <item quantity="many">%1$d налаштувань</item>
+        <item quantity="other">%1$d налаштування</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Обліковий запис змінився. Перегляньте копію ще раз.</string>
     <string name="sharing_err_source_changed_review">Налаштування джерела змінилися. Перегляньте копію ще раз.</string>

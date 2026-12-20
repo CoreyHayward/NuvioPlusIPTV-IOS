@@ -2238,10 +2238,10 @@
     <string name="player_external_loading_subtitles">Загрузка субтитров из аддонов...</string>
     <string name="player_external_downloading_subtitles">Загрузка субтитров...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d название</item>
-        <item quantity="few">%d названия</item>
-        <item quantity="many">%d названий</item>
-        <item quantity="other">%d названия</item>
+        <item quantity="one">%1$d название</item>
+        <item quantity="few">%1$d названия</item>
+        <item quantity="many">%1$d названий</item>
+        <item quantity="other">%1$d названия</item>
     </plurals>
     <string name="layout_overall_ratings">Общие рейтинги</string>
     <string name="layout_overall_ratings_sub_on">Показываются стандартные рейтинги и рейтинги TMDB.</string>

@@ -494,7 +494,7 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Hỏi sau (tập)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Theo thứ tự tiện ích</string>
     <plurals name="sharing_settings_count">
-        <item quantity="other">%d cài đặt</item>
+        <item quantity="other">%1$d cài đặt</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Tài khoản đã thay đổi. Xem lại bản sao.</string>
     <string name="sharing_err_source_changed_review">Cài đặt nguồn đã thay đổi. Xem lại bản sao.</string>

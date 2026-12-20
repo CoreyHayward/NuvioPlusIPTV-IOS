@@ -193,7 +193,7 @@ fun MultiviewScreen(
     val tokens = MaterialTheme.nuvio
     if (!isMultiviewSupported) {
         Column(modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding()) {
-            NuvioScreenHeader(title = stringResource(Res.string.livetv_ui_multiview), onBack = onBack, includeStatusBarPadding = false)
+            NuvioScreenHeader(title = stringResource(Res.string.livetv_ui_multiview), onBack = onBack, topPadding = MaterialTheme.nuvio.spacing.screenTop)
             Text(stringResource(Res.string.livetv_ui_mv_unavailable), color = tokens.colors.textPrimary, modifier = Modifier.padding(NuvioTokens.Space.s16))
         }
         return
@@ -288,7 +288,7 @@ fun MultiviewScreen(
     val paneKeys = permittedSelection.channels.take(permittedSelection.layout.paneCount).mapNotNull { it?.key }
     val nowShowing by produceState(emptyMap<String, String>(), paneKeys) {
         while (true) {
-            value = LiveTvRepository.nowNext(paneKeys).mapNotNull { (key, nn) -> nn.now?.title?.let { key to it } }.toMap()
+            value = LiveTvRepository.displayedNowNext(paneKeys).mapNotNull { (key, nn) -> nn.now?.title?.let { key to it } }.toMap()
             kotlinx.coroutines.delay(60_000L)
         }
     }

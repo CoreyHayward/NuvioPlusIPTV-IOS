@@ -69,6 +69,10 @@ import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.SportsWatchController
 import com.nuvio.app.features.livetv.sports.SportsWatchGame
 import com.nuvio.app.features.livetv.ui.ChannelLogo
+import com.nuvio.app.features.livetv.ui.lockedAway
+import com.nuvio.app.features.livetv.ui.sports.SportsChannelPreview
+import com.nuvio.app.features.livetv.multiview.isMultiviewSupported
+import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.ui.OnDemandSearchBridge
 import com.nuvio.app.features.livetv.ui.OnDemandTitleSheet
 import com.nuvio.app.features.livetv.ui.formatClock
@@ -151,7 +155,8 @@ private fun ChannelsRow(row: HomeLiveRow, title: String, sectionPadding: Dp, mod
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val list = entries[row.id].orEmpty()
     if (list.isEmpty()) return
-    var held by remember { mutableStateOf<HomeChannelEntry?>(null) }
+    val owner by LiveTvPreferences.activeProfileGenerationFlow.collectAsStateWithLifecycle()
+    var held by remember(owner) { mutableStateOf<HomeChannelEntry?>(null) }
     fun tap(e: HomeChannelEntry) {
         if (row.opensGuide) HomeLiveRowActions.openGuide?.invoke()
         else HomeLiveRowActions.playChannel?.invoke(e.channel, e.now?.title)
@@ -167,7 +172,7 @@ private fun ChannelsRow(row: HomeLiveRow, title: String, sectionPadding: Dp, mod
     ) { e ->
         ChannelCard(e, row, now, onClick = { tap(e) }, onLongClick = { held = e })
     }
-    held?.let { e ->
+    held?.let { old -> list.firstOrNull { it.channel == old.channel } }?.let { e ->
         ChannelHoldSheet(
             entry = e,
             favorite = e.channel.key in user.favorites,
@@ -237,6 +242,20 @@ private fun ChannelCard(e: HomeChannelEntry, row: HomeLiveRow, now: Long, onClic
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 private fun ChannelHoldSheet(entry: HomeChannelEntry, favorite: Boolean, onDismiss: () -> Unit, onEdit: () -> Unit) {
+    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
+    val unlocked by ParentalControls.unlocked.collectAsStateWithLifecycle()
+    val owner = remember { LiveTvPreferences.activeProfileGeneration }
+    val mayPreview = isMultiviewSupported && settings.showInSidebar &&
+        !lockedAway(entry.channel, user, settings, unlocked)
+    var preview by remember(entry.channel.key) { mutableStateOf(mayPreview && settings.previewHomeChannels) }
+    var muted by remember(entry.channel.key) { mutableStateOf(settings.muteHomePreview) }
+    androidx.compose.runtime.LaunchedEffect(preview, settings.homePreviewMinutes) {
+        if (preview && settings.homePreviewMinutes > 0) {
+            kotlinx.coroutines.delay(settings.homePreviewMinutes * 60_000L)
+            preview = false
+        }
+    }
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     fun close(then: () -> Unit) { scope.launch { dismissNuvioBottomSheet(sheetState) { onDismiss(); then() } } }
@@ -247,6 +266,27 @@ private fun ChannelHoldSheet(entry: HomeChannelEntry, favorite: Boolean, onDismi
             entry.now?.title?.takeIf { it.isNotBlank() }?.let {
                 Text(it, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
+        }
+        if (preview && mayPreview) {
+            // The existing preview lease serializes readers and releases the stream before fullscreen.
+            SportsChannelPreview(
+                eventId = "home-row:$owner",
+                channel = entry.channel,
+                active = true,
+                mayPlayChannel = { selected -> selected == entry.channel && mayPreview &&
+                    LiveTvPreferences.activeProfileGeneration == owner },
+                onFullscreen = { close {
+                    if (LiveTvPreferences.activeProfileGeneration == owner)
+                        HomeLiveRowActions.playChannel?.invoke(entry.channel, entry.now?.title)
+                } },
+                onClose = { preview = false },
+                muted = muted,
+                onMuteToggle = { muted = !muted },
+            )
+            return@NuvioModalBottomSheet
+        }
+        if (mayPreview) {
+            NuvioBottomSheetActionRow("Preview channel", icon = Icons.Filled.LiveTv, onClick = { preview = true })
         }
         NuvioBottomSheetActionRow(stringResource(Res.string.home_rows_hold_play), icon = Icons.Filled.PlayArrow,
             onClick = { close { HomeLiveRowActions.playChannel?.invoke(entry.channel, entry.now?.title) } })

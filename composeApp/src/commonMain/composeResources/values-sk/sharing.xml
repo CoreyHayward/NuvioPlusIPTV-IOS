@@ -494,10 +494,10 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Opýtať sa po (dieloch)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Riadiť sa poradím doplnkov</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d nastavenie</item>
-        <item quantity="few">%d nastavenia</item>
-        <item quantity="many">%d nastavení</item>
-        <item quantity="other">%d nastavení</item>
+        <item quantity="one">%1$d nastavenie</item>
+        <item quantity="few">%1$d nastavenia</item>
+        <item quantity="many">%1$d nastavení</item>
+        <item quantity="other">%1$d nastavení</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Účet sa zmenil. Skontrolujte kópiu znova.</string>
     <string name="sharing_err_source_changed_review">Nastavenia zdroja sa zmenili. Skontrolujte kópiu znova.</string>

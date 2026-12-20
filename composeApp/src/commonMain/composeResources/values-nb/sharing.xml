@@ -494,8 +494,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Spør etter (episoder)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Følg tilleggsrekkefølge</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d innstilling</item>
-        <item quantity="other">%d innstillinger</item>
+        <item quantity="one">%1$d innstilling</item>
+        <item quantity="other">%1$d innstillinger</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Kontoen ble endret. Gå gjennom kopien på nytt.</string>
     <string name="sharing_err_source_changed_review">Kildeinnstillingene ble endret. Gå gjennom kopien på nytt.</string>

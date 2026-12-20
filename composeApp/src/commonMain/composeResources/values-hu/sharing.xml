@@ -494,8 +494,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Kérdezés után (epizód)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Kiegészítők sorrendjének követése</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d beállítás</item>
-        <item quantity="other">%d beállítás</item>
+        <item quantity="one">%1$d beállítás</item>
+        <item quantity="other">%1$d beállítás</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Megváltozott a fiók. Nézd át újra a másolatot.</string>
     <string name="sharing_err_source_changed_review">Megváltoztak a forrás beállításai. Nézd át újra a másolatot.</string>
