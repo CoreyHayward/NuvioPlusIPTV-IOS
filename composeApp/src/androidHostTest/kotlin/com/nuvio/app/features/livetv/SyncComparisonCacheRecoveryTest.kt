@@ -201,6 +201,24 @@ class SyncComparisonCacheRecoveryTest {
         assertNull(readCloud("previous-account"))
     }
 
+    @Test fun aFailedRemoteReadNeverAuthorizesAnAutomaticDriveUpload() {
+        prepareDrive()
+        for (response in listOf(DriveHttpResponse(503, ""), DriveHttpResponse(200, """{"data":[]}"""))) {
+            val methods = mutableListOf<String>()
+            coEvery { LiveTvDriveHttp.request(any(), any(), any(), any(), any()) } answers {
+                methods.add(firstArg<String>())
+                response
+            }
+            suspendInvoke<Unit>(LiveTvDriveSync, "push", false, false, false)
+            assertEquals(listOf("GET"), methods)
+            assertEquals(0L, store.getLong("last_sync"))
+            assertNull(store.getString("last_hash"))
+            assertFalse(LiveTvDriveSync.state.value.busy)
+            assertNotNull(LiveTvDriveSync.state.value.message)
+        }
+        verify(exactly = 0) { LiveTvPreferences.forgetRemovedSources(any()) }
+    }
+
     @Test fun automaticDrivePushFinishesMergingAndAcknowledgingDespiteCacheFailures() {
         prepareDrive()
         cache("drive").writeText("damaged comparison cache")

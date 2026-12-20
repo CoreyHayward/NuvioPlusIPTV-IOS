@@ -17,7 +17,6 @@ import com.nuvio.app.features.livetv.data.projectXtreamBackupHosts
 import com.nuvio.app.features.livetv.data.withDeviceSettingsBackup
 import com.nuvio.app.features.livetv.data.importBackupFile
 import com.nuvio.app.features.livetv.data.liveTvJson
-import com.nuvio.app.features.livetv.data.optJSONArray
 import com.nuvio.app.features.livetv.data.optJSONObject
 import com.nuvio.app.features.livetv.data.optLong
 import com.nuvio.app.features.livetv.data.optString
@@ -170,7 +169,7 @@ internal object LiveTvDriveSync {
     /** About the saved copy, for the restore prompt (null: none, or Drive couldn't be reached). */
     suspend fun backupInfo(): BackupInfo? = runCatching {
         val token = token() ?: return@runCatching null
-        val json = remoteCopy(token) ?: return@runCatching null
+        val json = remoteCopy(token, fileId(token)) ?: return@runCatching null
         BackupInfo(json.optLong("savedAt"), json.optString("device").ifBlank { getString(Res.string.livetv_status_another_device) }, json.optString("deviceId") == deviceId)
     }.getOrNull()
 
@@ -303,11 +302,13 @@ internal object LiveTvDriveSync {
             val hash0 = store.sha256(data.toString())
             if (!force && hash0 == store.getString(KEY_LAST_HASH)) return@runCatching false
             // Another device saved since we last synced: combine its changes with ours first.
-            if (!replaceRemote) remoteCopy(token)?.let { remote ->
-                val remoteData = remote.optJSONObject("data")?.let { projectXtreamBackupHosts(it) }
+            // Resolve once. A failed read must abort the upload, never authorize a blind replacement.
+            val fileId = fileId(token)
+            if (!replaceRemote) remoteCopy(token, fileId)?.let { remote ->
+                val remoteData = projectXtreamBackupHosts(checkNotNull(remote.optJSONObject("data")))
                 savedDeviceSettings = remoteData
                 val base = readBase()
-                if (remoteData != null && remoteData.toString() != base?.toString()) {
+                if (remoteData.toString() != base?.toString()) {
                     val merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
                     if (merged.toString() != data.toString()) applyLocally(merged)
                     data = merged
@@ -323,7 +324,6 @@ internal object LiveTvDriveSync {
             val hash = store.sha256(DeviceLocalSettingsBackup.forSync(data).toString())
             val now = LiveTvClock.nowMs()
             val body = LiveTvBackup.envelope(data, now, deviceId, LiveTvFiles.deviceName).toString()
-            val fileId = fileId(token)
             if (fileId == null) {
                 val meta = buildJsonObject {
                     put("name", FILE_NAME)
@@ -377,7 +377,7 @@ internal object LiveTvDriveSync {
         val token = token() ?: return@withLock false
         _state.value = _state.value.copy(busy = true, message = if (force && !onlyIfExists) getString(Res.string.livetv_status_restoring) else null)
         val result = runCatching {
-            val json = remoteCopy(token) ?: return@runCatching null
+            val json = remoteCopy(token, fileId(token)) ?: return@runCatching null
             val savedAt = json.optLong("savedAt")
             val fromThisDevice = json.optString("deviceId") == deviceId
             val remoteData = json.optJSONObject("data")?.let { projectXtreamBackupHosts(it) } ?: return@runCatching false
@@ -435,10 +435,10 @@ internal object LiveTvDriveSync {
         }
     }
 
-    private suspend fun remoteCopy(token: String): JsonObject? = runCatching {
-        val fileId = fileId(token) ?: return null
-        parseObject(execute("GET", "https://www.googleapis.com/drive/v3/files/$fileId?alt=media", token))
-    }.getOrNull()
+    private suspend fun remoteCopy(token: String, fileId: String?): JsonObject? =
+        DriveBackupRead.read(fileId) { id ->
+            execute("GET", "https://www.googleapis.com/drive/v3/files/$id?alt=media", token)
+        }
 
     /**
      * Combines two setups setting by setting: whatever this device changed since the last sync
@@ -776,15 +776,14 @@ internal object LiveTvDriveSync {
     }
 
     private suspend fun fileId(token: String): String? {
-        store.getString(KEY_FILE_ID)?.let { return it }
+        store.getString(KEY_FILE_ID)?.takeIf { it.isNotBlank() }?.let { return it }
         val q = "name='$FILE_NAME' and trashed=false".encodeURLParameter()
         val text = execute(
             "GET",
             "https://www.googleapis.com/drive/v3/files?spaces=${if (isAppDataMode) "appDataFolder" else "drive"}&q=$q&fields=files(id)",
             token
         )
-        val files = parseObject(text).optJSONArray("files")
-        val id = (files?.firstOrNull() as? JsonObject)?.optString("id")?.takeIf { it.isNotBlank() } ?: return null
+        val id = DriveBackupRead.fileId(text) ?: return null
         store.putString(KEY_FILE_ID, id)
         return id
     }
