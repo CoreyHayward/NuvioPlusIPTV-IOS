@@ -89,6 +89,9 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
 import androidx.media3.common.util.UnstableApi
+import com.nuvio.mobilemedia.youtube.HttpStreamRecovery
+import com.nuvio.mobilemedia.youtube.mediaHttpStatus
+import com.nuvio.mobilemedia.youtube.recoverVideo
 import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
@@ -135,6 +138,9 @@ internal fun MusicVideoPlayerScreen(
     var player by remember { mutableStateOf<ExoPlayer?>(null) }
     var loading by remember { mutableStateOf(true) }
     var error by remember { mutableStateOf<String?>(null) }
+    val playbackScope = androidx.compose.runtime.rememberCoroutineScope()
+    val recovery = remember(video.videoId) { HttpStreamRecovery("Music video") }
+    DisposableEffect(recovery) { onDispose { recovery.cancel() } }
     val videoErrorLabel = stringResource(R.string.touch_music_ui_this_music_video_couldn_t_be_played)
     var isPlaying by remember { mutableStateOf(false) }
     var positionMs by remember { mutableLongStateOf(startPositionMs.coerceAtLeast(0L)) }
@@ -225,8 +231,16 @@ internal fun MusicVideoPlayerScreen(
                     }
 
                     override fun onPlayerError(e: PlaybackException) {
-                        error = e.message ?: videoErrorLabel
-                        loading = false
+                        val target = this@apply
+                        val failed = {
+                            error = e.mediaHttpStatus()?.let { "$videoErrorLabel (HTTP $it)" } ?: videoErrorLabel
+                            loading = false
+                        }
+                        loading = recovery.recoverVideo(
+                            playbackScope, e, target, stream, resolver,
+                            current = { player === target }, onPrepared = {}, failed = failed
+                        )
+                        if (!loading) failed()
                     }
                 })
             }

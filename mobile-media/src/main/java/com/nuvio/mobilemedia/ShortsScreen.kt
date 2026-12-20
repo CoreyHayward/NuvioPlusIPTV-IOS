@@ -1,0 +1,155 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV-Mobile
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+package com.nuvio.mobilemedia
+
+import androidx.compose.foundation.*
+import androidx.compose.foundation.gestures.detectTapGestures
+import androidx.compose.foundation.gestures.detectVerticalDragGestures
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.compose.ui.viewinterop.AndroidView
+import androidx.media3.common.Player
+import androidx.media3.exoplayer.ExoPlayer
+import androidx.media3.ui.PlayerView
+import com.nuvio.mobilemedia.youtube.*
+
+internal fun shortDirection(drag: Float, threshold: Float): Boolean? = when {
+    drag <= -threshold -> false // next
+    drag >= threshold -> true // previous
+    else -> null
+}
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+internal fun ShortsScreen(
+    video: YtPlayable,
+    player: ExoPlayer,
+    details: YouTubePlayerViewModel,
+    feed: YouTubeViewModel,
+    advance: (previous: Boolean) -> Unit,
+    save: SaveClip,
+    download: Download,
+    close: () -> Unit,
+    status: @Composable BoxScope.() -> Unit
+) {
+    val state by details.state.collectAsState()
+    val info = state.info
+    val context = LocalContext.current
+    val move by rememberUpdatedState(advance)
+    var panel by remember { mutableStateOf(false) }
+    var comments by remember { mutableStateOf(false) }
+    var menu by remember { mutableStateOf(false) }
+    var paused by remember { mutableStateOf(!player.playWhenReady) }
+    DisposableEffect(player) {
+        val listener = object : Player.Listener {
+            override fun onPlayWhenReadyChanged(playWhenReady: Boolean, reason: Int) {
+                paused = !playWhenReady
+            }
+        }
+        player.addListener(listener)
+        paused = !player.playWhenReady
+        onDispose { player.removeListener(listener) }
+    }
+    fun toggle() { if (player.playWhenReady) player.pause() else player.play() }
+    Box(Modifier.fillMaxSize().background(Color.Black)) {
+        AndroidView(
+            factory = { context ->
+                // Use the same TextureView as the music player under the Compose gesture layer.
+                android.view.LayoutInflater.from(context)
+                    .inflate(R.layout.view_music_video_player, null) as PlayerView
+            },
+            update = { it.player = player },
+            modifier = Modifier.fillMaxSize(),
+            onRelease = { it.player = null }
+        )
+        Box(Modifier.fillMaxSize()
+            .background(Brush.verticalGradient(0f to Color.Black.copy(.45f), .28f to Color.Transparent,
+                .62f to Color.Transparent, 1f to Color.Black.copy(.8f)))
+            .pointerInput(video.videoId) {
+                var drag = 0f
+                detectVerticalDragGestures(
+                    onDragStart = { drag = 0f },
+                    onDragEnd = { shortDirection(drag, 56.dp.toPx())?.let(move) }
+                ) { change, dy -> change.consume(); drag += dy }
+            }
+            .pointerInput(player) { detectTapGestures { toggle() } })
+        Row(Modifier.statusBarsPadding().padding(8.dp), verticalAlignment = Alignment.CenterVertically) {
+            ShortAction(Icons.AutoMirrored.Filled.ArrowBack, "Close Shorts", action = close)
+            Text("Shorts", color = Color.White, style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold, modifier = Modifier.padding(start = 8.dp).weight(1f))
+            ShortAction(if (paused) Icons.Default.PlayArrow else Icons.Default.Pause,
+                if (paused) "Play" else "Pause", action = ::toggle)
+        }
+        if (paused) ShortAction(Icons.Default.PlayArrow, "Resume", Modifier.align(Alignment.Center), action = ::toggle)
+        Column(Modifier.align(Alignment.CenterEnd).systemBarsPadding().padding(top = 64.dp, end = 8.dp, bottom = 8.dp)
+            .verticalScroll(rememberScrollState()), verticalArrangement = Arrangement.spacedBy(6.dp)) {
+            ShortAction(Icons.Default.KeyboardArrowUp, "Previous Short") { move(true) }
+            ShortAction(Icons.Default.KeyboardArrowDown, "Next Short") { move(false) }
+            if (state.signedIn && info != null) {
+                ShortAction(Icons.Default.ThumbUp, if (info.liked) "Remove like" else "Like", selected = info.liked) { details.toggleLike() }
+                ShortAction(Icons.Default.ThumbDown, if (info.disliked) "Remove dislike" else "Dislike", selected = info.disliked) { details.toggleDislike() }
+            }
+            ShortAction(Icons.Default.ChatBubbleOutline, "Comments") { comments = true; panel = true }
+            ShortAction(Icons.Default.Share, "Share") {
+                sharePlainText(context, "Share Short", "https://www.youtube.com/shorts/${video.videoId}")
+            }
+            Box {
+                ShortAction(Icons.Default.MoreVert, "More actions") { menu = true }
+                DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
+                    DropdownMenuItem({ Text("More & quality") }, { menu = false; comments = false; panel = true })
+                    DropdownMenuItem({ Text("Save") }, { menu = false; save("saved", video.videoId, video.title, info?.author.orEmpty()) })
+                    DropdownMenuItem({ Text("Watch later") }, { menu = false; save("later", video.videoId, video.title, info?.author.orEmpty()) })
+                    DropdownMenuItem({ Text("Download") }, { menu = false; download(video.videoId, video.title, info?.author.orEmpty()) })
+                    if (info?.channelId != null) DropdownMenuItem({ Text("Hide channel") }, { menu = false; details.hideChannel() })
+                }
+            }
+        }
+        Column(Modifier.align(Alignment.BottomStart).navigationBarsPadding().padding(start = 16.dp, end = 68.dp, bottom = 18.dp)) {
+            state.message?.let { Text(it, color = Color.White, maxLines = 2) }
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                info?.channelId?.let { id ->
+                    Text(info.author, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1,
+                        overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f, fill = false)
+                            .clickable { close(); feed.openChannel(id, info.author) }.padding(vertical = 12.dp))
+                }
+                if (state.signedIn && info != null) TextButton({ details.toggleSubscribe() }) {
+                    Text(if (info.subscribed) "Unsubscribe" else "Subscribe", color = Color.White)
+                }
+            }
+            Text(video.title, color = Color.White, maxLines = 2, overflow = TextOverflow.Ellipsis,
+                style = MaterialTheme.typography.titleMedium)
+        }
+        status()
+        if (panel) YouTubePlayerPanel(video.videoId, details, player, commentsFirst = comments) { panel = false }
+    }
+}
+
+@Composable
+private fun ShortAction(icon: ImageVector, label: String, modifier: Modifier = Modifier,
+                        selected: Boolean = false, action: () -> Unit) {
+    IconButton(action, modifier.background(if (selected) MaterialTheme.colorScheme.primary
+        else Color.Black.copy(alpha = .45f), CircleShape)) {
+        Icon(icon, label, tint = Color.White)
+    }
+}

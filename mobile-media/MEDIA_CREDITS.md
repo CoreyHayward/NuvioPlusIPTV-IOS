@@ -8,6 +8,10 @@ music video layout. Thanks also to BitChord for the original Music work.
 ghbarker adapted these screens to the Nuvio + IPTV Mobile profile, account,
 download and playback services.
 
+The touch Shorts player and seek previews use the Mobile interface. The queue,
+HTTP stream recovery and playback diagnostics adapt work from
+[Nuvio + IPTV TV](https://github.com/homelessbrian/NuvioPlusIPTV/tree/e45e7d3a77f324f1f1a8866550bee1e688d49adc).
+
 Earlier Mobile adaptations by ghbarker from [Nuvio + IPTV TV](https://github.com/homelessbrian/NuvioPlusIPTV/tree/7e76e57bbfda0ccaa62f39b1bbec2fdd45ff986b).
 The controller, storage and network sources in this module come from optional-videos, music-tv and the TV core at this revision. Mobile changes include Android library boundaries, touch presentation, player and profile lifecycle, build configuration and service integration. The TV credits follow.
 
