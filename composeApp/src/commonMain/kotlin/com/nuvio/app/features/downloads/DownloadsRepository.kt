@@ -277,7 +277,12 @@ object DownloadsRepository {
         val item = _uiState.value.items.firstOrNull { it.id == downloadId } ?: return
         if (item.status != DownloadStatus.Downloading) return
 
-        activeHandles.remove(downloadId)?.cancel()
+        val handle = activeHandles[downloadId]
+        if (handle?.continuesInBackground == true) {
+            handle.pause()
+        } else {
+            activeHandles.remove(downloadId)?.pause()
+        }
         mutateItem(downloadId) { current ->
             current.copy(
                 status = DownloadStatus.Paused,
@@ -291,6 +296,18 @@ object DownloadsRepository {
         ensureLoaded()
         _uiState.value.items
             .filter { it.status == DownloadStatus.Downloading }
+            .map { it.id }
+            .forEach(::pauseDownload)
+    }
+
+    /** Keep platform background transfers alive when iOS moves the app to the background. */
+    internal fun pauseDownloadsWithoutBackgroundSupport() {
+        ensureLoaded()
+        _uiState.value.items
+            .filter { item ->
+                item.status == DownloadStatus.Downloading &&
+                    activeHandles[item.id]?.continuesInBackground != true
+            }
             .map { it.id }
             .forEach(::pauseDownload)
     }
@@ -332,6 +349,22 @@ object DownloadsRepository {
         replaceItem(restored)
         persist()
         if (restored.status == DownloadStatus.Downloading) startDownload(restored)
+    }
+
+    /** Reattach only after iOS has matched a persisted background URLSession task to this item. */
+    internal fun reattachIosBackgroundDownload(downloadId: String) {
+        ensureLoaded()
+        val item = _uiState.value.items.firstOrNull { it.id == downloadId } ?: return
+        if (item.status == DownloadStatus.Completed || downloadId in activeHandles) return
+        val restored = item.copy(
+            status = DownloadStatus.Downloading,
+            errorMessage = null,
+            localFileUri = null,
+            updatedAtEpochMs = DownloadsClock.nowEpochMs(),
+        )
+        replaceItem(restored)
+        persist()
+        startDownload(restored)
     }
 
     fun cancelDownload(downloadId: String): Boolean {
@@ -448,7 +481,11 @@ object DownloadsRepository {
             onSuccess = { localFileUri, totalBytes ->
                 activeHandles.remove(item.id)
                 mutateItem(item.id) { current ->
-                    if (current.status != DownloadStatus.Downloading) return@mutateItem current
+                    // An iOS background task may finish just as it is being suspended. In that
+                    // case completion is authoritative even if the user has just paused it.
+                    if (current.status != DownloadStatus.Downloading && current.status != DownloadStatus.Paused) {
+                        return@mutateItem current
+                    }
                     current.copy(
                         status = DownloadStatus.Completed,
                         localFileUri = localFileUri,
