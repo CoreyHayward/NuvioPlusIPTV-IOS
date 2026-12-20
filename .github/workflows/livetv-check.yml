@@ -37,7 +37,8 @@ jobs:
       - uses: actions/setup-java@v4
         with:
           distribution: temurin
-          java-version: 17
+          # Robolectric requires Java 21 for the Android 16 download lifecycle tests.
+          java-version: 21
 
       - uses: gradle/actions/setup-gradle@v4
 
