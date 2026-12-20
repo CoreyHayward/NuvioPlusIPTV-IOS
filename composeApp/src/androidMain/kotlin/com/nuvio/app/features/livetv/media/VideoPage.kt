@@ -187,8 +187,7 @@ internal fun ColumnScope.VideoPage(profile: Int) {
     }
     ActionStrip {
         options.forEachIndexed { index, label ->
-            FilterChip(selected = index == tab, onClick = { tab = index; error = false },
-                label = { Text(stringResource(label)) })
+            com.nuvio.app.core.ui.Chip(stringResource(label), index == tab, onClick = { tab = index; error = false })
         }
         if (tab == 3 && history.isNotEmpty()) TextButton(onClick = {
             prefs.edit().remove("history").apply()
@@ -222,10 +221,8 @@ internal fun ColumnScope.VideoPage(profile: Int) {
                             Text(stringResource(R.string.nt_download))
                         }
                     }
-                    FilterChip(selected = saved.any { it.id == clip.id }, onClick = { saved = toggle("saved", saved, clip) },
-                        label = { Text(stringResource(R.string.nt_saved)) })
-                    FilterChip(selected = later.any { it.id == clip.id }, onClick = { later = toggle("later", later, clip) },
-                        label = { Text(stringResource(R.string.nt_later)) })
+                    com.nuvio.app.core.ui.Chip(stringResource(R.string.nt_saved), saved.any { it.id == clip.id }, onClick = { saved = toggle("saved", saved, clip) })
+                    com.nuvio.app.core.ui.Chip(stringResource(R.string.nt_later), later.any { it.id == clip.id }, onClick = { later = toggle("later", later, clip) })
                 }
             }
         }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Kaydedilenler</string>
+    <string name="media_on_this_phone">Bu telefonda</string>
+    <string name="media_account">Hesap</string>
+    <string name="media_settings">Ayarlar</string>
+    <string name="media_party">Parti</string>
+    <string name="media_queue">Sıra</string>
+    <string name="media_lyrics">Şarkı sözleri</string>
+    <string name="media_downloads">İndirilenler</string>
+    <string name="media_back">Geri</string>
+    <string name="media_search">Ara</string>
+    <string name="media_more_options">Diğer seçenekler</string>
+    <string name="media_play">Oynat</string>
+    <string name="media_pause">Duraklat</string>
+    <string name="media_next">Sonraki</string>
+</resources>

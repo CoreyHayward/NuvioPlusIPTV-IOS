@@ -62,22 +62,32 @@ internal fun installMediaPages(app: Context) {
     }
     installContinueVideos()
     MediaPages.videosAvailable = includesVideos
-    MediaPages.content = { videos, profile, close ->
+    MediaPages.content = { videos, profile, close, inline ->
         key(profile, videos) {
-            Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false,
-                decorFitsSystemWindows = false)) {
-                val tokens = MaterialTheme.nuvio
-                Surface(color = tokens.colors.surface, contentColor = tokens.colors.textPrimary,
-                    modifier = Modifier.fillMaxSize()) {
-                    Column(Modifier.safeDrawingPadding().imePadding().padding(horizontal = 12.dp)) {
-                        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-                            Text(if (videos) "NuTube" else stringResource(R.string.nt_music),
-                                style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
-                            TextButton(onClick = close) { Text(stringResource(R.string.nt_close)) }
-                        }
-                        LinkedMedia(videos, profile) {
-                            if (videos) VideoPage(profile) else MusicPage(profile)
-                        }
+            val tokens = MaterialTheme.nuvio
+            val title = if (videos) "NuTube" else stringResource(R.string.nt_music)
+            // The page itself: its heading (name and icons), tabs and content, like the app's other pages.
+            @Composable
+            fun Page(onBack: (() -> Unit)?) {
+                Column(Modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+                    LinkedMedia(videos, profile, title, onBack) {
+                        if (videos) VideoPage(profile) else MusicPage(profile)
+                    }
+                }
+            }
+            if (inline != null) {
+                // In the menu bar: a page under the bar, which stays on screen. Back leaves the page.
+                androidx.activity.compose.BackHandler(onBack = close)
+                Surface(color = tokens.colors.background, contentColor = tokens.colors.textPrimary, modifier = inline) {
+                    Box(Modifier.statusBarsPadding()) { Page(onBack = null) }
+                }
+            } else {
+                // Opened from another page (More, Live TV, Settings): over everything, with a back arrow.
+                Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false,
+                    decorFitsSystemWindows = false)) {
+                    Surface(color = tokens.colors.background, contentColor = tokens.colors.textPrimary,
+                        modifier = Modifier.fillMaxSize()) {
+                        Box(Modifier.safeDrawingPadding().imePadding()) { Page(onBack = close) }
                     }
                 }
             }
@@ -158,7 +168,7 @@ internal fun PlaybackControls(
     }
     ActionStrip {
         if (!video) TextButton(onClick = { player.seekToPrevious() }) { Text(stringResource(R.string.nt_previous)) }
-        FilledTonalButton(onClick = {
+        Button(onClick = {
             if (playing) player.pause() else {
                 if (player.playbackState == Player.STATE_ENDED) player.seekTo(0)
                 if (failed) player.prepare()
@@ -167,12 +177,12 @@ internal fun PlaybackControls(
         }) { Text(stringResource(if (playing) R.string.nt_pause else R.string.nt_play)) }
         if (!video) {
             TextButton(onClick = { player.seekToNext() }) { Text(stringResource(R.string.nt_next)) }
-            FilterChip(selected = shuffle, onClick = { shuffle = !shuffle; player.shuffleModeEnabled = shuffle },
-                label = { Text(stringResource(R.string.nt_shuffle)) })
-            FilterChip(selected = repeat != Player.REPEAT_MODE_OFF, onClick = {
-                repeat = (repeat + 1) % 3
-                player.repeatMode = repeat
-            }, label = { Text(stringResource(if (repeat == Player.REPEAT_MODE_ONE) R.string.nt_repeat_one else R.string.nt_repeat)) })
+            com.nuvio.app.core.ui.Chip(stringResource(R.string.nt_shuffle), shuffle, onClick = { shuffle = !shuffle; player.shuffleModeEnabled = shuffle })
+            com.nuvio.app.core.ui.Chip(stringResource(if (repeat == Player.REPEAT_MODE_ONE) R.string.nt_repeat_one else R.string.nt_repeat),
+                repeat != Player.REPEAT_MODE_OFF, onClick = {
+                    repeat = (repeat + 1) % 3
+                    player.repeatMode = repeat
+                })
         } else {
             TextButton(onClick = {
                 speed = if (speed >= 2f) 0.5f else speed + 0.25f

@@ -9,6 +9,10 @@
 package com.nuvio.app.features.livetv.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -22,7 +26,14 @@ internal object MediaPages {
     const val VIDEOS = "videos"
     const val MUSIC = "music"
 
-    var content: (@Composable (videos: Boolean, profile: Int, close: () -> Unit) -> Unit)? = null
+    /**
+     * Draws NuTube or Music. [inline]: the layout to fill as a page above the menu bar (the bar stays visible), or
+     * null to open it over everything with a back arrow.
+     */
+    var content: (@Composable (videos: Boolean, profile: Int, close: () -> Unit, inline: Modifier?) -> Unit)? = null
+
+    /** True while the menu-bar screen is showing the open page itself, so [MediaPagesHost] leaves it alone. */
+    internal var hostedInline by mutableStateOf(false)
     val available get() = content != null
     var videosAvailable = false
     var continueVideos: (@Composable () -> Unit)? = null
@@ -54,8 +65,29 @@ internal fun MediaPagesHost() {
         MediaPages.hostProfile = profile
     }
     val which = showing ?: return
+    if (MediaPages.hostedInline) return
     val allowed = if (which == MediaPages.VIDEOS) MediaPages.videosAvailable && settings.videosEnabled
     else MediaPages.available && settings.musicEnabled
     if (!allowed) return
-    MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile) { MediaPages.close() }
+    MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile, { MediaPages.close() }, null)
+}
+
+/**
+ * NuTube or Music as a page of the menu-bar screen: drawn in [modifier]'s room, under the menu bar, so the bar stays
+ * on screen like it does for Library or Live TV. Only while that screen is the one showing.
+ */
+@Composable
+internal fun MediaPagesInline(modifier: Modifier) {
+    val showing by MediaPages.showing.collectAsStateWithLifecycle()
+    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    val which = showing
+    val allowed = which != null && (if (which == MediaPages.VIDEOS) MediaPages.videosAvailable && settings.videosEnabled
+        else MediaPages.available && settings.musicEnabled)
+    DisposableEffect(allowed) {
+        MediaPages.hostedInline = allowed
+        onDispose { MediaPages.hostedInline = false }
+    }
+    if (!allowed) return
+    MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile, { MediaPages.close() }, modifier)
 }

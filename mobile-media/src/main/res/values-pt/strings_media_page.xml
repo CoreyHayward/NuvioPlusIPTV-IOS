@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Guardados</string>
+    <string name="media_on_this_phone">Neste telemóvel</string>
+    <string name="media_account">Conta</string>
+    <string name="media_settings">Definições</string>
+    <string name="media_party">Festa</string>
+    <string name="media_queue">Fila</string>
+    <string name="media_lyrics">Letra</string>
+    <string name="media_downloads">Transferências</string>
+    <string name="media_back">Voltar</string>
+    <string name="media_search">Pesquisar</string>
+    <string name="media_more_options">Mais opções</string>
+    <string name="media_play">Reproduzir</string>
+    <string name="media_pause">Pausa</string>
+    <string name="media_next">Seguinte</string>
+</resources>

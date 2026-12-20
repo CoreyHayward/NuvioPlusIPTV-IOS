@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Opgeslagen</string>
+    <string name="media_on_this_phone">Op deze telefoon</string>
+    <string name="media_account">Account</string>
+    <string name="media_settings">Instellingen</string>
+    <string name="media_party">Feest</string>
+    <string name="media_queue">Wachtrij</string>
+    <string name="media_lyrics">Songtekst</string>
+    <string name="media_downloads">Downloads</string>
+    <string name="media_back">Terug</string>
+    <string name="media_search">Zoeken</string>
+    <string name="media_more_options">Meer opties</string>
+    <string name="media_play">Afspelen</string>
+    <string name="media_pause">Pauzeren</string>
+    <string name="media_next">Volgende</string>
+</resources>

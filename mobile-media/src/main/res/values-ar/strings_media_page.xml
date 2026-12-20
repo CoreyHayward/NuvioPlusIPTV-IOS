@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">المحفوظة</string>
+    <string name="media_on_this_phone">على هذا الهاتف</string>
+    <string name="media_account">الحساب</string>
+    <string name="media_settings">الإعدادات</string>
+    <string name="media_party">الحفلة</string>
+    <string name="media_queue">قائمة الانتظار</string>
+    <string name="media_lyrics">الكلمات</string>
+    <string name="media_downloads">التنزيلات</string>
+    <string name="media_back">رجوع</string>
+    <string name="media_search">بحث</string>
+    <string name="media_more_options">خيارات أخرى</string>
+    <string name="media_play">تشغيل</string>
+    <string name="media_pause">إيقاف مؤقت</string>
+    <string name="media_next">التالي</string>
+</resources>

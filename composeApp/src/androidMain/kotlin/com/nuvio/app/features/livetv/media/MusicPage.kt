@@ -173,7 +173,7 @@ internal fun ColumnScope.MusicPage(profile: Int) {
             TextButton(onClick = { history = history.dropLast(1); search = "" }) { Text(stringResource(R.string.nt_back)) }
             Text(page.title)
         } else {
-            FilledTonalButton(onClick = {
+            Button(onClick = {
                 if (LocalMusicRepository.hasPermission(context)) open(device)
                 else permission.launch(LocalMusicRepository.requiredPermission())
             }) { Text(device.title) }
@@ -272,8 +272,8 @@ internal fun ColumnScope.MusicPage(profile: Int) {
                 LazyColumn {
                     item {
                         ActionStrip {
-                            for (type in listOf("Navidrome", "WebDAV")) FilterChip(selected == type,
-                                onClick = { server = type; error = false }, label = { Text(type) }, enabled = !connecting)
+                            for (type in listOf("Navidrome", "WebDAV")) com.nuvio.app.core.ui.Chip(type, selected == type,
+                                onClick = { server = type; error = false }, enabled = !connecting)
                         }
                         OutlinedTextField(url, { url = it }, singleLine = true, label = { Text("https://") })
                         OutlinedTextField(username, { username = it }, singleLine = true, label = { Text(stringResource(R.string.nt_user)) })

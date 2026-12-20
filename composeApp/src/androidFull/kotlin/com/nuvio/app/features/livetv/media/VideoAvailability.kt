@@ -12,6 +12,7 @@ import android.content.Context
 import androidx.compose.foundation.layout.*
 import androidx.compose.material3.*
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.compose.runtime.*
@@ -34,7 +35,14 @@ internal fun LinkedLifecycle(app: Context, profile: Int, enabled: Boolean, backg
 }
 
 @Composable
-internal fun LinkedMedia(video: Boolean, profile: Int, resume: String? = null, local: @Composable () -> Unit) {
+internal fun LinkedMedia(
+    video: Boolean,
+    profile: Int,
+    title: String,
+    onBack: (() -> Unit)?,
+    resume: String? = null,
+    local: @Composable () -> Unit,
+) {
     val app = androidx.compose.ui.platform.LocalContext.current.applicationContext
     val settings by LiveTvPreferences.settings.collectAsState()
     MobileMedia.Panel(
@@ -58,6 +66,8 @@ internal fun LinkedMedia(video: Boolean, profile: Int, resume: String? = null, l
                 if (key != "history") android.widget.Toast.makeText(app, "Saved", android.widget.Toast.LENGTH_SHORT).show()
             }
         },
+        title = title,
+        onBack = onBack,
         personal = local,
     )
 }
@@ -69,9 +79,9 @@ internal fun installContinueVideos() {
         if (settings.videosEnabled) com.nuvio.mobilemedia.ContinueVideos(profile) { id, close ->
             Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
                 Surface(Modifier.fillMaxSize()) {
-                    Column(Modifier.safeDrawingPadding().imePadding()) {
-                        TextButton(close) { Text("Close NuTube") }
-                        LinkedMedia(true, profile, id) { VideoPage(profile) }
+                    Column(Modifier.safeDrawingPadding().imePadding().padding(horizontal = 16.dp)) {
+                        // NuTube's own heading, with a back arrow to Home.
+                        LinkedMedia(true, profile, "NuTube", onBack = close, resume = id) { VideoPage(profile) }
                     }
                 }
             }

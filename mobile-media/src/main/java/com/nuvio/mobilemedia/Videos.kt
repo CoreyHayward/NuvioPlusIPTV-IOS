@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -41,7 +42,7 @@ internal fun videoCard(id: String, title: String, author: String?, poster: Strin
         isLive = false, channelId = null, percentWatched = 0, source = YouTubeMediaItem.fromIds(id, null))
 
 @Composable
-internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, download: Download, save: SaveClip, resume: String?) {
+internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, download: Download, save: SaveClip, resume: String?, ui: MediaUi) {
     val app = LocalContext.current.applicationContext
     val feed = viewModel<YouTubeViewModel>(viewModelStoreOwner = owner) { YouTubeViewModel(app) }
     val details = viewModel<YouTubePlayerViewModel>(viewModelStoreOwner = owner) { YouTubePlayerViewModel(app) }
@@ -52,7 +53,8 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
     val menu by feed.menu.collectAsState()
     val suggestions by feed.suggestions.collectAsState()
     val focus = LocalFocusManager.current
-    var panel by rememberSaveable { mutableStateOf("") }
+    // Account and Settings open from the page heading.
+    var panel by ui::panel
     var playing by remember { mutableStateOf<YtPlayable?>(null) }
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
@@ -92,38 +94,39 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
         }
     }
     val video = playing
+    // The page heading and tabs step aside while a video plays.
+    SideEffect { ui.watching = video != null }
     if (video != null) {
         Watch(video, feed, details, ::play, download, save) { playing = null }
         return
     }
-    BackHandler(panel.isNotEmpty() || feed.canGoBack || searching) {
+    BackHandler(panel.isNotEmpty() || feed.canGoBack || searching || ui.searchOpen) {
         when {
             panel.isNotEmpty() -> panel = ""
             searching -> searching = false
+            ui.searchOpen && !feed.canGoBack -> { ui.searchOpen = false; query = "" }
             else -> feed.back()
         }
     }
     if (YouTubeSettings.showClock(app) && LocalConfiguration.current.screenWidthDp >= 600) {
         AndroidClock()
     }
-    Strip {
-        Choice("Account", panel == "Account") { panel = if (panel != "Account") "Account" else "" }
-        Choice("Settings", panel == "Settings") { panel = if (panel == "Settings") "" else "Settings" }
-        YouTubeSettings.visibleTabs(app).forEach { tab ->
-            Choice(tab.title, panel.isEmpty() && state.tab == tab) {
-                panel = ""
-                searching = false
-                query = ""
-                feed.selectTab(tab)
-                scope.launch { list.scrollToItem(0) }
-            }
-        }
+    // The tab picked in the page's tab row.
+    LaunchedEffect(ui.videoTab) {
+        val tab = ui.videoTab ?: return@LaunchedEffect
+        searching = false
+        query = ""
+        if (tab != state.tab || feed.canGoBack) feed.selectTab(tab)
+        list.scrollToItem(0)
     }
     when (panel) {
         "Account" -> Accounts(accounts, "NuTube")
         "Settings" -> VideoOptions(feed)
         else -> {
-            SearchBox(query, "Search NuTube", { query = it; searching = true; feed.suggest(it) }) { search(query) }
+            // The search box shows once the heading's Search is pressed (or while a search is shown).
+            if (ui.searchOpen || query.isNotEmpty()) {
+                SearchBox(query, "Search NuTube", { query = it; searching = true; feed.suggest(it) }) { search(query) }
+            }
             if (searching) Strip { suggestions.forEach { Choice(it) { search(it) } } }
             if (resolving != null || state.loading || state.loadingMore) LinearProgressIndicator(Modifier.fillMaxWidth())
             val count = videoColumns(LocalConfiguration.current.screenWidthDp, YouTubeSettings.posterColumns(app))
@@ -151,13 +154,22 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                         }
                         val detail = listOfNotNull(item.author, item.meta, item.badge,
                             progress.takeIf { it > 0 }?.let { "$it% watched" }).joinToString(" · ")
-                        if (count == 1) {
-                            Entry(item.title, detail, item.thumbnail, { feed.openMenu(item) }) { choose(item, group) }
-                        } else Column(Modifier.fillMaxWidth().clickable { choose(item, group) }) {
-                            AsyncImage(item.thumbnail, null, Modifier.fillMaxWidth().aspectRatio(16f / 9))
-                            Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            Text(detail, style = MaterialTheme.typography.bodySmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                            TextButton({ feed.openMenu(item) }) { Text("More") }
+                        // A big picture, then the title and channel, with ⋮ for the video's menu.
+                        Column(Modifier.fillMaxWidth().padding(bottom = 14.dp).clickable { choose(item, group) }) {
+                            AsyncImage(item.thumbnail, null, Modifier.fillMaxWidth().aspectRatio(16f / 9)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(14.dp)),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            Row(Modifier.padding(top = 8.dp), verticalAlignment = Alignment.Top) {
+                                Column(Modifier.weight(1f)) {
+                                    Text(item.title, style = MaterialTheme.typography.titleSmall, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                    if (detail.isNotBlank()) Text(detail, style = MaterialTheme.typography.bodySmall,
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                }
+                                IconButton(onClick = { feed.openMenu(item) }, modifier = Modifier.size(32.dp)) {
+                                    Icon(MediaIcons.More, androidx.compose.ui.res.stringResource(R.string.media_more_options),
+                                        tint = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.size(18.dp))
+                                }
+                            }
                         }
                     }
                 }

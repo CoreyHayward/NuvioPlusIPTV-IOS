@@ -18,6 +18,7 @@ import androidx.compose.runtime.*
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
@@ -30,8 +31,9 @@ import kotlinx.coroutines.*
 
 import com.music.bitchord.data.model.*
 
+@OptIn(ExperimentalFoundationApi::class)
 @Composable
-internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel) {
+internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: MediaUi) {
     val app = LocalContext.current.applicationContext
     val vm = viewModel<MusicViewModel>(viewModelStoreOwner = owner) { MusicViewModel(app) }
     val account by accounts.state.collectAsState()
@@ -40,7 +42,8 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel) {
     val playlists by MusicLibrary.playlists.collectAsState()
     val likes by MusicLibrary.liked.collectAsState()
     val recent by MusicLibrary.recents.collectAsState()
-    var panel by rememberSaveable { mutableStateOf("") }
+    // Account, Settings and Party open from the page heading; Queue and Lyrics from the player bar.
+    var panel by ui::panel
     var selected by remember { mutableStateOf<Song?>(null) }
     var playlist by remember { mutableStateOf<String?>(null) }
     var name by remember { mutableStateOf("") }
@@ -65,28 +68,14 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel) {
         }
     }
     BackHandler(panel.isNotEmpty() || detail.open || playlist != null || explore.selected != null) { back() }
-    Strip {
-        for (tab in listOf(MusicTab.SEARCH, MusicTab.HOME, MusicTab.DISCOVER, MusicTab.EXPLORE, MusicTab.LIBRARY)) {
-            Choice(tab.title, state.tab == tab && panel.isEmpty() && !detail.open) {
-                vm.closeDetail()
-                vm.closeMood()
-                panel = ""
-                playlist = null
-                vm.selectTab(tab)
-            }
-        }
-        for (tab in listOf("Downloads", "Account", "Settings", "Party", "Queue", "Lyrics")) {
-            Choice(tab, panel == tab) { panel = if (panel == tab) "" else tab }
-        }
-    }
-    playback.song?.let { song ->
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Text(song.title, Modifier.weight(1f).clickable { panel = "Queue" }, maxLines = 1, overflow = TextOverflow.Ellipsis)
-            TextButton({ MusicPlayer.previous() }) { Text("Prev") }
-            TextButton({ MusicPlayer.toggle() }) { Text(if (playback.isPlaying) "Pause" else "Play") }
-            TextButton({ MusicPlayer.next() }) { Text("Next") }
-            TextButton({ selected = song }) { Text("More") }
-        }
+    // The tab picked in the page's tab row (Search comes from the heading's Search button).
+    LaunchedEffect(ui.musicTab) {
+        if (state.tab == ui.musicTab && !detail.open && playlist == null && explore.selected == null) return@LaunchedEffect
+        vm.closeDetail()
+        vm.closeMood()
+        panel = ""
+        playlist = null
+        vm.selectTab(ui.musicTab)
     }
     playback.error?.let { Text(it, maxLines = 2) }
     fun LazyListScope.songs(title: String, tracks: List<Song>, remove: String? = null) {
@@ -106,16 +95,33 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel) {
     }
     fun LazyListScope.shelves(rows: List<HomeShelf>) {
         rows.forEach { row ->
-            item { Text(row.title, style = MaterialTheme.typography.titleMedium) }
-            itemsIndexed(row.items) { index, item ->
-                val song = item.videoId?.let { Song(it, item.title, item.subtitle, item.thumbnailUrl, isVideo = item.isVideo) }
-                Entry(item.title, item.subtitle, item.thumbnailUrl, if (song != null) ({ selected = song }) else null) {
-                    if (song != null) vm.playShelfItem(row, index)
-                    else item.browseId?.let { vm.openDetail(it, item.title, item.subtitle, item.thumbnailUrl, BrowseType.OTHER) }
+            item {
+                Text(row.title, style = MaterialTheme.typography.titleMedium, modifier = Modifier.padding(top = 12.dp, bottom = 8.dp))
+                // A row of covers, like the app's other rows. Long-press a song for its menu.
+                LazyRow(horizontalArrangement = Arrangement.spacedBy(12.dp)) {
+                    itemsIndexed(row.items) { index, item ->
+                        val song = item.videoId?.let { Song(it, item.title, item.subtitle, item.thumbnailUrl, isVideo = item.isVideo) }
+                        Column(Modifier.width(132.dp).combinedClickable(
+                            onLongClick = if (song != null) ({ selected = song }) else null,
+                        ) {
+                            if (song != null) vm.playShelfItem(row, index)
+                            else item.browseId?.let { vm.openDetail(it, item.title, item.subtitle, item.thumbnailUrl, BrowseType.OTHER) }
+                        }) {
+                            AsyncImage(item.thumbnailUrl, null, Modifier.size(132.dp)
+                                .clip(androidx.compose.foundation.shape.RoundedCornerShape(10.dp)),
+                                contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                            Text(item.title, style = MaterialTheme.typography.labelLarge, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                                modifier = Modifier.padding(top = 6.dp))
+                            Text(item.subtitle, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        }
+                    }
                 }
             }
         }
     }
+    Column(Modifier.fillMaxSize()) {
+    Box(Modifier.weight(1f)) {
     when (panel) {
         "Account" -> Accounts(accounts, "Music")
         "Settings" -> MusicOptions()
@@ -213,6 +219,8 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel) {
                     } else {
                         val library = state.accountLibrary
                         item {
+                            // Downloaded songs used to be a chip in the top row.
+                            Choice(androidx.compose.ui.res.stringResource(R.string.media_downloads)) { panel = "Downloads" }
                             SearchBox(name, "New playlist", { name = it }, "Create") {
                                 if (name.isNotBlank()) { MusicLibrary.createPlaylist(name); name = "" }
                             }
@@ -242,6 +250,39 @@ internal fun Music(owner: PanelOwner, accounts: YouTubeAccountViewModel) {
                 }
             }
         }
+    }
+    }
+    // The player bar: what's playing, play/pause and next. Tap it for the queue (and the lyrics from there).
+    playback.song?.let { song ->
+        if (panel != "Queue" && panel != "Lyrics") Surface(
+            onClick = { panel = "Queue" },
+            shape = androidx.compose.foundation.shape.RoundedCornerShape(14.dp),
+            color = MaterialTheme.colorScheme.surfaceVariant,
+            modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
+        ) {
+            Row(Modifier.padding(horizontal = 8.dp, vertical = 6.dp), verticalAlignment = Alignment.CenterVertically) {
+                AsyncImage(song.thumbnailUrl, null, Modifier.size(44.dp)
+                    .clip(androidx.compose.foundation.shape.RoundedCornerShape(8.dp)),
+                    contentScale = androidx.compose.ui.layout.ContentScale.Crop)
+                Column(Modifier.weight(1f).padding(horizontal = 10.dp)) {
+                    Text(song.title, style = MaterialTheme.typography.titleSmall, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text(song.artist, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant,
+                        maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
+                IconButton({ MusicPlayer.toggle() }) {
+                    Icon(if (playback.isPlaying) MediaIcons.Pause else MediaIcons.Play,
+                        androidx.compose.ui.res.stringResource(if (playback.isPlaying) R.string.media_pause else R.string.media_play))
+                }
+                IconButton({ MusicPlayer.next() }) {
+                    Icon(MediaIcons.Next, androidx.compose.ui.res.stringResource(R.string.media_next))
+                }
+                IconButton({ selected = song }) {
+                    Icon(MediaIcons.More, androidx.compose.ui.res.stringResource(R.string.media_more_options),
+                        tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
     }
     selected?.let { song ->
         var newName by remember(song) { mutableStateOf("") }

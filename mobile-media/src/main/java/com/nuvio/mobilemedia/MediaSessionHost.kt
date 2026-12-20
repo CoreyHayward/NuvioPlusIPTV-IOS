@@ -19,6 +19,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
@@ -75,21 +76,70 @@ object MobileMedia {
         whileBrowsing: Boolean,
         download: (String, String, String) -> Unit,
         save: (String, String, String, String) -> Unit,
+        /** The page's name (NuTube or Music) for the heading. */
+        title: String,
+        /** Back arrow beside the name when the page was opened over another page; null in the menu bar. */
+        onBack: (() -> Unit)?,
         personal: @Composable () -> Unit,
     ) {
         val app = LocalContext.current.applicationContext
-        var online by rememberSaveable(profile, video) { mutableStateOf(resume != null) }
-        val local = if (video) "Saved & downloads" else "Device & servers"
-        val remote = if (video) "Discover & account" else "Online music"
-        Strip {
-            Choice(local, !online) { online = false }
-            Choice(remote, online) { online = true }
+        var online by rememberSaveable(profile, video) { mutableStateOf(true) }
+        val ui = remember(profile, video) { MediaUi() }
+        // The heading: the page's name and its icons, or the page opened from them with a back arrow.
+        val panelTitle = when (ui.panel) {
+            "Account" -> stringResource(R.string.media_account)
+            "Settings" -> stringResource(R.string.media_settings)
+            "Party" -> stringResource(R.string.media_party)
+            "Queue" -> stringResource(R.string.media_queue)
+            "Lyrics" -> stringResource(R.string.media_lyrics)
+            "Downloads" -> stringResource(R.string.media_downloads)
+            else -> null
+        }
+        if (ui.watching && online) {
+            // A video is playing: no heading or tabs over it.
+        } else if (panelTitle != null) {
+            MediaHeader(panelTitle, onBack = { ui.panel = "" })
+        } else {
+            MediaHeader(title, onBack) {
+                MediaIconButton(MediaIcons.Search, stringResource(R.string.media_search)) {
+                    online = true
+                    if (video) ui.searchOpen = !ui.searchOpen else ui.musicTab = MusicTab.SEARCH
+                }
+                if (!video) MediaIconButton(MediaIcons.Party, stringResource(R.string.media_party)) {
+                    online = true; ui.panel = "Party"
+                }
+                MediaIconButton(MediaIcons.Account, stringResource(R.string.media_account)) {
+                    online = true; ui.panel = "Account"
+                }
+                MediaIconButton(MediaIcons.Settings, stringResource(R.string.media_settings)) {
+                    online = true; ui.panel = "Settings"
+                }
+            }
+            // Places to browse only; the page's own saved things (NuTube) or this phone's music come last.
+            val local = stringResource(if (video) R.string.media_saved else R.string.media_on_this_phone)
+            MediaTabRow {
+                if (video) {
+                    val tabs = remember { YouTubeSettings.visibleTabs(app) }
+                    val current = ui.videoTab ?: tabs.firstOrNull()
+                    tabs.forEach { tab ->
+                        MediaChip(stringResource(tab.titleRes), online && current == tab && !ui.searchOpen) {
+                            online = true; ui.searchOpen = false; ui.videoTab = tab
+                        }
+                    }
+                } else {
+                    listOf(MusicTab.HOME, MusicTab.DISCOVER, MusicTab.EXPLORE, MusicTab.LIBRARY).forEach { tab ->
+                        MediaChip(stringResource(tab.titleRes), online && ui.musicTab == tab) {
+                            online = true; ui.musicTab = tab
+                        }
+                    }
+                }
+                MediaChip(local, !online) { online = false; ui.panel = "" }
+            }
         }
         if (!online) {
             personal()
             return
         }
-        BackHandler { online = false }
         val owner = remember(profile, video) { PanelOwner() }
         var started by remember(owner) { mutableStateOf<Boolean?>(null) }
         val keepPlaying by rememberUpdatedState(whileBrowsing)
@@ -140,8 +190,8 @@ object MobileMedia {
             true -> {
                 val accounts = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
                 LaunchedEffect(accounts) { accounts.refresh() }
-                if (video) Videos(owner, accounts, download, save, resume)
-                else Music(owner, accounts)
+                if (video) Videos(owner, accounts, download, save, resume, ui)
+                else Music(owner, accounts, ui)
             }
         }
     }
@@ -155,7 +205,8 @@ internal fun Strip(content: @Composable RowScope.() -> Unit) {
 
 @Composable
 internal fun Choice(label: String, selected: Boolean = false, action: () -> Unit) {
-    FilterChip(selected = selected, onClick = action, label = { Text(label) })
+    // The app's own chip, so buttons here match the rest of the app (not Android's stock purple chips).
+    MediaChip(label, selected, action)
 }
 
 @Composable
