@@ -119,6 +119,7 @@ private fun nuvioComposeViewController(
     hinge: Hinge = Hinge(),
     content: @androidx.compose.runtime.Composable () -> Unit,
 ): UIViewController {
+    com.nuvio.app.features.livetv.ui.installIosMediaPages()
     com.nuvio.app.features.sharing.SharingPlatform.initialize()
     AutoSyncPreferencesIos.initialize()
     LiveTvPreferencesIos.initialize()
