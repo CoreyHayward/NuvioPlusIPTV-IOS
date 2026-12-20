@@ -1,7 +1,16 @@
 package com.nuvio.app.features.livetv.ui
 
 import androidx.compose.foundation.lazy.LazyListScope
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
 import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -28,10 +37,50 @@ import org.jetbrains.compose.resources.stringResource
  */
 internal fun LazyListScope.nuTubeSettingsContent(isTablet: Boolean) {
     item(key = "nutube_settings") { MediaSettingsBody(videos = true, isTablet = isTablet) }
+    item(key = "nutube_options") { MediaOptionsCard(videos = true, isTablet = isTablet) }
 }
 
 internal fun LazyListScope.musicSettingsContent(isTablet: Boolean) {
     item(key = "music_settings") { MediaSettingsBody(videos = false, isTablet = isTablet) }
+    item(key = "music_options") { MediaOptionsCard(videos = false, isTablet = isTablet) }
+}
+
+/** Every setting the page's ⚙ has (same list, same saved values), under the switches. Only while the section is on. */
+@Composable
+private fun MediaOptionsCard(videos: Boolean, isTablet: Boolean) {
+    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    val on = if (videos) settings.videosEnabled else settings.musicEnabled
+    val options = MediaPages.options
+    if (!on || options == null) return
+    SettingsGroup(isTablet = isTablet, modifier = Modifier.padding(top = 12.dp)) {
+        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) { options(videos, profile) }
+    }
+}
+
+/**
+ * The app's own Music switches as plain rows, for the top of the Music page's ⚙ (the page's own rows look like this).
+ * Same synced settings as Settings › Music.
+ */
+@Composable
+internal fun MusicPageSwitches() {
+    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    @Composable
+    fun SwitchLine(title: String, value: Boolean, update: (Boolean) -> Unit) {
+        androidx.compose.foundation.layout.Row(
+            Modifier.fillMaxWidth().clickable { update(!value) }.padding(vertical = 6.dp),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            Text(title, Modifier.weight(1f))
+            Switch(checked = value, onCheckedChange = update)
+        }
+    }
+    SwitchLine(stringResource(Res.string.mobile_music_while_browsing), settings.musicWhileBrowsing) { v ->
+        LiveTvPreferences.updateSettings { it.copy(musicWhileBrowsing = v) }
+    }
+    SwitchLine(stringResource(Res.string.mobile_music_background_play), settings.musicBackgroundPlay) { v ->
+        LiveTvPreferences.updateSettings { it.copy(musicBackgroundPlay = v) }
+    }
 }
 
 @Composable

@@ -62,6 +62,7 @@ internal fun installMediaPages(app: Context) {
     }
     installContinueVideos()
     MediaPages.videosAvailable = includesVideos
+    installMediaOptions()
     MediaPages.content = { videos, profile, close, inline ->
         key(profile, videos) {
             val tokens = MaterialTheme.nuvio

@@ -16,20 +16,21 @@ import kotlinx.coroutines.flow.asStateFlow
 enum class MusicAudioQuality(
     val label: String,
     val detail: String,
-    val maxKbps: Int
+    val maxKbps: Int,
+    @androidx.annotation.StringRes val labelRes: Int,
 ) {
-    LOW("Low", "~96 kbps · saves data", 96),
-    MEDIUM("Medium", "~192 kbps", 192),
-    HIGH("High", "Best available", 320)
+    LOW("Low", "~96 kbps · saves data", 96, com.nuvio.mobilemedia.R.string.mopt_low),
+    MEDIUM("Medium", "~192 kbps", 192, com.nuvio.mobilemedia.R.string.mopt_medium),
+    HIGH("High", "Best available", 320, com.nuvio.mobilemedia.R.string.mopt_high)
 }
 
 /** The equalizer curves the music player can apply. */
-enum class MusicEqualizerPreset(val label: String) {
-    OFF("Off"),
-    FLAT("Flat"),
-    BASS("Bass"),
-    VOCAL("Vocal"),
-    ROCK("Rock")
+enum class MusicEqualizerPreset(val label: String, @androidx.annotation.StringRes val labelRes: Int) {
+    OFF("Off", com.nuvio.mobilemedia.R.string.mopt_off),
+    FLAT("Flat", com.nuvio.mobilemedia.R.string.mopt_eq_flat),
+    BASS("Bass", com.nuvio.mobilemedia.R.string.mopt_eq_bass),
+    VOCAL("Vocal", com.nuvio.mobilemedia.R.string.mopt_eq_vocal),
+    ROCK("Rock", com.nuvio.mobilemedia.R.string.mopt_eq_rock)
 }
 
 /**

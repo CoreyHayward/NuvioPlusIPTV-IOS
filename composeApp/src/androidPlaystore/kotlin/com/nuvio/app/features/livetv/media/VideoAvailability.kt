@@ -30,3 +30,5 @@ internal fun LinkedMedia(
 }
 
 internal fun installContinueVideos() = Unit
+
+internal fun installMediaOptions() = Unit

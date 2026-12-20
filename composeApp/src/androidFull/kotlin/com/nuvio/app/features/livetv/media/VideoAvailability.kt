@@ -92,3 +92,9 @@ internal fun installContinueVideos() {
         }
     }
 }
+
+/** Settings › NuTube / Settings › Music show the page's own ⚙ list; the Music ⚙ shows the app's Music switches. */
+internal fun installMediaOptions() {
+    com.nuvio.app.features.livetv.ui.MediaPages.options = { videos, profile -> MobileMedia.Options(profile, videos) }
+    MobileMedia.musicSwitches = { com.nuvio.app.features.livetv.ui.MusicPageSwitches() }
+}

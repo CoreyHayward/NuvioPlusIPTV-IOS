@@ -35,6 +35,8 @@ internal object MediaPages {
     /** True while the menu-bar screen is showing the open page itself, so [MediaPagesHost] leaves it alone. */
     internal var hostedInline by mutableStateOf(false)
     val available get() = content != null
+    /** The page's ⚙ list (NuTube or Music) for Settings › NuTube / Settings › Music, so both places match. */
+    var options: (@Composable (videos: Boolean, profile: Int) -> Unit)? = null
     var videosAvailable = false
     var continueVideos: (@Composable () -> Unit)? = null
     var forget: ((Int) -> Unit)? = null

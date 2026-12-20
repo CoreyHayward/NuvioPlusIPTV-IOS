@@ -70,6 +70,70 @@ object MobileMedia {
         }
     }
 
+    /** Draws the app's own Music switches (play while browsing, background play) at the top of the page's ⚙. */
+    var musicSwitches: (@Composable () -> Unit)? = null
+
+    /** Starts Music for [profile] (once), like opening the Music page. False if another start replaced it. Call under [switching]. */
+    private suspend fun startMusic(app: Context, profile: Int): Boolean {
+        checkProfile(app, profile, true)
+        val holder = music ?: MusicOwner(profile).also { music = it }
+        val scope = withContext(Dispatchers.IO) {
+            YouTubeAccountScopes.openMusic(app, profile, holder.key)
+        }
+        if (music !== holder) return false
+        if (MusicRuntime.current == null) {
+            val session = MusicRuntime.attach(profile, scope)
+            try {
+                withContext(Dispatchers.IO) { session.prepare(app) }
+                if (music !== holder) return false
+                session.musicPlayer.init(app)
+            } catch (e: Exception) {
+                if (music === holder) closeMusic(app)
+                throw e
+            }
+        }
+        return true
+    }
+
+    /**
+     * Settings › NuTube and Settings › Music: the same settings list the page's ⚙ shows, inside the app's settings
+     * list (no scrolling of its own). Opens the section's sign-in and storage like the page does, without pausing music.
+     */
+    @Composable
+    fun Options(profile: Int, video: Boolean) = key(profile, video) {
+        val app = LocalContext.current.applicationContext
+        val owner = remember { PanelOwner() }
+        var started by remember { mutableStateOf<Boolean?>(null) }
+        DisposableEffect(owner) {
+            onDispose {
+                owner.viewModelStore.clear()
+                if (video) io.launch { switching.withLock { YouTubeAccountScopes.leaveVideos(app, profile, owner) } }
+            }
+        }
+        LaunchedEffect(owner) {
+            try {
+                switching.withLock {
+                    if (video) withContext(Dispatchers.IO) { YouTubeAccountScopes.open(app, profile, owner) }
+                    else if (!startMusic(app, profile)) return@LaunchedEffect
+                    started = true
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                started = false
+            }
+        }
+        when (started) {
+            null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            false -> Text(stringResource(R.string.mopt_start_failed))
+            true -> if (video) {
+                // No Home feed: this view model is only for "Clear search history".
+                val feed = viewModel<YouTubeViewModel>(viewModelStoreOwner = owner) { YouTubeViewModel(app, loadHome = false) }
+                VideoOptions(feed, scroll = false, refreshOnClose = false)
+            } else MusicOptions(appSwitches = false, scroll = false)
+        }
+    }
+
     @Composable
     fun Panel(
         profile: Int,
@@ -159,25 +223,7 @@ object MobileMedia {
                     if (video) {
                         pause()
                         withContext(Dispatchers.IO) { YouTubeAccountScopes.open(app, profile, owner) }
-                    } else {
-                        checkProfile(app, profile, true)
-                        val holder = music ?: MusicOwner(profile).also { music = it }
-                        val scope = withContext(Dispatchers.IO) {
-                            YouTubeAccountScopes.openMusic(app, profile, holder.key)
-                        }
-                        if (music !== holder) return@LaunchedEffect
-                        if (MusicRuntime.current == null) {
-                            val session = MusicRuntime.attach(profile, scope)
-                            try {
-                                withContext(Dispatchers.IO) { session.prepare(app) }
-                                if (music !== holder) return@LaunchedEffect
-                                session.musicPlayer.init(app)
-                            } catch (e: Exception) {
-                                if (music === holder) closeMusic(app)
-                                throw e
-                            }
-                        }
-                    }
+                    } else if (!startMusic(app, profile)) return@LaunchedEffect
                     started = true
                 }
             } catch (e: CancellationException) {
@@ -188,7 +234,7 @@ object MobileMedia {
         }
         when (started) {
             null -> LinearProgressIndicator(Modifier.fillMaxWidth())
-            false -> Text("Online services could not start. Reopen this tab to retry.")
+            false -> Text(stringResource(R.string.mopt_start_failed))
             true -> {
                 val accounts = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
                 LaunchedEffect(accounts) { accounts.refresh() }
