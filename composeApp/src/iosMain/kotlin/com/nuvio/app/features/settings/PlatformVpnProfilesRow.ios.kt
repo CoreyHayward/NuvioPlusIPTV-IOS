@@ -426,8 +426,19 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                             resultMessage = "Checking the VPN tunnel…"
                             scope.launch {
                                 val tunnelIp = withContext(Dispatchers.Default) { bridge?.checkEgress(endpoint) ?: "unavailable" }
-                                if (tunnelIp == "unavailable") {
-                                    resultMessage = "Tunnel check failed. Confirm the profile and try again."
+                                if (runId != id) return@launch
+                                if (tunnelIp == "unavailable" || tunnelIp.startsWith("error:")) {
+                                    val reason = tunnelIp.removePrefix("error:")
+                                    resultMessage = when (reason) {
+                                        "timeout" -> "The IP service timed out. Retry or choose another HTTPS IP service."
+                                        "dns" -> "The VPN could not resolve the IP service hostname."
+                                        "certificate" -> "The IP service certificate could not be verified."
+                                        "format" -> "The IP service must return a plain IP address."
+                                        "connect", "read" -> "Could not reach the IP service reliably through the VPN. Try another HTTPS IP service."
+                                        "url" -> "Enter an HTTPS IP service URL without credentials."
+                                        else -> if (reason.startsWith("http ")) "IP service returned HTTP ${reason.substringAfter(' ')}. Try another HTTPS IP service."
+                                            else "VPN unavailable or changed during the IP check. Retry when connected."
+                                    }
                                     return@launch
                                 }
                                 val expected = requested.expectedIp.trim()
@@ -437,7 +448,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                                     val directIp = withContext(Dispatchers.Default) { bridge?.checkDirectEgress(endpoint) ?: "unavailable" }
                                     report += " · direct: $directIp"
                                 }
-                                resultMessage = report
+                                if (runId == id) resultMessage = report
                             }
                         }) { Text(checkIpTitle) }
                     }

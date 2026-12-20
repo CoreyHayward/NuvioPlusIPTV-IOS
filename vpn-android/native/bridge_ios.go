@@ -16,6 +16,7 @@ import (
 	"net/url"
 	"strings"
 	"sync"
+	"time"
 	"unsafe"
 )
 
@@ -206,9 +207,11 @@ func nuvioEgressAt(id C.longlong, endpoint *C.char) *C.char {
 		return nil
 	}
 	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
-		if address := tunnel.egressAt(C.GoString(endpoint)); address != "" {
-			return C.CString(address)
+		address, reason := tunnel.lookupEgress(C.GoString(endpoint), 15*time.Second)
+		if reason != "" {
+			return C.CString("error:" + reason)
 		}
+		return C.CString(address)
 	}
 	return nil
 }

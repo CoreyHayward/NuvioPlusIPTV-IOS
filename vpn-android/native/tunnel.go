@@ -3,6 +3,7 @@ package main
 import (
 	"context"
 	"crypto/subtle"
+	"crypto/tls"
 	"encoding/base64"
 	"encoding/json"
 	"errors"
@@ -431,42 +432,72 @@ func (t *httpTunnel) egress() string {
 	return t.egressAt("https://api.ipify.org")
 }
 
-// egressAt checks a user-selected HTTPS echo endpoint over the WireGuard stack. Redirects are
+// egressAt checks a user-selected HTTPS echo endpoint over the private VPN transport. Redirects are
 // intentionally not followed, credentials in the URL are rejected, and the response is bounded.
 func (t *httpTunnel) egressAt(endpoint string) string {
-	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	address, _ := t.lookupEgress(endpoint, 5*time.Second)
+	return address
+}
+
+// Only fixed diagnostic codes cross the bridge. Never return URLs, errors or response text.
+func (t *httpTunnel) lookupEgress(endpoint string, budget time.Duration) (string, string) {
+	ctx, cancel := context.WithTimeout(context.Background(), budget)
 	defer cancel()
 	parsed, err := url.Parse(endpoint)
 	if err != nil || !strings.EqualFold(parsed.Scheme, "https") || parsed.Host == "" || parsed.User != nil {
-		return ""
+		return "", "url"
 	}
 	request, err := http.NewRequestWithContext(ctx, http.MethodGet, parsed.String(), nil)
 	if err != nil {
-		return ""
+		return "", "url"
 	}
 	t.mu.Lock()
 	transport := t.transport
 	t.mu.Unlock()
 	if transport == nil {
-		return ""
+		return "", "unavailable"
 	}
+	request.Header.Set("Accept", "text/plain")
 	response, err := transport.RoundTrip(request)
 	if err != nil {
-		return ""
+		var dns *net.DNSError
+		var cert *tls.CertificateVerificationError
+		var network net.Error
+		switch {
+		case errors.As(err, &dns):
+			return "", "dns"
+		case errors.As(err, &cert):
+			return "", "certificate"
+		case ctx.Err() != nil || (errors.As(err, &network) && network.Timeout()):
+			return "", "timeout"
+		}
+		return "", "connect"
 	}
 	defer response.Body.Close()
 	if response.StatusCode != http.StatusOK {
-		return ""
+		return "", "http " + strconv.Itoa(response.StatusCode)
 	}
 	body, err := io.ReadAll(io.LimitReader(response.Body, 65))
-	if err != nil || len(body) > 64 {
-		return ""
+	if err != nil {
+		if ctx.Err() != nil {
+			return "", "timeout"
+		}
+		return "", "read"
+	}
+	if len(body) > 64 {
+		return "", "format"
 	}
 	address, err := netip.ParseAddr(strings.TrimSpace(string(body)))
 	if err != nil {
-		return ""
+		return "", "format"
 	}
-	return address.String()
+	t.mu.Lock()
+	current := !t.closed && transport == t.transport
+	t.mu.Unlock()
+	if !current {
+		return "", "unavailable"
+	}
+	return address.String(), ""
 }
 
 func (t *httpTunnel) close() {
