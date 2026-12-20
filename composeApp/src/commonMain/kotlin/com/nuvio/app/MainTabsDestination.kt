@@ -25,6 +25,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.nestedscroll.nestedScroll
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.LocalNuvioBottomNavigationOverlayPadding
@@ -323,7 +324,11 @@ internal fun MainTabsDestination(
                         actions = tabActions,
                         modifier = Modifier
                             .fillMaxSize()
-                            .then(if (isTabletLayout || navBarStyleSetting != NavBarStyle.CLASSIC) Modifier.hazeSource(state = navBarHazeState) else Modifier)
+                            .then(when {
+                                MediaPages.hostedInline -> Modifier.clearAndSetSemantics {}
+                                isTabletLayout || navBarStyleSetting != NavBarStyle.CLASSIC -> Modifier.hazeSource(state = navBarHazeState)
+                                else -> Modifier
+                            })
                             .then(if (navBarStyleSetting == NavBarStyle.ADAPTIVE) Modifier.nestedScroll(navBarScrollState.nestedScrollConnection) else Modifier)
                             .padding(innerPadding),
                     )
@@ -362,7 +367,7 @@ internal fun MainTabsDestination(
                     FloatingNavigationBar(
                         modifier = Modifier.align(Alignment.BottomCenter),
                         scrollState = navBarScrollState,
-                        hazeState = navBarHazeState,
+                        hazeState = if (MediaPages.hostedInline) null else navBarHazeState,
                         items = floatingNavigationItems,
                         glowEnabled = navBarGlowEnabled,
                     )
