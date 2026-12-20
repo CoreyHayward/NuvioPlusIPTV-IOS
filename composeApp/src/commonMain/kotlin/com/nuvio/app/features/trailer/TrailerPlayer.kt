@@ -42,6 +42,8 @@ internal fun TrailerPlayer(
     modifier: Modifier = Modifier,
     title: String = "",
     onExitFullscreen: (() -> Unit)? = null,
+    onDoubleTapSeek: ((forward: Boolean) -> Unit)? = null,
+    doubleTapSeekSeconds: Int = 10,
 ) {
     val error = errorMessage ?: state.error
     EnterImmersivePlayerMode(keepScreenAwake = error == null && state.playWhenReady && !state.snapshot.isEnded)
@@ -84,6 +86,8 @@ internal fun TrailerPlayer(
             canControlPlayback = source != null && !isLoading && error == null,
             title = title,
             onExitFullscreen = onExitFullscreen,
+            onDoubleTapSeek = onDoubleTapSeek,
+            doubleTapSeekSeconds = doubleTapSeekSeconds,
         )
     }
 }

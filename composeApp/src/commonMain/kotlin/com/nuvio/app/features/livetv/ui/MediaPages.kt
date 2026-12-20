@@ -27,8 +27,8 @@ internal object MediaPages {
     const val MUSIC = "music"
 
     /**
-     * Draws NuTube or Music. [inline]: the layout to fill as a page above the menu bar (the bar stays visible), or
-     * null to open it over everything with a back arrow.
+     * Draws NuTube or Music. [inline]: the menu-bar page content area (the bar stays visible), or null
+     * to fill the app screen when opened from another entry point.
      */
     var content: (@Composable (videos: Boolean, profile: Int, close: () -> Unit, inline: Modifier?) -> Unit)? = null
 

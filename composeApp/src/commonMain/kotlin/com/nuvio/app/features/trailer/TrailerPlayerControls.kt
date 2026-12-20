@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.WindowInsetsSides
 import androidx.compose.foundation.layout.only
 import androidx.compose.foundation.layout.safeContent
 import androidx.compose.foundation.layout.windowInsetsPadding
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.FullscreenExit
 import androidx.compose.material3.MaterialTheme
@@ -54,8 +55,11 @@ internal fun TrailerPlayerControls(
     canControlPlayback: Boolean,
     title: String,
     onExitFullscreen: (() -> Unit)?,
+    onDoubleTapSeek: ((forward: Boolean) -> Unit)?,
+    doubleTapSeekSeconds: Int,
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
+    var seekDirection by remember { mutableStateOf<Boolean?>(null) }
     val isScrubbing = state.scrubPositionMs != null
     val fullscreen = onExitFullscreen != null
     LaunchedEffect(controlsVisible, state.snapshot.isPlaying, isScrubbing) {
@@ -64,10 +68,26 @@ internal fun TrailerPlayerControls(
             controlsVisible = false
         }
     }
+    LaunchedEffect(seekDirection) {
+        if (seekDirection != null) {
+            delay(700L)
+            seekDirection = null
+        }
+    }
     BoxWithConstraints(
         Modifier.fillMaxSize().then(
-            if (canControlPlayback) Modifier.pointerInput(controlsVisible) {
-                detectTapGestures { controlsVisible = !controlsVisible }
+            if (canControlPlayback) Modifier.pointerInput(controlsVisible, onDoubleTapSeek) {
+                detectTapGestures(
+                    onTap = { controlsVisible = !controlsVisible },
+                    onDoubleTap = { offset ->
+                        val forward = offset.x >= size.width / 2f
+                        if (onDoubleTapSeek != null) {
+                            controlsVisible = true
+                            seekDirection = forward
+                            onDoubleTapSeek(forward)
+                        }
+                    },
+                )
             } else Modifier,
         ),
     ) {
@@ -155,6 +175,16 @@ internal fun TrailerPlayerControls(
                     }
                 }
             }
+        }
+        seekDirection?.let { forward ->
+            Text(
+                text = if (forward) "+$doubleTapSeekSeconds seconds" else "−$doubleTapSeekSeconds seconds",
+                modifier = Modifier.align(Alignment.Center)
+                    .background(Color.Black.copy(alpha = 0.72f), RoundedCornerShape(24.dp))
+                    .padding(horizontal = 18.dp, vertical = 10.dp),
+                color = Color.White,
+                style = MaterialTheme.typography.titleMedium,
+            )
         }
     }
 }

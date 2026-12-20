@@ -547,6 +547,12 @@ internal fun MainAppContent(
         // broadcast as a second tap would scroll a newly selected tab to the top.
         if (sharedTabletTab != null) return@LaunchedEffect
         NativeTabBridge.requestedTabs.collectLatest { requestedTab ->
+            // The native tab bar sits above the Compose root. Leaving a global
+            // media page mounted would continue to cover whichever tab the
+            // person selected underneath it.
+            if (com.nuvio.app.features.livetv.ui.MediaPages.showing.value != null) {
+                com.nuvio.app.features.livetv.ui.MediaPages.close()
+            }
             val requestedAppTab = requestedTab.toAppScreenTab()
             if (useNativeNavigation) {
                 val selection = resolveNativeRootTabSelection(

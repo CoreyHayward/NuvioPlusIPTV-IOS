@@ -20,6 +20,7 @@ import com.nuvio.app.features.player.PlayerNowPlayingInfo
 import com.nuvio.app.features.player.PlayerResizeMode
 import com.nuvio.app.features.trailer.TrailerPlaybackSource
 import com.nuvio.app.features.trailer.TrailerPlaybackState
+import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import kotlin.random.Random
@@ -37,25 +38,49 @@ internal object IosMusicPlayback {
         private set
     var shuffle by mutableStateOf(false)
     var repeatMode by mutableIntStateOf(0) // 0 off, 1 all, 2 one
-    val current get() = queue.getOrNull(index)
+    val current get() = if (source == null) null else queue.getOrNull(index)
 
-    fun play(profileId: Int, tracks: List<IosMusicTrack>, start: Int, sources: IosMusicSources) {
+    fun restoreQueue(profileId: Int, tracks: List<IosMusicTrack>) {
+        if (profile != null || tracks.isEmpty()) return
+        profile = profileId
+        queue = tracks
+        index = -1
+    }
+
+    suspend fun play(profileId: Int, tracks: List<IosMusicTrack>, start: Int, sources: IosMusicSources) {
         if (start !in tracks.indices) return
         val wasReady = state.playWhenReady
         val track = tracks[start]
-        val uri = when {
-            track.uri.startsWith("navidrome:") -> sources.streamUrl(track)
-            track.uri.startsWith("webdav:") -> track.uri.removePrefix("webdav:")
-            else -> track.uri
+        val uri = try {
+            when {
+                track.uri.startsWith("navidrome:") -> sources.streamUrl(track)
+                track.uri.startsWith("webdav:") -> track.uri.removePrefix("webdav:")
+                track.uri.startsWith("youtube:") -> requireNotNull(
+                    TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(
+                        "https://www.youtube.com/watch?v=" + track.uri.removePrefix("youtube:"),
+                    ),
+                ) { "YouTube Music could not resolve a playable audio stream on this build." }
+                else -> track.uri
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            state.controller?.pause()
+            state.error = failure.message ?: "This track could not be played."
+            state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = false, isEnded = false)
+            return
         }
         val headers = if (track.uri.startsWith("webdav:")) sources.webDavHeaders(uri) else emptyMap()
+        state.controller?.pause()
         profile = profileId
         queue = tracks
         index = start
+        IosMediaStorage.writeMusicShelf(profileId, "queue", tracks)
         state.changePresentation()
         if (!wasReady) state.togglePlayback()
         state.error = null
         source = TrailerPlaybackSource(videoUrl = uri, headers = headers)
+        IosMediaStorage.addMusicHistory(profileId, track)
     }
 
     fun pause() {
@@ -66,15 +91,16 @@ internal object IosMusicPlayback {
 
     fun toggle() = state.togglePlayback()
 
-    fun enqueue(profileId: Int, track: IosMusicTrack, sources: IosMusicSources) {
+    suspend fun enqueue(profileId: Int, track: IosMusicTrack, sources: IosMusicSources) {
         if (queue.isEmpty() || profile != profileId) {
             play(profileId, listOf(track), 0, sources)
         } else {
             queue = queue + track
+            IosMediaStorage.writeMusicShelf(profileId, "queue", queue)
         }
     }
 
-    fun next(sources: IosMusicSources, automatic: Boolean = false) {
+    suspend fun next(sources: IosMusicSources, automatic: Boolean = false) {
         val owner = profile ?: return
         if (repeatMode == 2 && automatic) {
             play(owner, queue, index, sources)
@@ -88,7 +114,7 @@ internal object IosMusicPlayback {
         }
     }
 
-    fun previous(sources: IosMusicSources) {
+    suspend fun previous(sources: IosMusicSources) {
         if (state.snapshot.positionMs > 3_000L) {
             state.seekTo(0L)
         } else if (index > 0) {
@@ -96,9 +122,25 @@ internal object IosMusicPlayback {
         }
     }
 
+    fun removeQueued(position: Int) {
+        if (position <= index || position !in queue.indices) return
+        queue = queue.toMutableList().also { it.removeAt(position) }
+        profile?.let { IosMediaStorage.writeMusicShelf(it, "queue", queue) }
+    }
+
+    fun moveQueued(from: Int, to: Int) {
+        if (from <= index || to <= index || from !in queue.indices || to !in queue.indices) return
+        queue = queue.toMutableList().also { rows ->
+            val item = rows.removeAt(from)
+            rows.add(to, item)
+        }
+        profile?.let { IosMediaStorage.writeMusicShelf(it, "queue", queue) }
+    }
+
     fun seekTo(positionMs: Long) = state.seekTo(positionMs)
 
-    fun stop() {
+    fun stop(preserveSavedQueue: Boolean = true) {
+        if (!preserveSavedQueue) profile?.let { IosMediaStorage.writeMusicShelf(it, "queue", emptyList()) }
         state.controller?.pause()
         state.controller?.clearNowPlayingInfo()
         state.controller = null
@@ -117,7 +159,7 @@ internal fun IosMusicPlaybackHost() {
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
     val state = IosMusicPlayback.state
     if (IosMusicPlayback.profile != null && IosMusicPlayback.profile != profile) {
-        IosMusicPlayback.stop()
+        IosMusicPlayback.stop(preserveSavedQueue = true)
         return
     }
     if (!settings.musicEnabled) {

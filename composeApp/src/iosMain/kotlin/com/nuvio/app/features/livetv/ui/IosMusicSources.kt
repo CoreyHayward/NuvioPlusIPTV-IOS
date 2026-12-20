@@ -136,6 +136,48 @@ internal class IosMusicSources(private val profile: Int) {
         IosMusicPlaylist(id, row.string("name").ifBlank { "Playlist" })
     }
 
+    suspend fun starredTracks(): List<IosMusicTrack> =
+        tracks(navi("getStarred2").objectAt("starred2")?.array("song"))
+
+    suspend fun search(query: String): List<IosMusicTrack> {
+        require(query.isNotBlank())
+        val result = navi("search3", mapOf(
+            "query" to query.trim().take(200),
+            "songCount" to "100",
+            "albumCount" to "0",
+            "artistCount" to "0",
+        )).objectAt("searchResult3")
+        return tracks(result?.array("song"))
+    }
+
+    suspend fun createPlaylist(name: String): IosMusicPlaylist {
+        require(name.isNotBlank())
+        val row = navi("createPlaylist", mapOf("name" to name.trim())).objectAt("playlist")
+            ?: error("Navidrome did not return the new playlist.")
+        val id = row.string("id").takeIf(String::isNotBlank) ?: error("Navidrome returned a playlist without an ID.")
+        return IosMusicPlaylist(id, row.string("name").ifBlank { name.trim() })
+    }
+
+    suspend fun addToPlaylist(playlistId: String, track: IosMusicTrack) {
+        require(track.uri.startsWith("navidrome:"))
+        navi("updatePlaylist", mapOf(
+            "playlistId" to playlistId,
+            "songIdToAdd" to track.uri.substringAfter(':'),
+        ))
+    }
+
+    suspend fun removeFromPlaylist(playlistId: String, songIndex: Int) {
+        require(songIndex >= 0)
+        navi("updatePlaylist", mapOf(
+            "playlistId" to playlistId,
+            "songIndexToRemove" to songIndex.toString(),
+        ))
+    }
+
+    suspend fun deletePlaylist(playlistId: String) {
+        navi("deletePlaylist", mapOf("id" to playlistId))
+    }
+
     suspend fun albumTracks(id: String): List<IosMusicTrack> = tracks(navi("getAlbum", mapOf("id" to id)).objectAt("album")?.array("song"))
     suspend fun playlistTracks(id: String): List<IosMusicTrack> = tracks(navi("getPlaylist", mapOf("id" to id)).objectAt("playlist")?.array("entry"))
 
