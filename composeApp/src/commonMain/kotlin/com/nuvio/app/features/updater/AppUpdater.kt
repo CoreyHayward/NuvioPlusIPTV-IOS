@@ -31,7 +31,6 @@ data class AppUpdate(
     val assetSizeBytes: Long?,
     /** Expected SHA-256 of the APK (lower-case hex), or null when the source doesn't say. */
     val sha256: String? = null,
-    val returnsToStable: Boolean = false,
 )
 
 data class AppUpdaterUiState(
@@ -51,7 +50,7 @@ data class AppUpdaterUiState(
 class AppUpdaterController internal constructor(
     private val scope: CoroutineScope,
     private val preferences: UpdatePreferences = UpdatePreferences.shared,
-    private val fetchUpdate: suspend (UpdateChannel, Boolean) -> Result<AppUpdate> = AppUpdaterRepository::getLatestChannelUpdate,
+    private val fetchUpdate: suspend (UpdateChannel) -> Result<AppUpdate> = AppUpdaterRepository::getLatestChannelUpdate,
 ) {
     private val _uiState = MutableStateFlow(AppUpdaterUiState(updateChannel = preferences.channel.value))
     val uiState: StateFlow<AppUpdaterUiState> = _uiState.asStateFlow()
@@ -110,15 +109,12 @@ class AppUpdaterController internal constructor(
             }
 
             val ignoredTag = AppUpdaterPlatform.getIgnoredTag()
-            val result = fetchUpdate(channel, force)
+            val result = fetchUpdate(channel)
             currentCoroutineContext().ensureActive()
             if (channel != preferences.channel.value) return@launch
 
             result.onSuccess { update ->
-                val remoteNewer = VersionUtils.isRemoteNewer(
-                    update.tag, AppVersionConfig.VERSION_NAME, AppUpdaterPlatform.installedCode
-                ) ||
-                    (force && channel == UpdateChannel.STABLE && update.returnsToStable)
+                val remoteNewer = VersionUtils.isRemoteNewer(update.tag, AppVersionConfig.VERSION_NAME)
                 val ignored = ignoredTag != null && ignoredTag == update.tag
                 val shouldShowDialog = remoteNewer && (force || !ignored)
 

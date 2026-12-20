@@ -28,58 +28,57 @@ class UpdatePreferencesTest {
     fun onlyAnExplicitUpdateChoiceInitializesAnOtherwiseEmptySavedSetup() {
         val marker = MobileSetupSettings.CHOSE_UPDATE_CHANNEL
         LiveTvPreferences.edit { it.remove(marker) }
-        val preferences = UpdatePreferences()
+        val preferences = UpdatePreferences("1.1.0-beta.1")
         assertNull(LiveTvPreferences.rawData.value[marker])
-        preferences.setChannel(UpdateChannel.BETA)
+        preferences.setChannel(UpdateChannel.STABLE)
         assertEquals(PrefValue.Bool(true), LiveTvPreferences.rawData.value[marker])
         LiveTvPreferences.edit { it.remove(marker) }
-        AppUpdaterPlatform.setUpdateChannel("stable")
+        AppUpdaterPlatform.setUpdateChannel("beta")
         preferences.reloadAfterRestore()
-        assertEquals(UpdateChannel.STABLE, preferences.channel.value)
+        assertEquals(UpdateChannel.BETA, preferences.channel.value)
         assertNull(LiveTvPreferences.rawData.value[marker])
     }
 
     @Test
-    fun oldBetaAndRestoredBetaNeedLocalConfirmation() {
-        val prefs = RuntimeEnvironment.getApplication().getSharedPreferences("nuvio_updater", Context.MODE_PRIVATE)
-        prefs.edit().putString("update_channel", "beta").commit()
-        val preferences = UpdatePreferences()
-        assertEquals(UpdateChannel.STABLE, preferences.channel.value)
-        assertEquals("stable", prefs.getString("update_channel", null))
-        preferences.setChannel(UpdateChannel.BETA)
-        assertEquals(UpdateChannel.BETA, UpdatePreferences().channel.value)
+    fun betaDefaultSurvivesPromotionToStable() {
+        assertEquals(UpdateChannel.BETA, UpdatePreferences("1.1.0-beta.1").channel.value)
+        assertEquals("beta", AppUpdaterPlatform.getUpdateChannel())
+        assertEquals(UpdateChannel.BETA, UpdatePreferences("1.1.0").channel.value)
+    }
+
+    @Test
+    fun stableChoiceSurvivesInstallingABetaBuild() {
+        val preferences = UpdatePreferences("1.1.0-beta.1")
         preferences.setChannel(UpdateChannel.STABLE)
-        prefs.edit().putString("update_channel", "beta").commit()
-        preferences.reloadAfterRestore()
-        assertEquals(UpdateChannel.STABLE, preferences.channel.value)
-        assertEquals(UpdateChannel.STABLE, UpdatePreferences().channel.value)
+
+        assertEquals(UpdateChannel.STABLE, UpdatePreferences("1.1.0-beta.2").channel.value)
     }
 
     @Test
     fun changingChannelClearsIgnoredRelease() {
-        val preferences = UpdatePreferences()
+        val preferences = UpdatePreferences("1.1.0")
         AppUpdaterPlatform.setIgnoredTag("1.2.0")
         preferences.setChannel(UpdateChannel.BETA)
 
         assertNull(AppUpdaterPlatform.getIgnoredTag())
         assertEquals(UpdateChannel.BETA, preferences.channel.value)
-        assertEquals(UpdateChannel.BETA, UpdatePreferences().channel.value)
+        assertEquals(UpdateChannel.BETA, UpdatePreferences("1.1.0").channel.value)
     }
 
     @Test
     fun initializationAndReselectingChannelPreserveIgnoredRelease() {
         AppUpdaterPlatform.setIgnoredTag("1.2.0")
-        val preferences = UpdatePreferences()
+        val preferences = UpdatePreferences("1.1.0")
         preferences.setChannel(UpdateChannel.STABLE)
 
         assertEquals("1.2.0", AppUpdaterPlatform.getIgnoredTag())
     }
 
     @Test
-    fun invalidSavedChannelDefaultsToStable() {
+    fun invalidSavedChannelIsReplacedByBuildDefault() {
         AppUpdaterPlatform.setUpdateChannel("unknown")
 
-        assertEquals(UpdateChannel.STABLE, UpdatePreferences().channel.value)
-        assertEquals("stable", AppUpdaterPlatform.getUpdateChannel())
+        assertEquals(UpdateChannel.BETA, UpdatePreferences("1.1.0-beta.1").channel.value)
+        assertEquals("beta", AppUpdaterPlatform.getUpdateChannel())
     }
 }

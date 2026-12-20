@@ -75,7 +75,6 @@ import nuvio.composeapp.generated.resources.updates_preparing_download
 import nuvio.composeapp.generated.resources.updates_release_notes
 import nuvio.composeapp.generated.resources.updates_title_allow_installs
 import nuvio.composeapp.generated.resources.updates_title_available
-import nuvio.composeapp.generated.resources.updates_return_stable
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -195,7 +194,7 @@ private fun AppUpdateBanner(
         else -> stringResource(Res.string.updates_title_available)
     }
     val updateLabel = listOfNotNull(
-        if (update.returnsToStable) stringResource(Res.string.updates_return_stable, update.tag) else update.tag,
+        update.tag,
         update.assetSizeBytes?.let(::formatFileSize),
     ).joinToString(separator = " • ")
 

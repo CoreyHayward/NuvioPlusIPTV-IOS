@@ -1,7 +1,6 @@
 package com.nuvio.app.features.updater
 
 expect object AppUpdaterPlatform {
-    internal val installedCode: Int
     val isSupported: Boolean
     val isDebugBuild: Boolean
 

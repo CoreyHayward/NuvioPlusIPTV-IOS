@@ -2,12 +2,13 @@ name: Build Test App (steps)
 
 # Builds "Nuvio + IPTV Test" (its own app, installs next to the real one) and sends the APK to the
 # private test repo (homelessbrian/Nuvio_Testing) as a release named mobile-test-<number>.
-# Nothing is kept here and nothing is public. Retained for the separate legacy tester package.
+# Nothing is kept here and nothing is public. Started by "Build Test App".
 #
 # Secrets needed: LIVETV_TESTER_KEY (the tester key, built into the test app so it can update itself), TEST_BUILDS_PUBLISH_TOKEN (a token that can write to Nuvio_Testing: Contents read and write),
 # the signing key secrets (made by "Create Signing Key") and the app keys (same names as the TV repo).
 # Test builds older than a week are deleted (the newest one is always kept).
-# Public Beta uses release-to-users.yml instead.
+# The steps behind "Build Test App". They always run from the dev branch, whichever branch the
+# Run workflow button is on, so a change here takes effect as soon as it is on dev.
 on:
   workflow_call:
     inputs:

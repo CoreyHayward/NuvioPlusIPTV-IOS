@@ -34,12 +34,11 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Unfollowing a league (like WWE) no longer comes back after syncing: what you follow in Sports now syncs one item at a time, so another device's older list or an unrelated Sports change can't bring back something you removed
 
 ## Other
-- Updates: everyone now starts on Stable. Picking Beta in Settings › About › Update channel shows a warning first (several test builds a day, may crash). Going back to Stable offers the last Stable version when it’s safe to. bArKEr’s change. Test: switch to Beta, Cancel once, then confirm; switch back to Stable.
 - NuTube and Music on the phone (bArKEr’s port from the TV). Both start off: turn them on in Live TV settings › Channel display, then open them from the three-dot menu in Live TV. NuTube videos can be downloaded for offline viewing (Saved & downloads). Test: sign in, play a video, download one, play some music.
 - Live TV guide: quality badges (HD, FHD, 4K) can be shown on channels, and the phone no longer undoes the TV’s “Show quality badges” choice when syncing. More of the TV’s guide display options are now on the phone (compact or detailed rows, two-line names, programme times, channel counts, group icons, All channels shortcut, remember last group, automatic name cleanup).
 - Sports Hub: team and league logos, game card styles, up to three pinned scores and a score card in the player.
 - Low-memory phones load the guide as you scroll instead of all at once.
-- The new settings, the Beta warning and the NuTube/Music screen buttons are translated into every app language.
+- The new settings and the NuTube/Music screen buttons are translated into every app language.
 - Much more of Live TV, Sports, Recordings and their menus now shows in the phone's language instead of English
 - Profiles & Sync › Choices for each setting: groups follow the Settings menu order, settings are listed A–Z under clearer headings, and a new "All settings in this group" row changes a whole group at once
 
