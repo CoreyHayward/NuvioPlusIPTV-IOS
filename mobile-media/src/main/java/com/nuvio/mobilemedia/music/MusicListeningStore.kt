@@ -137,6 +137,11 @@ internal class MusicListeningStorage internal constructor(private val library: M
         tracks.take(limit)
     }
 
+    /** Plays and last-played time of every remembered track, by video id. */
+    fun trackStats(): Map<String, MusicTrackListen> = synchronized(this) {
+        tracks.associateBy { it.videoId }
+    }
+
     fun topArtists(limit: Int = 6): List<MusicArtistListen> = synchronized(this) {
         artists.take(limit)
     }

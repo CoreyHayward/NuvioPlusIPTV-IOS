@@ -48,6 +48,16 @@ data class StoredSong(
     )
 }
 
+/** An album saved to the library or an artist followed from its page. */
+@Serializable
+data class SavedLibraryItem(
+    val browseId: String,
+    val title: String,
+    val subtitle: String = "",
+    val thumbnailUrl: String? = null,
+    val addedAt: Long = 0L
+)
+
 @Serializable
 data class StoredPlaylist(
     val id: String,
@@ -67,6 +77,8 @@ class MusicLibraryStore internal constructor(private val library: MusicRuntime) 
     private val KEY_LIKED = "liked_songs"
     private val KEY_RECENTS = "recent_songs"
     private val KEY_PLAYLISTS = "playlists"
+    private val KEY_ALBUMS = "saved_albums"
+    private val KEY_ARTISTS = "followed_artists"
     /**
      * Recently played is kept effectively unlimited for a TV listener: one entry per track and
      * old rows age out only once this many distinct songs have been played. Stored as a single
@@ -90,6 +102,14 @@ class MusicLibraryStore internal constructor(private val library: MusicRuntime) 
     private val _playlists = MutableStateFlow<List<StoredPlaylist>>(emptyList())
     val playlists: StateFlow<List<StoredPlaylist>> = _playlists.asStateFlow()
 
+    private val _albums = MutableStateFlow<List<SavedLibraryItem>>(emptyList())
+    /** Albums saved from their page, newest first. */
+    val albums: StateFlow<List<SavedLibraryItem>> = _albums.asStateFlow()
+
+    private val _artists = MutableStateFlow<List<SavedLibraryItem>>(emptyList())
+    /** Artists followed from their page, newest first. */
+    val artists: StateFlow<List<SavedLibraryItem>> = _artists.asStateFlow()
+
     @Synchronized
     fun init(context: Context) {
         if (prefs != null) return
@@ -98,6 +118,37 @@ class MusicLibraryStore internal constructor(private val library: MusicRuntime) 
         _liked.value = decode(store.getString(KEY_LIKED, null), emptyList<StoredSong>())
         _recents.value = decode(store.getString(KEY_RECENTS, null), emptyList<StoredSong>())
         _playlists.value = decode(store.getString(KEY_PLAYLISTS, null), emptyList<StoredPlaylist>())
+        _albums.value = decode(store.getString(KEY_ALBUMS, null), emptyList<SavedLibraryItem>())
+        _artists.value = decode(store.getString(KEY_ARTISTS, null), emptyList<SavedLibraryItem>())
+    }
+
+    fun isAlbumSaved(browseId: String): Boolean = _albums.value.any { it.browseId == browseId }
+
+    fun isArtistFollowed(browseId: String): Boolean = _artists.value.any { it.browseId == browseId }
+
+    /** Saves the album to the library, or takes it out. Returns true when it is saved afterwards. */
+    fun toggleAlbum(item: SavedLibraryItem): Boolean {
+        val next = toggled(_albums.value, item)
+        _albums.value = next
+        persist(KEY_ALBUMS, next)
+        return next.any { it.browseId == item.browseId }
+    }
+
+    /** Follows the artist, or stops following. Returns true when it is followed afterwards. */
+    fun toggleArtist(item: SavedLibraryItem): Boolean {
+        val next = toggled(_artists.value, item)
+        _artists.value = next
+        persist(KEY_ARTISTS, next)
+        return next.any { it.browseId == item.browseId }
+    }
+
+    private fun toggled(current: List<SavedLibraryItem>, item: SavedLibraryItem): List<SavedLibraryItem> {
+        if (item.browseId.isBlank()) return current
+        return if (current.any { it.browseId == item.browseId }) {
+            current.filterNot { it.browseId == item.browseId }
+        } else {
+            listOf(item.copy(addedAt = System.currentTimeMillis())) + current
+        }
     }
 
     fun isLiked(videoId: String): Boolean = _liked.value.any { it.videoId == videoId }

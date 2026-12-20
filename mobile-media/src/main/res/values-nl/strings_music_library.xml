@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Library: one list of playlists, songs, albums and artists; Liked songs and History pages; Save / Follow on album and artist pages. -->
+<resources>
+    <string name="music_lib_save">Opslaan</string>
+    <string name="music_lib_saved_on">Opgeslagen</string>
+    <string name="music_lib_follow">Volgen</string>
+    <string name="music_lib_following">Volgend</string>
+    <string name="music_lib_playlists">Playlists</string>
+    <string name="music_lib_songs">Nummers</string>
+    <string name="music_lib_albums">Albums</string>
+    <string name="music_lib_artists">Artiesten</string>
+    <string name="music_lib_clear">Filter wissen</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_phone">Deze telefoon</string>
+    <string name="music_lib_src_both">YouTube + deze telefoon</string>
+    <string name="music_lib_saved">Opgeslagen</string>
+    <string name="music_lib_followed">Gevolgd</string>
+    <string name="music_lib_from_songs">Uit je nummers</string>
+    <string name="music_lib_all">Alles</string>
+    <string name="music_lib_sort_by">Sorteren op</string>
+    <string name="music_lib_sort_recent">Recente activiteit</string>
+    <string name="music_lib_sort_added">Recent toegevoegd</string>
+    <string name="music_lib_sort_az">A–Z</string>
+    <string name="music_lib_sort_played">Meest beluisterd</string>
+    <string name="music_lib_newest">Nieuwste eerst</string>
+    <string name="music_lib_by_artist">Artiest</string>
+    <string name="music_lib_grid">Als raster tonen</string>
+    <string name="music_lib_list">Als lijst tonen</string>
+    <string name="music_lib_liked">Leuke nummers</string>
+    <string name="music_lib_history">Geschiedenis</string>
+    <string name="music_lib_history_sub">Alles wat je de laatste tijd hebt gespeeld</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
+    <string name="music_lib_downloaded_sub">%1$s · speelt zonder internet</string>
+    <string name="music_lib_kind_album">Album</string>
+    <string name="music_lib_kind_playlist">Playlist</string>
+    <string name="music_lib_kind_artist">Artiest</string>
+    <string name="music_lib_you">Jij</string>
+    <string name="music_lib_empty">Nummers die je leuk vindt, albums die je opslaat en artiesten die je volgt, staan hier.</string>
+    <string name="music_lib_loading">Je YouTube Music-bibliotheek wordt geladen…</string>
+    <string name="music_lib_nothing">Hier staat nog niets</string>
+    <string name="music_lib_sign_in_hint">Log in bij YouTube Music om hier je likes en playlists te zien.</string>
+    <string name="music_lib_download_all">Alles downloaden</string>
+    <string name="music_lib_length_h">%1$d u %2$d min</string>
+    <string name="music_lib_length_m">%1$d min</string>
+    <string name="music_lib_split">%1$d van YouTube Music · %2$d op deze telefoon</string>
+    <string name="music_lib_search_in">Zoeken in %1$s</string>
+    <string name="music_lib_more">Meer</string>
+    <string name="music_lib_song_options">Nummeropties</string>
+</resources>

@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Library: one list of playlists, songs, albums and artists; Liked songs and History pages; Save / Follow on album and artist pages. -->
+<resources>
+    <string name="music_lib_save">Kaydet</string>
+    <string name="music_lib_saved_on">Kaydedildi</string>
+    <string name="music_lib_follow">Takip et</string>
+    <string name="music_lib_following">Takip ediliyor</string>
+    <string name="music_lib_playlists">Çalma listeleri</string>
+    <string name="music_lib_songs">Şarkılar</string>
+    <string name="music_lib_albums">Albümler</string>
+    <string name="music_lib_artists">Sanatçılar</string>
+    <string name="music_lib_clear">Filtreyi temizle</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_phone">Bu telefon</string>
+    <string name="music_lib_src_both">YouTube + bu telefon</string>
+    <string name="music_lib_saved">Kaydedilenler</string>
+    <string name="music_lib_followed">Takip edilenler</string>
+    <string name="music_lib_from_songs">Şarkılarından</string>
+    <string name="music_lib_all">Tümü</string>
+    <string name="music_lib_sort_by">Sırala</string>
+    <string name="music_lib_sort_recent">Son etkinlik</string>
+    <string name="music_lib_sort_added">Son eklenenler</string>
+    <string name="music_lib_sort_az">A–Z</string>
+    <string name="music_lib_sort_played">En çok dinlenenler</string>
+    <string name="music_lib_newest">Önce en yeniler</string>
+    <string name="music_lib_by_artist">Sanatçı</string>
+    <string name="music_lib_grid">Izgara olarak göster</string>
+    <string name="music_lib_list">Liste olarak göster</string>
+    <string name="music_lib_liked">Beğenilen şarkılar</string>
+    <string name="music_lib_history">Geçmiş</string>
+    <string name="music_lib_history_sub">Son zamanlarda çaldığın her şey</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
+    <string name="music_lib_downloaded_sub">%1$s · internetsiz çalar</string>
+    <string name="music_lib_kind_album">Albüm</string>
+    <string name="music_lib_kind_playlist">Çalma listesi</string>
+    <string name="music_lib_kind_artist">Sanatçı</string>
+    <string name="music_lib_you">Sen</string>
+    <string name="music_lib_empty">Beğendiğin şarkılar, kaydettiğin albümler ve takip ettiğin sanatçılar burada görünür.</string>
+    <string name="music_lib_loading">YouTube Music kitaplığın yükleniyor…</string>
+    <string name="music_lib_nothing">Burada henüz bir şey yok</string>
+    <string name="music_lib_sign_in_hint">Beğenilerini ve çalma listelerini burada görmek için YouTube Music\'te oturum aç.</string>
+    <string name="music_lib_download_all">Tümünü indir</string>
+    <string name="music_lib_length_h">%1$d sa %2$d dk</string>
+    <string name="music_lib_length_m">%1$d dk</string>
+    <string name="music_lib_split">%1$d YouTube Music\'ten · %2$d bu telefonda</string>
+    <string name="music_lib_search_in">%1$s içinde ara</string>
+    <string name="music_lib_more">Daha fazla</string>
+    <string name="music_lib_song_options">Şarkı seçenekleri</string>
+</resources>

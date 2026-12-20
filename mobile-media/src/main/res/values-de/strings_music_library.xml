@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Library: one list of playlists, songs, albums and artists; Liked songs and History pages; Save / Follow on album and artist pages. -->
+<resources>
+    <string name="music_lib_save">Speichern</string>
+    <string name="music_lib_saved_on">Gespeichert</string>
+    <string name="music_lib_follow">Folgen</string>
+    <string name="music_lib_following">Folge ich</string>
+    <string name="music_lib_playlists">Playlists</string>
+    <string name="music_lib_songs">Songs</string>
+    <string name="music_lib_albums">Alben</string>
+    <string name="music_lib_artists">Künstler</string>
+    <string name="music_lib_clear">Filter entfernen</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_phone">Dieses Handy</string>
+    <string name="music_lib_src_both">YouTube + dieses Handy</string>
+    <string name="music_lib_saved">Gespeichert</string>
+    <string name="music_lib_followed">Gefolgt</string>
+    <string name="music_lib_from_songs">Aus deinen Songs</string>
+    <string name="music_lib_all">Alle</string>
+    <string name="music_lib_sort_by">Sortieren nach</string>
+    <string name="music_lib_sort_recent">Letzte Aktivität</string>
+    <string name="music_lib_sort_added">Zuletzt hinzugefügt</string>
+    <string name="music_lib_sort_az">A–Z</string>
+    <string name="music_lib_sort_played">Meistgehört</string>
+    <string name="music_lib_newest">Neueste zuerst</string>
+    <string name="music_lib_by_artist">Künstler</string>
+    <string name="music_lib_grid">Als Raster anzeigen</string>
+    <string name="music_lib_list">Als Liste anzeigen</string>
+    <string name="music_lib_liked">Lieblingssongs</string>
+    <string name="music_lib_history">Verlauf</string>
+    <string name="music_lib_history_sub">Alles, was du zuletzt gehört hast</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
+    <string name="music_lib_downloaded_sub">%1$s · spielt ohne Internet</string>
+    <string name="music_lib_kind_album">Album</string>
+    <string name="music_lib_kind_playlist">Playlist</string>
+    <string name="music_lib_kind_artist">Künstler</string>
+    <string name="music_lib_you">Du</string>
+    <string name="music_lib_empty">Songs, die du magst, Alben, die du speicherst, und Künstler, denen du folgst, erscheinen hier.</string>
+    <string name="music_lib_loading">Deine YouTube-Music-Mediathek wird geladen…</string>
+    <string name="music_lib_nothing">Hier ist noch nichts</string>
+    <string name="music_lib_sign_in_hint">Melde dich bei YouTube Music an, um hier deine Likes und Playlists zu sehen.</string>
+    <string name="music_lib_download_all">Alle herunterladen</string>
+    <string name="music_lib_length_h">%1$d Std. %2$d Min.</string>
+    <string name="music_lib_length_m">%1$d Min.</string>
+    <string name="music_lib_split">%1$d von YouTube Music · %2$d auf diesem Handy</string>
+    <string name="music_lib_search_in">In %1$s suchen</string>
+    <string name="music_lib_more">Mehr</string>
+    <string name="music_lib_song_options">Song-Optionen</string>
+</resources>

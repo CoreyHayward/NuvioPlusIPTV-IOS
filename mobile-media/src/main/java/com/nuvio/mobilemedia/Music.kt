@@ -356,10 +356,7 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                                     panel = "Account"
                                     accounts.startSignIn()
                                 },
-                                onManageAccount = { panel = "Account" },
-                                onPlayAccountLiked = { index ->
-                                    play(state.accountLibrary.liked, index)
-                                },
+                                onPlay = { songs, index -> play(songs, index) },
                                 onOpenAccountPlaylist = { playlist ->
                                     vm.openDetail(
                                         browseId = "account:playlist:${playlist.id}",
@@ -369,17 +366,18 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                                         type = BrowseType.PLAYLIST
                                     )
                                 },
+                                onOpenPlaylist = { playlist = it.id },
                                 onCreatePlaylist = {
                                     val created = MusicLibrary.createPlaylist()
                                     playlist = created.id
                                 },
-                                onPlayLiked = { index ->
-                                    play(likedTracks.map { it.toSong() }, index)
+                                onOpenAlbum = { id, title, artist, cover ->
+                                    vm.openDetail(id, title, artist, cover, BrowseType.ALBUM)
                                 },
-                                onPlayRecents = { index ->
-                                    play(recents.map { it.toSong() }, index)
+                                onOpenArtist = { id, name, cover ->
+                                    vm.openDetail(id, name, artistLabel, cover, BrowseType.ARTIST)
                                 },
-                                onOpenPlaylist = { playlist = it.id }
+                                onOpenDownloaded = { ui.musicTab = MusicTab.LOCAL }
                             )
                             state.tab == MusicTab.LOCAL -> MusicLocalScreen(
                                 ui = ui,

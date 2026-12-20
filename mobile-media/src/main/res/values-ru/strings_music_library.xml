@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Library: one list of playlists, songs, albums and artists; Liked songs and History pages; Save / Follow on album and artist pages. -->
+<resources>
+    <string name="music_lib_save">Сохранить</string>
+    <string name="music_lib_saved_on">Сохранено</string>
+    <string name="music_lib_follow">Подписаться</string>
+    <string name="music_lib_following">Вы подписаны</string>
+    <string name="music_lib_playlists">Плейлисты</string>
+    <string name="music_lib_songs">Треки</string>
+    <string name="music_lib_albums">Альбомы</string>
+    <string name="music_lib_artists">Исполнители</string>
+    <string name="music_lib_clear">Сбросить фильтр</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_phone">Этот телефон</string>
+    <string name="music_lib_src_both">YouTube + этот телефон</string>
+    <string name="music_lib_saved">Сохранённые</string>
+    <string name="music_lib_followed">Подписки</string>
+    <string name="music_lib_from_songs">Из ваших треков</string>
+    <string name="music_lib_all">Все</string>
+    <string name="music_lib_sort_by">Сортировка</string>
+    <string name="music_lib_sort_recent">Недавняя активность</string>
+    <string name="music_lib_sort_added">Недавно добавленные</string>
+    <string name="music_lib_sort_az">А–Я</string>
+    <string name="music_lib_sort_played">Самые прослушиваемые</string>
+    <string name="music_lib_newest">Сначала новые</string>
+    <string name="music_lib_by_artist">Исполнитель</string>
+    <string name="music_lib_grid">Показать сеткой</string>
+    <string name="music_lib_list">Показать списком</string>
+    <string name="music_lib_liked">Понравившиеся</string>
+    <string name="music_lib_history">История</string>
+    <string name="music_lib_history_sub">Всё, что вы слушали недавно</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
+    <string name="music_lib_downloaded_sub">%1$s · играют без интернета</string>
+    <string name="music_lib_kind_album">Альбом</string>
+    <string name="music_lib_kind_playlist">Плейлист</string>
+    <string name="music_lib_kind_artist">Исполнитель</string>
+    <string name="music_lib_you">Вы</string>
+    <string name="music_lib_empty">Здесь появятся понравившиеся треки, сохранённые альбомы и исполнители, на которых вы подписаны.</string>
+    <string name="music_lib_loading">Загрузка медиатеки YouTube Music…</string>
+    <string name="music_lib_nothing">Здесь пока пусто</string>
+    <string name="music_lib_sign_in_hint">Войдите в YouTube Music, чтобы видеть здесь лайки и плейлисты.</string>
+    <string name="music_lib_download_all">Скачать все</string>
+    <string name="music_lib_length_h">%1$d ч %2$d мин</string>
+    <string name="music_lib_length_m">%1$d мин</string>
+    <string name="music_lib_split">%1$d из YouTube Music · %2$d на этом телефоне</string>
+    <string name="music_lib_search_in">Поиск: %1$s</string>
+    <string name="music_lib_more">Ещё</string>
+    <string name="music_lib_song_options">Параметры трека</string>
+</resources>

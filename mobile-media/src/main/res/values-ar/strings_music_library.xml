@@ -1,0 +1,49 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Music › Library: one list of playlists, songs, albums and artists; Liked songs and History pages; Save / Follow on album and artist pages. -->
+<resources>
+    <string name="music_lib_save">حفظ</string>
+    <string name="music_lib_saved_on">تم الحفظ</string>
+    <string name="music_lib_follow">متابعة</string>
+    <string name="music_lib_following">تتابعه</string>
+    <string name="music_lib_playlists">قوائم التشغيل</string>
+    <string name="music_lib_songs">الأغاني</string>
+    <string name="music_lib_albums">الألبومات</string>
+    <string name="music_lib_artists">الفنانون</string>
+    <string name="music_lib_clear">مسح عامل التصفية</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_phone">هذا الهاتف</string>
+    <string name="music_lib_src_both">YouTube + هذا الهاتف</string>
+    <string name="music_lib_saved">المحفوظة</string>
+    <string name="music_lib_followed">المتابَعون</string>
+    <string name="music_lib_from_songs">من أغانيك</string>
+    <string name="music_lib_all">الكل</string>
+    <string name="music_lib_sort_by">الترتيب حسب</string>
+    <string name="music_lib_sort_recent">النشاط الأخير</string>
+    <string name="music_lib_sort_added">المضافة مؤخرًا</string>
+    <string name="music_lib_sort_az">أ–ي</string>
+    <string name="music_lib_sort_played">الأكثر استماعًا</string>
+    <string name="music_lib_newest">الأحدث أولًا</string>
+    <string name="music_lib_by_artist">الفنان</string>
+    <string name="music_lib_grid">العرض كشبكة</string>
+    <string name="music_lib_list">العرض كقائمة</string>
+    <string name="music_lib_liked">الأغاني التي أعجبتك</string>
+    <string name="music_lib_history">السجل</string>
+    <string name="music_lib_history_sub">كل ما شغّلته مؤخرًا</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
+    <string name="music_lib_downloaded_sub">%1$s · تعمل بدون إنترنت</string>
+    <string name="music_lib_kind_album">ألبوم</string>
+    <string name="music_lib_kind_playlist">قائمة تشغيل</string>
+    <string name="music_lib_kind_artist">فنان</string>
+    <string name="music_lib_you">أنت</string>
+    <string name="music_lib_empty">تظهر هنا الأغاني التي تعجبك والألبومات التي تحفظها والفنانون الذين تتابعهم.</string>
+    <string name="music_lib_loading">جارٍ تحميل مكتبة YouTube Music…</string>
+    <string name="music_lib_nothing">لا شيء هنا بعد</string>
+    <string name="music_lib_sign_in_hint">سجّل الدخول إلى YouTube Music لرؤية إعجاباتك وقوائم التشغيل هنا.</string>
+    <string name="music_lib_download_all">تنزيل الكل</string>
+    <string name="music_lib_length_h">%1$d س %2$d د</string>
+    <string name="music_lib_length_m">%1$d د</string>
+    <string name="music_lib_split">%1$d من YouTube Music · %2$d على هذا الهاتف</string>
+    <string name="music_lib_search_in">البحث في %1$s</string>
+    <string name="music_lib_more">المزيد</string>
+    <string name="music_lib_song_options">خيارات الأغنية</string>
+</resources>

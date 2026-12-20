@@ -33,6 +33,8 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.Add
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.runtime.Composable
@@ -461,9 +463,78 @@ private fun MusicDetailHeader(
                             )
                         }
                     }
+                    LibrarySaveButton(state, firstTrackFocus)
                 }
             }
         }
         Spacer(Modifier.height(16.dp))
+    }
+}
+
+/** Save (album) or Follow (artist): puts the page in Music › Library. */
+@Composable
+private fun LibrarySaveButton(state: MusicDetailState, firstTrackFocus: FocusRequester) {
+    if (state.browseId.isBlank() || state.browseId.startsWith("account:")) return
+    if (state.type != BrowseType.ALBUM && state.type != BrowseType.ARTIST) return
+    val artist = state.type == BrowseType.ARTIST
+    val albums by MusicLibrary.albums.collectAsState()
+    val artists by MusicLibrary.artists.collectAsState()
+    val on = if (artist) artists.any { it.browseId == state.browseId } else albums.any { it.browseId == state.browseId }
+    var focused by remember { mutableStateOf(false) }
+    val shape = RoundedCornerShape(50)
+    Row(
+        Modifier
+            .clip(shape)
+            .background(
+                when {
+                    focused -> MusicPalette.text
+                    on -> MusicPalette.accentSoft
+                    else -> MusicPalette.surfaceRaised
+                }
+            )
+            .border(2.dp, if (focused) MusicPalette.text else if (on) MusicPalette.accent.copy(alpha = 0.55f) else MusicPalette.border, shape)
+            .onFocusChanged { focused = it.isFocused }
+            .onPreviewKeyEvent { event ->
+                if (event.type == KeyEventType.KeyDown && event.key == Key.DirectionDown) {
+                    runCatching { firstTrackFocus.requestFocus() }.isSuccess
+                } else false
+            }
+            .clickable {
+                val item = SavedLibraryItem(
+                    browseId = state.browseId,
+                    title = state.title,
+                    subtitle = state.subtitle,
+                    thumbnailUrl = state.thumbnailUrl ?: state.songs.firstOrNull()?.thumbnailUrl
+                )
+                if (artist) MusicLibrary.toggleArtist(item) else MusicLibrary.toggleAlbum(item)
+            }
+            .padding(horizontal = 20.dp, vertical = 11.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        val tint = when {
+            focused -> MusicPalette.background
+            on -> MusicPalette.accent
+            else -> MusicPalette.text
+        }
+        Icon(
+            if (on) Icons.Default.Check else Icons.Default.Add,
+            contentDescription = null,
+            tint = tint,
+            modifier = Modifier.size(20.dp)
+        )
+        Text(
+            text = stringResource(
+                when {
+                    artist && on -> R.string.music_lib_following
+                    artist -> R.string.music_lib_follow
+                    on -> R.string.music_lib_saved_on
+                    else -> R.string.music_lib_save
+                }
+            ),
+            color = tint,
+            fontSize = 15.sp,
+            fontWeight = FontWeight.SemiBold
+        )
     }
 }
