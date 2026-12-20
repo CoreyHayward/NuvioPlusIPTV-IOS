@@ -2548,8 +2548,8 @@
         <item quantity="other">%1$d stagioni</item>
     </plurals>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d titolo</item>
-        <item quantity="other">%d titoli</item>
+        <item quantity="one">%1$d titolo</item>
+        <item quantity="other">%1$d titoli</item>
     </plurals>
     <string name="addons_tracking_consent_title">Addon di tracciamento</string>
     <string name="addons_tracking_consent_body">%1$s è un addon di tracciamento. Nuvio gli invierà la tua attività: cosa riproduci, metti in pausa e interrompi con la posizione di riproduzione, cosa aggiungi o rimuovi dalla libreria e cosa segni come visto o non visto. Questi dati escono da Nuvio e sono gestiti dallo sviluppatore dell'addon e dal servizio a cui si collega.</string>

@@ -103,7 +103,7 @@
     <string name="collections_editor_show_all_tab">Zobraziť kartu „Všetko“</string>
     <string name="collections_editor_show_gif_when_configured_desc">Prehrávať nakonfigurovaný GIF namiesto statického obalu, ak je dostupný.</string>
     <string name="collections_editor_show_gif_when_configured">Zobraziť GIF, ak je nakonfigurovaný</string>
-    <string name="collections_editor_source_count">%1$d zdrojov</string>
+    <string name="collections_editor_source_count">%1$d zdrojov · %2$s</string>
     <string name="collections_editor_tile_shape">Tvar dlaždice</string>
     <string name="collections_editor_view_mode_rows">Riadky</string>
     <string name="collections_editor_view_mode_tabs">Karty</string>
@@ -2496,10 +2496,10 @@
     <string name="continue_watching_up_next">Nasleduje</string>
     <string name="continue_watching_up_next_episode">Nasleduje • S%1$d E%2$d</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d titul</item>
-        <item quantity="few">%d tituly</item>
-        <item quantity="many">%d titulov</item>
-        <item quantity="other">%d titulov</item>
+        <item quantity="one">%1$d titul</item>
+        <item quantity="few">%1$d tituly</item>
+        <item quantity="many">%1$d titulov</item>
+        <item quantity="other">%1$d titulov</item>
     </plurals>
     <string name="player_engine_switching_automatic_message">Prehrávanie zlyhalo – prepína sa na %1$s...</string>
     <string name="stream_info_server">Server</string>

@@ -32,12 +32,20 @@ import com.nuvio.app.R
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import java.io.File
+import java.util.UUID
 import kotlinx.coroutines.*
 import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.update
 import kotlin.coroutines.resume
 import kotlin.coroutines.resumeWithException
 
-internal data class Transfer(val profile: Int, val clip: Clip, val percent: Int = -1, val failed: Boolean = false)
+internal data class Transfer(
+    val profile: Int,
+    val clip: Clip,
+    val percent: Int = -1,
+    val failed: Boolean = false,
+    val requestId: String = UUID.randomUUID().toString(),
+)
 
 object NuTubeDownloads {
     internal val status = MutableStateFlow<Transfer?>(null)
@@ -59,14 +67,15 @@ object NuTubeDownloads {
         }
 
     internal fun start(context: Context, profile: Int, clip: Clip) {
-        if (status.value?.failed == false) return
+        val previous = status.value
+        if (previous?.failed == false || VideoLibrary.id(clip.id) != clip.id) return
         val request = Transfer(profile, clip)
-        status.value = request
+        if (!status.compareAndSet(previous, request)) return
         try {
             ContextCompat.startForegroundService(context, Intent(context, VideoDownloadService::class.java)
-                .putExtra("profile", profile).putExtra("clip", VideoLibrary.encode(listOf(clip))))
+                .putExtra("request", request.requestId))
         } catch (_: RuntimeException) {
-            status.value = request.copy(failed = true)
+            status.compareAndSet(request, request.copy(failed = true))
         }
     }
 
@@ -123,20 +132,29 @@ object NuTubeDownloads {
 internal class VideoDownloadService : Service() {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var running: Job? = null
+    private var owner: String? = null
     private val manager get() = getSystemService(NotificationManager::class.java)
     private val notificationId = 48371
     override fun onBind(intent: Intent?) = null
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
+        val id = intent?.getStringExtra("request")
+        val request = NuTubeDownloads.status.value
         if (intent?.action == "cancel") {
-            stopSelf()
+            if (id == owner || running?.isActive != true) stopSelf()
             return START_NOT_STICKY
         }
-        if (running?.isActive == true) return START_NOT_STICKY
-        val profile = intent?.getIntExtra("profile", -1) ?: -1
-        val clip = VideoLibrary.decode(intent?.getStringExtra("clip")).singleOrNull()
-        if (clip == null || profile != LiveTvPreferences.activeProfile.value ||
-            NuTubeDownloads.status.value != Transfer(profile, clip)) {
+        // The service can receive an old intent after a cancellation and immediate retry.
+        if (request == null || request.failed || request.requestId != id) {
+            if (running?.isActive != true) stopSelfResult(startId)
+            return START_NOT_STICKY
+        }
+        if (owner == id && running?.isActive == true) return START_NOT_STICKY
+        owner = id
+        running?.cancel()
+        val profile = request.profile
+        val clip = request.clip
+        if (profile != LiveTvPreferences.activeProfile.value || !LiveTvPreferences.settings.value.videosEnabled) {
             stopSelf()
             return START_NOT_STICKY
         }
@@ -144,65 +162,88 @@ internal class VideoDownloadService : Service() {
         if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(NotificationChannel(channel, "NuTube", NotificationManager.IMPORTANCE_LOW))
         }
-        val cancel = PendingIntent.getService(this, 0, Intent(this, VideoDownloadService::class.java)
-            .setAction("cancel"), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
+        val cancel = PendingIntent.getService(this, id.hashCode(), Intent(this, VideoDownloadService::class.java)
+            .setAction("cancel").putExtra("request", id), PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT)
         val notice = NotificationCompat.Builder(this, channel)
             .setSmallIcon(R.drawable.ic_notification_small)
             .setContentTitle(getString(R.string.nt_downloading))
             .setOnlyAlertOnce(true).setOngoing(true)
             .addAction(0, getString(android.R.string.cancel), cancel)
-        startForeground(notificationId, notice.setProgress(100, 0, true).build())
+        try {
+            startForeground(notificationId, notice.setProgress(100, 0, true).build())
+        } catch (_: RuntimeException) {
+            NuTubeDownloads.status.compareAndSet(request, request.copy(failed = true))
+            stopSelfResult(startId)
+            return START_NOT_STICKY
+        }
         val dir = NuTubeDownloads.directory(this, profile)
-        val part = File(dir, clip.id + ".part")
+        val part = File(dir, "${clip.id}.$id.part")
         running = scope.launch {
+            val profileWatch = launch {
+                LiveTvPreferences.activeProfile.collect { if (it != profile) stopSelf() }
+            }
+            val featureWatch = launch {
+                LiveTvPreferences.settings.collect { if (!it.videosEnabled) stopSelf() }
+            }
             try {
-                withContext(Dispatchers.IO) {
+                val existing = withContext(Dispatchers.IO) {
                     check(dir.isDirectory || dir.mkdirs())
+                    // Discover can request an item that is already in Saved & downloads.
+                    val saved = NuTubeDownloads.file(dir, clip)
+                    if (saved.isFile && saved.length() > 0L) return@withContext true
                     dir.listFiles()?.filter { it.extension == "part" }?.forEach { it.delete() }
                     check(dir.usableSpace > 32L * 1024 * 1024)
+                    false
+                }
+                if (existing) {
+                    NuTubeDownloads.revision.value++
+                    return@launch
                 }
                 val source = checkNotNull(TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(clip.watch))
                 ensureActive()
                 NuTubeDownloads.export(this@VideoDownloadService, source, part) { percent ->
-                    if (NuTubeDownloads.status.value?.percent != percent) {
-                        NuTubeDownloads.status.value = Transfer(profile, clip, percent)
+                    val current = NuTubeDownloads.status.value
+                    if (current != null && current.requestId == id && current.percent != percent &&
+                        NuTubeDownloads.status.compareAndSet(current, current.copy(percent = percent))
+                    ) {
                         manager.notify(notificationId, notice.setProgress(100, percent, false).build())
                     }
                 }
                 withContext(Dispatchers.IO) {
                     check(NuTubeDownloads.hasAudioAndVideo(part))
                     ensureActive()
-                    check(profile == LiveTvPreferences.activeProfile.value)
+                    check(profile == LiveTvPreferences.activeProfile.value && LiveTvPreferences.settings.value.videosEnabled)
+                    check(NuTubeDownloads.status.value?.requestId == id)
                     val final = NuTubeDownloads.file(dir, clip)
-                    check(!final.exists())
+                    check(!final.exists() || (final.isFile && final.length() == 0L && final.delete()))
                     File(dir, clip.id + ".json").writeText(VideoLibrary.encode(listOf(clip)))
                     check(part.renameTo(final))
                 }
                 NuTubeDownloads.revision.value++
-                NuTubeDownloads.status.value = null
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                NuTubeDownloads.status.value = Transfer(profile, clip, failed = true)
+                NuTubeDownloads.status.update { if (it?.requestId == id) request.copy(failed = true) else it }
             } finally {
+                profileWatch.cancel()
+                featureWatch.cancel()
                 part.delete()
-                stopSelf()
+                clearRunning(id)
+                if (owner == id) stopSelf()
             }
         }
-        scope.launch {
-            LiveTvPreferences.activeProfile.collect { if (it != profile) stopSelf() }
-        }
-        scope.launch {
-            LiveTvPreferences.settings.collect { if (!it.videosEnabled) stopSelf() }
-        }
         return START_NOT_STICKY
+    }
+
+    private fun clearRunning(id: String) {
+        NuTubeDownloads.status.update { if (it?.requestId == id && !it.failed) null else it }
     }
 
     override fun onTimeout(startId: Int, fgsType: Int) { stopSelf() }
 
     override fun onDestroy() {
         scope.cancel()
-        if (NuTubeDownloads.status.value?.failed == false) NuTubeDownloads.status.value = null
+        owner?.let(::clearRunning)
         super.onDestroy()
     }
 }

@@ -494,10 +494,10 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Pytaj po (odcinkach)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Podążaj za kolejnością dodatków</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d ustawienie</item>
-        <item quantity="few">%d ustawienia</item>
-        <item quantity="many">%d ustawień</item>
-        <item quantity="other">%d ustawienia</item>
+        <item quantity="one">%1$d ustawienie</item>
+        <item quantity="few">%1$d ustawienia</item>
+        <item quantity="many">%1$d ustawień</item>
+        <item quantity="other">%1$d ustawienia</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Konto się zmieniło. Sprawdź kopię jeszcze raz.</string>
     <string name="sharing_err_source_changed_review">Ustawienia źródła się zmieniły. Sprawdź kopię jeszcze raz.</string>

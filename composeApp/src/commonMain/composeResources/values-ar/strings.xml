@@ -2374,11 +2374,11 @@
     <string name="player_external_downloading_subtitles">جارٍ تنزيل الترجمات...</string>
     <plurals name="entity_browse_title_count">
         <item quantity="zero">لا توجد عناوين</item>
-        <item quantity="one">%d عنوان</item>
+        <item quantity="one">%1$d عنوان</item>
         <item quantity="two">عنوانان</item>
-        <item quantity="few">%d عناوين</item>
-        <item quantity="many">%d عنوانًا</item>
-        <item quantity="other">%d عنوان</item>
+        <item quantity="few">%1$d عناوين</item>
+        <item quantity="many">%1$d عنوانًا</item>
+        <item quantity="other">%1$d عنوان</item>
     </plurals>
     <string name="settings_playback_auto_skip_segments">التخطي التلقائي</string>
     <string name="settings_playback_auto_skip_none">بلا</string>

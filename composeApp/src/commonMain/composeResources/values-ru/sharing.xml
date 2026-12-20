@@ -494,10 +494,10 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Спрашивать после (серий)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Следовать порядку дополнений</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d настройка</item>
-        <item quantity="few">%d настройки</item>
-        <item quantity="many">%d настроек</item>
-        <item quantity="other">%d настройки</item>
+        <item quantity="one">%1$d настройка</item>
+        <item quantity="few">%1$d настройки</item>
+        <item quantity="many">%1$d настроек</item>
+        <item quantity="other">%1$d настройки</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Аккаунт изменился. Проверьте копию ещё раз.</string>
     <string name="sharing_err_source_changed_review">Настройки источника изменились. Проверьте копию ещё раз.</string>

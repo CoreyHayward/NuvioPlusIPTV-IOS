@@ -494,9 +494,9 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Pitaj nakon (epizoda)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Slijedi redoslijed dodataka</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d postavka</item>
-        <item quantity="few">%d postavke</item>
-        <item quantity="other">%d postavki</item>
+        <item quantity="one">%1$d postavka</item>
+        <item quantity="few">%1$d postavke</item>
+        <item quantity="other">%1$d postavki</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Račun se promijenio. Ponovno pregledajte kopiju.</string>
     <string name="sharing_err_source_changed_review">Postavke izvora su se promijenile. Ponovno pregledajte kopiju.</string>

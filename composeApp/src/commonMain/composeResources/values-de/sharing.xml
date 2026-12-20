@@ -494,8 +494,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Nachfragen nach (Folgen)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Add-on-Reihenfolge übernehmen</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d Einstellung</item>
-        <item quantity="other">%d Einstellungen</item>
+        <item quantity="one">%1$d Einstellung</item>
+        <item quantity="other">%1$d Einstellungen</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Das Konto hat sich geändert. Prüfe die Kopie noch einmal.</string>
     <string name="sharing_err_source_changed_review">Die Quell-Einstellungen haben sich geändert. Prüfe die Kopie noch einmal.</string>

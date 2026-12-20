@@ -95,6 +95,67 @@ class SyncComparisonCacheRecoveryTest {
         unmockkAll()
     }
 
+    @Test fun emptyDriveAfterAccountChangeCreatesFirstBackupOnce() {
+        prepareDrive()
+        store.putLong("last_sync", 42L)
+        store.putString("last_hash", "previous")
+        val writes = mutableListOf<String>()
+        coEvery { LiveTvDriveHttp.request(any(), any(), any(), any(), any()) } answers {
+            if (firstArg<String>() == "GET") {
+                check(arg<String>(1).contains("/files?"))
+                DriveHttpResponse(200, """{"files":[]}""")
+            } else {
+                writes.add(firstArg<String>())
+                DriveHttpResponse(200, """{"id":"new-file"}""")
+            }
+        }
+        suspendInvoke<Unit>(LiveTvDriveSync, "onSignedIn", buildJsonObject {
+            put("refresh_token", "replacement")
+            put("access_token", "offline")
+        })
+        assertEquals(listOf("POST"), writes)
+        assertEquals("new-file", store.getString("file_id"))
+        assertTrue(store.getLong("last_sync") > 42L)
+    }
+
+
+    @Test fun failedFirstDriveRestoreNeverFallsThroughToAnUpload() {
+        val attempts = mutableListOf<String>()
+        coEvery { LiveTvDriveHttp.request(any(), any(), any(), any(), any()) } answers {
+            when {
+                firstArg<String>() != "GET" -> { attempts.add(firstArg<String>()); DriveHttpResponse(200, "{}") }
+                arg<String>(1).contains("/files?") -> DriveHttpResponse(200, """{"files":[{"id":"new-file"}]}""")
+                else -> {
+                    attempts.add("GET")
+                    if (attempts.size == 1) DriveHttpResponse(503, "")
+                    else DriveHttpResponse(200, envelope(local).toString())
+                }
+            }
+        }
+        suspendInvoke<Unit>(LiveTvDriveSync, "onSignedIn", buildJsonObject {
+            put("refresh_token", "fixture")
+            put("access_token", "offline")
+        })
+        assertEquals(listOf("GET"), attempts)
+        assertEquals(0L, store.getLong("last_sync"))
+        assertFalse(LiveTvDriveSync.state.value.busy)
+    }
+
+    @Test fun disconnectDuringDriveRestoreDiscardsDelayedResult() {
+        prepareDrive()
+        coEvery { LiveTvDriveHttp.postForm(any(), any()) } returns DriveHttpResponse(200, "{}")
+        coEvery { LiveTvDriveHttp.request(any(), any(), any(), any(), any()) } answers {
+            LiveTvDriveSync.disconnect()
+            DriveHttpResponse(200, envelope(remote()).toString())
+        }
+        suspendInvoke<Boolean>(LiveTvDriveSync, "pull", true, true, false)
+        assertTrue(applied.isEmpty())
+        assertEquals(0L, store.getLong("last_sync"))
+        assertFalse(LiveTvDriveSync.state.value.connected)
+        assertFalse(LiveTvDriveSync.state.value.busy)
+    }
+
+
     @Test fun missingAndValidLegacyCachesKeepAccountBoundaries() {
         store.putString("cloud_base_user", "account-a")
         assertNull(readDrive())
@@ -199,6 +260,24 @@ class SyncComparisonCacheRecoveryTest {
         LiveTvDriveHttp.initialize(context)
         assertEquals(local, readCloud("current-account"))
         assertNull(readCloud("previous-account"))
+    }
+
+    @Test fun aFailedRemoteReadNeverAuthorizesAnAutomaticDriveUpload() {
+        prepareDrive()
+        for (response in listOf(DriveHttpResponse(503, ""), DriveHttpResponse(200, """{"data":[]}"""))) {
+            val methods = mutableListOf<String>()
+            coEvery { LiveTvDriveHttp.request(any(), any(), any(), any(), any()) } answers {
+                methods.add(firstArg<String>())
+                response
+            }
+            suspendInvoke<Unit>(LiveTvDriveSync, "push", false, false, false)
+            assertEquals(listOf("GET"), methods)
+            assertEquals(0L, store.getLong("last_sync"))
+            assertNull(store.getString("last_hash"))
+            assertFalse(LiveTvDriveSync.state.value.busy)
+            assertNotNull(LiveTvDriveSync.state.value.message)
+        }
+        verify(exactly = 0) { LiveTvPreferences.forgetRemovedSources(any()) }
     }
 
     @Test fun automaticDrivePushFinishesMergingAndAcknowledgingDespiteCacheFailures() {

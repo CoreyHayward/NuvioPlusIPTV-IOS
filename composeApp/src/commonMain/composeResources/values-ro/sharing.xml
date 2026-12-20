@@ -494,9 +494,9 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Întreabă după (episoade)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Urmează ordinea addon-urilor</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d setare</item>
-        <item quantity="few">%d setări</item>
-        <item quantity="other">%d de setări</item>
+        <item quantity="one">%1$d setare</item>
+        <item quantity="few">%1$d setări</item>
+        <item quantity="other">%1$d de setări</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Contul s-a schimbat. Verificați din nou copia.</string>
     <string name="sharing_err_source_changed_review">Setările sursei s-au schimbat. Verificați din nou copia.</string>

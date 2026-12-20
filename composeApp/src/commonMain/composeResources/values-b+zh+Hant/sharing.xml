@@ -494,7 +494,7 @@
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_api_key">TMDB API 金鑰</string>
     <string name="sharing_f_native_nuvio_player_settings_subtitle_ass_style">ASS 字幕樣式</string>
     <plurals name="sharing_settings_count">
-        <item quantity="other">%d 項設定</item>
+        <item quantity="other">%1$d 項設定</item>
     </plurals>
     <string name="sharing_err_account_changed_review">帳號已更改。請重新檢查副本。</string>
     <string name="sharing_err_source_changed_review">源設定已更改。請重新檢查副本。</string>

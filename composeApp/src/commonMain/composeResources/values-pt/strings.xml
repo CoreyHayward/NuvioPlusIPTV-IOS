@@ -2446,8 +2446,8 @@
     <string name="player_external_loading_subtitles">A carregar legendas das extensões…</string>
     <string name="player_external_downloading_subtitles">A transferir legendas...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d título</item>
-        <item quantity="other">%d títulos</item>
+        <item quantity="one">%1$d título</item>
+        <item quantity="other">%1$d títulos</item>
     </plurals>
     <string name="settings_playback_auto_skip_segments">Salto automático</string>
     <string name="settings_playback_auto_skip_none">Nenhum</string>

@@ -494,8 +494,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">கேட்கும் இடைவெளி (அத்தியாயங்கள்)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">ஆடான் வரிசையைப் பின்பற்றவும்</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d அமைப்பு</item>
-        <item quantity="other">%d அமைப்புகள்</item>
+        <item quantity="one">%1$d அமைப்பு</item>
+        <item quantity="other">%1$d அமைப்புகள்</item>
     </plurals>
     <string name="sharing_err_account_changed_review">அக்கவுண்ட் மாறிவிட்டது. நகலை மீண்டும் சரிபார்க்கவும்.</string>
     <string name="sharing_err_source_changed_review">மூல அமைப்புகள் மாறிவிட்டன. நகலை மீண்டும் சரிபார்க்கவும்.</string>
