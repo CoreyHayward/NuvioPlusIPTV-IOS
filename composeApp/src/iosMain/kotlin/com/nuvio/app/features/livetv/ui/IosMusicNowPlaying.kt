@@ -51,7 +51,6 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
-import androidx.activity.compose.BackHandler
 import coil3.compose.AsyncImage
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import com.nuvio.app.features.trailer.TrailerPlaybackSource
@@ -188,14 +187,6 @@ internal fun IosMusicNowPlayingDialog(
         val matchedPosition = if (playback.snapshot.durationMs > 0L) videoPosition.coerceAtMost(playback.snapshot.durationMs) else videoPosition
         if (matchedPosition > 0L) playback.seekTo(matchedPosition)
         playback.play()
-    }
-
-    BackHandler {
-        if (videoMode) scope.launch { closeVideo() }
-        else if (showSleepTimer) showSleepTimer = false
-        else if (showVideoQueue) showVideoQueue = false
-        else if (showCollections) showCollections = false
-        else onDismiss()
     }
 
     LaunchedEffect(tab, track.id) {

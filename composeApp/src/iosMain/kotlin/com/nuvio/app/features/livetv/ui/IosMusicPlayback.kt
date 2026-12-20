@@ -111,7 +111,7 @@ internal object IosMusicPlayback {
 
     fun updateSleepTimer() {
         val deadline = sleepTimerEndMark ?: return
-        val remaining = (deadline - TimeSource.Monotonic.markNow()).inWholeMilliseconds.coerceAtLeast(0L)
+        val remaining = (-deadline.elapsedNow()).inWholeMilliseconds.coerceAtLeast(0L)
         sleepTimerRemainingMs = remaining
         if (remaining == 0L) {
             sleepTimerEndMark = null

@@ -15,6 +15,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.itemsIndexed
@@ -2347,7 +2348,7 @@ private data class IosImportedAudioMetadata(
 
 @OptIn(ExperimentalForeignApi::class)
 private fun loadImportedAudioMetadata(path: String): IosImportedAudioMetadata {
-    val data = runCatching { NSData.dataWithContentsOfFile(path) }.getOrNull()
+    val data = runCatching { NSFileManager.defaultManager.contentsAtPath(path) }.getOrNull()
         ?: return IosImportedAudioMetadata(null, null, null)
     val bytes = runCatching { data.bytes?.readBytes(data.length.toInt()) }.getOrNull()
         ?: return IosImportedAudioMetadata(null, null, null)
