@@ -67,6 +67,9 @@ target_include_directories(nuvio-openvpn PRIVATE "${CMAKE_CURRENT_BINARY_DIR}/ov
 target_compile_definitions(nuvio-openvpn PRIVATE ASIO_STANDALONE USE_ASIO USE_MBEDTLS HAVE_LZ4 OPENVPN_CORE_API_VISIBILITY_HIDDEN)
 target_link_libraries(nuvio-openvpn PRIVATE mbedtls mbedx509 mbedcrypto)
 if(IOS OR NUVIO_IOS_HOST_CHECK)
+    # Do not include UIKit or send UIDevice.identifierForVendor as peer hardware ID.
+    # Fall through to the core's empty hardware address on iPhone.
+    adapt_core_header("openvpn/netconf/hwaddr.hpp" "#elif defined(TARGET_OS_IPHONE)" "#elif 0")
     # Our datagram pair carries raw IP and transfers ownership to the core.
     # The default iPhone builder expects a retained utun descriptor with AF headers.
     adapt_core_header("openvpn/client/cliopt.hpp"
