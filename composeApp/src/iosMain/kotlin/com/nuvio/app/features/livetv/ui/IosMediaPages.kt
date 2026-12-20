@@ -1,6 +1,9 @@
 package com.nuvio.app.features.livetv.ui
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.text.KeyboardActions
+import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.foundation.gestures.detectVerticalDragGestures
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
@@ -26,6 +29,9 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.OndemandVideo
+import androidx.compose.material.icons.rounded.Refresh
+import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MusicNote
@@ -763,7 +769,7 @@ internal fun installIosMediaPages() {
         val externalInsets = if (inline == null) {
             Modifier.padding(LocalVerticalBarPadding.current).padding(WindowInsets.safeDrawing.asPaddingValues())
         } else Modifier
-        val nativeProfileControlSpace = if (inline == null && !hasVerticalRail) Modifier.padding(top = 48.dp, end = 52.dp) else Modifier
+        val nativeProfileControlSpace = if (inline == null && !nativeTabDestination && !hasVerticalRail) Modifier.padding(top = 48.dp) else Modifier
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val contentModifier = inline ?: Modifier.fillMaxSize().then(externalInsets).then(nativeProfileControlSpace)
             IosMediaPage(videos, profile, close, contentModifier, showClose = !nativeTabDestination)
@@ -914,21 +920,19 @@ private fun IosMediaSwitchRow(label: String, checked: Boolean, onCheckedChange: 
 
 @Composable
 private fun IosMediaPage(videos: Boolean, profile: Int, onClose: () -> Unit, modifier: Modifier, showClose: Boolean) {
-    Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            Icon(
-                if (videos) Icons.Filled.OndemandVideo else Icons.Filled.MusicNote,
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.primary,
-            )
+    Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
+        Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
             Text(
                 if (videos) "NuTube" else "Music",
-                modifier = Modifier.weight(1f).padding(start = 10.dp),
+                modifier = Modifier.padding(horizontal = 52.dp),
                 style = MaterialTheme.typography.titleLarge,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
-            if (showClose) IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+            if (showClose) IconButton(onClick = onClose, modifier = Modifier.align(Alignment.CenterEnd)) {
+                Icon(Icons.Rounded.Close, contentDescription = "Close")
+            }
         }
-        Spacer(Modifier.height(10.dp))
         if (videos) IosNuTubePage(profile) else IosMusicPage(profile)
     }
 }
@@ -1788,24 +1792,38 @@ private fun IosNuTubePage(profile: Int) {
             }
         }
       } else {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.End) {
-            TextButton(onClick = { showAccounts = true }) {
-                Text(accountStore.selected()?.name ?: "Sign in to YouTube")
+        Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+            TextButton(onClick = { showAccounts = true }, modifier = Modifier.weight(1f)) {
+                Text(accountStore.selected()?.name ?: "Sign in to YouTube", Modifier.fillMaxWidth(),
+                    maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
-            if (tab in 1..9 || tab == 13) TextButton(onClick = { accountRevision++ }) { Text("Refresh") }
-            TextButton(onClick = { showSettings = true }) { Text("Settings") }
+            if (tab in 1..9 || tab == 13) IconButton(onClick = { accountRevision++ }) {
+                Icon(Icons.Rounded.Refresh, contentDescription = "Refresh")
+            }
+            IconButton(onClick = { showSettings = true }) {
+                Icon(Icons.Rounded.Settings, contentDescription = "NuTube settings")
+            }
         }
-        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+        Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             tabs.forEachIndexed { index, label ->
-                TextButton(onClick = {
-                    tab = index
-                    selectedChannel = null
-                    showAllSubscriptions = false
-                    if (index != 7) selectedPlaylist = null
-                    status = null
-                }) {
-                    Text(label, color = if (tab == index) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant)
-                }
+                FilterChip(
+                    selected = tab == index,
+                    onClick = {
+                        if (tab != index) {
+                            searchGeneration++
+                            remoteRequestGeneration++
+                            resolving = false
+                            error = null
+                            tab = index
+                            selectedChannel = null
+                            showAllSubscriptions = false
+                            if (index != 7) selectedPlaylist = null
+                            status = null
+                        }
+                    },
+                    shape = RoundedCornerShape(20.dp),
+                    label = { Text(label) },
+                )
             }
         }
         if (tab == 6 && !showAllSubscriptions && subscriptionChannels.isNotEmpty()) {
@@ -1886,16 +1904,21 @@ private fun IosNuTubePage(profile: Int) {
             }
         }
         if (tab == 0) {
-            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                OutlinedTextField(
-                    value = query,
-                    onValueChange = { query = it },
-                    modifier = Modifier.weight(1f),
-                    singleLine = true,
-                    label = { Text("Search YouTube or paste a link") },
-                )
-                Button(enabled = query.isNotBlank() && !resolving, onClick = { startSearch(searchFilter) }) { Text("Search") }
-            }
+            OutlinedTextField(
+                value = query,
+                onValueChange = { query = it },
+                modifier = Modifier.fillMaxWidth().padding(vertical = 6.dp),
+                singleLine = true,
+                shape = RoundedCornerShape(18.dp),
+                keyboardOptions = KeyboardOptions(imeAction = ImeAction.Search),
+                keyboardActions = KeyboardActions(onSearch = { if (query.isNotBlank() && !resolving) startSearch(searchFilter) }),
+                placeholder = { Text("Search or paste a YouTube link", maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                trailingIcon = {
+                    IconButton(enabled = query.isNotBlank() && !resolving, onClick = { startSearch(searchFilter) }) {
+                        Icon(Icons.Rounded.Search, contentDescription = "Search")
+                    }
+                },
+            )
         }
         if (tab == 0 && selectedChannel == null && searchedQuery != null) {
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(8.dp)) {

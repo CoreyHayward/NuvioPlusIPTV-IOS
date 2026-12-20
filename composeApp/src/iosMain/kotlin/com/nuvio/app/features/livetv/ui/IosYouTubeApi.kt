@@ -242,7 +242,6 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                     put("clientVersion", version)
                     put("hl", "en")
                     put("gl", "US")
-                    put("clientScreen", "TV")
                 }
                 auth?.dataSyncId?.takeIf(String::isNotBlank)?.let { dataSyncId ->
                     putJsonObject("user") { put("onBehalfOfUser", dataSyncId) }
@@ -265,7 +264,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         }
         val raw = response.bodyAsText()
         require(raw.length <= 12 * 1024 * 1024) { "YouTube returned an oversized account library." }
-        check(response.status.value in 200..299) { "YouTube account request returned HTTP " + response.status.value + "." }
+        check(response.status.value in 200..299) { "YouTube $endpoint request returned HTTP " + response.status.value + "." }
         return runCatching { Json.parseToJsonElement(raw) }
             .getOrElse { error("YouTube returned unreadable account data.") }
     }

@@ -95,7 +95,7 @@ internal class IosYouTubeAccounts(
     suspend fun refresh(): List<IosYouTubeAccount> {
         val current = accounts()
         val token = current.firstOrNull { it.selected }?.refreshToken ?: return current
-        val profiles = loadProfiles(token)
+        val profiles = loadProfiles(token, refreshAccess(token))
         val previousSelected = current.firstOrNull { it.selected }?.id
         val updated = mergeProfiles(current, profiles, previousSelected)
         persist(updated)
@@ -106,6 +106,9 @@ internal class IosYouTubeAccounts(
      * Starts the same TV sign-in as Android. [showCode] runs as soon as YouTube returns a code;
      * polling stays cancellable with the caller's coroutine.
      */
+    var signInStage = "Loading YouTube configuration"
+        private set
+
     suspend fun addAccount(showCode: (code: String, activationLink: String) -> Unit): List<IosYouTubeAccount> {
         val oauth = youtubeOAuthClient()
         val deviceId = Random.nextBytes(16).joinToString("") { (it.toInt() and 0xff).toString(16).padStart(2, '0') }
@@ -115,12 +118,14 @@ internal class IosYouTubeAccounts(
             put("model_name", "ytlr::")
             put("scope", "http://gdata.youtube.com https://www.googleapis.com/auth/youtube-paid-content")
         }
+        signInStage = "Requesting an activation code"
         val codeResponse = postJson("https://www.youtube.com/o/oauth2/device/code", request.toString())
         val deviceCode = codeResponse.string("device_code")
             .ifBlank { error(codeResponse.string("error_description", "error").ifBlank { "YouTube did not provide a sign-in code." }) }
         val userCode = codeResponse.string("user_code").ifBlank { error("YouTube returned an empty sign-in code.") }
         val activation = codeResponse.string("verification_url", "verificationUrl").ifBlank { "https://www.youtube.com/activate" }
         val activationLink = "$activation?user_code=${userCode.replace(" ", "-")}"
+        signInStage = "Checking YouTube approval"
         showCode(userCode, activationLink)
 
         val lifetime = codeResponse.int("expires_in").takeIf { it > 0 } ?: 300
@@ -133,6 +138,7 @@ internal class IosYouTubeAccounts(
             put("client_secret", oauth.clientSecret)
             put("grant_type", "http://oauth.net/grant_type/device/1.0")
         }.toString()
+        var approvedAccess = ""
         var refreshToken: String? = null
         while (true) {
             val remaining = deadline - LiveTvClock.nowMs()
@@ -151,7 +157,10 @@ internal class IosYouTubeAccounts(
             }
             retrySeconds = intervalSeconds
             refreshToken = tokenResponse.string("refresh_token").takeIf(String::isNotBlank)
-            if (refreshToken != null) break
+            if (refreshToken != null) {
+                approvedAccess = tokenResponse.string("access_token")
+                break
+            }
             when (tokenResponse.string("error")) {
                 "authorization_pending" -> Unit
                 "slow_down" -> {
@@ -167,11 +176,26 @@ internal class IosYouTubeAccounts(
             }
         }
         val token = refreshToken ?: error("YouTube sign-in timed out. Try again with a new code.")
-        val next = retryAccountConnection { loadProfiles(token) }
+        signInStage = "Obtaining YouTube access"
+        val access = approvedAccess.ifBlank { retryAccountConnection { refreshAccess(token) } }
+        // OAuth establishes the default identity independently of channel enumeration.
+        val next = try {
+            retryAccountConnection { loadProfiles(token, access) }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            listOf(IosYouTubeAccount(
+                id = "${token.hashCode().toString(16)}_default",
+                name = "YouTube account", email = "", avatarUrl = "",
+                pageIdToken = "", dataSyncId = "", refreshToken = token, selected = true,
+            ))
+        }
+        signInStage = "Saving the account in iOS Keychain"
         currentCoroutineContext().ensureActive()
         val current = accounts()
         val merged = mergeProfiles(current, next, next.firstOrNull { it.selected }?.id ?: next.firstOrNull()?.id)
         persist(merged)
+        check(selected()?.refreshToken == token)
         return merged
     }
 
@@ -187,19 +211,7 @@ internal class IosYouTubeAccounts(
     suspend fun auth(): IosYouTubeAuth? {
         val selected = selected() ?: return null
         val oauth = youtubeOAuthClient()
-        val tokenResponse = postJson(
-            "https://www.youtube.com/o/oauth2/token",
-            buildJsonObject {
-                put("refresh_token", selected.refreshToken)
-                put("client_id", oauth.clientId)
-                put("client_secret", oauth.clientSecret)
-                put("grant_type", "refresh_token")
-            }.toString(),
-        )
-        val access = tokenResponse.string("access_token")
-        check(access.isNotBlank()) {
-            tokenResponse.string("error_description", "error").ifBlank { "YouTube could not refresh this account. Sign in again." }
-        }
+        val access = refreshAccess(selected.refreshToken)
         return IosYouTubeAuth(access, selected.pageIdToken, oauth.apiKey, oauth.clientVersion, selected.dataSyncId)
     }
 
@@ -207,7 +219,7 @@ internal class IosYouTubeAccounts(
         IosYouTubeClientConfig(it.apiKey, it.clientVersion)
     }
 
-    private suspend fun loadProfiles(refreshToken: String): List<IosYouTubeAccount> {
+    private suspend fun refreshAccess(refreshToken: String): String {
         val oauth = youtubeOAuthClient()
         val tokenResponse = postJson(
             "https://www.youtube.com/o/oauth2/token",
@@ -222,6 +234,11 @@ internal class IosYouTubeAccounts(
         check(access.isNotBlank()) {
             tokenResponse.string("error_description", "error").ifBlank { "YouTube could not refresh this account." }
         }
+        return access
+    }
+
+    private suspend fun loadProfiles(refreshToken: String, access: String): List<IosYouTubeAccount> {
+        val oauth = youtubeOAuthClient()
         val body = buildJsonObject {
             putJsonObject("context") {
                 putJsonObject("client") {
@@ -229,16 +246,12 @@ internal class IosYouTubeAccounts(
                     put("clientVersion", oauth.clientVersion)
                     put("hl", "en")
                     put("gl", "US")
-                    put("clientScreen", "TV")
                 }
-            }
-            putJsonObject("accountReadMask") {
-                put("returnOwner", true)
-                put("returnBrandAccounts", true)
-                put("returnPersonaAccounts", false)
             }
         }
         val response = client.post("https://www.youtube.com/youtubei/v1/account/accounts_list") {
+            if (oauth.apiKey.isNotBlank()) url.parameters.append("key", oauth.apiKey)
+            header("User-Agent", TV_USER_AGENT)
             header("Authorization", "Bearer $access")
             header("X-YouTube-Client-Name", "7")
             header("X-YouTube-Client-Version", oauth.clientVersion)
@@ -369,7 +382,7 @@ internal class IosYouTubeAccounts(
             val token = row.string("refreshToken")
             val pageId = row.string("pageIdToken")
             val dataSyncId = normalizeDataSyncId(row.string("dataSyncId"))
-            if (token.isBlank() || (pageId.isBlank() && dataSyncId == null)) return@mapNotNull null
+            if (token.isBlank() || (pageId.isBlank() && dataSyncId == null && row.string("id") != "${token.hashCode().toString(16)}_default")) return@mapNotNull null
             IosYouTubeAccount(
                 id = row.string("id").ifBlank { "${token.hashCode()}_${pageId.hashCode()}" },
                 name = row.string("name").ifBlank { "YouTube account" },

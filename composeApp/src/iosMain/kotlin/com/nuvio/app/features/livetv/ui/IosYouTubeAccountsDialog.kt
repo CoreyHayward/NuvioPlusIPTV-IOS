@@ -76,6 +76,9 @@ internal fun IosYouTubeAccountsDialog(
                     activationCode = code
                     activationLink = link
                 }
+                if (rows.any { it.selected && it.id.endsWith("_default") }) {
+                    error = "Signed in with your default account. Use Refresh to retry loading channels."
+                }
                 onAccountChanged()
             } catch (cancelled: CancellationException) {
                 throw cancelled
@@ -85,7 +88,8 @@ internal fun IosYouTubeAccountsDialog(
                     "YouTube sign-in was declined." -> "YouTube sign-in was declined."
                     "YouTube sign-in timed out. Try again with a new code." -> "Code expired. Sign in again for a new code."
                     "YouTube did not return any channel profiles for this account." -> "YouTube returned no channel profiles."
-                    else -> "Couldn’t complete YouTube sign-in. Check your connection and try again."
+                    "YouTube approved sign-in but did not return a refresh token." -> "YouTube approved access but did not enable recurring sign-in."
+                    else -> "${accounts.signInStage} failed. Please try again."
                 }
             } finally {
                 if (attempt == signInAttempt) {
@@ -110,7 +114,7 @@ internal fun IosYouTubeAccountsDialog(
             } catch (cancelled: CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                error = "Couldn’t refresh this account. Check your connection and try again."
+                error = "Couldn’t refresh channels. Your saved account is unchanged."
             } finally {
                 working = false
             }
