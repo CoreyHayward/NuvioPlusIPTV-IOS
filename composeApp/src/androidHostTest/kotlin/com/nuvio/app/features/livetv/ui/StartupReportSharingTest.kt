@@ -14,14 +14,19 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.Shadows.shadowOf
 import org.robolectric.annotation.Config
+import org.robolectric.annotation.Implementation
+import org.robolectric.annotation.Implements
+import org.robolectric.shadow.api.Shadow
+import org.robolectric.util.ReflectionHelpers.ClassParameter
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotEquals
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 import kotlin.test.assertTrue
 
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34])
+@Config(sdk = [34], shadows = [ReportPathShadow::class], instrumentedPackages = ["androidx.core.content"])
 class StartupReportSharingTest {
     @Test
     fun sharesSeparateReadableTextAttachmentsWithTheFullUtf8Report() {
@@ -58,6 +63,17 @@ class StartupReportSharingTest {
         val directory = File(context.cacheDir, "startup-reports")
         assertEquals(longReport, provider.readAttachment(directory, firstUri))
         assertEquals("Later report", provider.readAttachment(directory, secondUri))
+
+        // A similar prefix must not be treated as a descendant of the declared cache root.
+        val sibling = File(context.cacheDir, "startup-reports-other/report.txt")
+        assertFailsWith<IllegalArgumentException> {
+            FileProvider.getUriForFile(context, info.authority, sibling)
+        }
+        val traversal = firstUri.buildUpon().path("/nuvio_startup_reports").appendPath("..")
+            .appendPath("startup-reports-other").appendPath("report.txt").build()
+        assertFailsWith<SecurityException> {
+            provider.query(traversal, null, null, null, null)
+        }
     }
 
     private fun FileProvider.readAttachment(directory: File, uri: Uri): String =
@@ -67,4 +83,19 @@ class StartupReportSharingTest {
             assertEquals(cursor.getLong(1), file.length())
             file.readText(Charsets.UTF_8)
         }
+}
+
+// FileProvider compares canonical paths with a literal slash. Feed the Android separator
+// to that comparison while retaining the XML roots, containment checks and URI mapping.
+@Implements(FileProvider::class, isInAndroidSdk = false)
+class ReportPathShadow {
+    companion object {
+        @JvmStatic
+        @Implementation
+        fun removeTrailingSlash(path: String): String =
+            Shadow.directlyOn<String, FileProvider>(
+                FileProvider::class.java, "removeTrailingSlash",
+                ClassParameter.from(String::class.java, path.replace(File.separatorChar, '/')),
+            )
+    }
 }

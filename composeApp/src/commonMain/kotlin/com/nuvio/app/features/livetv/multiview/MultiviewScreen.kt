@@ -284,7 +284,7 @@ fun MultiviewScreen(
     val paneKeys = permittedSelection.channels.take(permittedSelection.layout.paneCount).mapNotNull { it?.key }
     val nowShowing by produceState(emptyMap<String, String>(), paneKeys) {
         while (true) {
-            value = LiveTvRepository.nowNext(paneKeys).mapNotNull { (key, nn) -> nn.now?.title?.let { key to it } }.toMap()
+            value = LiveTvRepository.displayedNowNext(paneKeys).mapNotNull { (key, nn) -> nn.now?.title?.let { key to it } }.toMap()
             kotlinx.coroutines.delay(60_000L)
         }
     }

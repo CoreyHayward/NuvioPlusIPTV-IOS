@@ -21,6 +21,9 @@ import kotlinx.coroutines.withTimeout
 import org.junit.Assert.*
 import org.junit.Test
 
+// The actual builders resolve Android resources, including the current device locale.
+@org.junit.runner.RunWith(org.robolectric.RobolectricTestRunner::class)
+@org.robolectric.annotation.Config(sdk = [34], application = android.app.Application::class)
 class SportsPagePreparationTest {
     private val hour = 3_600_000L
     private val day = 24 * hour

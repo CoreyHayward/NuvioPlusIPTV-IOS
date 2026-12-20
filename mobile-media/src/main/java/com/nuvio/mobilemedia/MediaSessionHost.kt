@@ -1,0 +1,211 @@
+/*
+ * Copyright (C) 2026 ghbarker
+ * Originally developed for Nuvio + IPTV
+ * https://github.com/homelessbrian/NuvioPlusIPTV-Mobile
+ *
+ * SPDX-License-Identifier: GPL-3.0-only
+ */
+
+package com.nuvio.mobilemedia
+
+import android.content.Context
+import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.*
+import androidx.compose.foundation.layout.*
+import androidx.compose.foundation.lazy.*
+import androidx.compose.material3.*
+import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.dp
+import androidx.lifecycle.*
+import androidx.lifecycle.viewmodel.compose.viewModel
+import coil3.compose.AsyncImage
+import com.nuvio.mobilemedia.music.*
+import com.nuvio.mobilemedia.youtube.*
+import kotlinx.coroutines.*
+
+import android.content.Intent
+import android.net.Uri
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
+
+internal class PanelOwner : ViewModelStoreOwner {
+    override val viewModelStore = ViewModelStore()
+}
+
+internal data class MusicOwner(val id: Int, val key: Any = Any())
+
+object MobileMedia {
+    var beforeMusic: () -> Unit = {}
+    private var music: MusicOwner? = null
+    private val switching = Mutex()
+    private val io = CoroutineScope(SupervisorJob() + Dispatchers.IO)
+
+    fun pause() { MusicRuntime.current?.musicPlayer?.pause() }
+
+    fun closeMusic(context: Context) {
+        val owner = music ?: return
+        music = null
+        MusicRuntime.current?.close(context.applicationContext)
+        io.launch { switching.withLock { YouTubeAccountScopes.closeMusic(owner.key) } }
+    }
+
+    fun checkProfile(context: Context, profile: Int, enabled: Boolean) {
+        if (!enabled || music?.id != profile) closeMusic(context)
+    }
+
+    suspend fun forget(context: Context, profile: Int) {
+        withContext(Dispatchers.Main.immediate) {
+            if (music?.id == profile) closeMusic(context)
+        }
+        withContext(Dispatchers.IO) {
+            switching.withLock { MediaProfileCleanup(context.applicationContext).removeProfile(profile) }
+        }
+    }
+
+    @Composable
+    fun Panel(
+        profile: Int,
+        video: Boolean,
+        resume: String? = null,
+        whileBrowsing: Boolean,
+        download: (String, String, String) -> Unit,
+        save: (String, String, String, String) -> Unit,
+        personal: @Composable () -> Unit,
+    ) {
+        val app = LocalContext.current.applicationContext
+        var online by rememberSaveable(profile, video) { mutableStateOf(resume != null) }
+        val local = if (video) "Saved & downloads" else "Device & servers"
+        val remote = if (video) "Discover & account" else "Online music"
+        Strip {
+            Choice(local, !online) { online = false }
+            Choice(remote, online) { online = true }
+        }
+        if (!online) {
+            personal()
+            return
+        }
+        BackHandler { online = false }
+        val owner = remember(profile, video) { PanelOwner() }
+        var started by remember(owner) { mutableStateOf<Boolean?>(null) }
+        val keepPlaying by rememberUpdatedState(whileBrowsing)
+        DisposableEffect(owner) {
+            onDispose {
+                owner.viewModelStore.clear()
+                if (video) io.launch {
+                    switching.withLock { YouTubeAccountScopes.leaveVideos(app, profile, owner) }
+                } else if (!keepPlaying) pause()
+            }
+        }
+        LaunchedEffect(owner) {
+            try {
+                switching.withLock {
+                    if (video) {
+                        pause()
+                        withContext(Dispatchers.IO) { YouTubeAccountScopes.open(app, profile, owner) }
+                    } else {
+                        checkProfile(app, profile, true)
+                        val holder = music ?: MusicOwner(profile).also { music = it }
+                        val scope = withContext(Dispatchers.IO) {
+                            YouTubeAccountScopes.openMusic(app, profile, holder.key)
+                        }
+                        if (music !== holder) return@LaunchedEffect
+                        if (MusicRuntime.current == null) {
+                            val session = MusicRuntime.attach(profile, scope)
+                            try {
+                                withContext(Dispatchers.IO) { session.prepare(app) }
+                                if (music !== holder) return@LaunchedEffect
+                                session.musicPlayer.init(app)
+                            } catch (e: Exception) {
+                                if (music === holder) closeMusic(app)
+                                throw e
+                            }
+                        }
+                    }
+                    started = true
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                started = false
+            }
+        }
+        when (started) {
+            null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            false -> Text("Online services could not start. Reopen this tab to retry.")
+            true -> {
+                val accounts = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
+                LaunchedEffect(accounts) { accounts.refresh() }
+                if (video) Videos(owner, accounts, download, save, resume)
+                else Music(owner, accounts)
+            }
+        }
+    }
+}
+
+@Composable
+internal fun Strip(content: @Composable RowScope.() -> Unit) {
+    Row(Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()), Arrangement.spacedBy(6.dp),
+        Alignment.CenterVertically, content)
+}
+
+@Composable
+internal fun Choice(label: String, selected: Boolean = false, action: () -> Unit) {
+    FilterChip(selected = selected, onClick = action, label = { Text(label) })
+}
+
+@Composable
+internal fun Entry(name: String, detail: String? = null, artwork: String? = null,
+                   more: (() -> Unit)? = null, choose: () -> Unit) {
+    Row(Modifier.fillMaxWidth().clickable(onClick = choose).padding(vertical = 7.dp),
+        verticalAlignment = Alignment.CenterVertically) {
+        if (!artwork.isNullOrBlank()) AsyncImage(artwork, null, Modifier.size(94.dp, 58.dp).padding(end = 8.dp))
+        Column(Modifier.weight(1f)) {
+            Text(name, maxLines = 2, overflow = TextOverflow.Ellipsis)
+            if (!detail.isNullOrBlank()) Text(detail, style = MaterialTheme.typography.bodySmall, maxLines = 2,
+                overflow = TextOverflow.Ellipsis)
+        }
+        if (more != null) TextButton(onClick = more) { Text("More") }
+    }
+}
+
+@Composable
+internal fun Accounts(accounts: YouTubeAccountViewModel, name: String) {
+    val context = LocalContext.current
+    val state by accounts.state.collectAsState()
+    LazyColumn {
+        item {
+            Text("$name account", style = MaterialTheme.typography.titleLarge)
+            Text("This sign-in is specific to $name and the current profile.")
+            if (!state.checked) LinearProgressIndicator()
+            state.error?.let { Text(it) }
+        }
+        items(state.accounts) { account ->
+            Entry(account.name, if (account.selected) "Selected" else account.detail) {
+                if (!account.selected) accounts.selectAccount(account.id)
+            }
+        }
+        item {
+            val code = state.code
+            if (code != null) {
+                Text("Enter $code at ${state.url}", style = MaterialTheme.typography.titleMedium)
+                Strip {
+                    Choice("Open activation") {
+                        val link = state.activateLink?.let(Uri::parse)
+                        if (link?.scheme == "https" && link.host == "www.youtube.com")
+                            runCatching { context.startActivity(Intent(Intent.ACTION_VIEW, link)) }
+                    }
+                    Choice("Cancel") { accounts.cancelSignIn() }
+                }
+            } else if (state.checked) Strip {
+                Choice(if (state.signedIn) "Add account" else "Sign in") { accounts.startSignIn() }
+                if (state.signedIn) Choice("Sign out") { accounts.signOut() }
+                Choice("Refresh") { if (state.signedIn) accounts.refreshAccountInfo() else accounts.refresh() }
+            }
+        }
+    }
+}

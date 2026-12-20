@@ -214,7 +214,7 @@ class SyncComparisonCacheRecoveryTest {
             }
             DriveHttpResponse(200, response.toString())
         }
-        suspendInvoke<Unit>(LiveTvDriveSync, "push", false, false)
+        suspendInvoke<Unit>(LiveTvDriveSync, "push", false, false, false)
         assertNotNull(LiveTvDriveSync.state.value.message, uploaded)
         assertMerged(checkNotNull(uploaded))
         assertMerged(applied.single())
@@ -236,7 +236,7 @@ class SyncComparisonCacheRecoveryTest {
             check(firstArg<String>() == "GET")
             DriveHttpResponse(200, envelope(remote).toString())
         }
-        val appliedRemote = suspendInvoke<Boolean>(LiveTvDriveSync, "pull", false, false)
+        val appliedRemote = suspendInvoke<Boolean>(LiveTvDriveSync, "pull", false, false, false)
         assertTrue(LiveTvDriveSync.state.value.message, appliedRemote)
         (field(LiveTvDriveSync, "scope") as CoroutineScope).coroutineContext.cancelChildren()
         assertMerged(applied.single())

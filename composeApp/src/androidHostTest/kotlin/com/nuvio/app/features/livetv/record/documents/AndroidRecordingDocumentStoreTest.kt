@@ -3,6 +3,9 @@ package com.nuvio.app.features.livetv.record.documents
 import android.app.Application
 import org.junit.After
 import org.junit.Before
+import com.nuvio.app.features.livetv.AtomicFileHostShadow
+import com.nuvio.app.features.livetv.HostFileIdentityRule
+import org.junit.Rule
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -14,8 +17,9 @@ import kotlin.test.*
 
 /** Actual temporary files + Android AtomicFile under SDK34; not native fsync/provider proof. */
 @RunWith(RobolectricTestRunner::class)
-@Config(sdk = [34], application = Application::class)
+@Config(sdk = [34], application = Application::class, shadows = [AtomicFileHostShadow::class])
 class AndroidRecordingDocumentStoreTest {
+    @get:Rule val fileIdentity = HostFileIdentityRule()
     private lateinit var fixture: File
     private lateinit var files: File
     private lateinit var store: AndroidRecordingDocumentStore

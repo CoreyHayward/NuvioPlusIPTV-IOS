@@ -205,6 +205,7 @@ private fun PlayerScreenRuntime.switchToCaptionsWithText() {
 /** The channel panel and channel swiping, over a playing Live TV channel. */
 @Composable
 internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
+    com.nuvio.app.features.livetv.ui.sports.PlaybackScores()
     if (!isLiveTv) return
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     LaunchedEffect(settings.autoReconnect, shouldPlay) {

@@ -86,19 +86,18 @@ internal object HomeLiveRowsData {
 
     /** Each channels row's cards, by row id. */
     val channelEntries: StateFlow<Map<String, List<HomeChannelEntry>>> = combine(
-        selections, channelRows, LiveTvRepository.programs, now,
+        selections, channelRows, LiveTvRepository.guideGeneration, now,
         LiveTvPreferences.settings.map { it.epgOffsetMinutes }.distinctUntilChanged(),
-    ) { picked, rows, progs, nowMs, offsetMinutes ->
+    ) { picked, rows, _, nowMs, offsetMinutes ->
         if (picked.isEmpty()) return@combine emptyMap()
         val shift = offsetMinutes * 60_000L
         fun moved(p: EpgProgram?) = if (p == null || shift == 0L) p else p.copy(startMs = p.startMs + shift, stopMs = p.stopMs + shift)
         val at = nowMs - shift
+        val progs = LiveTvRepository.displayedNowNext(picked.values.flatten().map { it.key }.distinct(), at)
         rows.associate { row ->
             var entries = picked[row.id].orEmpty().map { ch ->
-                val l = progs[ch.key].orEmpty()
-                val cur = l.firstOrNull { at >= it.startMs && at < it.stopMs }
-                val nxt = l.firstOrNull { it.startMs >= (cur?.stopMs ?: at) }
-                HomeChannelEntry(ch, moved(cur), moved(nxt))
+                val listing = progs[ch.key]
+                HomeChannelEntry(ch, moved(listing?.now), moved(listing?.next))
             }
             if (row.hidePlaceholders) {
                 entries = entries.filter { e -> e.now != null && !LiveTvRepository.isPlaceholderTitle(e.now.title) }

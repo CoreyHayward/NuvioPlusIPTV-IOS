@@ -67,7 +67,10 @@ internal object MobileSetupSettings {
     // entries, credentials, device grants and source lists can never become mobile layout.
     fun isLocalLayout(key: String, defaults: Map<String, PrefValue>): Boolean {
         val base = key.replace(LiveTvKeys.PROFILE_SUFFIX, "")
-        return base in defaults && base != LiveTvKeys.recordingStorage && base != LiveTvKeys.onDemandArtworkSource &&
+        // Badges have one shared choice. A legacy phone layout copy can outlive a later
+        // TV edit, so never create it during migration or project it over the shared key.
+        return base in defaults && base != LiveTvKeys.showQualityBadges &&
+            base != LiveTvKeys.recordingStorage && base != LiveTvKeys.onDemandArtworkSource &&
             !LiveTvKeys.isDeviceLocalSettingKey(base) && SyncParts.partOf(base) == SyncPart.LOOK
     }
 }

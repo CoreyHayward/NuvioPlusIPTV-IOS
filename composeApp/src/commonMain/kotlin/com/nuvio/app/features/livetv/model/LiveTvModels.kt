@@ -114,7 +114,9 @@ data class PlaylistSource(
      */
     val guideNameMatch: Boolean = true,
     /** Ordered alternate addresses for this same Xtream login. */
-    val xtreamBackupHosts: List<String> = emptyList()
+    val xtreamBackupHosts: List<String> = emptyList(),
+    /** Sports Hub can tune this source without listing its channels in the guide or Home. */
+    val sportsOnly: Boolean = false,
 ) {
     /** The user agent requests for this playlist go out with ("" = the app default). */
     val effectiveUserAgent: String get() = userAgent.ifBlank { fallbackUserAgent }
@@ -593,6 +595,9 @@ data class LiveTvSettings(
     val onDemandAutoPlay: Boolean = false,
     /** The order of Nuvio's search results: "live", "ondemand" and "catalog", comma separated. */
     val searchOrder: String = "live,ondemand,catalog",
+    val searchStartGuide: String = "",
+    val searchStartOnDemand: String = "",
+    val searchResultsView: String = "cards",
     /** OK on a channel in search plays it behind the results first (OK again: full screen). */
     val searchPreview: Boolean = true,
     /** On Demand posters from your own addons (off = the provider's images only). */
@@ -602,6 +607,14 @@ data class LiveTvSettings(
     /** Channel name editor (TiviMate style): prefixes/suffixes to remove, comma-separated. */
     val nameRemovals: String = "",
     /** Also take those prefixes/suffixes off group names (off by default). */
+    val groupIcons: Boolean = true,
+    val detailedGuideRows: Boolean = false,
+    val twoLineChannelNames: Boolean = false,
+    val videosEnabled: Boolean = false,
+    val musicEnabled: Boolean = false,
+    val musicWhileBrowsing: Boolean = true,
+    val musicBackgroundPlay: Boolean = false,
+    val cleanChannelNames: Boolean = false,
     val cleanGroupNames: Boolean = false,
     val cleanVodGroupNames: Boolean = false,
     /** Hidden developer tools (Test poster lookup). Turned on with a secret word. */
@@ -703,6 +716,13 @@ data class LiveTvSettings(
     val recentInPanel: Boolean = true,
     /** The row at the bottom of the full info panel: "RECENT", "FAVORITES" or "OFF". */
     val panelRow: String = "RECENT",
+    val panelRowLists: String = "",
+    val panelRowLast: String = "",
+    val panelRowOpens: String = "last",
+    val overlayKeepOpen: Boolean = true,
+    val previewHomeChannels: Boolean = false,
+    val muteHomePreview: Boolean = true,
+    val homePreviewMinutes: Int = 0,
     /** Channel surfing: Up / Down show other channels on the info bar; OK switches. */
     val channelSurf: Boolean = false,
     /** Parts of the full-screen bar switched off (⚙ → Play bar layout), comma separated. */

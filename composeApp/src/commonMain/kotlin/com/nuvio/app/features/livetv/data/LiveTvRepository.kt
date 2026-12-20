@@ -142,14 +142,22 @@ internal object LiveTvRepository {
 
     /**
      * The channel list with your renames, numbers, group names, the channel name editor and
-     * logo choices applied: what every screen shows.
+     * logo choices applied, including Sports Hub only channels.
      */
-    val displayChannels: StateFlow<List<LiveChannel>> = displayChannelChanges(
+    internal val allDisplayChannels: StateFlow<List<LiveChannel>> = displayChannelChanges(
         _channels, prefs.userState, prefs.settings, _epgLogos,
         prefs.playlists.map { list -> list.filter { it.logoSource == "epg" }.mapTo(HashSet()) { it.id } }.distinctUntilChanged()
     ) { channels, overrides, cleanup, logos, preferEpg ->
-        withPickedLogos(withLogos(named(channels, overrides, cleanup.removals, cleanup.cleanGroups), logos, preferEpg), overrides.channelLogos)
+        withPickedLogos(withLogos(named(channels, overrides, cleanup.removals, cleanup.cleanGroups, cleanup.automatic), logos, preferEpg), overrides.channelLogos)
     }.stateIn(scope, SharingStarted.Eagerly, emptyList())
+
+    /** Filtering here keeps the persisted catalogue and the Sports matching order intact. */
+    val displayChannels: StateFlow<List<LiveChannel>> = combine(
+        allDisplayChannels,
+        prefs.playlists.map { sources -> sources.filter { it.sportsOnly }.mapTo(HashSet()) { it.id } }
+            .distinctUntilChanged(),
+    ) { all, excluded -> browsingChannels(all, excluded) }
+        .stateIn(scope, SharingStarted.Eagerly, emptyList())
 
     private var initialized = false
     private var firstCheckDone = false
@@ -832,7 +840,8 @@ internal object LiveTvRepository {
                 val g0 = LiveTvClock.nowMs()
                 loadGuideWindow()
                 _autoMatches.value = withContext(Dispatchers.Default) { EpgStore.autoMatches() }
-                REPORT.add("Stored guide used: ${_programs.value.size} channels with listings in ${LiveTvClock.nowMs() - g0} ms")
+                if (GuideDemand.compact) REPORT.add("Stored guide ready for on-demand display")
+                else REPORT.add("Stored guide used: ${_programs.value.size} channels with listings in ${LiveTvClock.nowMs() - g0} ms")
             } else if (_channels.value.isNotEmpty() && targets.any { LiveTvFiles.exists(LiveTvDirs.EPG, epgFile(it.fileId)) }) {
                 REPORT.add(if (stored == null) "No stored guide yet" else "Stored guide out of date (a playlist, guide or guide setting changed since)")
                 if (stored != null) {
@@ -1733,7 +1742,7 @@ internal object LiveTvRepository {
 
     private suspend fun loadGuideWindow() = withContext(Dispatchers.Default) {
         val (from, to) = defaultWindow()
-        _programs.value = EpgStore.range(from, to, light = true)
+        _programs.value = if (GuideDemand.compact) emptyMap() else EpgStore.range(from, to, light = true)
         _guideGeneration.value++
     }
 
@@ -2069,7 +2078,7 @@ internal object LiveTvRepository {
             runCatching { LiveTvFiles.delete(LiveTvDirs.STATE, GUIDE_COLLAPSE_FILE) }
         }
         setStatus(loading = true, message = getString(Res.string.livetv_repository_storing_guide))
-        runCatching { EpgStore.replaceAll(guideFingerprint(settings, targets), programs, auto) }
+        val storedGuide = runCatching { EpgStore.replaceAll(guideFingerprint(settings, targets), programs, auto) }
             .onFailure {
                 REPORT.add("Guide couldn't be stored (${it.message?.take(120) ?: it::class.simpleName}): the stored guide stays as it was until the next update")
                 // Storage full: say so (a failure always gets its own message), and keep the guide from before.
@@ -2081,6 +2090,13 @@ internal object LiveTvRepository {
         // (A picker opened during the update reads its own lists, see ensureSourceLists.)
         if (keepLists && listsWanted > 0) _epgSources.value = sourceLists
         val (from, to) = defaultWindow(now)
+        if (GuideDemand.compact && storedGuide.isSuccess) {
+            // SQLite now owns the revision. Do not build a second all-channel display window.
+            _programs.value = emptyMap()
+            _guideGeneration.value++
+            REPORT.add("Guide stored for on-demand display: ${programs.size} channels")
+            return@withContext
+        }
         val copies = GuideWindowCopies(from, to)
         val window = HashMap<String, List<EpgProgram>>(best.size)
         best.forEach { (key, c) ->
@@ -2227,6 +2243,17 @@ internal object LiveTvRepository {
 
     // ---------------------------------------------------------------- guide reads
 
+    /** Read only the requesting surface's channels, preserving original and copied spot keys. */
+    suspend fun displayedNowNext(keys: Collection<String>, nowMs: Long = LiveTvClock.nowMs()): Map<String, NowNext> {
+        if (!GuideDemand.compact || _programs.value.isNotEmpty()) return nowNext(keys, nowMs)
+        if (keys.isEmpty()) return emptyMap()
+        return withContext(Dispatchers.Default) {
+            val aliases = keys.associateWith { guideKeyFor(it) }
+            val rows = EpgStore.nowNext(aliases.values.toSet(), nowMs)
+            buildMap { aliases.forEach { (key, base) -> rows[base]?.let { put(key, it) } } }
+        }
+    }
+
     /** What's on now and next for each channel, from the hours kept in memory. */
     fun nowNext(keys: Collection<String>, nowMs: Long = LiveTvClock.nowMs()): Map<String, NowNext> {
         val progs = _programs.value
@@ -2360,11 +2387,12 @@ internal object LiveTvRepository {
 
     // ---------------------------------------------------------------- display names and logos
 
-    private fun named(channels: List<LiveChannel>, user: ChannelDisplayOverrides, nameRemovals: String, cleanGroups: Boolean = false): List<LiveChannel> {
+    private fun named(channels: List<LiveChannel>, user: ChannelDisplayOverrides, nameRemovals: String, cleanGroups: Boolean = false, automatic: Boolean = false): List<LiveChannel> {
         val terms = ChannelNameEditor.terms(nameRemovals)
-        if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty() && user.groupNames.isEmpty() && terms.isEmpty()) return channels
+        if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty() && user.groupNames.isEmpty() && terms.isEmpty() && !automatic) return channels
         val spaced = if (terms.isEmpty()) emptyMap() else channels.groupBy { it.sourceId }.mapValues { (_, list) -> ChannelNameEditor.spacePrefixes(list.map { it.name }, terms) }
-        val currentKeys = channels.mapTo(HashSet()) { it.key }
+        val currentKeys = if (user.channelNames.isEmpty() && user.channelNumbers.isEmpty()) emptySet()
+            else channels.mapTo(HashSet()) { it.key }
         // A copy spot's rename/number belongs to that spot alone: never carried onto the original.
         val namesById = stableIndex(user.channelNames.filterKeys { it !in currentKeys && !ChannelPlacement.isPlacement(it) })
         val numbersById = stableIndex(user.channelNumbers.filterKeys { it !in currentKeys && !ChannelPlacement.isPlacement(it) })
@@ -2376,7 +2404,9 @@ internal object LiveTvRepository {
         return channels.map { c ->
             val id = stableId(c.key)
             val cleaned = if (terms.isEmpty()) null else ChannelNameEditor.clean(c.name, terms, spaced[c.sourceId].orEmpty()).takeIf { it != c.name }
-            val name = user.channelNames[c.key] ?: id?.let { namesById[it] } ?: cleaned ?: c.name
+            val name = user.channelNames[c.key] ?: id?.let { namesById[it] }
+                ?: if (automatic) com.nuvio.app.features.livetv.model.ChannelNameCleaner.clean(cleaned ?: c.name)
+                else cleaned ?: c.name
             val number = user.channelNumbers[c.key] ?: id?.let { numbersById[it] } ?: c.number
             val group = user.groupNames[c.groupId] ?: cleanedGroups[c.group]?.ifBlank { null } ?: c.group
             // Only channels that actually change are copied: the rest stay the same objects as
@@ -2563,3 +2593,6 @@ internal object LiveTvRepository {
         return n.filter { it.isLetterOrDigit() }
     }
 }
+
+internal fun browsingChannels(all: List<LiveChannel>, excluded: Set<String>): List<LiveChannel> =
+    if (excluded.isEmpty()) all else all.filterNot { it.sourceId in excluded }

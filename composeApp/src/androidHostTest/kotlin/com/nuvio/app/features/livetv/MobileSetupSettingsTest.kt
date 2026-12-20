@@ -18,6 +18,28 @@ import org.robolectric.annotation.Config
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28])
 class MobileSetupSettingsTest {
+    private val policy = com.nuvio.app.features.sharing.SharingPolicy
+    private val previousChoice = policy.legacyChoice
+
+    // Performance preferences need explicit consent. Simulate the legacy device switch in the
+    // two migration tests without changing the account or the production sharing policy.
+    private fun enableLegacySeekSharing() {
+        policy.legacyChoice = { field ->
+            if (field.owner == "native:seek_thumbnails" && field.key != "include_4k") true else previousChoice(field)
+        }
+    }
+
+    @AfterTest fun restoreSharingChoice() { policy.legacyChoice = previousChoice }
+
+    @Test fun seekPreviewsStayLocalWithoutConsent() {
+        val destination = phone()
+        val seek = file("seek_thumbnails")
+        seek.edit().putBoolean("enabled", false).commit()
+        val on = JsonObject(mapOf("t" to JsonPrimitive("b"), "v" to JsonPrimitive(true)))
+        destination.importFromSync(JsonObject(mapOf(MobileSetupSettings.SEEK_ENABLED to on)))
+        assertFalse(seek.getBoolean("enabled", false))
+    }
+
     private val context: Context get() = RuntimeEnvironment.getApplication()
     private fun file(name: String) = context.getSharedPreferences(name, Context.MODE_PRIVATE)
     private fun phone() = LiveTvPreferencesStore().also {
@@ -26,6 +48,7 @@ class MobileSetupSettingsTest {
     }
 
     @Test fun legacyChoicesRestoreToAnEmptyPhoneAndUpdateTheRunningThumbnailEngine() {
+        enableLegacySeekSharing()
         RecordingPlatform.initialize(context)
         val seek = file("seek_thumbnails")
         seek.edit().putBoolean("enabled", true).putBoolean("include_4k", true)
@@ -131,6 +154,7 @@ class MobileSetupSettingsTest {
     }
 
     @Test fun failedPreferenceCommitLeavesNativeChoicesAndTheOldSetupIntact() {
+        enableLegacySeekSharing()
         var failing = false
         val store = LiveTvPreferencesStore()
         store.installPersistence({ null }, { if (failing) error("simulated storage failure") })

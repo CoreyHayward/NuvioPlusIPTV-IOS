@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.record
 
 import kotlinx.coroutines.*
+import com.nuvio.app.features.livetv.HostFileIdentityRule
 import org.junit.Test
 import org.junit.Rule
 import org.junit.rules.TemporaryFolder
@@ -14,6 +15,7 @@ import java.util.concurrent.atomic.AtomicInteger
 import kotlin.test.*
 
 class RecordingCommercialChildTest {
+    @get:Rule val fileIdentity = HostFileIdentityRule()
     @get:Rule val temporary = TemporaryFolder()
     @Test fun cancellationDoesNotCompleteUntilTheActualChildHasBeenForcedAndJoined() = runBlocking {
         val process = Child()

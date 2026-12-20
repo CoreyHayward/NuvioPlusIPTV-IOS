@@ -13,6 +13,8 @@ import nuvio.composeapp.generated.resources.livetv_score_title
 import nuvio.composeapp.generated.resources.livetv_goal_table_place
 import nuvio.composeapp.generated.resources.livetv_goal_tap
 import com.nuvio.app.features.livetv.model.BackupOrder
+import com.nuvio.app.features.livetv.model.panelShortcuts
+import com.nuvio.app.features.livetv.model.openingShortcut
 import com.nuvio.app.features.livetv.model.BackupSection
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.fadeIn
@@ -85,6 +87,7 @@ import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.data.set
 import com.nuvio.app.features.livetv.data.LiveTvRepository
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
@@ -142,7 +145,7 @@ internal fun LiveTvPlayerOverlay(
 ) {
     val tokens = MaterialTheme.nuvio
     val state by remember { LiveTvRepository.ensureLoaded(); LiveTvViewState.list }.collectAsStateWithLifecycle()
-    val programs by LiveTvRepository.programs.collectAsStateWithLifecycle()
+    val generation by LiveTvRepository.guideGeneration.collectAsStateWithLifecycle()
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
     val now by produceState(LiveTvClock.nowMs()) {
@@ -159,7 +162,9 @@ internal fun LiveTvPlayerOverlay(
     var panel by rememberSaveable { mutableStateOf(OverlayPanel.CHANNELS) }
     var openedMatchId by rememberSaveable { mutableStateOf<String?>(null) }
     var openedMatchChannel by rememberSaveable { mutableStateOf<String?>(null) }
-    var groupId by rememberSaveable { mutableStateOf<String?>(null) }
+    val owner by LiveTvPreferences.activeProfileGenerationFlow.collectAsStateWithLifecycle()
+    var groupId by rememberSaveable(owner) { mutableStateOf<String?>(null) }
+    var editGroups by remember(owner) { mutableStateOf(false) }
     var showGuide by rememberSaveable { mutableStateOf<Boolean?>(null) }
     var banner by remember { mutableStateOf<LiveChannel?>(null) }
     // The group you're in: the one picked in the panel, else the first that has the channel.
@@ -168,7 +173,23 @@ internal fun LiveTvPlayerOverlay(
         ?: sections.firstOrNull { s -> s.channels.any { it.key == currentKey } }
         ?: sections.firstOrNull()
 
-    fun nowTitle(c: LiveChannel): String? = programs[c.key]?.firstOrNull { it.startMs <= now && it.stopMs > now }?.title
+    val adjacent = remember(section, currentKey, banner) {
+        val channels = section?.channels.orEmpty()
+        val index = channels.indexOfFirst { it.key == currentKey }
+        buildSet {
+            currentKey?.let { add(it) }
+            banner?.let { add(it.key) }
+            if (channels.isNotEmpty()) {
+                add(channels[(index + 1) % channels.size].key)
+                add(channels[(index - 1 + channels.size).coerceAtLeast(0) % channels.size].key)
+            }
+        }
+    }
+    val nearby by produceState(emptyMap<String, String>(), adjacent, now, generation) {
+        value = LiveTvRepository.displayedNowNext(adjacent, now)
+            .mapNotNull { (key, entry) -> entry.now?.title?.let { key to it } }.toMap()
+    }
+    fun nowTitle(c: LiveChannel): String? = nearby[c.key]
 
     // Backups: other channels showing the game on now (yours, then your sports addons' streams),
     // then the same channel from your other playlists.
@@ -289,6 +310,25 @@ internal fun LiveTvPlayerOverlay(
         val landscape = maxWidth > maxHeight
         val guide = showGuide ?: tablet
 
+        if (enabled && controlsVisible && !panelOpen && goalNote == null &&
+            sportsSettings.showInSidebar && sportsSettings.scoreOnInfoBar && sportsSettings.cornerCard != false) {
+            val picked by SportsLive.picked.collectAsStateWithLifecycle()
+            // Backup candidates can include a likely network or a fixture about to start.
+            // Only identify the currently playing game from a pick or unambiguous evidence.
+            val playing = remember(currentKey, picked, sportsEvents, sportsMatches, now / 1000) {
+                val id = com.nuvio.app.features.livetv.sports.playingEventId(
+                    currentKey, sportsEvents, sportsMatches, now, picked?.takeIf { it.first == currentKey }?.second,
+                )
+                if (id == null) null else sportsEvents.firstOrNull { it.id == id }
+            }
+            playing?.let { game ->
+                com.nuvio.app.features.livetv.ui.sports.ScoreBadge(
+                    game, sportsSettings.hideScores,
+                    Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
+                )
+            }
+        }
+
         // A few seconds of "what's on" after a swipe.
         AnimatedVisibility(
             visible = banner != null && !panelOpen,
@@ -351,6 +391,10 @@ internal fun LiveTvPlayerOverlay(
                     }
                 }
                 OverlayAction(Icons.Filled.LiveTv, stringResource(Res.string.livetv_player_channels)) {
+                    if (liveSettings.panelRowLists.isNotEmpty() && liveSettings.panelRow != "OFF") {
+                        val available = sections.mapTo(HashSet()) { it.group.id }
+                        groupId = openingShortcut(liveSettings, available)
+                    }
                     panel = OverlayPanel.CHANNELS
                     panelOpen = true
                     onPanelOpened()
@@ -408,6 +452,21 @@ internal fun LiveTvPlayerOverlay(
                         onSwitch(c, if (c.sourceId == SportsAddonSource.SOURCE_ID) backups.gameTitle else nowTitle(c))
                     }
                 } else {
+                // Keep all accessible groups available after the ordered shortcuts.
+                val shortcuts = panelShortcuts(liveSettings, sections.mapTo(HashSet()) { it.group.id })
+                val shortcutSet = shortcuts.toHashSet()
+                val ordered = if (shortcuts.isEmpty() || liveSettings.panelRowLists.isBlank()) sections else {
+                    val byId = sections.associateBy { it.group.id }
+                    shortcuts.mapNotNull { byId[it] } + sections.filterNot { it.group.id in shortcutSet }
+                }
+                if (editGroups) {
+                    PlayerGroupEditor(liveSettings, sections.map { it.group.id to it.group.title },
+                        owner, onDismiss = { editGroups = false })
+                }
+                fun tune(channel: LiveChannel, title: String?) {
+                    if (!liveSettings.overlayKeepOpen) panelOpen = false
+                    onSwitch(channel, title)
+                }
                 // Groups, then the Channels / Guide switch.
                 Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth()) {
                     LazyRow(
@@ -415,8 +474,16 @@ internal fun LiveTvPlayerOverlay(
                         contentPadding = PaddingValues(horizontal = NuvioTokens.Space.s10),
                         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
                     ) {
-                        items(sections, key = { it.group.id }) { s ->
-                            PanelPill(s.group.title, selected = s.group.id == section?.group?.id) { groupId = s.group.id }
+                        item { PanelPill("Edit", false) { editGroups = true } }
+                        items(ordered, key = { it.group.id }) { s ->
+                            PanelPill(s.group.title, selected = s.group.id == section?.group?.id) {
+                                groupId = s.group.id
+                                if (liveSettings.panelRowOpens == "last" && s.group.id in shortcuts &&
+                                    liveSettings.panelRowLast != s.group.id && liveSettings.panelRowLists.isNotBlank() &&
+                                    LiveTvPreferences.activeProfileGeneration == owner) {
+                                    LiveTvPreferences.edit { it[com.nuvio.app.features.livetv.data.LiveTvKeys.panelRowLast] = s.group.id }
+                                }
+                            }
                         }
                     }
                     Box(
@@ -436,7 +503,7 @@ internal fun LiveTvPlayerOverlay(
                 }
                 val channels = section?.channels.orEmpty()
                 if (guide) {
-                    MiniGuide(channels, currentKey, now, onSwitch = { c, t -> onSwitch(c, t) })
+                    MiniGuide(channels, currentKey, now, onSwitch = ::tune)
                 } else {
                     val start = channels.indexOfFirst { it.key == currentKey }.coerceAtLeast(0)
                     val listState = rememberLazyListState(initialFirstVisibleItemIndex = start)
@@ -447,8 +514,8 @@ internal fun LiveTvPlayerOverlay(
                         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
                     ) {
                         items(channels, key = { it.key }) { c ->
-                            val nn = programs[c.key]?.let { list -> list.firstOrNull { it.startMs <= now && it.stopMs > now } }
-                            PanelChannelRow(c, nn, now, playing = c.key == currentKey) { onSwitch(c, nn?.title) }
+                            val nn = visibleListing(c.key, now, generation)?.now
+                            PanelChannelRow(c, nn, now, playing = c.key == currentKey) { tune(c, nn?.title) }
                         }
                     }
                 }
@@ -729,7 +796,7 @@ private data class PlayerBackups(
 }
 
 /** Locked groups and adult channels stay out of the Backups list until unlocked, like everywhere else. */
-private fun lockedAway(
+internal fun lockedAway(
     c: LiveChannel,
     user: com.nuvio.app.features.livetv.model.LiveUserState,
     live: com.nuvio.app.features.livetv.model.LiveTvSettings,

@@ -170,7 +170,9 @@ open class MainActivity : AppCompatActivity() {
         val launchIcon = AppIconOption.fromPlatformName(intent?.component?.className?.substringAfterLast('.'))
         splashScreen.setKeepOnScreenCondition { loadingAnimation }
         splashScreen.setOnExitAnimationListener { it.remove() }
+        com.nuvio.app.features.livetv.media.installMediaPages(applicationContext)
         setContent {
+            com.nuvio.app.features.livetv.media.MusicLifecycle()
             com.nuvio.app.features.livetv.record.RecordingOptimizationAwake()
             CompositionLocalProvider(
                 LocalLaunchAnimationLoading provides { loadingAnimation = it },

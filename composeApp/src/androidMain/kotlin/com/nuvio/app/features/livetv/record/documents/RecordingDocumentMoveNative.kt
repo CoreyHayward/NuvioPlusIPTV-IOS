@@ -9,6 +9,7 @@ import com.nuvio.app.features.livetv.record.LiveTvRecording
 import com.nuvio.app.features.livetv.record.ManagedRecordingStorage
 import com.nuvio.app.features.livetv.record.RecordingStatus
 import java.io.Closeable
+import com.nuvio.app.features.livetv.data.NoFollowFileAttributes
 import java.io.File
 import java.io.InputStream
 import java.io.OutputStream
@@ -381,7 +382,7 @@ internal object MoveNativeFiles {
 private object MoveNativeIo26 {
     fun exists(file: File) = java.nio.file.Files.exists(file.toPath(), java.nio.file.LinkOption.NOFOLLOW_LINKS)
     fun stamp(file: File, directory: Boolean): MoveNativeStamp {
-        val attributes = java.nio.file.Files.readAttributes(file.toPath(), java.nio.file.attribute.BasicFileAttributes::class.java, java.nio.file.LinkOption.NOFOLLOW_LINKS)
+        val attributes = NoFollowFileAttributes.read(file)
         check(!attributes.isSymbolicLink && if (directory) attributes.isDirectory else attributes.isRegularFile)
         return MoveNativeStamp(checkNotNull(attributes.fileKey()).toString(), attributes.size(), attributes.lastModifiedTime().toMillis())
     }
