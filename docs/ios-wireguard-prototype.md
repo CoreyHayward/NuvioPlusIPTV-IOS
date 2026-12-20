@@ -34,17 +34,17 @@ The route does not cover backend/API calls outside the listed Live TV paths, art
 
 The Linux source checkout cannot produce an iPhone IPA. Build and exercise an exact iPhone artifact on the repository's macOS Xcode 27 workflow after selecting a revision and incrementing \`CURRENT_PROJECT_VERSION\` once for that candidate. On-device egress and origin-log checks are required to confirm the configured route on the target iPhone.
 
-## WireGuard account sync
+## VPN account sync
 
-Enable Live TV Setup Sync and include VPN profiles in sharing settings. In Settings → In-app VPN, turn on **Sync WireGuard profiles** and tap **Sync now**. Consent applies to all WireGuard profiles on this installation. Signing into another account requires fresh consent. Turning sync off leaves existing account and device copies in place.
+Enable Live TV Setup Sync and include VPN profiles in sharing settings. In Settings → In-app VPN, enable **Sync WireGuard profiles**, **Sync OpenVPN profiles**, or both and tap **Sync now**. Each switch covers all profiles of that protocol on this installation. OpenVPN starts off even if WireGuard sync was already enabled. Signing into another account requires fresh consent. Turning sync off leaves existing account and device copies in place.
 
-The account service receives the portable configuration including private keys over HTTPS. This feature adds no end-to-end encryption. The iOS exporter does not read Keychain profiles for Drive or file backups. The local sync baseline stores IDs and fingerprints. Auto-connect and diagnostics stay local. A change to the selected target disables auto-connect and waits for disconnection if protection is active.
+The account service receives the portable configuration including private keys and any saved OpenVPN username and password over HTTPS. This feature adds no end-to-end encryption. The iOS exporter does not read Keychain profiles for Drive or file backups. The local sync baseline stores IDs and fingerprints. Auto-connect and diagnostics stay local. A change to the selected target disables auto-connect and waits for disconnection if protection is active.
 
-First sync combines different profile IDs. The account version wins simultaneous edits to the same ID. Removing a previously synced profile can remove it on other devices. OpenVPN entries remain in the account. WireGuard sync does not import or upload OpenVPN profiles or credentials.
+First sync combines different profile IDs. The account version wins simultaneous edits to the same ID. Removing a previously synced profile can remove it on other devices. Excluded protocols retain their local and account copies. OpenVPN uses the Android inline auth-user-pass format. Login-based profiles must include saved credentials. An unsupported profile pauses the local import.
 
 For device verification, use disposable compatible profiles on two devices. Confirm first sync keeps both, then change the selection and remove a synced profile. Check the other device after each sync, including removal of the last profile. Verify an active tunnel stays unchanged when its profile changes remotely. Disconnect and sync again to apply the change. Confirm a device with sync off retains its local profiles.
 
-## Local OpenVPN 3 profiles
+## OpenVPN 3 profiles
 
 Use **Settings → In-app VPN → Import .conf or .ovpn profile** with a self-contained UTF-8 `.ovpn` file. Include an inline CA and either an inline client certificate and unencrypted private key or username/password authentication. For profiles requesting login, enter the VPN credentials and save before connecting. The app stores these details together in Keychain. Disconnect and reimport to replace a login.
 
@@ -52,4 +52,4 @@ This first version uses the pinned OpenVPN 3 core, Asio, mbed TLS and LZ4 revisi
 
 The core exchanges raw IP packets over a private datagram socket pair with the Go network stack. No system tunnel is created. The existing authenticated loopback proxy, protected routes, background shutdown and explicit disconnect policy apply to both protocols. A successful engine connection and tunneled HTTPS probe are required before protected traffic is marked ready.
 
-For device verification, use a controlled VPN endpoint. Check the tunnel IP, then match playlist, guide and playback run IDs against the HTTPS test origin. Interrupt the VPN server while leaving internet access available. Confirm protected requests stop without the direct address appearing at the origin. Check background and foreground behavior and switch back to WireGuard. Verify WireGuard account sync leaves the local OpenVPN login and selection alone.
+For device verification, use a controlled VPN endpoint. Check the tunnel IP, then match playlist, guide and playback run IDs against the HTTPS test origin. Interrupt the VPN server while leaving internet access available. Confirm protected requests stop without the direct address appearing at the origin. Check background and foreground behavior and switch back to WireGuard. With only WireGuard sync on, verify the local OpenVPN login and selection remain unchanged. Then enable OpenVPN sync on both devices and check that a disposable login and certificate profile each restore and connect. Repeat with WireGuard sync off.

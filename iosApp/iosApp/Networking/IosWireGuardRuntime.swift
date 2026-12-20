@@ -60,6 +60,46 @@ private struct StoredWireGuardProfile: Codable, Equatable {
     var openVPN: Bool?
     var username: String?
     var password: String?
+
+    // Android's v1 payload stores service credentials in an inline auth-user-pass block.
+    var portableConfiguration: String? {
+        guard openVPN == true, let username, let password else { return contents }
+        guard Self.validField(username), Self.validField(password) else { return nil }
+        var lines = contents.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let matches = lines.indices.filter {
+            let option = lines[$0].trimmingCharacters(in: .whitespaces).lowercased()
+            return option.range(of: #"^(--)?auth-user-pass(\s.*)?$"#, options: .regularExpression) != nil
+        }
+        guard matches.count == 1, let index = matches.first else { return nil }
+        lines[index] = "<auth-user-pass>\n\(username)\n\(password)\n</auth-user-pass>"
+        return lines.joined(separator: "\n")
+    }
+
+    static func validField(_ field: String) -> Bool {
+        let trimmed = field.trimmingCharacters(in: .whitespacesAndNewlines)
+        return !trimmed.isEmpty && field.utf16.count <= 1024 && !trimmed.hasPrefix("</")
+            && field.rangeOfCharacter(from: .newlines) == nil && !field.utf8.contains(0)
+    }
+
+    static func restoredOpenVPN(name: String, configuration: String) -> Self? {
+        var lines = configuration.replacingOccurrences(of: "\r\n", with: "\n").components(separatedBy: "\n")
+        let tags = lines.map { $0.trimmingCharacters(in: .whitespaces).lowercased() }
+        let starts = tags.indices.filter { tags[$0] == "<auth-user-pass>" }
+        let ends = tags.indices.filter { tags[$0] == "</auth-user-pass>" }
+        var user: String?
+        var secret: String?
+        if let start = starts.first {
+            guard starts.count == 1, ends == [start + 3],
+                  validField(lines[start + 1]), validField(lines[start + 2]) else { return nil }
+            user = lines[start + 1]
+            secret = lines[start + 2]
+            lines.replaceSubrange(start...start + 3, with: ["auth-user-pass"])
+        } else if !ends.isEmpty { return nil }
+        let config = lines.joined(separator: "\n")
+        let auth = config.withCString { openEvaluate($0) }
+        guard auth == (user == nil ? 1 : 2) else { return nil }
+        return Self(name: name, contents: config, openVPN: true, username: user, password: secret)
+    }
 }
 
 private struct IosWireGuardProfileRow: Codable {
@@ -505,14 +545,16 @@ final class IosWireGuardRuntime {
         return result == errSecSuccess || result == errSecItemNotFound
     }
 
-    func accountProfilesJson() -> String? {
+    func accountProfilesJson(wireGuard: Bool, openVpn: Bool) -> String? {
         lock.lock()
         defer { lock.unlock() }
         var rows = [[String: String]]()
         for id in profileIds().sorted() {
             guard let profile = readProfile(id: id) else { return nil }
-            if profile.openVPN == true { continue }
-            rows.append(["id": id, "name": profile.name, "protocol": "WIREGUARD", "configuration": profile.contents])
+            let isOpen = profile.openVPN == true
+            guard isOpen ? openVpn : wireGuard else { continue }
+            guard let config = profile.portableConfiguration else { return nil }
+            rows.append(["id": id, "name": profile.name, "protocol": isOpen ? "OPENVPN" : "WIREGUARD", "configuration": config])
         }
         let selected = defaults.string(forKey: selectedProfileKey).flatMap { id in rows.contains { $0["id"] == id } ? id : nil }
         let value: [String: Any] = ["version": 1, "profiles": rows, "scope": "OFF",
@@ -521,28 +563,40 @@ final class IosWireGuardRuntime {
         return String(data: data, encoding: .utf8)
     }
 
-    func applyAccountProfiles(value: String, expected: String) -> Bool {
+    func applyAccountProfiles(value: String, expected: String, wireGuard: Bool, openVpn: Bool) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard accountProfilesJson() == expected, value.utf8.count <= 8 * 1024 * 1024,
+        guard accountProfilesJson(wireGuard: wireGuard, openVpn: openVpn) == expected, value.utf8.count <= 8 * 1024 * 1024,
               let payload = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any],
               let rows = payload["profiles"] as? [[String: Any]], rows.count <= 32 else { return false }
         let previous = profileIds()
         let active = defaults.string(forKey: selectedProfileKey)
         var incoming = [String: StoredWireGuardProfile]()
         for row in rows {
-            guard row["protocol"] as? String == "WIREGUARD", let id = row["id"] as? String,
+            guard let kind = row["protocol"] as? String, let id = row["id"] as? String,
                   UUID(uuidString: id)?.uuidString.lowercased() == id, incoming[id] == nil,
                   let name = row["name"] as? String, !name.isEmpty, name.utf8.count <= 256,
                   let config = row["configuration"] as? String, !config.utf8.contains(0),
-                  config.utf8.count <= 1_048_576, config.withCString({ goNuvioValidateProfile($0) }) == 1 else { return false }
-            incoming[id] = StoredWireGuardProfile(name: name, contents: config)
+                  config.utf8.count <= 1_048_576 else { return false }
+            if kind == "OPENVPN", openVpn {
+                if previous.contains(id), let old = readProfile(id: id), old.openVPN == true,
+                   old.name == name, old.portableConfiguration == config {
+                    incoming[id] = old
+                } else {
+                    guard let restored = StoredWireGuardProfile.restoredOpenVPN(name: name, configuration: config)
+                        else { return false }
+                    incoming[id] = restored
+                }
+            } else {
+                guard kind == "WIREGUARD", wireGuard, config.withCString({ goNuvioValidateProfile($0) }) == 1 else { return false }
+                incoming[id] = StoredWireGuardProfile(name: name, contents: config)
+            }
         }
         var selected = payload["selected"] as? String
-        // WireGuard consent never exports, replaces or deselects local OpenVPN credentials.
+        // Preserve profiles and the active selection for any protocol excluded from sync.
         for id in previous {
             guard let profile = readProfile(id: id) else { return false }
-            if profile.openVPN == true {
+            if !(profile.openVPN == true ? openVpn : wireGuard) {
                 guard incoming[id] == nil else { return false }
                 incoming[id] = profile
                 if active == id { selected = id }
@@ -688,9 +742,9 @@ private final class NoRedirectDelegate: NSObject, URLSessionDataDelegate {
 }
 
 final class NuvioIosWireGuardBridge: NSObject, IosWireGuardBridge {
-    func accountProfilesJson() -> String? { IosWireGuardRuntime.shared.accountProfilesJson() }
-    func applyAccountProfiles(value: String, expected: String) -> Bool {
-        IosWireGuardRuntime.shared.applyAccountProfiles(value: value, expected: expected)
+    func accountProfilesJson(wireGuard: Bool, openVpn: Bool) -> String? { IosWireGuardRuntime.shared.accountProfilesJson(wireGuard: wireGuard, openVpn: openVpn) }
+    func applyAccountProfiles(value: String, expected: String, wireGuard: Bool, openVpn: Bool) -> Bool {
+        IosWireGuardRuntime.shared.applyAccountProfiles(value: value, expected: expected, wireGuard: wireGuard, openVpn: openVpn)
     }
     func profilesJson() -> String { IosWireGuardRuntime.shared.profilesJson() }
     func snapshotJson() -> String { IosWireGuardRuntime.shared.snapshotJson() }

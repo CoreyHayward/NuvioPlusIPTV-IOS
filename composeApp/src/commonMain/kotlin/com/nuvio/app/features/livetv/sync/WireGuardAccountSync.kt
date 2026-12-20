@@ -7,8 +7,8 @@ internal object WireGuardAccountSync {
     const val KEY = "vpn_profiles_v1"
     private val store = LiveTvDriveHttp
     private val idPattern = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-    var read: (() -> String?)? = null
-    var applyProfiles: ((String, String) -> Boolean)? = null
+    var read: ((Boolean, Boolean) -> String?)? = null
+    var applyProfiles: ((String, String, Boolean, Boolean) -> Boolean)? = null
 
     fun allowed(): Boolean {
         val probe = buildJsonObject { put(KEY, buildJsonObject { put("t", "str"); put("v", "{}") }) }
@@ -53,8 +53,8 @@ internal object WireGuardAccountSync {
         }
     }
 
-    fun plan(uid: String, remote: JsonElement?): Plan {
-        val expected = checkNotNull(read?.invoke())
+    fun plan(uid: String, remote: JsonElement?, wireGuard: Boolean, openVpn: Boolean): Plan {
+        val expected = checkNotNull(read?.invoke(wireGuard, openVpn))
         val local = Json.parseToJsonElement(expected).jsonObject
         val cloud = remote?.let {
             require(it.jsonObject.string("t") == "str")
@@ -63,15 +63,18 @@ internal object WireGuardAccountSync {
             Json.parseToJsonElement(raw).jsonObject
         }
         val base = store.getString("wg_base_$uid")?.let { Json.parseToJsonElement(it).jsonObject }
+        fun included(row: JsonObject) = if (row.string("protocol") == "OPENVPN") openVpn else wireGuard
         val left = rows(local)
+        require(left.values.all(::included))
         val right = cloud?.let(::rows).orEmpty()
         val merged = linkedMapOf<String, JsonObject>()
         for (id in (left.keys + right.keys).sorted()) {
             val here = left[id]
             val there = right[id]
             val old = base?.get(id)?.jsonPrimitive?.content
+            require(here == null || there == null || here.string("protocol") == there.string("protocol"))
             val row = when {
-                there?.string("protocol") == "OPENVPN" -> {
+                there != null && !included(there) -> {
                     require(here == null)
                     there
                 }
@@ -83,18 +86,18 @@ internal object WireGuardAccountSync {
             if (row != null) merged[id] = row
         }
         require(merged.size <= 32)
-        val wg = merged.filterValues { it.string("protocol") == "WIREGUARD" }
+        val synced = merged.filterValues(::included)
         val localId = local["selected"]?.jsonPrimitive?.contentOrNull
         val remoteId = cloud?.get("selected")?.jsonPrimitive?.contentOrNull
         val oldId = base?.get("selected")?.jsonPrimitive?.contentOrNull
         val selected = when {
-            base != null && localId != oldId && localId in wg -> localId
-            remoteId in wg -> remoteId
-            localId in wg -> localId
-            else -> wg.keys.firstOrNull()
+            base != null && localId != oldId && localId in synced -> localId
+            remoteId in synced -> remoteId
+            localId in synced -> localId
+            else -> synced.keys.firstOrNull()
         }
         val native = buildJsonObject {
-            put("profiles", JsonArray(wg.values.toList()))
+            put("profiles", JsonArray(synced.values.toList()))
             put("selected", selected?.let { JsonPrimitive(it) } ?: JsonNull)
         }
         fun selection(source: JsonObject, id: String?): JsonObject = buildJsonObject {
@@ -102,8 +105,8 @@ internal object WireGuardAccountSync {
             put("selected", id?.let { JsonPrimitive(it) } ?: JsonNull)
             if (id == null) put("scope", "OFF")
         }
-        // An Android OpenVPN selection and per-user policy belong to that platform.
-        val shared = if (remoteId != null && remoteId in merged && remoteId !in wg) remoteId
+        // Preserve the selection for excluded protocols.
+        val shared = if (remoteId != null && remoteId in merged && remoteId !in synced) remoteId
             else if (cloud != null && remoteId == null && localId == oldId) null else selected
         val payload = buildJsonObject {
             selection(cloud ?: local, shared).forEach { (key, value) -> put(key, value) }
@@ -126,7 +129,7 @@ internal object WireGuardAccountSync {
             }
         }
         val next = buildJsonObject {
-            wg.forEach { (id, row) -> put(id, fingerprint(row)) }
+            synced.forEach { (id, row) -> put(id, fingerprint(row)) }
             put("selected", selected?.let { JsonPrimitive(it) } ?: JsonNull)
         }
         return Plan(expected, native.toString(), entry, next.toString())

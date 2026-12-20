@@ -181,6 +181,9 @@ internal object LiveTvCloudSync {
                 if (isIos && store.getString("wg_sync_owner") != authState.userId) {
                     store.putString("wg_sync_owner", null)
                 }
+                if (isIos && store.getString("ovpn_sync_owner") != authState.userId) {
+                    store.putString("ovpn_sync_owner", null)
+                }
                 userId = authState.userId
                 val on = isEnabled(authState.userId)
                 if (switched) _state.value = _state.value.copy(busy = false, prompt = null, message = null)
@@ -373,18 +376,21 @@ internal object LiveTvCloudSync {
 
     fun wireGuardSyncEnabled(): Boolean = userId?.let { store.getString("wg_sync_owner") == it } == true
 
+    fun openVpnSyncEnabled(): Boolean = userId?.let { store.getString("ovpn_sync_owner") == it } == true
+    fun vpnSyncEnabled() = wireGuardSyncEnabled() || openVpnSyncEnabled()
+
     fun wireGuardRemoved(id: String) {
         val uid = userId ?: return
-        if (isEnabled(uid) && wireGuardSyncEnabled() && WireGuardAccountSync.allowed()) {
+        if (isEnabled(uid) && vpnSyncEnabled() && WireGuardAccountSync.allowed()) {
             WireGuardAccountSync.removed(uid, id)
         }
     }
 
-    fun setWireGuardSync(enabled: Boolean) {
+    fun setVpnSync(enabled: Boolean, openVpn: Boolean = false) {
         val uid = userId ?: return
         if (tokenFor(uid) == null || (enabled && (!isEnabled(uid) || !WireGuardAccountSync.allowed()))) return
         store.putString("wg_base_$uid", null)
-        store.putString("wg_sync_owner", uid.takeIf { enabled })
+        store.putString(if (openVpn) "ovpn_sync_owner" else "wg_sync_owner", uid.takeIf { enabled })
         if (enabled) syncNow()
     }
 
@@ -474,8 +480,8 @@ internal object LiveTvCloudSync {
         _state.value = _state.value.copy(busy = true)
         val result = runCatching {
             val message = reconcile(uid)
-            if (isIos && isEnabled(uid) && wireGuardSyncEnabled() && WireGuardAccountSync.allowed()) {
-                syncWireGuard(uid) ?: message
+            if (isIos && isEnabled(uid) && vpnSyncEnabled() && WireGuardAccountSync.allowed()) {
+                syncVpnProfiles(uid) ?: message
             } else message
         }
         if (tokenFor(uid) == null) return
@@ -712,9 +718,11 @@ internal object LiveTvCloudSync {
         return putComplete(uid, baseRevision, if (vpn == null) clean else JsonObject(clean + (WireGuardAccountSync.KEY to vpn)))
     }
 
-    private suspend fun syncWireGuard(uid: String): String? {
-        fun permitted() = uid == userId && tokenFor(uid) != null && isEnabled(uid) &&
-            wireGuardSyncEnabled() && WireGuardAccountSync.allowed()
+    private suspend fun syncVpnProfiles(uid: String): String? {
+        val wg = wireGuardSyncEnabled()
+        val ov = openVpnSyncEnabled()
+        fun permitted() = (wg || ov) && wg == wireGuardSyncEnabled() && ov == openVpnSyncEnabled() &&
+            uid == userId && tokenFor(uid) != null && isEnabled(uid) && WireGuardAccountSync.allowed()
         val vpn = WireGuardAccountSync
         return try {
             repeat(3) {
@@ -723,7 +731,7 @@ internal object LiveTvCloudSync {
                 if (result is Remote.Failed) return failText(result.code)
                 val found = result as? Remote.Found
                 val data = found?.data ?: JsonObject(emptyMap())
-                val plan = vpn.plan(uid, data[vpn.KEY])
+                val plan = vpn.plan(uid, data[vpn.KEY], wg, ov)
                 if (!permitted()) return null
                 val entry = plan.entry
                 if (entry != null && entry != data[vpn.KEY]) {
@@ -735,18 +743,18 @@ internal object LiveTvCloudSync {
                     }
                 }
                 if (!permitted()) return null
-                if (vpn.applyProfiles?.invoke(plan.native, plan.expected) != true) {
-                    return "WireGuard sync paused. Disconnect before applying profile changes and check profile compatibility."
+                if (vpn.applyProfiles?.invoke(plan.native, plan.expected, wg, ov) != true) {
+                    return "VPN sync paused. Disconnect before applying profile changes and check profile compatibility."
                 }
                 vpn.saved(uid, plan.base)
                 return null
             }
-            "WireGuard profiles changed during sync. Try again."
+            "VPN profiles changed during sync. Try again."
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             // Parsing errors can include profile material. Never log their messages.
-            "WireGuard sync failed. Check the saved profiles and unlock this device."
+            "VPN sync failed. Check the saved profiles and unlock this device."
         }
     }
 

@@ -153,10 +153,11 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
     val validationNote = stringResource(Res.string.settings_vpn_validation_note)
     val bridge = remember { IosWireGuardBridgeFactory.create() }
     val cloud by LiveTvCloudSync.state.collectAsState()
+    var openSync by remember { mutableStateOf(LiveTvCloudSync.openVpnSyncEnabled()) }
     var syncEnabled by remember { mutableStateOf(LiveTvCloudSync.wireGuardSyncEnabled()) }
     var syncAllowed by remember { mutableStateOf(false) }
     fun profilesChanged() {
-        if (LiveTvCloudSync.wireGuardSyncEnabled()) LiveTvCloudSync.syncNow()
+        if (LiveTvCloudSync.vpnSyncEnabled()) LiveTvCloudSync.syncNow()
     }
     var snapshot by remember { mutableStateOf(WireGuardSnapshot()) }
     var profiles by remember { mutableStateOf(ProfileRows()) }
@@ -205,6 +206,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                     .getOrDefault(ProfileRows())
                 playerCheckStatus = bridge.playerCheckStatus()
                 syncEnabled = LiveTvCloudSync.wireGuardSyncEnabled()
+                openSync = LiveTvCloudSync.openVpnSyncEnabled()
                 syncAllowed = LiveTvCloudSync.state.value.enabled && WireGuardAccountSync.allowed()
             }
             delay(1_000)
@@ -284,7 +286,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                     OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = importProfile) { Text(importTitle) }
                     pendingOpen?.let { (file, config) ->
                         Text("OpenVPN login for $file", color = MaterialTheme.nuvio.colors.textPrimary)
-                        Text("This profile and login stay in this iPhone’s Keychain.", color = MaterialTheme.nuvio.colors.textMuted)
+                        Text("Saved in Keychain and shared with your account if OpenVPN sync is on.", color = MaterialTheme.nuvio.colors.textMuted)
                         OutlinedTextField(
                             value = username, onValueChange = { username = it }, singleLine = true,
                             label = { Text("Username") }, modifier = Modifier.fillMaxWidth(),
@@ -298,8 +300,10 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                             Button(
                                 enabled = username.isNotBlank() && password.isNotEmpty(),
                                 onClick = {
-                                    importMessage = if (bridge?.importProfile(file, config, username, password) == true)
-                                        importedMessage else importFailedMessage
+                                    importMessage = if (bridge?.importProfile(file, config, username, password) == true) {
+                                        profilesChanged()
+                                        importedMessage
+                                    } else importFailedMessage
                                     clearLogin()
                                 },
                             ) { Text("Save profile") }
@@ -329,18 +333,28 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                 )
 
                 HorizontalDivider()
-                if (syncAllowed || syncEnabled) {
+                if (syncAllowed || syncEnabled || openSync) {
                     SettingsSwitchRow(
                         title = "Sync WireGuard profiles",
                         description = "Share all saved WireGuard profiles, including private keys, with your signed-in Nuvio account and its synced devices. Auto-connect stays on this device.",
                         checked = syncEnabled,
                         isTablet = false,
                         onCheckedChange = {
-                            LiveTvCloudSync.setWireGuardSync(it)
+                            LiveTvCloudSync.setVpnSync(it)
                             syncEnabled = LiveTvCloudSync.wireGuardSyncEnabled()
                         },
                     )
-                    if (syncEnabled && syncAllowed) {
+                    SettingsSwitchRow(
+                        title = "Sync OpenVPN profiles",
+                        description = "Send all OpenVPN profiles, private keys, usernames and passwords to your Nuvio account and synced devices. Turning this off leaves existing copies in place.",
+                        checked = openSync,
+                        isTablet = false,
+                        onCheckedChange = {
+                            LiveTvCloudSync.setVpnSync(it, openVpn = true)
+                            openSync = LiveTvCloudSync.openVpnSyncEnabled()
+                        },
+                    )
+                    if ((syncEnabled || openSync) && syncAllowed) {
                         OutlinedButton(
                             modifier = Modifier.fillMaxWidth(),
                             enabled = !cloud.busy,
@@ -350,7 +364,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                     }
                 }
                 if (!syncAllowed) {
-                    Text("To sync WireGuard profiles, enable Live TV Setup Sync and include VPN profiles in what syncs.",
+                    Text("To sync VPN profiles, enable Live TV Setup Sync and include VPN profiles in what syncs.",
                         color = MaterialTheme.nuvio.colors.textMuted)
                 }
                 HorizontalDivider()
