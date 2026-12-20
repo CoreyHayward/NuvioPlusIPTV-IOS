@@ -342,6 +342,7 @@ Nuvio + IPTV is free. If it's made your phone or TV better and you'd like to say
 ## 🙏 Credits
 
 - **[Nuvio Mobile](https://github.com/NuvioMedia/NuvioMobile)** by the NuvioMedia team: this app is built on their work.
+- **[Nuvio One](https://github.com/zoga2o3-ops/Nuvio-One) and [Nuvio One M](https://github.com/zoga2o3-ops/Nuvio-One-M)** by zoga2o3-ops and contributors provided the foundation for Music and NuTube on Android. The touch screens and playback controls come from Nuvio One M. Thanks also to [BitChord](https://github.com/kushagrasinghx/BitChord) for the original Music work. See the [media credits](mobile-media/MEDIA_CREDITS.md) for source revisions and licenses.
 - **[Erik Kaashoek and the Comskip contributors](https://github.com/erikkaashoek/Comskip)** develop the detector used for finding commercials in recordings. The detector uses [Argtable3](https://github.com/argtable/argtable3) and the [FFmpeg](https://ffmpeg.org/) libraries shipped with Nuvio's player.
 - **🙌 [ghbarker](https://github.com/ghbarker): a huge thank you.** He built the **built-in VPN** (WireGuard and OpenVPN playback protection), **Multiview** and **Stalker / Ministra portals**, and contributed them to this project. His [port of Nuvio Mobile with IPTV](https://github.com/ghbarker/NuvioMobile-IPTV) is also what this app is built on, with his permission.
 - **[Nuvio Arc](https://github.com/Ysosrs123)** by Ysosrs123: thanks for the ideas behind best-quality source sorting and auto-play and fast seek thumbnails.

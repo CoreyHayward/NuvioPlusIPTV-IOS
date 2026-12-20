@@ -27,7 +27,10 @@ internal suspend fun clearLinkedMedia(app: Context, id: Int) = MobileMedia.forge
 
 @Composable
 internal fun LinkedLifecycle(app: Context, profile: Int, enabled: Boolean, background: Boolean) {
-    SideEffect { MobileMedia.beforeMusic = MusicPlayback::pause }
+    SideEffect {
+        MobileMedia.beforeMusic = MusicPlayback::pause
+        MobileMedia.report = com.nuvio.app.features.livetv.model.LiveTvLoadReport::add
+    }
     LaunchedEffect(app, profile, enabled) { MobileMedia.checkProfile(app, profile, enabled) }
     androidx.lifecycle.compose.LifecycleEventEffect(androidx.lifecycle.Lifecycle.Event.ON_STOP) {
         if (!background) pauseOnlineMusic()

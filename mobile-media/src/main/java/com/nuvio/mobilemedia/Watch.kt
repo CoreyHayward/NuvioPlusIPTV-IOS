@@ -44,18 +44,35 @@ import kotlin.math.pow
 @Composable
 internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePlayerViewModel,
                    switch: (YtPlayable) -> Unit, download: Download, save: SaveClip, close: () -> Unit) = key(video) {
+    WatchItem(video, feed, details, switch, download, save, close)
+}
+
+@androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
+@Composable
+private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePlayerViewModel,
+                      switch: (YtPlayable) -> Unit, download: Download, save: SaveClip, close: () -> Unit) {
     val context = LocalContext.current
     val lifecycle = LocalLifecycleOwner.current.lifecycle
+    val view = androidx.compose.ui.platform.LocalView.current
     val state by details.state.collectAsState()
     val chat by details.chat.collectAsState()
     val upNext by feed.upNext.collectAsState()
     val prompt by SponsorBlockUi.label.collectAsState()
     var captionLanguage by remember { mutableStateOf<String?>(null) }
     var full by remember { mutableStateOf(false) }
-    var error by remember { mutableStateOf(false) }
+    val short = video.isShorts && !video.isLive
+    val scope = rememberCoroutineScope()
+    val recovery = remember { HttpStreamRecovery("NuTube") }
+    var refreshing by remember { mutableStateOf(false) }
+    var error by remember { mutableStateOf<String?>(null) }
     var page by remember { mutableStateOf("Details") }
     var waiting by remember { mutableStateOf(false) }
     var active by remember { mutableStateOf(true) }
+    var showPanel by remember { mutableStateOf(false) }
+    var looping by remember { mutableStateOf(false) }
+    var controls by remember { mutableStateOf(true) }
+    var remaining by remember { mutableLongStateOf(0L) }
+    val autoplay = !short && !video.isLive && YouTubeSettings.autoplayNext(context)
     val player = remember {
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
@@ -63,7 +80,7 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
     }
     val sponsor = remember { if (video.isLive) null else SponsorBlockSession(context, video.videoId) }
     fun record() {
-        if (!video.isLive && player.duration > 0) YouTubeProgress.record(
+        if (!short && !video.isLive && player.duration > 0) YouTubeProgress.record(
             context, video.videoId, player.currentPosition, player.duration, video.title, state.info?.author, video.poster)
     }
     fun playNext(playable: YtPlayable) {
@@ -73,9 +90,20 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
     fun advance(previous: Boolean) {
         if (waiting) return
         waiting = true
-        val none = { waiting = false }
-        if (previous) feed.playPrevious(video.videoId, ::playNext, none)
-        else feed.playNext(video.videoId, ::playNext, none)
+        val none = {
+            waiting = false
+            if (active && short) {
+                val message = if (previous) "No previous Short" else "Couldn’t load another Short"
+                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
+            }
+        }
+        if (previous) feed.playPrevious(video.videoId, ::playNext, none, shortsOnly = short)
+        else feed.playNext(video.videoId, ::playNext, none, shortsOnly = short)
+    }
+    fun toggleLoop() {
+        looping = !looping
+        player.repeatMode = if (looping) Player.REPEAT_MODE_ONE else Player.REPEAT_MODE_OFF
+        if (looping) remaining = 0L
     }
     DisposableEffect(player) {
         val observer = LifecycleEventObserver { _, e ->
@@ -89,20 +117,34 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
                     else (0 until group.length).firstOrNull(group::isTrackSelected)?.let { group.getTrackFormat(it).language }
                 }?.takeIf { YouTubeMpdServer.hasTranslatedTrack(video.videoId, it) }
             }
-            override fun onPlayerError(e: PlaybackException) { error = true }
+            override fun onPlayerError(e: PlaybackException) {
+                val failed = {
+                    refreshing = false
+                    error = e.mediaHttpStatus()?.let { "HTTP $it" } ?: e.errorCodeName
+                }
+                refreshing = recovery.recoverVideo(
+                    scope, e, player, video, feed, current = { active },
+                    onPrepared = { refreshing = false }, failed = failed
+                )
+                if (!refreshing) failed()
+            }
             override fun onPlaybackStateChanged(playbackState: Int) {
                 if (playbackState == Player.STATE_ENDED) {
                     record()
-                    if (YouTubeSettings.autoplayNext(context)) advance(false)
+                    if (autoplay && !looping) advance(false)
                 }
             }
             override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
                 if (!video.isLive) YouTubeSettings.setPlaybackSpeed(context, playbackParameters.speed)
             }
         }
+        val order = YouTubeSettings.codecMimeOrder(context)
+        val report = VideoPlaybackReport(YouTubeSettings.codecPreference(context), order.firstOrNull().orEmpty(), view.display)
+        player.addAnalyticsListener(report)
+        player.setVideoFrameMetadataListener(report)
         val max = YouTubeSettings.effectivePreferredHeight(context)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
-            .setPreferredVideoMimeTypes(*YouTubeSettings.codecMimeOrder(context).toTypedArray())
+            .setPreferredVideoMimeTypes(*order.toTypedArray())
             .apply { if (max > 0) setMaxVideoSize(Int.MAX_VALUE, max) }
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context)).build()
         player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
@@ -110,17 +152,22 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         player.addListener(listener)
         val item = MediaItem.Builder().setUri(video.url)
         if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
-        if (video.isLive) player.setMediaItem(item.build())
+        if (short) player.repeatMode = Player.REPEAT_MODE_ONE
+        if (video.isLive || short) player.setMediaItem(item.build())
         else player.setMediaItem(item.build(), YouTubeProgress.resumeMs(context, video.videoId))
-        player.prepare()
+        if (!short) player.prepare()
         player.play()
         details.load(video.videoId)
-        feed.prepareNext(video.videoId)
         onDispose {
             active = false
+            recovery.cancel()
+            feed.clearNext()
             record()
             lifecycle.removeObserver(observer)
             player.removeListener(listener)
+            player.clearVideoFrameMetadataListener(report)
+            player.removeAnalyticsListener(report)
+            report.finish()
             details.stopChat()
             SponsorBlockUi.clear()
             player.release()
@@ -131,12 +178,32 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         while (true) {
             delay(400)
             if (player.isPlaying) {
+                if (autoplay && player.repeatMode == Player.REPEAT_MODE_OFF) {
+                    remaining = autoplayRemaining(player.duration, player.currentPosition)
+                    if (remaining > 0L) feed.prepareNext(video.videoId)
+                } else remaining = 0L
                 sponsor?.onPosition(player.currentPosition) { player.seekTo(it) }
                 if (++tick % 25 == 0) record()
             }
         }
     }
     BackHandler { close() }
+    @Composable fun BoxScope.playbackStatus() {
+        if (refreshing || waiting) CircularProgressIndicator(Modifier.align(Alignment.Center))
+        error?.let { message ->
+            Button({ player.prepare(); player.play(); error = null }, Modifier.align(Alignment.Center)) {
+                Text("$message · Retry")
+            }
+        }
+    }
+    if (short) {
+        LaunchedEffect(video.videoId) { feed.prepareNext(video.videoId, shortsOnly = true) }
+        ShortsScreen(video, player, details, feed, ::advance, save, download, close) {
+            playbackStatus()
+            prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterStart)) { Text("Skip $it") } }
+        }
+        return
+    }
     // Double-tap the left or right side of the video to go back or forward 10 seconds, like YouTube.
     var skipped by remember { mutableIntStateOf(0) }
     var skipTap by remember { mutableIntStateOf(0) }
@@ -155,20 +222,25 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
         skipTap++
     }
     @Composable fun surface(mod: Modifier) {
+        val scrub = remember { SeekScrub() }
         Box(mod) {
             AndroidView(factory = { PlayerView(it).apply {
+                if (!video.isLive) scrub.attach(this)
                 setShowSubtitleButton(true)
+                setControllerVisibilityListener(PlayerView.ControllerVisibilityListener {
+                    controls = it == android.view.View.VISIBLE
+                })
                 setShowBuffering(PlayerView.SHOW_BUFFERING_WHEN_PLAYING)
                 setFullscreenButtonClickListener { full = !full }
-                val view = this
+                val surfaceView = this
                 val taps = android.view.GestureDetector(it, object : android.view.GestureDetector.SimpleOnGestureListener() {
                     override fun onDown(e: android.view.MotionEvent) = true
-                    override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean { view.performClick(); return true }
+                    override fun onSingleTapConfirmed(e: android.view.MotionEvent): Boolean { surfaceView.performClick(); return true }
                     override fun onDoubleTap(e: android.view.MotionEvent): Boolean {
                         when {
-                            e.x < view.width * 0.4f -> skip(false)
-                            e.x > view.width * 0.6f -> skip(true)
-                            else -> view.performClick()
+                            e.x < surfaceView.width * 0.4f -> skip(false)
+                            e.x > surfaceView.width * 0.6f -> skip(true)
+                            else -> surfaceView.performClick()
                         }
                         return true
                     }
@@ -176,29 +248,54 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
                 setOnTouchListener { _, event -> taps.onTouchEvent(event) }
                 this.player = player
             } }, modifier = Modifier.fillMaxSize(), update = { it.setFullscreenButtonState(full) },
-                onRelease = { it.player = null })
+                onRelease = { scrub.detach(); it.player = null })
+            if (!video.isLive) SeekThumbnail(video.videoId, scrub.positionMs)
             if (skipped != 0) Text(if (skipped > 0) "+${skipped}s ▶▶" else "◀◀ ${skipped}s", color = Color.White,
                 modifier = Modifier.align(if (skipped > 0) Alignment.CenterEnd else Alignment.CenterStart).padding(24.dp)
                     .background(Color.Black.copy(alpha = .55f), androidx.compose.foundation.shape.RoundedCornerShape(50))
                     .padding(horizontal = 14.dp, vertical = 8.dp))
+            if (!waiting && !controls) NextVideoCard(upNext, remaining) { advance(false) }
+            if (controls && full) {
+                Row(
+                    Modifier.align(Alignment.TopStart).statusBarsPadding()
+                        .horizontalScroll(rememberScrollState()).padding(8.dp),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Choice("NuTube") { showPanel = true }
+                    Choice("Previous") { advance(true) }
+                    Choice("Next") { advance(false) }
+                    Choice("Repeat", looping) { toggleLoop() }
+                    if (state.info?.liveChatKey != null) Choice("Live chat", page == "Live chat") {
+                        if (page == "Live chat") {
+                            details.stopChat()
+                            page = "Details"
+                        } else {
+                            details.startChat()
+                            page = "Live chat"
+                        }
+                    }
+                }
+            }
             TranslatedLines(player, video.videoId, captionLanguage)
             if (full && page == "Live chat") LiveChatOverlay(chat)
             prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterEnd)) { Text("Skip $it") } }
-            if (error) Button({ player.prepare(); player.play(); error = false }, Modifier.align(Alignment.Center)) { Text("Retry") }
+            playbackStatus()
         }
     }
-    if (full) Dialog({ full = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
+    if (full) Dialog({ if (showPanel) showPanel = false else full = false }, properties = DialogProperties(usePlatformDefaultWidth = false, decorFitsSystemWindows = false)) {
         FullScreenWindow()
         surface(Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Color.Black))
+        if (showPanel) YouTubePlayerPanel(video.videoId, details, player) { showPanel = false }
     } else surface(Modifier.fillMaxWidth().heightIn(
         max = (LocalConfiguration.current.screenHeightDp.dp * 0.32f).coerceAtMost(245.dp)
     ).aspectRatio(16f / 9))
     Strip {
         Choice("Close video") { close() }
         Choice("Full screen") { full = true }
+        Choice("More & quality") { showPanel = true }
         Choice("Previous") { advance(true) }
         Choice("Next") { advance(false) }
-        Choice("Repeat") { player.repeatMode = if (player.repeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_OFF else Player.REPEAT_MODE_ONE }
+        Choice("Repeat", looping) { toggleLoop() }
     }
     val info = state.info
     Strip {
@@ -265,6 +362,10 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
             }
             "Live chat" -> items(chat.asReversed()) { line -> ChatMessage(line) }
         }
+    }
+    if (!full && showPanel) Dialog({ showPanel = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false)) {
+        YouTubePlayerPanel(video.videoId, details, player) { showPanel = false }
     }
 }
 

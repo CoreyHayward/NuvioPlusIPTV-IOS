@@ -18,6 +18,7 @@ import androidx.media3.common.MediaItem
 import androidx.media3.common.MediaMetadata
 import androidx.media3.common.PlaybackException
 import androidx.media3.common.Player
+import androidx.media3.common.Tracks
 import androidx.media3.common.util.UnstableApi
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DefaultDataSource
@@ -33,6 +34,8 @@ import com.music.bitchord.data.model.artworkAt
 import com.music.bitchord.data.model.durationMillis
 import com.music.bitchord.data.YtMusicRepository
 import com.nuvio.mobilemedia.R
+import com.nuvio.mobilemedia.youtube.HttpStreamRecovery
+import com.nuvio.mobilemedia.youtube.mediaHttpStatus
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
@@ -70,6 +73,10 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         val isBuffering: Boolean = false,
         /** Where the current stream came from: YouTube, an addon name, WebDAV, Navidrome, a download. */
         val playbackSource: String? = null,
+        val audioCodec: String? = null,
+        val audioSampleRateHz: Int? = null,
+        val audioChannelCount: Int? = null,
+        val audioBitrate: Int? = null,
         val positionMs: Long = 0L,
         val durationMs: Long = 0L,
         val repeatMode: RepeatMode = RepeatMode.OFF,
@@ -96,6 +103,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     private var trackSelector: DefaultTrackSelector? = null
     private var audioSessionId: Int = C.AUDIO_SESSION_ID_UNSET
     private var resolutionJob: Job? = null
+    private var recovery = HttpStreamRecovery("Music")
+    private var onlineTrack: ResolvedMusicStream? = null
     private var prefetchJob: Job? = null
     private var videoJob: Job? = null
     private var tickerJob: Job? = null
@@ -252,6 +261,12 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         val p = player ?: return
         when {
             p.isPlaying -> p.pause()
+            p.playerError != null && _state.value.isBuffering -> pause()
+            p.playerError != null -> {
+                resumeVideoId = _state.value.song?.videoId
+                resumePositionMs = p.currentPosition.coerceAtLeast(0L)
+                playCurrent()
+            }
             p.playbackState == Player.STATE_ENDED || p.mediaItemCount == 0 -> playCurrent()
             else -> { com.nuvio.mobilemedia.MobileMedia.beforeMusic(); p.play() }
         }
@@ -263,6 +278,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
      * the stream comes back.
      */
     fun pause() {
+        recovery.cancel()
         resolutionJob?.cancel()
         prefetchJob?.cancel()
         fadeJob?.cancel()
@@ -367,6 +383,26 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         resumePositionMs = target
         startPaused = !play
         playCurrent()
+    }
+
+    /** Select a video queue entry without also resolving its audio stream (Nuvio One M). */
+    internal fun selectPaused(index: Int) {
+        val song = _state.value.queue.getOrNull(index) ?: return
+        pause()
+        videoJob?.cancel()
+        resolvedVideoSong = null
+        videoPreparedFor = null
+        // A return to audio must not seek in the previous track.
+        player?.clearMediaItems()
+        _state.update {
+            it.copy(
+                index = index, song = song, positionMs = 0L, durationMs = song.durationMillis(),
+                error = null, videoAvailable = false, videoLoading = false, videoSong = null,
+                playbackSource = null, audioCodec = null, audioSampleRateHz = null,
+                audioChannelCount = null, audioBitrate = null
+            )
+        }
+        persistQueue()
     }
 
     /** Maps a moment in [videoId] back to the current audio track for a seamless switch. */
@@ -595,6 +631,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     fun stop() {
+        recovery.cancel()
+        onlineTrack = null
         resolutionJob?.cancel()
         prefetchJob?.cancel()
         videoJob?.cancel()
@@ -609,6 +647,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     fun release() {
+        recovery.cancel()
+        onlineTrack = null
         persistQueue()
         resolutionJob?.cancel()
         prefetchJob?.cancel()
@@ -630,6 +670,9 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     // ---- playback ----
 
     private fun playCurrent() {
+        recovery.cancel()
+        onlineTrack = null
+        recovery = HttpStreamRecovery("Music")
         val song = _state.value.queue.getOrNull(_state.value.index) ?: return
         val p = player ?: return
         val paused = startPaused
@@ -652,6 +695,10 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             _state.update {
                 it.copy(
                     song = song,
+                    audioCodec = null,
+                    audioSampleRateHz = null,
+                    audioChannelCount = null,
+                    audioBitrate = null,
                     isBuffering = true,
                     isPlaying = false,
                     playbackSource = sourceLabel(song),
@@ -705,6 +752,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             val result = resolveTrackStream(song)
             result.fold(
                 onSuccess = { stream ->
+                    onlineTrack = stream.takeIf { it.refreshable }
                     currentHeaders = stream.headers
                     appContext?.let { MusicPlaybackService.start(it) }
                     p.setMediaItem(song.toMediaItem(stream.url, stream.mimeType))
@@ -877,6 +925,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
     }
 
     private val playerListener = object : Player.Listener {
+        override fun onTracksChanged(tracks: Tracks) = updateSignalPath(tracks)
+
         override fun onPlaybackStateChanged(playbackState: Int) {
             when (playbackState) {
                 Player.STATE_BUFFERING -> _state.update { it.copy(isBuffering = true) }
@@ -902,12 +952,42 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         }
 
         override fun onPlayerError(error: PlaybackException) {
+            val p = player ?: return
+            val song = _state.value.song
+            val stream = onlineTrack
+            if (song != null && stream != null && p.currentMediaItem?.mediaId == song.videoId &&
+                stream.videoId == song.videoId && p.playWhenReady
+            ) {
+                if (recovery.attempt(
+                    scope, error, p.currentPosition, eligible = true,
+                    refresh = { library.musicStreamResolver.refreshPlayback(stream) },
+                    current = { player === p && onlineTrack === stream && _state.value.song?.videoId == song.videoId },
+                    resume = { fresh, position ->
+                        currentHeaders = fresh.headers
+                        p.setMediaItem(song.toMediaItem(fresh.url, fresh.mimeType), position)
+                        p.prepare()
+                        onlineTrack = fresh
+                    },
+                    failed = { showPlaybackError(error) }
+                )) {
+                    _state.update { it.copy(isPlaying = false, isBuffering = true, error = null) }
+                    return
+                }
+            } else {
+                error.mediaHttpStatus()?.let {
+                    com.nuvio.mobilemedia.MobileMedia.report("Music: HTTP $it at ${p.currentPosition}ms, no automatic refresh")
+                }
+            }
+            showPlaybackError(error)
+        }
+
+        private fun showPlaybackError(error: PlaybackException) {
             _state.update {
                 it.copy(
                     isPlaying = false,
                     isBuffering = false,
-                    error = appContext?.getString(R.string.music_player_playback_failed, error.errorCodeName)
-                        ?: "Playback failed: ${error.errorCodeName}"
+                    error = appContext?.getString(R.string.music_player_playback_failed, error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName)
+                        ?: "Playback failed: ${error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName}"
                 )
             }
         }
@@ -999,6 +1079,32 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 }
                 else -> super.onMediaButtonEvent(session, controller, intent)
             }
+        }
+    }
+
+    // Signal path for the mobile Now Playing panel, adapted from Nuvio One M 4039fe24.
+    fun refreshSignalPath() {
+        player?.currentTracks?.let(::updateSignalPath)
+    }
+
+    private fun updateSignalPath(tracks: Tracks) {
+        val format = tracks.groups
+            .asSequence()
+            .filter { it.type == C.TRACK_TYPE_AUDIO && it.isSelected }
+            .flatMap { group ->
+                (0 until group.length).asSequence()
+                    .filter(group::isTrackSelected)
+                    .map(group::getTrackFormat)
+            }
+            .firstOrNull()
+        _state.update {
+            it.copy(
+                audioCodec = format?.codecs?.substringBefore(',')?.takeIf(String::isNotBlank)
+                    ?: format?.sampleMimeType?.substringAfter('/')?.takeIf(String::isNotBlank),
+                audioSampleRateHz = format?.sampleRate?.takeIf { rate -> rate > 0 },
+                audioChannelCount = format?.channelCount?.takeIf { channels -> channels > 0 },
+                audioBitrate = format?.bitrate?.takeIf { bitrate -> bitrate > 0 },
+            )
         }
     }
 

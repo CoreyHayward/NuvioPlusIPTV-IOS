@@ -1,6 +1,18 @@
 # Android Full media credits
 
-Mobile adaptations by ghbarker from [Nuvio + IPTV TV](https://github.com/homelessbrian/NuvioPlusIPTV/tree/7e76e57bbfda0ccaa62f39b1bbec2fdd45ff986b).
+The Music screens and video controls, NuTube phone and tablet feeds, preview cards,
+player panel, quality selection and Up Next card are adapted from
+[Nuvio One M](https://github.com/zoga2o3-ops/Nuvio-One-M/tree/4039fe24c906c83bc09fa373faa83ec85e3092c9/composeApp/src/androidMain/kotlin/com/nuvio/app)
+by zoga2o3-ops and contributors (GPL-3.0). This includes the associated strings and
+music video layout. Thanks also to BitChord for the original Music work.
+ghbarker adapted these screens to the Nuvio + IPTV Mobile profile, account,
+download and playback services.
+
+The touch Shorts player and seek previews use the Mobile interface. The queue,
+HTTP stream recovery and playback diagnostics adapt work from
+[Nuvio + IPTV TV](https://github.com/homelessbrian/NuvioPlusIPTV/tree/e45e7d3a77f324f1f1a8866550bee1e688d49adc).
+
+Earlier Mobile adaptations by ghbarker from [Nuvio + IPTV TV](https://github.com/homelessbrian/NuvioPlusIPTV/tree/7e76e57bbfda0ccaa62f39b1bbec2fdd45ff986b).
 The controller, storage and network sources in this module come from optional-videos, music-tv and the TV core at this revision. Mobile changes include Android library boundaries, touch presentation, player and profile lifecycle, build configuration and service integration. The TV credits follow.
 
 # Optional TV media features

@@ -41,6 +41,8 @@ internal class PanelOwner : ViewModelStoreOwner {
 internal data class MusicOwner(val id: Int, val key: Any = Any())
 
 object MobileMedia {
+    /** Fixed playback stage, HTTP code and timing only. Never include URLs or account data. */
+    @Volatile var report: (String) -> Unit = {}
     var beforeMusic: () -> Unit = {}
     private var music: MusicOwner? = null
     private val switching = Mutex()
@@ -191,7 +193,9 @@ object MobileMedia {
                 val accounts = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
                 LaunchedEffect(accounts) { accounts.refresh() }
                 if (video) Videos(owner, accounts, download, save, resume, ui)
-                else Music(owner, accounts, ui)
+                else CompositionLocalProvider(androidx.lifecycle.viewmodel.compose.LocalViewModelStoreOwner provides owner) {
+                    Music(owner, accounts, ui)
+                }
             }
         }
     }

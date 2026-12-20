@@ -4,6 +4,8 @@ The Full distribution includes the Android media library. The Play Store and iOS
 
 ## Building
 
+The touch screens are adapted locally from Nuvio One M. See [MEDIA_CREDITS.md](MEDIA_CREDITS.md) for the source revisions. The shared service engine stays on the account-compatible revision below. The phone app owns its account and profile lifecycle, settings, saved items and download services.
+
 Use the repository's regular Android Full build. The first configuration fetches only MediaServiceCore from the pinned Nuvio One revision. For an offline source checkout pass `-PnuvioOneDir=/path/to/Nuvio-One` with Git HEAD at `54951ad0aca957299fea1d38f13b76e08097ff60`. The checkout must contain the five MediaServiceCore components, including j2v8. Engine build scripts here adapt those modules to Android Gradle Plugin 9 and built-in Kotlin. Never edit a developer-supplied checkout during configuration or compilation.
 
 ## Using the features

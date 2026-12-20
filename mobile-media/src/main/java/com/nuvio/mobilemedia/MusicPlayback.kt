@@ -8,87 +8,25 @@
 
 package com.nuvio.mobilemedia
 
-import android.content.Context
-import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.*
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
-import androidx.compose.ui.Alignment
-import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.*
-import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.compose.AsyncImage
 import com.nuvio.mobilemedia.music.*
 import com.nuvio.mobilemedia.youtube.*
 import kotlinx.coroutines.*
 
 import com.music.bitchord.data.model.Song
-import androidx.compose.ui.viewinterop.AndroidView
-import androidx.lifecycle.compose.LifecycleEventEffect
-import androidx.media3.common.AudioAttributes
-import androidx.media3.common.MediaItem
-import androidx.media3.exoplayer.ExoPlayer
-import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
-import androidx.media3.ui.PlayerView
 
 @androidx.annotation.OptIn(androidx.media3.common.util.UnstableApi::class)
 @Composable
-internal fun Queue(owner: PanelOwner, state: MusicPlayerStore.State, select: (Song) -> Unit, lyrics: () -> Unit) {
-    val app = LocalContext.current.applicationContext
+internal fun Queue(state: MusicPlayerStore.State, select: (Song) -> Unit) {
     val player = MusicPlayer
-    DisposableEffect(player) {
-        player.setFastProgress(true)
-        onDispose { player.setFastProgress(false) }
-    }
     val current = state.song
-    var showVideo by remember(current?.videoId) { mutableStateOf(false) }
-    val clip = state.videoSong
-    LaunchedEffect(current?.videoId) { if (current != null) player.prepareVideoForCurrentTrack() }
-    if (showVideo && clip != null) {
-        val resolver = viewModel<YouTubeViewModel>(viewModelStoreOwner = owner) { YouTubeViewModel(app, loadHome = false) }
-        var video by remember(clip) { mutableStateOf<YtPlayable?>(null) }
-        var failed by remember(clip) { mutableStateOf(false) }
-        LaunchedEffect(clip) {
-            video = resolver.previewVideo(videoCard(clip.videoId, clip.title, clip.artist, clip.thumbnailUrl))
-            failed = video == null
-        }
-        BackHandler { showVideo = false }
-        Choice("Return to audio") { showVideo = false }
-        val playable = video
-        if (failed) Text("Music video unavailable.")
-        else if (playable == null) LinearProgressIndicator()
-        else {
-            val exo = remember(playable) {
-                ExoPlayer.Builder(app).setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(playable.headers)))
-                    .setAudioAttributes(AudioAttributes.DEFAULT, true).build()
-            }
-            val active = androidx.lifecycle.compose.LocalLifecycleOwner.current.lifecycle
-            LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) { exo.pause() }
-            DisposableEffect(exo) {
-                val start = player.videoStartPositionMs()
-                player.pauseForVideo()
-                exo.setMediaItem(MediaItem.fromUri(playable.url), start)
-                exo.prepare()
-                exo.play()
-                onDispose {
-                    val play = exo.isPlaying && active.currentState.isAtLeast(Lifecycle.State.RESUMED)
-                    val position = exo.currentPosition
-                    exo.release()
-                    if (MusicRuntime.current?.musicPlayer === player && player.state.value.song?.videoId == current?.videoId) {
-                        player.seekTo(player.audioPositionForVideo(clip.videoId, position))
-                        if (play && !showVideo && !player.isPlayingNow) player.toggle()
-                    }
-                }
-            }
-            AndroidView({ PlayerView(it).apply { this.player = exo; setShowSubtitleButton(true) } }, Modifier.fillMaxSize())
-        }
-        return
-    }
     LazyColumn {
         item {
             if (current == null) Text("Choose a track to start a queue.")
@@ -99,8 +37,6 @@ internal fun Queue(owner: PanelOwner, state: MusicPlayerStore.State, select: (So
                 if (state.durationMs > 0) Slider(state.positionMs.toFloat().coerceIn(0f, state.durationMs.toFloat()),
                     { player.seekTo(it.toLong()) }, valueRange = 0f..state.durationMs.toFloat())
                 Strip {
-                    Choice("Lyrics", action = lyrics)
-                    if (clip != null) Choice("Music video") { showVideo = true }
                     Choice("Shuffle", state.shuffle) { player.setShuffle(!state.shuffle) }
                     Choice("Repeat ${state.repeatMode}") { player.cycleRepeat() }
                     Choice("Save queue") { MusicLibrary.importPlaylist(current.title, state.queue) }
@@ -120,33 +56,6 @@ internal fun Queue(owner: PanelOwner, state: MusicPlayerStore.State, select: (So
             Entry(song.title, detail.joinToString(" · "), song.thumbnailUrl, { select(song) }) { player.jumpTo(i) }
             if (i > state.index) Choice("Remove") {
                 if (player.removeUpcoming(song.videoId)) MusicPartyManager.forgetAddition(song.videoId)
-            }
-        }
-    }
-}
-
-@Composable
-internal fun Lyrics(owner: PanelOwner, state: MusicPlayerStore.State) {
-    val vm = viewModel<MusicLyricsViewModel>(viewModelStoreOwner = owner) { MusicLyricsViewModel() }
-    val value by vm.state.collectAsState()
-    LaunchedEffect(state.song?.videoId) { vm.load(state.song) }
-    when (val result = value) {
-        MusicLyricsViewModel.State.Idle -> Text("Choose a track to see lyrics.")
-        MusicLyricsViewModel.State.Loading -> LinearProgressIndicator()
-        is MusicLyricsViewModel.State.Unavailable -> Text(result.message)
-        is MusicLyricsViewModel.State.Ready -> {
-            val list = rememberLazyListState()
-            val lines = result.lyrics.lines
-            val index = if (result.lyrics.hasTiming) lines.indexOfLast { it.timeMs <= state.positionMs } else -1
-            LaunchedEffect(index) { if (index >= 0 && !list.isScrollInProgress) list.animateScrollToItem((index - 2).coerceAtLeast(0)) }
-            LazyColumn(state = list) {
-                itemsIndexed(lines) { i, line ->
-                    Text(line.text, Modifier.fillMaxWidth().clickable(enabled = result.lyrics.hasTiming) {
-                        MusicPlayer.seekTo(line.timeMs)
-                    }.padding(vertical = 8.dp), style = MaterialTheme.typography.titleLarge,
-                        color = if (i == index) MaterialTheme.colorScheme.primary else LocalContentColor.current)
-                }
-                item { Text(result.lyrics.source) }
             }
         }
     }
