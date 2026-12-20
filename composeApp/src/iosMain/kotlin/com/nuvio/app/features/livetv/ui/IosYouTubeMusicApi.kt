@@ -184,7 +184,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         var response = request(endpoint, payload)
         val seenTokens = mutableSetOf<String>()
         repeat(MAX_PAGES) { pageIndex ->
-            parseTracks(response).forEach { rows.putIfAbsent(it.id, it) }
+            parseTracks(response).forEach { if (it.id !in rows) rows[it.id] = it }
             if (pageIndex == MAX_PAGES - 1) return rows.values.toList()
             val token = continuationToken(response)?.takeIf(seenTokens::add) ?: return rows.values.toList()
             response = request("browse", buildJsonObject { put("continuation", token) }, continuationQuery(token))
@@ -197,7 +197,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         var response = request("browse", payload)
         val seenTokens = mutableSetOf<String>()
         repeat(MAX_PAGES) { pageIndex ->
-            parsePlaylists(response).forEach { rows.putIfAbsent(it.id, it) }
+            parsePlaylists(response).forEach { if (it.id !in rows) rows[it.id] = it }
             if (pageIndex == MAX_PAGES - 1) return rows.values.toList()
             val token = continuationToken(response)?.takeIf(seenTokens::add) ?: return rows.values.toList()
             response = request("browse", buildJsonObject { put("continuation", token) }, continuationQuery(token))

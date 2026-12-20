@@ -147,7 +147,7 @@ internal fun IosYouTubeAccountsDialog(
                             val url = requireNotNull(NSURL.URLWithString(activationLink ?: "https://www.youtube.com/activate"))
                             // Keep the device-code poll alive and prevent YouTube's universal link
                             // from handing the activation page to the YouTube app.
-                            presenter.presentViewController(SFSafariViewController(URL = url), true, null)
+                            presenter.presentViewController(SFSafariViewController(uRL = url), true, null)
                         }
                             .onFailure { error = it.message ?: "Could not open the activation page." }
                     }) { Text("Open activation page") }

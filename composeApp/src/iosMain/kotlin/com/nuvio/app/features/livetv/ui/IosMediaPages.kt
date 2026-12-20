@@ -1814,9 +1814,15 @@ private fun copyImportedAudio(url: NSURL): IosMusicTrack {
         val destination = "$folder/${Random.nextLong().toULong().toString(16)}-$safeName"
         check(NSFileManager.defaultManager.copyItemAtPath(source, destination, null)) { "Could not copy the audio file." }
         val localUrl = NSURL.fileURLWithPath(destination).absoluteString ?: "file://$destination"
-        val metadata = AVURLAsset(URL = NSURL.fileURLWithPath(destination), options = null).commonMetadata
+        val metadata = runCatching {
+            AVURLAsset(uRL = NSURL.fileURLWithPath(destination), options = null)
+                .valueForKey("commonMetadata") as? List<*>
+        }.getOrNull().orEmpty()
         fun metadataValue(key: String): String? = metadata.firstNotNullOfOrNull { item ->
-            item.stringValue?.trim()?.takeIf { item.commonKey == key && it.isNotEmpty() }
+            val metadataItem = item as? NSObject ?: return@firstNotNullOfOrNull null
+            val commonKey = runCatching { metadataItem.valueForKey("commonKey") as? String }.getOrNull()
+            val value = runCatching { metadataItem.valueForKey("stringValue") as? String }.getOrNull()
+            value?.trim()?.takeIf { commonKey == key && it.isNotEmpty() }
         }
         return IosMusicTrack(
             id = destination.substringAfterLast('/'),
