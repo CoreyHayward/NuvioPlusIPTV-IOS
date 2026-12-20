@@ -104,6 +104,7 @@ private data class ProfileRow(val id: String, val name: String)
 
 @Serializable
 private data class WireGuardSnapshot(
+    val protectionRequested: Boolean = false,
     val proxyChallenges: Long = 0,
     val proxyAccepted: Long = 0,
     val upstream407: Long = 0,
@@ -150,6 +151,8 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
     var snapshot by remember { mutableStateOf(WireGuardSnapshot()) }
     var profiles by remember { mutableStateOf(ProfileRows()) }
     var importMessage by remember { mutableStateOf("") }
+    var showRouteChecks by remember { mutableStateOf(false) }
+    var showDiagnostics by remember { mutableStateOf(false) }
     var resultMessage by remember { mutableStateOf("") }
     var runId by remember { mutableStateOf("") }
     var verification by remember { mutableStateOf(WireGuardVerificationSettings()) }
@@ -206,8 +209,19 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                     )
                     TextButton(onClick = onDismiss) { Text("Close") }
                 }
+                val statusLabel = when {
+                    snapshot.status == "disconnected" && snapshot.protectionRequested -> "Protection paused"
+                    else -> snapshot.status.replaceFirstChar { it.uppercase() }
+                }
                 Text(
-                    "iOS routes only Nuvio Live TV refresh and libmpv HTTP/HTTPS requests through this userspace tunnel. It does not install a system VPN.",
+                    text = "${statusLabel}${snapshot.profileName.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()}",
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = MaterialTheme.nuvio.colors.textPrimary,
+                    fontWeight = FontWeight.Medium,
+                )
+                if (snapshot.detail.isNotBlank()) Text(snapshot.detail, color = MaterialTheme.nuvio.colors.textMuted)
+                Text(
+                    validationNote,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.nuvio.colors.textMuted,
                 )
@@ -220,12 +234,19 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                 profiles.profiles.forEach { profile ->
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         RadioButton(
+                            enabled = !snapshot.protectionRequested,
                             selected = profile.id == profiles.selectedId,
                             onClick = { bridge?.selectProfile(profile.id) },
                         )
                         Text(profile.name, modifier = Modifier.weight(1f), color = MaterialTheme.nuvio.colors.textPrimary)
-                        TextButton(onClick = { bridge?.removeProfile(profile.id) }) { Text(removeTitle) }
+                        TextButton(
+                            enabled = !snapshot.protectionRequested || profile.id != profiles.selectedId,
+                            onClick = { bridge?.removeProfile(profile.id) },
+                        ) { Text(removeTitle) }
                     }
+                }
+                if (snapshot.protectionRequested && profiles.profiles.isNotEmpty()) {
+                    Text("Disconnect to change or remove the active profile.", color = MaterialTheme.nuvio.colors.textMuted)
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = importProfile) { Text(importTitle) }
@@ -237,25 +258,12 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                         ) { Text(connectTitle) }
                         OutlinedButton(
                             modifier = Modifier.weight(1f),
-                            enabled = bridge != null && snapshot.status != "disconnected",
+                            enabled = bridge != null && snapshot.protectionRequested,
                             onClick = { bridge?.disconnect() },
                         ) { Text(disconnectTitle) }
                     }
                 }
                 if (importMessage.isNotBlank()) Text(importMessage, color = MaterialTheme.nuvio.colors.textMuted)
-                Text(
-                    text = "${snapshot.status.replaceFirstChar { it.uppercase() }}${snapshot.profileName.takeIf { it.isNotBlank() }?.let { " · $it" }.orEmpty()}",
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.nuvio.colors.textPrimary,
-                    fontWeight = FontWeight.Medium,
-                )
-                if (snapshot.status == "connected") {
-                    Text(
-                        "Local proxy · ${snapshot.proxyAccepted} accepted · ${snapshot.proxyChallenges} auth challenges · ${snapshot.upstream407} upstream HTTP 407s",
-                        color = MaterialTheme.nuvio.colors.textMuted,
-                    )
-                }
-                if (snapshot.detail.isNotBlank()) Text(snapshot.detail, color = MaterialTheme.nuvio.colors.textMuted)
                 SettingsSwitchRow(
                     title = autoConnectTitle,
                     description = autoConnectDescription,
@@ -265,158 +273,167 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                 )
 
                 HorizontalDivider()
-                Text("Tunnel egress check", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
-                OutlinedTextField(
-                    value = verification.ipEchoUrl,
-                    onValueChange = { verification = verification.copy(ipEchoUrl = it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("HTTPS IP echo endpoint") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = verification.expectedIp,
-                    onValueChange = { verification = verification.copy(expectedIp = it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Expected VPN IP (optional)") },
-                    singleLine = true,
-                )
-                SettingsSwitchRow(
-                    title = directComparisonTitle,
-                    description = "Off by default. When enabled, the check makes one separate request outside Nuvio's WireGuard proxy.",
-                    checked = verification.directComparison,
-                    isTablet = false,
-                    onCheckedChange = { verification = verification.copy(directComparison = it) },
-                )
-
-                HorizontalDivider()
-                Text("Synthetic HTTPS path checks", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
-                Text(
-                    runIdNote,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.nuvio.colors.textMuted,
-                )
-                OutlinedTextField(
-                    value = verification.syntheticOrigin,
-                    onValueChange = { verification = verification.copy(syntheticOrigin = it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Controlled HTTPS origin") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = verification.playlistUrl,
-                    onValueChange = { verification = verification.copy(playlistUrl = it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Synthetic M3U URL") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = verification.guideUrl,
-                    onValueChange = { verification = verification.copy(guideUrl = it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Synthetic XMLTV URL") },
-                    singleLine = true,
-                )
-                OutlinedTextField(
-                    value = verification.playerUrl,
-                    onValueChange = { verification = verification.copy(playerUrl = it) },
-                    modifier = Modifier.fillMaxWidth(),
-                    label = { Text("Synthetic MP4 or HLS URL") },
-                    singleLine = true,
-                )
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    OutlinedButton(onClick = {
-                        bridge?.saveVerificationSettings(
-                            verification.ipEchoUrl, verification.expectedIp, verification.syntheticOrigin,
-                            verification.playlistUrl, verification.guideUrl, verification.playerUrl, verification.directComparison,
+                TextButton(onClick = { showDiagnostics = !showDiagnostics }) {
+                    Text(if (showDiagnostics) "Hide diagnostics" else "IP check and diagnostics")
+                }
+                if (showDiagnostics) {
+                    if (snapshot.status == "connected") {
+                        Text(
+                            "Local proxy · ${snapshot.proxyAccepted} accepted · ${snapshot.proxyChallenges} auth challenges · ${snapshot.upstream407} upstream HTTP 407s",
+                            color = MaterialTheme.nuvio.colors.textMuted,
                         )
-                        resultMessage = "Verification settings saved."
-                    }) { Text(saveVerificationTitle) }
-                    Button(enabled = bridge != null && snapshot.status == "connected", onClick = {
-                        val id = NSUUID().UUIDString.lowercase()
-                        runId = id
-                        bridge?.saveVerificationSettings(
-                            verification.ipEchoUrl, verification.expectedIp, verification.syntheticOrigin,
-                            verification.playlistUrl, verification.guideUrl, verification.playerUrl, verification.directComparison,
-                        )
-                        val endpoint = tagRunId(verification.ipEchoUrl, verification.syntheticOrigin, id, requireOrigin = false)
-                        if (endpoint == null) {
-                            resultMessage = "The IP echo URL or synthetic origin is invalid."
-                            return@Button
-                        }
-                        resultMessage = "Checking the WireGuard tunnel…"
-                        scope.launch {
-                            val tunnelIp = withContext(Dispatchers.Default) { bridge?.checkEgress(endpoint) ?: "unavailable" }
-                            if (tunnelIp == "unavailable") {
-                                resultMessage = "Tunnel check failed. Confirm the profile and try again."
-                                return@launch
-                            }
-                            val expected = verification.expectedIp.trim()
-                            val matches = expected.isEmpty() || bridge?.compareExpectedIp(tunnelIp, expected) == true
-                            var report = "Tunnel IP: $tunnelIp${if (expected.isEmpty()) "" else if (matches) " · matches expected" else " · does not match expected"}"
-                            if (verification.directComparison) {
-                                val directIp = withContext(Dispatchers.Default) { bridge?.checkDirectEgress(endpoint) ?: "unavailable" }
-                                report += " · direct: $directIp"
-                            }
-                            resultMessage = report
-                        }
-                    }) { Text(checkIpTitle) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                    OutlinedButton(enabled = bridge != null && snapshot.status == "connected" && verification.playlistUrl.isNotBlank(), onClick = {
-                        val id = NSUUID().UUIDString.lowercase()
-                        runId = id
-                        val url = tagRunId(verification.playlistUrl, verification.syntheticOrigin, id, requireOrigin = true)
-                        if (url == null) {
-                            resultMessage = "The M3U URL must be HTTPS, match the controlled origin, and include {run_id}."
-                        } else {
-                            resultMessage = "Checking M3U refresh…"
-                            scope.launch {
-                                resultMessage = if (runIosWireGuardRefreshCheck(url, playlist = true)) {
-                                    "M3U refresh path passed · run $id"
-                                } else "M3U refresh path failed · run $id"
-                            }
-                        }
-                    }) { Text(checkPlaylistTitle) }
-                    OutlinedButton(enabled = bridge != null && snapshot.status == "connected" && verification.guideUrl.isNotBlank(), onClick = {
-                        val id = NSUUID().UUIDString.lowercase()
-                        runId = id
-                        val url = tagRunId(verification.guideUrl, verification.syntheticOrigin, id, requireOrigin = true)
-                        if (url == null) {
-                            resultMessage = "The XMLTV URL must be HTTPS, match the controlled origin, and include {run_id}."
-                        } else {
-                            resultMessage = "Checking XMLTV refresh…"
-                            scope.launch {
-                                resultMessage = if (runIosWireGuardRefreshCheck(url, playlist = false)) {
-                                    "XMLTV refresh path passed · run $id"
-                                } else "XMLTV refresh path failed · run $id"
-                            }
-                        }
-                    }) { Text(checkGuideTitle) }
-                }
-                Row(horizontalArrangement = Arrangement.spacedBy(10.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Button(enabled = bridge != null && snapshot.status == "connected" && verification.playerUrl.isNotBlank(), onClick = {
-                        val id = NSUUID().UUIDString.lowercase()
-                        runId = id
-                        val url = tagRunId(verification.playerUrl, verification.syntheticOrigin, id, requireOrigin = true)
-                        if (url == null) {
-                            resultMessage = "The player URL must be HTTPS, match the controlled origin, and include {run_id}."
-                        } else if (bridge?.startPlayerCheck(url) == true) {
-                            resultMessage = "libmpv is checking the synthetic stream · run $id"
-                        } else {
-                            resultMessage = "Connect and verify WireGuard before starting the libmpv check."
-                        }
-                    }) { Text(checkPlayerTitle) }
-                    Text("Player check: $playerCheckStatus", color = MaterialTheme.nuvio.colors.textMuted)
-                }
-                if (runId.isNotBlank()) Text("Run ID: $runId", color = MaterialTheme.nuvio.colors.textMuted)
-                if (resultMessage.isNotBlank()) Text(resultMessage, color = MaterialTheme.nuvio.colors.textPrimary)
+                    }
+                    Text("VPN IP check", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
+                    OutlinedTextField(
+                        value = verification.ipEchoUrl,
+                        onValueChange = { verification = verification.copy(ipEchoUrl = it) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("HTTPS IP echo endpoint") },
+                        singleLine = true,
+                    )
+                    OutlinedTextField(
+                        value = verification.expectedIp,
+                        onValueChange = { verification = verification.copy(expectedIp = it) },
+                        modifier = Modifier.fillMaxWidth(),
+                        label = { Text("Expected VPN IP (optional)") },
+                        singleLine = true,
+                    )
+                    SettingsSwitchRow(
+                        title = directComparisonTitle,
+                        description = "Off by default. When enabled, the check makes one separate request outside Nuvio's WireGuard proxy.",
+                        checked = verification.directComparison,
+                        isTablet = false,
+                        onCheckedChange = { verification = verification.copy(directComparison = it) },
+                    )
 
-                HorizontalDivider()
-                Text(
-                    validationNote,
-                    style = MaterialTheme.typography.bodySmall,
-                    color = MaterialTheme.nuvio.colors.textMuted,
-                )
+                    HorizontalDivider()
+                    Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                        OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = {
+                            bridge?.saveVerificationSettings(
+                                verification.ipEchoUrl, verification.expectedIp, verification.syntheticOrigin,
+                                verification.playlistUrl, verification.guideUrl, verification.playerUrl, verification.directComparison,
+                            )
+                            resultMessage = "Verification settings saved."
+                        }) { Text(saveVerificationTitle) }
+                        Button(modifier = Modifier.fillMaxWidth(), enabled = bridge != null && snapshot.status == "connected", onClick = {
+                            val id = NSUUID().UUIDString.lowercase()
+                            runId = id
+                            bridge?.saveVerificationSettings(
+                                verification.ipEchoUrl, verification.expectedIp, verification.syntheticOrigin,
+                                verification.playlistUrl, verification.guideUrl, verification.playerUrl, verification.directComparison,
+                            )
+                            val endpoint = tagRunId(verification.ipEchoUrl, verification.syntheticOrigin, id, requireOrigin = false)
+                            if (endpoint == null) {
+                                resultMessage = "The IP echo URL or synthetic origin is invalid."
+                                return@Button
+                            }
+                            val requested = verification
+                            resultMessage = "Checking the WireGuard tunnel…"
+                            scope.launch {
+                                val tunnelIp = withContext(Dispatchers.Default) { bridge?.checkEgress(endpoint) ?: "unavailable" }
+                                if (tunnelIp == "unavailable") {
+                                    resultMessage = "Tunnel check failed. Confirm the profile and try again."
+                                    return@launch
+                                }
+                                val expected = requested.expectedIp.trim()
+                                val matches = expected.isEmpty() || bridge?.compareExpectedIp(tunnelIp, expected) == true
+                                var report = "Tunnel IP: $tunnelIp${if (expected.isEmpty()) "" else if (matches) " · matches expected" else " · does not match expected"}"
+                                if (requested.directComparison && verification.directComparison) {
+                                    val directIp = withContext(Dispatchers.Default) { bridge?.checkDirectEgress(endpoint) ?: "unavailable" }
+                                    report += " · direct: $directIp"
+                                }
+                                resultMessage = report
+                            }
+                        }) { Text(checkIpTitle) }
+                    }
+                    TextButton(onClick = { showRouteChecks = !showRouteChecks }) {
+                        Text(if (showRouteChecks) "Hide route checks" else "Advanced route checks")
+                    }
+                    if (showRouteChecks) {
+                        Text(
+                            runIdNote,
+                            style = MaterialTheme.typography.bodyMedium,
+                            color = MaterialTheme.nuvio.colors.textMuted,
+                        )
+                        OutlinedTextField(
+                            value = verification.syntheticOrigin,
+                            onValueChange = { verification = verification.copy(syntheticOrigin = it) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Controlled HTTPS origin") },
+                            singleLine = true,
+                        )
+                        OutlinedTextField(
+                            value = verification.playlistUrl,
+                            onValueChange = { verification = verification.copy(playlistUrl = it) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Synthetic M3U URL") },
+                            singleLine = true,
+                        )
+                        OutlinedTextField(
+                            value = verification.guideUrl,
+                            onValueChange = { verification = verification.copy(guideUrl = it) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Synthetic XMLTV URL") },
+                            singleLine = true,
+                        )
+                        OutlinedTextField(
+                            value = verification.playerUrl,
+                            onValueChange = { verification = verification.copy(playerUrl = it) },
+                            modifier = Modifier.fillMaxWidth(),
+                            label = { Text("Synthetic MP4 or HLS URL") },
+                            singleLine = true,
+                        )
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = bridge != null && snapshot.status == "connected" && verification.playlistUrl.isNotBlank(), onClick = {
+                                val id = NSUUID().UUIDString.lowercase()
+                                runId = id
+                                val url = tagRunId(verification.playlistUrl, verification.syntheticOrigin, id, requireOrigin = true)
+                                if (url == null) {
+                                    resultMessage = "The M3U URL must be HTTPS, match the controlled origin, and include {run_id}."
+                                } else {
+                                    resultMessage = "Checking M3U refresh…"
+                                    scope.launch {
+                                        resultMessage = if (runIosWireGuardRefreshCheck(url, playlist = true)) {
+                                            "M3U refresh path passed · run $id"
+                                        } else "M3U refresh path failed · run $id"
+                                    }
+                                }
+                            }) { Text(checkPlaylistTitle) }
+                            OutlinedButton(modifier = Modifier.fillMaxWidth(), enabled = bridge != null && snapshot.status == "connected" && verification.guideUrl.isNotBlank(), onClick = {
+                                val id = NSUUID().UUIDString.lowercase()
+                                runId = id
+                                val url = tagRunId(verification.guideUrl, verification.syntheticOrigin, id, requireOrigin = true)
+                                if (url == null) {
+                                    resultMessage = "The XMLTV URL must be HTTPS, match the controlled origin, and include {run_id}."
+                                } else {
+                                    resultMessage = "Checking XMLTV refresh…"
+                                    scope.launch {
+                                        resultMessage = if (runIosWireGuardRefreshCheck(url, playlist = false)) {
+                                            "XMLTV refresh path passed · run $id"
+                                        } else "XMLTV refresh path failed · run $id"
+                                    }
+                                }
+                            }) { Text(checkGuideTitle) }
+                        }
+                        Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(modifier = Modifier.fillMaxWidth(), enabled = bridge != null && snapshot.status == "connected" && verification.playerUrl.isNotBlank(), onClick = {
+                                val id = NSUUID().UUIDString.lowercase()
+                                runId = id
+                                val url = tagRunId(verification.playerUrl, verification.syntheticOrigin, id, requireOrigin = true)
+                                if (url == null) {
+                                    resultMessage = "The player URL must be HTTPS, match the controlled origin, and include {run_id}."
+                                } else if (bridge?.startPlayerCheck(url) == true) {
+                                    resultMessage = "libmpv is checking the synthetic stream · run $id"
+                                } else {
+                                    resultMessage = "Connect and verify WireGuard before starting the libmpv check."
+                                }
+                            }) { Text(checkPlayerTitle) }
+                            Text("Player check: $playerCheckStatus", color = MaterialTheme.nuvio.colors.textMuted)
+                        }
+                    }
+                    if (runId.isNotBlank()) Text("Run ID: $runId", color = MaterialTheme.nuvio.colors.textMuted)
+                    if (resultMessage.isNotBlank()) Text(resultMessage, color = MaterialTheme.nuvio.colors.textPrimary)
+                }
             }
         }
     }

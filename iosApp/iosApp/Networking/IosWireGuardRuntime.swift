@@ -133,12 +133,16 @@ final class IosWireGuardRuntime {
 
     func selectProfile(id: String) {
         guard profileIds().contains(id), readProfile(id: id) != nil else { return }
-        disconnect()
+        lock.lock()
+        defer { lock.unlock() }
+        guard !protectionRequested else { return }
         defaults.set(id, forKey: selectedProfileKey)
     }
 
     func removeProfile(id: String) {
-        if defaults.string(forKey: selectedProfileKey) == id { disconnect() }
+        lock.lock()
+        defer { lock.unlock() }
+        guard !protectionRequested || defaults.string(forKey: selectedProfileKey) != id else { return }
         let query: [String: Any] = [
             kSecClass as String: kSecClassGenericPassword,
             kSecAttrService as String: keychainService,
@@ -149,6 +153,7 @@ final class IosWireGuardRuntime {
         defaults.set(profileIds().filter { $0 != id }, forKey: profileIdsKey)
         if defaults.string(forKey: selectedProfileKey) == id {
             defaults.removeObject(forKey: selectedProfileKey)
+            defaults.set(false, forKey: autoConnectKey)
         }
     }
 

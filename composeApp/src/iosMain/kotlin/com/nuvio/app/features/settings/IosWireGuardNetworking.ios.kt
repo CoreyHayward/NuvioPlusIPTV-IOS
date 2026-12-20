@@ -16,7 +16,7 @@ import io.ktor.http.content.TextContent
 
 @Serializable
 internal data class IosVpnProxyConfiguration(
-    val enabled: Boolean = false,
+    val enabled: Boolean,
     val running: Boolean = false,
     val ready: Boolean = false,
     val host: String = "",
@@ -37,11 +37,14 @@ internal data class IosPlaybackRoute(
 
 private val vpnProxyJson = Json { ignoreUnknownKeys = true }
 
-internal fun currentIosPlaybackRoute(): IosPlaybackRoute {
-    val config = IosWireGuardBridgeFactory.create()
-        ?.proxyConfigurationJson()
+// Direct access requires an explicit disabled state from the native runtime.
+private fun currentProxyConfiguration(): IosVpnProxyConfiguration =
+    IosWireGuardBridgeFactory.create()?.proxyConfigurationJson()
         ?.let { runCatching { vpnProxyJson.decodeFromString<IosVpnProxyConfiguration>(it) }.getOrNull() }
-        ?: return IosPlaybackRoute(protectionRequired = false, proxyUrl = null)
+        ?: IosVpnProxyConfiguration(enabled = true)
+
+internal fun currentIosPlaybackRoute(): IosPlaybackRoute {
+    val config = currentProxyConfiguration()
     if (!config.enabled) return IosPlaybackRoute(protectionRequired = false, proxyUrl = null)
     if (!config.running || !config.ready || config.host != "127.0.0.1" || config.port !in 1..65535 || config.password.isBlank()) {
         return IosPlaybackRoute(protectionRequired = true, proxyUrl = null)
@@ -61,10 +64,7 @@ internal fun createIosVpnDarwinClient(
     allowHttpsDowngrade: Boolean = false,
     requireProtection: Boolean = false,
 ): IosRoutedClient {
-    val bridge = IosWireGuardBridgeFactory.create()
-    val config = bridge?.proxyConfigurationJson()
-        ?.let { runCatching { vpnProxyJson.decodeFromString<IosVpnProxyConfiguration>(it) }.getOrNull() }
-        ?: IosVpnProxyConfiguration()
+    val config = currentProxyConfiguration()
     if ((requireProtection && !config.enabled) ||
         (config.enabled && (!config.running || !config.ready || config.host != "127.0.0.1" || config.port !in 1..65535 || config.password.isBlank()))) {
         throw IllegalStateException("WireGuard protection is not ready. Connect the selected profile or turn protection off.")
