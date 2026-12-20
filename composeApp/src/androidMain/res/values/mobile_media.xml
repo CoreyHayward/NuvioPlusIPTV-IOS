@@ -11,6 +11,11 @@
     <string name="nt_repeat_one">Repeat one</string>
     <string name="nt_downloading">Downloading video</string>
     <string name="nt_download">Download</string>
+    <string name="nt_download_quality">Download quality</string>
+    <string name="nt_download_original">Original quality</string>
+    <string name="nt_download_saved">This video is already downloaded.</string>
+    <string name="nt_download_busy">Another video is downloading. Try again when it finishes.</string>
+    <string name="nt_download_progress">Check Saved &amp; downloads for progress</string>
     <string name="nt_downloads">Downloads</string>
     <string name="nt_download_detail">Save a copy for offline playback in this profile? Only download videos you have permission to save. This can use mobile data.</string>
     <string name="nt_download_failed">Download failed. Check storage and try a video with downloadable audio and video.</string>

@@ -228,15 +228,17 @@ internal fun ColumnScope.VideoPage(profile: Int) {
         }
     }
     pending?.let { clip ->
-        val remove = downloads.any { it.id == clip.id }
+        if (downloads.none { it.id == clip.id }) {
+            VideoDownloadDialog(profile, clip) { pending = null }
+            return@let
+        }
         AlertDialog(onDismissRequest = { pending = null }, title = { Text(clip.title) },
-            text = { Text(stringResource(if (remove) R.string.nt_remove_detail else R.string.nt_download_detail)) },
+            text = { Text(stringResource(R.string.nt_remove_detail)) },
             dismissButton = { TextButton(onClick = { pending = null }) { Text(stringResource(android.R.string.cancel)) } },
             confirmButton = {
                 Button(onClick = {
                     pending = null
-                    if (!remove) NuTubeDownloads.start(context, profile, clip)
-                    else scope.launch {
+                    scope.launch {
                         if (playing?.id == clip.id) stopPlayback()
                         val removed = withContext(Dispatchers.IO) {
                             NuTubeDownloads.file(directory, clip).delete().also {
@@ -245,7 +247,7 @@ internal fun ColumnScope.VideoPage(profile: Int) {
                         }
                         if (removed) NuTubeDownloads.revision.value++ else error = true
                     }
-                }) { Text(stringResource(if (remove) R.string.nt_remove else R.string.nt_download)) }
+                }) { Text(stringResource(R.string.nt_remove)) }
             })
     }
 }

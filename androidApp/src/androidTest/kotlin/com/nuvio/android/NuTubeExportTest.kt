@@ -11,6 +11,7 @@ package com.nuvio.android
 import android.net.Uri
 import androidx.test.platform.app.InstrumentationRegistry
 import com.nuvio.app.features.livetv.media.NuTubeDownloads
+import com.nuvio.app.features.livetv.media.downloadQualities
 import java.io.File
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.runBlocking
@@ -31,7 +32,8 @@ class NuTubeExportTest {
             }
             runBlocking {
                 withContext(Dispatchers.Main) {
-                    withTimeout(60_000) { NuTubeDownloads.export(app, Uri.fromFile(input).toString(), output) {} }
+                    val original = downloadQualities(app, Uri.fromFile(input).toString()).single()
+                    withTimeout(60_000) { NuTubeDownloads.export(app, original, output) {} }
                 }
             }
             assertTrue(output.length() > 0)
