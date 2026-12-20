@@ -80,7 +80,7 @@ internal fun AppGate(
     onAppReady: ((Boolean) -> Unit)?,
     onMainContentMountChanged: ((Boolean) -> Unit)?,
     onMainContentVisibleChanged: ((Boolean) -> Unit)?,
-    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String, liveTv: String, sports: String, showLiveTv: Boolean, showSports: Boolean) -> Unit)?,
+    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String, liveTv: String, sports: String, nuTube: String, music: String, showLiveTv: Boolean, showSports: Boolean, showNuTube: Boolean, showMusic: Boolean, nativeTabOrder: String) -> Unit)?,
     nativeProfileSwitcherController: NativeProfileSwitcherController?,
     appGateController: AppGateController?,
 ) {

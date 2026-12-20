@@ -64,6 +64,7 @@ import com.nuvio.app.features.streams.StreamItem
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import com.nuvio.app.features.trailer.TrailerPlaybackSource
 import com.nuvio.app.features.trailer.TrailerPlaybackState
+import com.nuvio.app.features.trailer.TrailerProgressiveDownloadOption
 import com.nuvio.app.features.trailer.TrailerPlayer
 import com.nuvio.app.features.player.FullscreenPlayerDialog
 import com.nuvio.app.features.player.LockPlayerToLandscape
@@ -85,6 +86,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import platform.AVFoundation.AVURLAsset
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
 import platform.Foundation.NSUserDefaults
@@ -113,6 +115,7 @@ internal data class IosMusicTrack(
     val albumName: String? = null,
     val duration: String = "",
     val starred: Boolean? = null,
+    val playlistEntryId: String? = null,
 )
 
 internal object IosMediaStorage {
@@ -214,6 +217,7 @@ internal object IosMediaStorage {
 
     @OptIn(ExperimentalForeignApi::class)
     fun forgetProfile(profile: Int) {
+        if (IosMusicPlayback.profile == profile) IosMusicPlayback.stop(preserveSavedQueue = false)
         listOf("saved", "later", "history").forEach { defaults.removeObjectForKey(videoKey(profile, it)) }
         val importedFolder = "${NSHomeDirectory()}/Documents/NuvioMusic/"
         readMusic(profile).filter { it.uri.startsWith("file:") }.forEach { track ->
@@ -405,7 +409,7 @@ internal fun installIosMediaPages() {
             IosMusicPlayback.pause()
         }
     }
-    MediaPages.content = { videos, profile, close, inline ->
+    MediaPages.content = { videos, profile, close, inline, nativeTabDestination ->
         val hasVerticalRail = LocalVerticalBarWidth.current > 0.dp
         val externalInsets = if (inline == null) {
             Modifier.padding(LocalVerticalBarPadding.current).padding(WindowInsets.safeDrawing.asPaddingValues())
@@ -413,7 +417,7 @@ internal fun installIosMediaPages() {
         val nativeProfileControlSpace = if (inline == null && !hasVerticalRail) Modifier.padding(top = 48.dp, end = 52.dp) else Modifier
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val contentModifier = inline ?: Modifier.fillMaxSize().then(externalInsets).then(nativeProfileControlSpace)
-            IosMediaPage(videos, profile, close, contentModifier)
+            IosMediaPage(videos, profile, close, contentModifier, showClose = !nativeTabDestination)
         }
     }
 }
@@ -427,7 +431,7 @@ private fun IosMediaQuickAccess() {
     ) {
         if (MediaPages.videosAvailable && settings.videosEnabled) {
             Surface(
-                modifier = Modifier.weight(1f).clickable { MediaPages.open(MediaPages.VIDEOS) },
+                modifier = Modifier.weight(1f).clickable { MediaPages.openFromHome(MediaPages.VIDEOS) },
                 shape = RoundedCornerShape(14.dp),
                 tonalElevation = 2.dp,
             ) {
@@ -437,9 +441,9 @@ private fun IosMediaQuickAccess() {
                 }
             }
         }
-        if (settings.musicEnabled) {
+        if (MediaPages.available && settings.musicEnabled) {
             Surface(
-                modifier = Modifier.weight(1f).clickable { MediaPages.open(MediaPages.MUSIC) },
+                modifier = Modifier.weight(1f).clickable { MediaPages.openFromHome(MediaPages.MUSIC) },
                 shape = RoundedCornerShape(14.dp),
                 tonalElevation = 2.dp,
             ) {
@@ -453,7 +457,7 @@ private fun IosMediaQuickAccess() {
 }
 
 @Composable
-private fun IosMediaPage(videos: Boolean, profile: Int, onClose: () -> Unit, modifier: Modifier) {
+private fun IosMediaPage(videos: Boolean, profile: Int, onClose: () -> Unit, modifier: Modifier, showClose: Boolean) {
     Column(modifier.fillMaxSize().padding(horizontal = 18.dp, vertical = 14.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Icon(
@@ -466,7 +470,7 @@ private fun IosMediaPage(videos: Boolean, profile: Int, onClose: () -> Unit, mod
                 modifier = Modifier.weight(1f).padding(start = 10.dp),
                 style = MaterialTheme.typography.titleLarge,
             )
-            IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
+            if (showClose) IconButton(onClick = onClose) { Icon(Icons.Rounded.Close, contentDescription = "Close") }
         }
         Spacer(Modifier.height(10.dp))
         if (videos) IosNuTubePage(profile) else IosMusicPage(profile)
@@ -499,9 +503,14 @@ private fun IosNuTubePage(profile: Int) {
     var active by remember(profile) { mutableStateOf<IosVideoClip?>(null) }
     var source by remember(profile) { mutableStateOf<TrailerPlaybackSource?>(null) }
     var resolving by remember(profile) { mutableStateOf(false) }
+    var playbackGeneration by remember(profile) { mutableIntStateOf(0) }
+    var pendingDownload by remember(profile) { mutableStateOf<IosVideoClip?>(null) }
+    var downloadOptions by remember(profile) { mutableStateOf(emptyList<TrailerProgressiveDownloadOption>()) }
+    var selectedDownloadOption by remember(profile) { mutableStateOf<TrailerProgressiveDownloadOption?>(null) }
     var error by remember(profile) { mutableStateOf<String?>(null) }
     var status by remember(profile) { mutableStateOf<String?>(null) }
     var searchGeneration by remember(profile) { mutableIntStateOf(0) }
+    var remoteRequestGeneration by remember(profile) { mutableIntStateOf(0) }
     val tabs = listOf("Search", "Home", "Trending", "Music", "Gaming", "Sports", "Subscriptions", "Library", "YouTube later", "History", "Saved", "Local later", "Downloads")
     val downloadState by DownloadsRepository.uiState.collectAsStateWithLifecycle()
     val downloaded = downloadState.items.filter { it.parentMetaId.startsWith("youtube:") }.map { item ->
@@ -524,6 +533,7 @@ private fun IosNuTubePage(profile: Int) {
     }
 
     fun play(clip: IosVideoClip) {
+        val generation = ++playbackGeneration
         IosMusicPlayback.pause()
         active = clip
         fullScreen = defaultFullscreen
@@ -541,13 +551,19 @@ private fun IosNuTubePage(profile: Int) {
         }
         resolving = true
         scope.launch {
-            runCatching { TrailerPlaybackResolver.resolveFromYouTubeUrl(clip.watchUrl) }
-                .onSuccess { resolved ->
+            try {
+                val resolved = TrailerPlaybackResolver.resolveFromYouTubeUrl(clip.watchUrl)
+                if (generation == playbackGeneration) {
                     source = resolved
                     if (resolved == null) error = "This video could not be played on this build."
                 }
-                .onFailure { error = it.message ?: "This video could not be played." }
-            resolving = false
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (generation == playbackGeneration) error = failure.message ?: "This video could not be played."
+            } finally {
+                if (generation == playbackGeneration) resolving = false
+            }
         }
     }
 
@@ -558,17 +574,41 @@ private fun IosNuTubePage(profile: Int) {
         error = null
         scope.launch {
             try {
-                val resolvedUrl = requireNotNull(TrailerPlaybackResolver.resolveProgressiveMp4FromYouTubeUrl(clip.watchUrl)) {
-                    "No direct MP4 was available for this video. HLS download conversion is not available on iOS yet."
+                val choices = TrailerPlaybackResolver.resolveProgressiveMp4OptionsFromYouTubeUrl(clip.watchUrl)
+                if (choices.isEmpty()) {
+                    error = "No direct MP4 format is available. iOS can download progressive MP4 streams; HLS conversion is not supported."
+                    return@launch
                 }
+                downloadOptions = choices
+                selectedDownloadOption = choices.first()
+                pendingDownload = clip
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                error = failure.message ?: "Could not load download qualities."
+            } finally {
+                resolving = false
+            }
+        }
+    }
+
+    fun beginDownload() {
+        val clip = pendingDownload ?: return
+        val option = selectedDownloadOption ?: return
+        pendingDownload = null
+        resolving = true
+        status = null
+        error = null
+        scope.launch {
+            try {
                 val result = DownloadsRepository.enqueueFromStream(
                     contentType = "movie", videoId = clip.id, parentMetaId = "youtube:${clip.id}",
                     parentMetaType = "movie", title = clip.title, logo = null, poster = null, background = null,
                     seasonNumber = null, episodeNumber = null, episodeTitle = null, episodeThumbnail = null,
-                    stream = StreamItem(name = clip.title, title = clip.title, url = resolvedUrl, addonName = "NuTube", addonId = "nuvio.nutube"),
+                    stream = StreamItem(name = clip.title, title = clip.title, url = option.url, addonName = "NuTube", addonId = "nuvio.nutube"),
                 )
                 status = if (result == DownloadEnqueueResult.Started || result == DownloadEnqueueResult.Replaced) {
-                    "Download started. Follow its progress in Downloads."
+                    "${option.label} download started. Follow its progress in Downloads."
                 } else "The download could not be started (${result.name})."
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -581,6 +621,7 @@ private fun IosNuTubePage(profile: Int) {
     }
 
     LaunchedEffect(profile, tab, accountRevision, selectedPlaylist, selectedChannel) {
+        val requestGeneration = ++remoteRequestGeneration
         if ((tab !in 1..9 && selectedChannel == null) || (tab == 7 && selectedPlaylist != null)) return@LaunchedEffect
         val signedIn = accountStore.selected() != null
         val requiresAccount = selectedChannel == null && tab in 6..9
@@ -598,62 +639,85 @@ private fun IosNuTubePage(profile: Int) {
             when {
                 selectedChannel != null -> {
                     val page = youtube.channelPage(selectedChannel!!.first)
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
                 tab == 1 -> {
                     val page = youtube.homePage()
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
                 tab == 2 -> {
                     val page = youtube.trendingPage()
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
                 tab == 3 -> {
                     val page = youtube.categoryPage("FEmusic")
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
                 tab == 4 -> {
                     val page = youtube.categoryPage("FEgaming")
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
                 tab == 5 -> {
                     val page = youtube.categoryPage("FEsports")
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
                 tab == 6 -> {
                     val page = youtube.subscriptionsPage()
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
                 tab == 7 -> {
                     val library = youtube.library()
-                    remoteRows = library.videos
-                    playlists = library.playlists
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = library.videos
+                        playlists = library.playlists
+                        remoteContinuation = library.continuation
+                    }
                 }
                 tab == 8 -> {
                     val page = youtube.watchLaterPage()
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
                 tab == 9 -> {
                     val page = youtube.historyPage()
-                    remoteRows = page.videos
-                    remoteContinuation = page.continuation
+                    if (requestGeneration == remoteRequestGeneration) {
+                        remoteRows = page.videos
+                        remoteContinuation = page.continuation
+                    }
                 }
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
-            error = failure.message ?: "Could not load this YouTube page."
-            if (tab == 9) remoteRows = history
+            if (requestGeneration == remoteRequestGeneration) {
+                error = failure.message ?: "Could not load this YouTube page."
+                if (tab == 9) remoteRows = history
+            }
         } finally {
-            resolving = false
+            if (requestGeneration == remoteRequestGeneration) resolving = false
         }
     }
 
@@ -798,21 +862,25 @@ private fun IosNuTubePage(profile: Int) {
                         tonalElevation = 1.dp,
                         modifier = Modifier.fillMaxWidth().clickable {
                             val requestRevision = accountRevision
+                            val requestGeneration = ++remoteRequestGeneration
                             resolving = true
                             error = null
                             scope.launch {
                                 try {
-                                    val videos = youtube.playlistVideos(playlist.id)
-                                    if (requestRevision == accountRevision && tab == 7 && accountStore.selected() != null) {
-                                        remoteRows = videos
+                                    val page = youtube.playlistPage(playlist.id)
+                                    if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision && tab == 7 && accountStore.selected() != null) {
+                                        remoteRows = page.videos
+                                        remoteContinuation = page.continuation
                                         selectedPlaylist = playlist
                                     }
                                 } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                     throw cancelled
                                 } catch (failure: Exception) {
-                                    error = failure.message ?: "Could not open this playlist."
+                                    if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision) {
+                                        error = failure.message ?: "Could not open this playlist."
+                                    }
                                 } finally {
-                                    resolving = false
+                                    if (requestGeneration == remoteRequestGeneration) resolving = false
                                 }
                             }
                         },
@@ -862,11 +930,12 @@ private fun IosNuTubePage(profile: Int) {
                         val requestRevision = accountRevision
                         val requestTab = tab
                         val requestChannel = selectedChannel?.first
+                        val requestGeneration = ++remoteRequestGeneration
                         resolving = true
                         scope.launch {
                             try {
                                 val nextPage = youtube.continuationPage(token)
-                                if (requestRevision == accountRevision && requestTab == tab && requestChannel == selectedChannel?.first) {
+                                if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision && requestTab == tab && requestChannel == selectedChannel?.first) {
                                     if (tab == 0 && selectedChannel == null) {
                                         searchResults = (searchResults + nextPage.videos).distinctBy { it.id }
                                     } else {
@@ -877,9 +946,11 @@ private fun IosNuTubePage(profile: Int) {
                             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                                 throw cancelled
                             } catch (failure: Exception) {
-                                error = failure.message ?: "Could not load more YouTube videos."
+                                if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision) {
+                                    error = failure.message ?: "Could not load more YouTube videos."
+                                }
                             } finally {
-                                resolving = false
+                                if (requestGeneration == remoteRequestGeneration) resolving = false
                             }
                         }
                     }) { Text("Load more") }
@@ -895,6 +966,7 @@ private fun IosNuTubePage(profile: Int) {
         onAccountChanged = {
             accountRevision++
             searchGeneration++
+            remoteRequestGeneration++
             searchResults = emptyList()
             remoteRows = emptyList()
             playlists = emptyList()
@@ -905,6 +977,39 @@ private fun IosNuTubePage(profile: Int) {
             error = null
         },
     )
+    pendingDownload?.let { clip ->
+        AlertDialog(
+            onDismissRequest = { pendingDownload = null },
+            title = { Text("Download ${clip.title}", maxLines = 2, overflow = TextOverflow.Ellipsis) },
+            text = {
+                Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                    Text("Choose video quality")
+                    downloadOptions.forEach { option ->
+                        TextButton(
+                            onClick = { selectedDownloadOption = option },
+                            modifier = Modifier.fillMaxWidth(),
+                        ) {
+                            Text(
+                                (if (selectedDownloadOption == option) "✓ " else "") + option.label,
+                                modifier = Modifier.fillMaxWidth(),
+                            )
+                        }
+                    }
+                    Text(
+                        "iOS downloads available progressive MP4 formats. HLS-only videos cannot be converted for offline download.",
+                        style = MaterialTheme.typography.bodySmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                    )
+                }
+            },
+            confirmButton = {
+                TextButton(enabled = selectedDownloadOption != null, onClick = ::beginDownload) { Text("Download") }
+            },
+            dismissButton = {
+                TextButton(onClick = { pendingDownload = null }) { Text("Cancel") }
+            },
+        )
+    }
     if (showSettings) AlertDialog(
         onDismissRequest = { showSettings = false },
         title = { Text("NuTube playback settings") },
@@ -952,6 +1057,7 @@ private fun IosMusicPage(profile: Int) {
     var playlistTrack by remember(profile) { mutableStateOf<IosMusicTrack?>(null) }
     var playlistName by remember(profile) { mutableStateOf("") }
     var navidromePlaylists by remember(profile) { mutableStateOf(emptyList<IosMusicPlaylist>()) }
+    var youtubePlaylists by remember(profile) { mutableStateOf(emptyList<IosYouTubeMusicPlaylist>()) }
     var serverDialog by remember(profile) { mutableStateOf<String?>(null) }
     var serverUrl by remember(profile) { mutableStateOf("") }
     var serverUser by remember(profile) { mutableStateOf("") }
@@ -963,8 +1069,11 @@ private fun IosMusicPage(profile: Int) {
     var showAccounts by remember(profile) { mutableStateOf(false) }
     var showMusicSettings by remember(profile) { mutableStateOf(false) }
     var accountRevision by remember(profile) { mutableIntStateOf(0) }
+    var musicLoadGeneration by remember(profile) { mutableIntStateOf(0) }
+    var remoteLikedIds by remember(profile) { mutableStateOf(emptySet<String>()) }
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val page = route.lastOrNull()
+    val selectedYoutubeAccount = accountStore.selected()
 
     fun open(next: IosMusicFolder) {
         route = route + next
@@ -992,11 +1101,28 @@ private fun IosMusicPage(profile: Int) {
         IosMusicPlayback.restoreQueue(profile, IosMediaStorage.readMusicShelf(profile, "queue"))
     }
 
+    LaunchedEffect(profile, accountRevision) {
+        val requestRevision = accountRevision
+        if (accountStore.selected() == null) {
+            remoteLikedIds = emptySet()
+        } else {
+            try {
+                val liked = youtubeMusic.likedTracks().mapTo(linkedSetOf()) { it.id }
+                if (requestRevision == accountRevision) remoteLikedIds = liked
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                if (requestRevision == accountRevision) remoteLikedIds = emptySet()
+            }
+        }
+    }
+
     LaunchedEffect(profile, page, revision, collections, accountRevision, youtubeResults, IosMusicPlayback.queue, IosMusicPlayback.index) {
+        val requestGeneration = ++musicLoadGeneration
         busy = true
         error = null
         try {
-            listing = when (page?.kind) {
+            val nextListing = when (page?.kind) {
                 null -> IosMusicListing(folders = buildList {
                     add(IosMusicFolder("On this device", "device"))
                     add(IosMusicFolder("Favorites", "favorites"))
@@ -1006,6 +1132,7 @@ private fun IosMusicPage(profile: Int) {
                         add(IosMusicFolder("YouTube Music liked music", "youtube-liked"))
                         add(IosMusicFolder("YouTube Music library songs", "youtube-library-songs"))
                         add(IosMusicFolder("YouTube Music playlists", "youtube-playlists"))
+                        add(IosMusicFolder("YouTube Music history", "youtube-history"))
                     }
                     collections.keys.sorted().forEach { add(IosMusicFolder(it, "collection", it)) }
                     if (IosMusicPlayback.queue.isNotEmpty()) add(IosMusicFolder("Queue · ${IosMusicPlayback.queue.size}", "queue"))
@@ -1015,7 +1142,7 @@ private fun IosMusicPage(profile: Int) {
                 "device" -> IosMusicListing(tracks = tracks)
                 "favorites" -> {
                     val serverRows = if (sources.hasNavidrome) optionalTracks { sources.starredTracks() } else emptyList()
-                    val accountRows = if (accountStore.selected() != null) optionalTracks { youtubeMusic.likedTracks() } else emptyList()
+                    val accountRows = if (selectedYoutubeAccount != null) optionalTracks { youtubeMusic.likedTracks() } else emptyList()
                     IosMusicListing(tracks = (favorites + serverRows + accountRows).distinctBy { it.id })
                 }
                 "history" -> IosMusicListing(tracks = recent)
@@ -1024,6 +1151,7 @@ private fun IosMusicPage(profile: Int) {
                 "youtube-liked" -> IosMusicListing(tracks = youtubeMusic.likedTracks())
                 "youtube-library-songs" -> IosMusicListing(tracks = youtubeMusic.librarySongs())
                 "youtube-playlists" -> IosMusicListing(folders = youtubeMusic.playlists().map { IosMusicFolder(it.title, "youtube-playlist", it.id) })
+                "youtube-history" -> IosMusicListing(tracks = youtubeMusic.history())
                 "youtube-playlist" -> IosMusicListing(tracks = youtubeMusic.playlistTracks(page.id))
                 "collection" -> IosMusicListing(tracks = collections[page.id].orEmpty())
                 "queue" -> IosMusicListing(tracks = IosMusicPlayback.queue)
@@ -1042,13 +1170,16 @@ private fun IosMusicPage(profile: Int) {
                 "dav" -> sources.browseWebDav(page.id)
                 else -> IosMusicListing()
             }
+            if (requestGeneration == musicLoadGeneration) listing = nextListing
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
-            error = failure.message ?: "Could not load this music source."
-            listing = IosMusicListing()
+            if (requestGeneration == musicLoadGeneration) {
+                error = failure.message ?: "Could not load this music source."
+                listing = IosMusicListing()
+            }
         } finally {
-            busy = false
+            if (requestGeneration == musicLoadGeneration) busy = false
         }
     }
 
@@ -1066,6 +1197,17 @@ private fun IosMusicPage(profile: Int) {
 
     val current = IosMusicPlayback.current
     val playback = IosMusicPlayback.state
+    fun runPlaybackAction(action: suspend () -> Unit) {
+        scope.launch {
+            try {
+                action()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                playback.error = failure.message ?: "Music playback could not be updated."
+            }
+        }
+    }
     fun playTrack(rows: List<IosMusicTrack>, index: Int) {
         if (index !in rows.indices) return
         scope.launch {
@@ -1105,6 +1247,26 @@ private fun IosMusicPage(profile: Int) {
                                 revision++
                             } catch (failure: Exception) {
                                 error = failure.message ?: "Could not delete this playlist."
+                            }
+                        }
+                    }) { Text("Delete") }
+                }
+                if (page.kind == "youtube-playlist") {
+                    TextButton(onClick = {
+                        val requestRevision = accountRevision
+                        val playlistId = page.id
+                        scope.launch {
+                            try {
+                                youtubeMusic.deletePlaylist(playlistId)
+                                if (requestRevision != accountRevision) return@launch
+                                route = route.dropLast(1)
+                                revision++
+                            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                throw cancelled
+                            } catch (failure: Exception) {
+                                if (requestRevision == accountRevision) {
+                                    error = failure.message ?: "Could not delete this YouTube Music playlist."
+                                }
                             }
                         }
                     }) { Text("Delete") }
@@ -1209,9 +1371,9 @@ private fun IosMusicPage(profile: Int) {
                         Text("${musicClock(scrub?.let { (duration * it).toLong() } ?: playback.snapshot.positionMs)} / ${musicClock(duration)}", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                     }
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        TextButton(onClick = { scope.launch { IosMusicPlayback.previous(sources) } }) { Text("Previous") }
+                        TextButton(onClick = { runPlaybackAction { IosMusicPlayback.previous(sources) } }) { Text("Previous") }
                         TextButton(onClick = { IosMusicPlayback.toggle() }) { Text(if (playback.snapshot.isPlaying) "Pause" else "Play") }
-                        TextButton(onClick = { scope.launch { IosMusicPlayback.next(sources) } }) { Text("Next") }
+                        TextButton(onClick = { runPlaybackAction { IosMusicPlayback.next(sources) } }) { Text("Next") }
                         TextButton(onClick = { IosMusicPlayback.shuffle = !IosMusicPlayback.shuffle }) { Text(if (IosMusicPlayback.shuffle) "Shuffle on" else "Shuffle") }
                         TextButton(onClick = { IosMusicPlayback.repeatMode = (IosMusicPlayback.repeatMode + 1) % 3 }) {
                             Text(listOf("Repeat off", "Repeat all", "Repeat one")[IosMusicPlayback.repeatMode])
@@ -1248,7 +1410,9 @@ private fun IosMusicPage(profile: Int) {
                 val queueIndex = entry.first
                 val track = entry.second
                 val playRows = visibleTracks.map { it.second }
-                val isFavorite = favorites.any { it.id == track.id } || track.starred == true
+                val isYouTubeTrack = track.uri.startsWith("youtube:")
+                val isFavorite = favorites.any { it.id == track.id } || track.starred == true ||
+                    (isYouTubeTrack && selectedYoutubeAccount != null && track.id in remoteLikedIds)
                 Surface(shape = RoundedCornerShape(10.dp), tonalElevation = 1.dp) {
                     Row(Modifier.fillMaxWidth().padding(start = 12.dp, end = 4.dp), verticalAlignment = Alignment.CenterVertically) {
                         Column(Modifier.weight(1f).clickable { playTrack(playRows, rowIndex) }.padding(vertical = 10.dp)) {
@@ -1256,11 +1420,29 @@ private fun IosMusicPage(profile: Int) {
                             Text(listOf(track.artist, track.albumName).filterNotNull().filter(String::isNotBlank).joinToString(" · "), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                         }
                         TextButton(onClick = { playTrack(playRows, rowIndex) }) { Text("Play") }
-                        TextButton(onClick = { scope.launch { IosMusicPlayback.enqueue(profile, track, sources) } }) { Text("Queue") }
+                        TextButton(onClick = { runPlaybackAction { IosMusicPlayback.enqueue(profile, track, sources) } }) { Text("Queue") }
                         TextButton(onClick = {
+                            val requestRevision = accountRevision
                             scope.launch {
                                 try {
-                                    if (track.uri.startsWith("navidrome:")) {
+                                    if (isYouTubeTrack && selectedYoutubeAccount != null) {
+                                        if (requestRevision != accountRevision) return@launch
+                                        val wasRemoteLiked = track.starred == true || track.id in remoteLikedIds
+                                        val wasLocalFavorite = favorites.any { it.id == track.id }
+                                        if (wasRemoteLiked) youtubeMusic.setLiked(track.uri, false)
+                                        else if (!wasLocalFavorite) youtubeMusic.setLiked(track.uri, true)
+                                        if (requestRevision != accountRevision) return@launch
+                                        if (wasLocalFavorite) {
+                                            IosMediaStorage.toggleMusicFavorite(profile, track)
+                                            favorites = IosMediaStorage.readMusicShelf(profile, "favorites")
+                                        }
+                                        val remoteLikedNow = !wasRemoteLiked && !wasLocalFavorite
+                                        remoteLikedIds = if (remoteLikedNow) remoteLikedIds + track.id else remoteLikedIds - track.id
+                                        listing = listing.copy(tracks = listing.tracks.map {
+                                            if (it.id == track.id) it.copy(starred = remoteLikedNow) else it
+                                        })
+                                        revision++
+                                    } else if (track.uri.startsWith("navidrome:")) {
                                         sources.setStarred(track, track.starred != true)
                                         listing = listing.copy(tracks = listing.tracks.map {
                                             if (it.id == track.id) it.copy(starred = track.starred != true) else it
@@ -1269,17 +1451,39 @@ private fun IosMusicPage(profile: Int) {
                                         IosMediaStorage.toggleMusicFavorite(profile, track)
                                         favorites = IosMediaStorage.readMusicShelf(profile, "favorites")
                                     }
+                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                    throw cancelled
                                 } catch (failure: Exception) {
-                                    error = failure.message ?: "Could not update this favorite."
+                                    if (!isYouTubeTrack || requestRevision == accountRevision) {
+                                        error = failure.message ?: "Could not update this favorite."
+                                    }
                                 }
                             }
                         }) { Text(if (isFavorite) "★" else "☆") }
                         TextButton(onClick = {
                             playlistTrack = track
                             playlistName = ""
+                            youtubePlaylists = emptyList()
                             if (track.uri.startsWith("navidrome:") && sources.hasNavidrome) {
                                 scope.launch { navidromePlaylists = runCatching { sources.playlists() }.getOrDefault(emptyList()) }
-                            } else navidromePlaylists = emptyList()
+                            } else {
+                                navidromePlaylists = emptyList()
+                                if (track.uri.startsWith("youtube:") && accountStore.selected() != null) {
+                                    val requestRevision = accountRevision
+                                    scope.launch {
+                                        try {
+                                            val result = youtubeMusic.playlists()
+                                            if (requestRevision == accountRevision) youtubePlaylists = result
+                                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                            throw cancelled
+                                        } catch (failure: Exception) {
+                                            if (requestRevision == accountRevision) {
+                                                error = failure.message ?: "Could not load YouTube Music playlists."
+                                            }
+                                        }
+                                    }
+                                }
+                            }
                         }) { Text("Playlist") }
                         if (page?.kind == "queue" && queueIndex > IosMusicPlayback.index) {
                             TextButton(onClick = { IosMusicPlayback.removeQueued(queueIndex); revision++ }) { Text("Remove") }
@@ -1310,6 +1514,24 @@ private fun IosMusicPage(profile: Int) {
                                     listing = listing.copy(tracks = sources.playlistTracks(page.id))
                                 } catch (failure: Exception) {
                                     error = failure.message ?: "Could not remove this track from the playlist."
+                                }
+                            }
+                        }) { Text("Remove") }
+                        if (page?.kind == "youtube-playlist" && track.uri.startsWith("youtube:") && track.playlistEntryId != null) TextButton(onClick = {
+                            val entryId = track.playlistEntryId ?: return@TextButton
+                            val requestRevision = accountRevision
+                            scope.launch {
+                                try {
+                                    youtubeMusic.removeFromPlaylist(page.id, entryId, track.uri)
+                                    if (requestRevision != accountRevision) return@launch
+                                    listing = listing.copy(tracks = listing.tracks.filterNot { it.playlistEntryId == entryId })
+                                    revision++
+                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                    throw cancelled
+                                } catch (failure: Exception) {
+                                    if (requestRevision == accountRevision) {
+                                        error = failure.message ?: "Could not remove this track from the YouTube Music playlist."
+                                    }
                                 }
                             }
                         }) { Text("Remove") }
@@ -1373,6 +1595,31 @@ private fun IosMusicPage(profile: Int) {
                             ) { Text("Add to ${playlist.title}") }
                         }
                     }
+                    if (selectedTrack.uri.startsWith("youtube:") && accountStore.selected() != null) {
+                        Text("YouTube Music playlists", style = MaterialTheme.typography.titleSmall)
+                        youtubePlaylists.forEach { playlist ->
+                            TextButton(
+                                modifier = Modifier.fillMaxWidth(),
+                                onClick = {
+                                    val requestRevision = accountRevision
+                                    scope.launch {
+                                        try {
+                                            youtubeMusic.addToPlaylist(playlist.id, selectedTrack.uri)
+                                            if (requestRevision != accountRevision) return@launch
+                                            playlistTrack = null
+                                            revision++
+                                        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                            throw cancelled
+                                        } catch (failure: Exception) {
+                                            if (requestRevision == accountRevision) {
+                                                error = failure.message ?: "Could not add this track to the YouTube Music playlist."
+                                            }
+                                        }
+                                    }
+                                },
+                            ) { Text("Add to ${playlist.title}") }
+                        }
+                    }
                     OutlinedTextField(
                         playlistName,
                         { playlistName = it },
@@ -1408,6 +1655,27 @@ private fun IosMusicPage(profile: Int) {
                             }
                         }) { Text("Create on server") }
                     }
+                    if (selectedTrack.uri.startsWith("youtube:") && accountStore.selected() != null) {
+                        TextButton(enabled = playlistName.isNotBlank(), onClick = {
+                            val requestRevision = accountRevision
+                            val name = playlistName.trim()
+                            scope.launch {
+                                try {
+                                    val playlist = youtubeMusic.createPlaylist(name, selectedTrack.uri)
+                                    if (requestRevision != accountRevision) return@launch
+                                    youtubePlaylists = youtubePlaylists + playlist
+                                    playlistTrack = null
+                                    revision++
+                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                                    throw cancelled
+                                } catch (failure: Exception) {
+                                    if (requestRevision == accountRevision) {
+                                        error = failure.message ?: "Could not create the YouTube Music playlist."
+                                    }
+                                }
+                            }
+                        }) { Text("Create on YouTube") }
+                    }
                 }
             },
             dismissButton = { TextButton(onClick = { playlistTrack = null }) { Text("Cancel") } },
@@ -1420,7 +1688,11 @@ private fun IosMusicPage(profile: Int) {
         onDismiss = { showAccounts = false },
         onAccountChanged = {
             accountRevision++
+            musicLoadGeneration++
             busy = false
+            listing = IosMusicListing()
+            remoteLikedIds = emptySet()
+            youtubePlaylists = emptyList()
             youtubeResults = emptyList()
             if (route.lastOrNull()?.kind?.startsWith("youtube-") == true) {
                 route = emptyList()
@@ -1542,7 +1814,17 @@ private fun copyImportedAudio(url: NSURL): IosMusicTrack {
         val destination = "$folder/${Random.nextLong().toULong().toString(16)}-$safeName"
         check(NSFileManager.defaultManager.copyItemAtPath(source, destination, null)) { "Could not copy the audio file." }
         val localUrl = NSURL.fileURLWithPath(destination).absoluteString ?: "file://$destination"
-        return IosMusicTrack(destination.substringAfterLast('/'), rawName, localUrl)
+        val metadata = AVURLAsset(URL = NSURL.fileURLWithPath(destination), options = null).commonMetadata
+        fun metadataValue(key: String): String? = metadata.firstNotNullOfOrNull { item ->
+            item.stringValue?.trim()?.takeIf { item.commonKey == key && it.isNotEmpty() }
+        }
+        return IosMusicTrack(
+            id = destination.substringAfterLast('/'),
+            title = metadataValue("title") ?: rawName.substringBeforeLast('.', rawName),
+            uri = localUrl,
+            artist = metadataValue("artist") ?: "Unknown Artist",
+            albumName = metadataValue("albumName"),
+        )
     } finally {
         if (accessed) url.stopAccessingSecurityScopedResource()
     }

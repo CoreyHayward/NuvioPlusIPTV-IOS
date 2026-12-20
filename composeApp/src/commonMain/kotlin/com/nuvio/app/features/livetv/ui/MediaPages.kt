@@ -30,7 +30,7 @@ internal object MediaPages {
      * Draws NuTube or Music. [inline]: the menu-bar page content area (the bar stays visible), or null
      * to fill the app screen when opened from another entry point.
      */
-    var content: (@Composable (videos: Boolean, profile: Int, close: () -> Unit, inline: Modifier?) -> Unit)? = null
+    var content: (@Composable (videos: Boolean, profile: Int, close: () -> Unit, inline: Modifier?, nativeTabDestination: Boolean) -> Unit)? = null
 
     /** True while the menu-bar screen is showing the open page itself, so [MediaPagesHost] leaves it alone. */
     internal var hostedInline by mutableStateOf(false)
@@ -41,6 +41,8 @@ internal object MediaPages {
     /** Optional platform-owned player surface that must stay mounted while its page is closed. */
     var backgroundContent: (@Composable () -> Unit)? = null
     var onClose: (() -> Unit)? = null
+    /** iPhone native-tab owner can route Home quick access into the matching tab directly. */
+    var selectNativeTab: ((String) -> Unit)? = null
 
     private val _showing = MutableStateFlow<String?>(null)
     /** NuTube ([VIDEOS]) or Music ([MUSIC]) while one is open, from anywhere in the app. */
@@ -48,9 +50,24 @@ internal object MediaPages {
 
     /** The profile the host last saw, so only a real switch closes the open page. */
     internal var hostProfile: Int? = null
+    /** True only when the optional native iOS tab opened the full-screen media page. */
+    internal var openedFromNativeTab: Boolean = false
 
-    fun open(which: String) { _showing.value = which }
+    fun open(which: String, fromNativeTab: Boolean = false) {
+        openedFromNativeTab = fromNativeTab
+        _showing.value = which
+    }
+    fun openFromHome(which: String) {
+        val nativeTab = when (which) {
+            VIDEOS -> "NuTube"
+            MUSIC -> "Music"
+            else -> null
+        }
+        val select = selectNativeTab
+        if (nativeTab != null && select != null) select(nativeTab) else open(which)
+    }
     fun close() {
+        openedFromNativeTab = false
         _showing.value = null
         onClose?.invoke()
     }
@@ -73,10 +90,43 @@ internal fun MediaPagesHost(includeBackgroundContent: Boolean = true) {
     }
     val which = showing ?: return
     if (MediaPages.hostedInline) return
+    // A native iOS NuTube/Music tab renders its own root destination below. Keep
+    // the shared host from painting a second page over that tab.
+    if (MediaPages.openedFromNativeTab) return
     val allowed = if (which == MediaPages.VIDEOS) MediaPages.videosAvailable && settings.videosEnabled
     else MediaPages.available && settings.musicEnabled
+    if (!allowed) {
+        MediaPages.close()
+        return
+    }
+    MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile, {
+        val returnToHome = MediaPages.openedFromNativeTab
+        MediaPages.close()
+        if (returnToHome) com.nuvio.app.core.ui.nativeTabSelect("Home")
+    }, null, false)
+}
+
+/** Renders the media page inside its own native tab destination on iOS. */
+@Composable
+internal fun MediaPagesDestination(which: String) {
+    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    val allowed = if (which == MediaPages.VIDEOS) {
+        MediaPages.videosAvailable && settings.videosEnabled
+    } else {
+        MediaPages.available && settings.musicEnabled
+    }
     if (!allowed) return
-    MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile, { MediaPages.close() }, null)
+    MediaPages.content?.invoke(
+        which == MediaPages.VIDEOS,
+        profile,
+        {
+            MediaPages.close()
+            com.nuvio.app.core.ui.nativeTabSelect("Home")
+        },
+        null,
+        true,
+    )
 }
 
 /**
@@ -96,5 +146,5 @@ internal fun MediaPagesInline(modifier: Modifier) {
         onDispose { MediaPages.hostedInline = false }
     }
     if (!allowed) return
-    MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile, { MediaPages.close() }, modifier)
+    MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile, { MediaPages.close() }, modifier, false)
 }

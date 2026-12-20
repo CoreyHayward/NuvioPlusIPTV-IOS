@@ -133,8 +133,8 @@ internal object PhoneMenu {
     const val MAX_BAR = 5
     private const val ROW_KEY = "phone_menu:"
 
-    /** The menu bar can be set up on Android phones and tablets (iPhone keeps its own tab bar). */
-    val supported: Boolean get() = !isIos
+    /** The menu setup controls Android navigation and the order/visibility of iOS root tabs. */
+    val supported: Boolean get() = true
 
     private val _inUse = MutableStateFlow(false)
     /** True while the app's bar follows this setup (so Live TV can drop its page buttons). */
@@ -207,6 +207,22 @@ internal object PhoneMenu {
         val bar = barPages(layout, visible).toSet()
         return layout.order.filter { it in visible && it !in bar }
     }
+
+    /** Ordered iOS root destinations; SwiftUI moves items after the fifth into its native More list. */
+    fun nativeTabOrder(layout: PhoneMenuLayout, visible: Set<MenuPage>): String =
+        layout.order.mapNotNull { page ->
+            if (page !in visible) return@mapNotNull null
+            when (page) {
+                MenuPage.Home -> AppScreenTab.Home.name
+                MenuPage.Search -> AppScreenTab.Search.name
+                MenuPage.Library -> AppScreenTab.Library.name
+                MenuPage.LiveTv -> AppScreenTab.LiveTv.name
+                MenuPage.Sports -> AppScreenTab.Sports.name
+                MenuPage.NuTube -> AppScreenTab.NuTube.name
+                MenuPage.Music -> AppScreenTab.Music.name
+                else -> null
+            }
+        }.distinct().joinToString(",")
 
     /**
      * Puts [page] in the bar or under More. A full bar makes room by moving its last page (never
@@ -438,20 +454,37 @@ internal fun LazyListScope.phoneMenuSettingsContent(isTablet: Boolean) {
             },
         ) {
             Text(
-                text = stringResource(Res.string.phone_menu_hint, PhoneMenu.MAX_BAR),
+                text = if (isIos) {
+                    "Enabled tabs follow this order. iOS puts tabs after the fifth under More."
+                } else {
+                    stringResource(Res.string.phone_menu_hint, PhoneMenu.MAX_BAR)
+                },
                 style = MaterialTheme.typography.bodyMedium,
                 color = tokens.colors.textMuted,
                 modifier = Modifier.padding(horizontal = 4.dp, vertical = 4.dp),
             )
         }
     }
-    // NuTube and Music only exist where they're built in.
+    // iOS configures root tabs only; Android also exposes Live TV subpages here.
+    val nativeTabPages = setOf(
+        MenuPage.Home, MenuPage.Search, MenuPage.Library, MenuPage.LiveTv,
+        MenuPage.Sports, MenuPage.NuTube, MenuPage.Music,
+    )
     val pages = PhoneMenu.observedLayout().order.filter { page ->
-        (page != MenuPage.NuTube || MediaPages.videosAvailable) && (page != MenuPage.Music || MediaPages.available)
+        (if (isIos) page in nativeTabPages else true) &&
+            (page != MenuPage.NuTube || MediaPages.videosAvailable) &&
+            (page != MenuPage.Music || MediaPages.available)
     }
     itemsIndexed(pages, key = { _, p -> PhoneMenu.rowKey(p) }) { index, page ->
         val layout by remember { PhoneMenu.layout }.collectAsStateWithLifecycle(PhoneMenu.current())
-        PhoneMenuRow(page, layout, isFirst = index == 0, isLast = index == pages.lastIndex, isTablet = isTablet)
+        PhoneMenuRow(
+            page,
+            layout,
+            isFirst = index == 0,
+            isLast = index == pages.lastIndex,
+            isTablet = isTablet,
+            isNativeTabs = isIos,
+        )
     }
 }
 
@@ -462,6 +495,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.PhoneMenuRow(
     isFirst: Boolean,
     isLast: Boolean,
     isTablet: Boolean,
+    isNativeTabs: Boolean,
 ) {
     val tokens = MaterialTheme.nuvio
     val live by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -494,19 +528,28 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.PhoneMenuRow(
                 )
                 if (page != MenuPage.Home) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        PlaceChip(stringResource(Res.string.phone_menu_bar), selected = on && inBar) {
-                            if (!on) PhoneMenu.setOn(page, true)
-                            PhoneMenu.setPlace(page, true, visible + page)?.let { moved ->
-                                NuvioToastController.show(movedText.replace("%1\$s", labels.getValue(moved)))
+                        if (isNativeTabs) {
+                            if (page.canTurnOff) {
+                                PlaceChip("On", selected = on) { PhoneMenu.setOn(page, true) }
+                                PlaceChip(stringResource(Res.string.phone_menu_off), selected = !on) {
+                                    PhoneMenu.setOn(page, false)
+                                }
                             }
-                        }
-                        PlaceChip(stringResource(Res.string.phone_menu_more), selected = on && !inBar) {
-                            if (!on) PhoneMenu.setOn(page, true)
-                            PhoneMenu.setPlace(page, false, visible)
-                        }
-                        if (page.canTurnOff) {
-                            PlaceChip(stringResource(Res.string.phone_menu_off), selected = !on) {
-                                PhoneMenu.setOn(page, false)
+                        } else {
+                            PlaceChip(stringResource(Res.string.phone_menu_bar), selected = on && inBar) {
+                                if (!on) PhoneMenu.setOn(page, true)
+                                PhoneMenu.setPlace(page, true, visible + page)?.let { moved ->
+                                    NuvioToastController.show(movedText.replace("%1\$s", labels.getValue(moved)))
+                                }
+                            }
+                            PlaceChip(stringResource(Res.string.phone_menu_more), selected = on && !inBar) {
+                                if (!on) PhoneMenu.setOn(page, true)
+                                PhoneMenu.setPlace(page, false, visible)
+                            }
+                            if (page.canTurnOff) {
+                                PlaceChip(stringResource(Res.string.phone_menu_off), selected = !on) {
+                                    PhoneMenu.setOn(page, false)
+                                }
                             }
                         }
                     }

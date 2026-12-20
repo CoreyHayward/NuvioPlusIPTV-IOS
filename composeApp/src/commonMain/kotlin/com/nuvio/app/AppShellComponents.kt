@@ -142,20 +142,26 @@ internal fun AppTabHost(
     ) { tab ->
         when (tab.toRootContent()) {
             AppRootContent.Home -> {
-                key(state.homeContentGeneration) {
-                    HomeScreen(
-                        modifier = Modifier.fillMaxSize(),
-                        animateCollectionGifs = state.animateHomeCollectionGifs,
-                        scrollToTopRequests = requests.homeScrollToTopRequests,
-                        onCatalogClick = actions.onCatalogClick,
-                        onPosterClick = actions.onPosterClick,
-                        onPosterLongClick = actions.onPosterLongClick,
-                        onContinueWatchingClick = actions.onContinueWatchingClick,
-                        onContinueWatchingLongPress = actions.onContinueWatchingLongPress,
-                        continueWatchingDisintegrationRequest = state.continueWatchingDisintegrationRequest,
-                        onFolderClick = actions.onFolderClick,
-                        onInitialContentRendered = actions.onInitialHomeContentRendered,
-                    )
+                when {
+                    showsNativeProfileControl && tab == AppScreenTab.NuTube ->
+                        com.nuvio.app.features.livetv.ui.MediaPagesDestination(com.nuvio.app.features.livetv.ui.MediaPages.VIDEOS)
+                    showsNativeProfileControl && tab == AppScreenTab.Music ->
+                        com.nuvio.app.features.livetv.ui.MediaPagesDestination(com.nuvio.app.features.livetv.ui.MediaPages.MUSIC)
+                    else -> key(state.homeContentGeneration) {
+                        HomeScreen(
+                            modifier = Modifier.fillMaxSize(),
+                            animateCollectionGifs = state.animateHomeCollectionGifs,
+                            scrollToTopRequests = requests.homeScrollToTopRequests,
+                            onCatalogClick = actions.onCatalogClick,
+                            onPosterClick = actions.onPosterClick,
+                            onPosterLongClick = actions.onPosterLongClick,
+                            onContinueWatchingClick = actions.onContinueWatchingClick,
+                            onContinueWatchingLongPress = actions.onContinueWatchingLongPress,
+                            continueWatchingDisintegrationRequest = state.continueWatchingDisintegrationRequest,
+                            onFolderClick = actions.onFolderClick,
+                            onInitialContentRendered = actions.onInitialHomeContentRendered,
+                        )
+                    }
                 }
             }
 

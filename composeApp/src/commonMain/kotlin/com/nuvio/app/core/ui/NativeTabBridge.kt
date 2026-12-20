@@ -26,6 +26,8 @@ internal enum class NativeNavigationTab {
     Library,
     LiveTv,
     Sports,
+    NuTube,
+    Music,
     Settings,
     /** Not shown by the native tab bar; mirrors [com.nuvio.app.AppScreenTab.More]. */
     More,

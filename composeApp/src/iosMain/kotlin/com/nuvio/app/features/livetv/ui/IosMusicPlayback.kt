@@ -194,7 +194,15 @@ internal fun IosMusicPlaybackHost() {
         }
     }
     LaunchedEffect(state.snapshot.isEnded, state.presentationId) {
-        if (state.snapshot.isEnded) IosMusicPlayback.next(sources, automatic = true)
+        if (state.snapshot.isEnded) {
+            try {
+                IosMusicPlayback.next(sources, automatic = true)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                state.error = failure.message ?: "The next track could not be played."
+            }
+        }
     }
     DisposableEffect(settings.musicBackgroundPlay) {
         val observer = NSNotificationCenter.defaultCenter.addObserverForName(

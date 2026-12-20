@@ -16,8 +16,11 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.add
+import kotlinx.serialization.json.addJsonObject
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 
 internal data class IosYouTubeMusicPlaylist(val id: String, val title: String)
@@ -43,25 +46,98 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
             put("query", rawQuery.trim().take(250))
             put("params", "EgWKAQIIAWoKEAkQBRAKEAMQBA%3D%3D")
         }
-        return parseTracks(request("search", body))
+        return pagedTracks("search", body)
     }
 
     suspend fun home(): List<IosMusicTrack> =
-        parseTracks(request("browse", buildJsonObject { put("browseId", "FEmusic_home") }))
+        pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_home") })
 
     suspend fun likedTracks(): List<IosMusicTrack> =
-        parseTracks(request("browse", buildJsonObject { put("browseId", "VLLM") }))
+        pagedTracks("browse", buildJsonObject { put("browseId", "VLLM") })
+            .map { it.copy(starred = true) }
 
     suspend fun librarySongs(): List<IosMusicTrack> =
-        parseTracks(request("browse", buildJsonObject { put("browseId", "FEmusic_liked_videos") }))
+        pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_liked_videos") })
+
+    suspend fun history(): List<IosMusicTrack> =
+        pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_history") })
 
     suspend fun playlists(): List<IosYouTubeMusicPlaylist> =
-        parsePlaylists(request("browse", buildJsonObject { put("browseId", "FEmusic_liked_playlists") }))
+        pagedPlaylists(buildJsonObject { put("browseId", "FEmusic_liked_playlists") })
 
     suspend fun playlistTracks(id: String): List<IosMusicTrack> =
-        parseTracks(request("browse", buildJsonObject { put("browseId", "VL${id.removePrefix("VL")}") }))
+        pagedTracks("browse", buildJsonObject { put("browseId", "VL${id.removePrefix("VL")}") })
 
-    private suspend fun request(endpoint: String, payload: JsonObject): JsonElement {
+    suspend fun setLiked(videoId: String, liked: Boolean) {
+        val response = request(
+            if (liked) "like/like" else "like/removelike",
+            buildJsonObject { putJsonObject("target") { put("videoId", videoId.removePrefix("youtube:")) } },
+        ) as? JsonObject ?: return
+        val refusal = response["error"] as? JsonObject ?: return
+        error("YouTube Music refused the rating: ${displayText(refusal["message"]).ifBlank { "request rejected" }}")
+    }
+
+    suspend fun createPlaylist(title: String, videoId: String): IosYouTubeMusicPlaylist {
+        require(title.isNotBlank()) { "Enter a playlist name." }
+        val response = request(
+            "playlist/create",
+            buildJsonObject {
+                put("title", title.trim().take(100))
+                put("description", "")
+                put("privacyStatus", "PRIVATE")
+                putJsonArray("videoIds") { add(JsonPrimitive(videoId.removePrefix("youtube:"))) }
+            },
+        ) as? JsonObject ?: error("YouTube Music did not return the new playlist.")
+        val id = (response["playlistId"] as? JsonPrimitive)?.content
+            ?: findText(response, "playlistId")
+        require(id.isNotBlank()) { "YouTube Music created the playlist without returning its id." }
+        return IosYouTubeMusicPlaylist(id.removePrefix("VL"), title.trim())
+    }
+
+    suspend fun addToPlaylist(playlistId: String, videoId: String) {
+        editPlaylist(playlistId) {
+            addJsonObject {
+                put("action", "ACTION_ADD_VIDEO")
+                put("addedVideoId", videoId.removePrefix("youtube:"))
+            }
+        }
+    }
+
+    suspend fun removeFromPlaylist(playlistId: String, setVideoId: String, videoId: String) {
+        editPlaylist(playlistId) {
+            addJsonObject {
+                put("action", "ACTION_REMOVE_VIDEO")
+                put("setVideoId", setVideoId)
+                put("removedVideoId", videoId.removePrefix("youtube:"))
+            }
+        }
+    }
+
+    suspend fun deletePlaylist(playlistId: String) {
+        val response = request("playlist/delete", buildJsonObject { put("playlistId", playlistId.removePrefix("VL")) }) as? JsonObject
+        val refusal = response?.get("error") as? JsonObject
+        if (refusal != null) error("YouTube Music refused to delete the playlist: ${displayText(refusal["message"]).ifBlank { "request rejected" }}")
+    }
+
+    private suspend fun editPlaylist(playlistId: String, action: kotlinx.serialization.json.JsonArrayBuilder.() -> Unit) {
+        val response = request(
+            "browse/edit_playlist",
+            buildJsonObject {
+                put("playlistId", playlistId.removePrefix("VL"))
+                putJsonArray("actions", action)
+            },
+        ) as? JsonObject ?: return
+        val status = (response["status"] as? JsonPrimitive)?.content.orEmpty()
+        check(status.isBlank() || status == "STATUS_SUCCEEDED") { "YouTube Music refused the playlist change ($status)." }
+        val refusal = response["error"] as? JsonObject
+        if (refusal != null) error("YouTube Music refused the playlist change: ${displayText(refusal["message"]).ifBlank { "request rejected" }}")
+    }
+
+    private suspend fun request(
+        endpoint: String,
+        payload: JsonObject,
+        query: Map<String, String> = emptyMap(),
+    ): JsonElement {
         val auth = accounts.auth() ?: error("Sign in to YouTube Music to browse this account.")
         loadClientConfig()
         val key = apiKey?.takeIf(String::isNotBlank) ?: error("YouTube Music did not provide its API key.")
@@ -69,6 +145,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         val url = URLBuilder("https://music.youtube.com/youtubei/v1/" + endpoint).apply {
             parameters.append("key", key)
             parameters.append("prettyPrint", "false")
+            query.forEach { (name, value) -> parameters.append(name, value) }
         }.buildString()
         val body = buildJsonObject {
             putJsonObject("context") {
@@ -100,6 +177,74 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         check(response.status.value in 200..299) { "YouTube Music request returned HTTP " + response.status.value + "." }
         return runCatching { Json.parseToJsonElement(raw) }
             .getOrElse { error("YouTube Music returned unreadable account data.") }
+    }
+
+    private suspend fun pagedTracks(endpoint: String, payload: JsonObject): List<IosMusicTrack> {
+        val rows = linkedMapOf<String, IosMusicTrack>()
+        var response = request(endpoint, payload)
+        val seenTokens = mutableSetOf<String>()
+        repeat(MAX_PAGES) { pageIndex ->
+            parseTracks(response).forEach { rows.putIfAbsent(it.id, it) }
+            if (pageIndex == MAX_PAGES - 1) return rows.values.toList()
+            val token = continuationToken(response)?.takeIf(seenTokens::add) ?: return rows.values.toList()
+            response = request("browse", buildJsonObject { put("continuation", token) }, continuationQuery(token))
+        }
+        return rows.values.toList()
+    }
+
+    private suspend fun pagedPlaylists(payload: JsonObject): List<IosYouTubeMusicPlaylist> {
+        val rows = linkedMapOf<String, IosYouTubeMusicPlaylist>()
+        var response = request("browse", payload)
+        val seenTokens = mutableSetOf<String>()
+        repeat(MAX_PAGES) { pageIndex ->
+            parsePlaylists(response).forEach { rows.putIfAbsent(it.id, it) }
+            if (pageIndex == MAX_PAGES - 1) return rows.values.toList()
+            val token = continuationToken(response)?.takeIf(seenTokens::add) ?: return rows.values.toList()
+            response = request("browse", buildJsonObject { put("continuation", token) }, continuationQuery(token))
+        }
+        return rows.values.toList()
+    }
+
+    private fun continuationQuery(token: String) = mapOf(
+        "ctoken" to token,
+        "continuation" to token,
+        "type" to "next",
+    )
+
+    private fun continuationToken(root: JsonElement): String? {
+        var token: String? = null
+        fun visit(value: JsonElement, depth: Int) {
+            if (token != null || depth > 32) return
+            when (value) {
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val item = value["continuationItemRenderer"] as? JsonObject
+                    if (item != null) {
+                        val endpoint = item["continuationEndpoint"] as? JsonObject
+                        val command = endpoint?.get("continuationCommand") as? JsonObject
+                        val nested = endpoint?.get("commandExecutorCommand") as? JsonObject
+                        val commands = (nested?.get("commands") as? JsonArray).orEmpty()
+                        token = (command?.get("token") as? JsonPrimitive)?.content
+                            ?: commands.firstNotNullOfOrNull { row ->
+                                (((row as? JsonObject)?.get("continuationCommand") as? JsonObject)
+                                    ?.get("token") as? JsonPrimitive)?.content
+                            }
+                    }
+                    if (token == null) {
+                        val next = value["nextContinuationData"] as? JsonObject
+                        token = (next?.get("continuation") as? JsonPrimitive)?.content
+                    }
+                    if (token == null) value.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
+        return token?.takeIf(String::isNotBlank)
+    }
+
+    private companion object {
+        const val MAX_PAGES = 10
     }
 
     private suspend fun loadClientConfig() {
@@ -145,6 +290,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                 artist = artist.ifBlank { "YouTube Music" },
                                 albumName = album.takeIf(String::isNotBlank),
                                 duration = duration,
+                                playlistEntryId = findText(renderer, "playlistSetVideoId").takeIf(String::isNotBlank),
                             )
                             result[track.id] = track
                         }

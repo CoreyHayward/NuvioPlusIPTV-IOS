@@ -2,6 +2,8 @@ package com.nuvio.app.features.trailer
 
 import co.touchlab.kermit.Logger
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.CancellationException
+import kotlinx.coroutines.TimeoutCancellationException
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeout
 import kotlinx.serialization.json.Json
@@ -150,26 +152,41 @@ class InAppYouTubeExtractor {
     suspend fun extractProgressiveMp4Url(youtubeUrl: String): String? =
         extract(youtubeUrl, singleUrl = true, progressiveMp4Only = true)?.videoUrl
 
+    suspend fun extractProgressiveMp4Options(youtubeUrl: String): List<TrailerProgressiveDownloadOption> {
+        if (youtubeUrl.isBlank()) return emptyList()
+        val options = mutableListOf<TrailerProgressiveDownloadOption>()
+        extract(youtubeUrl, singleUrl = true, progressiveMp4Only = true, progressiveOptions = options)
+        return options
+    }
+
     private suspend fun extract(
         youtubeUrl: String,
         singleUrl: Boolean,
         progressiveMp4Only: Boolean = false,
+        progressiveOptions: MutableList<TrailerProgressiveDownloadOption>? = null,
     ): TrailerPlaybackSource? = withContext(Dispatchers.Default) {
         if (youtubeUrl.isBlank()) return@withContext null
 
-        runCatching {
+        try {
             withTimeout(EXTRACTOR_TIMEOUT_MS) {
-                extractPlaybackSourceInternal(youtubeUrl, singleUrl, progressiveMp4Only)
+                extractPlaybackSourceInternal(youtubeUrl, singleUrl, progressiveMp4Only, progressiveOptions)
             }
-        }.onFailure {
-            log.w { "Trailer extractor failed for $youtubeUrl: ${it.message}" }
-        }.getOrNull()
+        } catch (timeout: TimeoutCancellationException) {
+            log.w { "Trailer extractor timed out for $youtubeUrl" }
+            null
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            log.w { "Trailer extractor failed for $youtubeUrl: ${failure.message}" }
+            null
+        }
     }
 
     private suspend fun extractPlaybackSourceInternal(
         youtubeUrl: String,
         singleUrl: Boolean,
         progressiveMp4Only: Boolean,
+        progressiveOptions: MutableList<TrailerProgressiveDownloadOption>?,
     ): TrailerPlaybackSource? {
         val videoId = extractVideoId(youtubeUrl) ?: return null
 
@@ -193,9 +210,16 @@ class InAppYouTubeExtractor {
         val adaptiveVideo = mutableListOf<StreamCandidate>()
         val adaptiveAudio = mutableListOf<StreamCandidate>()
         val manifestUrls = mutableListOf<Triple<String, Int, String>>()
+        fun candidateCount(): Int = if (progressiveMp4Only) {
+            progressive.count { it.ext == "mp4" }
+        } else {
+            progressive.size + adaptiveVideo.size + adaptiveAudio.size + manifestUrls.size
+        }
 
-        for (client in CLIENTS) {
-            runCatching {
+        for (attempt in 0..1) {
+            val previousCandidateCount = candidateCount()
+            for (client in CLIENTS) {
+                runCatching {
                 val playerResponse = fetchPlayerResponse(
                     apiKey = apiKey,
                     videoId = videoId,
@@ -288,7 +312,12 @@ class InAppYouTubeExtractor {
                         )
                     }
                 }
+                }.onFailure { failure ->
+                    if (failure is CancellationException) throw failure
+                    log.w { "YouTube ${client.key} lookup failed: ${failure.message}" }
+                }
             }
+            if (attempt == 1 || candidateCount() > previousCandidateCount) break
         }
 
         if (manifestUrls.isEmpty() && progressive.isEmpty() && adaptiveVideo.isEmpty() && adaptiveAudio.isEmpty()) {
@@ -297,8 +326,8 @@ class InAppYouTubeExtractor {
 
         var bestManifest: ManifestCandidate? = null
         for ((clientKey, priority, manifestUrl) in manifestUrls) {
-            runCatching {
-                val variant = parseHlsManifest(manifestUrl) ?: return@runCatching
+            try {
+                val variant = parseHlsManifest(manifestUrl) ?: continue
                 val candidate = ManifestCandidate(
                     client = clientKey,
                     priority = priority,
@@ -314,15 +343,24 @@ class InAppYouTubeExtractor {
                 ) {
                     bestManifest = candidate
                 }
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                log.w { "YouTube $clientKey HLS manifest lookup failed: ${failure.message}" }
             }
         }
 
         val bestProgressive = sortCandidates(progressive).firstOrNull()
         if (singleUrl) {
             if (progressiveMp4Only) {
-                return bestProgressive
-                    ?.takeIf { it.ext == "mp4" }
-                    ?.let { TrailerPlaybackSource(videoUrl = it.url) }
+                val choices = sortCandidates(progressive.filter { it.ext == "mp4" }).distinctBy { it.height }
+                progressiveOptions?.addAll(choices.map { candidate ->
+                    TrailerProgressiveDownloadOption(
+                        url = candidate.url,
+                        height = candidate.height.takeIf { it > 0 },
+                    )
+                })
+                return choices.firstOrNull()?.let { TrailerPlaybackSource(videoUrl = it.url) }
             }
             return singleUrlSource(bestManifest, bestProgressive)
         }

@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.widthIn
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Home
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material3.Scaffold
 import androidx.compose.runtime.Composable
@@ -55,6 +57,8 @@ import nuvio.composeapp.generated.resources.livetv_sports
 import nuvio.composeapp.generated.resources.sidebar_library
 import nuvio.composeapp.generated.resources.sidebar_search
 import nuvio.composeapp.generated.resources.phone_menu_more
+import nuvio.composeapp.generated.resources.mobile_videos_enabled
+import nuvio.composeapp.generated.resources.mobile_music_enabled
 import org.jetbrains.compose.resources.stringResource
 
 @Composable
@@ -96,12 +100,22 @@ internal fun MainTabsDestination(
         val sportsSettings by remember { SportsRepository.settings }.collectAsStateWithLifecycle()
         val showSportsTab = sportsSettings.showInSidebar
         val sportsLabel = stringResource(Res.string.livetv_sports)
-        LaunchedEffect(rootRouteActive, selectedTab, showSportsTab, showLiveTvTab) {
-            val availableTab = rootTabVisibilityFallback(selectedTab, showLiveTvTab, showSportsTab)
+        val nuTubeLabel = stringResource(Res.string.mobile_videos_enabled)
+        val musicLabel = stringResource(Res.string.mobile_music_enabled)
+        val showNuTubeTab = MediaPages.videosAvailable && liveTvSettings.videosEnabled
+        val showMusicTab = MediaPages.available && liveTvSettings.musicEnabled
+        LaunchedEffect(rootRouteActive, selectedTab, showSportsTab, showLiveTvTab, showNuTubeTab, showMusicTab) {
+            val availableTab = rootTabVisibilityFallback(
+                selectedTab,
+                showLiveTvTab,
+                showSportsTab,
+                showNuTube = showNuTubeTab,
+                showMusic = showMusicTab,
+            )
             if (rootRouteActive && availableTab != selectedTab) onTabSelected(availableTab)
         }
         // Settings › Menu & Features: the pages the person put in the bar, then More for the rest.
-        // iPhone's own (native) tab bar keeps the fixed tabs below.
+        // iPhone's native tab bar exposes the enabled media destinations and supplies More itself.
         val useMenu = PhoneMenu.supported && !useNativeNavigation
         LaunchedEffect(useMenu) { PhoneMenu.setInUse(useMenu) }
         val menuLayout by remember { PhoneMenu.layout }.collectAsStateWithLifecycle(PhoneMenu.current())
@@ -195,6 +209,18 @@ internal fun MainTabsDestination(
                 onClick = { MediaPages.close(); onTabSelected(AppScreenTab.Sports) },
                 icon = Icons.Filled.SportsSoccer,
                 label = sportsLabel,
+            ) else null,
+            if (useNativeNavigation && !useNativeTabBar && showNuTubeTab) FloatingNavigationItem(
+                selected = mediaShowing == MediaPages.VIDEOS || selectedTab == AppScreenTab.NuTube,
+                onClick = { onTabSelected(AppScreenTab.NuTube) },
+                icon = Icons.Filled.OndemandVideo,
+                label = nuTubeLabel,
+            ) else null,
+            if (useNativeNavigation && !useNativeTabBar && showMusicTab) FloatingNavigationItem(
+                selected = mediaShowing == MediaPages.MUSIC || selectedTab == AppScreenTab.Music,
+                onClick = { onTabSelected(AppScreenTab.Music) },
+                icon = Icons.Filled.MusicNote,
+                label = musicLabel,
             ) else null,
             FloatingNavigationItem(
                 selected = mediaShowing == null && selectedTab == AppScreenTab.Settings,

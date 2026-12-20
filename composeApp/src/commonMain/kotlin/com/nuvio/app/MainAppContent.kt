@@ -261,7 +261,7 @@ internal fun MainAppContent(
     onGoBack: (() -> Unit)? = null,
     onReplace: ((AppRoute) -> Unit)? = null,
     onActivate: ((AppScreenTab) -> Unit)? = null,
-    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String, liveTv: String, sports: String, showLiveTv: Boolean, showSports: Boolean) -> Unit)? = null,
+    onTabTitles: ((home: String, search: String, library: String, profile: String, switchProfile: String, addProfile: String, liveTv: String, sports: String, nuTube: String, music: String, showLiveTv: Boolean, showSports: Boolean, showNuTube: Boolean, showMusic: Boolean, nativeTabOrder: String) -> Unit)? = null,
     appGateController: AppGateController? = null,
     onRootContentReady: ((Boolean) -> Unit)? = null,
     onSwitchProfile: () -> Unit = {},
@@ -439,8 +439,27 @@ internal fun MainAppContent(
     val nativeAddProfileTitle = stringResource(Res.string.compose_profile_add_profile)
     val nativeTabLiveTvTitle = stringResource(Res.string.livetv_title)
     val nativeTabSportsTitle = stringResource(Res.string.livetv_sports)
+    val nativeTabNuTubeTitle = stringResource(Res.string.mobile_videos_enabled)
+    val nativeTabMusicTitle = stringResource(Res.string.mobile_music_enabled)
     val liveTvSettings by remember { LiveTvPreferences.settings }.collectAsStateWithLifecycle()
     val sportsSettings by SportsRepository.settings.collectAsStateWithLifecycle()
+    val phoneMenuLayout by remember { PhoneMenu.layout }.collectAsStateWithLifecycle(PhoneMenu.current())
+    val visibleMenuPages = rememberVisibleMenuPages()
+    val nativeTabOrder = remember(phoneMenuLayout, visibleMenuPages) {
+        PhoneMenu.nativeTabOrder(phoneMenuLayout, visibleMenuPages)
+    }
+    DisposableEffect(ownsAppRuntime, useNativeNavigation, useNativeTabBar, onActivate) {
+        val activateNativeTab = onActivate
+        val selectNativeTab = if (ownsAppRuntime && useNativeNavigation && useNativeTabBar && activateNativeTab != null) {
+            { tabName: String -> activateNativeTab(AppScreenTab.fromName(tabName)) }
+        } else null
+        if (ownsAppRuntime) com.nuvio.app.features.livetv.ui.MediaPages.selectNativeTab = selectNativeTab
+        onDispose {
+            if (ownsAppRuntime && com.nuvio.app.features.livetv.ui.MediaPages.selectNativeTab === selectNativeTab) {
+                com.nuvio.app.features.livetv.ui.MediaPages.selectNativeTab = null
+            }
+        }
+    }
     val homescreenSettingsTitle = stringResource(Res.string.compose_settings_page_homescreen)
     val catalogsSettingsTitle = stringResource(Res.string.compose_settings_page_catalogs)
     val metaScreenSettingsTitle = stringResource(Res.string.compose_settings_page_meta_screen)
@@ -529,6 +548,14 @@ internal fun MainAppContent(
             AppScreenTab.Library -> libraryScrollToTopRequests.tryEmit(Unit)
             AppScreenTab.LiveTv -> liveTvScrollToTopRequests.tryEmit(Unit)
             AppScreenTab.Sports -> Unit // Keep the chosen Sports filter and position on reselect.
+            AppScreenTab.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.open(
+                com.nuvio.app.features.livetv.ui.MediaPages.VIDEOS,
+                fromNativeTab = useNativeNavigation && useNativeTabBar,
+            )
+            AppScreenTab.Music -> com.nuvio.app.features.livetv.ui.MediaPages.open(
+                com.nuvio.app.features.livetv.ui.MediaPages.MUSIC,
+                fromNativeTab = useNativeNavigation && useNativeTabBar,
+            )
             AppScreenTab.Settings -> settingsRootActionRequests.tryEmit(Unit)
             AppScreenTab.More -> Unit
         }
@@ -547,11 +574,18 @@ internal fun MainAppContent(
         // broadcast as a second tap would scroll a newly selected tab to the top.
         if (sharedTabletTab != null) return@LaunchedEffect
         NativeTabBridge.requestedTabs.collectLatest { requestedTab ->
-            // The native tab bar sits above the Compose root. Leaving a global
-            // media page mounted would continue to cover whichever tab the
-            // person selected underneath it.
-            if (com.nuvio.app.features.livetv.ui.MediaPages.showing.value != null) {
-                com.nuvio.app.features.livetv.ui.MediaPages.close()
+            when (requestedTab) {
+                com.nuvio.app.core.ui.NativeNavigationTab.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.open(
+                    com.nuvio.app.features.livetv.ui.MediaPages.VIDEOS,
+                    fromNativeTab = useNativeNavigation && useNativeTabBar,
+                )
+                com.nuvio.app.core.ui.NativeNavigationTab.Music -> com.nuvio.app.features.livetv.ui.MediaPages.open(
+                    com.nuvio.app.features.livetv.ui.MediaPages.MUSIC,
+                    fromNativeTab = useNativeNavigation && useNativeTabBar,
+                )
+                else -> if (com.nuvio.app.features.livetv.ui.MediaPages.showing.value != null) {
+                    com.nuvio.app.features.livetv.ui.MediaPages.close()
+                }
             }
             val requestedAppTab = requestedTab.toAppScreenTab()
             if (useNativeNavigation) {
@@ -585,8 +619,13 @@ internal fun MainAppContent(
         nativeAddProfileTitle,
         nativeTabLiveTvTitle,
         nativeTabSportsTitle,
+        nativeTabNuTubeTitle,
+        nativeTabMusicTitle,
         liveTvSettings.showInSidebar,
         sportsSettings.showInSidebar,
+        liveTvSettings.videosEnabled,
+        liveTvSettings.musicEnabled,
+        nativeTabOrder,
         onTabTitles,
     ) {
         NativeTabBridge.publishTabTitles(
@@ -604,8 +643,13 @@ internal fun MainAppContent(
             nativeAddProfileTitle,
             nativeTabLiveTvTitle,
             nativeTabSportsTitle,
+            nativeTabNuTubeTitle,
+            nativeTabMusicTitle,
             liveTvSettings.showInSidebar,
             sportsSettings.showInSidebar,
+            com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable && liveTvSettings.videosEnabled,
+            com.nuvio.app.features.livetv.ui.MediaPages.available && liveTvSettings.musicEnabled,
+            nativeTabOrder,
         )
     }
 
@@ -1731,6 +1775,8 @@ internal fun MainAppContent(
                 )
             } else {
                 WatchProgressRepository.removeProgress(contentId = item.parentMetaId)
+                com.nuvio.app.features.livetv.ondemand.VodContinueTwins.twinsOf(item.parentMetaId)
+                    .forEach { WatchProgressRepository.removeProgress(contentId = it) }
             }
         }
 

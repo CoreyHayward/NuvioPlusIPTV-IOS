@@ -19,11 +19,13 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalUriHandler
+import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
+import platform.Foundation.NSURL
+import platform.SafariServices.SFSafariViewController
 
 /** Account chooser and device-code flow shared by NuTube and Music, with separate Keychain scopes. */
 @Composable
@@ -35,7 +37,7 @@ internal fun IosYouTubeAccountsDialog(
 ) {
     val accounts = remember(profile, feature) { IosYouTubeAccounts(profile, feature) }
     val scope = rememberCoroutineScope()
-    val uriHandler = LocalUriHandler.current
+    val presenter = LocalUIViewController.current
     var rows by remember(profile, feature) { mutableStateOf(accounts.accounts()) }
     var working by remember(profile, feature) { mutableStateOf(false) }
     var activationCode by remember(profile, feature) { mutableStateOf<String?>(null) }
@@ -141,7 +143,12 @@ internal fun IosYouTubeAccountsDialog(
                 activationCode?.let { code ->
                     Text("Enter $code at youtube.com/activate", style = MaterialTheme.typography.titleSmall)
                     TextButton(onClick = {
-                        runCatching { uriHandler.openUri(activationLink ?: "https://www.youtube.com/activate") }
+                        runCatching {
+                            val url = requireNotNull(NSURL.URLWithString(activationLink ?: "https://www.youtube.com/activate"))
+                            // Keep the device-code poll alive and prevent YouTube's universal link
+                            // from handing the activation page to the YouTube app.
+                            presenter.presentViewController(SFSafariViewController(URL = url), true, null)
+                        }
                             .onFailure { error = it.message ?: "Could not open the activation page." }
                     }) { Text("Open activation page") }
                     TextButton(onClick = { cancelSignIn() }) { Text("Cancel sign-in") }

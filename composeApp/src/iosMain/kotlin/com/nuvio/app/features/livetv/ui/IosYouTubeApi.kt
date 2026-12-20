@@ -20,7 +20,11 @@ import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonObject
 
 internal data class IosYouTubePlaylist(val id: String, val title: String, val videoCount: String)
-internal data class IosYouTubeLibrary(val videos: List<IosVideoClip>, val playlists: List<IosYouTubePlaylist>)
+internal data class IosYouTubeLibrary(
+    val videos: List<IosVideoClip>,
+    val playlists: List<IosYouTubePlaylist>,
+    val continuation: String?,
+)
 internal data class IosYouTubeVideoPage(val videos: List<IosVideoClip>, val continuation: String?)
 
 /** Authenticated TVHTML5 InnerTube calls used by both NuTube and the YouTube Music source. */
@@ -86,8 +90,8 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         return parseLibrary(root)
     }
 
-    suspend fun playlistVideos(playlistId: String): List<IosVideoClip> =
-        videos("browse", buildJsonObject { put("browseId", "VL${playlistId.removePrefix("VL")}") })
+    suspend fun playlistPage(playlistId: String): IosYouTubeVideoPage =
+        videoPage("browse", buildJsonObject { put("browseId", "VL${playlistId.removePrefix("VL")}") })
 
     private suspend fun videos(endpoint: String, body: JsonObject): List<IosVideoClip> =
         parseVideos(request(endpoint, body))
@@ -208,7 +212,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
             }
         }
         visit(root, 0)
-        return IosYouTubeLibrary(videos, playlists.values.toList())
+        return IosYouTubeLibrary(videos, playlists.values.toList(), continuation(root))
     }
 
     private fun JsonObject.string(key: String): String =

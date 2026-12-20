@@ -17,4 +17,11 @@ actual object TrailerPlaybackResolver {
         if (youtubeUrl.isBlank()) return null
         return extractor.extractProgressiveMp4Url(youtubeUrl)
     }
+
+    actual suspend fun resolveProgressiveMp4OptionsFromYouTubeUrl(
+        youtubeUrl: String,
+    ): List<TrailerProgressiveDownloadOption> {
+        if (youtubeUrl.isBlank()) return emptyList()
+        return extractor.extractProgressiveMp4Options(youtubeUrl)
+    }
 }
