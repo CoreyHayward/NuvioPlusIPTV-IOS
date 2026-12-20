@@ -22,4 +22,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Other
 - Counts like "5 settings" show the real number again, and some translated pop-ups show the right provider/value
+- NuTube loads again (Home, Search and Subscriptions showed "Unable to create call adapter")
 

@@ -15,3 +15,8 @@
 -dontwarn sun.net.spi.nameservice.NameServiceDescriptor
 # dnsjava (used by the YouTube engine) mentions desktop-Java classes that Android doesn't have and never calls.
 -dontwarn org.xbill.DNS.spi.**
+# Retrofit (used by the YouTube engine): keep the answer type on each request. Without these, release
+# builds strip it and every NuTube request fails with "Unable to create call adapter".
+-keepattributes Signature
+-keep,allowobfuscation,allowshrinking interface retrofit2.Call
+-keep,allowobfuscation,allowshrinking class retrofit2.Response
