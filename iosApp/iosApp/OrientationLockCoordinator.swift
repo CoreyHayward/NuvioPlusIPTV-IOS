@@ -13,6 +13,7 @@ final class OrientationLockAppDelegate: NSObject, UIApplicationDelegate, UNUserN
     ) -> Bool {
         OrientationLockCoordinator.shared.start()
         DownloadsLiveActivityManager.shared.start()
+        DownloadsPlatformDownloader_iosKt.prepareDownloadsForAppLaunch()
         UNUserNotificationCenter.current().delegate = self
         return true
     }
