@@ -9,7 +9,8 @@ interface IosWireGuardBridge {
     fun profilesJson(): String
     fun snapshotJson(): String
     fun proxyConfigurationJson(): String
-    fun importProfile(name: String, contents: String): Boolean
+    fun openVpnAuth(contents: String): Int
+    fun importProfile(name: String, contents: String, username: String, password: String): Boolean
     fun selectProfile(id: String)
     fun removeProfile(id: String)
     fun connect()

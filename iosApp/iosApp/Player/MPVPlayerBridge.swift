@@ -754,7 +754,7 @@ final class MPVPlayerViewController: UIViewController {
         if playbackProtectionRequired {
             guard let proxyURL = playbackProxyURL,
                   let routed = routedLavfURL(request.urlString) else {
-                setPlaybackError("WireGuard protection is enabled, but this stream cannot use the protected HTTP/HTTPS route.")
+                setPlaybackError("VPN protection is enabled, but this stream cannot use the protected HTTP/HTTPS route.")
                 isPlayerLoading = false
                 return
             }
@@ -774,7 +774,7 @@ final class MPVPlayerViewController: UIViewController {
         if let value = request.audioUrl, !value.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
             if playbackProtectionRequired {
                 guard let routed = routedLavfURL(value) else {
-                    setPlaybackError("WireGuard protection is enabled, but the selected audio track cannot use the protected route.")
+                    setPlaybackError("VPN protection is enabled, but the selected audio track cannot use the protected route.")
                     isPlayerLoading = false
                     return
                 }

@@ -19,6 +19,8 @@ import (
 	"unsafe"
 )
 
+const socketCloseFlag = 0
+
 var iosNativeMu sync.Mutex
 var iosNativeNext int64
 var iosNativeTunnels = map[int64]*httpTunnel{}
@@ -75,6 +77,35 @@ func nuvioStartProfile(profile *C.char) C.longlong {
 	if err != nil {
 		return failedIosStart(err.Error())
 	}
+	return startIosTunnel(input)
+}
+
+//export nuvioOpenProxy
+func nuvioOpenProxy() C.longlong {
+	return startIosTunnel(tunnelInput{MTU: 1500})
+}
+
+//export nuvioAttachPackets
+func nuvioAttachPackets(id C.longlong, addresses, dns *C.char, mtu C.int) C.int {
+	t := nativeIosTunnel(int64(id))
+	if t == nil || addresses == nil || dns == nil {
+		return -1
+	}
+	data, err := json.Marshal(struct {
+		Addresses, DNS []string
+		MTU            int
+	}{strings.Split(C.GoString(addresses), ","), strings.Split(C.GoString(dns), ","), int(mtu)})
+	if err != nil {
+		return -1
+	}
+	fd, err := t.attachOpenVPN(string(data))
+	if err != nil {
+		return -1
+	}
+	return C.int(fd)
+}
+
+func startIosTunnel(input tunnelInput) C.longlong {
 	secret := make([]byte, 24)
 	if _, err := rand.Read(secret); err != nil {
 		return failedIosStart("secure random generation failed")

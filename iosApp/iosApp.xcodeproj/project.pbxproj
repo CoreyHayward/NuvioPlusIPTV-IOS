@@ -238,7 +238,7 @@
 			buildConfigurationList = E4075507B4A6F771FEF44E6F /* Build configuration list for PBXNativeTarget "iosApp" */;
 			buildPhases = (
 				8C96BAEBBE1F4269A0BADC2B /* Compile Kotlin Framework */,
-				97D1A10A2B3C4D5E6F708192 /* Compile iOS WireGuard userspace library */,
+				97D1A10A2B3C4D5E6F708192 /* Compile iOS VPN userspace libraries */,
 				79E42700D221AF24510E3E09 /* Sources */,
 				B8D8368DBB6E1F38F403E5AA /* Frameworks */,
 				0A1B2C3D4E5F60718293A4BC /* Embed App Extensions */,
@@ -332,7 +332,7 @@
 /* End PBXResourcesBuildPhase section */
 
 /* Begin PBXShellScriptBuildPhase section */
-		97D1A10A2B3C4D5E6F708192 /* Compile iOS WireGuard userspace library */ = {
+		97D1A10A2B3C4D5E6F708192 /* Compile iOS VPN userspace libraries */ = {
 			isa = PBXShellScriptBuildPhase;
 			alwaysOutOfDate = 1;
 			buildActionMask = 2147483647;
@@ -342,7 +342,7 @@
 			);
 			inputPaths = (
 			);
-			name = "Compile iOS WireGuard userspace library";
+			name = "Compile iOS VPN userspace libraries";
 			outputFileListPaths = (
 			);
 			outputPaths = (
@@ -582,6 +582,8 @@
 					SystemConfiguration,
 					"-L$(BUILT_PRODUCTS_DIR)",
 					"-lnuvio_ios_vpn",
+					"-lnuvio_openvpn",
+					"-lc++",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nuvio.iptv.app;
 				SWIFT_EMIT_LOC_STRINGS = YES;
@@ -627,6 +629,8 @@
 					SystemConfiguration,
 					"-L$(BUILT_PRODUCTS_DIR)",
 					"-lnuvio_ios_vpn",
+					"-lnuvio_openvpn",
+					"-lc++",
 				);
 				PRODUCT_BUNDLE_IDENTIFIER = com.nuvio.iptv.app;
 				SWIFT_EMIT_LOC_STRINGS = YES;

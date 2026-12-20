@@ -40,6 +40,16 @@ Enable Live TV Setup Sync and include VPN profiles in sharing settings. In Setti
 
 The account service receives the portable configuration including private keys over HTTPS. This feature adds no end-to-end encryption. The iOS exporter does not read Keychain profiles for Drive or file backups. The local sync baseline stores IDs and fingerprints. Auto-connect and diagnostics stay local. A change to the selected target disables auto-connect and waits for disconnection if protection is active.
 
-First sync combines different profile IDs. The account version wins simultaneous edits to the same ID. Removing a previously synced profile can remove it on other devices. OpenVPN entries remain in the account and cannot be connected on iOS.
+First sync combines different profile IDs. The account version wins simultaneous edits to the same ID. Removing a previously synced profile can remove it on other devices. OpenVPN entries remain in the account. WireGuard sync does not import or upload OpenVPN profiles or credentials.
 
 For device verification, use disposable compatible profiles on two devices. Confirm first sync keeps both, then change the selection and remove a synced profile. Check the other device after each sync, including removal of the last profile. Verify an active tunnel stays unchanged when its profile changes remotely. Disconnect and sync again to apply the change. Confirm a device with sync off retains its local profiles.
+
+## Local OpenVPN 3 profiles
+
+Use **Settings → In-app VPN → Import .conf or .ovpn profile** with a self-contained UTF-8 `.ovpn` file. Include an inline CA and either an inline client certificate and unencrypted private key or username/password authentication. For profiles requesting login, enter the VPN credentials and save before connecting. The app stores these details together in Keychain. Disconnect and reimport to replace a login.
+
+This first version uses the pinned OpenVPN 3 core, Asio, mbed TLS and LZ4 revisions in `vpn-android/openvpn/CMakeLists.txt`. The iPhone app requires a layer 3 tunnel with a usable address and DNS server. It does not launch OpenVPN 2, load external files, handle interactive challenges or support TAP. Import alone does not prove compatibility with the VPN server.
+
+The core exchanges raw IP packets over a private datagram socket pair with the Go network stack. No system tunnel is created. The existing authenticated loopback proxy, protected routes, background shutdown and explicit disconnect policy apply to both protocols. A successful engine connection and tunneled HTTPS probe are required before protected traffic is marked ready.
+
+For device verification, use a controlled VPN endpoint. Check the tunnel IP, then match playlist, guide and playback run IDs against the HTTPS test origin. Interrupt the VPN server while leaving internet access available. Confirm protected requests stop without the direct address appearing at the origin. Check background and foreground behavior and switch back to WireGuard. Verify WireGuard account sync leaves the local OpenVPN login and selection alone.

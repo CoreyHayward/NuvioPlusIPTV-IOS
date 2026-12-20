@@ -30,6 +30,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.uikit.LocalUIViewController
@@ -167,10 +168,22 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
     var verification by remember { mutableStateOf(WireGuardVerificationSettings()) }
     var playerCheckStatus by remember { mutableStateOf("idle") }
     val scope = rememberCoroutineScope()
+    var pendingOpen by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var username by remember { mutableStateOf("") }
+    var password by remember { mutableStateOf("") }
+    fun clearLogin() {
+        pendingOpen = null
+        username = ""
+        password = ""
+    }
     val importProfile = rememberIosWireGuardProfileImporter { name, contents, failure ->
+        clearLogin()
         if (name == null || contents == null || bridge == null) {
             importMessage = failure.orEmpty()
-        } else if (bridge.importProfile(name, contents)) {
+        } else if (name.endsWith(".ovpn", ignoreCase = true) && bridge.openVpnAuth(contents) == 2) {
+            importMessage = ""
+            pendingOpen = name to contents
+        } else if (bridge.importProfile(name, contents, "", "")) {
             profilesChanged()
             importMessage = importedMessage
         } else {
@@ -213,7 +226,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
             ) {
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     Text(
-                        "WireGuard protection",
+                        "In-app VPN",
                         modifier = Modifier.weight(1f),
                         style = MaterialTheme.typography.headlineSmall,
                         color = MaterialTheme.nuvio.colors.textPrimary,
@@ -269,6 +282,30 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                 }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = importProfile) { Text(importTitle) }
+                    pendingOpen?.let { (file, config) ->
+                        Text("OpenVPN login for $file", color = MaterialTheme.nuvio.colors.textPrimary)
+                        Text("This profile and login stay in this iPhone’s Keychain.", color = MaterialTheme.nuvio.colors.textMuted)
+                        OutlinedTextField(
+                            value = username, onValueChange = { username = it }, singleLine = true,
+                            label = { Text("Username") }, modifier = Modifier.fillMaxWidth(),
+                        )
+                        OutlinedTextField(
+                            value = password, onValueChange = { password = it }, singleLine = true,
+                            visualTransformation = PasswordVisualTransformation(),
+                            label = { Text("Password") }, modifier = Modifier.fillMaxWidth(),
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                            Button(
+                                enabled = username.isNotBlank() && password.isNotEmpty(),
+                                onClick = {
+                                    importMessage = if (bridge?.importProfile(file, config, username, password) == true)
+                                        importedMessage else importFailedMessage
+                                    clearLogin()
+                                },
+                            ) { Text("Save profile") }
+                            TextButton(onClick = { clearLogin() }) { Text("Cancel") }
+                        }
+                    }
                     Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
                         Button(
                             modifier = Modifier.weight(1f),
@@ -344,7 +381,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                     )
                     SettingsSwitchRow(
                         title = directComparisonTitle,
-                        description = "Off by default. When enabled, the check makes one separate request outside Nuvio's WireGuard proxy.",
+                        description = "Off by default. When enabled, the check makes one separate request outside Nuvio's VPN proxy.",
                         checked = verification.directComparison,
                         isTablet = false,
                         onCheckedChange = { verification = verification.copy(directComparison = it) },
@@ -372,7 +409,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                                 return@Button
                             }
                             val requested = verification
-                            resultMessage = "Checking the WireGuard tunnel…"
+                            resultMessage = "Checking the VPN tunnel…"
                             scope.launch {
                                 val tunnelIp = withContext(Dispatchers.Default) { bridge?.checkEgress(endpoint) ?: "unavailable" }
                                 if (tunnelIp == "unavailable") {
@@ -469,7 +506,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                                 } else if (bridge?.startPlayerCheck(url) == true) {
                                     resultMessage = "libmpv is checking the synthetic stream · run $id"
                                 } else {
-                                    resultMessage = "Connect and verify WireGuard before starting the libmpv check."
+                                    resultMessage = "Connect and verify the VPN before starting the libmpv check."
                                 }
                             }) { Text(checkPlayerTitle) }
                             Text("Player check: $playerCheckStatus", color = MaterialTheme.nuvio.colors.textMuted)
@@ -509,7 +546,7 @@ private fun rememberIosWireGuardProfileImporter(onResult: (String?, String?, Str
                     if (accessed) url.stopAccessingSecurityScopedResource()
                     result.fold(
                         onSuccess = { (name, content) -> latestResult.value(name, content, null) },
-                        onFailure = { latestResult.value(null, null, "Could not read this WireGuard profile file.") },
+                        onFailure = { latestResult.value(null, null, "Could not read this VPN profile file.") },
                     )
                 }
             }
@@ -565,7 +602,7 @@ private suspend fun runIosWireGuardRefreshCheck(url: String, playlist: Boolean):
             url = url,
             dir = "vpn-verification",
             name = file,
-            userAgent = "Nuvio iOS WireGuard check",
+            userAgent = "Nuvio iOS VPN check",
             checkPlaylist = playlist,
             requireProtectedRoute = true,
         )

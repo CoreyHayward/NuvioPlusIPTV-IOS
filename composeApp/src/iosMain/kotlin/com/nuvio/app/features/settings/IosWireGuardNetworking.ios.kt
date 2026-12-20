@@ -67,7 +67,7 @@ internal fun createIosVpnDarwinClient(
     val config = currentProxyConfiguration()
     if ((requireProtection && !config.enabled) ||
         (config.enabled && (!config.running || !config.ready || config.host != "127.0.0.1" || config.port !in 1..65535 || config.password.isBlank()))) {
-        throw IllegalStateException("WireGuard protection is not ready. Connect the selected profile or turn protection off.")
+        throw IllegalStateException("VPN protection is not ready. Connect the selected profile or turn protection off.")
     }
     val routed = config.enabled
     val client = HttpClient(Darwin) {

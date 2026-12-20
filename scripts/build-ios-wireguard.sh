@@ -45,3 +45,21 @@ cd "$repo_root/vpn-android/native"
 go build -mod=readonly -trimpath -buildmode=c-archive \
     -ldflags '-s -w -buildid=' \
     -o "$BUILT_PRODUCTS_DIR/libnuvio_ios_vpn.a" .
+
+# Build the same pinned OpenVPN 3 core as Android, with an iOS packet adapter.
+# Keep the Go cross compiler environment out of CMake's C++ toolchain checks.
+(
+    unset CC CGO_CFLAGS CGO_LDFLAGS
+    build="${DERIVED_FILE_DIR:-$BUILT_PRODUCTS_DIR}/openvpn-ios"
+    cmake -S "$repo_root/vpn-android/openvpn" -B "$build" -G "Unix Makefiles" \
+        -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$sdk" \
+        -DCMAKE_OSX_ARCHITECTURES=arm64 -DCMAKE_OSX_DEPLOYMENT_TARGET="$minimum" \
+        -DCMAKE_BUILD_TYPE=Release -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY
+    cmake --build "$build" --target nuvio-openvpn --parallel 3
+    xcrun libtool -static -o "$BUILT_PRODUCTS_DIR/libnuvio_openvpn.a" \
+        "$build/libnuvio-openvpn.a" "$build"/mbedtls-build/library/libmbed*.a \
+        "$build"/mbedtls-build/3rdparty/*/lib*.a
+    mkdir -p "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/OpenVPN-Licenses"
+    cp "$repo_root"/vpn-android/src/main/assets/vpn-licenses/openvpn/* \
+        "$TARGET_BUILD_DIR/$UNLOCALIZED_RESOURCES_FOLDER_PATH/OpenVPN-Licenses/"
+)
