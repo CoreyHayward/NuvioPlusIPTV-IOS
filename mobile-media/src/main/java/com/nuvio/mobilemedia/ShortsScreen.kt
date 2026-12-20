@@ -71,14 +71,16 @@ internal fun ShortsScreen(
         paused = !player.playWhenReady
         onDispose { player.removeListener(listener) }
     }
+    // Wait until Android has attached the video surface before starting the decoder.
+    // Starting on a placeholder surface can leave the first loop black on some devices.
+    LaunchedEffect(player) {
+        withFrameNanos { }
+        if (player.playbackState == Player.STATE_IDLE && player.playerError == null) player.prepare()
+    }
     fun toggle() { if (player.playWhenReady) player.pause() else player.play() }
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
-            factory = { context ->
-                // Use the same TextureView as the music player under the Compose gesture layer.
-                android.view.LayoutInflater.from(context)
-                    .inflate(R.layout.view_music_video_player, null) as PlayerView
-            },
+            factory = { PlayerView(it).apply { useController = false } },
             update = { it.player = player },
             modifier = Modifier.fillMaxSize(),
             onRelease = { it.player = null }

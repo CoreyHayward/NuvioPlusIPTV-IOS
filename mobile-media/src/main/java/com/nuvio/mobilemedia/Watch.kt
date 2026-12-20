@@ -155,7 +155,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         if (short) player.repeatMode = Player.REPEAT_MODE_ONE
         if (video.isLive || short) player.setMediaItem(item.build())
         else player.setMediaItem(item.build(), YouTubeProgress.resumeMs(context, video.videoId))
-        player.prepare()
+        if (!short) player.prepare()
         player.play()
         details.load(video.videoId)
         onDispose {
