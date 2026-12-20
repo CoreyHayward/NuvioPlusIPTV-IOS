@@ -134,7 +134,7 @@ fun ProfileEditScreen(
         parseHexColor(visibleAvatarItem?.bgColor ?: fallbackColorHex)
     }
 
-    NuvioScreen(modifier = modifier) {
+    NuvioScreen(titleAddsStatusBar = true, modifier = modifier) {
         stickyHeader {
             NuvioScreenHeader(
                 title = if (isNew) {

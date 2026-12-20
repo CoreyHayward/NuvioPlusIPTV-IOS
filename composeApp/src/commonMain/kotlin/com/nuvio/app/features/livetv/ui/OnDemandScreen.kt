@@ -191,7 +191,7 @@ internal fun OnDemandScreen(
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
         NuvioScreenHeader(
             title = stringResource(Res.string.livetv_on_demand),
-            includeStatusBarPadding = false,
+            topPadding = MaterialTheme.nuvio.spacing.screenTop,
             onBack = onBack,
             singleLineTitle = true,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
@@ -450,7 +450,7 @@ internal fun OnDemandSeeAllScreen(
         NuvioScreenHeader(
             title = category?.let { OnDemandGroups.name(it, user, settings) }
                 ?: title.ifBlank { stringResource(Res.string.livetv_on_demand) },
-            includeStatusBarPadding = false,
+            topPadding = MaterialTheme.nuvio.spacing.screenTop,
             onBack = onBack,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
             actions = {

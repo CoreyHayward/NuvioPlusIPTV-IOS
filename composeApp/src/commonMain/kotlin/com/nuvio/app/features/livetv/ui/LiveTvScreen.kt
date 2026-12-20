@@ -297,7 +297,7 @@ fun LiveTvScreen(
     }
 
     Box(modifier = modifier.fillMaxSize().liveTvSideInsets().onGloballyPositioned { boxTopPx = it.positionInRoot().y }) {
-        NuvioScreen(modifier = Modifier.fillMaxSize(), listState = listState) {
+        NuvioScreen(titleAddsStatusBar = true, modifier = Modifier.fillMaxSize(), listState = listState) {
             stickyHeader {
                 Column(modifier = Modifier.background(tokens.colors.background).onGloballyPositioned { headerBottomPx = it.positionInRoot().y + it.size.height }) {
                     // The title has the top row to itself (with the menu for managing playlists); every page

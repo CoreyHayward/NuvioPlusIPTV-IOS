@@ -775,7 +775,7 @@ internal fun LazyListScope.liveTvSettingsContent(isTablet: Boolean, onlyRecordin
 /** Recordings settings on their own, opened from the gear on the Recordings page. */
 @Composable
 internal fun LiveTvRecordingSettingsScreen(onBack: () -> Unit) {
-    com.nuvio.app.core.ui.NuvioScreen {
+    com.nuvio.app.core.ui.NuvioScreen(titleAddsStatusBar = true) {
         stickyHeader {
             com.nuvio.app.core.ui.NuvioScreenHeader(
                 title = stringResource(Res.string.livetv_section_recordings),

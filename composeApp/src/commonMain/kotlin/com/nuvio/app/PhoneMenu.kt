@@ -357,7 +357,7 @@ internal fun MoreScreen(
     val more = PhoneMenu.morePages(layout, visible)
     val pages = more.filter { it != MenuPage.Settings }
     val settingsHere = MenuPage.Settings in more
-    NuvioScreen(modifier = modifier.fillMaxSize()) {
+    NuvioScreen(titleAddsStatusBar = true, modifier = modifier.fillMaxSize()) {
         stickyHeader {
             NuvioScreenHeader(title = stringResource(Res.string.phone_menu_more))
         }

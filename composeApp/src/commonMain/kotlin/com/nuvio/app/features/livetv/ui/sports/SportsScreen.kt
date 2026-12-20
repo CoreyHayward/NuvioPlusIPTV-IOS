@@ -303,7 +303,7 @@ internal fun SportsHubHeader(
             NuvioScreenHeader(
                 title = title,
                 onBack = onBack,
-                includeStatusBarPadding = false,
+                topPadding = MaterialTheme.nuvio.spacing.screenTop,
                 modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
                 actions = {
                     if (inlineClock) SportsHubClock(time, Modifier.padding(end = NuvioTokens.Space.s8))

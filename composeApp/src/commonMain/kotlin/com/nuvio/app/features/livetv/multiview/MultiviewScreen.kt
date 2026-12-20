@@ -189,7 +189,7 @@ fun MultiviewScreen(
     val tokens = MaterialTheme.nuvio
     if (!isMultiviewSupported) {
         Column(modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding()) {
-            NuvioScreenHeader(title = stringResource(Res.string.livetv_ui_multiview), onBack = onBack, includeStatusBarPadding = false)
+            NuvioScreenHeader(title = stringResource(Res.string.livetv_ui_multiview), onBack = onBack, topPadding = MaterialTheme.nuvio.spacing.screenTop)
             Text(stringResource(Res.string.livetv_ui_mv_unavailable), color = tokens.colors.textPrimary, modifier = Modifier.padding(NuvioTokens.Space.s16))
         }
         return

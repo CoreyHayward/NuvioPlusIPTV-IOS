@@ -317,6 +317,7 @@ fun LibraryScreen(
         val gridColumns = remember(maxWidth) { posterGridColumnCountForWidth(maxWidth) }
 
         NuvioScreen(
+            titleAddsStatusBar = true,
             modifier = Modifier.fillMaxSize(),
             horizontalPadding = 0.dp,
             listState = listState,

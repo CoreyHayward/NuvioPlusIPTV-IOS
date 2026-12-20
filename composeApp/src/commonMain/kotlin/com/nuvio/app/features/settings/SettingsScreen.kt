@@ -646,6 +646,7 @@ private fun MobileSettingsScreen(
         val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
         SettingsSearchLanding(settingTitle, listState, headerPadding = if (showInternalHeader) 68.dp else 0.dp) {
         NuvioScreen(
+            titleAddsStatusBar = showInternalHeader,
             modifier = Modifier.nestedScroll(rootSearchRevealConnection),
             listState = listState,
             onReorder = ::moveSettingsListRow,
