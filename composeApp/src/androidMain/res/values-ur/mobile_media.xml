@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">ایک دہرائیں</string>
     <string name="nt_downloading">ویڈیو ڈاؤن لوڈ ہو رہی ہے</string>
     <string name="nt_download">ڈاؤن لوڈ</string>
+    <string name="nt_download_quality">ڈاؤن لوڈ کا معیار</string>
+    <string name="nt_download_original">اصل معیار</string>
+    <string name="nt_download_saved">یہ ویڈیو پہلے ہی ڈاؤن لوڈ ہو چکی ہے۔</string>
+    <string name="nt_download_busy">ایک اور ویڈیو ڈاؤن لوڈ ہو رہی ہے۔ مکمل ہونے کے بعد دوبارہ کوشش کریں۔</string>
+    <string name="nt_download_progress">پیش رفت کے لیے محفوظ کردہ اور ڈاؤن لوڈز دیکھیں</string>
     <string name="nt_downloads">ڈاؤن لوڈز</string>
     <string name="nt_download_detail">اس پروفائل میں آف لائن دیکھنے کے لیے ایک کاپی محفوظ کریں؟ صرف وہی ویڈیوز ڈاؤن لوڈ کریں جنہیں محفوظ کرنے کی آپ کو اجازت ہو۔ اس میں موبائل ڈیٹا استعمال ہو سکتا ہے۔</string>
     <string name="nt_download_failed">ڈاؤن لوڈ ناکام ہو گیا۔ اسٹوریج چیک کریں اور ایسی ویڈیو آزمائیں جس کی آواز اور تصویر ڈاؤن لوڈ ہو سکے۔</string>

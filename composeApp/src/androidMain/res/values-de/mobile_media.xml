@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Einen wiederholen</string>
     <string name="nt_downloading">Video wird heruntergeladen</string>
     <string name="nt_download">Herunterladen</string>
+    <string name="nt_download_quality">Download-Qualität</string>
+    <string name="nt_download_original">Originalqualität</string>
+    <string name="nt_download_saved">Dieses Video wurde bereits heruntergeladen.</string>
+    <string name="nt_download_busy">Ein anderes Video wird gerade heruntergeladen. Versuche es erneut, wenn es fertig ist.</string>
+    <string name="nt_download_progress">Fortschritt unter Gespeichert &amp; Downloads ansehen</string>
     <string name="nt_downloads">Downloads</string>
     <string name="nt_download_detail">Eine Kopie für die Offline-Wiedergabe in diesem Profil speichern? Laden Sie nur Videos herunter, die Sie speichern dürfen. Dabei können mobile Daten anfallen.</string>
     <string name="nt_download_failed">Download fehlgeschlagen. Prüfen Sie den Speicher und versuchen Sie ein Video mit herunterladbarem Ton und Bild.</string>

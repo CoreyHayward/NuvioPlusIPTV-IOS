@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Lặp lại một bài</string>
     <string name="nt_downloading">Đang tải video</string>
     <string name="nt_download">Tải xuống</string>
+    <string name="nt_download_quality">Chất lượng tải xuống</string>
+    <string name="nt_download_original">Chất lượng gốc</string>
+    <string name="nt_download_saved">Video này đã được tải xuống.</string>
+    <string name="nt_download_busy">Đang tải xuống một video khác. Hãy thử lại khi hoàn tất.</string>
+    <string name="nt_download_progress">Xem tiến độ trong Đã lưu và tải xuống</string>
     <string name="nt_downloads">Bản tải xuống</string>
     <string name="nt_download_detail">Lưu một bản để xem ngoại tuyến trong hồ sơ này? Chỉ tải video bạn được phép lưu. Việc này có thể dùng dữ liệu di động.</string>
     <string name="nt_download_failed">Tải xuống thất bại. Hãy kiểm tra bộ nhớ và thử video có âm thanh và hình ảnh tải được.</string>

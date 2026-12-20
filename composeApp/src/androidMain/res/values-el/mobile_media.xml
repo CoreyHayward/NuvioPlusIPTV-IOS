@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Επανάληψη ενός</string>
     <string name="nt_downloading">Λήψη βίντεο</string>
     <string name="nt_download">Λήψη</string>
+    <string name="nt_download_quality">Ποιότητα λήψης</string>
+    <string name="nt_download_original">Αρχική ποιότητα</string>
+    <string name="nt_download_saved">Αυτό το βίντεο έχει ήδη ληφθεί.</string>
+    <string name="nt_download_busy">Γίνεται λήψη άλλου βίντεο. Δοκιμάστε ξανά όταν ολοκληρωθεί.</string>
+    <string name="nt_download_progress">Δείτε την πρόοδο στα Αποθηκευμένα και λήψεις</string>
     <string name="nt_downloads">Λήψεις</string>
     <string name="nt_download_detail">Αποθήκευση αντιγράφου για αναπαραγωγή εκτός σύνδεσης σε αυτό το προφίλ; Κατεβάζετε μόνο βίντεο που έχετε δικαίωμα να αποθηκεύσετε. Μπορεί να χρησιμοποιηθούν δεδομένα κινητής.</string>
     <string name="nt_download_failed">Η λήψη απέτυχε. Ελέγξτε τον αποθηκευτικό χώρο και δοκιμάστε βίντεο με ήχο και εικόνα που κατεβαίνουν.</string>

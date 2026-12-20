@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">ஒன்றை மீண்டும் இயக்கு</string>
     <string name="nt_downloading">வீடியோ பதிவிறக்கப்படுகிறது</string>
     <string name="nt_download">பதிவிறக்கு</string>
+    <string name="nt_download_quality">பதிவிறக்கத் தரம்</string>
+    <string name="nt_download_original">அசல் தரம்</string>
+    <string name="nt_download_saved">இந்த வீடியோ ஏற்கனவே பதிவிறக்கப்பட்டுள்ளது.</string>
+    <string name="nt_download_busy">மற்றொரு வீடியோ பதிவிறக்கப்படுகிறது. அது முடிந்ததும் மீண்டும் முயலவும்.</string>
+    <string name="nt_download_progress">முன்னேற்றத்தைச் சேமித்தவை &amp; பதிவிறக்கங்களில் பார்க்கவும்</string>
     <string name="nt_downloads">பதிவிறக்கங்கள்</string>
     <string name="nt_download_detail">இந்தச் சுயவிவரத்தில் ஆஃப்லைனில் பார்க்க ஒரு நகலைச் சேமிக்கவா? சேமிக்க அனுமதி உள்ள வீடியோக்களை மட்டும் பதிவிறக்கவும். இது மொபைல் டேட்டாவைப் பயன்படுத்தலாம்.</string>
     <string name="nt_download_failed">பதிவிறக்கம் தோல்வியடைந்தது. சேமிப்பிடத்தைச் சரிபார்த்து, பதிவிறக்கக்கூடிய ஆடியோ, வீடியோ உள்ள வீடியோவை முயலவும்.</string>

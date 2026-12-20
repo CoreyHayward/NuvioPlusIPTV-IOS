@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Repetă una</string>
     <string name="nt_downloading">Se descarcă videoclipul</string>
     <string name="nt_download">Descarcă</string>
+    <string name="nt_download_quality">Calitatea descărcării</string>
+    <string name="nt_download_original">Calitate originală</string>
+    <string name="nt_download_saved">Acest videoclip este deja descărcat.</string>
+    <string name="nt_download_busy">Se descarcă alt videoclip. Încearcă din nou după ce se termină.</string>
+    <string name="nt_download_progress">Vezi progresul în Salvate și descărcări</string>
     <string name="nt_downloads">Descărcări</string>
     <string name="nt_download_detail">Salvezi o copie pentru redare offline în acest profil? Descarcă doar videoclipuri pe care ai dreptul să le salvezi. Poate folosi date mobile.</string>
     <string name="nt_download_failed">Descărcarea a eșuat. Verifică spațiul de stocare și încearcă un videoclip cu sunet și imagine descărcabile.</string>

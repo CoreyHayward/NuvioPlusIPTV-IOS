@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">تكرار واحد</string>
     <string name="nt_downloading">جارٍ تنزيل الفيديو</string>
     <string name="nt_download">تنزيل</string>
+    <string name="nt_download_quality">جودة التنزيل</string>
+    <string name="nt_download_original">الجودة الأصلية</string>
+    <string name="nt_download_saved">تم تنزيل هذا الفيديو بالفعل.</string>
+    <string name="nt_download_busy">يتم تنزيل فيديو آخر. حاول مرة أخرى عند انتهائه.</string>
+    <string name="nt_download_progress">راجع المحفوظات والتنزيلات لمعرفة التقدم</string>
     <string name="nt_downloads">التنزيلات</string>
     <string name="nt_download_detail">حفظ نسخة للتشغيل دون اتصال في هذا الملف الشخصي؟ نزّل فقط الفيديوهات التي يحق لك حفظها. قد يستهلك هذا بيانات الجوال.</string>
     <string name="nt_download_failed">فشل التنزيل. تحقق من مساحة التخزين وجرّب فيديو يحتوي على صوت وصورة قابلين للتنزيل.</string>

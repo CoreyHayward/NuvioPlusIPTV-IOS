@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Powtarzaj jeden</string>
     <string name="nt_downloading">Pobieranie filmu</string>
     <string name="nt_download">Pobierz</string>
+    <string name="nt_download_quality">Jakość pobierania</string>
+    <string name="nt_download_original">Oryginalna jakość</string>
+    <string name="nt_download_saved">Ten film jest już pobrany.</string>
+    <string name="nt_download_busy">Trwa pobieranie innego filmu. Spróbuj ponownie, gdy się zakończy.</string>
+    <string name="nt_download_progress">Postęp sprawdzisz w sekcji Zapisane i pobrane</string>
     <string name="nt_downloads">Pobrane</string>
     <string name="nt_download_detail">Zapisać kopię do oglądania offline w tym profilu? Pobieraj tylko filmy, które masz prawo zapisać. Może to zużywać dane mobilne.</string>
     <string name="nt_download_failed">Pobieranie nie powiodło się. Sprawdź pamięć i spróbuj filmu z dźwiękiem i obrazem do pobrania.</string>

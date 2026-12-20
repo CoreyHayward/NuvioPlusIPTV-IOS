@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Ulangi satu</string>
     <string name="nt_downloading">Mengunduh video</string>
     <string name="nt_download">Unduh</string>
+    <string name="nt_download_quality">Kualitas unduhan</string>
+    <string name="nt_download_original">Kualitas asli</string>
+    <string name="nt_download_saved">Video ini sudah diunduh.</string>
+    <string name="nt_download_busy">Video lain sedang diunduh. Coba lagi setelah selesai.</string>
+    <string name="nt_download_progress">Lihat progres di Tersimpan &amp; unduhan</string>
     <string name="nt_downloads">Unduhan</string>
     <string name="nt_download_detail">Simpan salinan untuk diputar offline di profil ini? Hanya unduh video yang boleh Anda simpan. Ini bisa memakai data seluler.</string>
     <string name="nt_download_failed">Unduhan gagal. Periksa penyimpanan dan coba video dengan audio dan video yang bisa diunduh.</string>

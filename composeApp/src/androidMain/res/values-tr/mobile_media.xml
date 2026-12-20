@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Birini tekrarla</string>
     <string name="nt_downloading">Video indiriliyor</string>
     <string name="nt_download">İndir</string>
+    <string name="nt_download_quality">İndirme kalitesi</string>
+    <string name="nt_download_original">Orijinal kalite</string>
+    <string name="nt_download_saved">Bu video zaten indirildi.</string>
+    <string name="nt_download_busy">Başka bir video indiriliyor. Bittiğinde tekrar deneyin.</string>
+    <string name="nt_download_progress">İlerlemeyi Kaydedilenler ve indirilenler bölümünde görün</string>
     <string name="nt_downloads">İndirilenler</string>
     <string name="nt_download_detail">Bu profilde çevrimdışı oynatmak için bir kopya kaydedilsin mi? Yalnızca kaydetme izniniz olan videoları indirin. Mobil veri kullanabilir.</string>
     <string name="nt_download_failed">İndirme başarısız. Depolamayı kontrol edin ve sesi ile görüntüsü indirilebilen bir video deneyin.</string>

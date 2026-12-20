@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Ponovi jednu</string>
     <string name="nt_downloading">Preuzimanje videozapisa</string>
     <string name="nt_download">Preuzmi</string>
+    <string name="nt_download_quality">Kvaliteta preuzimanja</string>
+    <string name="nt_download_original">Izvorna kvaliteta</string>
+    <string name="nt_download_saved">Ovaj videozapis je već preuzet.</string>
+    <string name="nt_download_busy">Preuzima se drugi videozapis. Pokušajte ponovno kad završi.</string>
+    <string name="nt_download_progress">Napredak provjerite u Spremljeno i preuzimanja</string>
     <string name="nt_downloads">Preuzimanja</string>
     <string name="nt_download_detail">Spremiti kopiju za izvanmrežnu reprodukciju u ovom profilu? Preuzimaj samo videozapise koje smiješ spremiti. Može trošiti mobilne podatke.</string>
     <string name="nt_download_failed">Preuzimanje nije uspjelo. Provjeri pohranu i pokušaj s videozapisom čiji se zvuk i slika mogu preuzeti.</string>

@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Eén herhalen</string>
     <string name="nt_downloading">Video downloaden</string>
     <string name="nt_download">Downloaden</string>
+    <string name="nt_download_quality">Downloadkwaliteit</string>
+    <string name="nt_download_original">Oorspronkelijke kwaliteit</string>
+    <string name="nt_download_saved">Deze video is al gedownload.</string>
+    <string name="nt_download_busy">Er wordt een andere video gedownload. Probeer het opnieuw als die klaar is.</string>
+    <string name="nt_download_progress">Bekijk de voortgang bij Opgeslagen en downloads</string>
     <string name="nt_downloads">Downloads</string>
     <string name="nt_download_detail">Een kopie opslaan om offline af te spelen in dit profiel? Download alleen video’s die je mag opslaan. Dit kan mobiele data gebruiken.</string>
     <string name="nt_download_failed">Download mislukt. Controleer de opslag en probeer een video met downloadbare audio en beeld.</string>

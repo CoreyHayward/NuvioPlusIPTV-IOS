@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Repetir una</string>
     <string name="nt_downloading">Descargando vídeo</string>
     <string name="nt_download">Descargar</string>
+    <string name="nt_download_quality">Calidad de descarga</string>
+    <string name="nt_download_original">Calidad original</string>
+    <string name="nt_download_saved">Este vídeo ya está descargado.</string>
+    <string name="nt_download_busy">Se está descargando otro vídeo. Vuelve a intentarlo cuando termine.</string>
+    <string name="nt_download_progress">Consulta el progreso en Guardados y descargas</string>
     <string name="nt_downloads">Descargas</string>
     <string name="nt_download_detail">¿Guardar una copia para verla sin conexión en este perfil? Descarga solo vídeos que tengas permiso para guardar. Puede usar datos móviles.</string>
     <string name="nt_download_failed">Error en la descarga. Comprueba el almacenamiento y prueba un vídeo con audio y vídeo descargables.</string>

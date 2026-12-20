@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Повтаряне на една</string>
     <string name="nt_downloading">Видеото се изтегля</string>
     <string name="nt_download">Изтегляне</string>
+    <string name="nt_download_quality">Качество на изтеглянето</string>
+    <string name="nt_download_original">Оригинално качество</string>
+    <string name="nt_download_saved">Този видеоклип вече е изтеглен.</string>
+    <string name="nt_download_busy">Друг видеоклип се изтегля. Опитайте отново, когато приключи.</string>
+    <string name="nt_download_progress">Вижте напредъка в Запазени и изтегляния</string>
     <string name="nt_downloads">Изтегляния</string>
     <string name="nt_download_detail">Да се запази ли копие за офлайн гледане в този профил? Изтегляйте само видеоклипове, които имате право да запазвате. Може да се използват мобилни данни.</string>
     <string name="nt_download_failed">Изтеглянето е неуспешно. Проверете хранилището и опитайте видео с аудио и видео за изтегляне.</string>

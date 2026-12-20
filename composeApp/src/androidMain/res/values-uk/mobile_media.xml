@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Повторювати один</string>
     <string name="nt_downloading">Завантаження відео</string>
     <string name="nt_download">Завантажити</string>
+    <string name="nt_download_quality">Якість завантаження</string>
+    <string name="nt_download_original">Оригінальна якість</string>
+    <string name="nt_download_saved">Це відео вже завантажено.</string>
+    <string name="nt_download_busy">Завантажується інше відео. Спробуйте ще раз, коли завантаження завершиться.</string>
+    <string name="nt_download_progress">Перебіг завантаження — у розділі «Збережене та завантаження»</string>
     <string name="nt_downloads">Завантаження</string>
     <string name="nt_download_detail">Зберегти копію для перегляду офлайн у цьому профілі? Завантажуйте лише відео, які вам дозволено зберігати. Може витрачатися мобільний трафік.</string>
     <string name="nt_download_failed">Не вдалося завантажити. Перевірте пам’ять і спробуйте відео, у якого можна завантажити звук і зображення.</string>

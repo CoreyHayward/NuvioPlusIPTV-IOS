@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">একটি রিপিট</string>
     <string name="nt_downloading">ভিডিও ডাউনলোড হচ্ছে</string>
     <string name="nt_download">ডাউনলোড</string>
+    <string name="nt_download_quality">ডাউনলোডের মান</string>
+    <string name="nt_download_original">আসল মান</string>
+    <string name="nt_download_saved">এই ভিডিওটি আগেই ডাউনলোড করা হয়েছে।</string>
+    <string name="nt_download_busy">অন্য একটি ভিডিও ডাউনলোড হচ্ছে। সেটি শেষ হলে আবার চেষ্টা করুন।</string>
+    <string name="nt_download_progress">অগ্রগতি দেখতে সংরক্ষিত ও ডাউনলোড দেখুন</string>
     <string name="nt_downloads">ডাউনলোড</string>
     <string name="nt_download_detail">এই প্রোফাইলে অফলাইনে দেখার জন্য একটি কপি সেভ করবেন? শুধু সেই ভিডিও ডাউনলোড করুন যেগুলো সেভ করার অনুমতি আপনার আছে। এতে মোবাইল ডেটা খরচ হতে পারে।</string>
     <string name="nt_download_failed">ডাউনলোড ব্যর্থ হয়েছে। স্টোরেজ দেখুন এবং ডাউনলোডযোগ্য অডিও ও ভিডিও আছে এমন ভিডিও চেষ্টা করুন।</string>

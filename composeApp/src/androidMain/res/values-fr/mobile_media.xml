@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Répéter un titre</string>
     <string name="nt_downloading">Téléchargement de la vidéo</string>
     <string name="nt_download">Télécharger</string>
+    <string name="nt_download_quality">Qualité de téléchargement</string>
+    <string name="nt_download_original">Qualité d\'origine</string>
+    <string name="nt_download_saved">Cette vidéo est déjà téléchargée.</string>
+    <string name="nt_download_busy">Une autre vidéo est en cours de téléchargement. Réessayez une fois terminé.</string>
+    <string name="nt_download_progress">Suivez la progression dans Enregistrés et téléchargements</string>
     <string name="nt_downloads">Téléchargements</string>
     <string name="nt_download_detail">Enregistrer une copie pour la lecture hors ligne dans ce profil ? Ne téléchargez que des vidéos que vous avez le droit d’enregistrer. Cela peut utiliser des données mobiles.</string>
     <string name="nt_download_failed">Échec du téléchargement. Vérifiez le stockage et essayez une vidéo dont l’audio et l’image sont téléchargeables.</string>

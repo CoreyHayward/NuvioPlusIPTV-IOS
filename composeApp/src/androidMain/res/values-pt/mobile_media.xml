@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Repetir uma</string>
     <string name="nt_downloading">A transferir vídeo</string>
     <string name="nt_download">Transferir</string>
+    <string name="nt_download_quality">Qualidade da transferência</string>
+    <string name="nt_download_original">Qualidade original</string>
+    <string name="nt_download_saved">Este vídeo já foi transferido.</string>
+    <string name="nt_download_busy">Está a ser transferido outro vídeo. Tente novamente quando terminar.</string>
+    <string name="nt_download_progress">Veja o progresso em Guardados e transferências</string>
     <string name="nt_downloads">Transferências</string>
     <string name="nt_download_detail">Guardar uma cópia para ver offline neste perfil? Transfira apenas vídeos que tem permissão para guardar. Pode usar dados móveis.</string>
     <string name="nt_download_failed">A transferência falhou. Verifique o armazenamento e experimente um vídeo com áudio e vídeo transferíveis.</string>

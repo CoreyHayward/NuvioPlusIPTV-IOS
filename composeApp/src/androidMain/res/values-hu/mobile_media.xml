@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Egy ismétlése</string>
     <string name="nt_downloading">Videó letöltése</string>
     <string name="nt_download">Letöltés</string>
+    <string name="nt_download_quality">Letöltési minőség</string>
+    <string name="nt_download_original">Eredeti minőség</string>
+    <string name="nt_download_saved">Ez a videó már le van töltve.</string>
+    <string name="nt_download_busy">Egy másik videó letöltése folyamatban. Próbáld újra, ha befejeződött.</string>
+    <string name="nt_download_progress">A folyamatot a Mentett és letöltések között követheted</string>
     <string name="nt_downloads">Letöltések</string>
     <string name="nt_download_detail">Mentesz egy másolatot offline lejátszáshoz ebben a profilban? Csak olyan videót tölts le, amelynek mentésére jogosult vagy. Mobiladat-forgalommal járhat.</string>
     <string name="nt_download_failed">A letöltés sikertelen. Ellenőrizd a tárhelyet, és próbálj olyan videót, amelynek hangja és képe letölthető.</string>

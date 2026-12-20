@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">חזרה על אחד</string>
     <string name="nt_downloading">הסרטון בהורדה</string>
     <string name="nt_download">הורדה</string>
+    <string name="nt_download_quality">איכות ההורדה</string>
+    <string name="nt_download_original">איכות מקורית</string>
+    <string name="nt_download_saved">הסרטון הזה כבר הורד.</string>
+    <string name="nt_download_busy">סרטון אחר בהורדה. נסו שוב כשהיא תסתיים.</string>
+    <string name="nt_download_progress">אפשר לראות את ההתקדמות בשמורים והורדות</string>
     <string name="nt_downloads">הורדות</string>
     <string name="nt_download_detail">לשמור עותק לצפייה במצב לא מקוון בפרופיל הזה? הורידו רק סרטונים שמותר לכם לשמור. ייתכן שימוש בנתונים סלולריים.</string>
     <string name="nt_download_failed">ההורדה נכשלה. בדקו את האחסון ונסו סרטון עם שמע ווידאו שניתנים להורדה.</string>

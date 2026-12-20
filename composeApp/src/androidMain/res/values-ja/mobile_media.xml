@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">1曲リピート</string>
     <string name="nt_downloading">動画をダウンロード中</string>
     <string name="nt_download">ダウンロード</string>
+    <string name="nt_download_quality">ダウンロード画質</string>
+    <string name="nt_download_original">元の画質</string>
+    <string name="nt_download_saved">この動画はすでにダウンロードされています。</string>
+    <string name="nt_download_busy">別の動画をダウンロード中です。完了してからもう一度お試しください。</string>
+    <string name="nt_download_progress">進行状況は「保存済みとダウンロード」で確認できます</string>
     <string name="nt_downloads">ダウンロード</string>
     <string name="nt_download_detail">このプロフィールにオフライン再生用のコピーを保存しますか？保存が許可されている動画だけをダウンロードしてください。モバイルデータを使う場合があります。</string>
     <string name="nt_download_failed">ダウンロードに失敗しました。ストレージを確認し、音声と映像をダウンロードできる動画でお試しください。</string>

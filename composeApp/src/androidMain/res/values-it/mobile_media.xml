@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Ripeti uno</string>
     <string name="nt_downloading">Download del video</string>
     <string name="nt_download">Scarica</string>
+    <string name="nt_download_quality">Qualità download</string>
+    <string name="nt_download_original">Qualità originale</string>
+    <string name="nt_download_saved">Questo video è già stato scaricato.</string>
+    <string name="nt_download_busy">È in corso il download di un altro video. Riprova quando è terminato.</string>
+    <string name="nt_download_progress">Controlla l\'avanzamento in Salvati e download</string>
     <string name="nt_downloads">Download</string>
     <string name="nt_download_detail">Salvare una copia per la riproduzione offline in questo profilo? Scarica solo video che hai il permesso di salvare. Può usare dati mobili.</string>
     <string name="nt_download_failed">Download non riuscito. Controlla lo spazio di archiviazione e prova un video con audio e video scaricabili.</string>

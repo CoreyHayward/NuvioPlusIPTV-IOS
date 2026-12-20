@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Gjenta én</string>
     <string name="nt_downloading">Laster ned video</string>
     <string name="nt_download">Last ned</string>
+    <string name="nt_download_quality">Nedlastingskvalitet</string>
+    <string name="nt_download_original">Originalkvalitet</string>
+    <string name="nt_download_saved">Denne videoen er allerede lastet ned.</string>
+    <string name="nt_download_busy">En annen video lastes ned. Prøv igjen når den er ferdig.</string>
+    <string name="nt_download_progress">Se fremdriften under Lagret og nedlastinger</string>
     <string name="nt_downloads">Nedlastinger</string>
     <string name="nt_download_detail">Lagre en kopi for frakoblet avspilling i denne profilen? Last bare ned videoer du har lov til å lagre. Dette kan bruke mobildata.</string>
     <string name="nt_download_failed">Nedlastingen mislyktes. Sjekk lagringsplassen og prøv en video med lyd og bilde som kan lastes ned.</string>

@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">單曲重複</string>
     <string name="nt_downloading">正在下載影片</string>
     <string name="nt_download">下載</string>
+    <string name="nt_download_quality">下載畫質</string>
+    <string name="nt_download_original">原始畫質</string>
+    <string name="nt_download_saved">此影片已下載。</string>
+    <string name="nt_download_busy">另一部影片正在下載。完成後請再試一次。</string>
+    <string name="nt_download_progress">請在「已儲存與下載」查看進度</string>
     <string name="nt_downloads">下載內容</string>
     <string name="nt_download_detail">要在此個人檔案中儲存一份副本以便離線播放嗎？只下載你有權儲存的影片。這可能會使用行動數據。</string>
     <string name="nt_download_failed">下載失敗。請檢查儲存空間，並嘗試音訊和影像皆可下載的影片。</string>

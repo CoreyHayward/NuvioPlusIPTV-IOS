@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">单曲循环</string>
     <string name="nt_downloading">正在下载视频</string>
     <string name="nt_download">下载</string>
+    <string name="nt_download_quality">下载画质</string>
+    <string name="nt_download_original">原始画质</string>
+    <string name="nt_download_saved">此视频已下载。</string>
+    <string name="nt_download_busy">另一个视频正在下载。完成后请重试。</string>
+    <string name="nt_download_progress">请在“已保存和下载”中查看进度</string>
     <string name="nt_downloads">下载内容</string>
     <string name="nt_download_detail">要在此个人资料中保存一份副本以便离线播放吗？只下载你有权保存的视频。这可能会使用移动数据。</string>
     <string name="nt_download_failed">下载失败。请检查存储空间，并尝试音频和视频均可下载的视频。</string>

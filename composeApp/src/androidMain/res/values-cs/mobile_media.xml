@@ -12,6 +12,11 @@
     <string name="nt_repeat_one">Opakovat jednu</string>
     <string name="nt_downloading">Stahování videa</string>
     <string name="nt_download">Stáhnout</string>
+    <string name="nt_download_quality">Kvalita stahování</string>
+    <string name="nt_download_original">Původní kvalita</string>
+    <string name="nt_download_saved">Toto video je již stažené.</string>
+    <string name="nt_download_busy">Stahuje se jiné video. Zkuste to znovu, až skončí.</string>
+    <string name="nt_download_progress">Průběh najdete v části Uložené a stažené</string>
     <string name="nt_downloads">Stažené</string>
     <string name="nt_download_detail">Uložit kopii pro přehrávání offline v tomto profilu? Stahujte jen videa, která smíte ukládat. Může to spotřebovat mobilní data.</string>
     <string name="nt_download_failed">Stahování selhalo. Zkontrolujte úložiště a zkuste video se stažitelným zvukem i obrazem.</string>
