@@ -4,6 +4,13 @@ import Darwin
 import Libmpv
 import ComposeApp
 
+@_silgen_name("nuvioPolicy")
+private func goPolicy(_ handle: Int64, _ httpOnly: Int32, _ lan: Int32)
+@_silgen_name("nuvioOpenTraffic")
+private func openTraffic(_ session: UnsafeMutableRawPointer, _ output: UnsafeMutablePointer<Int64>?)
+@_silgen_name("nuvioReadBundle")
+private func readBundle(_ data: UnsafeRawPointer, _ size: Int32) -> UnsafeMutablePointer<CChar>?
+
 @_silgen_name("nuvioValidateProfile")
 private func goNuvioValidateProfile(_ profile: UnsafePointer<CChar>?) -> Int32
 @_silgen_name("nuvioStartProfile")
@@ -102,11 +109,6 @@ private struct StoredWireGuardProfile: Codable, Equatable {
     }
 }
 
-private struct IosWireGuardProfileRow: Codable {
-    let id: String
-    let name: String
-}
-
 final class IosWireGuardRuntime {
     static let shared = IosWireGuardRuntime()
 
@@ -115,9 +117,99 @@ final class IosWireGuardRuntime {
     private let defaults = UserDefaults.standard
     private let keychainService = "com.nuvio.iptv.app.wireguard-profile"
     private let profileIdsKey = "nuvio.wireguard.profile-ids"
-    private let selectedProfileKey = "nuvio.wireguard.selected-profile"
-    private let autoConnectKey = "nuvio.wireguard.auto-connect"
-    private let protectionRequestedKey = "nuvio.wireguard.protection-requested"
+    private var user = 1
+    private var foreground = false
+    private var overrides: [String] {
+        get { defaults.stringArray(forKey: "vpn.overrides") ?? [] }
+        set { defaults.set(newValue, forKey: "vpn.overrides") }
+    }
+    private var suffix: String { overrides.contains(String(user)) ? ".p\(user)" : "" }
+    private let sharedKey = "nuvio.wireguard.selected-profile"
+    private var selectedProfileKey: String { sharedKey + suffix }
+    private var protectionRequestedKey: String { "nuvio.wireguard.protection-requested" + suffix }
+    private var lan: Bool { defaults.bool(forKey: "vpn.lan" + suffix) }
+    private func mode(_ key: String) -> String {
+        defaults.string(forKey: "vpn.mode" + key) ??
+            (defaults.bool(forKey: "nuvio.wireguard.auto-connect" + key) ? "HTTP_HTTPS" : "OFF")
+    }
+    private func setMode(_ value: String, _ key: String) {
+        defaults.set(value, forKey: "vpn.mode" + key)
+    }
+    private func updateRoute() {
+        if handle != 0 { goPolicy(handle, mode(suffix) == "HTTP_ONLY" ? 1 : 0, lan ? 1 : 0) }
+    }
+    func forgetUser(_ id: Int) {
+        lock.lock()
+        defer { lock.unlock() }
+        let key = ".p" + String(id)
+        let wasActive = user == id && suffix == key
+        if wasActive { disconnect() }
+        overrides.removeAll { $0 == String(id) }
+        for prefix in [sharedKey, "vpn.mode", "vpn.lan", "nuvio.wireguard.protection-requested"] {
+            defaults.removeObject(forKey: prefix + key)
+        }
+        if wasActive && mode(suffix) != "OFF" {
+            protectionRequested = true
+            if foreground { connect() }
+        }
+    }
+    func switchUser(_ id: Int) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard id > 0, id != user else { return }
+        let old = suffix
+        user = id
+        guard old != suffix else { return }
+        let resume = foreground
+        applicationDidEnterBackground()
+        foreground = resume
+        protectionRequested = defaults.bool(forKey: protectionRequestedKey) || mode(suffix) != "OFF"
+        detail = protectionRequested ? "Reconnect to continue protected requests." : ""
+        if resume && mode(suffix) != "OFF" { connect() }
+    }
+
+    func configure(_ option: String, _ enabled: Bool) {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !protectionRequested else { return }
+        switch option {
+        case "personal":
+            let key = String(user)
+            if enabled && !overrides.contains(key) && overrides.count < 32 {
+                let selected = defaults.string(forKey: sharedKey)
+                let current = mode("")
+                let bypass = lan
+                overrides.append(key)
+                defaults.set(selected, forKey: selectedProfileKey)
+                setMode(current, suffix)
+                defaults.set(bypass, forKey: "vpn.lan" + suffix)
+                defaults.set(false, forKey: protectionRequestedKey)
+            } else if !enabled {
+                overrides.removeAll { $0 == key }
+            }
+        case "lan": defaults.set(enabled, forKey: "vpn.lan" + suffix)
+        case "OFF", "HTTP_ONLY", "HTTP_HTTPS":
+            guard option == "OFF" || defaults.string(forKey: selectedProfileKey) != nil else { return }
+            setMode(option, suffix)
+        default: return
+        }
+        if option != "lan" && mode(suffix) != "OFF" && foreground { connect() }
+    }
+
+    func editLogin(_ id: String, _ username: String, _ password: String) -> Bool {
+        lock.lock()
+        defer { lock.unlock() }
+        guard !protectionRequested || defaults.string(forKey: selectedProfileKey) != id,
+              profileIds().contains(id), var profile = readProfile(id: id),
+              profile.openVPN == true, profile.username != nil else { return false }
+        profile.username = username
+        profile.password = password
+        guard profile.portableConfiguration != nil, let data = try? JSONEncoder().encode(profile) else { return false }
+        let query: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: keychainService, kSecAttrAccount as String: storageId(id)]
+        return SecItemUpdate(query as CFDictionary, [kSecValueData as String: data] as CFDictionary) == errSecSuccess
+    }
+
     private var generation = 0
     private var handle: Int64 = 0
     private var port: Int32 = 0
@@ -129,6 +221,7 @@ final class IosWireGuardRuntime {
     private var playerCheck = "idle"
 
     private init() {
+        protectionRequested = defaults.bool(forKey: protectionRequestedKey) || mode(suffix) != "OFF"
         if protectionRequested {
             detail = "Reconnect to continue protected requests."
         }
@@ -137,11 +230,11 @@ final class IosWireGuardRuntime {
     func profilesJson() -> String {
         lock.lock()
         defer { lock.unlock() }
-        let rows = profileIds().compactMap { id -> IosWireGuardProfileRow? in
+        let profiles = profileIds().compactMap { id -> [String: Any]? in
             guard let profile = readProfile(id: id) else { return nil }
-            return IosWireGuardProfileRow(id: id, name: profile.name)
+            return ["id": id, "name": profile.name, "kind": profile.openVPN == true ? "OpenVPN" : "WireGuard",
+                    "editable": profile.openVPN == true && profile.username != nil]
         }
-        let profiles = rows.map { ["id": $0.id, "name": $0.name] }
         let selectedId: Any = defaults.string(forKey: selectedProfileKey) as Any? ?? NSNull()
         let object: [String: Any] = [
             "profiles": profiles,
@@ -159,13 +252,21 @@ final class IosWireGuardRuntime {
         if handle != 0 {
             counts.withUnsafeMutableBufferPointer { goNuvioProxyCounts(handle, $0.baseAddress) }
         }
+        var traffic = [Int64](repeating: 0, count: 3)
+        if handle != 0 {
+            traffic.withUnsafeMutableBufferPointer { buffer in
+                if let session = openSession { openTraffic(session.pointer, buffer.baseAddress) }
+                else { goNuvioStats(handle, buffer.baseAddress) }
+            }
+        }
         let snapshot: [String: Any] = [
+            "received": traffic[0], "sent": traffic[1], "mode": mode(suffix),
+            "personal": !suffix.isEmpty, "lan": lan, "user": user,
             "proxyChallenges": counts[0], "proxyAccepted": counts[1], "upstream407": counts[2],
             "status": status,
             "detail": detail,
             "profileName": name ?? "",
             "profileId": id ?? "",
-            "autoConnect": defaults.bool(forKey: autoConnectKey),
             "protectionRequested": protectionRequested,
         ]
         lock.unlock()
@@ -195,15 +296,22 @@ final class IosWireGuardRuntime {
         let contents = contents.trimmingCharacters(in: .whitespacesAndNewlines)
         guard !contents.isEmpty, contents.utf8.count <= 1_048_576, !contents.utf8.contains(0) else { return false }
         let isOpen = rawName.lowercased().hasSuffix(".ovpn")
-        let auth = isOpen ? contents.withCString { openEvaluate($0) } : 0
-        if isOpen {
-            guard auth > 0, auth != 2 || (!username.isEmpty && !password.isEmpty),
-                  !username.utf8.contains(0), !password.utf8.contains(0) else { return false }
-        } else if contents.withCString({ goNuvioValidateProfile($0) }) != 1 { return false }
         let name = String(rawName.trimmingCharacters(in: .whitespacesAndNewlines).prefix(80))
         let id = UUID().uuidString.lowercased()
-        let profile = StoredWireGuardProfile(name: name.isEmpty ? "VPN profile" : name, contents: contents,
-            openVPN: isOpen ? true : nil, username: auth == 2 ? username : nil, password: auth == 2 ? password : nil)
+        let profile: StoredWireGuardProfile
+        if isOpen && contents.lowercased().contains("<auth-user-pass>") {
+            guard let parsed = StoredWireGuardProfile.restoredOpenVPN(name: name, configuration: contents)
+                else { return false }
+            profile = parsed
+        } else {
+            let auth = isOpen ? contents.withCString { openEvaluate($0) } : 0
+            if isOpen {
+                guard auth > 0, auth != 2 || (StoredWireGuardProfile.validField(username) &&
+                    StoredWireGuardProfile.validField(password)) else { return false }
+            } else if contents.withCString({ goNuvioValidateProfile($0) }) != 1 { return false }
+            profile = StoredWireGuardProfile(name: name.isEmpty ? "VPN profile" : name, contents: contents,
+                openVPN: isOpen ? true : nil, username: auth == 2 ? username : nil, password: auth == 2 ? password : nil)
+        }
         guard let data = try? JSONEncoder().encode(profile), writeProfile(id: id, data: data) else { return false }
 
         var ids = profileIds()
@@ -231,9 +339,9 @@ final class IosWireGuardRuntime {
         mapping.removeValue(forKey: id)
         defaults.set(mapping, forKey: storageIdsKey)
         defaults.set(profileIds().filter { $0 != id }, forKey: profileIdsKey)
-        if defaults.string(forKey: selectedProfileKey) == id {
-            defaults.removeObject(forKey: selectedProfileKey)
-            defaults.set(false, forKey: autoConnectKey)
+        for key in [""] + overrides.map({ ".p" + $0 }) where defaults.string(forKey: sharedKey + key) == id {
+            defaults.removeObject(forKey: sharedKey + key)
+            setMode("OFF", key)
         }
     }
 
@@ -300,6 +408,7 @@ final class IosWireGuardRuntime {
                 self.openSession = session
             }
             self.handle = newHandle
+            self.updateRoute()
             self.port = newPort
             self.proxyToken = token
             self.status = "connecting"
@@ -326,17 +435,16 @@ final class IosWireGuardRuntime {
         if oldHandle != 0 { goNuvioStop(oldHandle) }
     }
 
-    func setAutoConnect(_ enabled: Bool) {
-        defaults.set(enabled, forKey: autoConnectKey)
-    }
-
     func applicationDidBecomeActive() {
-        guard defaults.bool(forKey: autoConnectKey) else { return }
-        connect()
+        lock.lock()
+        defer { lock.unlock() }
+        foreground = true
+        if mode(suffix) != "OFF" { connect() }
     }
 
     func applicationDidEnterBackground() {
         lock.lock()
+        foreground = false
         generation += 1
         openSession = nil
         let oldHandle = handle
@@ -545,28 +653,32 @@ final class IosWireGuardRuntime {
         return result == errSecSuccess || result == errSecItemNotFound
     }
 
-    func accountProfilesJson(wireGuard: Bool, openVpn: Bool) -> String? {
+    func accountProfilesJson() -> String? {
         lock.lock()
         defer { lock.unlock() }
         var rows = [[String: String]]()
         for id in profileIds().sorted() {
             guard let profile = readProfile(id: id) else { return nil }
             let isOpen = profile.openVPN == true
-            guard isOpen ? openVpn : wireGuard else { continue }
             guard let config = profile.portableConfiguration else { return nil }
             rows.append(["id": id, "name": profile.name, "protocol": isOpen ? "OPENVPN" : "WIREGUARD", "configuration": config])
         }
-        let selected = defaults.string(forKey: selectedProfileKey).flatMap { id in rows.contains { $0["id"] == id } ? id : nil }
-        let value: [String: Any] = ["version": 1, "profiles": rows, "scope": "OFF",
-            "selected": selected as Any? ?? NSNull()]
+        func policy(_ key: String) -> [String: Any] {
+            let selected = defaults.string(forKey: sharedKey + key)
+            return ["selected": selected as Any? ?? NSNull(), "scope": selected == nil ? "OFF" : mode(key)]
+        }
+        var value = policy("")
+        value["profiles"] = rows
+        value["version"] = 1
+        value["profileOverrides"] = Dictionary(uniqueKeysWithValues: overrides.map { ($0, policy(".p" + $0)) })
         guard let data = try? JSONSerialization.data(withJSONObject: value, options: [.sortedKeys]) else { return nil }
         return String(data: data, encoding: .utf8)
     }
 
-    func applyAccountProfiles(value: String, expected: String, wireGuard: Bool, openVpn: Bool) -> Bool {
+    func applyAccountProfiles(value: String, expected: String) -> Bool {
         lock.lock()
         defer { lock.unlock() }
-        guard accountProfilesJson(wireGuard: wireGuard, openVpn: openVpn) == expected, value.utf8.count <= 8 * 1024 * 1024,
+        guard accountProfilesJson() == expected, value.utf8.count <= 8 * 1024 * 1024,
               let payload = try? JSONSerialization.jsonObject(with: Data(value.utf8)) as? [String: Any],
               let rows = payload["profiles"] as? [[String: Any]], rows.count <= 32 else { return false }
         let previous = profileIds()
@@ -578,7 +690,7 @@ final class IosWireGuardRuntime {
                   let name = row["name"] as? String, !name.isEmpty, name.utf8.count <= 256,
                   let config = row["configuration"] as? String, !config.utf8.contains(0),
                   config.utf8.count <= 1_048_576 else { return false }
-            if kind == "OPENVPN", openVpn {
+            if kind == "OPENVPN" {
                 if previous.contains(id), let old = readProfile(id: id), old.openVPN == true,
                    old.name == name, old.portableConfiguration == config {
                     incoming[id] = old
@@ -588,24 +700,30 @@ final class IosWireGuardRuntime {
                     incoming[id] = restored
                 }
             } else {
-                guard kind == "WIREGUARD", wireGuard, config.withCString({ goNuvioValidateProfile($0) }) == 1 else { return false }
+                guard kind == "WIREGUARD", config.withCString({ goNuvioValidateProfile($0) }) == 1 else { return false }
                 incoming[id] = StoredWireGuardProfile(name: name, contents: config)
             }
         }
-        var selected = payload["selected"] as? String
-        // Preserve profiles and the active selection for any protocol excluded from sync.
-        for id in previous {
-            guard let profile = readProfile(id: id) else { return false }
-            if !(profile.openVPN == true ? openVpn : wireGuard) {
-                guard incoming[id] == nil else { return false }
-                incoming[id] = profile
-                if active == id { selected = id }
-            }
+        guard let users = payload["profileOverrides"] as? [String: [String: Any]],
+              users.count <= 32 else { return false }
+        var policies = ["": payload]
+        for (id, policy) in users {
+            guard let number = Int(id), number > 0, String(number) == id else { return false }
+            policies[".p" + id] = policy
         }
-        guard incoming.count <= 32 else { return false }
-        if let selected, incoming[selected] == nil { return false }
+        for policy in policies.values {
+            guard let scope = policy["scope"] as? String, ["OFF","HTTP_ONLY","HTTP_HTTPS"].contains(scope) else { return false }
+            if let id = policy["selected"] as? String {
+                guard incoming[id] != nil else { return false }
+            } else if scope != "OFF" { return false }
+        }
+        let previousMode = mode(suffix)
+        let wasPersonal = !suffix.isEmpty
+        let current = users[String(user)] ?? payload
+        let selected = current["selected"] as? String
         let changesTarget = selected != active || active.map { incoming[$0] != readProfile(id: $0) } == true
-        if protectionRequested && changesTarget { return false }
+        if protectionRequested && (changesTarget || current["scope"] as? String != mode(suffix) ||
+            (users[String(user)] != nil) != wasPersonal) { return false }
         var staged = [String]()
         var published = false
         defer { if !published { for key in staged { deleteItem(key) } } }
@@ -623,10 +741,22 @@ final class IosWireGuardRuntime {
         }
         defaults.set(mapping, forKey: storageIdsKey)
         defaults.set(incoming.keys.sorted(), forKey: profileIdsKey)
-        defaults.set(selected, forKey: selectedProfileKey)
-        if changesTarget || selected == nil { defaults.set(false, forKey: autoConnectKey) }
+        for id in Set(overrides).symmetricDifference(Set(users.keys)) {
+            let key = ".p" + id
+            defaults.removeObject(forKey: "vpn.lan" + key)
+            defaults.removeObject(forKey: "nuvio.wireguard.protection-requested" + key)
+        }
+        overrides = users.keys.sorted()
+        for (key, policy) in policies {
+            defaults.set(policy["selected"] as? String, forKey: sharedKey + key)
+            setMode(policy["scope"] as? String ?? "OFF", key)
+        }
         published = true
         for key in oldKeys where !mapping.values.contains(key) { deleteItem(key) }
+        if !protectionRequested && mode(suffix) != "OFF" && (changesTarget || previousMode != mode(suffix)) {
+            protectionRequested = true
+            if foreground { connect() }
+        }
         return true
     }
 
@@ -742,9 +872,9 @@ private final class NoRedirectDelegate: NSObject, URLSessionDataDelegate {
 }
 
 final class NuvioIosWireGuardBridge: NSObject, IosWireGuardBridge {
-    func accountProfilesJson(wireGuard: Bool, openVpn: Bool) -> String? { IosWireGuardRuntime.shared.accountProfilesJson(wireGuard: wireGuard, openVpn: openVpn) }
-    func applyAccountProfiles(value: String, expected: String, wireGuard: Bool, openVpn: Bool) -> Bool {
-        IosWireGuardRuntime.shared.applyAccountProfiles(value: value, expected: expected, wireGuard: wireGuard, openVpn: openVpn)
+    func accountProfilesJson() -> String? { IosWireGuardRuntime.shared.accountProfilesJson() }
+    func applyAccountProfiles(value: String, expected: String) -> Bool {
+        IosWireGuardRuntime.shared.applyAccountProfiles(value: value, expected: expected)
     }
     func profilesJson() -> String { IosWireGuardRuntime.shared.profilesJson() }
     func snapshotJson() -> String { IosWireGuardRuntime.shared.snapshotJson() }
@@ -760,7 +890,20 @@ final class NuvioIosWireGuardBridge: NSObject, IosWireGuardBridge {
     func removeProfile(id: String) { IosWireGuardRuntime.shared.removeProfile(id: id) }
     func connect() { IosWireGuardRuntime.shared.connect() }
     func disconnect() { IosWireGuardRuntime.shared.disconnect() }
-    func setAutoConnect(enabled: Bool) { IosWireGuardRuntime.shared.setAutoConnect(enabled) }
+    func forgetUser(id: Int32) { IosWireGuardRuntime.shared.forgetUser(Int(id)) }
+    func switchUser(id: Int32) { IosWireGuardRuntime.shared.switchUser(Int(id)) }
+    func configure(option: String, enabled: Bool) { IosWireGuardRuntime.shared.configure(option, enabled) }
+    func editLogin(id: String, username: String, password: String) -> Bool {
+        IosWireGuardRuntime.shared.editLogin(id, username, password)
+    }
+    func unpackBundle(path: String) -> String? {
+        guard let data = try? Data(contentsOf: URL(fileURLWithPath: path)), data.count <= 1_048_576 else { return nil }
+        return data.withUnsafeBytes { (bytes: UnsafeRawBufferPointer) -> String? in
+            guard let base = bytes.baseAddress, let result = readBundle(base, Int32(bytes.count)) else { return nil }
+            defer { free(result) }
+            return String(cString: result)
+        }
+    }
     func verificationSettingsJson() -> String { IosWireGuardRuntime.shared.verificationSettingsJson() }
     func saveVerificationSettings(ipEchoUrl: String, expectedIp: String, syntheticOrigin: String,
                                   playlistUrl: String, guideUrl: String, playerUrl: String, directComparison: Bool) {

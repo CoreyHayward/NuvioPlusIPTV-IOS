@@ -7,8 +7,8 @@ internal object WireGuardAccountSync {
     const val KEY = "vpn_profiles_v1"
     private val store = LiveTvDriveHttp
     private val idPattern = Regex("[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}")
-    var read: ((Boolean, Boolean) -> String?)? = null
-    var applyProfiles: ((String, String, Boolean, Boolean) -> Boolean)? = null
+    var read: (() -> String?)? = null
+    var applyProfiles: ((String, String) -> Boolean)? = null
 
     fun allowed(): Boolean {
         val probe = buildJsonObject { put(KEY, buildJsonObject { put("t", "str"); put("v", "{}") }) }
@@ -53,8 +53,8 @@ internal object WireGuardAccountSync {
         }
     }
 
-    fun plan(uid: String, remote: JsonElement?, wireGuard: Boolean, openVpn: Boolean): Plan {
-        val expected = checkNotNull(read?.invoke(wireGuard, openVpn))
+    fun plan(uid: String, remote: JsonElement?): Plan {
+        val expected = checkNotNull(read?.invoke())
         val local = Json.parseToJsonElement(expected).jsonObject
         val cloud = remote?.let {
             require(it.jsonObject.string("t") == "str")
@@ -63,9 +63,7 @@ internal object WireGuardAccountSync {
             Json.parseToJsonElement(raw).jsonObject
         }
         val base = store.getString("wg_base_$uid")?.let { Json.parseToJsonElement(it).jsonObject }
-        fun included(row: JsonObject) = if (row.string("protocol") == "OPENVPN") openVpn else wireGuard
         val left = rows(local)
-        require(left.values.all(::included))
         val right = cloud?.let(::rows).orEmpty()
         val merged = linkedMapOf<String, JsonObject>()
         for (id in (left.keys + right.keys).sorted()) {
@@ -74,10 +72,6 @@ internal object WireGuardAccountSync {
             val old = base?.get(id)?.jsonPrimitive?.content
             require(here == null || there == null || here.string("protocol") == there.string("protocol"))
             val row = when {
-                there != null && !included(there) -> {
-                    require(here == null)
-                    there
-                }
                 here == null -> if (old != null && there != null && fingerprint(there) == old && store.getString("wg_removed_${uid}_$id") == old) null else there
                 there == null -> if (cloud != null && old != null && fingerprint(here) == old) null else here
                 old != null && fingerprint(there) == old && fingerprint(here) != old -> here
@@ -86,41 +80,63 @@ internal object WireGuardAccountSync {
             if (row != null) merged[id] = row
         }
         require(merged.size <= 32)
-        val synced = merged.filterValues(::included)
-        val localId = local["selected"]?.jsonPrimitive?.contentOrNull
-        val remoteId = cloud?.get("selected")?.jsonPrimitive?.contentOrNull
-        val oldId = base?.get("selected")?.jsonPrimitive?.contentOrNull
-        val selected = when {
-            base != null && localId != oldId && localId in synced -> localId
-            remoteId in synced -> remoteId
-            localId in synced -> localId
-            else -> synced.keys.firstOrNull()
-        }
-        val native = buildJsonObject {
-            put("profiles", JsonArray(synced.values.toList()))
-            put("selected", selected?.let { JsonPrimitive(it) } ?: JsonNull)
-        }
-        fun selection(source: JsonObject, id: String?): JsonObject = buildJsonObject {
-            source.forEach { (key, value) -> put(key, value) }
-            put("selected", id?.let { JsonPrimitive(it) } ?: JsonNull)
-            if (id == null) put("scope", "OFF")
-        }
-        // Preserve the selection for excluded protocols.
-        val shared = if (remoteId != null && remoteId in merged && remoteId !in synced) remoteId
-            else if (cloud != null && remoteId == null && localId == oldId) null else selected
-        val payload = buildJsonObject {
-            selection(cloud ?: local, shared).forEach { (key, value) -> put(key, value) }
-            put("profiles", JsonArray(merged.values.toList()))
-            cloud?.get("profileOverrides")?.jsonObject?.let { overrides ->
-                put("profileOverrides", JsonObject(overrides.mapValues { (_, item) ->
-                    val id = item.jsonObject["selected"]?.jsonPrimitive?.contentOrNull
-                    selection(item.jsonObject, id?.takeIf { it in merged })
-                }))
+        // Compare each Nuvio user's selection independently. The baseline holds no credentials.
+        fun policies(source: JsonObject): JsonObject = buildJsonObject {
+            fun policy(row: JsonObject): JsonObject {
+                val id = row["selected"]?.jsonPrimitive?.contentOrNull
+                require(id == null || idPattern.matches(id))
+                val mode = row.string("scope")
+                require(mode in setOf("OFF", "HTTP_ONLY", "HTTP_HTTPS", "APP_WIDE"))
+                return buildJsonObject {
+                    put("selected", id?.let { JsonPrimitive(it) } ?: JsonNull)
+                    put("scope", if (id == null) "OFF" else mode)
+                }
+            }
+            put("shared", policy(source))
+            source["profileOverrides"]?.jsonObject?.forEach { (key, value) ->
+                val number = key.toIntOrNull()
+                require(number != null && number > 0 && number.toString() == key)
+                put(key, policy(value.jsonObject))
             }
         }
+        fun mobile(value: JsonElement?): JsonElement? =
+            if (value?.jsonObject?.get("scope")?.jsonPrimitive?.content == "APP_WIDE")
+                JsonObject(value.jsonObject + ("scope" to JsonPrimitive("HTTP_HTTPS"))) else value
+        val here = policies(local)
+        val there = cloud?.let(::policies)
+        val old = base?.get("policies")?.jsonObject
+        val choices = buildJsonObject {
+            for (key in here.keys + there?.keys.orEmpty()) {
+                val a = here[key]
+                val b = there?.get(key)
+                val prior = old?.get(key)
+                val winner = when {
+                    there == null -> a
+                    old == null -> if (b == null || (key == "shared" && b.jsonObject["selected"] == JsonNull)) a else b
+                    b == prior && a != mobile(prior) -> a
+                    else -> b
+                }?.jsonObject ?: continue
+                val id = winner["selected"]?.jsonPrimitive?.contentOrNull
+                put(key, if (id != null && id !in merged) buildJsonObject {
+                    put("selected", JsonNull)
+                    put("scope", "OFF")
+                } else winner)
+            }
+        }
+        require(choices.size <= 33)
+        fun compose(device: Boolean) = buildJsonObject {
+            fun project(item: JsonElement) = if (device) checkNotNull(mobile(item)) else item
+            if (!device) cloud?.forEach { (key, value) -> put(key, value) }
+            put("version", 1)
+            put("profiles", JsonArray(merged.values.toList()))
+            project(choices.getValue("shared")).jsonObject.forEach { (key, value) -> put(key, value) }
+            put("profileOverrides", JsonObject((choices - "shared").mapValues { project(it.value) }))
+        }
+        val native = compose(true)
+        val payload = compose(false)
         val entry = when {
             cloud == null && merged.isEmpty() -> null
-            cloud != null && merged == right && shared == remoteId -> remote.jsonObject
+            cloud != null && merged == right && choices == there -> remote.jsonObject
             else -> buildJsonObject {
                 val encoded = payload.toString()
                 require(encoded.encodeToByteArray().size <= 8 * 1024 * 1024)
@@ -129,8 +145,8 @@ internal object WireGuardAccountSync {
             }
         }
         val next = buildJsonObject {
-            synced.forEach { (id, row) -> put(id, fingerprint(row)) }
-            put("selected", selected?.let { JsonPrimitive(it) } ?: JsonNull)
+            merged.forEach { (id, row) -> put(id, fingerprint(row)) }
+            put("policies", choices)
         }
         return Plan(expected, native.toString(), entry, next.toString())
     }

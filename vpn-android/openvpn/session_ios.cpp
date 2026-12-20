@@ -12,6 +12,7 @@ public:
     long long handle = 0;
     std::thread worker;
     std::atomic<bool> closing{false};
+    std::atomic<long long> received{0}, sent{0};
     std::atomic<int> state{0}; // connecting, connected, stopped, authentication failed
 
     void run() noexcept {
@@ -67,7 +68,12 @@ public:
         else if (e.name == "CONNECTED") state = 1;
         else if (state > 0 && (e.error || e.name == "DISCONNECTED" || e.name == "RECONNECTING")) state = 0;
     }
-    void clock_tick() override { if (closing) stop(); }
+    void clock_tick() override {
+        if (closing) { stop(); return; }
+        auto stats = transport_stats();
+        received = stats.bytesIn;
+        sent = stats.bytesOut;
+    }
     void log(const core::LogInfo &) override {}
     void acc_event(const core::AppCustomControlMessageEvent &) override {}
     void external_pki_cert_request(core::ExternalPKICertRequest &r) override { r.error = true; }
@@ -137,4 +143,10 @@ extern "C" void nuvioOpenStop(void *session) {
     s->closing = true;
     try { s->stop(); } catch (...) {}
     s->worker.join();
+}
+
+extern "C" void nuvioOpenTraffic(void *session, long long *values) {
+    auto *s = static_cast<Session *>(session);
+    values[0] = s->received.load();
+    values[1] = s->sent.load();
 }

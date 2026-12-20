@@ -4,8 +4,8 @@ import com.nuvio.app.features.livetv.sync.WireGuardAccountSync
 
 /** Native iOS control surface. Swift owns Keychain storage and the pinned Go tunnel runtime. */
 interface IosWireGuardBridge {
-    fun accountProfilesJson(wireGuard: Boolean, openVpn: Boolean): String?
-    fun applyAccountProfiles(value: String, expected: String, wireGuard: Boolean, openVpn: Boolean): Boolean
+    fun accountProfilesJson(): String?
+    fun applyAccountProfiles(value: String, expected: String): Boolean
     fun profilesJson(): String
     fun snapshotJson(): String
     fun proxyConfigurationJson(): String
@@ -15,7 +15,11 @@ interface IosWireGuardBridge {
     fun removeProfile(id: String)
     fun connect()
     fun disconnect()
-    fun setAutoConnect(enabled: Boolean)
+    fun switchUser(id: Int)
+    fun forgetUser(id: Int)
+    fun configure(option: String, enabled: Boolean)
+    fun editLogin(id: String, username: String, password: String): Boolean
+    fun unpackBundle(path: String): String?
     fun verificationSettingsJson(): String
     fun saveVerificationSettings(
         ipEchoUrl: String,
@@ -42,9 +46,10 @@ object IosWireGuardBridgeFactory {
 
     fun registerCreator(value: IosWireGuardBridgeCreator) {
         creator = value
-        WireGuardAccountSync.read = { wg, ov -> value.createBridge().accountProfilesJson(wg, ov) }
-        WireGuardAccountSync.applyProfiles = { payload, expected, wg, ov ->
-            value.createBridge().applyAccountProfiles(payload, expected, wg, ov)
+        value.createBridge().switchUser(com.nuvio.app.features.profiles.ProfileRepository.activeProfileId)
+        WireGuardAccountSync.read = { value.createBridge().accountProfilesJson() }
+        WireGuardAccountSync.applyProfiles = { payload, expected ->
+            value.createBridge().applyAccountProfiles(payload, expected)
         }
     }
 

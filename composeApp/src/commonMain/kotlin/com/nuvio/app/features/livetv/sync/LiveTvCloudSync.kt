@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.sync
 
 import com.nuvio.app.isIos
+import com.nuvio.app.features.sharing.SharingPolicy
 import com.nuvio.app.features.livetv.ForkService
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
@@ -178,11 +179,8 @@ internal object LiveTvCloudSync {
                 val switched = userId != authState.userId
                 // The Keychain profile list is shared by this installation. Require fresh
                 // consent after another account has used it, even across app restarts.
-                if (isIos && store.getString("wg_sync_owner") != authState.userId) {
-                    store.putString("wg_sync_owner", null)
-                }
-                if (isIos && store.getString("ovpn_sync_owner") != authState.userId) {
-                    store.putString("ovpn_sync_owner", null)
+                if (isIos && store.getString("vpn_sync_owner_v2") != authState.userId) {
+                    store.putString("vpn_sync_owner_v2", null)
                 }
                 userId = authState.userId
                 val on = isEnabled(authState.userId)
@@ -374,10 +372,8 @@ internal object LiveTvCloudSync {
 
     private fun isEnabled(uid: String) = store.getBoolean(KEY_ENABLED + uid, false)
 
-    fun wireGuardSyncEnabled(): Boolean = userId?.let { store.getString("wg_sync_owner") == it } == true
-
-    fun openVpnSyncEnabled(): Boolean = userId?.let { store.getString("ovpn_sync_owner") == it } == true
-    fun vpnSyncEnabled() = wireGuardSyncEnabled() || openVpnSyncEnabled()
+    // Earlier consent covered individual configs only, without automatic routing policy.
+    fun vpnSyncEnabled() = userId?.let { store.getString("vpn_sync_owner_v2") == it } == true
 
     fun wireGuardRemoved(id: String) {
         val uid = userId ?: return
@@ -386,11 +382,19 @@ internal object LiveTvCloudSync {
         }
     }
 
-    fun setVpnSync(enabled: Boolean, openVpn: Boolean = false) {
+    fun setVpnSync(enabled: Boolean) {
         val uid = userId ?: return
-        if (tokenFor(uid) == null || (enabled && (!isEnabled(uid) || !WireGuardAccountSync.allowed()))) return
+        check(tokenFor(uid) != null && (!enabled || isEnabled(uid)))
+        if (!enabled) store.putString("vpn_sync_owner_v2", null)
+        if (SharingPolicy.initialized) {
+            val field = checkNotNull(SharingPolicy.field("live", WireGuardAccountSync.KEY))
+            val before = SharingPolicy.current
+            SharingPolicy.saveNow(before.withSync(field, 1, enabled).manage(field, 1), before.revision)
+        }
+        SyncParts.set(SyncPart.VPN, enabled)
+        check(!enabled || (uid == userId && WireGuardAccountSync.allowed()))
         store.putString("wg_base_$uid", null)
-        store.putString(if (openVpn) "ovpn_sync_owner" else "wg_sync_owner", uid.takeIf { enabled })
+        store.putString("vpn_sync_owner_v2", uid.takeIf { enabled })
         if (enabled) syncNow()
     }
 
@@ -719,10 +723,8 @@ internal object LiveTvCloudSync {
     }
 
     private suspend fun syncVpnProfiles(uid: String): String? {
-        val wg = wireGuardSyncEnabled()
-        val ov = openVpnSyncEnabled()
-        fun permitted() = (wg || ov) && wg == wireGuardSyncEnabled() && ov == openVpnSyncEnabled() &&
-            uid == userId && tokenFor(uid) != null && isEnabled(uid) && WireGuardAccountSync.allowed()
+        fun permitted() = uid == userId && tokenFor(uid) != null && isEnabled(uid) &&
+            vpnSyncEnabled() && WireGuardAccountSync.allowed()
         val vpn = WireGuardAccountSync
         return try {
             repeat(3) {
@@ -731,7 +733,7 @@ internal object LiveTvCloudSync {
                 if (result is Remote.Failed) return failText(result.code)
                 val found = result as? Remote.Found
                 val data = found?.data ?: JsonObject(emptyMap())
-                val plan = vpn.plan(uid, data[vpn.KEY], wg, ov)
+                val plan = vpn.plan(uid, data[vpn.KEY])
                 if (!permitted()) return null
                 val entry = plan.entry
                 if (entry != null && entry != data[vpn.KEY]) {
@@ -743,7 +745,7 @@ internal object LiveTvCloudSync {
                     }
                 }
                 if (!permitted()) return null
-                if (vpn.applyProfiles?.invoke(plan.native, plan.expected, wg, ov) != true) {
+                if (vpn.applyProfiles?.invoke(plan.native, plan.expected) != true) {
                     return "VPN sync paused. Disconnect before applying profile changes and check profile compatibility."
                 }
                 vpn.saved(uid, plan.base)

@@ -215,3 +215,23 @@ func nuvioEgressAt(id C.longlong, endpoint *C.char) *C.char {
 	}
 	return nil
 }
+
+//export nuvioReadBundle
+func nuvioReadBundle(data *C.char, size C.int) *C.char {
+	if data == nil || size <= 0 || size > 1<<20 {
+		return nil
+	}
+	value := openVPNBundle(C.GoBytes(unsafe.Pointer(data), size))
+	if value == "" {
+		return nil
+	}
+	return C.CString(value)
+}
+
+//export nuvioPolicy
+func nuvioPolicy(id C.longlong, httpOnly, lan C.int) {
+	if t := nativeIosTunnel(int64(id)); t != nil {
+		t.httpOnly.Store(httpOnly != 0)
+		t.allowLAN.Store(lan != 0)
+	}
+}

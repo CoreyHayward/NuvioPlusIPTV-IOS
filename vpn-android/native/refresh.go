@@ -4,7 +4,9 @@ import (
 	"crypto/subtle"
 	"errors"
 	"io"
+	"net"
 	"net/http"
+	"strings"
 )
 
 // The local request is an envelope only. Never copy its credentials, cookies,
@@ -38,7 +40,7 @@ func (t *httpTunnel) serveRefresh(w http.ResponseWriter, r *http.Request) {
 	req.Header.Set("Accept", "*/*")
 	// Request identity so both file downloads and JSON readers get plain data.
 	req.Header.Set("Accept-Encoding", "identity")
-	client := http.Client{Transport: transport, CheckRedirect: func(next *http.Request, via []*http.Request) error {
+	client := http.Client{Transport: refreshRoute{t, transport}, CheckRedirect: func(next *http.Request, via []*http.Request) error {
 		if len(via) >= 10 || preparePlayback(next.Context(), next.URL.String()) != useProxyScope ||
 			(via[len(via)-1].URL.Scheme == "https" && next.URL.Scheme != "https") {
 			return errors.New("blocked refresh redirect")
@@ -64,4 +66,50 @@ func (t *httpTunnel) serveRefresh(w http.ResponseWriter, r *http.Request) {
 	if _, err := io.Copy(w, response.Body); err != nil {
 		panic(http.ErrAbortHandler)
 	}
+}
+
+// Only literal private addresses on a connected physical LAN qualify. Never
+// resolve a hostname outside the tunnel to decide whether it should bypass it.
+func (t *httpTunnel) bypass(host string, https bool) bool {
+	if https && t.httpOnly.Load() {
+		return true
+	}
+	if !t.allowLAN.Load() {
+		return false
+	}
+	ip := net.ParseIP(host)
+	if ip == nil || !ip.IsPrivate() {
+		return false
+	}
+	interfaces, err := net.Interfaces()
+	if err != nil {
+		return false
+	}
+	for _, iface := range interfaces {
+		if !strings.HasPrefix(iface.Name, "en") || iface.Flags&net.FlagUp == 0 || iface.Flags&(net.FlagLoopback|net.FlagPointToPoint) != 0 {
+			continue
+		}
+		addresses, _ := iface.Addrs()
+		for _, a := range addresses {
+			if network, ok := a.(*net.IPNet); ok && network.IP.IsPrivate() && network.Contains(ip) {
+				return true
+			}
+		}
+	}
+	return false
+}
+
+type refreshRoute struct {
+	tunnel    *httpTunnel
+	protected *http.Transport
+}
+
+func (route refreshRoute) RoundTrip(r *http.Request) (*http.Response, error) {
+	if route.tunnel.isClosed() {
+		return nil, errors.New("session closed")
+	}
+	if route.tunnel.bypass(r.URL.Hostname(), r.URL.Scheme == "https") {
+		return route.tunnel.direct.RoundTrip(r)
+	}
+	return route.protected.RoundTrip(r)
 }

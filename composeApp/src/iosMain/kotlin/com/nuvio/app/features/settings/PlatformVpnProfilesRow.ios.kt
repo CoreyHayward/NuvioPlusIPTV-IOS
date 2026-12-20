@@ -54,8 +54,6 @@ import kotlinx.serialization.json.Json
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.settings_vpn_profiles_description
 import nuvio.composeapp.generated.resources.settings_vpn_profiles_title
-import nuvio.composeapp.generated.resources.settings_vpn_auto_connect
-import nuvio.composeapp.generated.resources.settings_vpn_auto_connect_description
 import nuvio.composeapp.generated.resources.settings_vpn_check_guide
 import nuvio.composeapp.generated.resources.settings_vpn_check_ip
 import nuvio.composeapp.generated.resources.settings_vpn_check_player
@@ -104,7 +102,7 @@ internal actual fun PlatformVpnProfilesRow(isTablet: Boolean) {
 private data class ProfileRows(val profiles: List<ProfileRow> = emptyList(), val selectedId: String? = null)
 
 @Serializable
-private data class ProfileRow(val id: String, val name: String)
+private data class ProfileRow(val id: String, val name: String, val kind: String, val editable: Boolean)
 
 @Serializable
 private data class WireGuardSnapshot(
@@ -116,7 +114,12 @@ private data class WireGuardSnapshot(
     val detail: String = "",
     val profileName: String = "",
     val profileId: String = "",
-    val autoConnect: Boolean = false,
+    val mode: String = "OFF",
+    val personal: Boolean = false,
+    val lan: Boolean = false,
+    val user: Int = 1,
+    val received: Long = 0,
+    val sent: Long = 0,
 )
 
 @Serializable
@@ -134,8 +137,6 @@ private val settingsJson = Json { ignoreUnknownKeys = true }
 
 @Composable
 private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
-    val autoConnectTitle = stringResource(Res.string.settings_vpn_auto_connect)
-    val autoConnectDescription = stringResource(Res.string.settings_vpn_auto_connect_description)
     val checkGuideTitle = stringResource(Res.string.settings_vpn_check_guide)
     val checkIpTitle = stringResource(Res.string.settings_vpn_check_ip)
     val checkPlayerTitle = stringResource(Res.string.settings_vpn_check_player)
@@ -152,9 +153,9 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
     val saveVerificationTitle = stringResource(Res.string.settings_vpn_save_verification)
     val validationNote = stringResource(Res.string.settings_vpn_validation_note)
     val bridge = remember { IosWireGuardBridgeFactory.create() }
+    val users by com.nuvio.app.features.profiles.ProfileRepository.state.collectAsState()
     val cloud by LiveTvCloudSync.state.collectAsState()
-    var openSync by remember { mutableStateOf(LiveTvCloudSync.openVpnSyncEnabled()) }
-    var syncEnabled by remember { mutableStateOf(LiveTvCloudSync.wireGuardSyncEnabled()) }
+    var syncEnabled by remember { mutableStateOf(LiveTvCloudSync.vpnSyncEnabled()) }
     var syncAllowed by remember { mutableStateOf(false) }
     fun profilesChanged() {
         if (LiveTvCloudSync.vpnSyncEnabled()) LiveTvCloudSync.syncNow()
@@ -170,12 +171,23 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
     var playerCheckStatus by remember { mutableStateOf("idle") }
     val scope = rememberCoroutineScope()
     var pendingOpen by remember { mutableStateOf<Pair<String, String>?>(null) }
+    var editing by remember { mutableStateOf<String?>(null) }
     var username by remember { mutableStateOf("") }
     var password by remember { mutableStateOf("") }
     fun clearLogin() {
+        editing = null
         pendingOpen = null
         username = ""
         password = ""
+    }
+    fun configure(option: String, enabled: Boolean) {
+        bridge?.configure(option, enabled)
+        if (option != "lan") profilesChanged()
+    }
+    LaunchedEffect(snapshot.user) { clearLogin() }
+    LaunchedEffect(snapshot.profileId, snapshot.protectionRequested) {
+        runId = ""
+        resultMessage = ""
     }
     val importProfile = rememberIosWireGuardProfileImporter { name, contents, failure ->
         clearLogin()
@@ -205,8 +217,7 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                 profiles = runCatching { settingsJson.decodeFromString<ProfileRows>(bridge.profilesJson()) }
                     .getOrDefault(ProfileRows())
                 playerCheckStatus = bridge.playerCheckStatus()
-                syncEnabled = LiveTvCloudSync.wireGuardSyncEnabled()
-                openSync = LiveTvCloudSync.openVpnSyncEnabled()
+                syncEnabled = LiveTvCloudSync.vpnSyncEnabled()
                 syncAllowed = LiveTvCloudSync.state.value.enabled && WireGuardAccountSync.allowed()
             }
             delay(1_000)
@@ -247,12 +258,54 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                     fontWeight = FontWeight.Medium,
                 )
                 if (snapshot.detail.isNotBlank()) Text(snapshot.detail, color = MaterialTheme.nuvio.colors.textMuted)
-                Text(
-                    validationNote,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.nuvio.colors.textMuted,
-                )
+                if (snapshot.status == "connected") {
+                    Text("Received ${vpnSize(snapshot.received)}   ·   Sent ${vpnSize(snapshot.sent)}",
+                        color = MaterialTheme.nuvio.colors.textMuted)
+                }
+                Button(
+                    modifier = Modifier.fillMaxWidth(),
+                    enabled = bridge != null && (snapshot.protectionRequested || profiles.selectedId != null),
+                    onClick = { if (snapshot.protectionRequested) bridge?.disconnect() else bridge?.connect() },
+                ) { Text(if (snapshot.protectionRequested) disconnectTitle else connectTitle) }
 
+                HorizontalDivider()
+                Text("Protection", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
+                val userLabel = users.activeProfile?.name ?: "Profile ${snapshot.user}"
+                val scopeLabel = if (snapshot.personal) userLabel else "All profiles without an override"
+                val modeLabel = when (snapshot.mode) {
+                    "HTTP_ONLY" -> "HTTP only"
+                    "HTTP_HTTPS" -> "HTTP + HTTPS"
+                    else -> "Manual"
+                }
+                if (snapshot.protectionRequested) {
+                    Text("$scopeLabel · $modeLabel" + if (snapshot.lan) " · LAN allowed" else "",
+                        color = MaterialTheme.nuvio.colors.textPrimary)
+                    if (snapshot.mode == "HTTP_ONLY") Text("HTTPS uses your normal connection.", color = MaterialTheme.nuvio.colors.textMuted)
+                    Text("Disconnect before changing protection or the active profile.", color = MaterialTheme.nuvio.colors.textMuted)
+                } else {
+                    SettingsSwitchRow(
+                        title = "Use separate settings for $userLabel",
+                        description = if (snapshot.personal) "Turn off to return to shared settings." else "Changes apply to all profiles using shared settings.",
+                        checked = snapshot.personal, isTablet = false,
+                        onCheckedChange = { configure("personal", it) },
+                    )
+                    Text("Automatic protection", color = MaterialTheme.nuvio.colors.textPrimary)
+                    listOf("OFF" to "Off · connect manually", "HTTP_ONLY" to "HTTP only",
+                        "HTTP_HTTPS" to "HTTP + HTTPS").forEach { (mode, label) ->
+                        Row(verticalAlignment = Alignment.CenterVertically) {
+                            RadioButton(selected = snapshot.mode == mode, enabled = mode == "OFF" || profiles.selectedId != null,
+                                onClick = { configure(mode, true) })
+                            Text(label, color = MaterialTheme.nuvio.colors.textPrimary)
+                        }
+                    }
+                    Text("Automatic modes connect now and when Nuvio returns to the foreground. HTTP only sends HTTPS directly.",
+                        color = MaterialTheme.nuvio.colors.textMuted)
+                    SettingsSwitchRow(
+                        title = "Allow local network",
+                        description = "Reach private IP addresses on this Wi-Fi or Ethernet network directly. Device only.",
+                        checked = snapshot.lan, isTablet = false, onCheckedChange = { configure("lan", it) },
+                    )
+                }
                 HorizontalDivider()
                 Text("Saved profiles", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
                 if (profiles.profiles.isEmpty()) {
@@ -268,7 +321,18 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                                 profilesChanged()
                             },
                         )
-                        Text(profile.name, modifier = Modifier.weight(1f), color = MaterialTheme.nuvio.colors.textPrimary)
+                        Column(modifier = Modifier.weight(1f)) {
+                            Text(profile.name, color = MaterialTheme.nuvio.colors.textPrimary)
+                            Text(profile.kind, color = MaterialTheme.nuvio.colors.textMuted)
+                            if (profile.editable) TextButton(
+                                enabled = !snapshot.protectionRequested || profile.id != profiles.selectedId,
+                                onClick = {
+                                    clearLogin()
+                                    editing = profile.id
+                                    pendingOpen = profile.name to ""
+                                },
+                            ) { Text("Edit login") }
+                        }
                         TextButton(
                             enabled = !snapshot.protectionRequested || profile.id != profiles.selectedId,
                             onClick = {
@@ -279,14 +343,11 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                         ) { Text(removeTitle) }
                     }
                 }
-                if (snapshot.protectionRequested && profiles.profiles.isNotEmpty()) {
-                    Text("Disconnect to change or remove the active profile.", color = MaterialTheme.nuvio.colors.textMuted)
-                }
                 Column(verticalArrangement = Arrangement.spacedBy(10.dp)) {
                     OutlinedButton(modifier = Modifier.fillMaxWidth(), onClick = importProfile) { Text(importTitle) }
                     pendingOpen?.let { (file, config) ->
                         Text("OpenVPN login for $file", color = MaterialTheme.nuvio.colors.textPrimary)
-                        Text("Saved in Keychain and shared with your account if OpenVPN sync is on.", color = MaterialTheme.nuvio.colors.textMuted)
+                        Text("Saved in Keychain and shared with your account if VPN sync is on.", color = MaterialTheme.nuvio.colors.textMuted)
                         OutlinedTextField(
                             value = username, onValueChange = { username = it }, singleLine = true,
                             label = { Text("Username") }, modifier = Modifier.fillMaxWidth(),
@@ -300,79 +361,37 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                             Button(
                                 enabled = username.isNotBlank() && password.isNotEmpty(),
                                 onClick = {
-                                    importMessage = if (bridge?.importProfile(file, config, username, password) == true) {
+                                    importMessage = if ((editing?.let { bridge?.editLogin(it, username, password) }
+                                            ?: bridge?.importProfile(file, config, username, password)) == true) {
                                         profilesChanged()
-                                        importedMessage
-                                    } else importFailedMessage
+                                        if (editing != null) "Login updated." else importedMessage
+                                    } else if (editing != null) "Could not update the saved login." else importFailedMessage
                                     clearLogin()
                                 },
-                            ) { Text("Save profile") }
+                            ) { Text(if (editing == null) "Save profile" else "Update login") }
                             TextButton(onClick = { clearLogin() }) { Text("Cancel") }
                         }
                     }
-                    Row(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
-                        Button(
-                            modifier = Modifier.weight(1f),
-                            enabled = bridge != null && profiles.selectedId != null && snapshot.status !in setOf("connecting", "connected", "reconnecting"),
-                            onClick = { bridge?.connect() },
-                        ) { Text(connectTitle) }
-                        OutlinedButton(
-                            modifier = Modifier.weight(1f),
-                            enabled = bridge != null && snapshot.protectionRequested,
-                            onClick = { bridge?.disconnect() },
-                        ) { Text(disconnectTitle) }
-                    }
                 }
                 if (importMessage.isNotBlank()) Text(importMessage, color = MaterialTheme.nuvio.colors.textMuted)
-                SettingsSwitchRow(
-                    title = autoConnectTitle,
-                    description = autoConnectDescription,
-                    checked = snapshot.autoConnect,
-                    isTablet = false,
-                    onCheckedChange = { bridge?.setAutoConnect(it) },
-                )
-
                 HorizontalDivider()
-                if (syncAllowed || syncEnabled || openSync) {
-                    SettingsSwitchRow(
-                        title = "Sync WireGuard profiles",
-                        description = "Share all saved WireGuard profiles, including private keys, with your signed-in Nuvio account and its synced devices. Auto-connect stays on this device.",
-                        checked = syncEnabled,
-                        isTablet = false,
-                        onCheckedChange = {
-                            LiveTvCloudSync.setVpnSync(it)
-                            syncEnabled = LiveTvCloudSync.wireGuardSyncEnabled()
-                        },
-                    )
-                    SettingsSwitchRow(
-                        title = "Sync OpenVPN profiles",
-                        description = "Send all OpenVPN profiles, private keys, usernames and passwords to your Nuvio account and synced devices. Turning this off leaves existing copies in place.",
-                        checked = openSync,
-                        isTablet = false,
-                        onCheckedChange = {
-                            LiveTvCloudSync.setVpnSync(it, openVpn = true)
-                            openSync = LiveTvCloudSync.openVpnSyncEnabled()
-                        },
-                    )
-                    if ((syncEnabled || openSync) && syncAllowed) {
-                        OutlinedButton(
-                            modifier = Modifier.fillMaxWidth(),
-                            enabled = !cloud.busy,
-                            onClick = { LiveTvCloudSync.syncNow() },
-                        ) { Text(if (cloud.busy) "Syncing…" else "Sync now") }
-                        cloud.message?.let { Text(it, color = MaterialTheme.nuvio.colors.textMuted) }
-                    }
-                }
-                if (!syncAllowed) {
-                    Text("To sync VPN profiles, enable Live TV Setup Sync and include VPN profiles in what syncs.",
-                        color = MaterialTheme.nuvio.colors.textMuted)
+                Text("Setup Sync", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
+                com.nuvio.app.features.livetv.ui.VpnAccountSyncRow(isTablet = false)
+                if (syncEnabled && syncAllowed) {
+                    OutlinedButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = !cloud.busy,
+                        onClick = { LiveTvCloudSync.syncNow() },
+                    ) { Text(if (cloud.busy) "Syncing…" else "Sync now") }
+                    cloud.message?.let { Text(it, color = MaterialTheme.nuvio.colors.textMuted) }
                 }
                 HorizontalDivider()
                 TextButton(onClick = { showDiagnostics = !showDiagnostics }) {
                     Text(if (showDiagnostics) "Hide diagnostics" else "IP check and diagnostics")
                 }
                 if (showDiagnostics) {
-                    if (snapshot.status == "connected") {
+                    Text(validationNote, color = MaterialTheme.nuvio.colors.textMuted)
+                    if (snapshot.status == "connected" && showRouteChecks) {
                         Text(
                             "Local proxy · ${snapshot.proxyAccepted} accepted · ${snapshot.proxyChallenges} auth challenges · ${snapshot.upstream407} upstream HTTP 407s",
                             color = MaterialTheme.nuvio.colors.textMuted,
@@ -386,6 +405,13 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                         label = { Text("HTTPS IP echo endpoint") },
                         singleLine = true,
                     )
+                    if (verification.ipEchoUrl != WireGuardVerificationSettings().ipEchoUrl) {
+                        TextButton(onClick = {
+                            verification = verification.copy(ipEchoUrl = WireGuardVerificationSettings().ipEchoUrl, expectedIp = "")
+                            runId = ""
+                            resultMessage = "Default IP service restored. Save or run the check to keep it."
+                        }) { Text("Restore default IP service") }
+                    }
                     OutlinedTextField(
                         value = verification.expectedIp,
                         onValueChange = { verification = verification.copy(expectedIp = it) },
@@ -563,6 +589,12 @@ private fun rememberIosWireGuardProfileImporter(onResult: (String?, String?, Str
                             val size = (NSFileManager.defaultManager.attributesOfItemAtPath(path, error = null)?.get("NSFileSize") as? Number)
                                 ?.toLong() ?: 0L
                             require(size in 1..1_048_576)
+                            val file = url.lastPathComponent ?: "WireGuard.conf"
+                            if (file.endsWith(".zip", ignoreCase = true)) {
+                                val config = IosWireGuardBridgeFactory.create()?.unpackBundle(path)
+                                    ?: error("Unsupported OpenVPN bundle")
+                                return@runCatching (file.dropLast(4) + ".ovpn") to config
+                            }
                             val content = NSString.stringWithContentsOfFile(path, NSUTF8StringEncoding, null) as? String
                                 ?: error("Could not read this file as UTF-8 text.")
                             (url.lastPathComponent ?: "WireGuard.conf") to content
@@ -637,4 +669,14 @@ private suspend fun runIosWireGuardRefreshCheck(url: String, playlist: Boolean):
     } finally {
         LiveTvFiles.delete("vpn-verification", file)
     }
+}
+
+private fun vpnSize(bytes: Long): String {
+    val unit = when {
+        bytes >= 1_073_741_824 -> 1_073_741_824L to "GiB"
+        bytes >= 1_048_576 -> 1_048_576L to "MiB"
+        bytes >= 1024 -> 1024L to "KiB"
+        else -> return "$bytes B"
+    }
+    return "${bytes / unit.first}.${bytes % unit.first * 10 / unit.first} ${unit.second}"
 }

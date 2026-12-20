@@ -3427,7 +3427,7 @@
     <string name="settings_vpn_auto_connect">Connect when Nuvio comes to the foreground</string>
     <string name="settings_vpn_auto_connect_description">Reconnect automatically when you return to Nuvio. The tunnel stops in the background.</string>
     <string name="settings_vpn_profile_empty">No VPN profiles are saved.</string>
-    <string name="settings_vpn_import">Import .conf or .ovpn profile</string>
+    <string name="settings_vpn_import">Import .conf, .ovpn or .zip</string>
     <string name="settings_vpn_connect">Connect</string>
     <string name="settings_vpn_disconnect">Disconnect</string>
     <string name="settings_vpn_remove">Remove</string>
@@ -3439,8 +3439,8 @@
     <string name="settings_vpn_direct_comparison">Also compare with a direct request</string>
     <string name="settings_vpn_run_id_note">For origin logs, put {run_id} in each synthetic URL. Nuvio replaces it only when the URL matches your configured HTTPS test origin.</string>
     <string name="settings_vpn_profile_imported">Profile imported into this device's Keychain.</string>
-    <string name="settings_vpn_profile_import_failed">Choose a valid WireGuard .conf or a self-contained OpenVPN .ovpn with an inline CA and supported authentication.</string>
-    <string name="settings_vpn_validation_note">WireGuard and OpenVPN cover HTTP and HTTPS playback, playlist updates and TV guide downloads in Nuvio. Other apps and traffic use your usual connection.</string>
+    <string name="settings_vpn_profile_import_failed">Choose a WireGuard .conf, an OpenVPN .ovpn, or a ZIP containing one .ovpn and its certificate files.</string>
+    <string name="settings_vpn_validation_note">The IP check always uses the tunnel. Playback, playlists and guide updates follow the protection mode. Other apps use their usual connection.</string>
     <string name="streams_notice_addons_retrying">Add-ons didn't answer, so only On Demand is listed. Trying them again…</string>
     <string name="streams_notice_addons_failed">Add-ons didn't answer, so only On Demand is listed. Tap Refresh to try again.</string>
     <string name="livetv_network_home_address">Home address, like %1$s</string>

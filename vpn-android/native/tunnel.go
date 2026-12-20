@@ -39,24 +39,25 @@ type tunnelInput struct {
 const refreshProxyHeader = "X-Nuvio-Vpn-Refresh"
 
 type httpTunnel struct {
-	proxyChallenges  atomic.Int64
-	proxyAccepted    atomic.Int64
-	upstream407      atomic.Int64
-	device           *device.Device
-	packetLink       io.Closer
-	transport        *http.Transport
-	refreshTransport *http.Transport
-	direct           *http.Transport
-	server           *http.Server
-	listener         net.Listener
-	token            string
-	tunnelHTTPS      bool
-	mu               sync.Mutex
-	closed           bool
-	probeGate        chan struct{}
-	probeCancel      context.CancelFunc
-	hijacked         map[net.Conn]bool
-	once             sync.Once
+	httpOnly, allowLAN atomic.Bool
+	proxyChallenges    atomic.Int64
+	proxyAccepted      atomic.Int64
+	upstream407        atomic.Int64
+	device             *device.Device
+	packetLink         io.Closer
+	transport          *http.Transport
+	refreshTransport   *http.Transport
+	direct             *http.Transport
+	server             *http.Server
+	listener           net.Listener
+	token              string
+	tunnelHTTPS        bool
+	mu                 sync.Mutex
+	closed             bool
+	probeGate          chan struct{}
+	probeCancel        context.CancelFunc
+	hijacked           map[net.Conn]bool
+	once               sync.Once
 }
 
 func decodeInput(encoded string) (tunnelInput, error) {
@@ -206,6 +207,15 @@ func (t *httpTunnel) servePlayback(w http.ResponseWriter, r *http.Request, prepa
 		return
 	}
 	decision := prepare(r.Context(), address)
+	if decision == useProxyScope {
+		host := r.URL.Hostname()
+		if r.Method == http.MethodConnect {
+			host, _, _ = net.SplitHostPort(r.Host)
+		}
+		if t.bypass(host, r.Method == http.MethodConnect) {
+			decision = useLocalNetwork
+		}
+	}
 	if (decision != useProxyScope && decision != useLocalNetwork) || t.isClosed() {
 		http.Error(w, "Protected stream unavailable", 503)
 		return
