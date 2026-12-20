@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Full screen</string>
+    <string name="watch_exit_full_screen">Exit full screen</string>
+    <string name="watch_captions">Captions</string>
+    <string name="watch_chapters">Chapters</string>
+    <string name="watch_replay">Replay</string>
+    <string name="watch_live">LIVE</string>
+    <string name="watch_close_video">Close video</string>
+    <string name="watch_comments_hint">Tap to read the comments</string>
+    <string name="watch_tap_to_open">Tap to open</string>
+    <string name="watch_retry">%1$s · Retry</string>
+    <string name="watch_chat_on">Live chat on</string>
+    <string name="watch_chat_off">Live chat off</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Tela cheia</string>
+    <string name="watch_exit_full_screen">Sair da tela cheia</string>
+    <string name="watch_captions">Legendas</string>
+    <string name="watch_chapters">Capítulos</string>
+    <string name="watch_replay">Assistir de novo</string>
+    <string name="watch_live">AO VIVO</string>
+    <string name="watch_close_video">Fechar vídeo</string>
+    <string name="watch_comments_hint">Toque para ler os comentários</string>
+    <string name="watch_tap_to_open">Toque para abrir</string>
+    <string name="watch_retry">%1$s · Tentar novamente</string>
+    <string name="watch_chat_on">Chat ao vivo ligado</string>
+    <string name="watch_chat_off">Chat ao vivo desligado</string>
+</resources>

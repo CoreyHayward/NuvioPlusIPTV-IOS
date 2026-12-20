@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Vollbild</string>
+    <string name="watch_exit_full_screen">Vollbild beenden</string>
+    <string name="watch_captions">Untertitel</string>
+    <string name="watch_chapters">Kapitel</string>
+    <string name="watch_replay">Erneut abspielen</string>
+    <string name="watch_live">LIVE</string>
+    <string name="watch_close_video">Video schließen</string>
+    <string name="watch_comments_hint">Tippen, um die Kommentare zu lesen</string>
+    <string name="watch_tap_to_open">Zum Öffnen tippen</string>
+    <string name="watch_retry">%1$s · Erneut versuchen</string>
+    <string name="watch_chat_on">Livechat an</string>
+    <string name="watch_chat_off">Livechat aus</string>
+</resources>

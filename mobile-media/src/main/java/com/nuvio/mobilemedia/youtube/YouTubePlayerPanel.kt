@@ -73,9 +73,9 @@ private enum class PanelMode { MAIN, PLAYLISTS, COMMENTS, REPLIES, QUALITY }
  * screens and a bottom sheet on phones. Tapping outside it, or Back, closes it.
  */
 @Composable
-internal fun YouTubePlayerPanel(videoId: String, vm: YouTubePlayerViewModel, player: androidx.media3.exoplayer.ExoPlayer, commentsFirst: Boolean = false, onDismiss: () -> Unit) {
+internal fun YouTubePlayerPanel(videoId: String, vm: YouTubePlayerViewModel, player: androidx.media3.exoplayer.ExoPlayer, commentsFirst: Boolean = false, playlistsFirst: Boolean = false, onDismiss: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
-    var mode by remember(videoId) { mutableStateOf(if (commentsFirst) PanelMode.COMMENTS else PanelMode.MAIN) }
+    var mode by remember(videoId) { mutableStateOf(when { commentsFirst -> PanelMode.COMMENTS; playlistsFirst -> PanelMode.PLAYLISTS; else -> PanelMode.MAIN }) }
     LaunchedEffect(mode) {
         when (mode) {
             PanelMode.PLAYLISTS -> vm.loadPlaylists()

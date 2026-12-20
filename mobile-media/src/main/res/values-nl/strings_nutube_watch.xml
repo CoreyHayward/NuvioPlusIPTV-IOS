@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Volledig scherm</string>
+    <string name="watch_exit_full_screen">Volledig scherm sluiten</string>
+    <string name="watch_captions">Ondertiteling</string>
+    <string name="watch_chapters">Hoofdstukken</string>
+    <string name="watch_replay">Opnieuw afspelen</string>
+    <string name="watch_live">LIVE</string>
+    <string name="watch_close_video">Video sluiten</string>
+    <string name="watch_comments_hint">Tik om de reacties te lezen</string>
+    <string name="watch_tap_to_open">Tik om te openen</string>
+    <string name="watch_retry">%1$s · Opnieuw proberen</string>
+    <string name="watch_chat_on">Livechat aan</string>
+    <string name="watch_chat_off">Livechat uit</string>
+</resources>

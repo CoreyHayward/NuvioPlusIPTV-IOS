@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Во весь экран</string>
+    <string name="watch_exit_full_screen">Выйти из полноэкранного режима</string>
+    <string name="watch_captions">Субтитры</string>
+    <string name="watch_chapters">Главы</string>
+    <string name="watch_replay">Смотреть снова</string>
+    <string name="watch_live">В ЭФИРЕ</string>
+    <string name="watch_close_video">Закрыть видео</string>
+    <string name="watch_comments_hint">Нажмите, чтобы прочитать комментарии</string>
+    <string name="watch_tap_to_open">Нажмите, чтобы открыть</string>
+    <string name="watch_retry">%1$s · Повторить</string>
+    <string name="watch_chat_on">Чат трансляции включён</string>
+    <string name="watch_chat_off">Чат трансляции выключен</string>
+</resources>

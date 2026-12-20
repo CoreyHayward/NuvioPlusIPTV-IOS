@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Tam ekran</string>
+    <string name="watch_exit_full_screen">Tam ekrandan çık</string>
+    <string name="watch_captions">Altyazılar</string>
+    <string name="watch_chapters">Bölümler</string>
+    <string name="watch_replay">Tekrar oynat</string>
+    <string name="watch_live">CANLI</string>
+    <string name="watch_close_video">Videoyu kapat</string>
+    <string name="watch_comments_hint">Yorumları okumak için dokunun</string>
+    <string name="watch_tap_to_open">Açmak için dokunun</string>
+    <string name="watch_retry">%1$s · Tekrar dene</string>
+    <string name="watch_chat_on">Canlı sohbet açık</string>
+    <string name="watch_chat_off">Canlı sohbet kapalı</string>
+</resources>

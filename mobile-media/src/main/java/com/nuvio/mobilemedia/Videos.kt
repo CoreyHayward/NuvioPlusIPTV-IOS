@@ -53,6 +53,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
     // Account and Settings open from the page heading.
     var panel by ui::panel
     var playing by remember { mutableStateOf<YtPlayable?>(null) }
+    var docked by remember { mutableStateOf(false) }
     var query by remember { mutableStateOf("") }
     var searching by remember { mutableStateOf(false) }
     var previousAccount by remember { mutableStateOf<List<YtAccount>?>(null) }
@@ -70,6 +71,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
         MobileMedia.pause()
         save("history", video.videoId, video.title, "")
         playing = video
+        docked = false
     }
     fun choose(it: YtItem, items: List<YtItem>) {
         feed.activate(it, items, ::play)
@@ -95,107 +97,122 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
         if (tab != state.tab || feed.canGoBack) feed.selectTab(tab)
     }
     val video = playing
-    // The page heading and tabs step aside while a video plays.
-    SideEffect { ui.watching = video != null }
-    if (video != null) {
-        Watch(video, feed, details, ::play, download, save) { playing = null }
-        return
+    val context = LocalContext.current
+    fun closeVideo() {
+        playing = null
+        docked = false
+        WatchScreen.reset(context)
     }
-    BackHandler(panel.isNotEmpty() || feed.canGoBack || searching || ui.searchOpen) {
-        when {
-            panel.isNotEmpty() -> panel = ""
-            searching -> searching = false
-            ui.searchOpen && !feed.canGoBack -> { ui.searchOpen = false; query = "" }
-            else -> feed.back()
-        }
-    }
-    if (YouTubeSettings.showClock(app) && LocalConfiguration.current.screenWidthDp >= 600) {
-        AndroidClock()
-    }
-    when (panel) {
-        "Account" -> Accounts(accounts, "NuTube")
-        "Settings" -> VideoOptions(feed)
-        else -> {
-            // The search box shows once the heading's Search is pressed (or while a search is shown).
-            if (ui.searchOpen || query.isNotEmpty()) {
-                SearchBox(query, "Search NuTube", { query = it; searching = true; feed.suggest(it) }) { search(query) }
-            }
-            if (searching) Strip { suggestions.forEach { Choice(it) { search(it) } } }
-            if (resolving != null || state.loading || state.loadingMore) LinearProgressIndicator(Modifier.fillMaxWidth())
-            val compact = LocalConfiguration.current.screenWidthDp < 600
-            val previews = YouTubeSettings.videoPreviews(app) && menu == null && !searching && resolving == null
-            if (feed.canGoBack) Choice("Back") { feed.back() }
-            state.subTitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
-            // YouTube's filter chips over search results; picking one swaps the results in place.
-            state.search?.let { search ->
-                Strip {
-                    com.nuvio.mobilemedia.youtube.YtSearchFilter.entries.forEach { filter ->
-                        Choice(androidx.compose.ui.res.stringResource(filter.labelRes), search.filter == filter) {
-                            feed.setSearchFilter(filter)
-                        }
-                    }
-                }
-            }
-            (error ?: state.error)?.let { Text(it) }
-            if (!account.signedIn && state.tab.needsSignIn) Choice("Sign in") { panel = "Account" }
-            if (state.tab == YtTab.HOME && state.subTitle == null) Strip {
-                YouTubeSettings.pinnedPlaylists(app).forEach { (id, title) ->
-                    Choice(title) { feed.openPlaylistById(id, title) }
-                }
-            }
-            CompositionLocalProvider(LocalVideoMenu provides feed::openMenu) {
-                feedScroll.SaveableStateProvider("feed") { key(state.tab, state.subTitle, state.search?.filter) {
-                    when {
-                        state.isEmpty && !state.loading && state.error == null ->
-                            Text(androidx.compose.ui.res.stringResource(R.string.touch_youtube_empty_nothing))
-                        // Subscriptions like the YouTube app: your channels along the top, then their videos.
-                        state.tab == YtTab.SUBSCRIPTIONS && state.subTitle == null && state.search == null && state.subs != null ->
-                            SubscriptionsFeed(state, feed, previews, feed::feedPreview, ::choose)
-                        state.grid.isNotEmpty() && compact -> FeedGrid(
-                            state, previews, feed::feedPreview, { choose(it, state.grid) }, feed::loadMore)
-                        state.grid.isNotEmpty() -> FeedGridClassic(
-                            state, { choose(it, state.grid) }, feed::loadMore)
-                        compact -> FeedRows(state, previews, feed::feedPreview, ::choose, feed::loadMoreRow)
-                        else -> FeedRowsClassic(state, ::choose, feed::loadMoreRow)
-                    }
-                } }
+    // Leaving NuTube puts the app's own screen turn back.
+    DisposableEffect(Unit) { onDispose { WatchScreen.reset(context) } }
+    // The page heading and tabs step aside while a video plays (not while it's shrunk to the bar).
+    SideEffect { ui.watching = video != null && !docked }
+
+    // The browsing part: feeds, search, panels. Stays on screen while a video is shrunk to the bar.
+    @Composable fun FeedPage() {
+        BackHandler(panel.isNotEmpty() || feed.canGoBack || searching || ui.searchOpen) {
+            when {
+                panel.isNotEmpty() -> panel = ""
+                searching -> searching = false
+                ui.searchOpen && !feed.canGoBack -> { ui.searchOpen = false; query = "" }
+                else -> feed.back()
             }
         }
-    }
-    menu?.let { m ->
-        val item = m.item
-        var name by remember(item) { mutableStateOf("") }
-        var deleting by remember(item) { mutableStateOf(false) }
-        AlertDialog(onDismissRequest = feed::closeMenu, title = { Text(item.title, maxLines = 2) },
-            confirmButton = { TextButton(onClick = feed::closeMenu) { Text("Done") } },
-            text = {
-                Column(Modifier.verticalScroll(rememberScrollState())) {
-                    if (m.busy || m.loadingPlaylists || m.loadingChannel) LinearProgressIndicator()
-                    m.message?.let { Text(it) }
-                    item.videoId?.takeIf { item.kind == YtKind.VIDEO }?.let { id ->
-                        if (!item.isLive && YouTubeSettings.videoPreviews(app)) MutedPreview(item, feed)
-                        ClipActions(id, item.title, item.author.orEmpty(), item.isLive, save, download)
-                    }
-                    item.channelId?.let { id ->
-                        Choice("View channel") { feed.closeMenu(); feed.openChannel(id, item.author ?: item.title) }
-                        if (m.subscribed != null) Choice(if (m.subscribed) "Unsubscribe" else "Subscribe") { feed.menuToggleSubscribe() }
-                        Choice("Hide channel") { feed.menuBlockChannel() }
-                    }
-                    if (item.kind == YtKind.PLAYLIST) {
-                        Choice(if (m.pinned) "Unpin" else "Pin playlist") { feed.menuTogglePinned() }
-                        if (m.signedIn) Choice(if (deleting) "Confirm delete" else "Delete playlist") {
-                            if (deleting) feed.menuDeletePlaylist() else deleting = true
-                        }
-                    }
-                    if (m.signedIn) {
-                        Choice("Not interested") { feed.menuNotInterested() }
-                        m.playlists?.forEach { row -> Choice(row.title, row.contains) { feed.menuTogglePlaylist(row) } }
-                        if (m.playlists != null) SearchBox(name, "New playlist", { name = it }, "Create") {
-                            if (name.isNotBlank()) { feed.menuCreatePlaylist(name.trim()); name = "" }
+        if (YouTubeSettings.showClock(app) && LocalConfiguration.current.screenWidthDp >= 600) {
+            AndroidClock()
+        }
+        when (panel) {
+            "Account" -> Accounts(accounts, "NuTube")
+            "Settings" -> VideoOptions(feed)
+            else -> {
+                // The search box shows once the heading's Search is pressed (or while a search is shown).
+                if (ui.searchOpen || query.isNotEmpty()) {
+                    SearchBox(query, "Search NuTube", { query = it; searching = true; feed.suggest(it) }) { search(query) }
+                }
+                if (searching) Strip { suggestions.forEach { Choice(it) { search(it) } } }
+                if (resolving != null || state.loading || state.loadingMore) LinearProgressIndicator(Modifier.fillMaxWidth())
+                val compact = LocalConfiguration.current.screenWidthDp < 600
+                val previews = YouTubeSettings.videoPreviews(app) && menu == null && !searching && resolving == null
+                if (feed.canGoBack) Choice("Back") { feed.back() }
+                state.subTitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
+                // YouTube's filter chips over search results; picking one swaps the results in place.
+                state.search?.let { search ->
+                    Strip {
+                        com.nuvio.mobilemedia.youtube.YtSearchFilter.entries.forEach { filter ->
+                            Choice(androidx.compose.ui.res.stringResource(filter.labelRes), search.filter == filter) {
+                                feed.setSearchFilter(filter)
+                            }
                         }
                     }
                 }
-            })
+                (error ?: state.error)?.let { Text(it) }
+                if (!account.signedIn && state.tab.needsSignIn) Choice("Sign in") { panel = "Account" }
+                if (state.tab == YtTab.HOME && state.subTitle == null) Strip {
+                    YouTubeSettings.pinnedPlaylists(app).forEach { (id, title) ->
+                        Choice(title) { feed.openPlaylistById(id, title) }
+                    }
+                }
+                CompositionLocalProvider(LocalVideoMenu provides feed::openMenu) {
+                    feedScroll.SaveableStateProvider("feed") { key(state.tab, state.subTitle, state.search?.filter) {
+                        when {
+                            state.isEmpty && !state.loading && state.error == null ->
+                                Text(androidx.compose.ui.res.stringResource(R.string.touch_youtube_empty_nothing))
+                            // Subscriptions like the YouTube app: your channels along the top, then their videos.
+                            state.tab == YtTab.SUBSCRIPTIONS && state.subTitle == null && state.search == null && state.subs != null ->
+                                SubscriptionsFeed(state, feed, previews, feed::feedPreview, ::choose)
+                            state.grid.isNotEmpty() && compact -> FeedGrid(
+                                state, previews, feed::feedPreview, { choose(it, state.grid) }, feed::loadMore)
+                            state.grid.isNotEmpty() -> FeedGridClassic(
+                                state, { choose(it, state.grid) }, feed::loadMore)
+                            compact -> FeedRows(state, previews, feed::feedPreview, ::choose, feed::loadMoreRow)
+                            else -> FeedRowsClassic(state, ::choose, feed::loadMoreRow)
+                        }
+                    } }
+                }
+            }
+        }
+        menu?.let { m ->
+            val item = m.item
+            var name by remember(item) { mutableStateOf("") }
+            var deleting by remember(item) { mutableStateOf(false) }
+            AlertDialog(onDismissRequest = feed::closeMenu, title = { Text(item.title, maxLines = 2) },
+                confirmButton = { TextButton(onClick = feed::closeMenu) { Text("Done") } },
+                text = {
+                    Column(Modifier.verticalScroll(rememberScrollState())) {
+                        if (m.busy || m.loadingPlaylists || m.loadingChannel) LinearProgressIndicator()
+                        m.message?.let { Text(it) }
+                        item.videoId?.takeIf { item.kind == YtKind.VIDEO }?.let { id ->
+                            if (!item.isLive && YouTubeSettings.videoPreviews(app)) MutedPreview(item, feed)
+                            ClipActions(id, item.title, item.author.orEmpty(), item.isLive, save, download)
+                        }
+                        item.channelId?.let { id ->
+                            Choice("View channel") { feed.closeMenu(); feed.openChannel(id, item.author ?: item.title) }
+                            if (m.subscribed != null) Choice(if (m.subscribed) "Unsubscribe" else "Subscribe") { feed.menuToggleSubscribe() }
+                            Choice("Hide channel") { feed.menuBlockChannel() }
+                        }
+                        if (item.kind == YtKind.PLAYLIST) {
+                            Choice(if (m.pinned) "Unpin" else "Pin playlist") { feed.menuTogglePinned() }
+                            if (m.signedIn) Choice(if (deleting) "Confirm delete" else "Delete playlist") {
+                                if (deleting) feed.menuDeletePlaylist() else deleting = true
+                            }
+                        }
+                        if (m.signedIn) {
+                            Choice("Not interested") { feed.menuNotInterested() }
+                            m.playlists?.forEach { row -> Choice(row.title, row.contains) { feed.menuTogglePlaylist(row) } }
+                            if (m.playlists != null) SearchBox(name, "New playlist", { name = it }, "Create") {
+                                if (name.isNotBlank()) { feed.menuCreatePlaylist(name.trim()); name = "" }
+                            }
+                        }
+                    }
+                })
+        }
+    }
+
+    Column(Modifier.fillMaxSize()) {
+        if (video == null || docked) Column(Modifier.weight(1f)) { FeedPage() }
+        if (video != null) Watch(video, feed, details, ::play, download, save, docked = docked,
+            dock = { if (video.isShorts && !video.isLive) closeVideo() else docked = true },
+            expand = { docked = false }, close = ::closeVideo)
     }
 }
 

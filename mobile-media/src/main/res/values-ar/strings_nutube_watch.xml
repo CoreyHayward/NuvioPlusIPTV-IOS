@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">ملء الشاشة</string>
+    <string name="watch_exit_full_screen">الخروج من ملء الشاشة</string>
+    <string name="watch_captions">الترجمة</string>
+    <string name="watch_chapters">الفصول</string>
+    <string name="watch_replay">إعادة التشغيل</string>
+    <string name="watch_live">مباشر</string>
+    <string name="watch_close_video">إغلاق الفيديو</string>
+    <string name="watch_comments_hint">انقر لقراءة التعليقات</string>
+    <string name="watch_tap_to_open">انقر للفتح</string>
+    <string name="watch_retry">%1$s · إعادة المحاولة</string>
+    <string name="watch_chat_on">الدردشة المباشرة مفعّلة</string>
+    <string name="watch_chat_off">الدردشة المباشرة متوقفة</string>
+</resources>

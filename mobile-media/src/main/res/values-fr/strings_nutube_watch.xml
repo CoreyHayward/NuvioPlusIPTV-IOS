@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Plein écran</string>
+    <string name="watch_exit_full_screen">Quitter le plein écran</string>
+    <string name="watch_captions">Sous-titres</string>
+    <string name="watch_chapters">Chapitres</string>
+    <string name="watch_replay">Revoir</string>
+    <string name="watch_live">EN DIRECT</string>
+    <string name="watch_close_video">Fermer la vidéo</string>
+    <string name="watch_comments_hint">Touchez pour lire les commentaires</string>
+    <string name="watch_tap_to_open">Touchez pour ouvrir</string>
+    <string name="watch_retry">%1$s · Réessayer</string>
+    <string name="watch_chat_on">Chat en direct activé</string>
+    <string name="watch_chat_off">Chat en direct désactivé</string>
+</resources>
