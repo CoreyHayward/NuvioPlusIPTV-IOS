@@ -2390,8 +2390,8 @@
     <string name="player_external_loading_subtitles">Cargando subtítulos de los complementos...</string>
     <string name="player_external_downloading_subtitles">Descargando subtítulos...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d título</item>
-        <item quantity="other">%d títulos</item>
+        <item quantity="one">%1$d título</item>
+        <item quantity="other">%1$d títulos</item>
     </plurals>
     <string name="random_episode_title">Aleatorio</string>
     <string name="layout_random_episode_sub">Reproduce episodios aleatorios de cualquier serie. Al desactivarlo, se pausa esta función.</string>

@@ -494,8 +494,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">Ερώτηση μετά από (επεισόδια)</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Ακολούθηση της σειράς των πρόσθετων</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d ρύθμιση</item>
-        <item quantity="other">%d ρυθμίσεις</item>
+        <item quantity="one">%1$d ρύθμιση</item>
+        <item quantity="other">%1$d ρυθμίσεις</item>
     </plurals>
     <string name="sharing_err_account_changed_review">Ο λογαριασμός άλλαξε. Ελέγξτε ξανά το αντίγραφο.</string>
     <string name="sharing_err_source_changed_review">Οι ρυθμίσεις της πηγής άλλαξαν. Ελέγξτε ξανά το αντίγραφο.</string>

@@ -494,7 +494,7 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">確認する間隔（エピソード数）</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">アドオンの順序に従う</string>
     <plurals name="sharing_settings_count">
-        <item quantity="other">%d 件の設定</item>
+        <item quantity="other">%1$d 件の設定</item>
     </plurals>
     <string name="sharing_err_account_changed_review">アカウントが変更されました。コピーをもう一度確認してください。</string>
     <string name="sharing_err_source_changed_review">コピー元の設定が変更されました。コピーをもう一度確認してください。</string>

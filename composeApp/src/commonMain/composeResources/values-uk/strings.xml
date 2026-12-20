@@ -2432,10 +2432,10 @@
     <string name="player_external_loading_subtitles">Завантаження субтитрів з аддонів…</string>
     <string name="player_external_downloading_subtitles">Завантаження субтитрів...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d тайтл</item>
-        <item quantity="few">%d тайтли</item>
-        <item quantity="many">%d тайтлів</item>
-        <item quantity="other">%d тайтла</item>
+        <item quantity="one">%1$d тайтл</item>
+        <item quantity="few">%1$d тайтли</item>
+        <item quantity="many">%1$d тайтлів</item>
+        <item quantity="other">%1$d тайтла</item>
     </plurals>
     <string name="settings_playback_auto_skip_segments">Автоматичний пропуск</string>
     <string name="settings_playback_auto_skip_none">Вимкнено</string>

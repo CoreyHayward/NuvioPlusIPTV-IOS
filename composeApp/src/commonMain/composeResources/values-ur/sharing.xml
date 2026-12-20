@@ -494,8 +494,8 @@
     <string name="sharing_f_native_nuvio_player_settings_still_watching_episode_threshold">اتنی اقساط کے بعد پوچھیں</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_followaddonsorder">Addon کی ترتیب پر عمل کریں</string>
     <plurals name="sharing_settings_count">
-        <item quantity="one">%d ترتیبات</item>
-        <item quantity="other">%d ترتیبات</item>
+        <item quantity="one">%1$d ترتیبات</item>
+        <item quantity="other">%1$d ترتیبات</item>
     </plurals>
     <string name="sharing_err_account_changed_review">اکاؤنٹ بدل گیا ہے۔ کاپی دوبارہ دیکھیں۔</string>
     <string name="sharing_err_source_changed_review">ماخذ کی ترتیبات بدل گئی ہیں۔ کاپی دوبارہ دیکھیں۔</string>
