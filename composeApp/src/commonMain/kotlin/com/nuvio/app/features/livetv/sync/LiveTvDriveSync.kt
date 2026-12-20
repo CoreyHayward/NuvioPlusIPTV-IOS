@@ -297,7 +297,10 @@ internal object LiveTvDriveSync {
         _state.value = _state.value.copy(busy = true, message = if (force) getString(Res.string.livetv_status_backing_up) else null)
         val result = runCatching {
             var data = projectXtreamBackupHosts(prefs.exportForSync())
-            var savedDeviceSettings = readBase()
+            val base = readBase()
+            // An unchanged remote skips merge(). Suppress layout echoes on that path too.
+            if (!replaceRemote) data = withoutLayoutEcho(base, data)
+            var savedDeviceSettings = base
             val removedHere = prefs.removedSourceIds()
             val hash0 = store.sha256(data.toString())
             if (!force && hash0 == store.getString(KEY_LAST_HASH)) return@runCatching false
@@ -307,7 +310,6 @@ internal object LiveTvDriveSync {
             if (!replaceRemote) remoteCopy(token, fileId)?.let { remote ->
                 val remoteData = projectXtreamBackupHosts(checkNotNull(remote.optJSONObject("data")))
                 savedDeviceSettings = remoteData
-                val base = readBase()
                 if (remoteData.toString() != base?.toString()) {
                     val merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
                     if (merged.toString() != data.toString()) applyLocally(merged)
@@ -452,9 +454,34 @@ internal object LiveTvDriveSync {
         localWinsWithoutBase: Boolean,
         removedHere: Set<String>,
     ): JsonObject = DeviceLocalSettingsBackup.forSync(mergePortable(
-        base?.let(DeviceLocalSettingsBackup::forSync), DeviceLocalSettingsBackup.forSync(local),
+        base?.let(DeviceLocalSettingsBackup::forSync), DeviceLocalSettingsBackup.forSync(withoutLayoutEcho(base, local)),
         DeviceLocalSettingsBackup.forSync(remote), localWinsWithoutBase, removedHere,
     ))
+
+    /**
+     * A saved phone layout is applied after importing the common settings. If that exact
+     * copy still explains the difference, compare against the last shared value. This
+     * keeps the phone layout without publishing it as a fresh edit. An actual edit
+     * updates the alias (or removes it for badges). Each profile has its own slot.
+     */
+    internal fun withoutLayoutEcho(base: JsonObject?, local: JsonObject): JsonObject {
+        if (base == null) return local
+        var corrected: MutableMap<String, JsonElement>? = null
+        for ((alias, prior) in base) {
+            if (!alias.startsWith(MobileSetupSettings.LAYOUT) || prior != local[alias]) continue
+            val key = alias.removePrefix(MobileSetupSettings.LAYOUT)
+            val shared = base[key] as? JsonObject ?: continue
+            if (shared == prior || prior != local[key] || prior !is JsonObject) continue
+            val name = key.replace(PROFILE_SUFFIX, "")
+            if (name != LiveTvKeys.showQualityBadges && !MobileSetupSettings.isLocalLayout(key, prefs.settingDefaults)) continue
+            if (shared["t"] != prior["t"] || !MobileSetupSettings.validEntry(alias, shared) ||
+                !MobileSetupSettings.validEntry(alias, prior)
+            ) continue
+            if (corrected == null) corrected = local.toMutableMap()
+            corrected[key] = shared
+        }
+        return corrected?.let(::JsonObject) ?: local
+    }
 
     private fun mergePortable(
         base: JsonObject?,
@@ -505,16 +532,6 @@ internal object LiveTvDriveSync {
             if (k.replace(PROFILE_SUFFIX, "") in ITEM_KEYS) {
                 if (!local.containsKey(k) && base.containsKey(k)) return@forEach
                 if (!remote.containsKey(k) && local.containsKey(k)) { out[k] = local.getValue(k); return@forEach }
-            }
-            // Older phones saved the incoming TV setting in the sync base, then applied a
-            // conflicting layout copy locally. Do not send that copy straight back as an edit.
-            // An intentional phone edit removes its alias. Compare only the same profile slot.
-            if (k.startsWith(LiveTvKeys.showQualityBadges) && k.replace(PROFILE_SUFFIX, "") == LiveTvKeys.showQualityBadges) {
-                val alias = MobileSetupSettings.LAYOUT + k
-                val prior = base[alias]
-                if (prior != null && prior == local[alias] && prior == local[k] &&
-                    base[k] != null && base[k] != prior && remote[k] == base[k]
-                ) return@forEach
             }
             val l = local[k]?.toString()
             val b = base[k]?.toString()

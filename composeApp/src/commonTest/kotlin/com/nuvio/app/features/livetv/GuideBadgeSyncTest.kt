@@ -90,4 +90,46 @@ class GuideBadgeSyncTest {
         assertEquals(bool(false), mobile.exportForSync()[key + "_p2"])
         assertFalse(mobile.currentSettings().showProgramTimes)
     }
+
+    @Test fun phoneLayoutStaysLocalAcrossSyncUntilEdited() {
+        val times = LiveTvKeys.showProgramTimes
+        val layout = MobileSetupSettings.LAYOUT + times
+        val mobile = phone()
+        val tv = buildJsonObject { put(times, bool(true)); put(layout, bool(false)) }
+        repeat(3) {
+            mobile.importFromSync(tv, applyVpnBackup = false)
+            assertFalse(mobile.currentSettings().showProgramTimes)
+            mobile.updateSettings { it.copy(showGroupCounts = !it.showGroupCounts) }
+            val local = mobile.exportForSync()
+            assertEquals(bool(true), LiveTvDriveSync.withoutLayoutEcho(tv, local)[times])
+            assertEquals(bool(true), merge(tv, local, tv)[times])
+            assertEquals(bool(false), local[times])
+        }
+        mobile.updateSettings { it.copy(showProgramTimes = true) }
+        val edited = merge(tv, mobile.exportForSync(), tv)
+        assertEquals(bool(true), edited[layout])
+        mobile.updateSettings { it.copy(showProgramTimes = false) }
+        assertEquals(bool(false), merge(edited, mobile.exportForSync(), edited)[times])
+    }
+
+    @Test fun echoCorrectionRequiresTheSameProfileAndAnUnchangedKnownLayout() {
+        val key = LiveTvKeys.showGroupCounts
+        val layout = MobileSetupSettings.LAYOUT
+        val base = buildJsonObject {
+            for (slot in listOf(key, key + "_p2", "future_setting")) {
+                put(slot, bool(true))
+                put(layout + slot, bool(false))
+            }
+        }
+        val local = JsonObject(base + mapOf(
+            key to bool(false), key + "_p2" to bool(false),
+            layout + key to bool(true), "future_setting" to bool(false),
+        ))
+        val fixed = LiveTvDriveSync.withoutLayoutEcho(base, local)
+        assertEquals(bool(false), fixed[key])
+        assertEquals(bool(true), fixed[key + "_p2"])
+        assertEquals(bool(false), fixed["future_setting"])
+        assertEquals(local, LiveTvDriveSync.withoutLayoutEcho(null, local))
+        assertEquals(local, LiveTvDriveSync.withoutLayoutEcho(JsonObject(base - (layout + key + "_p2")), local))
+    }
 }
