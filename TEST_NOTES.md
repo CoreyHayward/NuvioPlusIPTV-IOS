@@ -28,3 +28,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - NuTube and Music have their own pages in Settings (no longer inside Live TV settings), and open straight from the bar or More
 - Live TV's top row is shorter (Search, Guide, Multiview, Settings) and its ⋯ menu is just for playlists
 
+- Fixed the test build failing on the Settings screen (NuTube, Music and Menu & Features pages)
