@@ -12,10 +12,11 @@ import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
-import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -28,7 +29,6 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.itemsIndexed
 import androidx.compose.foundation.lazy.rememberLazyListState
-import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -67,6 +67,7 @@ import androidx.compose.material3.Text
 import com.music.bitchord.data.model.BrowseType
 import com.music.bitchord.data.model.HomeShelf
 import kotlin.math.roundToInt
+import androidx.compose.ui.res.pluralStringResource
 import androidx.compose.ui.res.stringResource
 
 @Composable
@@ -77,6 +78,7 @@ internal fun MusicDetailScreen(
     onRetry: () -> Unit,
     onShelfItemClick: (HomeShelf, Int) -> Unit,
     onLoadMore: () -> Unit,
+    onDownload: () -> Unit,
     modifier: Modifier = Modifier
 ) {
     val playback by MusicPlayer.state.collectAsState()
@@ -93,30 +95,9 @@ internal fun MusicDetailScreen(
     }
     val playFocus = remember { FocusRequester() }
     val firstTrackFocus = remember { FocusRequester() }
-    val downloadable = state.songs.filter { it.videoId.isNotBlank() }
-    val downloadedCount = downloadable.count { song ->
-        downloads.entry(song.videoId)?.status == MusicDownloadStatus.COMPLETE
-    }
-    val downloadActive = downloadable.any { song ->
-        downloads.starting.containsKey(song.videoId) ||
-            downloads.entry(song.videoId)?.status == MusicDownloadStatus.DOWNLOADING ||
-            downloads.entry(song.videoId)?.status == MusicDownloadStatus.QUEUED ||
-            downloads.entry(song.videoId)?.status == MusicDownloadStatus.PAUSED
-    }
-    val allDownloaded = downloadable.isNotEmpty() &&
-        downloadedCount == downloadable.size
-    val downloadProgress = if (downloadable.isEmpty()) {
-        0f
-    } else {
-        downloadable.sumOf { song ->
-            val entry = downloads.entry(song.videoId)
-            when (entry?.status) {
-                MusicDownloadStatus.COMPLETE -> 1.0
-                MusicDownloadStatus.DOWNLOADING,
-                MusicDownloadStatus.PAUSED -> entry.progress.toDouble()
-                else -> 0.0
-            }
-        }.div(downloadable.size).toFloat()
+    val compact = LocalConfiguration.current.screenWidthDp < 600
+    val progress = remember(state.songs, state.continuation, downloads) {
+        collectionProgress(state.songs, !state.continuation.isNullOrBlank(), downloads)
     }
     LaunchedEffect(state.browseId, state.loading) {
         if (!state.loading && state.songs.isNotEmpty()) {
@@ -127,28 +108,19 @@ internal fun MusicDetailScreen(
     LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
-        contentPadding = PaddingValues(top = 20.dp, bottom = 24.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+        contentPadding = PaddingValues(top = if (compact) 8.dp else 20.dp, bottom = 24.dp),
+        verticalArrangement = Arrangement.spacedBy(if (compact) 4.dp else 8.dp)
     ) {
         item(key = "detail-header") {
             MusicDetailHeader(
                 state = state,
                 playFocus = playFocus,
                 firstTrackFocus = firstTrackFocus,
-                downloadedCount = downloadedCount,
-                downloadActive = downloadActive,
-                downloadProgress = downloadProgress,
-                allDownloaded = allDownloaded,
+                compact = compact,
+                progress = progress,
                 onBack = onBack,
                 onPlay = { onPlay(0) },
-                onDownload = {
-                    if (!allDownloaded) {
-                        MusicDownloads.downloadAll(downloadable.filter { song ->
-                            downloads.entry(song.videoId)?.status !=
-                                MusicDownloadStatus.COMPLETE
-                        })
-                    }
-                }
+                onDownload = onDownload
             )
         }
         when {
@@ -180,8 +152,9 @@ internal fun MusicDetailScreen(
                         isCurrent = playback.song?.videoId == song.videoId,
                         isPlaying = playback.isPlaying && playback.song?.videoId == song.videoId,
                         onClick = { onPlay(index) },
+                        compact = compact,
                         modifier = Modifier
-                            .padding(horizontal = 26.dp)
+                            .padding(horizontal = if (compact) 2.dp else 26.dp)
                             .then(
                                 if (index == 0) Modifier.focusRequester(firstTrackFocus)
                                 else Modifier
@@ -204,7 +177,7 @@ internal fun MusicDetailScreen(
                 }
                 if (state.sections.isNotEmpty()) {
                     item(key = "detail-sections") {
-                        Spacer(Modifier.height(18.dp))
+                        Spacer(Modifier.height(if (compact) 10.dp else 18.dp))
                     }
                     itemsIndexed(
                         items = state.sections,
@@ -227,30 +200,21 @@ private fun MusicDetailHeader(
     state: MusicDetailState,
     playFocus: FocusRequester,
     firstTrackFocus: FocusRequester,
-    downloadedCount: Int,
-    downloadActive: Boolean,
-    downloadProgress: Float,
-    allDownloaded: Boolean,
+    compact: Boolean,
+    progress: CollectionProgress,
     onBack: () -> Unit,
     onPlay: () -> Unit,
     onDownload: () -> Unit
 ) {
     var backFocused by remember { mutableStateOf(false) }
-    var playFocused by remember { mutableStateOf(false) }
-    var downloadFocused by remember { mutableStateOf(false) }
-    val animatedDownloadProgress by animateFloatAsState(
-        targetValue = downloadProgress.coerceIn(0f, 1f),
-        animationSpec = tween(360),
-        label = stringResource(R.string.touch_music_ui_musicdetaildownloadprogress)
-    )
-
-    val compact = LocalConfiguration.current.screenWidthDp < 600
-
-    Column(Modifier.fillMaxWidth().padding(horizontal = 26.dp)) {
+    val actions: @Composable () -> Unit = {
+        MusicDetailActions(state, compact, progress, playFocus, firstTrackFocus, onPlay, onDownload)
+    }
+    Column(Modifier.fillMaxWidth().padding(horizontal = if (compact) 8.dp else 26.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier
-                    .size(40.dp)
+                    .size(if (compact) 44.dp else 40.dp)
                     .clip(RoundedCornerShape(50))
                     .background(if (backFocused) Color.White else MusicPalette.surfaceRaised)
                     .border(
@@ -282,16 +246,16 @@ private fun MusicDetailHeader(
                 fontWeight = FontWeight.Bold
             )
         }
-        Spacer(Modifier.height(18.dp))
+        Spacer(Modifier.height(if (compact) 10.dp else 18.dp))
         Row(
             verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(30.dp)
+            horizontalArrangement = Arrangement.spacedBy(if (compact) 14.dp else 30.dp)
         ) {
             MusicArtwork(
                 url = state.thumbnailUrl,
-                modifier = Modifier.size(if (compact) 140.dp else 236.dp),
+                modifier = Modifier.size(if (compact) 96.dp else 236.dp),
                 cornerRadius = when {
-                    state.type == BrowseType.ARTIST && compact -> 70.dp
+                    state.type == BrowseType.ARTIST && compact -> 48.dp
                     state.type == BrowseType.ARTIST -> 118.dp
                     else -> 16.dp
                 },
@@ -303,10 +267,10 @@ private fun MusicDetailHeader(
                     text = state.title,
                     color = MusicPalette.text,
                     fontFamily = MusicDisplay,
-                    fontSize = if (compact) 28.sp else 40.sp,
-                    lineHeight = if (compact) 30.sp else 45.sp,
+                    fontSize = if (compact) 20.sp else 40.sp,
+                    lineHeight = if (compact) 23.sp else 45.sp,
                     fontWeight = FontWeight.Bold,
-                    maxLines = 2,
+                    maxLines = if (compact) 3 else 2,
                     overflow = TextOverflow.Ellipsis
                 )
                 val detailSubtitle = state.subtitle.withoutMusicServiceBrand()
@@ -323,151 +287,179 @@ private fun MusicDetailHeader(
                 if (state.songs.isNotEmpty()) {
                     Spacer(Modifier.height(6.dp))
                     Text(
-                        text = "${state.songs.size} track" + if (state.songs.size == 1) "" else "s",
+                        text = pluralStringResource(R.plurals.music_share_track_count, state.songs.size, state.songs.size),
                         color = MusicPalette.textMuted,
                         fontSize = if (compact) 11.sp else 13.sp
                     )
                 }
-                Spacer(Modifier.height(if (compact) 12.dp else 22.dp))
-                Row(
-                    if (compact) {
-                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState())
-                    } else {
-                        Modifier
-                    },
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    Row(
-                        Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(
-                                if (playFocused) MusicPalette.text else MusicPalette.accent
-                            )
-                            .border(
-                                2.dp,
-                                if (playFocused) MusicPalette.text else Color.Transparent,
-                                RoundedCornerShape(50)
-                            )
-                            .focusRequester(playFocus)
-                            .onFocusChanged { playFocused = it.isFocused }
-                            .onPreviewKeyEvent { event ->
-                                if (event.type == KeyEventType.KeyDown &&
-                                    event.key == Key.DirectionDown
-                                ) {
-                                    runCatching { firstTrackFocus.requestFocus() }.isSuccess
-                                } else false
-                            }
-                            .clickable(onClick = onPlay)
-                            .padding(horizontal = 24.dp, vertical = 11.dp),
-                        verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        Icon(
-                            Icons.Default.PlayArrow,
-                            contentDescription = null,
-                            tint = if (playFocused) MusicPalette.background else Color.White,
-                            modifier = Modifier.size(20.dp)
-                        )
-                        Text(
-                            text = stringResource(R.string.touch_action_play),
-                            color = if (playFocused) MusicPalette.background else Color.White,
-                            fontSize = 15.sp,
-                            fontWeight = FontWeight.Bold
-                        )
-                    }
-                    Box(
-                        Modifier
-                            .clip(RoundedCornerShape(50))
-                            .background(
-                                when {
-                                    allDownloaded -> MusicPalette.accentSoft
-                                    downloadFocused -> MusicPalette.text
-                                    else -> MusicPalette.surfaceRaised
-                                }
-                            )
-                            .border(
-                                2.dp,
-                                when {
-                                    downloadFocused -> MusicPalette.text
-                                    allDownloaded -> MusicPalette.accent.copy(alpha = 0.55f)
-                                    else -> MusicPalette.border
-                                },
-                                RoundedCornerShape(50)
-                            )
-                            .onFocusChanged { downloadFocused = it.isFocused }
-                            .onPreviewKeyEvent { event ->
-                                if (event.type == KeyEventType.KeyDown &&
-                                    event.key == Key.DirectionDown
-                                ) {
-                                    runCatching { firstTrackFocus.requestFocus() }.isSuccess
-                                } else false
-                            }
-                            .clickable(onClick = onDownload)
-                    ) {
-                        if (downloadActive || allDownloaded) {
-                            Box(Modifier.matchParentSize().clip(RoundedCornerShape(50))) {
-                                Box(
-                                    Modifier
-                                        .fillMaxHeight()
-                                        .fillMaxWidth(animatedDownloadProgress)
-                                        .background(
-                                            when {
-                                                allDownloaded ->
-                                                    MusicPalette.accent.copy(alpha = 0.30f)
-                                                downloadFocused ->
-                                                    MusicPalette.accent.copy(alpha = 0.55f)
-                                                else ->
-                                                    MusicPalette.accent.copy(alpha = 0.35f)
-                                            }
-                                        )
-                                )
-                            }
-                        }
-                        Row(
-                            Modifier.padding(horizontal = 22.dp, vertical = 11.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.spacedBy(8.dp)
-                        ) {
-                            Icon(
-                                if (allDownloaded) Icons.Default.DownloadDone
-                                else Icons.Default.Download,
-                                contentDescription = null,
-                                tint = when {
-                                    downloadFocused -> MusicPalette.background
-                                    allDownloaded -> MusicPalette.accent
-                                    else -> MusicPalette.text
-                                },
-                                modifier = Modifier.size(20.dp)
-                            )
-                            Text(
-                                text = when {
-                                    allDownloaded -> "Downloaded"
-                                    downloadActive -> {
-                                        val percent = (downloadProgress * 100).roundToInt()
-                                        if (percent > 0) {
-                                            "Downloading $percent%"
-                                        } else {
-                                            stringResource(R.string.touch_music_ui_preparing)
-                                        }
-                                    }
-                                    downloadedCount > 0 -> "Download rest"
-                                    else -> "Download all"
-                                },
-                                color = when {
-                                    downloadFocused -> MusicPalette.background
-                                    allDownloaded -> MusicPalette.accent
-                                    else -> MusicPalette.text
-                                },
-                                fontSize = 15.sp,
-                                fontWeight = FontWeight.SemiBold
-                            )
-                        }
-                    }
-                    LibrarySaveButton(state, firstTrackFocus)
+                if (!compact) {
+                    Spacer(Modifier.height(22.dp))
+                    actions()
                 }
             }
         }
-        Spacer(Modifier.height(16.dp))
+        if (compact) {
+            Spacer(Modifier.height(12.dp))
+            actions()
+        }
+        state.downloadError?.let {
+            Text(it, color = MusicPalette.textSecondary, modifier = Modifier.padding(top = 8.dp))
+        }
+        Spacer(Modifier.height(if (compact) 6.dp else 16.dp))
+    }
+}
+
+@Composable
+private fun MusicDetailActions(
+    state: MusicDetailState,
+    compact: Boolean,
+    progress: CollectionProgress,
+    playFocus: FocusRequester,
+    firstTrackFocus: FocusRequester,
+    onPlay: () -> Unit,
+    onDownload: () -> Unit
+) {
+    val allDownloaded = progress.total > 0 && !progress.canQueue && progress.completed == progress.total
+    var playFocused by remember { mutableStateOf(false) }
+    var downloadFocused by remember { mutableStateOf(false) }
+    val animatedDownloadProgress by animateFloatAsState(
+        targetValue = progress.fraction.coerceIn(0f, 1f),
+        animationSpec = tween(360),
+        label = stringResource(R.string.touch_music_ui_musicdetaildownloadprogress)
+    )
+
+    // Keep both actions visible. Long translations or large system text may need a second line.
+    FlowRow(
+        Modifier.fillMaxWidth(),
+        horizontalArrangement = Arrangement.spacedBy(10.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Row(
+            Modifier
+                .clip(RoundedCornerShape(50))
+                .background(
+                    if (playFocused) MusicPalette.text else MusicPalette.accent
+                )
+                .border(
+                    2.dp,
+                    if (playFocused) MusicPalette.text else Color.Transparent,
+                    RoundedCornerShape(50)
+                )
+                .focusRequester(playFocus)
+                .onFocusChanged { playFocused = it.isFocused }
+                .onPreviewKeyEvent { event ->
+                    if (event.type == KeyEventType.KeyDown &&
+                        event.key == Key.DirectionDown
+                    ) {
+                        runCatching { firstTrackFocus.requestFocus() }.isSuccess
+                    } else false
+                }
+                .clickable(enabled = state.songs.isNotEmpty(), onClick = onPlay)
+                .heightIn(min = 48.dp)
+                .padding(horizontal = if (compact) 16.dp else 24.dp, vertical = 11.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Icon(
+                Icons.Default.PlayArrow,
+                contentDescription = null,
+                tint = if (playFocused) MusicPalette.background else Color.White,
+                modifier = Modifier.size(20.dp)
+            )
+            Text(
+                text = stringResource(R.string.touch_action_play),
+                color = if (playFocused) MusicPalette.background else Color.White,
+                fontSize = if (compact) 14.sp else 15.sp,
+                fontWeight = FontWeight.Bold
+            )
+        }
+        if (progress.total > 0 || progress.canQueue) {
+            Box(
+                Modifier
+                    .clip(RoundedCornerShape(50))
+                    .background(
+                        when {
+                            allDownloaded -> MusicPalette.accentSoft
+                            downloadFocused -> MusicPalette.text
+                            else -> MusicPalette.surfaceRaised
+                        }
+                    )
+                    .border(
+                        2.dp,
+                        when {
+                            downloadFocused -> MusicPalette.text
+                            allDownloaded -> MusicPalette.accent.copy(alpha = 0.55f)
+                            else -> MusicPalette.border
+                        },
+                        RoundedCornerShape(50)
+                    )
+                    .onFocusChanged { downloadFocused = it.isFocused }
+                    .onPreviewKeyEvent { event ->
+                        if (event.type == KeyEventType.KeyDown &&
+                            event.key == Key.DirectionDown
+                        ) {
+                            runCatching { firstTrackFocus.requestFocus() }.isSuccess
+                        } else false
+                    }
+                    .clickable(enabled = progress.canQueue && !state.preparingDownload, onClick = onDownload)
+            ) {
+                if (progress.active || allDownloaded) {
+                    Box(Modifier.matchParentSize().clip(RoundedCornerShape(50))) {
+                        Box(
+                            Modifier
+                                .fillMaxHeight()
+                                .fillMaxWidth(animatedDownloadProgress)
+                                .background(
+                                    when {
+                                        allDownloaded ->
+                                            MusicPalette.accent.copy(alpha = 0.30f)
+                                        downloadFocused ->
+                                            MusicPalette.accent.copy(alpha = 0.55f)
+                                        else ->
+                                            MusicPalette.accent.copy(alpha = 0.35f)
+                                    }
+                                )
+                        )
+                    }
+                }
+                Row(
+                    Modifier.heightIn(min = 48.dp).padding(horizontal = if (compact) 16.dp else 22.dp, vertical = 11.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Icon(
+                        if (allDownloaded) Icons.Default.DownloadDone
+                        else Icons.Default.Download,
+                        contentDescription = null,
+                        tint = when {
+                            downloadFocused -> MusicPalette.background
+                            allDownloaded -> MusicPalette.accent
+                            else -> MusicPalette.text
+                        },
+                        modifier = Modifier.size(20.dp)
+                    )
+                    Text(
+                        text = when {
+                            state.preparingDownload -> stringResource(R.string.touch_music_ui_preparing)
+                            allDownloaded -> stringResource(R.string.music_dl_downloaded)
+                            progress.canQueue && (progress.completed > 0 || progress.active) ->
+                                stringResource(R.string.music_dl_rest)
+                            progress.canQueue -> stringResource(R.string.music_dl_all)
+                            progress.paused -> stringResource(R.string.music_dl_paused)
+                            else -> stringResource(R.string.music_dl_downloading_pct, (progress.fraction * 100).roundToInt())
+                        },
+                        color = when {
+                            downloadFocused -> MusicPalette.background
+                            allDownloaded -> MusicPalette.accent
+                            else -> MusicPalette.text
+                        },
+                        fontSize = if (compact) 14.sp else 15.sp,
+                        fontWeight = FontWeight.SemiBold
+                    )
+                }
+            }
+        }
+        LibrarySaveButton(state, firstTrackFocus)
     }
 }
 

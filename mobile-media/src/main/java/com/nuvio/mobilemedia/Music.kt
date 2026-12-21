@@ -294,6 +294,7 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                                     )
                                 },
                                 onShelfItemClick = ::openShelfItem,
+                                onDownload = vm::downloadDetail,
                                 onLoadMore = vm::loadMoreDetail
                             )
                             openPlaylist != null -> Playlist(openPlaylist, { playlist = null }) { play(openPlaylist.songs.map { it.toSong() }, it) }

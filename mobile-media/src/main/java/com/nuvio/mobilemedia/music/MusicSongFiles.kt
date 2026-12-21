@@ -138,6 +138,13 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
         pump()
     }
 
+    // One queue update and one disk write, even for a long playlist.
+    fun addAll(songs: List<Song>) {
+        if (songs.isEmpty()) return
+        change { queuedCollection(it, songs) }
+        pump()
+    }
+
     /** Stops one download where it is; [resume] carries on. */
     fun pause(videoId: String) {
         if (runningId == videoId) runningJob?.cancel()
@@ -218,9 +225,10 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
 
     private fun save() {
         val c = app ?: return
-        val snapshot = _files.value
         scope.launch(Dispatchers.IO) {
             lock.withLock {
+                // An older save can acquire the lock after a newer enqueue.
+                val snapshot = _files.value
                 runCatching {
                     val array = JSONArray()
                     snapshot.forEach { array.put(toJson(it)) }

@@ -31,6 +31,7 @@ import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -480,7 +481,8 @@ internal fun MusicTrackRow(
     isPlaying: Boolean,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
-    showArtwork: Boolean = true
+    showArtwork: Boolean = true,
+    compact: Boolean = false
 ) {
     val menu = LocalTrackMenu.current
     var focused by remember { mutableStateOf(false) }
@@ -496,7 +498,7 @@ internal fun MusicTrackRow(
     Row(
         modifier
             .fillMaxWidth()
-            .height(64.dp)
+            .heightIn(min = if (compact) 54.dp else 64.dp)
             .onFocusChanged { focused = it.isFocused }
             .combinedClickable(onClick = onClick, onLongClick = { menu(song) })
             .clip(RoundedCornerShape(10.dp))
@@ -506,11 +508,11 @@ internal fun MusicTrackRow(
                 color = if (focused) Color.White else Color.Transparent,
                 shape = RoundedCornerShape(10.dp)
             )
-            .padding(horizontal = 14.dp),
+            .padding(horizontal = if (compact) 6.dp else 14.dp),
         verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(14.dp)
+        horizontalArrangement = Arrangement.spacedBy(if (compact) 8.dp else 14.dp)
     ) {
-        Box(Modifier.width(26.dp), contentAlignment = Alignment.Center) {
+        Box(Modifier.width(if (compact) 23.dp else 26.dp), contentAlignment = Alignment.Center) {
             if (isCurrent) {
                 Icon(
                     Icons.Default.GraphicEq,
@@ -529,7 +531,7 @@ internal fun MusicTrackRow(
         if (showArtwork) {
             MusicArtwork(
                 url = song.thumbnailUrl,
-                modifier = Modifier.size(44.dp),
+                modifier = Modifier.size(if (compact) 40.dp else 44.dp),
                 cornerRadius = 7.dp,
                 iconSize = 18.dp
             )
@@ -538,7 +540,8 @@ internal fun MusicTrackRow(
             Text(
                 text = song.title,
                 color = if (isCurrent) MusicPalette.accent else MusicPalette.text,
-                fontSize = 14.sp,
+                fontSize = if (compact) 13.sp else 14.sp,
+                lineHeight = if (compact) 17.sp else TextUnit.Unspecified,
                 fontWeight = FontWeight.SemiBold,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
@@ -554,6 +557,7 @@ internal fun MusicTrackRow(
                 },
                 color = MusicPalette.textSecondary,
                 fontSize = 11.sp,
+                lineHeight = if (compact) 15.sp else TextUnit.Unspecified,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
             )

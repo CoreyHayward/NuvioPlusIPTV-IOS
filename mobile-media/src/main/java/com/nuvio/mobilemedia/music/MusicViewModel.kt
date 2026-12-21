@@ -17,6 +17,7 @@ import com.music.bitchord.data.model.MoodGenreSection
 import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.async
@@ -123,6 +124,8 @@ data class MusicDetailState(
     val open: Boolean = false,
     val loading: Boolean = false,
     val loadingMore: Boolean = false,
+    val preparingDownload: Boolean = false,
+    val downloadError: String? = null,
     val browseId: String = "",
     val title: String = "",
     val subtitle: String = "",
@@ -864,11 +867,33 @@ class MusicViewModel constructor(
         }
     }
 
+    fun downloadDetail() {
+        val detail = _state.value.detail
+        if (!detail.open || detail.loading || detail.preparingDownload) return
+        detailMoreJob?.cancel()
+        val request = detail.copy(loadingMore = false, preparingDownload = true, downloadError = null)
+        _state.update { it.copy(detail = request) }
+        val downloads = MusicDownloads
+        viewModelScope.launch {
+            val result = try {
+                val songs = downloads.downloadAll(request.songs, request.continuation).await()
+                request.copy(songs = songs, continuation = null, preparingDownload = false,
+                    downloadError = downloads.state.value.error)
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                request.copy(preparingDownload = false, downloadError = text(R.string.music_dl_collection_error))
+            }
+            // Back, a retry or another album may have replaced this exact page.
+            _state.update { if (it.detail === request) it.copy(detail = result) else it }
+        }
+    }
+
     fun loadMoreDetail() {
         val current = _state.value.detail
         if (current.browseId.startsWith("account:")) return
         val token = current.continuation ?: return
-        if (current.loading || current.loadingMore || !current.open) return
+        if (current.loading || current.loadingMore || current.preparingDownload || !current.open) return
         detailMoreJob?.cancel()
         detailMoreJob = viewModelScope.launch {
             _state.update { it.copy(detail = it.detail.copy(loadingMore = true)) }

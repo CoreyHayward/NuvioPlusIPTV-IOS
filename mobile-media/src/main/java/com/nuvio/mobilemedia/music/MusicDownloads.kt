@@ -44,6 +44,8 @@ import kotlinx.coroutines.CoroutineStart
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.async
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.cancel
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -259,8 +261,32 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         songFiles.add(song)
     }
 
-    fun downloadAll(songs: List<Song>) {
-        songs.filter { it.videoId.isNotBlank() }.forEach(::download)
+    // Owned by this profile, so going back during preparation does not drop the
+    // rest of the album. Resolving pages and checking the old index can block.
+    fun downloadAll(songs: List<Song>, continuation: String? = null) = scope.async {
+        val tracks = collectionTracks(songs, continuation)
+        ensureActive()
+        val index = checkNotNull(manager).downloadIndex
+        val failed = mutableListOf<String>()
+        val eligible = tracks.distinctBy { it.videoId }.filter { song ->
+            val id = song.videoId
+            if (!song.canDownload() || preparingJobs.containsKey(id)) return@filter false
+            val old = index.getDownload(id)
+            if (old?.state == Download.STATE_FAILED) failed.add(id)
+            old == null || old.state == Download.STATE_FAILED
+        }
+        withContext(Dispatchers.Main.immediate) {
+            if (songFiles.folder.value == SongFolder.OtherDownloads &&
+                com.nuvio.mobilemedia.MobileMedia.downloadsFolder() == null
+            ) {
+                _state.update { it.copy(error = "Choose a download folder first (Save songs to).") }
+                return@withContext
+            }
+            failed.forEach { manager?.removeDownload(it) }
+            _state.update { it.copy(error = null) }
+            songFiles.addAll(eligible)
+        }
+        tracks
     }
 
     private fun isFile(videoId: String) = songFiles.has(videoId)
