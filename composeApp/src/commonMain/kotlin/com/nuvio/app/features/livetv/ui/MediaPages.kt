@@ -37,10 +37,14 @@ internal object MediaPages {
     val available get() = content != null
     /** The page's settings list is reused by Settings › NuTube and Settings › Music. */
     var options: (@Composable (videos: Boolean, profile: Int) -> Unit)? = null
+    /** Platform-supported download settings shown under Settings › Downloads. */
+    var downloadsOptions: (@Composable (isTablet: Boolean) -> Unit)? = null
     var videosAvailable = false
     var forget: ((Int) -> Unit)? = null
     /** Optional platform-owned player surface that must stay mounted while its page is closed. */
     var backgroundContent: (@Composable () -> Unit)? = null
+    /** Optional app-wide media bar rendered above the native tab bar on iOS. */
+    var miniPlayerContent: (@Composable () -> Unit)? = null
     var onClose: (() -> Unit)? = null
     /** iPhone native-tab owner can route media entry points into the matching tab directly. */
     var selectNativeTab: ((String) -> Unit)? = null
@@ -88,22 +92,23 @@ internal fun MediaPagesHost(includeBackgroundContent: Boolean = true) {
         if (MediaPages.hostProfile != null && MediaPages.hostProfile != profile) MediaPages.close()
         MediaPages.hostProfile = profile
     }
-    val which = showing ?: return
-    if (MediaPages.hostedInline) return
-    // A native iOS NuTube/Music tab renders its own root destination below. Keep
-    // the shared host from painting a second page over that tab.
-    if (MediaPages.openedFromNativeTab) return
-    val allowed = if (which == MediaPages.VIDEOS) MediaPages.videosAvailable && settings.videosEnabled
-    else MediaPages.available && settings.musicEnabled
-    if (!allowed) {
-        MediaPages.close()
-        return
+    val which = showing
+    if (which != null) {
+        // A native iOS NuTube/Music tab renders its own root destination below. Keep
+        // the shared host from painting a second page over that tab.
+        val allowed = if (which == MediaPages.VIDEOS) MediaPages.videosAvailable && settings.videosEnabled
+        else MediaPages.available && settings.musicEnabled
+        if (!allowed) {
+            MediaPages.close()
+        } else if (!MediaPages.hostedInline && !MediaPages.openedFromNativeTab) {
+            MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile, {
+                val returnToHome = MediaPages.openedFromNativeTab
+                MediaPages.close()
+                if (returnToHome) com.nuvio.app.core.ui.nativeTabSelect("Home")
+            }, null, false)
+        }
     }
-    MediaPages.content?.invoke(which == MediaPages.VIDEOS, profile, {
-        val returnToHome = MediaPages.openedFromNativeTab
-        MediaPages.close()
-        if (returnToHome) com.nuvio.app.core.ui.nativeTabSelect("Home")
-    }, null, false)
+    if (includeBackgroundContent) MediaPages.miniPlayerContent?.invoke()
 }
 
 /** Renders the media page inside its own native tab destination on iOS. */

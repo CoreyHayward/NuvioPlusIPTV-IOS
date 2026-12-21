@@ -443,12 +443,18 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         val tvBrowse = page?.obj("contents")?.obj("tvBrowseRenderer")
         val tvBrowseContent = tvBrowse?.obj("content")
         val rootContent = tvBrowseContent?.obj("tvSurfaceContentRenderer")?.obj("content")
-        val firstNavSection = (tvBrowseContent?.obj("tvSecondaryNavRenderer")?.get("sections") as? JsonArray)
-            ?.firstOrNull() as? JsonObject
-        val tabs = firstNavSection?.obj("tvSecondaryNavSectionRenderer")?.get("tabs") as? JsonArray
-        val channelTabs = tabs?.mapNotNull { wrapper ->
-            val item = wrapper as? JsonObject ?: return@mapNotNull null
-            item.obj("tabRenderer") ?: item.obj("expandableTabRenderer")
+        // The TV page can split the secondary navigation into several sections. Android's
+        // BrowseHelper returns tabs across those sections; looking only at section zero can miss
+        // every subscribed channel while still making the page look successfully empty.
+        val navSections = tvBrowseContent?.obj("tvSecondaryNavRenderer")?.get("sections") as? JsonArray
+        val channelTabs = navSections?.flatMap { sectionWrapper ->
+            val section = sectionWrapper as? JsonObject ?: return@flatMap emptyList()
+            val sectionRenderer = section.obj("tvSecondaryNavSectionRenderer") ?: section
+            val tabs = sectionRenderer.get("tabs") as? JsonArray ?: return@flatMap emptyList()
+            tabs.mapNotNull { wrapper ->
+                val item = wrapper as? JsonObject ?: return@mapNotNull null
+                item.obj("tabRenderer") ?: item.obj("expandableTabRenderer")
+            }
         }.orEmpty()
         val subscriptionsTab = channelTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
             ?: channelTabs.firstOrNull()
@@ -457,19 +463,31 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         val rootGridItems = rootContent?.obj("gridRenderer")?.get("items")
         val rootPlaylistItems = rootContent?.obj("twoColumnRenderer")?.obj("rightColumn")
             ?.obj("playlistVideoListRenderer")?.get("contents")
-        val selectedItems = selectedContent?.obj("sectionListRenderer")?.get("contents")
-            ?: selectedContent?.obj("richGridRenderer")?.get("contents")
-            ?: selectedTvContent?.obj("gridRenderer")?.get("items")
-            ?: selectedTvContent?.obj("sectionListRenderer")?.get("contents")
-            ?: selectedContent?.obj("gridRenderer")?.get("items")
         val rootSectionItems = rootContent?.obj("sectionListRenderer")?.get("contents") as? JsonArray
         val rootShelfItems = rootSectionItems?.firstOrNull { item ->
             (item as? JsonObject)?.containsKey("shelfRenderer") == true
         }
-        val feedItems = rootGridItems ?: rootPlaylistItems ?: selectedItems ?: rootShelfItems
+        // Prefer the selected FEsubscriptions tab. Some TV responses include an empty root grid
+        // for the channel navigation alongside the real feed under the selected tab; choosing the
+        // first non-null container makes that empty grid look like a successful empty feed.
+        val feedCandidates = listOfNotNull(
+            selectedContent?.obj("sectionListRenderer")?.get("contents"),
+            selectedContent?.obj("richGridRenderer")?.get("contents"),
+            selectedTvContent?.obj("richGridRenderer")?.get("contents"),
+            selectedTvContent?.obj("gridRenderer")?.get("items"),
+            selectedTvContent?.obj("sectionListRenderer")?.get("contents"),
+            selectedTvContent?.obj("twoColumnRenderer")?.obj("rightColumn")
+                ?.obj("playlistVideoListRenderer")?.get("contents"),
+            selectedContent?.obj("gridRenderer")?.get("items"),
+            rootGridItems,
+            rootPlaylistItems,
+            rootShelfItems,
+            rootSectionItems,
+        )
+        val feedItems = feedCandidates.firstOrNull { candidate -> parseVideos(candidate).isNotEmpty() }
         val feedRoot = (subscriptionsTab ?: rootContent) ?: root
         val hasRecognizedLayout = channelTabs.isNotEmpty() || rootGridItems != null || rootPlaylistItems != null ||
-            selectedItems != null || rootContent?.obj("sectionListRenderer") != null
+            feedCandidates.isNotEmpty() || rootContent?.obj("sectionListRenderer") != null
         check(hasRecognizedLayout) {
             "YouTube returned an unsupported Subscriptions layout. Refresh the page or try again later."
         }
@@ -496,7 +514,12 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
             }
         }
         collectShelves(feedRoot, 0)
-        val allVideos = feedItems?.let { parseVideos(it) }.orEmpty()
+        // Keep the specific rows when available, but walk the selected FEsubscriptions tab as a
+        // fallback. YouTube has moved the feed between sectionListRenderer, richGridRenderer, and
+        // the TV surface wrapper without changing the browse endpoint.
+        val allVideos = feedItems?.let { parseVideos(it) }
+            ?.takeIf { it.isNotEmpty() }
+            ?: subscriptionsTab?.let { parseVideos(it) }.orEmpty()
         val hasTripletRows = shelves.any { !it.isShorts && it.videos.size == 3 }
         val usingSectionListFallback = rootGridItems == null && rootPlaylistItems == null &&
             selectedContent?.obj("sectionListRenderer") != null
@@ -506,12 +529,14 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         val shorts = (shelves.filter { it.isShorts }.flatMap { it.videos } + allVideos.filter { it.isShort })
             .map { it.copy(isShort = true) }
             .distinctBy { it.id }
-        val feedEntries = when (feedItems) {
-            is JsonArray -> feedItems.size
-            is JsonObject -> feedItems.size
-            else -> 0
+        val hasUnparsedFeedEntries = feedItems == null && feedCandidates.any { candidate ->
+            when (candidate) {
+                is JsonArray -> candidate.isNotEmpty()
+                is JsonObject -> candidate.isNotEmpty()
+                else -> false
+            }
         }
-        check(allVideos.isNotEmpty() || feedEntries == 0 || shorts.isNotEmpty()) {
+        check(!hasUnparsedFeedEntries || allVideos.isNotEmpty() || shorts.isNotEmpty()) {
             "YouTube returned subscription entries in a format this iOS version could not display. Refresh the page or try again later."
         }
 

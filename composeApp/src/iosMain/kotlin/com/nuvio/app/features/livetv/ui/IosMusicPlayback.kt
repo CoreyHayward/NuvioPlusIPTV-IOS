@@ -1,6 +1,32 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxHeight
+import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.WindowInsets
+import androidx.compose.foundation.layout.asPaddingValues
+import androidx.compose.foundation.layout.safeDrawing
+import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.Close
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
+import androidx.compose.material.icons.rounded.SkipNext
+import androidx.compose.material.icons.rounded.SkipPrevious
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
@@ -12,11 +38,17 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
+import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import coil3.compose.AsyncImage
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.player.PlatformPlayerSurface
+import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.features.player.PlayerNowPlayingInfo
 import com.nuvio.app.features.player.PlayerResizeMode
 import com.nuvio.app.features.trailer.TrailerPlaybackSource
@@ -42,10 +74,21 @@ internal object IosMusicPlayback {
         private set
     var shuffle by mutableStateOf(false)
     var repeatMode by mutableIntStateOf(0) // 0 off, 1 all, 2 one
+    var nowPlayingRequested by mutableStateOf(false)
+        private set
     private var sleepTimerEndMark: TimeMark? = null
     var sleepTimerRemainingMs by mutableStateOf<Long?>(null)
         private set
     val current get() = if (source == null) null else queue.getOrNull(index)
+
+    fun requestNowPlaying() {
+        nowPlayingRequested = true
+        MediaPages.open(MediaPages.MUSIC)
+    }
+
+    fun consumeNowPlayingRequest() {
+        nowPlayingRequested = false
+    }
 
     fun restoreQueue(profileId: Int, tracks: List<IosMusicTrack>) {
         if (profile != null || tracks.isEmpty()) return
@@ -277,6 +320,92 @@ internal fun IosMusicPlaybackHost() {
             onSnapshot = { snapshot -> state.snapshot = snapshot },
             onError = { state.error = it },
         )
+    }
+}
+
+@Composable
+internal fun IosMusicMiniPlayer() {
+    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
+    val track = IosMusicPlayback.current ?: return
+    if (profile != IosMusicPlayback.profile) return
+    val state = IosMusicPlayback.state
+    val snapshot = state.snapshot
+    val sources = remember(profile) { IosMusicSources(profile) }
+    val scope = rememberCoroutineScope()
+    val progress = if (snapshot.durationMs > 0L) {
+        (snapshot.positionMs.toFloat() / snapshot.durationMs.toFloat()).coerceIn(0f, 1f)
+    } else 0f
+
+    fun runPlaybackAction(action: suspend () -> Unit) {
+        scope.launch {
+            try {
+                action()
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                state.error = failure.message ?: "Music playback could not be updated."
+            }
+        }
+    }
+
+    Box(
+        Modifier.fillMaxSize()
+            .padding(LocalVerticalBarPadding.current)
+            .padding(WindowInsets.safeDrawing.asPaddingValues()),
+    ) {
+        Surface(
+            modifier = Modifier
+                .align(Alignment.BottomCenter)
+                .padding(horizontal = 12.dp, vertical = 8.dp)
+                .fillMaxWidth()
+                .clickable(onClick = IosMusicPlayback::requestNowPlaying),
+            shape = RoundedCornerShape(16.dp),
+            color = MaterialTheme.colorScheme.surfaceContainerHigh,
+            tonalElevation = 4.dp,
+            shadowElevation = 4.dp,
+        ) {
+            Column {
+                Row(
+                    modifier = Modifier.fillMaxWidth().padding(start = 8.dp, top = 7.dp, bottom = 7.dp, end = 4.dp),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    if (track.thumbnailUrl.isNotBlank()) {
+                        AsyncImage(
+                            model = track.thumbnailUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(42.dp).clip(RoundedCornerShape(8.dp)),
+                        )
+                    }
+                    Column(Modifier.weight(1f)) {
+                        Text(track.title, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleSmall)
+                        Text(track.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                    }
+                    IconButton(onClick = { runPlaybackAction { IosMusicPlayback.previous(sources) } }) {
+                        Icon(Icons.Rounded.SkipPrevious, contentDescription = "Previous")
+                    }
+                    IconButton(onClick = IosMusicPlayback::toggle) {
+                        Icon(
+                            if (snapshot.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                            contentDescription = if (snapshot.isPlaying) "Pause" else "Play",
+                        )
+                    }
+                    IconButton(onClick = { runPlaybackAction { IosMusicPlayback.next(sources) } }) {
+                        Icon(Icons.Rounded.SkipNext, contentDescription = "Next")
+                    }
+                    IconButton(onClick = { IosMusicPlayback.stop(preserveSavedQueue = true) }) {
+                        Icon(Icons.Rounded.Close, contentDescription = "Stop music")
+                    }
+                }
+                Box(
+                    Modifier.fillMaxWidth().padding(horizontal = 12.dp).height(2.dp)
+                        .background(MaterialTheme.colorScheme.onSurface.copy(alpha = 0.15f)),
+                ) {
+                    Box(Modifier.fillMaxWidth(progress).fillMaxHeight().background(MaterialTheme.colorScheme.primary))
+                }
+            }
+        }
     }
 }
 

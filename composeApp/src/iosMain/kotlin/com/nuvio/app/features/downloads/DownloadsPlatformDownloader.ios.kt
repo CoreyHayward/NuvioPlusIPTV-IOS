@@ -42,6 +42,7 @@ import platform.Foundation.NSURLSessionTaskStateCompleted
 import platform.Foundation.NSURLSessionTaskStateCanceling
 import platform.Foundation.NSURLSessionTaskStateRunning
 import platform.Foundation.NSURLSessionTaskStateSuspended
+import platform.Foundation.NSUserDefaults
 import platform.Foundation.setHTTPMethod
 import platform.Foundation.setValue
 import platform.UIKit.UIApplication
@@ -61,6 +62,16 @@ private const val DOWNLOAD_RESOURCE_TIMEOUT_SECONDS = 24.0 * 60.0 * 60.0
 private const val PROGRESS_MIN_INTERVAL_SECONDS = 0.5
 private const val PROGRESS_MIN_BYTE_DELTA = 512L * 1024L
 private const val BACKGROUND_DOWNLOAD_SESSION_IDENTIFIER = "com.nuvio.iptv.app.downloads.background"
+private const val WIFI_ONLY_DOWNLOADS_KEY = "nuvio.ios.downloads.wifiOnly"
+
+internal object IosDownloadNetworkSettings {
+    var wifiOnly: Boolean
+        get() = NSUserDefaults.standardUserDefaults.stringForKey(WIFI_ONLY_DOWNLOADS_KEY)
+            ?.toBooleanStrictOrNull() ?: false
+        set(value) {
+            NSUserDefaults.standardUserDefaults.setObject(value.toString(), forKey = WIFI_ONLY_DOWNLOADS_KEY)
+        }
+}
 
 private val iosBackgroundDownloads by lazy { IosBackgroundDownloadsDelegate() }
 private val backgroundSessionCompletionHandlers = mutableMapOf<String, () -> Unit>()
@@ -389,8 +400,9 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
                 timeoutInterval = DOWNLOAD_REQUEST_TIMEOUT_SECONDS,
             ).apply {
                 setHTTPMethod("GET")
-                setAllowsCellularAccess(true)
-                setAllowsExpensiveNetworkAccess(true)
+                val wifiOnly = IosDownloadNetworkSettings.wifiOnly
+                setAllowsCellularAccess(!wifiOnly)
+                setAllowsExpensiveNetworkAccess(!wifiOnly)
                 setAllowsConstrainedNetworkAccess(true)
             }
             backgroundSession().downloadTaskWithRequest(nativeRequest).also { newTask ->
@@ -582,8 +594,8 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
             timeoutIntervalForRequest = DOWNLOAD_REQUEST_TIMEOUT_SECONDS
             timeoutIntervalForResource = DOWNLOAD_RESOURCE_TIMEOUT_SECONDS
             waitsForConnectivity = true
-            allowsCellularAccess = true
-            allowsExpensiveNetworkAccess = true
+            allowsCellularAccess = !IosDownloadNetworkSettings.wifiOnly
+            allowsExpensiveNetworkAccess = !IosDownloadNetworkSettings.wifiOnly
             allowsConstrainedNetworkAccess = true
             discretionary = false
             sessionSendsLaunchEvents = true
@@ -943,8 +955,9 @@ private suspend fun performDownloadRequest(
         timeoutInterval = requestTimeoutSeconds,
     )
     nativeRequest.setHTTPMethod("GET")
-    nativeRequest.setAllowsCellularAccess(true)
-    nativeRequest.setAllowsExpensiveNetworkAccess(true)
+    val wifiOnly = IosDownloadNetworkSettings.wifiOnly
+    nativeRequest.setAllowsCellularAccess(!wifiOnly)
+    nativeRequest.setAllowsExpensiveNetworkAccess(!wifiOnly)
     nativeRequest.setAllowsConstrainedNetworkAccess(true)
     request.sourceHeaders.forEach { (key, value) ->
         nativeRequest.setValue(value, forHTTPHeaderField = key)
@@ -963,8 +976,8 @@ private suspend fun performDownloadRequest(
         timeoutIntervalForRequest = requestTimeoutSeconds
         timeoutIntervalForResource = DOWNLOAD_RESOURCE_TIMEOUT_SECONDS
         waitsForConnectivity = true
-        allowsCellularAccess = true
-        allowsExpensiveNetworkAccess = true
+        allowsCellularAccess = !wifiOnly
+        allowsExpensiveNetworkAccess = !wifiOnly
         allowsConstrainedNetworkAccess = true
     }
     val session = NSURLSession.sessionWithConfiguration(

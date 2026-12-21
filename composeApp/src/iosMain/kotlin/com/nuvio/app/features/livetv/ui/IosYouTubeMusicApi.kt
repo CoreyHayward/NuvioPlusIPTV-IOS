@@ -26,6 +26,7 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
 internal data class IosYouTubeMusicPlaylist(val id: String, val title: String)
+internal data class IosYouTubeMusicShelf(val title: String, val tracks: List<IosMusicTrack>)
 
 /** YouTube Music web client for personalized search; account tokens remain in the feature Keychain scope. */
 internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
@@ -53,6 +54,15 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
 
     suspend fun home(): List<IosMusicTrack> =
         pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_home") })
+
+    suspend fun homeShelves(): List<IosYouTubeMusicShelf> {
+        val response = request("browse", buildJsonObject { put("browseId", "FEmusic_home") })
+        return parseHomeShelves(response).ifEmpty {
+            parseTracks(response).takeIf { it.isNotEmpty() }
+                ?.let { listOf(IosYouTubeMusicShelf("From YouTube Music", it)) }
+                .orEmpty()
+        }
+    }
 
     suspend fun likedTracks(): List<IosMusicTrack> =
         pagedTracks("browse", buildJsonObject { put("browseId", "VLLM") })
@@ -324,6 +334,34 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         }
         visit(root, 0)
         return result.values.toList()
+    }
+
+    private fun parseHomeShelves(root: JsonElement): List<IosYouTubeMusicShelf> {
+        val result = mutableListOf<IosYouTubeMusicShelf>()
+        fun visit(value: JsonElement, depth: Int) {
+            if (depth > 32 || result.size >= 40) return
+            when (value) {
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val renderer = (value["musicShelfRenderer"] as? JsonObject)
+                        ?: (value["musicCarouselShelfRenderer"] as? JsonObject)
+                    if (renderer != null) {
+                        val title = displayText(renderer["title"]).ifBlank {
+                            displayText(renderer["header"])
+                        }
+                        val content = renderer["contents"] ?: renderer["content"]
+                        val tracks = content?.let(::parseTracks).orEmpty()
+                        if (title.isNotBlank() && tracks.isNotEmpty()) {
+                            result += IosYouTubeMusicShelf(title, tracks)
+                        }
+                        content?.let { visit(it, depth + 1) }
+                    } else value.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
+        return result.distinctBy { it.title.lowercase() to it.tracks.map(IosMusicTrack::id) }
     }
 
     private fun findThumbnailUrl(root: JsonElement): String? {

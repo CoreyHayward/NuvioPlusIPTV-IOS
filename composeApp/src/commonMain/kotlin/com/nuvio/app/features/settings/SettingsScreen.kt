@@ -127,6 +127,7 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         SettingsPage.PlaybackBuffer -> !isIos
         SettingsPage.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable
         SettingsPage.Music -> com.nuvio.app.features.livetv.ui.MediaPages.available
+        SettingsPage.Downloads -> com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions != null
         SettingsPage.PhoneMenu -> com.nuvio.app.PhoneMenu.supported
         else -> true
     }
@@ -861,6 +862,7 @@ private fun MobileSettingsScreen(
                 )
                 SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = false)
                 SettingsPage.Music -> musicSettingsContent(isTablet = false)
+                SettingsPage.Downloads -> com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(false)
                 SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = false)
             }
         }
@@ -1309,6 +1311,7 @@ private fun TabletSettingsScreen(
                     )
                     SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = true)
                     SettingsPage.Music -> musicSettingsContent(isTablet = true)
+                    SettingsPage.Downloads -> com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(true)
                     SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = true)
                 }
             }

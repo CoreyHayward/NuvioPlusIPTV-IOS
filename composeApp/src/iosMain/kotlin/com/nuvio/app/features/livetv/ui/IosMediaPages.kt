@@ -16,9 +16,11 @@ import androidx.compose.foundation.layout.asPaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
@@ -71,6 +73,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.build.AppFeaturePolicy
 import com.nuvio.app.features.downloads.DownloadEnqueueResult
+import com.nuvio.app.features.downloads.IosDownloadNetworkSettings
 import com.nuvio.app.features.downloads.DownloadStatus
 import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -163,6 +166,7 @@ import nuvio.composeapp.generated.resources.touch_yt_tab_playlists
 import org.jetbrains.compose.resources.stringResource
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
+import kotlinx.serialization.json.putJsonObject
 import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
@@ -170,6 +174,7 @@ import platform.Foundation.NSUserDefaults
 import platform.Foundation.NSURL
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerMode
+import kotlin.time.Clock
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIPasteboard
 import platform.darwin.NSObject
@@ -226,6 +231,8 @@ private enum class IosSubscriptionsSort(val label: org.jetbrains.compose.resourc
 
 internal object IosMediaStorage {
     private val defaults get() = NSUserDefaults.standardUserDefaults
+    var musicStatsRevision by mutableIntStateOf(0)
+        private set
 
     fun readVideos(profile: Int, key: String): List<IosVideoClip> = decodeVideos(defaults.stringForKey(videoKey(profile, key)))
 
@@ -235,6 +242,13 @@ internal object IosMediaStorage {
 
     fun readBoolPreference(profile: Int, feature: String, name: String, default: Boolean): Boolean =
         defaults.stringForKey(preferenceKey(profile, feature, name))?.toBooleanStrictOrNull() ?: default
+
+    fun readStringPreference(profile: Int, feature: String, name: String, default: String): String =
+        defaults.stringForKey(preferenceKey(profile, feature, name)) ?: default
+
+    fun writeStringPreference(profile: Int, feature: String, name: String, value: String) {
+        defaults.setObject(value, forKey = preferenceKey(profile, feature, name))
+    }
 
     fun writeBoolPreference(profile: Int, feature: String, name: String, value: Boolean) {
         defaults.setObject(value.toString(), forKey = preferenceKey(profile, feature, name))
@@ -304,7 +318,24 @@ internal object IosMediaStorage {
 
     fun addMusicHistory(profile: Int, track: IosMusicTrack) {
         writeMusicShelf(profile, "history", (listOf(track) + readMusicShelf(profile, "history").filterNot { it.id == track.id }).take(200))
+        val key = musicStatsKey(profile)
+        val current = runCatching { Json.parseToJsonElement(defaults.stringForKey(key) ?: "{}") as? JsonObject }
+            .getOrNull().orEmpty()
+        val old = current[track.id] as? JsonObject
+        val next = buildJsonObject {
+            current.forEach { (id, value) -> if (id != track.id) put(id, value) }
+            putJsonObject(track.id) {
+                put("plays", ((old?.get("plays") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0) + 1)
+                put("lastPlayed", Clock.System.now().toEpochMilliseconds())
+            }
+        }
+        defaults.setObject(next.toString(), forKey = key)
+        musicStatsRevision++
     }
+
+    fun musicTrackPlayCount(profile: Int, trackId: String): Int = musicTrackStats(profile, trackId).first
+
+    fun musicTrackLastPlayed(profile: Int, trackId: String): Long = musicTrackStats(profile, trackId).second
 
     fun toggleMusicFavorite(profile: Int, track: IosMusicTrack): Boolean {
         val current = readMusicShelf(profile, "favorites")
@@ -361,9 +392,10 @@ internal object IosMediaStorage {
             if (path?.startsWith(importedFolder) == true) NSFileManager.defaultManager.removeItemAtPath(path, null)
         }
         defaults.removeObjectForKey(musicKey(profile))
-        defaults.removeObjectForKey("ios_media_music_p" + profile + "_favorites")
-        defaults.removeObjectForKey("ios_media_music_p" + profile + "_history")
-        defaults.removeObjectForKey("ios_media_music_p" + profile + "_queue")
+        listOf("favorites", "history", "queue", "saved-albums", "followed-artists").forEach { shelf ->
+            defaults.removeObjectForKey("ios_media_music_p${profile}_$shelf")
+        }
+        defaults.removeObjectForKey(musicStatsKey(profile))
         defaults.removeObjectForKey(collectionsKey(profile))
         listOf("autoplay_next", "fullscreen", "skip_seconds").forEach {
             defaults.removeObjectForKey(preferenceKey(profile, "nutube", it))
@@ -435,9 +467,20 @@ internal object IosMediaStorage {
     private fun JsonElement?.stringOrNull(): String? = (this as? JsonPrimitive)?.takeIf { it.isString }?.content
     private fun videoKey(profile: Int, key: String) = "ios_media_nutube_p${profile}_$key"
     private fun musicKey(profile: Int) = "ios_media_music_p$profile"
+    private fun musicStatsKey(profile: Int) = "ios_media_music_p${profile}_play_stats"
     private fun collectionsKey(profile: Int) = "ios_media_music_collections_p$profile"
     private fun preferenceKey(profile: Int, feature: String, name: String) = "ios_media_${feature}_p${profile}_setting_$name"
     private fun videoProgressKey(profile: Int) = "ios_media_nutube_p${profile}_progress"
+
+    private fun musicTrackStats(profile: Int, trackId: String): Pair<Int, Long> {
+        val root = runCatching {
+            Json.parseToJsonElement(defaults.stringForKey(musicStatsKey(profile)) ?: "{}") as? JsonObject
+        }.getOrNull() ?: return 0 to 0L
+        val row = root[trackId] as? JsonObject ?: return 0 to 0L
+        val plays = (row["plays"] as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+        val lastPlayed = (row["lastPlayed"] as? JsonPrimitive)?.content?.toLongOrNull() ?: 0L
+        return plays to lastPlayed
+    }
 }
 
 internal object IosVideoLibrary {
@@ -757,11 +800,13 @@ private fun IosYouTubeShortsShelf(clips: List<IosVideoClip>, onPlay: (IosVideoCl
 internal fun installIosMediaPages() {
     MediaPages.videosAvailable = AppFeaturePolicy.youTubeTrailerPlaybackEnabled
     MediaPages.options = { videos, profile -> IosMediaOptionsContent(videos, profile) }
+    MediaPages.downloadsOptions = { IosDownloadsSettingsContent() }
     MediaPages.forget = { profile ->
         IosMediaStorage.forgetProfile(profile)
         IosYouTubeAccounts.clearProfile(profile)
     }
     MediaPages.backgroundContent = { IosMusicPlaybackHost() }
+    MediaPages.miniPlayerContent = { IosMusicMiniPlayer() }
     MediaPages.onClose = {
         if (!LiveTvPreferences.currentSettings().musicWhileBrowsing) {
             IosMusicPlayback.pause()
@@ -777,6 +822,23 @@ internal fun installIosMediaPages() {
             val contentModifier = inline ?: Modifier.fillMaxSize().then(externalInsets).then(nativeProfileControlSpace)
             IosMediaPage(videos, profile, close, contentModifier, showClose = !nativeTabDestination)
         }
+    }
+}
+
+@Composable
+private fun IosDownloadsSettingsContent() {
+    var wifiOnly by remember { mutableStateOf(IosDownloadNetworkSettings.wifiOnly) }
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Network", style = MaterialTheme.typography.titleMedium)
+        IosMediaSwitchRow("Wi-Fi only for downloads", wifiOnly) { enabled ->
+            wifiOnly = enabled
+            IosDownloadNetworkSettings.wifiOnly = enabled
+        }
+        Text(
+            "Downloads use app-managed storage. iOS can continue queued file transfers in the background; playlist items still need to be resolved while the app is open.",
+            style = MaterialTheme.typography.bodySmall,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+        )
     }
 }
 
@@ -805,12 +867,18 @@ private fun IosMediaOptionsContent(
     var savedPlaybackSpeed by remember(profile) {
         mutableStateOf(IosMediaStorage.readFloatPreference(profile, "music", "playback_speed", 1f).coerceIn(0.5f, 2f))
     }
+    var wifiOnlyDownloads by remember(profile) { mutableStateOf(IosDownloadNetworkSettings.wifiOnly) }
     val autoplayValue = autoplayNext ?: savedAutoplay
     val fullscreenValue = fullscreen ?: savedFullscreen
     val skipValue = skipSeconds ?: savedSkipSeconds
     val appSettings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
 
     Column(modifier, verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Text("Downloads", style = MaterialTheme.typography.titleMedium)
+        IosMediaSwitchRow("Wi-Fi only for downloads", wifiOnlyDownloads) { value ->
+            wifiOnlyDownloads = value
+            IosDownloadNetworkSettings.wifiOnly = value
+        }
         Text(stringResource(Res.string.mopt_playback), style = MaterialTheme.typography.titleMedium)
         if (videos) {
             IosMediaSwitchRow(stringResource(Res.string.mopt_autoplay_next), autoplayValue) { value ->
@@ -930,6 +998,7 @@ private fun IosNuTubePage(profile: Int) {
     var defaultFullscreen by remember(profile) { mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "fullscreen", false)) }
     var skipSeconds by remember(profile) { mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "skip_seconds", 10).coerceIn(5, 30)) }
     var fullScreen by remember(profile) { mutableStateOf(false) }
+    var playerMinimized by remember(profile) { mutableStateOf(false) }
     var holdFullscreenUntilPortrait by remember(profile) { mutableStateOf(false) }
     var active by remember(profile) { mutableStateOf<IosVideoClip?>(null) }
     var source by remember(profile) { mutableStateOf<TrailerPlaybackSource?>(null) }
@@ -1045,6 +1114,7 @@ private fun IosNuTubePage(profile: Int) {
         val term = rawQuery.trim().take(250)
         if (term.isBlank()) return
         val generation = ++searchGeneration
+        val requestRevision = accountRevision
         searchFilter = filter
         searchedQuery = term
         resolving = true
@@ -1068,16 +1138,16 @@ private fun IosNuTubePage(profile: Int) {
                     }
                     channels.firstOrNull { it.isChannel && channelMatches(term, it) }
                 } else null
-                if (generation == searchGeneration) {
+                if (generation == searchGeneration && requestRevision == accountRevision) {
                     remoteContinuation = page?.continuation
                     searchResults = listOfNotNull(matchingChannel) + result.filterNot { it.id == matchingChannel?.id }
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
-                if (generation == searchGeneration) error = failure.message ?: "Search failed."
+                if (generation == searchGeneration && requestRevision == accountRevision) error = failure.message ?: "Search failed."
             } finally {
-                if (generation == searchGeneration) resolving = false
+                if (generation == searchGeneration && requestRevision == accountRevision) resolving = false
             }
         }
     }
@@ -1091,6 +1161,7 @@ private fun IosNuTubePage(profile: Int) {
     fun play(clip: IosVideoClip) {
         val generation = ++playbackGeneration
         IosMusicPlayback.pause()
+        playerMinimized = false
         val keepFullscreen = fullScreen
         active = clip
         fullScreen = keepFullscreen || defaultFullscreen || clip.isShort
@@ -1562,27 +1633,60 @@ private fun IosNuTubePage(profile: Int) {
                 isLoading = resolving,
                 errorMessage = error,
                 onRetry = { play(current) },
-                modifier = Modifier.fillMaxWidth().weight(0.6f),
+                modifier = if (playerMinimized) Modifier.size(1.dp).alpha(0.01f) else Modifier.fillMaxWidth().weight(0.6f),
                 title = current.title,
                 onDoubleTapSeek = skip,
                 doubleTapSeekSeconds = skipSeconds,
             )
-            Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                TextButton(onClick = { holdFullscreenUntilPortrait = false; fullScreen = true }) { Text("Full screen") }
-                TextButton(onClick = { playerPanelTab = "Actions"; showPlayerPanel = true }) { Text("More") }
-                TextButton(onClick = ::requestQuality) { Text(if (qualityLoading) "Loading quality…" else "Quality") }
-                TextButton(onClick = { saved = changeList("saved", saved, current) }) {
-                    Text(if (saved.any { it.id == current.id }) "Remove saved" else "Save")
+            if (playerMinimized) {
+                Surface(
+                    modifier = Modifier.fillMaxWidth().clickable { playerMinimized = false },
+                    shape = RoundedCornerShape(14.dp),
+                    tonalElevation = 2.dp,
+                ) {
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 10.dp, vertical = 7.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                        horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    ) {
+                        if (current.thumbnailUrl.isNotBlank()) AsyncImage(
+                            model = current.thumbnailUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.size(52.dp, 38.dp).clip(RoundedCornerShape(6.dp)),
+                        )
+                        Column(Modifier.weight(1f)) {
+                            Text(current.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text("Playing · tap to expand", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                        }
+                        IconButton(onClick = { playerState.togglePlayback() }) {
+                            Icon(
+                                if (playerState.snapshot.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
+                                contentDescription = if (playerState.snapshot.isPlaying) "Pause" else "Play",
+                            )
+                        }
+                        IconButton(onClick = { active = null; source = null; playerMinimized = false }) {
+                            Icon(Icons.Rounded.Close, contentDescription = "Stop video")
+                        }
+                    }
                 }
-                TextButton(onClick = { later = changeList("later", later, current) }) {
-                    Text(if (later.any { it.id == current.id }) "Remove from later" else "Watch later")
+            } else Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    TextButton(onClick = { holdFullscreenUntilPortrait = false; playerMinimized = false; fullScreen = true }) { Text("Full screen") }
+                    TextButton(onClick = { playerMinimized = true }) { Text("Collapse") }
+                    TextButton(onClick = { playerPanelTab = "Actions"; showPlayerPanel = true }) { Text("More") }
+                    TextButton(onClick = ::requestQuality) { Text(if (qualityLoading) "Loading quality…" else "Quality") }
+                    TextButton(onClick = { saved = changeList("saved", saved, current) }) {
+                        Text(if (saved.any { it.id == current.id }) "Remove saved" else "Save")
+                    }
+                    TextButton(onClick = { later = changeList("later", later, current) }) {
+                        Text(if (later.any { it.id == current.id }) "Remove from later" else "Watch later")
+                    }
+                    val playableDownload = downloadState.items.firstOrNull { it.videoId == current.id && it.status == DownloadStatus.Completed }
+                    if (playableDownload == null) {
+                        IconButton(onClick = { download(current) }) { Icon(Icons.Rounded.Download, contentDescription = "Download") }
+                    }
+                    TextButton(onClick = { active = null; source = null }) { Text("Back") }
                 }
-                val playableDownload = downloadState.items.firstOrNull { it.videoId == current.id && it.status == DownloadStatus.Completed }
-                if (playableDownload == null) {
-                    IconButton(onClick = { download(current) }) { Icon(Icons.Rounded.Download, contentDescription = "Download") }
-                }
-                TextButton(onClick = { active = null; source = null }) { Text("Back") }
-            }
             if (autoPlayNext && !current.isShort && nextClip != null && remainingMs in 1L..12_000L) {
                 TextButton(onClick = { play(nextClip) }) {
                     Text("Up next in ${(remainingMs + 999L) / 1_000L}: ${nextClip.title}", maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -1909,6 +2013,10 @@ private fun IosNuTubePage(profile: Int) {
             val emptyMessage = when {
                 tab == 0 -> "Search for a video to get started."
                 tab == 6 && selectedChannel != null -> "This channel has no videos in this category yet."
+                tab == 6 && subscriptionData != null && subscriptionChannels.isEmpty() ->
+                    "YouTube returned no subscribed channels or recent videos for this profile. Refresh or switch channel if this looks wrong."
+                tab == 6 && subscriptionChannels.isNotEmpty() ->
+                    "Your channel list loaded, but YouTube returned no recent videos. Tap Refresh to try again."
                 tab == 6 -> "No recent videos from your subscriptions."
                 else -> "Nothing here yet."
             }
@@ -2207,6 +2315,52 @@ private fun IosMusicPage(profile: Int) {
     var collections by remember(profile) { mutableStateOf(IosMediaStorage.readCollections(profile)) }
     var favorites by remember(profile) { mutableStateOf(IosMediaStorage.readMusicShelf(profile, "favorites")) }
     var recent by remember(profile) { mutableStateOf(IosMediaStorage.readMusicShelf(profile, "history")) }
+    var savedAlbums by remember(profile) { mutableStateOf(IosMediaStorage.readMusicShelf(profile, "saved-albums")) }
+    var followedArtists by remember(profile) { mutableStateOf(IosMediaStorage.readMusicShelf(profile, "followed-artists")) }
+    var youtubeHomeShelves by remember(profile) { mutableStateOf(emptyList<IosYouTubeMusicShelf>()) }
+    var remoteLikedTracks by remember(profile) { mutableStateOf(emptyList<IosMusicTrack>()) }
+    var youtubeHomeLoading by remember(profile) { mutableStateOf(false) }
+    var youtubeHomeError by remember(profile) { mutableStateOf<String?>(null) }
+    var libraryTracks by remember(profile) { mutableStateOf(emptyList<IosMusicTrack>()) }
+    var showEditHome by remember(profile) { mutableStateOf(false) }
+    var showJumpBackIn by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "music", "home_jump_back", true))
+    }
+    var showQuickPicks by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "music", "home_quick_picks", true))
+    }
+    var showMadeForYou by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "music", "home_made_for_you", true))
+    }
+    var showPlaylistsOnHome by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "music", "home_playlists", true))
+    }
+    var showRecentsOnHome by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "music", "home_recents", true))
+    }
+    var showServiceOnHome by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "music", "home_service", true))
+    }
+    var homeRowOrder by remember(profile) {
+        mutableStateOf(
+            IosMediaStorage.readStringPreference(profile, "music", "home_order", "jump,quick,made,recents,playlists,service")
+                .split(',').filter { it in setOf("jump", "quick", "made", "recents", "playlists", "service") }
+                .let { saved -> (saved + listOf("jump", "quick", "made", "recents", "playlists", "service")).distinct() },
+        )
+    }
+    var libraryKind by remember(profile) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "music", "library_kind", "all"))
+    }
+    var librarySub by remember(profile) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "music", "library_sub", "all"))
+    }
+    var libraryGrid by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "music", "library_grid", false))
+    }
+    var librarySort by remember(profile) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "music", "library_sort", "recent"))
+    }
+    var showLibrarySortMenu by remember(profile) { mutableStateOf(false) }
     var youtubeResults by remember(profile) { mutableStateOf(emptyList<IosMusicTrack>()) }
     var youtubeQuery by remember(profile) { mutableStateOf("") }
     var route by remember(profile) { mutableStateOf(emptyList<IosMusicFolder>()) }
@@ -2253,9 +2407,28 @@ private fun IosMusicPage(profile: Int) {
                 )
             }
     }
+    val activeMusicDownloads = remember(downloadState.items) {
+        downloadState.items
+            .filter { it.contentType.equals("music", ignoreCase = true) && it.status != DownloadStatus.Completed }
+            .sortedByDescending { it.createdAtEpochMs }
+    }
     val page = route.lastOrNull()
     val selectedYoutubeAccount = accountStore.selected()
     val downloadedSongsTitle = stringResource(Res.string.music_dl_downloaded_songs)
+    val quickPickTracks = remember(favorites, remoteLikedTracks, recent) {
+        (favorites + remoteLikedTracks + recent).distinctBy { it.id }
+    }
+    val personalizedMusicShelves = remember(youtubeHomeShelves) {
+        val selected = youtubeHomeShelves.filter { shelf ->
+            val title = shelf.title.lowercase()
+            listOf("mix", "for you", "radio", "because", "daily").any { token -> title.contains(token) }
+        }
+        selected.ifEmpty { youtubeHomeShelves.take(2) }
+    }
+    val personalizedShelfSet = remember(personalizedMusicShelves) { personalizedMusicShelves.toSet() }
+    val serviceMusicShelves = remember(youtubeHomeShelves, personalizedShelfSet) {
+        youtubeHomeShelves.filterNot { it in personalizedShelfSet }
+    }
 
     fun open(next: IosMusicFolder) {
         route = route + next
@@ -2278,35 +2451,84 @@ private fun IosMusicPage(profile: Int) {
     } catch (_: Exception) {
         emptyList()
     }
+    suspend fun optionalFolders(load: suspend () -> List<IosMusicFolder>): List<IosMusicFolder> = try {
+        load()
+    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+        throw cancelled
+    } catch (_: Exception) {
+        emptyList()
+    }
 
     LaunchedEffect(profile) {
         DownloadsRepository.ensureLoaded()
         IosMusicPlayback.restoreQueue(profile, IosMediaStorage.readMusicShelf(profile, "queue"))
+    }
+    LaunchedEffect(IosMusicPlayback.nowPlayingRequested) {
+        if (IosMusicPlayback.nowPlayingRequested) {
+            showNowPlaying = true
+            IosMusicPlayback.consumeNowPlayingRequest()
+        }
     }
 
     LaunchedEffect(profile, accountRevision) {
         val requestRevision = accountRevision
         if (accountStore.selected() == null) {
             remoteLikedIds = emptySet()
+            remoteLikedTracks = emptyList()
         } else {
             try {
-                val liked = youtubeMusic.likedTracks().mapTo(linkedSetOf()) { it.id }
-                if (requestRevision == accountRevision) remoteLikedIds = liked
+                val likedTracks = youtubeMusic.likedTracks()
+                if (requestRevision == accountRevision) {
+                    remoteLikedTracks = likedTracks
+                    remoteLikedIds = likedTracks.mapTo(linkedSetOf()) { it.id }
+                }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
-                if (requestRevision == accountRevision) remoteLikedIds = emptySet()
+                if (requestRevision == accountRevision) {
+                    remoteLikedIds = emptySet()
+                    remoteLikedTracks = emptyList()
+                }
             }
         }
     }
 
-    LaunchedEffect(profile, page, revision, collections, accountRevision, youtubeResults, IosMusicPlayback.queue, IosMusicPlayback.index) {
+    LaunchedEffect(profile, accountRevision) {
+        val requestRevision = accountRevision
+        if (accountStore.selected() == null) {
+            youtubeHomeShelves = emptyList()
+            youtubeHomeError = null
+            youtubeHomeLoading = false
+            return@LaunchedEffect
+        }
+        youtubeHomeLoading = true
+        youtubeHomeError = null
+        try {
+            val shelves = youtubeMusic.homeShelves()
+            if (requestRevision == accountRevision) {
+                youtubeHomeShelves = shelves
+            }
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            if (requestRevision == accountRevision) {
+                youtubeHomeShelves = emptyList()
+                youtubeHomeError = failure.message ?: "Could not load YouTube Music recommendations."
+            }
+        } finally {
+            if (requestRevision == accountRevision) youtubeHomeLoading = false
+        }
+    }
+
+    LaunchedEffect(profile, page, revision, collections, accountRevision, youtubeResults, tracks, favorites, recent, savedAlbums, followedArtists, downloadedMusic, IosMusicPlayback.queue, IosMusicPlayback.index) {
         val requestGeneration = ++musicLoadGeneration
         busy = true
         error = null
         try {
             val nextListing = when (page?.kind) {
                 null -> IosMusicListing(folders = buildList {
+                    add(IosMusicFolder("Music Library", "library"))
+                    add(IosMusicFolder("Local Music", "local"))
                     add(IosMusicFolder("On this device", "device"))
                     add(IosMusicFolder("Favorites", "favorites"))
                     add(IosMusicFolder("Recently played", "history"))
@@ -2324,6 +2546,77 @@ private fun IosMusicPage(profile: Int) {
                     if (sources.hasWebDav) add(IosMusicFolder("WebDAV", "dav"))
                 })
                 "device" -> IosMusicListing(tracks = tracks)
+                "local" -> {
+                    val serverFavorites = if (sources.hasNavidrome) optionalTracks { sources.starredTracks() } else emptyList()
+                    IosMusicListing(
+                        folders = buildList {
+                            add(IosMusicFolder("On this device", "device"))
+                            if (downloadedMusic.isNotEmpty()) add(IosMusicFolder(downloadedSongsTitle, "music-downloads"))
+                            if (collections.isNotEmpty()) add(IosMusicFolder("Playlists and collections", "library-playlists"))
+                            if (sources.hasNavidrome) add(IosMusicFolder("Navidrome", "server", "0"))
+                            if (sources.hasWebDav) add(IosMusicFolder("WebDAV", "dav"))
+                        },
+                        tracks = (tracks + downloadedMusic + serverFavorites).distinctBy { it.id },
+                    )
+                }
+                "library" -> {
+                    val accountLibrary = if (accountStore.selected() != null) optionalTracks { youtubeMusic.librarySongs() } else emptyList()
+                    val accountLikes = if (accountStore.selected() != null) optionalTracks { youtubeMusic.likedTracks() } else emptyList()
+                    val serverFavorites = if (sources.hasNavidrome) optionalTracks { sources.starredTracks() } else emptyList()
+                    val allLibraryTracks = (
+                        tracks + favorites + recent + downloadedMusic + accountLibrary + accountLikes + serverFavorites
+                    ).distinctBy { it.id }
+                    libraryTracks = allLibraryTracks
+                    val albumFolders = allLibraryTracks.mapNotNull { track ->
+                        track.albumName?.takeIf(String::isNotBlank)?.let { IosMusicFolder(it, "library-album", it) }
+                    }
+                    val artistFolders = allLibraryTracks.map { it.artist.trim() }
+                        .filter(String::isNotBlank).distinct()
+                        .map { IosMusicFolder(it, "library-artist", it) }
+                    val playlistFolders = collections.keys.sorted().mapTo(mutableListOf()) {
+                        IosMusicFolder(it, "collection", it)
+                    }
+                    if (sources.hasNavidrome) playlistFolders += optionalFolders {
+                        sources.playlists().map { IosMusicFolder(it.title, "playlist", it.id) }
+                    }
+                    if (accountStore.selected() != null) playlistFolders += optionalFolders {
+                        youtubeMusic.playlists().map { IosMusicFolder(it.title, "youtube-playlist", it.id) }
+                    }
+                    IosMusicListing(
+                        folders = (playlistFolders + albumFolders + artistFolders +
+                            savedAlbums.mapNotNull { track ->
+                                track.albumName?.takeIf(String::isNotBlank)?.let { IosMusicFolder(it, "library-album", it) }
+                            } + followedArtists.map { IosMusicFolder(it.artist, "library-artist", it.artist) })
+                            .distinctBy { "${it.kind}:${it.id}" }
+                            .sortedBy { it.title.lowercase() },
+                        tracks = allLibraryTracks,
+                    )
+                }
+                "library-albums" -> IosMusicListing(
+                    folders = libraryTracks.mapNotNull { track ->
+                        track.albumName?.takeIf(String::isNotBlank)?.let { album -> IosMusicFolder(album, "library-album", album) }
+                    }.distinctBy { it.id }.sortedBy { it.title.lowercase() },
+                )
+                "library-artists" -> IosMusicListing(
+                    folders = libraryTracks.map { it.artist.trim() }
+                        .filter(String::isNotBlank).distinct().sortedBy { it.lowercase() }
+                        .map { IosMusicFolder(it, "library-artist", it) },
+                )
+                "library-saved-albums" -> IosMusicListing(folders = savedAlbums.mapNotNull { track ->
+                    track.albumName?.takeIf(String::isNotBlank)?.let { IosMusicFolder(it, "library-album", it) }
+                })
+                "library-followed-artists" -> IosMusicListing(folders = followedArtists.map { track ->
+                    IosMusicFolder(track.artist, "library-artist", track.artist)
+                })
+                "library-album" -> IosMusicListing(tracks = libraryTracks.filter { it.albumName == page.id })
+                "library-artist" -> IosMusicListing(tracks = libraryTracks.filter { it.artist.equals(page.id, true) })
+                "library-playlists" -> IosMusicListing(folders = buildList {
+                    collections.keys.sorted().forEach { add(IosMusicFolder(it, "collection", it)) }
+                    if (sources.hasNavidrome) sources.playlists().forEach { add(IosMusicFolder(it.title, "playlist", it.id)) }
+                    if (accountStore.selected() != null) youtubeMusic.playlists().forEach {
+                        add(IosMusicFolder(it.title, "youtube-playlist", it.id))
+                    }
+                })
                 "favorites" -> {
                     val serverRows = if (sources.hasNavidrome) optionalTracks { sources.starredTracks() } else emptyList()
                     val accountRows = if (selectedYoutubeAccount != null) optionalTracks { youtubeMusic.likedTracks() } else emptyList()
@@ -2510,7 +2803,59 @@ private fun IosMusicPage(profile: Int) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { route = route.dropLast(1); query = ""; error = null }) { Text("‹ Back") }
                 Text(page.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (page.kind in setOf("youtube-playlist", "youtube-home", "youtube-liked", "youtube-library-songs", "youtube-history", "favorites", "history", "collection", "queue")) {
+                if (page.kind == "library") Box {
+                    TextButton(onClick = { showLibrarySortMenu = true }) { Text("Sort") }
+                    DropdownMenu(expanded = showLibrarySortMenu, onDismissRequest = { showLibrarySortMenu = false }) {
+                        listOf("recent", "added", "az", "played").forEach { sort ->
+                            DropdownMenuItem(
+                                text = { Text("${if (librarySort == sort) "✓ " else ""}${when (sort) {
+                                    "recent" -> "Recently played"
+                                    "added" -> "Recently added"
+                                    "played" -> "Most played"
+                                    else -> "A–Z"
+                                }}") },
+                                onClick = {
+                                    librarySort = sort
+                                    IosMediaStorage.writeStringPreference(profile, "music", "library_sort", sort)
+                                    showLibrarySortMenu = false
+                                },
+                            )
+                        }
+                    }
+                }
+                if (page.kind == "library" && libraryKind != "songs") TextButton(onClick = {
+                    val next = !libraryGrid
+                    libraryGrid = next
+                    IosMediaStorage.writeBoolPreference(profile, "music", "library_grid", next)
+                }) { Text(if (libraryGrid) "List" else "Grid") }
+                if (page.kind == "library-album") {
+                    val albumTracks = libraryTracks.filter { it.albumName == page.id }
+                    val isSaved = savedAlbums.any { it.albumName == page.id }
+                    TextButton(onClick = {
+                        savedAlbums = if (isSaved) savedAlbums.filterNot { it.albumName == page.id }
+                        else {
+                            val representative = albumTracks.firstOrNull()?.copy(
+                                id = "saved-album:${page.id}",
+                                title = page.id,
+                                uri = "album:${page.id}",
+                            ) ?: IosMusicTrack("saved-album:${page.id}", page.id, "album:${page.id}", albumName = page.id)
+                            listOf(representative) + savedAlbums.filterNot { it.albumName == page.id }
+                        }
+                        IosMediaStorage.writeMusicShelf(profile, "saved-albums", savedAlbums)
+                        revision++
+                    }) { Text(if (isSaved) "Remove saved" else "Save album") }
+                }
+                if (page.kind == "library-artist") {
+                    val isFollowed = followedArtists.any { it.artist.equals(page.id, true) }
+                    TextButton(onClick = {
+                        followedArtists = if (isFollowed) followedArtists.filterNot { it.artist.equals(page.id, true) }
+                        else listOf(IosMusicTrack("followed-artist:${page.id}", page.id, "artist:${page.id}", artist = page.id)) +
+                            followedArtists.filterNot { it.artist.equals(page.id, true) }
+                        IosMediaStorage.writeMusicShelf(profile, "followed-artists", followedArtists)
+                        revision++
+                    }) { Text(if (isFollowed) "Following" else "Follow") }
+                }
+                if (page.kind in setOf("youtube-playlist", "youtube-home", "youtube-liked", "youtube-library-songs", "youtube-history", "favorites", "history", "collection", "queue", "library-album")) {
                     TextButton(
                         enabled = listing.tracks.isNotEmpty() && !preparingDownloads && !busy,
                         onClick = { downloadMusicTracks(listing.tracks) },
@@ -2569,6 +2914,9 @@ private fun IosMusicPage(profile: Int) {
         } else {
             Row(Modifier.horizontalScroll(rememberScrollState()), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 Button(onClick = importAudio) { Text("Add from Files") }
+                TextButton(onClick = { open(IosMusicFolder("Music Library", "library")) }) { Text("Library") }
+                TextButton(onClick = { open(IosMusicFolder("Local Music", "local")) }) { Text("Local") }
+                TextButton(onClick = { showEditHome = true }) { Text("Edit Home") }
                 TextButton(onClick = { showAccounts = true }) {
                     Text(accountStore.selected()?.name ?: "YouTube Music account")
                 }
@@ -2697,12 +3045,228 @@ private fun IosMusicPage(profile: Int) {
         if (!busy && listing.folders.isEmpty() && listing.tracks.isEmpty() && error == null) {
             Text(if (page == null) "Add music from Files or connect a music server." else "This list is empty.", modifier = Modifier.padding(16.dp))
         }
-        val visibleFolders = listing.folders.filter { it.title.contains(query, true) }
-        val visibleTracks = listing.tracks.mapIndexed { sourceIndex, track -> sourceIndex to track }.filter { (_, track) ->
-            query.isBlank() || track.title.contains(query, true) || track.artist.contains(query, true) || track.albumName.orEmpty().contains(query, true)
+        val musicStatsRevision = IosMediaStorage.musicStatsRevision
+        val downloadedIds = downloadedMusic.mapTo(hashSetOf()) { it.id }
+        fun folderTracks(folder: IosMusicFolder): List<IosMusicTrack> = when (folder.kind) {
+            "library-album" -> libraryTracks.filter { it.albumName.equals(folder.id, true) }
+            "library-artist" -> libraryTracks.filter { it.artist.equals(folder.id, true) }
+            "collection" -> collections[folder.id].orEmpty()
+            else -> emptyList()
         }
+        fun folderVisibleForLibrary(folder: IosMusicFolder): Boolean {
+            val matchesKind = when (libraryKind) {
+                "playlists" -> folder.kind in setOf("collection", "playlist", "youtube-playlist")
+                "albums" -> folder.kind == "library-album"
+                "artists" -> folder.kind == "library-artist"
+                "songs" -> false
+                else -> true
+            }
+            if (!matchesKind) return false
+            return when (librarySub) {
+                "youtube" -> folder.kind == "youtube-playlist" || folderTracks(folder).any { it.uri.startsWith("youtube:") }
+                "phone" -> folder.kind == "collection" || folderTracks(folder).any { it.uri.startsWith("file:") }
+                "saved" -> when (folder.kind) {
+                    "library-album" -> savedAlbums.any { it.albumName.equals(folder.id, true) }
+                    "library-artist" -> followedArtists.any { it.artist.equals(folder.id, true) }
+                    else -> false
+                }
+                "from-songs" -> when (folder.kind) {
+                    "library-album" -> savedAlbums.none { it.albumName.equals(folder.id, true) }
+                    "library-artist" -> followedArtists.none { it.artist.equals(folder.id, true) }
+                    else -> false
+                }
+                else -> true
+            }
+        }
+        val visibleFolders = listing.folders.filter { folder ->
+            folder.title.contains(query, true) && (page?.kind != "library" || folderVisibleForLibrary(folder))
+        }.let { folders ->
+            if (page?.kind != "library") folders else when (librarySort) {
+                "recent" -> folders.sortedByDescending { folder -> folderTracks(folder).maxOfOrNull { IosMediaStorage.musicTrackLastPlayed(profile, it.id) } ?: 0L }
+                "played" -> folders.sortedByDescending { folder -> folderTracks(folder).sumOf { IosMediaStorage.musicTrackPlayCount(profile, it.id) } }
+                "added" -> folders.sortedByDescending { folder -> listing.folders.indexOf(folder) }
+                else -> folders.sortedBy { it.title.lowercase() }
+            }
+        }
+        val filteredTracks = listing.tracks.mapIndexed { sourceIndex, track -> sourceIndex to track }.filter { (_, track) ->
+            query.isBlank() || track.title.contains(query, true) || track.artist.contains(query, true) || track.albumName.orEmpty().contains(query, true)
+        }.filter { (_, track) ->
+            if (page?.kind != "library") return@filter true
+            if (libraryKind != "songs") return@filter false
+            when (librarySub) {
+                "youtube" -> track.uri.startsWith("youtube:")
+                "phone" -> track.uri.startsWith("file:") || (!track.uri.startsWith("youtube:") && !track.uri.startsWith("navidrome:") && !track.uri.startsWith("webdav:"))
+                "downloaded" -> track.id in downloadedIds
+                else -> true
+            }
+        }
+        val visibleTracks = if (page?.kind == "library") when (librarySort) {
+            "recent" -> filteredTracks.sortedByDescending { IosMediaStorage.musicTrackLastPlayed(profile, it.second.id) }
+            "played" -> filteredTracks.sortedByDescending { IosMediaStorage.musicTrackPlayCount(profile, it.second.id) }
+            "added" -> filteredTracks
+            else -> filteredTracks.sortedBy { it.second.title.lowercase() }
+        } else filteredTracks
         LazyColumn(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(4.dp)) {
-            items(visibleFolders, key = { "folder:${it.kind}:${it.id}:${it.title}" }) { folder ->
+            if (page?.kind == "local" && activeMusicDownloads.isNotEmpty()) {
+                item(key = "music-local-downloads-heading") {
+                    Text("Downloads", Modifier.padding(start = 12.dp, top = 8.dp), style = MaterialTheme.typography.titleMedium)
+                }
+                items(activeMusicDownloads, key = { "music-download:${it.id}" }) { download ->
+                    Row(
+                        Modifier.fillMaxWidth().padding(horizontal = 12.dp, vertical = 6.dp),
+                        verticalAlignment = Alignment.CenterVertically,
+                    ) {
+                        Column(Modifier.weight(1f)) {
+                            Text(download.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                            Text(
+                                when (download.status) {
+                                    DownloadStatus.Downloading -> "Downloading · ${(download.progressFraction * 100).toInt()}%"
+                                    DownloadStatus.Paused -> "Paused"
+                                    DownloadStatus.Failed -> download.errorMessage ?: "Download failed"
+                                    DownloadStatus.Completed -> "Downloaded"
+                                },
+                                style = MaterialTheme.typography.bodySmall,
+                                color = if (download.status == DownloadStatus.Failed) MaterialTheme.colorScheme.error else MaterialTheme.colorScheme.onSurfaceVariant,
+                            )
+                        }
+                        TextButton(onClick = { DownloadsRepository.cancelDownload(download.id) }) { Text("Remove") }
+                    }
+                }
+            }
+            if (page?.kind == "library") {
+                item(key = "music-library-kinds") {
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        listOf("all" to "All", "playlists" to "Playlists", "songs" to "Songs", "albums" to "Albums", "artists" to "Artists").forEach { (kind, label) ->
+                            FilterChip(
+                                selected = libraryKind == kind,
+                                onClick = {
+                                    libraryKind = kind
+                                    librarySub = "all"
+                                    IosMediaStorage.writeStringPreference(profile, "music", "library_kind", kind)
+                                    IosMediaStorage.writeStringPreference(profile, "music", "library_sub", "all")
+                                },
+                                label = { Text(label) },
+                            )
+                        }
+                    }
+                }
+                if (libraryKind != "all") item(key = "music-library-sources") {
+                    val sourceOptions = when (libraryKind) {
+                        "playlists" -> listOf("all" to "All", "youtube" to "YouTube", "phone" to "On this device")
+                        "songs" -> listOf("all" to "All", "youtube" to "YouTube", "phone" to "On this device", "downloaded" to "Downloaded")
+                        "albums" -> listOf("all" to "All", "saved" to "Saved", "from-songs" to "From songs")
+                        "artists" -> listOf("all" to "All", "saved" to "Followed", "from-songs" to "From songs")
+                        else -> emptyList()
+                    }
+                    Row(
+                        Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()).padding(horizontal = 8.dp),
+                        horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    ) {
+                        sourceOptions.forEach { (source, label) ->
+                            FilterChip(
+                                selected = librarySub == source,
+                                onClick = {
+                                    librarySub = source
+                                    IosMediaStorage.writeStringPreference(profile, "music", "library_sub", source)
+                                },
+                                label = { Text(label) },
+                            )
+                        }
+                    }
+                }
+                if ((libraryKind == "all" || libraryKind == "playlists") && librarySub == "all") item(key = "music-library-pins") {
+                    IosMusicFolderShelf(
+                        "Pinned",
+                        listOf(
+                            IosMusicFolder("Liked songs", "favorites"),
+                            IosMusicFolder("Downloaded", "music-downloads"),
+                            IosMusicFolder("History", "history"),
+                        ),
+                    ) { open(it) }
+                }
+                if (visibleFolders.isEmpty() && visibleTracks.isEmpty()) item(key = "music-library-empty") {
+                    Text("Nothing matches these filters yet.", Modifier.padding(16.dp), color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+            if (page == null) homeRowOrder.forEach { row ->
+                when (row) {
+                    "jump" -> if (showJumpBackIn && recent.isNotEmpty()) item(key = "music-home-jump-back") {
+                        IosMusicTrackShelf("Jump back in", recent.take(1)) { index -> playTrack(recent, index) }
+                    }
+                    "quick" -> if (showQuickPicks && quickPickTracks.isNotEmpty()) item(key = "music-home-quick-picks") {
+                        IosMusicTrackShelf("Quick picks", quickPickTracks.take(12)) { index -> playTrack(quickPickTracks, index) }
+                    }
+                    "made" -> if (showMadeForYou && selectedYoutubeAccount != null) item(key = "music-home-made-for-you") {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text("Made for you", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                                if (youtubeHomeLoading) CircularProgressIndicator(Modifier.size(18.dp))
+                                TextButton(onClick = { accountRevision++ }) { Text("Refresh") }
+                            }
+                            youtubeHomeError?.let { Text(it, color = MaterialTheme.colorScheme.error) }
+                            personalizedMusicShelves.forEach { shelf ->
+                                IosMusicTrackShelf(shelf.title, shelf.tracks.take(16)) { index -> playTrack(shelf.tracks, index) }
+                            }
+                            if (!youtubeHomeLoading && personalizedMusicShelves.isEmpty() && youtubeHomeError == null) {
+                                Text("YouTube Music has no recommendations yet.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                    "recents" -> if (showRecentsOnHome && recent.isNotEmpty()) item(key = "music-home-recents") {
+                        IosMusicTrackShelf("Recently played", recent.take(16)) { index -> playTrack(recent, index) }
+                    }
+                    "playlists" -> if (showPlaylistsOnHome && collections.isNotEmpty()) item(key = "music-home-playlists") {
+                        IosMusicFolderShelf("Your playlists", collections.keys.sorted().map { IosMusicFolder(it, "collection", it) }) { open(it) }
+                    }
+                    "service" -> if (showServiceOnHome && selectedYoutubeAccount != null) item(key = "music-home-service") {
+                        Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                            Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                                Text("YouTube Music", Modifier.weight(1f), style = MaterialTheme.typography.titleMedium)
+                                if (youtubeHomeLoading) CircularProgressIndicator(Modifier.size(18.dp))
+                                TextButton(onClick = { accountRevision++ }) { Text("Refresh") }
+                            }
+                            serviceMusicShelves.forEach { shelf ->
+                                IosMusicTrackShelf(shelf.title, shelf.tracks.take(16)) { index -> playTrack(shelf.tracks, index) }
+                            }
+                            if (!youtubeHomeLoading && serviceMusicShelves.isEmpty() && youtubeHomeError == null) {
+                                Text("The service did not return more shelves.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                            }
+                        }
+                    }
+                }
+            }
+            if (page?.kind == "library" && libraryGrid && libraryKind != "songs") {
+                visibleFolders.chunked(2).forEachIndexed { rowIndex, folderRow ->
+                    item(key = "music-library-grid:$rowIndex") {
+                        Row(Modifier.fillMaxWidth().padding(horizontal = 8.dp), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                            folderRow.forEach { folder ->
+                                Surface(
+                                    modifier = Modifier.weight(1f).clickable { open(folder) },
+                                    shape = RoundedCornerShape(12.dp),
+                                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                                ) {
+                                    Column(Modifier.heightIn(min = 88.dp).padding(12.dp), verticalArrangement = Arrangement.Bottom) {
+                                        Text(folder.title, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                                        Text(
+                                            when (folder.kind) {
+                                                "library-album" -> "Album"
+                                                "library-artist" -> "Artist"
+                                                else -> "Playlist"
+                                            },
+                                            style = MaterialTheme.typography.bodySmall,
+                                            color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        )
+                                    }
+                                }
+                            }
+                            if (folderRow.size == 1) Spacer(Modifier.weight(1f))
+                        }
+                    }
+                }
+            } else items(visibleFolders, key = { "folder:${it.kind}:${it.id}:${it.title}" }) { folder ->
                 Row(Modifier.fillMaxWidth().clickable { open(folder) }.padding(horizontal = 12.dp, vertical = 10.dp), verticalAlignment = Alignment.CenterVertically) {
                     Text(folder.title, modifier = Modifier.weight(1f))
                     Text("›")
@@ -3000,6 +3564,10 @@ private fun IosMusicPage(profile: Int) {
             busy = false
             listing = IosMusicListing()
             remoteLikedIds = emptySet()
+            remoteLikedTracks = emptyList()
+            youtubeHomeShelves = emptyList()
+            youtubeHomeError = null
+            libraryTracks = emptyList()
             youtubePlaylists = emptyList()
             youtubeResults = emptyList()
             if (route.lastOrNull()?.kind?.startsWith("youtube-") == true) {
@@ -3017,6 +3585,80 @@ private fun IosMusicPage(profile: Int) {
             IosMediaOptionsContent(videos = false, profile = profile, includeMusicSwitches = true)
         },
         confirmButton = { TextButton(onClick = { showMusicSettings = false }) { Text(stringResource(Res.string.touch_youtube_subs_done)) } },
+    )
+
+    if (showEditHome) AlertDialog(
+        onDismissRequest = { showEditHome = false },
+        title = { Text("Edit Music Home") },
+        text = {
+            Column(
+                Modifier.fillMaxWidth().heightIn(max = 420.dp).verticalScroll(rememberScrollState()),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
+                homeRowOrder.forEachIndexed { index, row ->
+                    val label = when (row) {
+                        "jump" -> "Jump back in"
+                        "quick" -> "Quick picks"
+                        "made" -> "Made for you"
+                        "recents" -> "Recently played"
+                        "playlists" -> "Your playlists"
+                        else -> "YouTube Music shelves"
+                    }
+                    val enabled = when (row) {
+                        "jump" -> showJumpBackIn
+                        "quick" -> showQuickPicks
+                        "made" -> showMadeForYou
+                        "recents" -> showRecentsOnHome
+                        "playlists" -> showPlaylistsOnHome
+                        else -> showServiceOnHome
+                    }
+                    Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
+                        Column(Modifier.weight(1f)) {
+                            Text(label)
+                            Row {
+                                TextButton(
+                                    enabled = index > 0,
+                                    onClick = {
+                                        val order = homeRowOrder.toMutableList()
+                                        val item = order.removeAt(index)
+                                        order.add(index - 1, item)
+                                        homeRowOrder = order
+                                        IosMediaStorage.writeStringPreference(profile, "music", "home_order", order.joinToString(","))
+                                    },
+                                ) { Text("↑") }
+                                TextButton(
+                                    enabled = index < homeRowOrder.lastIndex,
+                                    onClick = {
+                                        val order = homeRowOrder.toMutableList()
+                                        val item = order.removeAt(index)
+                                        order.add(index + 1, item)
+                                        homeRowOrder = order
+                                        IosMediaStorage.writeStringPreference(profile, "music", "home_order", order.joinToString(","))
+                                    },
+                                ) { Text("↓") }
+                            }
+                        }
+                        Switch(
+                            checked = enabled,
+                            enabled = row !in setOf("made", "service") || selectedYoutubeAccount != null,
+                            onCheckedChange = { value ->
+                                when (row) {
+                                    "jump" -> { showJumpBackIn = value; IosMediaStorage.writeBoolPreference(profile, "music", "home_jump_back", value) }
+                                    "quick" -> { showQuickPicks = value; IosMediaStorage.writeBoolPreference(profile, "music", "home_quick_picks", value) }
+                                    "made" -> { showMadeForYou = value; IosMediaStorage.writeBoolPreference(profile, "music", "home_made_for_you", value) }
+                                    "recents" -> { showRecentsOnHome = value; IosMediaStorage.writeBoolPreference(profile, "music", "home_recents", value) }
+                                    "playlists" -> { showPlaylistsOnHome = value; IosMediaStorage.writeBoolPreference(profile, "music", "home_playlists", value) }
+                                    else -> { showServiceOnHome = value; IosMediaStorage.writeBoolPreference(profile, "music", "home_service", value) }
+                                }
+                            },
+                        )
+                    }
+                }
+                if (selectedYoutubeAccount == null) Text("Sign in to YouTube Music to show its recommendation shelves.", style = MaterialTheme.typography.bodySmall)
+                Text("Rows appear when local music or the signed-in service has matching content.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            }
+        },
+        confirmButton = { TextButton(onClick = { showEditHome = false }) { Text("Done") } },
     )
 
     if (showNowPlaying && current != null) {
@@ -3105,6 +3747,63 @@ private fun IosMusicPage(profile: Int) {
                 serverDialog = null
             }) { Text("Disconnect") } },
         )
+    }
+}
+
+@Composable
+private fun IosMusicTrackShelf(
+    title: String,
+    tracks: List<IosMusicTrack>,
+    onTrackClick: (Int) -> Unit,
+) {
+    if (tracks.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            itemsIndexed(tracks, key = { index, track -> "${track.id}:$index" }) { index, track ->
+                Column(
+                    Modifier.width(144.dp).clickable { onTrackClick(index) },
+                    verticalArrangement = Arrangement.spacedBy(4.dp),
+                ) {
+                    if (track.thumbnailUrl.isNotBlank()) AsyncImage(
+                        model = track.thumbnailUrl,
+                        contentDescription = null,
+                        contentScale = ContentScale.Crop,
+                        modifier = Modifier.fillMaxWidth().height(108.dp).clip(RoundedCornerShape(10.dp)),
+                    ) else Surface(
+                        modifier = Modifier.fillMaxWidth().height(108.dp),
+                        shape = RoundedCornerShape(10.dp),
+                        color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    ) {}
+                    Text(track.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
+                    Text(track.artist, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IosMusicFolderShelf(
+    title: String,
+    folders: List<IosMusicFolder>,
+    onFolderClick: (IosMusicFolder) -> Unit,
+) {
+    if (folders.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title, style = MaterialTheme.typography.titleMedium)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            items(folders, key = { "${it.kind}:${it.id}" }) { folder ->
+                Surface(
+                    modifier = Modifier.width(168.dp).clickable { onFolderClick(folder) },
+                    shape = RoundedCornerShape(12.dp),
+                    color = MaterialTheme.colorScheme.surfaceContainerHigh,
+                    tonalElevation = 1.dp,
+                ) {
+                    Text(folder.title, Modifier.padding(horizontal = 14.dp, vertical = 18.dp), maxLines = 2, overflow = TextOverflow.Ellipsis)
+                }
+            }
+        }
     }
 }
 

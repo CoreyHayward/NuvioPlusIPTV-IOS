@@ -84,9 +84,10 @@ and compared with the current iOS candidate. Since the prior audit point
   counterpart.
 - `cba13cfa4c37dacc16c49442066bf5e9e16d584e` only clears test notes.
 
-The earlier upstream changes `c50a91e98`, `589b1333a`, `9c6477841`, `a5784243e`, and `b7912a480`
-are also checked against this iOS tree. They expose the remaining product differences listed below;
-the current iOS build is not feature-identical to Android dev.
+The upstream `dev` tip was rechecked at `cba13cfa4c37dacc16c49442066bf5e9e16d584e`. The earlier
+changes `c50a91e98`, `589b1333a`, `9c6477841`, `a5784243e`, and `b7912a480` have now been ported
+where iOS has an equivalent capability. The port keeps platform-specific storage, navigation, and
+player integrations; it does not make the iOS build feature-identical to Android.
 
 ## Navigation and NuTube
 
@@ -163,12 +164,12 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - The Music Info panel reports audio codec, sample rate, and channel count when MPV provides them.
   iOS does not expose the Android equalizer, device output rate, bit-perfect status, or hardware
   decoder identity through this player bridge.
-- The Android Music settings also expose stream/download quality, Wi-Fi-only downloads, skip
-  silence, fade, equalizer, add-on providers, and Last.fm. iOS now downloads YouTube Music audio
-  when the resolver returns a direct M4A stream; WebM-only tracks, Navidrome/WebDAV remote-track
-  downloads, and the Wi-Fi-only toggle are not supported. The iOS source/player stack also has no
-  silence-skip/fade/equalizer DSP, add-on manifest runtime, or Last.fm account/scrobble client.
-  Settings only show controls that work on iOS.
+- Android Music settings also expose stream/download quality, Wi-Fi-only downloads, skip silence,
+  fade, equalizer, add-on providers, and Last.fm. iOS now has a Wi-Fi-only downloads setting and
+  applies it to foreground and background URLSession transfers. YouTube Music download support is
+  limited to direct M4A; WebM-only tracks and Navidrome/WebDAV remote-track downloads are not
+  supported. The iOS source/player stack has no silence-skip/fade/equalizer DSP, add-on manifest
+  runtime, or Last.fm account/scrobble client. Settings only show controls that work on iOS.
 - Music video playback uses the iOS MPV YouTube resolver and pauses the audio stream while video
   plays. There is no separate Android-style Media3 video session or native picture-in-picture
   implementation in this port.
@@ -243,33 +244,47 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 
 ## Remaining differences from upstream Mobile `dev`
 
-- This candidate intentionally omits Home shortcut cards for NuTube and Music. Upstream commit
-  `589b1333a` adds a NuTube content row to Android Home; the iOS shortcut cards were removed at the
-  user's request. NuTube and Music remain discoverable through configurable native tabs and existing
-  Settings/Live TV entry points.
-- Upstream `589b1333a` adds Music Home rows such as Jump back in and Made for you, an Edit Home
-  control, and a mini-player above Android's menu bar on every page. iOS currently opens a Music
-  source browser with provider lists and search; its compact controls are inside Music and its
-  full-screen Now Playing view is app-hosted. It does not yet show those recommendation rows or a
-  cross-page mini-player.
-- Upstream `c50a91e98` redesigns Music Library as a filtered, sortable list/grid with pinned Liked
-  songs, Downloaded, and History entries, and adds save/follow actions on album and artist pages.
-  iOS has profile-scoped Favorites, History, downloaded songs, local playlists, and album browsing,
-  but keeps them as source folders; it does not have the same unified filters/grid or artist follow.
-- Upstream `9c6477841` lets NuTube playback shrink into a bar while browsing. iOS supports inline and
-  full-screen playback, Shorts swiping, and autoplay, but does not yet collapse the player into a
-  browsing mini-player.
-- Upstream `a5784243e` adds Wi-Fi-only rules for every download and download controls from album
-  pages. iOS routes supported NuTube and YouTube Music downloads through the shared queue, but does
-  not enforce a Wi-Fi-only policy. It can queue YouTube Music M4A collections; WebDAV and Navidrome
-  remote-track downloads remain unsupported.
-- Upstream `b7912a480` presents downloaded music, this device's music, and server music in one Local
-  tab. iOS has those capabilities in separate source folders and uses the app's shared Downloads
-  page for completed files. The platform-specific storage and background download paths differ.
+- The Android Home NuTube content row and the old iOS Home shortcut cards are intentionally absent.
+  The user asked to remove the Home shortcuts. NuTube and Music are discoverable as optional,
+  reorderable native tabs; iOS puts overflow after five items in More and keeps Profile/Settings
+  separate.
+- The iOS Music Home now has Jump back in, Quick picks, Made for you, Recently played, Your
+  playlists, and YouTube Music shelves, with profile-scoped hide/reorder controls. Android's
+  additional curated rows (Because, New releases, and Music videos) are grouped into provider
+  shelves on iOS when the service returns matching items; iOS does not implement Android's curator
+  ranking service or its exact row taxonomy.
+- YouTube Music search on iOS is song-focused and combines local, Navidrome, and YouTube Music
+  tracks. Android's separate album/artist and curator discovery surfaces are not represented as
+  equivalent result types in the iOS search flow; Navidrome albums and locally derived album/artist
+  pages are available separately.
+- Music Library has All/Playlists/Songs/Albums/Artists filters, source filters, pinned Liked songs,
+  Downloaded and History entries, sort/grid controls, album save and artist follow. “Recently
+  added” uses the current provider/list order because iOS does not persist a uniform added timestamp
+  for provider tracks.
+- Music Local combines imported Files tracks, completed and active downloads, playlists, and
+  connected servers. iOS cannot enumerate the Apple Music system library through this KMP surface;
+  “On this device” means files the user imports through Files.
+- The app-wide Music mini-player and collapsible NuTube player are implemented with the existing iOS
+  Compose/MPV host. Android Media3 notification/session integration, decoder selection, seek
+  storyboard previews, HDR diagnostics, and native picture-in-picture have no equivalent in the
+  current iOS player bridge.
+- NuTube and Music downloads share the iOS Downloads repository. The Wi-Fi-only policy is available
+  in Settings › Downloads and media settings; iOS applies it to URLSession requests. Video downloads
+  remain limited to direct progressive MP4 formats, and Music downloads to direct M4A. iOS cannot
+  convert HLS video or download remote Navidrome/WebDAV tracks through the current pipeline. Large
+  playlists must stay open while their item URLs are resolved and queued, though already-queued
+  file transfers can continue through background URLSession.
+- Android Music's Google Drive backup, Last.fm account/scrobbling, and LAN Party server are not
+  ported. The iOS provider set is YouTube Music, Navidrome, WebDAV, imported Files audio, and direct
+  HTTPS audio. Android's add-on source preference and its app-hosted services have no iOS counterpart
+  in this port.
 - Navigation intentionally differs: the user selected customizable root tabs, iOS More after five
   visible items, and a separate Profile/Settings control. This preserves the approved iOS navigation
   design rather than Android's phone menu behavior.
-- The current subscription-feed fix ports the Android response fallback and channel-tab source, but a
-  successful Debug build cannot confirm a signed-in YouTube feed without an authenticated run. The
-  UI now reports unsupported response layouts and separates request/parser failures from an empty
-  subscriptions feed.
+- The Subscriptions request uses the pinned Android TV browse context and `FEsubscriptions` query,
+  including the selected profile's bearer token, data-sync identity, and page id. Parsing walks every
+  TV secondary-navigation section, prefers the selected subscriptions tab, handles both root and
+  nested TV surface grids/lists, and falls back to scanning that selected tab for video renderers.
+  Unsupported non-empty feed layouts and network failures are shown as errors; an empty response
+  identifies the profile and offers refresh/profile switching. No authenticated iOS run has verified
+  the signed-in feed yet, so a successful build alone is not evidence that the feed works.

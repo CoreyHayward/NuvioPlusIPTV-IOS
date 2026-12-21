@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Extension
@@ -278,6 +279,11 @@ internal enum class SettingsPage(
         category = SettingsCategory.Watch,
         parentPage = Root,
     ),
+    Downloads(
+        titleRes = Res.string.compose_settings_root_downloads_title,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
     PhoneMenu(
         titleRes = Res.string.phone_menu_title,
         category = SettingsCategory.Look,
@@ -344,5 +350,6 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.LiveTv -> Icons.Default.LiveTv
         SettingsPage.NuTube -> Icons.Default.OndemandVideo
         SettingsPage.Music -> Icons.Default.MusicNote
+        SettingsPage.Downloads -> Icons.Default.Download
         SettingsPage.PhoneMenu -> Icons.Default.Edit
     }
