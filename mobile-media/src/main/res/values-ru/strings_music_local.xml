@@ -25,6 +25,7 @@
     <string name="music_dl_move_to">Переместить в…</string>
     <string name="music_dl_moving">Перемещение файлов…</string>
     <string name="music_dl_remove_q">Удалить %1$s?</string>
+    <string name="music_dl_remove_shared">Удалить %2$s и загрузки (%1$d)? Песни из других скачанных подборок останутся.</string>
     <string name="music_dl_remove_album">Удаляет скачанные песни (%1$d) из %2$s.</string>
     <string name="music_dl_save_songs_to">Сохранять песни в</string>
     <string name="music_dl_save_hint">Куда попадают скачанные песни. Уже скачанные остаются на месте.</string>

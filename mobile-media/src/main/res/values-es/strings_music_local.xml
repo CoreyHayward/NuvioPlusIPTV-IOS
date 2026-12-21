@@ -25,6 +25,7 @@
     <string name="music_dl_move_to">Mover a…</string>
     <string name="music_dl_moving">Moviendo archivos…</string>
     <string name="music_dl_remove_q">¿Quitar %1$s?</string>
+    <string name="music_dl_remove_shared">¿Quitar %2$s y %1$d descargas? Las canciones de otras colecciones descargadas se conservan.</string>
     <string name="music_dl_remove_album">Quita las %1$d canciones descargadas de %2$s.</string>
     <string name="music_dl_save_songs_to">Guardar canciones en</string>
     <string name="music_dl_save_hint">Dónde se guardan las canciones descargadas. Las ya descargadas se quedan donde están.</string>

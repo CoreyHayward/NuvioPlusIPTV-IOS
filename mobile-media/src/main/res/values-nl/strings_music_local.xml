@@ -25,6 +25,7 @@
     <string name="music_dl_move_to">Verplaatsen naar…</string>
     <string name="music_dl_moving">Bestanden verplaatsen…</string>
     <string name="music_dl_remove_q">%1$s verwijderen?</string>
+    <string name="music_dl_remove_shared">%2$s en %1$d downloads verwijderen? Nummers in andere gedownloade verzamelingen blijven staan.</string>
     <string name="music_dl_remove_album">Verwijdert de %1$d gedownloade nummers van %2$s.</string>
     <string name="music_dl_save_songs_to">Nummers opslaan in</string>
     <string name="music_dl_save_hint">Waar gedownloade nummers heen gaan. Al gedownloade nummers blijven waar ze zijn.</string>

@@ -25,6 +25,7 @@
     <string name="music_dl_move_to">Sposta in…</string>
     <string name="music_dl_moving">Spostamento file…</string>
     <string name="music_dl_remove_q">Rimuovere %1$s?</string>
+    <string name="music_dl_remove_shared">Rimuovere %2$s e %1$d download? I brani presenti in altre raccolte scaricate restano.</string>
     <string name="music_dl_remove_album">Rimuove i %1$d brani scaricati di %2$s.</string>
     <string name="music_dl_save_songs_to">Salva i brani in</string>
     <string name="music_dl_save_hint">Dove vanno i brani scaricati. Quelli già scaricati restano dove sono.</string>

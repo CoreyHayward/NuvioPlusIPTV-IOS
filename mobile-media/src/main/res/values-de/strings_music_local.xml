@@ -25,6 +25,7 @@
     <string name="music_dl_move_to">Verschieben nach…</string>
     <string name="music_dl_moving">Dateien werden verschoben…</string>
     <string name="music_dl_remove_q">%1$s entfernen?</string>
+    <string name="music_dl_remove_shared">%2$s und %1$d Downloads entfernen? Songs in anderen heruntergeladenen Sammlungen bleiben erhalten.</string>
     <string name="music_dl_remove_album">Entfernt die %1$d heruntergeladenen Songs von %2$s.</string>
     <string name="music_dl_save_songs_to">Songs speichern unter</string>
     <string name="music_dl_save_hint">Wohin heruntergeladene Songs gehen. Bereits heruntergeladene bleiben, wo sie sind.</string>

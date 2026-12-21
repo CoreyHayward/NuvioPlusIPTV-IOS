@@ -25,6 +25,7 @@
     <string name="music_dl_move_to">نقل إلى…</string>
     <string name="music_dl_moving">جارٍ نقل الملفات…</string>
     <string name="music_dl_remove_q">إزالة %1$s؟</string>
+    <string name="music_dl_remove_shared">إزالة %2$s و%1$d من التنزيلات؟ ستبقى الأغاني الموجودة في مجموعات منزّلة أخرى.</string>
     <string name="music_dl_remove_album">يزيل %1$d من الأغاني المنزّلة من %2$s.</string>
     <string name="music_dl_save_songs_to">حفظ الأغاني في</string>
     <string name="music_dl_save_hint">مكان حفظ الأغاني المنزّلة. تبقى الأغاني المنزّلة سابقًا في مكانها.</string>

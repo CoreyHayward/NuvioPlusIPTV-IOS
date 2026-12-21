@@ -25,6 +25,7 @@
     <string name="music_dl_move_to">Déplacer vers…</string>
     <string name="music_dl_moving">Déplacement des fichiers…</string>
     <string name="music_dl_remove_q">Supprimer %1$s ?</string>
+    <string name="music_dl_remove_shared">Supprimer %2$s et %1$d téléchargements ? Les titres présents dans d’autres collections téléchargées sont conservés.</string>
     <string name="music_dl_remove_album">Supprime les %1$d titres téléchargés de %2$s.</string>
     <string name="music_dl_save_songs_to">Enregistrer les titres dans</string>
     <string name="music_dl_save_hint">Où vont les titres téléchargés. Ceux déjà téléchargés restent où ils sont.</string>

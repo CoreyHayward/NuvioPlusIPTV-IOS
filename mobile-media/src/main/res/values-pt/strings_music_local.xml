@@ -25,6 +25,7 @@
     <string name="music_dl_move_to">Mover para…</string>
     <string name="music_dl_moving">A mover ficheiros…</string>
     <string name="music_dl_remove_q">Remover %1$s?</string>
+    <string name="music_dl_remove_shared">Remover %2$s e %1$d transferências? As músicas de outras coleções transferidas ficam.</string>
     <string name="music_dl_remove_album">Remove as %1$d músicas transferidas de %2$s.</string>
     <string name="music_dl_save_songs_to">Guardar músicas em</string>
     <string name="music_dl_save_hint">Para onde vão as músicas transferidas. As já transferidas ficam onde estão.</string>
