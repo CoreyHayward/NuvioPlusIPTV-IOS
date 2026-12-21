@@ -13,11 +13,11 @@ on:
         default: dev
         type: string
       notes:
-        description: "What changed (blank = TEST_NOTES.md, or the last commit's title if that's empty)"
+        description: "What changed (blank = PRIVATE_TEST_NOTES.md, or the last commit's title if that's empty)"
         required: false
         type: string
 
-# Write lets the build take the lines it used out of TEST_NOTES.md.
+# Write lets the build take the lines it used out of PRIVATE_TEST_NOTES.md.
 permissions:
   contents: write
 
