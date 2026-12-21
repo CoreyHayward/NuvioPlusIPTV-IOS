@@ -14,6 +14,7 @@ import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalClipboardManager
@@ -41,7 +42,6 @@ import kotlinx.cinterop.memScoped
 import kotlinx.cinterop.ptr
 import kotlinx.cinterop.pointed
 import kotlinx.cinterop.reinterpret
-import kotlinx.cinterop.toKString
 import kotlinx.cinterop.value
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
@@ -72,7 +72,6 @@ import platform.darwin.ifaddrs
 import platform.posix.AF_INET
 import platform.posix.IFF_LOOPBACK
 import platform.posix.IFF_UP
-import platform.posix.inet_ntoa
 import platform.posix.sockaddr_in
 
 internal data class IosMusicPartyRequest(
@@ -350,7 +349,7 @@ internal object IosMusicPartyManager {
             .filter { it.uri.startsWith("youtube:") && it.partyVideoId().isNotBlank() }
             .distinctBy { it.partyVideoId() }
             .take(24)
-        gate.withLock {
+        return gate.withLock {
             found.forEach { track ->
                 foundSongs[track.partyVideoId()] = track
                 if (foundSongs.size > 300) foundSongs.remove(foundSongs.keys.first())
@@ -516,8 +515,14 @@ private fun currentIosPartyIpv4(): String? = memScoped {
                 socketAddress != null &&
                 socketAddress.pointed.sa_family.toInt() == AF_INET
             ) {
-                val ipv4 = socketAddress.reinterpret<sockaddr_in>().pointed.sin_addr
-                result = inet_ntoa(ipv4)?.toKString()?.takeIf { it.isNotBlank() && !it.startsWith("127.") }
+                val addressBits = socketAddress.reinterpret<sockaddr_in>().pointed.sin_addr.s_addr
+                    .toULong() and 0xffff_ffffuL
+                // iOS device and simulator targets use little-endian ARM64, so the four network-order
+                // address bytes are read from the low byte first in the in_addr integer.
+                val ipv4 = (0..3).joinToString(".") { byteIndex ->
+                    ((addressBits shr (byteIndex * 8)) and 0xffuL).toString()
+                }
+                result = ipv4.takeIf { it.isNotBlank() && !it.startsWith("127.") }
             }
             item = address.ifa_next ?: break
         }

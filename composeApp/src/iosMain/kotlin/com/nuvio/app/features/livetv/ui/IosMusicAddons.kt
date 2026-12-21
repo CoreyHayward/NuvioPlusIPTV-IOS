@@ -9,6 +9,8 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.URLBuilder
 import io.ktor.http.Url
+import io.ktor.http.encodedPath
+import io.ktor.http.parseQueryString
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.coroutineScope
@@ -102,7 +104,14 @@ internal class IosMusicAddons(private val profile: Int) {
             // A few compatible servers implement the original two endpoint protocol without a manifest.
             try {
                 get(endpoint(base, listOf("search"), mapOf("q" to "test")))
-                IosMusicAddonManifest(base.substringAfter("://").substringBefore('/'), emptyList(), emptyMap(), false)
+                IosMusicAddonManifest(
+                    name = base.substringAfter("://").substringBefore('/'),
+                    resources = emptyList(),
+                    defaults = emptyMap(),
+                    requiresLossless = false,
+                    requiresBitChordAuth = false,
+                    qualities = emptyList(),
+                )
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (_: Exception) {
@@ -407,10 +416,13 @@ internal class IosMusicAddons(private val profile: Int) {
             val baseUrl = Url(base)
             val builder = URLBuilder(base)
             val value = raw.trim()
+            require('#' !in value) { "Music add-on stream URL contains a fragment." }
             val pathAndQuery = value.split('?', limit = 2)
             val rawPath = pathAndQuery[0]
             builder.encodedPath = if (rawPath.startsWith('/')) rawPath else baseUrl.encodedPath.trimEnd('/') + "/" + rawPath
-            builder.encodedQuery = pathAndQuery.getOrNull(1).orEmpty()
+            parseQueryString(pathAndQuery.getOrNull(1).orEmpty()).forEach { name, values ->
+                values.forEach { value -> builder.parameters.append(name, value) }
+            }
             builder.buildString()
         }.getOrNull() ?: return null
         val url = runCatching { Url(candidate) }.getOrNull() ?: return null

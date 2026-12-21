@@ -92,6 +92,15 @@ data class DownloadItem(
         } else {
             "${parentMetaId.trim()}|movie"
         }
+
+    /** Relative iOS downloads path for a named offline Music collection. */
+    val musicRelativePath: String
+        get() {
+            val directory = musicCollectionDirectory?.takeIf { contentType.equals("music", ignoreCase = true) }
+                ?.let(::safeMusicCollectionDirectory)
+                ?: return fileName
+            return "Music/$directory/$fileName"
+        }
 }
 
 data class DownloadsUiState(
@@ -131,13 +140,6 @@ enum class DownloadEnqueueResult {
         }
     }
 
-    val musicRelativePath: String
-        get() {
-            val directory = musicCollectionDirectory?.takeIf { contentType.equals("music", ignoreCase = true) }
-                ?.let(::safeMusicCollectionDirectory)
-                ?: return fileName
-            return "Music/$directory/$fileName"
-        }
 }
 
 private fun safeMusicCollectionDirectory(raw: String): String {

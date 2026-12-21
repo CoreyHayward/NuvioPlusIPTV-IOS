@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
@@ -34,6 +35,8 @@ import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
+import androidx.compose.material.icons.rounded.Pause
+import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -61,6 +64,7 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
@@ -117,6 +121,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
+import kotlinx.serialization.json.put
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.ios_media_double_tap_seek
 import nuvio.composeapp.generated.resources.ios_media_music_player_note
@@ -1517,7 +1522,7 @@ private fun IosMediaOptionsContent(
 }
 
 @Composable
-private fun IosMediaSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
+internal fun IosMediaSwitchRow(label: String, checked: Boolean, onCheckedChange: (Boolean) -> Unit) {
     Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
         Text(label, modifier = Modifier.weight(1f))
         Switch(checked = checked, onCheckedChange = onCheckedChange)
@@ -2931,7 +2936,7 @@ private fun IosMusicPage(profile: Int) {
         mutableStateOf(cachedAccountLibrary?.playlists.orEmpty())
     }
     var remoteLikedIds by remember(profile, selectedYoutubeAccountId) {
-        mutableStateOf(cachedAccountLibrary?.likedTracks.orEmpty().mapTo(linkedSetOf()) { it.id })
+        mutableStateOf<Set<String>>(cachedAccountLibrary?.likedTracks.orEmpty().mapTo(linkedSetOf()) { it.id })
     }
     var remoteLikedError by remember(profile, selectedYoutubeAccountId) { mutableStateOf<String?>(null) }
     var remotePlaylistError by remember(profile, selectedYoutubeAccountId) { mutableStateOf<String?>(null) }

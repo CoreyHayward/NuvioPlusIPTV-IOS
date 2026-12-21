@@ -180,7 +180,7 @@ internal class IosLastFmScrobbler(private val profile: Int) {
     }
 
     private fun signature(params: Map<String, String>, secret: String): String =
-        iosMd5((params.toSortedMap().entries.joinToString("") { (name, value) -> name + value } + secret).encodeToByteArray())
+        iosMd5((params.entries.sortedBy { it.key }.joinToString("") { (name, value) -> name + value } + secret).encodeToByteArray())
 
     private fun String.formEncode(): String = buildString {
         encodeToByteArray().forEach { byte ->

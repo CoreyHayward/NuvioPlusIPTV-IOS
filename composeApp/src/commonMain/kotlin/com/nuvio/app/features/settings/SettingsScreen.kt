@@ -862,7 +862,9 @@ private fun MobileSettingsScreen(
                 )
                 SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = false)
                 SettingsPage.Music -> musicSettingsContent(isTablet = false)
-                SettingsPage.Downloads -> com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(false)
+                SettingsPage.Downloads -> item {
+                    com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(false)
+                }
                 SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = false)
             }
         }
@@ -1311,7 +1313,9 @@ private fun TabletSettingsScreen(
                     )
                     SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = true)
                     SettingsPage.Music -> musicSettingsContent(isTablet = true)
-                    SettingsPage.Downloads -> com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(true)
+                    SettingsPage.Downloads -> item {
+                        com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(true)
+                    }
                     SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = true)
                 }
             }
