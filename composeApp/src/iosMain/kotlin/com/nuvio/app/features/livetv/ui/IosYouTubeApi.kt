@@ -113,24 +113,42 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
     suspend fun categoryPage(browseId: String): IosYouTubeVideoPage =
         videoPage("browse", buildJsonObject { put("browseId", browseId) }, requireSignIn = false)
 
-    suspend fun channelPage(channelId: String): IosYouTubeVideoPage {
+    suspend fun channelPage(
+        channelId: String,
+        sourceBrowseId: String? = null,
+        sourceBrowseParams: String? = null,
+    ): IosYouTubeVideoPage {
         require(channelId.startsWith("UC") && channelId.length > 2) { "This channel cannot be opened." }
         val candidatePages = mutableListOf<JsonElement>()
         // Match MediaServiceCore's BrowseApiHelper.getChannelVideosQuery(clientTV, channelId).
         // A plain channel browse returns the channel shell; the Videos tab needs its fixed params.
         val videosParams = "EgZ2aWRlb3PyBgQKAjoA"
-        suspend fun tryBrowse(body: JsonObject): JsonElement? = try {
-            request("browse", body, requireSignIn = false)
+        val browseId = sourceBrowseId?.takeIf { it.startsWith("UC") } ?: channelId
+        val requireAccountContext = accounts.selected() != null
+        var videoQuerySucceeded = false
+        var lastVideoQueryFailure: Exception? = null
+        suspend fun tryBrowse(body: JsonObject, videosQuery: Boolean = false): JsonElement? = try {
+            request("browse", body, requireSignIn = requireAccountContext).also {
+                if (videosQuery) videoQuerySucceeded = true
+            }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
-        } catch (_: Exception) {
+        } catch (failure: Exception) {
+            if (videosQuery) lastVideoQueryFailure = failure
             null
         }
 
+        val sourceParams = sourceBrowseParams?.takeIf(String::isNotBlank) ?: videosParams
         tryBrowse(buildJsonObject {
-            put("browseId", channelId)
-            put("params", videosParams)
-        })?.let(candidatePages::add)
+            put("browseId", browseId)
+            put("params", sourceParams)
+        }, videosQuery = true)?.let(candidatePages::add)
+        if (browseId != channelId || sourceParams != videosParams) {
+            tryBrowse(buildJsonObject {
+                put("browseId", channelId)
+                put("params", videosParams)
+            }, videosQuery = true)?.let(candidatePages::add)
+        }
 
         // The channel shell is useful for its display title and any endpoint-specific params, but
         // it is optional: the Videos-tab query above should still work if the shell request fails.
@@ -142,14 +160,17 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
             tryBrowse(buildJsonObject {
                 put("browseId", tabEndpoint.first)
                 tabEndpoint.second.takeIf(String::isNotBlank)?.let { put("params", it) }
-            })?.let(candidatePages::add)
+            }, videosQuery = true)?.let(candidatePages::add)
         }
         // YouTube's stable uploads playlist is UC… -> UU…. InnerTube browse uses playlist ids
         // with a VL prefix; bare UU… can return a successful but empty channel shell.
         if (candidatePages.none { parseVideos(it).isNotEmpty() }) {
             tryBrowse(buildJsonObject {
                 put("browseId", "VL" + "UU" + channelId.removePrefix("UC"))
-            })?.let(candidatePages::add)
+            }, videosQuery = true)?.let(candidatePages::add)
+        }
+        if (!videoQuerySucceeded) {
+            error(lastVideoQueryFailure?.message ?: "YouTube could not load this channel's videos.")
         }
         root?.let(candidatePages::add)
         // A channel's Videos tab can return an empty shell with a continuation token. Prefer a
@@ -483,6 +504,8 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                                     thumbnailUrl = channelRenderer.thumbnailUrl(),
                                     isChannel = true,
                                     channelHandle = channelRenderer.label("channelHandleText").ifBlank { channelRenderer.findChannelHandle() },
+                                    sourceBrowseId = channelRenderer.endpointBrowseId().takeIf(String::isNotBlank),
+                                    sourceBrowseParams = channelRenderer.endpointBrowseParams().takeIf(String::isNotBlank),
                                 )
                             }
                         }
@@ -769,6 +792,8 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                 isChannel = true,
                 channelHandle = tab.label("channelHandleText").ifBlank { tab.findChannelHandle() },
                 hasNew = tab.obj("presentationStyle")?.string("style") == "NEW_CONTENT",
+                sourceBrowseId = id,
+                sourceBrowseParams = tab.endpointBrowseParams().takeIf(String::isNotBlank),
             )
         }
         val distinctCount = channelClips.map { it.channelId }.distinct().size
@@ -846,6 +871,13 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
             ?: obj("navigationEndpoint")?.obj("browseEndpoint")?.string("browseId")
                 ?.takeIf(String::isNotBlank)
             ?: string("browseId")
+
+    private fun JsonObject.endpointBrowseParams(): String =
+        obj("endpoint")?.obj("browseEndpoint")?.string("params")
+            ?.takeIf(String::isNotBlank)
+            ?: obj("navigationEndpoint")?.obj("browseEndpoint")?.string("params")
+                ?.takeIf(String::isNotBlank)
+            .orEmpty()
 
     private fun JsonObject.findText(key: String, depth: Int = 0): String? {
         if (depth > 24) return null

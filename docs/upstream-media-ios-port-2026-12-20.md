@@ -10,7 +10,7 @@ candidate by `d3df1a738` before the final media port. The build therefore includ
 dev baseline as well as the targeted upstream Mobile changes below.
 
 Compared upstream snapshot `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` through upstream `dev`
-`0388b777c856476ad055e784f83bb55e4ce4eefd`, including PR #139 (merged as `5108486f4`) and the
+`9984c8b772078abc2ca633cc0ae1ece5ff7797dc`, including PR #139 (merged as `5108486f4`) and the
 media commits through `a67d9dec8`. The audit and iOS adaptations are:
 
 - `dcc1a9c57` adds real fullscreen NuTube playback and double-tap seeking. The iOS player already
@@ -53,8 +53,10 @@ media commits through `a67d9dec8`. The audit and iOS adaptations are:
   activity markers, filters for All/Videos/Shorts/Live/Unwatched, and adds an all-channel list with
   sorting and unsubscribe management. iOS now reads the Subscriptions page plus the full channel
   list, shows the channel strip and its filters, uses account/local watch progress for Unwatched,
-  and supports A–Z/activity sorting and unsubscribe actions. Selecting a channel opens its uploads
-  directly; iOS does not add another nested channel-detail screen.
+  and supports A–Z/activity sorting and unsubscribe actions. Selecting a channel carries through the
+  original tab browse endpoint and params, using the selected account context for uploads and
+  continuation. Request failures remain visible in the page; iOS does not add another nested
+  channel-detail screen. Runtime verification of the signed-in channel feed is still required.
 - The TV InnerTube request carries the pinned engine's browse context (TV user agent, screen,
   visitor data, locale fields, TV app flags, and safety flags). Subscriptions parsing now follows
   the same response paths as the pinned Android engine: root TV grid, root playlist list, selected
@@ -69,15 +71,15 @@ media commits through `a67d9dec8`. The audit and iOS adaptations are:
   supplied by the upstream media module.
 - `dc13d682` only removes old test-build notes; it contains no application change to port.
 
-The current upstream `dev` tip `0388b777c856476ad055e784f83bb55e4ce4eefd` was fetched read-only
-and compared with the current iOS candidate. It is 57 commits beyond the shared snapshot. Since the
+The current upstream `dev` tip `9984c8b772078abc2ca633cc0ae1ece5ff7797dc` was fetched read-only
+and compared with the current iOS candidate. It is 58 commits beyond the shared snapshot. Since the
 previous audit point `cba13cfa4c37dacc16c49442066bf5e9e16d584e`, the media changes are:
 
 - `28b0e171da3014237f645a39c660e8de2139c236` adds Music collection downloads that follow all
   continuation cursors and show progress. The iOS port resolves audio-only M4A streams, queues
   available tracks through the shared Downloads repository, exposes single-track and collection
-  actions, and plays completed files through the app-hosted Music player. It stops on cancellation
-  or a repeated cursor.
+  actions, reports aggregate progress from the shared Downloads state, and plays completed files
+  through the app-hosted Music player. It stops on cancellation or a repeated cursor.
 - `37adb3a8eff3b7547f914ae1b430d3a361e07106` translates Download all labels; these are ported in
   the iOS Compose resources for the same ten locales.
 - `cb4563524f3293e6b384fcc3c40538ab79d2e3a7` fixes an Android Compose weight scope and has no iOS
@@ -87,7 +89,8 @@ previous audit point `cba13cfa4c37dacc16c49442066bf5e9e16d584e`, the media chang
   metadata.
 - `b87a03dc9` avoids repeated account-library requests and reserves Android's spinner for manual
   refresh. iOS restores the selected account's cached likes/playlists immediately, refreshes the two
-  feeds in parallel with a 10-minute cache window, and reports independent errors for each feed.
+  feeds in parallel with a persisted 10-minute cache window, and reports independent errors for each
+  feed.
 - `a30ad2654` saves named offline Music collections. iOS persists collection names and stable folder
   names, stores files under `Documents/nuvio_downloads/Music/<collection>/`, prunes references when
   files are removed, and opens completed items in the Music player. Android's public Music-folder
@@ -102,15 +105,17 @@ previous audit point `cba13cfa4c37dacc16c49442066bf5e9e16d584e`, the media chang
   diagnostics. iOS retries one 403/410 transfer at a time, excludes each refused client, persists
   the retry state, and reports the final failure in Downloads.
 - `a67d9dec8` opens the account library from saved data and refreshes likes/playlists together. iOS
-  restores profile-and-account-scoped data before network refresh and publishes the first likes page
-  while continuation pages load.
+  restores profile-and-account-scoped data before network refresh, keeps each playlist's browse
+  endpoint/params for opening private playlists, and publishes the first likes page while
+  continuation pages load.
 - `adad82086` adds an Android translation for removing a shared downloaded collection. iOS removes
   downloads individually and prunes each removed item from saved collections, so it has no matching
   multi-download confirmation operation or string.
-- `9532c4a31`, `e05855957`, and `0388b777c` change private-test workflows or test notes only; there
-  are no additional media behavior changes after `a67d9dec8` in the current upstream tip.
+- `9532c4a31`, `e05855957`, `0388b777c`, and `9984c8b77` change private-test workflows, test notes,
+  or README/release notes only; there are no additional media behavior changes after `a67d9dec8` in
+  the current upstream tip.
 
-The upstream `dev` tip was rechecked at `0388b777c856476ad055e784f83bb55e4ce4eefd`. The earlier
+The upstream `dev` tip was rechecked at `9984c8b772078abc2ca633cc0ae1ece5ff7797dc`. The earlier
 changes `c50a91e98`, `589b1333a`, `9c6477841`, `a5784243e`, and `b7912a480` are also ported where iOS
 has an equivalent capability. The port keeps platform-specific storage, navigation, and player
 integrations; the remaining differences are listed below.

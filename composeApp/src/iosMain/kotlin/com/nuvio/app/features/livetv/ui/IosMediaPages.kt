@@ -202,6 +202,8 @@ internal data class IosVideoClip(
     val channelHandle: String = "",
     val hasNew: Boolean = false,
     val percentWatched: Int = 0,
+    val sourceBrowseId: String? = null,
+    val sourceBrowseParams: String? = null,
 ) {
     val watchUrl: String get() = "https://www.youtube.com/watch?v=$id"
 }
@@ -409,7 +411,13 @@ internal object IosMediaStorage {
             val row = item as? JsonObject ?: return@mapNotNull null
             val id = row["id"].stringOrNull()?.takeIf(String::isNotBlank) ?: return@mapNotNull null
             val title = row["title"].stringOrNull()?.takeIf(String::isNotBlank) ?: return@mapNotNull null
-            IosYouTubeMusicPlaylist(id, title)
+            IosYouTubeMusicPlaylist(
+                id = id,
+                title = title,
+                browseId = row["browseId"].stringOrNull(),
+                params = row["params"].stringOrNull(),
+                reloadKey = row["reloadKey"].stringOrNull(),
+            )
         }
         val savedAt = (root["savedAtEpochMs"] as? JsonPrimitive)?.content?.toLongOrNull() ?: return null
         return IosCachedYouTubeMusicLibrary(accountId, liked, playlists, savedAt)
@@ -420,11 +428,12 @@ internal object IosMediaStorage {
         accountId: String,
         likedTracks: List<IosMusicTrack>,
         playlists: List<IosYouTubeMusicPlaylist>,
+        savedAtEpochMs: Long = Clock.System.now().toEpochMilliseconds(),
     ) {
         if (accountId.isBlank()) return
         val root = buildJsonObject {
             put("accountId", accountId)
-            put("savedAtEpochMs", Clock.System.now().toEpochMilliseconds())
+            put("savedAtEpochMs", savedAtEpochMs)
             put("likedTracks", buildJsonArray {
                 likedTracks.distinctBy { it.id }.forEach { track ->
                     add(JsonArray(listOf(
@@ -439,6 +448,9 @@ internal object IosMediaStorage {
                     add(buildJsonObject {
                         put("id", playlist.id)
                         put("title", playlist.title)
+                        playlist.browseId?.let { put("browseId", it) }
+                        playlist.params?.let { put("params", it) }
+                        playlist.reloadKey?.let { put("reloadKey", it) }
                     })
                 }
             })
@@ -1887,7 +1899,19 @@ private fun IosNuTubePage(profile: Int) {
         try {
             when {
                 selectedChannel != null -> {
-                    val page = youtube.channelPage(selectedChannel!!.first)
+                    val channelId = selectedChannel!!.first
+                    // Android opens the channel's TabMediaItem, which retains the original
+                    // browse endpoint and params from the Subscriptions tab. Keep that request
+                    // context on iOS too; guessing from only the UC channel ID can return a
+                    // successful channel shell with no uploads.
+                    val channelSource = (subscriptionData?.topChannels.orEmpty() +
+                        subscriptionData?.channels.orEmpty() + searchResults)
+                        .firstOrNull { it.isChannel && it.channelId == channelId }
+                    val page = youtube.channelPage(
+                        channelId,
+                        channelSource?.sourceBrowseId,
+                        channelSource?.sourceBrowseParams,
+                    )
                     if (requestGeneration == remoteRequestGeneration) {
                         // The TV uploads route occasionally returns an empty channel shell while
                         // the authenticated Subscriptions feed already contains that channel's
@@ -2585,7 +2609,8 @@ private fun IosNuTubePage(profile: Int) {
         if (rows.isEmpty() && !resolving && error == null && !(tab == 6 && showAllSubscriptions) && !hasSubscriptionShorts) {
             val emptyMessage = when {
                 tab == 0 -> "Search for a video to get started."
-                tab == 6 && selectedChannel != null -> "This channel has no videos in this category yet."
+                tab == 6 && selectedChannel != null ->
+                    "YouTube returned no videos for this channel in this category. Tap Refresh to try again or choose another filter."
                 tab == 6 && subscriptionData != null && subscriptionChannels.isEmpty() ->
                     "YouTube returned no subscribed channels or recent videos for this profile. Refresh or switch channel if this looks wrong."
                 tab == 6 && subscriptionChannels.isNotEmpty() ->
@@ -2911,8 +2936,10 @@ private fun IosMusicPage(profile: Int) {
     var remoteLikedError by remember(profile, selectedYoutubeAccountId) { mutableStateOf<String?>(null) }
     var remotePlaylistError by remember(profile, selectedYoutubeAccountId) { mutableStateOf<String?>(null) }
     var accountLibraryLoading by remember(profile, selectedYoutubeAccountId) { mutableStateOf(false) }
-    var accountLibraryLastLoadedAt by remember(profile, selectedYoutubeAccountId) { mutableStateOf(0L) }
-    var lastAccountLibraryRefreshToken by remember(profile, selectedYoutubeAccountId) { mutableIntStateOf(-1) }
+    var accountLibraryLastLoadedAt by remember(profile, selectedYoutubeAccountId) {
+        mutableStateOf(cachedAccountLibrary?.savedAtEpochMs ?: 0L)
+    }
+    var lastAccountLibraryRefreshToken by remember(profile, selectedYoutubeAccountId) { mutableIntStateOf(0) }
     var accountLibraryRefresh by remember(profile) { mutableIntStateOf(0) }
     var youtubeHomeRefresh by remember(profile) { mutableIntStateOf(0) }
     var youtubeHomeLoading by remember(profile) { mutableStateOf(false) }
@@ -3014,6 +3041,45 @@ private fun IosMusicPage(profile: Int) {
             .filter { it.contentType.equals("music", ignoreCase = true) && it.status != DownloadStatus.Completed }
             .sortedByDescending { it.createdAtEpochMs }
     }
+    val savedCollectionDownloadIds = remember(page?.kind, page?.id, offlineCollections) {
+        page?.let { current ->
+            offlineCollections.firstOrNull { it.id == "${current.kind}:${current.id}" }?.videoIds
+        }.orEmpty()
+    }
+    val collectionDownloadIds = remember(savedCollectionDownloadIds, listing.tracks) {
+        (savedCollectionDownloadIds.takeIf { it.isNotEmpty() }
+            ?: listing.tracks.asSequence()
+                .filterNot { it.uri.startsWith("file:") || it.uri.startsWith("download:") }
+                .map(IosMusicTrack::downloadIdentity)
+                .toList())
+            .distinct()
+    }
+    val collectionDownloads = remember(downloadState.items, collectionDownloadIds) {
+        downloadState.items.asSequence()
+            .filter { it.contentType.equals("music", ignoreCase = true) && it.videoId in collectionDownloadIds }
+            .associateBy { it.videoId }
+    }
+    val collectionDownloadTotal = collectionDownloadIds.size
+    val collectionDownloadedCount = collectionDownloadIds.count {
+        collectionDownloads[it]?.status == DownloadStatus.Completed
+    }
+    val collectionFailedCount = collectionDownloadIds.count {
+        collectionDownloads[it]?.status == DownloadStatus.Failed
+    }
+    val collectionPausedCount = collectionDownloadIds.count {
+        collectionDownloads[it]?.status == DownloadStatus.Paused
+    }
+    val collectionDownloadProgress = if (collectionDownloadTotal == 0) 0f else {
+        (collectionDownloadIds.sumOf { id ->
+            val item = collectionDownloads[id] ?: return@sumOf 0.0
+            when (item.status) {
+                DownloadStatus.Completed -> 1.0
+                DownloadStatus.Downloading, DownloadStatus.Paused -> item.progressFraction.toDouble()
+                DownloadStatus.Failed -> 0.0
+            }
+        } / collectionDownloadTotal.toDouble()).toFloat().coerceIn(0f, 1f)
+    }
+    val collectionHasDownloadProgress = collectionDownloads.isNotEmpty()
     val queueForListing = if (page?.kind == "queue") IosMusicPlayback.queue else emptyList()
     val rootQueueCount = if (page == null) IosMusicPlayback.queue.size else null
     val rootDownloadedCount = if (page == null) downloadedMusic.size else null
@@ -3114,6 +3180,7 @@ private fun IosMusicPage(profile: Int) {
         }
         val cached = IosMediaStorage.readYouTubeMusicAccountLibrary(profile, requestAccountId)
         if (cached != null) {
+            accountLibraryLastLoadedAt = cached.savedAtEpochMs
             remoteLikedTracks = cached.likedTracks
             remoteLikedIds = cached.likedTracks.mapTo(linkedSetOf()) { it.id }
             youtubePlaylists = cached.playlists
@@ -3122,8 +3189,9 @@ private fun IosMusicPage(profile: Int) {
             remoteLikedTracks = emptyList()
             youtubePlaylists = emptyList()
         }
+        val libraryAge = Clock.System.now().toEpochMilliseconds() - accountLibraryLastLoadedAt
         if (accountLibraryRefresh == lastAccountLibraryRefreshToken && accountLibraryLastLoadedAt > 0L &&
-            Clock.System.now().toEpochMilliseconds() - accountLibraryLastLoadedAt < 10 * 60_000L
+            libraryAge in 0 until 10 * 60_000L
         ) {
             accountLibraryLoading = false
             return@LaunchedEffect
@@ -3179,6 +3247,11 @@ private fun IosMusicPage(profile: Int) {
                     accountId = requestAccountId,
                     likedTracks = latestLiked ?: remoteLikedTracks,
                     playlists = latestPlaylists ?: youtubePlaylists,
+                    savedAtEpochMs = if (latestLiked != null && latestPlaylists != null) {
+                        Clock.System.now().toEpochMilliseconds()
+                    } else {
+                        cached?.savedAtEpochMs ?: 0L
+                    },
                 )
             }
             if (latestLiked != null && latestPlaylists != null) {
@@ -3282,7 +3355,7 @@ private fun IosMusicPage(profile: Int) {
                         sources.playlists().map { IosMusicFolder(it.title, "playlist", it.id) }
                     }
                     if (accountStore.selected() != null) playlistFolders += youtubePlaylists.map {
-                        IosMusicFolder(it.title, "youtube-playlist", it.id)
+                        IosMusicFolder(it.title, "youtube-playlist", it.id, it.browseId, it.params)
                     }
                     IosMusicListing(
                         folders = (playlistFolders + albumFolders + artistFolders +
@@ -3317,7 +3390,7 @@ private fun IosMusicPage(profile: Int) {
                     offlineCollectionsForListing.forEach { add(IosMusicFolder(it.title, "offline-collection", it.id)) }
                     if (sources.hasNavidrome) sources.playlists().forEach { add(IosMusicFolder(it.title, "playlist", it.id)) }
                     if (accountStore.selected() != null) youtubePlaylists.forEach {
-                        add(IosMusicFolder(it.title, "youtube-playlist", it.id))
+                        add(IosMusicFolder(it.title, "youtube-playlist", it.id, it.browseId, it.params))
                     }
                 })
                 "favorites" -> {
@@ -3342,10 +3415,14 @@ private fun IosMusicPage(profile: Int) {
                 "youtube-home" -> IosMusicListing(tracks = youtubeMusic.home())
                 "youtube-liked", "youtube-library-songs" -> IosMusicListing(tracks = remoteLikedTracks)
                 "youtube-playlists" -> {
-                    IosMusicListing(folders = youtubePlaylists.map { IosMusicFolder(it.title, "youtube-playlist", it.id) })
+                    IosMusicListing(folders = youtubePlaylists.map {
+                        IosMusicFolder(it.title, "youtube-playlist", it.id, it.browseId, it.params)
+                    })
                 }
                 "youtube-history" -> IosMusicListing(tracks = youtubeMusic.history())
-                "youtube-playlist" -> IosMusicListing(tracks = youtubeMusic.playlistTracks(page.id))
+                "youtube-playlist" -> IosMusicListing(
+                    tracks = youtubeMusic.playlistTracks(page.id, page.browseId, page.browseParams),
+                )
                 "youtube-album" -> IosMusicListing(tracks = youtubeMusic.albumTracks(page.id))
                 "youtube-artist" -> IosMusicListing(tracks = youtubeMusic.artistTracks(page.id))
                 "collection" -> IosMusicListing(tracks = collections[page.id].orEmpty())
@@ -3454,7 +3531,11 @@ private fun IosMusicPage(profile: Int) {
                 val rows = when (collectionPage?.kind) {
                     "playlist" -> sources.playlistTracks(collectionPage.id)
                     "album" -> sources.albumTracks(collectionPage.id)
-                    "youtube-playlist" -> youtubeMusic.playlistTracksForDownload(collectionPage.id)
+                    "youtube-playlist" -> youtubeMusic.playlistTracksForDownload(
+                        collectionPage.id,
+                        collectionPage.browseId,
+                        collectionPage.browseParams,
+                    )
                     "youtube-album" -> youtubeMusic.albumTracks(collectionPage.id)
                     "youtube-artist" -> youtubeMusic.artistTracks(collectionPage.id)
                     else -> displayRows
@@ -3913,6 +3994,19 @@ private fun IosMusicPage(profile: Int) {
                 color = if (succeeded) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
                 modifier = Modifier.padding(vertical = 4.dp),
             )
+        }
+        if (collectionHasDownloadProgress && collectionDownloadTotal > 0) {
+            LinearProgressIndicator(
+                progress = { collectionDownloadProgress },
+                modifier = Modifier.fillMaxWidth().padding(horizontal = 12.dp),
+            )
+            val progressText = when {
+                collectionDownloadedCount == collectionDownloadTotal -> "Downloaded all $collectionDownloadTotal tracks."
+                collectionFailedCount > 0 -> "$collectionDownloadedCount of $collectionDownloadTotal tracks downloaded · $collectionFailedCount failed. Tap Download all to retry."
+                collectionPausedCount > 0 -> "Paused · ${collectionDownloadedCount} of $collectionDownloadTotal tracks downloaded."
+                else -> "Downloading ${(collectionDownloadProgress * 100).toInt()}% · $collectionDownloadedCount of $collectionDownloadTotal tracks complete."
+            }
+            Text(progressText, style = MaterialTheme.typography.bodySmall, modifier = Modifier.padding(horizontal = 12.dp, vertical = 4.dp))
         }
         if (page != null && listing.tracks.isNotEmpty()) {
             OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Filter tracks") })

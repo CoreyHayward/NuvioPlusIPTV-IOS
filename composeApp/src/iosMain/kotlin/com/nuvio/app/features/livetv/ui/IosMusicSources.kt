@@ -42,7 +42,13 @@ internal data class IosMusicListing(
     val folders: List<IosMusicFolder> = emptyList(),
     val tracks: List<IosMusicTrack> = emptyList(),
 )
-internal data class IosMusicFolder(val title: String, val kind: String, val id: String = "")
+internal data class IosMusicFolder(
+    val title: String,
+    val kind: String,
+    val id: String = "",
+    val browseId: String? = null,
+    val browseParams: String? = null,
+)
 
 /** Per-profile remote music accounts. Secrets live in the iOS Keychain via ServerStorage. */
 internal class IosMusicSources(private val profile: Int) {

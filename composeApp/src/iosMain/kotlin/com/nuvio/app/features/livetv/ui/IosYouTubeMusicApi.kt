@@ -25,8 +25,20 @@ import kotlinx.serialization.json.putJsonObject
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 
-internal data class IosYouTubeMusicPlaylist(val id: String, val title: String)
-internal data class IosYouTubeMusicShelf(val title: String, val tracks: List<IosMusicTrack>)
+internal data class IosYouTubeMusicPlaylist(
+    val id: String,
+    val title: String,
+    val browseId: String? = null,
+    val params: String? = null,
+    val reloadKey: String? = null,
+)
+internal data class IosYouTubeMusicShelf(
+    val title: String,
+    val tracks: List<IosMusicTrack>,
+    val channelId: String? = null,
+    val reloadKey: String? = null,
+    val trackPlaylistId: String? = null,
+)
 internal data class IosYouTubeMusicBrowseItem(
     val id: String,
     val title: String,
@@ -102,16 +114,10 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
             { pagedTracks("browse", buildJsonObject { put("browseId", "VLLM") }, onFirstPage = onFirstPage) },
             { pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_liked_videos") }, onFirstPage = onFirstPage) },
             {
-                val playlist = playlists().firstOrNull {
-                    it.id.removePrefix("VL") == "LM"
-                }
-                if (playlist == null) emptyList() else playlistTracks(playlist.id, onFirstPage)
+                val playlist = accountPlaylists().firstOrNull(::isLikedMusicPlaylist)
+                if (playlist == null) emptyList() else playlistTracks(playlist, onFirstPage)
             },
-            {
-                homeShelves().firstOrNull {
-                    it.title.equals("Liked Music", true) || it.title.equals("Liked songs", true) || it.title.equals("Your likes", true)
-                }?.tracks.orEmpty()
-            },
+            { homeShelves().firstOrNull(::isLikedMusicShelf)?.tracks.orEmpty() },
         )
         for (attempt in attempts) {
             try {
@@ -135,10 +141,39 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_history") })
 
     suspend fun playlists(): List<IosYouTubeMusicPlaylist> =
+        accountPlaylists().filterNot(::isLikedMusicPlaylist)
+
+    private suspend fun accountPlaylists(): List<IosYouTubeMusicPlaylist> =
         pagedPlaylists(buildJsonObject { put("browseId", "FEmusic_liked_playlists") })
 
     suspend fun playlistTracks(id: String, onFirstPage: (List<IosMusicTrack>) -> Unit = {}): List<IosMusicTrack> =
         pagedTracks("browse", buildJsonObject { put("browseId", "VL${id.removePrefix("VL")}") }, onFirstPage = onFirstPage)
+
+    suspend fun playlistTracks(
+        id: String,
+        browseId: String?,
+        params: String?,
+        onFirstPage: (List<IosMusicTrack>) -> Unit = {},
+    ): List<IosMusicTrack> = pagedTracks(
+        "browse",
+        buildJsonObject {
+            put("browseId", browseId?.takeIf(String::isNotBlank) ?: "VL${id.removePrefix("VL")}")
+            params?.takeIf(String::isNotBlank)?.let { put("params", it) }
+        },
+        onFirstPage = onFirstPage,
+    )
+
+    private suspend fun playlistTracks(
+        playlist: IosYouTubeMusicPlaylist,
+        onFirstPage: (List<IosMusicTrack>) -> Unit,
+    ): List<IosMusicTrack> = pagedTracks(
+        "browse",
+        buildJsonObject {
+            put("browseId", playlist.browseId?.takeIf(String::isNotBlank) ?: "VL${playlist.id.removePrefix("VL")}")
+            playlist.params?.takeIf(String::isNotBlank)?.let { put("params", it) }
+        },
+        onFirstPage = onFirstPage,
+    )
 
     suspend fun albumTracks(id: String): List<IosMusicTrack> =
         pagedTracks("browse", buildJsonObject { put("browseId", id) })
@@ -151,6 +186,16 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         pagedTracks(
             "browse",
             buildJsonObject { put("browseId", "VL${id.removePrefix("VL")}") },
+            continueAll = true,
+        )
+
+    suspend fun playlistTracksForDownload(id: String, browseId: String?, params: String?): List<IosMusicTrack> =
+        pagedTracks(
+            "browse",
+            buildJsonObject {
+                put("browseId", browseId?.takeIf(String::isNotBlank) ?: "VL${id.removePrefix("VL")}")
+                params?.takeIf(String::isNotBlank)?.let { put("params", it) }
+            },
             continueAll = true,
         )
 
@@ -480,7 +525,13 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                         val content = renderer["contents"] ?: renderer["content"]
                         val tracks = content?.let(::parseTracks).orEmpty()
                         if (title.isNotBlank() && tracks.isNotEmpty()) {
-                            result += IosYouTubeMusicShelf(title, tracks)
+                            result += IosYouTubeMusicShelf(
+                                title = title,
+                                tracks = tracks,
+                                channelId = findText(renderer, "channelId").takeIf(String::isNotBlank),
+                                reloadKey = findText(renderer, "reloadKey").takeIf(String::isNotBlank),
+                                trackPlaylistId = content?.let { findText(it, "playlistId") }?.takeIf(String::isNotBlank),
+                            )
                         }
                         content?.let { visit(it, depth + 1) }
                     } else value.values.forEach { visit(it, depth + 1) }
@@ -519,11 +570,27 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                 is JsonObject -> {
                     val renderer = value["musicTwoRowItemRenderer"] as? JsonObject
                     if (renderer != null) {
-                        val id = findText(renderer, "playlistId")
-                            .ifBlank { findText(renderer, "browseId") }
+                        val browseEndpoint = findBrowseEndpoint(renderer)
+                        val endpointBrowseId = browseEndpoint?.string("browseId").orEmpty()
+                        val reloadKey = findText(renderer, "reloadKey")
+                        val channelId = findText(renderer, "channelId")
+                        val playlistId = findText(renderer, "playlistId")
+                        val id = playlistId.ifBlank {
+                            listOf(endpointBrowseId, reloadKey, channelId, findText(renderer, "browseId"))
+                                .firstOrNull { it.startsWith("VL") && it.length > 2 }
+                                .orEmpty()
+                        }
                         val title = displayText(renderer["title"])
                         if (id.isNotBlank() && title.isNotBlank()) {
-                            result[id.removePrefix("VL")] = IosYouTubeMusicPlaylist(id.removePrefix("VL"), title)
+                            val normalizedId = id.removePrefix("VL")
+                            result[normalizedId] = IosYouTubeMusicPlaylist(
+                                id = normalizedId,
+                                title = title,
+                                browseId = endpointBrowseId.takeIf(String::isNotBlank)
+                                    ?: id.takeIf { it.startsWith("VL") },
+                                params = browseEndpoint?.string("params")?.takeIf(String::isNotBlank),
+                                reloadKey = reloadKey.takeIf(String::isNotBlank),
+                            )
                         }
                     } else value.values.forEach { visit(it, depth + 1) }
                 }
@@ -532,6 +599,33 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         }
         visit(root, 0)
         return result.values.toList()
+    }
+
+    private fun findBrowseEndpoint(root: JsonElement): JsonObject? {
+        fun visit(value: JsonElement, depth: Int): JsonObject? {
+            if (depth > 28) return null
+            return when (value) {
+                is JsonArray -> value.firstNotNullOfOrNull { visit(it, depth + 1) }
+                is JsonObject -> {
+                    (value["browseEndpoint"] as? JsonObject)
+                        ?: ((value["navigationEndpoint"] as? JsonObject)?.get("browseEndpoint") as? JsonObject)
+                        ?: value.values.firstNotNullOfOrNull { visit(it, depth + 1) }
+                }
+                else -> null
+            }
+        }
+        return visit(root, 0)
+    }
+
+    private fun isLikedMusicPlaylist(playlist: IosYouTubeMusicPlaylist): Boolean =
+        playlist.id.removePrefix("VL") == "LM" || playlist.browseId == "VLLM"
+
+    private fun isLikedMusicShelf(shelf: IosYouTubeMusicShelf): Boolean {
+        val ids = listOfNotNull(shelf.channelId, shelf.reloadKey)
+        if (ids.any { it == "VLLM" || it == "LM" || it == "FEmusic_liked_videos" }) return true
+        if (ids.any { it.startsWith("VL") }) return false
+        if (!shelf.trackPlaylistId.isNullOrBlank()) return shelf.trackPlaylistId.removePrefix("VL") == "LM"
+        return shelf.title.trim().lowercase() in setOf("liked music", "liked songs", "your likes")
     }
 
     private fun findText(root: JsonElement, key: String): String {
@@ -560,6 +654,9 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         return runs.mapNotNull { (it as? JsonObject)?.get("text") as? JsonPrimitive }
             .joinToString("") { it.content }
     }
+
+    private fun JsonObject.string(key: String): String =
+        (this[key] as? JsonPrimitive)?.content.orEmpty()
 
     private fun JsonArray?.orEmpty(): List<JsonElement> = this?.toList().orEmpty()
 }
