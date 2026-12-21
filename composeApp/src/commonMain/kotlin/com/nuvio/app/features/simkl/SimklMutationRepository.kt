@@ -327,10 +327,10 @@ object SimklMutationRepository : TrackingListWriter, TrackingHistoryWriter, Trac
                     ),
                 ),
                 allowRewatch = true,
-            )
+            ).isComplete
         }.onFailure { error ->
             log.w { "Failed to record confirmed Simkl rewatch: ${error.message}" }
-        }.isSuccess
+        }.getOrDefault(false)
         if (!recorded) return false
         // The series only follows the run when the user picked that answer in the prompt.
         if (!includeInContinueWatching) return true
