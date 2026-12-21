@@ -102,6 +102,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.Shadow
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipRect
@@ -320,9 +321,11 @@ internal fun MusicNowPlayingScreen(
                     color = Color.White.copy(alpha = 0.62f),
                     fontSize = if (compact) 9.sp else 11.sp,
                     letterSpacing = if (compact) 1.6.sp else 2.4.sp,
-                    fontWeight = FontWeight.Bold
+                    fontWeight = FontWeight.Bold,
+                    modifier = Modifier.weight(1f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
                 )
-                Spacer(Modifier.weight(1f))
                 if (song != null && song.localUri.isNullOrBlank()) {
                     NowHeaderButton(
                         icon = when {
@@ -372,6 +375,7 @@ internal fun MusicNowPlayingScreen(
                             )
                         },
                     )
+                    Spacer(Modifier.width(8.dp))
                 }
                 NowHeaderButton(
                     icon = Icons.Default.Settings,
@@ -397,7 +401,10 @@ internal fun MusicNowPlayingScreen(
                             } else {
                                 stringResource(R.string.touch_music_ui_playing_from_nuvio)
                             },
-                            color = MusicPalette.accentTeal,
+                            color = Color.White,
+                            style = androidx.compose.material3.LocalTextStyle.current.copy(
+                                shadow = Shadow(Color.Black, Offset(0f, 1f), blurRadius = 4f)
+                            ),
                             fontSize = 10.sp,
                             letterSpacing = 1.8.sp,
                             fontWeight = FontWeight.Bold
@@ -586,7 +593,10 @@ internal fun MusicNowPlayingScreen(
                             } else {
                                 stringResource(R.string.touch_music_ui_playing_from_nuvio)
                             },
-                            color = MusicPalette.accentTeal,
+                            color = Color.White,
+                            style = androidx.compose.material3.LocalTextStyle.current.copy(
+                                shadow = Shadow(Color.Black, Offset(0f, 1f), blurRadius = 4f)
+                            ),
                             fontSize = 10.sp,
                             letterSpacing = 1.8.sp,
                             fontWeight = FontWeight.Bold
