@@ -19,4 +19,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 
 ## Other
 - Music: songs that failed with "The link stopped working" now try other ways of getting the song from YouTube before giving up. Failed song downloads now show in the debug report (what YouTube answered).
+- Music Library opens much faster: your YouTube Music likes and playlists show straight away from the last visit and update quietly in the background, and the first songs appear while a big library is still loading. Pull down to refresh still reloads everything.
 

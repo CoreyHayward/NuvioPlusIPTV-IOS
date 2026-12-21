@@ -38,7 +38,7 @@ internal class MediaProfileCleanup(private val app: Context) : ProfileScopedCred
                 app.deleteSharedPreferences(file.removeSuffix(".xml"))
             }
         }
-        for (base in listOf("music_curation.json_p", "music_feed_cache.json_p")) {
+        for (base in listOf("music_curation.json_p", "music_feed_cache.json_p", "music_account_library.json_p")) {
             File(app.filesDir, base + id).delete()
         }
         // The list of songs saved as files (the files themselves are the person's, in their Music folder).
