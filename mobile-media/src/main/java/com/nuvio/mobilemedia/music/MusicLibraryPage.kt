@@ -63,7 +63,9 @@ import androidx.compose.material3.pulltorefresh.PullToRefreshBox
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
+import kotlinx.coroutines.delay
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
@@ -413,10 +415,22 @@ internal fun MusicLibraryScreen(
         ) { page = "history" },
     )
 
+    // Initial sync and pagination can outlive the visible list. Only a swipe
+    // owns the overlay. Let long syncs finish without covering local content.
+    var pulled by remember(accountName) { mutableStateOf(false) }
+    LaunchedEffect(pulled, accountLoading) {
+        if (pulled && accountLoading) delay(25_000L)
+        pulled = false
+    }
     Box(modifier.fillMaxSize()) {
         PullToRefreshBox(
-            isRefreshing = accountLoading,
-            onRefresh = { if (accountName != null) onRefreshAccount() },
+            isRefreshing = pulled && accountLoading,
+            onRefresh = {
+                if (accountName != null) {
+                    pulled = true
+                    if (!accountLoading) onRefreshAccount()
+                }
+            },
             modifier = Modifier.fillMaxSize(),
         ) {
             LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 96.dp)) {

@@ -180,11 +180,12 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
         if (first == null) return emptyList()
         val items = mutableListOf<MediaItem>()
         var group: MediaGroup? = first
-        var pages = 0
-        while (true) {
-            val current = group ?: break
+        val seen = HashSet<String>()
+        while (group != null) {
+            val current = group
             items += current.mediaItems.orEmpty()
-            if (current.nextPageKey.isNullOrBlank() || pages++ >= MAX_PAGES) break
+            val cursor = current.nextPageKey
+            if (cursor.isNullOrBlank() || seen.size >= MAX_PAGES || !seen.add(cursor)) break
             group = runCatching { service().contentService.continueGroup(current) }.getOrNull()
         }
         return items
@@ -251,17 +252,10 @@ class MusicAccountRepositoryStore internal constructor(private val library: Musi
     }
 
     private fun loadPlaylists(): List<MusicAccountPlaylist> {
-        var group = service().contentService.getPlaylistsObserve()
+        val first = service().contentService.getPlaylistsObserve()
             .timeout(20, TimeUnit.SECONDS)
             .blockingFirst()
-        val items = mutableListOf<MediaItem>()
-        var pages = 0
-        while (group != null) {
-            items += group.mediaItems.orEmpty()
-            if (group.nextPageKey.isNullOrBlank() || pages++ >= MAX_PAGES) break
-            group = runCatching { service().contentService.continueGroup(group) }.getOrNull()
-        }
-        return items
+        return loadAllGroupItems(first)
             .mapNotNull { item ->
                 val id = item.accountPlaylistId() ?: return@mapNotNull null
                 if (item.title.orEmpty().contains("liked", ignoreCase = true)) {
