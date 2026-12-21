@@ -35,7 +35,7 @@ class AppUpdaterControllerTest {
         context.getSharedPreferences("nuvio_updater", Context.MODE_PRIVATE).edit().clear().commit()
         context.applicationInfo.flags = context.applicationInfo.flags or ApplicationInfo.FLAG_DEBUGGABLE
         AndroidAppUpdaterPlatform.initialize(context)
-        preferences = UpdatePreferences("1.1.0")
+        preferences = UpdatePreferences()
         scope = CoroutineScope(SupervisorJob() + Dispatchers.Unconfined)
     }
 
@@ -126,8 +126,19 @@ class AppUpdaterControllerTest {
         assertEquals(AppUpdaterUiState(updateChannel = UpdateChannel.BETA), controller.uiState.value)
     }
 
+    @Test
+    fun stableReturnRequiresAnExplicitCheck() {
+        preferences.setChannel(UpdateChannel.STABLE)
+        val controller = controller { Result.success(update("0.0.1").copy(returnsToStable = true)) }
+        controller.checkForUpdates(force = false, showNoUpdateFeedback = false)
+        assertFalse(controller.uiState.value.showDialog)
+        controller.checkForUpdates(force = true, showNoUpdateFeedback = false)
+        assertTrue(controller.uiState.value.showDialog)
+        assertTrue(controller.uiState.value.isUpdateAvailable)
+    }
+
     private fun controller(fetch: suspend (UpdateChannel) -> Result<AppUpdate>) =
-        AppUpdaterController(scope, preferences, fetch)
+        AppUpdaterController(scope, preferences) { channel, _ -> fetch(channel) }
 
     private fun update(tag: String) = AppUpdate(
         tag = tag,

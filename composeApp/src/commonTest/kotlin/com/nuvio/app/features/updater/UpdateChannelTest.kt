@@ -6,17 +6,12 @@ import kotlin.test.assertNull
 
 class UpdateChannelTest {
     @Test
-    fun prereleaseBuildsDefaultToBeta() {
-        listOf("1.1.0-beta", "v1.1.0-beta.2", "1.1.0-rc.1+123").forEach { version ->
-            assertEquals(UpdateChannel.BETA, UpdateChannel.defaultForVersion(version))
+    fun betaRequiresAnExplicitChoiceOnThisDevice() {
+        listOf(null, "stable", "unknown", "beta", "BETA").forEach {
+            assertEquals(UpdateChannel.STABLE, UpdateChannel.resolve(it, betaConfirmed = false))
         }
-    }
-
-    @Test
-    fun finalAndUnknownVersionsDefaultToStable() {
-        listOf("1.1.0", "V1.1.0+123", "unknown").forEach { version ->
-            assertEquals(UpdateChannel.STABLE, UpdateChannel.defaultForVersion(version))
-        }
+        assertEquals(UpdateChannel.BETA, UpdateChannel.resolve("beta", betaConfirmed = true))
+        assertEquals(UpdateChannel.STABLE, UpdateChannel.resolve("stable", betaConfirmed = true))
     }
 
     @Test
