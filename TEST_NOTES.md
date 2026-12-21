@@ -21,6 +21,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Other
 - Test notes are now split: private test builds use their own list, so they no longer take lines away from the public Beta notes.
 - New "Build Private Test App" button in Actions: keeps sending test builds to the private test app, even after Build Test App switches to public Beta releases.
-- Music: songs that failed with "The link stopped working" now try other ways of getting the song from YouTube before giving up. Failed song downloads now show in the debug report (what YouTube answered).
-- Music Library opens much faster: your YouTube Music likes and playlists show straight away from the last visit and update quietly in the background, and the first songs appear while a big library is still loading. Pull down to refresh still reloads everything.
 
