@@ -37,7 +37,11 @@ import org.json.JSONArray
 import org.json.JSONObject
 
 /** The one sound file to save for a song (see [MusicStreamResolverStore.downloadSource]). */
-internal data class SongFileSource(val url: String, val bytes: Long, val extension: String, val userAgent: String)
+internal data class SongFileSource(
+    val url: String, val bytes: Long, val extension: String, val userAgent: String,
+    /** The YouTube client the link came from (empty for add-on files). */
+    val client: String = "",
+)
 
 /** Where downloaded songs are saved ("Save songs to"). */
 sealed interface SongFolder {
@@ -323,7 +327,8 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
             val target = Uri.parse(entry.uri)
             var bytes = entry.bytes
             var total = source.bytes
-            var retried = false
+            // YouTube clients whose link was refused; each refusal tries the next client, up to MAX_REFUSED.
+            val refused = mutableSetOf<String>()
             var lastSave = 0L
             while (total <= 0L || bytes < total) {
                 val end = if (total > 0L) minOf(bytes + CHUNK, total) - 1 else bytes + CHUNK - 1
@@ -334,10 +339,17 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
                 val response = client.newCall(request).execute()
                 if (response.code == 403 || response.code == 410) {
                     response.close()
-                    // YouTube's links expire after a few hours: look the song up once more.
-                    if (retried) throw IOException("The link stopped working. Try the download again.")
-                    retried = true
-                    source = MusicStreamResolver.downloadSource(videoId, MusicSettings.downloadQuality.value.maxKbps)
+                    // YouTube refused this client's link (or it expired): look the song up through the next client.
+                    report(entry.song, "YouTube answered ${response.code} at ${bytes / 1024} KB (client ${source.client.ifBlank { "add-on" }})")
+                    if (source.client.isBlank() || refused.size + 1 >= MAX_REFUSED) {
+                        throw IOException("The link stopped working. Try the download again.")
+                    }
+                    refused += source.client
+                    source = MusicStreamResolver.downloadSource(videoId, MusicSettings.downloadQuality.value.maxKbps, refused)
+                    // A different file kind or size can't carry on from the part already saved.
+                    if (bytes > 0L && (source.extension != entry.extension || (source.bytes > 0L && total > 0L && source.bytes != total))) {
+                        throw IOException("The link stopped working. Try the download again.")
+                    }
                     continue
                 }
                 if (response.code == 416 && total <= 0L && bytes > 0L) { response.close(); break }
@@ -383,8 +395,14 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (error: Exception) {
+            current()?.let { report(it.song, "failed: ${error.message ?: error.javaClass.simpleName}") }
             patch { it.copy(status = MusicDownloadStatus.FAILED, error = error.message ?: "Couldn't download this song.") }
         }
+    }
+
+    /** One line in the debug report about a song download. */
+    private fun report(song: Song, what: String) {
+        runCatching { com.nuvio.mobilemedia.MobileMedia.report("Music download \"${song.title}\": $what") }
     }
 
     // ---- Where the files go ----
@@ -529,6 +547,8 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
 
     private companion object {
         const val CHUNK = 8L * 1024 * 1024
+        /** How many YouTube clients a download tries before giving up. */
+        const val MAX_REFUSED = 4
         const val FOLDER_NAME = "Nuvio + IPTV"
     }
 }

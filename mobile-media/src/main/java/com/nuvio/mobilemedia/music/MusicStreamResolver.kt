@@ -161,7 +161,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
      * The one sound file to save for [videoId] when it's downloaded: YouTube's best AAC (M4A) track at or under
      * [maxKbps] (Opus/WebM when there's no AAC), or an add-on's own file. Blocking; call from an IO dispatcher.
      */
-    internal fun downloadSource(videoId: String, maxKbps: Int): SongFileSource {
+    internal fun downloadSource(videoId: String, maxKbps: Int, refused: Set<String> = emptySet()): SongFileSource {
         if (MusicAddonRegistry.isAddonTrack(videoId)) {
             val stream = MusicAddonRegistry.resolveStream(videoId).getOrThrow()
             val ext = when (stream.resolvedMimeType().orEmpty().lowercase()) {
@@ -179,12 +179,15 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         runCatching { manager.resetPlaybackClient() }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         var attempts = 0
-        while (!playable(info) && attempts++ < MAX_CLIENT_SWITCHES) {
+        // A YouTube client whose download link was already refused is skipped for the next one.
+        fun usable(i: MediaItemFormatInfo) = playable(i) && i.clientInfo?.clientName !in refused
+        while (!usable(info) && attempts++ < MAX_CLIENT_SWITCHES + refused.size) {
             runCatching { manager.switchNextClientNow() }
             info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         }
         if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
         if (info.isLive) error("Live streams can't be downloaded.")
+        if (!usable(info)) throw java.io.IOException("The link stopped working. Try the download again.")
         fun com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.link(): String? =
             url?.takeIf { it.startsWith("https://") && formatType == com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.FORMAT_TYPE_DASH }
         fun com.liskovsoft.mediaserviceinterfaces.data.MediaFormat.kbps(): Int = (bitrate?.toLongOrNull() ?: 0L).div(1000L).toInt()
@@ -203,6 +206,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             bytes = pick.clen?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L,
             extension = ext,
             userAgent = info.clientInfo?.userAgent.orEmpty(),
+            client = info.clientInfo?.clientName.orEmpty(),
         )
     }
 

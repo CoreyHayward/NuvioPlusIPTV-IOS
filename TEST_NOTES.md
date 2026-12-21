@@ -18,4 +18,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 ## Sports
 
 ## Other
+- Music: songs that failed with "The link stopped working" now try other ways of getting the song from YouTube before giving up. Failed song downloads now show in the debug report (what YouTube answered).
 
