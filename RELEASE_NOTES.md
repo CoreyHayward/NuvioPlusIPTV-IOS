@@ -1,89 +1,98 @@
 # Nuvio + IPTV Mobile
 
-## Hotfix 2
+This is the biggest update yet: NuTube and Music arrive on your phone, the menu is all new, downloads live in one place, and there's a lot of speed and stability work.
 
-### Fixed
-- The app no longer crashes on open with very big playlists while it matches the guide
-- Live TV and Sports use much less memory with big playlists
+## Highlights
+- **NuTube:** YouTube inside Nuvio, with your subscriptions, Shorts, a YouTube-style watch page and downloads
+- **Music:** a full music player with your library, mixes, lyrics, music videos, downloads and your own files
+- **A new menu bar:** choose up to 5 pages for the bar, and find the rest under **More**
+- **One Downloads page:** movies, shows, NuTube videos and songs together
+- **Faster and more stable:** quicker channel changes, and big guides use much less memory
+- **Updated to Nuvio Mobile 1.1.0-beta.8**
 
----
+NuTube and Music start switched off. Turn them on in **Settings › Menu & Features**.
 
-## From the last hotfix
+## Good to know before you update
+- Settings now sits under **More** in the menu bar. Everything else in your bar stays where it was
+- The "sync this" switches in Profiles & Sync now apply to your whole account, not just one device
 
-### Fixed
-- Favorites and your own groups follow Name/Number sort again. If you rearrange one by hand, that list keeps your order
-- Channels that use newer Kodi DRM lines now also play in playlists you added before the last update
-- Multiview opened from the player while watching a game's add-on stream keeps that stream in the first pane, instead of stopping and leaving the panes empty
-- Home no longer loses its rows (leaving only Continue Watching) when your synced settings arrive after the app opens
-- Opening the app while a movie or episode is playing no longer makes the video stall
-- Finished recordings no longer show as failed the next time the app starts, and a recording deleted while it's recording stays deleted
-- Channels you matched by hand to a playlist's built-in guide keep that guide on your other devices after syncing, instead of showing a blank guide
+## NuTube
+- **Watch page** with Like, Share, Download, Save, comments, chapters and Up next. Swipe down to shrink the video to a bar and keep browsing
+- **Subscriptions** with your channels along the top, a dot for new videos, and Videos, Shorts, Live and Unwatched filters
+- **Shorts** in their own swipe-up player
+- **Search** in YouTube's own order, with All, Videos, Shorts, Channels and Live filters
+- **Full screen** when you turn the phone sideways, and double-tap to skip 10 seconds
+- **SponsorBlock and DeArrow** support
+- **Downloads** in the quality you choose, several in a row, with pause and resume
+- Signing in is optional
 
-### Also new
-- **Sort by name (A–Z):** long-press Favorites or one of your own groups to put it in A–Z order
-- **Remove from Home:** long-press an On Demand card on Home to remove it, or remove it from Continue Watching
-- Uses less memory and starts up smoother
+## Music
+- **Home** with Jump back in, Quick picks, Made for you mixes and new releases. Put the rows in your own order or switch them off
+- **Library** with your playlists, albums and artists in one list, and Liked songs, Downloaded and History at the top. Sign in to bring your YouTube Music library
+- **Now Playing** with lyrics, Up next and music videos
+- **Music bar on every page:** swipe it sideways to skip, down to stop
+- **Local:** your downloads, the music on your phone, Navidrome and WebDAV
+- **Downloads** saved as normal music files that other apps can see: hold a song, album or playlist
 
----
+## Menu and downloads
+- **Settings › Menu & Features:** put each page in the bar, under More, or turn it off, and drag to reorder
+- **Downloads page** with a storage bar, filters and one list of everything still downloading
+- **Settings › Downloads:** where each kind is saved, quality, **Only on Wi-Fi**, and **Keep going with the app closed**
 
-## Everything from the last release
+## Live TV
+- **Fix match:** pick the right movie or show from a guide listing when it's wrong
+- **More guide options from the TV:** quality badges, compact or detailed rows, two-line names, program times and group icons
+- **Backup servers** for Xtream logins, used when the main address is down
+- **Channel lineup:** use a tidier channel list from an M3U link while still playing through Xtream
 
-### Highlights
-- **Now on iPhone and iPad:** Corey has brought Nuvio + IPTV Mobile to iOS, and his latest build is up to date with this release. It uses the same Nuvio account sync, so your setup comes with you. Get it from [Corey's latest release](https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/latest)
-- **Profiles & Sync:** profiles, sync and backups now live on one page in Settings. You can also choose, setting by setting, what's shared between profiles and what syncs to your other devices, and copy only some settings to another profile. Live TV keeps one **Sync & backups** row that opens it
-- **One Calendar:** Nuvio Mobile's new Calendar (Agenda and Month, with landscape and tablet layouts) with everything from ours built in: games, shows in your guide, recordings and reminders
-- **Backup Channels for series recordings:** when catch-up fails for a series episode, it's saved from the same channel in another playlist instead. Copies are found automatically, and **Backup Channels** in the series menu lets you untick any or turn it off
-- **Game Autoplay** (Settings › Live TV › Sports): tap a game and it starts playing right away, with an option to check the streams first
-- **Network folder Home and Away addresses:** add a second address (like Tailscale) for when you're away from home
-- **Search Settings** now finds Live TV settings too and jumps straight to them
+## Sports
+- Team and league logos, new game card styles, up to three pinned scores, and a score card in the player
+- Rows open on the game that's on now or next
+- Finished games can be watched again from catch-up or your own recording
+- Hold a league in **Edit League List** to put leagues in your order
+- A game remembers the channel that worked last time
+- **Include Hidden Groups:** let Sports use channels you've hidden from Live TV
 
-### Live TV
-- **Recently watched:** remove one channel, or long-press the group to clear it
-- **Assign EPG** shows each guide's channel IDs and marks the one in use
-- A **24-hour clock** switch under Channel display
-- Backups now find copies of a channel even when playlists space its name differently ("itv1" and "itv 1")
-- Playlists that use newer Kodi DRM lines now play
+## Speed and stability
+- Changing channels comes before background work, so tuning is quicker
+- Big guides use much less memory, and low-memory phones load the guide as you scroll
+- Rewind starts when the spot you picked is ready to play
+- Add-on channels get a fresh link when they restart
+- A guide download that gets cut off no longer replaces fuller listings
 
-### Recordings and downloads
-- Your place in a recording, its watched tick and the minutes left are remembered and synced across your phones and TVs
-- Downloads are shared by every profile on the phone, like on the TV. Hidden and PIN-locked playlists stay hidden on each profile
+## More
+- **On Demand Tidy View** puts the best-known directors first and shows how many of their films you have
+- **Profiles & Sync:** the list of choices is in a sensible order, and you can change a whole group at once
+- Much more of the app is translated
 
-### Sports
-- Follow all of a sport's leagues at once, follow a whole league from Pick your teams, and turn every found league on or off in Edit League List
-- A live game with no channel yet is looked for right away and plays once it's found
-- Finding games in your guide is much faster
-- No alerts for the game you're watching, and goal pop-ups only for low-scoring sports
-- Fight weight classes show in full on the game page
-- Added the CONCACAF W Championship
+## From Nuvio Mobile 1.1.0-beta.8
+- New animated launch screen
+- Torrent streams can be downloaded
+- Library badge on posters
+- Catalogs and Collections moved to Settings › Content & Discovery, where you can also add Live TV, Sports and On Demand rows to Home
+- Better right-to-left subtitles, and videos resume without flashing the first frame
 
-### Settings
-- Each profile keeps its own menu and tab choices, like on the TV
-- Crash reports can be shared as a file, so they're easy to attach on Discord
-
-### From Nuvio Mobile 1.1.0-beta.6
-- Nuvio's new episode Calendar with alerts, now merged with ours
-- Premieres of series in your library show in Continue Watching
-- Drag to reorder your add-ons
-- Many player, subtitle and translation fixes from the Nuvio team
-
-### Fixed
-- The app no longer closes when opening the Library in French
-- Xtream servers with a folder in their address (like http://host/iptv) now work
-- Sports scores load with the app's VPN on, and in countries where they failed with "HTTP 403"
-- Add-on channel lists keep working when the add-on changes its address, instead of failing until removed and re-added
-- Long add-on channel lists in settings can be scrolled to the end
-- A half-finished guide file from your provider no longer wipes your guide
-- Sports leagues no longer disappear when the league list fails to load
-- Sports channel checks give timed-out streams longer on Recheck
-- Network folder recordings no longer stop after a daily time limit on newer Android versions
-- Favorite channels stay when their group is hidden, and channel moves made on the TV show up on the phone
-- Hiding or removing a copied channel no longer removes its other copies
-- Sync never wipes groups or favorites when a list is missing, and the first sync on a new phone combines both sides. A backup is made automatically before a risky sync
-- VPN: the OpenVPN status recovers by itself, the full-app WireGuard VPN can no longer crash the app, and profiles can be imported with your own file manager
-- HDR channels no longer look dark in Multiview
-- When a channel stops sending during a pause, it plays to the end of what was saved, then goes back to live with a message
+## Fixed
+- Watching a show from its start while it's still on no longer stops at the point where you began
+- Leagues you unfollow no longer come back after syncing
+- The phone no longer undoes display settings you changed on the TV
+- Local stations no longer show a regional game's score while they're showing something else
+- No scoring alert for a game you just started watching
+- A movie or show watched from both On Demand and your addons shows once in Continue Watching
+- Shows no longer appear twice in the Calendar
+- "New Episode" no longer shows the night before
+- Movies with the same name no longer get mixed up in Find in Nuvio
+- Seek previews are no longer black on some videos, and they work for downloads in a folder you picked
+- Teams with dots in their name (N.E.C., A.C. Milan) find their channels
+- Backups finds copies of a channel that playlists name differently
+- Playlists set to use the guide's logos keep them after a restart
+- HLS channels whose links don't end in .m3u8 now pause and rewind properly
+- A replaced OpenVPN profile now reaches your other devices
+- The Google Drive backup is no longer overwritten when Drive can't be read for a moment
+- Page titles sit at the same height, without the extra gap above them
 
 ## Special thanks
 - [@ghbarker](https://github.com/ghbarker) (bArKEr)
 - [@CoreyHayward](https://github.com/CoreyHayward) (Corey), for the iPhone and iPad version
+- [Nuvio One, Nuvio One M](https://github.com/zoga2o3-ops) and [BitChord](https://github.com/kushagrasinghx/BitChord), whose work NuTube and Music are built on
 - Our Discord mods, for keeping the server running and helping everyone out
