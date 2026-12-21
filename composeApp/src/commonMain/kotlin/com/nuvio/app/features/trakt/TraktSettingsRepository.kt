@@ -7,6 +7,8 @@ import com.nuvio.app.features.profiles.ProfileRepository
 import com.nuvio.app.features.simkl.DEFAULT_SIMKL_ANIME_ID_PREFERENCE
 import com.nuvio.app.features.simkl.SimklAnimeIdPreference
 import com.nuvio.app.features.tracking.TrackingProviderId
+import com.nuvio.app.features.simkl.SimklRewatchMode
+import com.nuvio.app.features.tracking.RewatchIntentRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
@@ -61,6 +63,7 @@ data class TraktSettingsUiState(
     val moreLikeThisSource: MoreLikeThisSourcePreference = DEFAULT_MORE_LIKE_THIS_SOURCE,
     val simklAnimeIdPreference: SimklAnimeIdPreference = DEFAULT_SIMKL_ANIME_ID_PREFERENCE,
     val ratingSource: TrackingProviderId? = null,
+    val simklRewatchMode: SimklRewatchMode = SimklRewatchMode.Default,
 )
 
 @Serializable
@@ -71,6 +74,7 @@ private data class StoredTraktSettings(
     val moreLikeThisSource: String? = null,
     val simklAnimeIdPreference: String? = null,
     val ratingSource: String? = null,
+    val simklRewatchMode: String? = null,
 )
 
 object TraktSettingsRepository {
@@ -154,6 +158,16 @@ object TraktSettingsRepository {
         persist()
     }
 
+    fun setSimklRewatchMode(mode: SimklRewatchMode) {
+        ensureLoaded()
+        if (_uiState.value.simklRewatchMode == mode) return
+        _uiState.value = _uiState.value.copy(simklRewatchMode = mode)
+        persist()
+        if (!mode.isEnabled) {
+            RewatchIntentRepository.clear()
+        }
+    }
+
     private fun loadFromDisk() {
         hasLoaded = true
 
@@ -175,6 +189,7 @@ object TraktSettingsRepository {
                 moreLikeThisSource = MoreLikeThisSourcePreference.fromStorage(stored.moreLikeThisSource),
                 simklAnimeIdPreference = SimklAnimeIdPreference.fromStorage(stored.simklAnimeIdPreference),
                 ratingSource = TrackingProviderId.fromStorage(stored.ratingSource),
+                simklRewatchMode = SimklRewatchMode.fromStorage(stored.simklRewatchMode),
             )
         } else {
             TraktSettingsUiState()
@@ -191,6 +206,7 @@ object TraktSettingsRepository {
                     moreLikeThisSource = state.moreLikeThisSource.name,
                     simklAnimeIdPreference = state.simklAnimeIdPreference.name,
                     ratingSource = state.ratingSource?.storageId,
+                    simklRewatchMode = state.simklRewatchMode.name,
                 ),
             ),
         )
