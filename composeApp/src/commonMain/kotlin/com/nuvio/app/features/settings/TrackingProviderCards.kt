@@ -79,6 +79,7 @@ import com.nuvio.app.features.tracking.TrackingProviderId
 import com.nuvio.app.features.tracking.TrackingRefreshIntent
 import com.nuvio.app.features.trakt.TraktAuthFlow
 import com.nuvio.app.features.trakt.TraktAuthRepository
+import com.nuvio.app.features.trakt.TraktSyncRepository
 import com.nuvio.app.features.trakt.TraktAuthUiState
 import com.nuvio.app.features.trakt.TraktBrandAsset
 import com.nuvio.app.features.trakt.TraktConnectionMode
@@ -125,6 +126,7 @@ import nuvio.composeapp.generated.resources.settings_trakt_missing_credentials
 import nuvio.composeapp.generated.resources.settings_trakt_open_login
 import nuvio.composeapp.generated.resources.settings_trakt_save_actions_description
 import nuvio.composeapp.generated.resources.settings_trakt_sign_in_description
+import nuvio.composeapp.generated.resources.settings_trakt_sync_now
 import nuvio.composeapp.generated.resources.trakt_device_open_activate
 import org.jetbrains.compose.resources.stringResource
 
@@ -178,6 +180,10 @@ internal fun TrackingProviderCards(
         SimklSyncRepository.ensureLoaded()
         SimklSyncRepository.state
     }.collectAsStateWithLifecycle()
+    val traktSyncState by remember {
+        TraktSyncRepository.ensureLoaded()
+        TraktSyncRepository.state
+    }.collectAsStateWithLifecycle()
     val scope = rememberCoroutineScope()
     var showSyncInfo by rememberSaveable { mutableStateOf(false) }
     val onSimklSyncRequested: () -> Unit = {
@@ -192,12 +198,28 @@ internal fun TrackingProviderCards(
         }
     }
 
+    val onTraktSyncRequested: () -> Unit = {
+        scope.launch {
+            WatchProgressSourceCoordinator.refreshProviderAndActiveSource(
+                profileId = ProfileRepository.activeProfileId,
+                providerId = TrackingProviderId.TRAKT,
+                refreshProvider = {
+                    TraktSyncRepository.refresh(TrackingRefreshIntent.USER_INITIATED)
+                    TraktSyncRepository.state.value.let { it.hasLoaded && it.errorMessage == null }
+                },
+            )
+        }
+    }
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         verticalArrangement = Arrangement.spacedBy(if (isTablet) 16.dp else 12.dp),
     ) {
         TraktProviderCard(
             uiState = traktUiState,
+            isSyncing = traktSyncState.isLoading,
+            syncErrorMessage = traktSyncState.errorMessage,
+            onSyncRequested = onTraktSyncRequested,
             modifier = Modifier.fillMaxWidth(),
         )
         SimklProviderCard(
@@ -219,6 +241,9 @@ internal fun TrackingProviderCards(
 @Composable
 private fun TraktProviderCard(
     uiState: TraktAuthUiState,
+    isSyncing: Boolean,
+    syncErrorMessage: String?,
+    onSyncRequested: () -> Unit,
     modifier: Modifier,
 ) {
     val isDeviceFlow = uiState.authFlow == TraktAuthFlow.DEVICE_CODE
@@ -252,10 +277,12 @@ private fun TraktProviderCard(
         ),
         disconnectLabel = stringResource(Res.string.settings_trakt_disconnect),
         missingCredentialsMessage = stringResource(Res.string.settings_trakt_missing_credentials),
+        syncLabel = stringResource(Res.string.settings_trakt_sync_now),
+        isSyncing = isSyncing,
         statusMessage = uiState.statusMessage.takeUnless {
             uiState.mode == TraktConnectionMode.CONNECTED
         },
-        errorMessage = uiState.errorMessage,
+        errorMessage = uiState.errorMessage ?: syncErrorMessage,
         onConnectRequested = {
             showDeviceCodeDialog = true
             TraktAuthRepository.onConnectRequested()
@@ -265,6 +292,7 @@ private fun TraktProviderCard(
                 ?: TraktAuthRepository.onConnectRequested()
         },
         onCancelAuthorization = { TraktAuthRepository.onCancelAuthorization() },
+        onSyncRequested = onSyncRequested,
         onDisconnect = { TraktAuthRepository.onDisconnectRequested() },
         modifier = modifier,
     )
