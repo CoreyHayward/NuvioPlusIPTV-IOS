@@ -47,6 +47,14 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
     val details = viewModel<YouTubePlayerViewModel>(viewModelStoreOwner = owner) { YouTubePlayerViewModel(app) }
     val state by feed.state.collectAsState()
     val account by accounts.state.collectAsState()
+    val channels = remember(feed, account.accounts) { FeedChannels(feed::feedChannel) }
+    val subscriptions = remember(state.subs) {
+        state.subs?.channels.orEmpty().mapNotNull { channel ->
+            val id = channel.channelId?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            val image = channel.thumbnail?.takeIf { it.isNotBlank() } ?: return@mapNotNull null
+            id to FeedChannel(id, channel.title, image)
+        }.toMap()
+    }
     val error by feed.error.collectAsState()
     val resolving by feed.resolving.collectAsState()
     val menu by feed.menu.collectAsState()
@@ -154,7 +162,11 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                         Choice(title) { feed.openPlaylistById(id, title) }
                     }
                 }
-                CompositionLocalProvider(LocalVideoMenu provides feed::openMenu) {
+                CompositionLocalProvider(
+                    LocalVideoMenu provides feed::openMenu,
+                    LocalFeedChannels provides channels,
+                    LocalFeedSubscriptions provides subscriptions,
+                ) {
                     feedScroll.SaveableStateProvider("feed") { key(state.tab, state.subTitle, state.search?.filter) {
                         when {
                             state.isEmpty && !state.loading && state.error == null ->
