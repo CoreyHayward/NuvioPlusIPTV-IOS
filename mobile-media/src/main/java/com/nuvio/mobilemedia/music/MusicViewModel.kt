@@ -267,7 +267,7 @@ class MusicViewModel constructor(
                 loadExplore()
             }
             MusicTab.SEARCH -> Unit
-            MusicTab.LIBRARY -> loadAccountLibrary()
+            MusicTab.LIBRARY -> if (accountJob?.isActive != true) loadAccountLibrary()
             MusicTab.LOCAL -> Unit
         }
     }
