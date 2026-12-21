@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">الموسيقى › Nuvio + IPTV · تراها تطبيقات الموسيقى الأخرى أيضًا</string>
     <string name="music_dl_folder_downloads">مع تنزيلاتك الأخرى</string>
     <string name="music_dl_folder_downloads_sub">المجلد الذي تُنزَّل إليه أفلامك ومسلسلاتك</string>
-    <string name="music_dl_folder_downloads_none">اختر أولًا مجلد تنزيل من صفحة التنزيلات</string>
+    <string name="music_dl_folder_downloads_none">اختر أولًا مجلدًا للأفلام والمسلسلات من الإعدادات › التنزيلات</string>
     <string name="music_dl_folder_pick">اختيار مجلد…</string>
     <string name="music_dl_folder_pick_sub">أي مجلد على هذا الهاتف أو بطاقة SD</string>
     <string name="music_dl_pause_all">إيقاف كل التنزيلات مؤقتًا</string>

@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">Muzyka › Nuvio + IPTV · widzą je też inne aplikacje muzyczne</string>
     <string name="music_dl_folder_downloads">Razem z innymi pobranymi</string>
     <string name="music_dl_folder_downloads_sub">Folder, do którego pobierają się filmy i seriale</string>
-    <string name="music_dl_folder_downloads_none">Najpierw wybierz folder pobierania na stronie Pobrane</string>
+    <string name="music_dl_folder_downloads_none">Najpierw wybierz folder na filmy i seriale w Ustawienia › Pobieranie</string>
     <string name="music_dl_folder_pick">Wybierz folder…</string>
     <string name="music_dl_folder_pick_sub">Dowolny folder w tym telefonie lub na karcie SD</string>
     <string name="music_dl_pause_all">Wstrzymaj wszystkie pobierania</string>

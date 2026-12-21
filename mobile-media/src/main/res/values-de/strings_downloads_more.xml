@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Songs werden geladen (%1$d übrig)</string>
+    <string name="music_dl_waiting_wifi">Wartet auf WLAN (%1$d Songs)</string>
+    <string name="music_dl_collection_loading">Songs werden gesucht…</string>
+    <string name="music_dl_collection_failed">Die Songs konnten nicht geladen werden. Versuch es noch mal.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d Song wird geladen</item>
+        <item quantity="other">%1$d Songs werden geladen</item>
+    </plurals>
+</resources>

@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">Музыка › Nuvio + IPTV · их видят и другие музыкальные приложения</string>
     <string name="music_dl_folder_downloads">Вместе с другими загрузками</string>
     <string name="music_dl_folder_downloads_sub">Папка, куда скачиваются фильмы и сериалы</string>
-    <string name="music_dl_folder_downloads_none">Сначала выберите папку загрузок на странице «Загрузки»</string>
+    <string name="music_dl_folder_downloads_none">Сначала выберите папку для фильмов и сериалов в Настройки › Загрузки</string>
     <string name="music_dl_folder_pick">Выбрать папку…</string>
     <string name="music_dl_folder_pick_sub">Любая папка на этом телефоне или SD-карте</string>
     <string name="music_dl_pause_all">Приостановить все загрузки</string>

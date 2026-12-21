@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Nummers downloaden (%1$d over)</string>
+    <string name="music_dl_waiting_wifi">Wacht op wifi (%1$d nummers)</string>
+    <string name="music_dl_collection_loading">Nummers zoeken…</string>
+    <string name="music_dl_collection_failed">Kon de nummers niet laden. Probeer het opnieuw.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d nummer downloaden</item>
+        <item quantity="other">%1$d nummers downloaden</item>
+    </plurals>
+</resources>

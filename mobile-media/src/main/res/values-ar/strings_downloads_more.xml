@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">جارٍ تنزيل الأغاني (متبقٍ %1$d)</string>
+    <string name="music_dl_waiting_wifi">بانتظار Wi-Fi (%1$d أغنية)</string>
+    <string name="music_dl_collection_loading">جارٍ العثور على الأغاني…</string>
+    <string name="music_dl_collection_failed">تعذّر تحميل الأغاني. حاول مجددًا.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">جارٍ تنزيل %1$d أغنية</item>
+        <item quantity="other">جارٍ تنزيل %1$d أغنية</item>
+    </plurals>
+</resources>

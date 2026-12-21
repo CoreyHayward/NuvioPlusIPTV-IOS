@@ -197,7 +197,7 @@ internal fun DownloadedEpisodeRow(
 }
 
 @Composable
-private fun DownloadRow(
+internal fun DownloadRow(
     artwork: @Composable () -> Unit,
     title: String,
     subtitle: String?,

@@ -67,14 +67,18 @@ internal fun ColumnScope.VideoPage(profile: Int) {
     }
     var pending by remember { mutableStateOf<Clip?>(null) }
     val transfer by NuTubeDownloads.status.collectAsState()
+    val queue by NuTubeDownloads.queue.collectAsState()
     val revision by NuTubeDownloads.revision.collectAsState()
-    val downloads by produceState(emptyList<Clip>(), directory, revision) {
-        value = withContext(Dispatchers.IO) { NuTubeDownloads.list(directory) }
+    val savedVideos by produceState(emptyList<SavedVideo>(), directory, revision) {
+        value = withContext(Dispatchers.IO) { NuTubeDownloads.saved(context, profile) }
     }
+    val downloads = remember(savedVideos) { savedVideos.map { it.clip } }
     val scope = rememberCoroutineScope()
     val focus = LocalFocusManager.current
     DisposableEffect(player) { onDispose { player.release() } }
+    // The video downloading now, else one that failed (the Downloads page lists the rest of the queue).
     val active = transfer?.takeIf { it.profile == profile }
+        ?: queue.firstOrNull { it.profile == profile && it.failed }
     var exportId by rememberSaveable { mutableStateOf<String?>(null) }
     val saveCopy = rememberLauncherForActivityResult(ActivityResultContracts.CreateDocument("video/mp4")) { uri ->
         val clip = downloads.firstOrNull { it.id == exportId }
@@ -83,7 +87,8 @@ internal fun ColumnScope.VideoPage(profile: Int) {
             val result = withContext(Dispatchers.IO) {
                 runCatching {
                     checkNotNull(context.contentResolver.openOutputStream(uri)).use { out ->
-                        NuTubeDownloads.file(directory, clip).inputStream().use { it.copyTo(out) }
+                        val from = checkNotNull(savedVideos.firstOrNull { it.clip.id == clip.id }).uri
+                        checkNotNull(context.contentResolver.openInputStream(from)).use { it.copyTo(out) }
                     }
                 }.isSuccess
             }
@@ -116,9 +121,8 @@ internal fun ColumnScope.VideoPage(profile: Int) {
         error = false
         resolution = scope.launch {
             try {
-                val local = NuTubeDownloads.file(directory, clip)
-                val uri = if (withContext(Dispatchers.IO) { local.isFile }) Uri.fromFile(local)
-                else Uri.parse(checkNotNull(TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(clip.watch)))
+                val uri = savedVideos.firstOrNull { it.clip.id == clip.id }?.uri
+                    ?: Uri.parse(checkNotNull(TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(clip.watch)))
                 ensureActive()
                 pauseOnlineMusic()
                 MusicPlayback.pause()
@@ -155,7 +159,7 @@ internal fun ColumnScope.VideoPage(profile: Int) {
         PlaybackControls(player, true, fullscreen, { fullscreen = !fullscreen }, ::stopPlayback)
         if (fullscreen) return
         val current = playing
-        if (current != null && downloads.none { it.id == current.id } && active == null) {
+        if (current != null && downloads.none { it.id == current.id } && !NuTubeDownloads.queued(profile, current.id)) {
             TextButton(onClick = { pending = current }) { Text(stringResource(R.string.nt_download)) }
         }
     } else {
@@ -180,7 +184,7 @@ internal fun ColumnScope.VideoPage(profile: Int) {
                 else -> active.percent.toString() + "%"
             }
             Text(message + " · " + active.clip.title, modifier = Modifier.weight(1f), maxLines = 2, overflow = TextOverflow.Ellipsis)
-            TextButton(onClick = { NuTubeDownloads.cancel(context) }) {
+            TextButton(onClick = { NuTubeDownloads.drop(context, active.requestId) }) {
                 Text(stringResource(if (active.failed) R.string.nt_close else android.R.string.cancel))
             }
         }
@@ -217,7 +221,7 @@ internal fun ColumnScope.VideoPage(profile: Int) {
                         }
                         TextButton(enabled = exportId == null, onClick = { pending = clip }) { Text(stringResource(R.string.nt_remove)) }
                     } else {
-                        TextButton(enabled = transfer?.failed != false, onClick = { pending = clip }) {
+                        TextButton(enabled = !NuTubeDownloads.queued(profile, clip.id), onClick = { pending = clip }) {
                             Text(stringResource(R.string.nt_download))
                         }
                     }
@@ -240,12 +244,8 @@ internal fun ColumnScope.VideoPage(profile: Int) {
                     pending = null
                     scope.launch {
                         if (playing?.id == clip.id) stopPlayback()
-                        val removed = withContext(Dispatchers.IO) {
-                            NuTubeDownloads.file(directory, clip).delete().also {
-                                if (it) File(directory, clip.id + ".json").delete()
-                            }
-                        }
-                        if (removed) NuTubeDownloads.revision.value++ else error = true
+                        val removed = withContext(Dispatchers.IO) { NuTubeDownloads.remove(context, profile, clip.id) }
+                        if (!removed) error = true
                     }
                 }) { Text(stringResource(R.string.nt_remove)) }
             })

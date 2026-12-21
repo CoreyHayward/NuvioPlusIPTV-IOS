@@ -32,6 +32,7 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import com.nuvio.mobilemedia.SharedDownloadRules
 import org.json.JSONArray
 import org.json.JSONObject
 
@@ -76,6 +77,12 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
     val paused: StateFlow<Boolean> = _paused.asStateFlow()
     private val _moving = MutableStateFlow(false)
     val moving: StateFlow<Boolean> = _moving.asStateFlow()
+    /** "Only on Wi-Fi" is on and the phone is on mobile data: the download waits for Wi-Fi. */
+    private val _waitingForWifi = MutableStateFlow(false)
+    val waitingForWifi: StateFlow<Boolean> = _waitingForWifi.asStateFlow()
+    /** The app is in the background with "Keep going with the app closed" off. */
+    @Volatile private var held = false
+    val holding: Boolean get() = held
 
     private var app: Context? = null
     private val lock = Mutex()
@@ -152,6 +159,13 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
         pump()
     }
 
+    /** Stops downloading while the app is away ("keep going" off); false carries on. Separate from [pauseAll]. */
+    fun hold(on: Boolean) {
+        if (held == on) return
+        held = on
+        if (on) runningJob?.cancel() else pump()
+    }
+
     /** Takes the song out and deletes its file (finished or not). */
     fun remove(videoId: String) {
         if (runningId == videoId) runningJob?.cancel()
@@ -221,9 +235,14 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
 
     /** One worker takes queued songs in order while downloads aren't paused. */
     private fun pump() {
-        if (app == null || worker?.isActive == true) return
+        val c = app ?: return
+        if (worker?.isActive == true) return
+        // "Keep going with the app closed": a notification keeps the downloads going while the app is away.
+        if (!held && !_paused.value && _files.value.any { it.status == MusicDownloadStatus.QUEUED } && SharedDownloadRules.keepGoing(c)) {
+            runCatching { MusicDownloadService.start(c) }
+        }
         worker = scope.launch(Dispatchers.IO) {
-            while (isActive && !_paused.value) {
+            while (isActive && !_paused.value && !held) {
                 val next = _files.value.firstOrNull { it.status == MusicDownloadStatus.QUEUED } ?: break
                 runningId = next.videoId
                 val job = launch { transfer(next.videoId) }
@@ -234,7 +253,7 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
                 // A pause (one or all) leaves the song as it is; anything else that stopped it is a failure.
                 val left = _files.value.firstOrNull { it.videoId == next.videoId }
                 if (left?.status == MusicDownloadStatus.DOWNLOADING) {
-                    val status = if (_paused.value) MusicDownloadStatus.QUEUED else MusicDownloadStatus.FAILED
+                    val status = if (_paused.value || held) MusicDownloadStatus.QUEUED else MusicDownloadStatus.FAILED
                     change { list -> list.map { if (it.videoId == next.videoId) it.copy(status = status) else it } }
                 }
             }
@@ -247,6 +266,13 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
         fun patch(edit: (SongFile) -> SongFile) = change { list -> list.map { if (it.videoId == videoId) edit(it) else it } }
         patch { it.copy(status = MusicDownloadStatus.DOWNLOADING, error = null) }
         try {
+            // Settings › Downloads › Only on Wi-Fi: wait for Wi-Fi, then carry on.
+            if (!SharedDownloadRules.networkAllowed(c)) {
+                _waitingForWifi.value = true
+                try {
+                    while (!SharedDownloadRules.networkAllowed(c)) kotlinx.coroutines.delay(5_000)
+                } finally { _waitingForWifi.value = false }
+            }
             var source = withContext(Dispatchers.IO) {
                 MusicStreamResolver.downloadSource(videoId, MusicSettings.downloadQuality.value.maxKbps)
             }

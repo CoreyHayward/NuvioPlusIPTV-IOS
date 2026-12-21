@@ -156,6 +156,10 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         val app = context.applicationContext
         appContext = app
         MusicSettings.init(app)
+        // Settings › Downloads › Only on Wi-Fi (for the whole phone) decides for Music's older queue too.
+        com.nuvio.mobilemedia.SharedDownloadRules.wifiOnly(app).let {
+            if (MusicSettings.wifiOnlyDownloads.value != it) MusicSettings.setWifiOnlyDownloads(it)
+        }
 
         val root = app.getExternalFilesDir(Environment.DIRECTORY_MUSIC)
             ?: File(app.filesDir, "Music")

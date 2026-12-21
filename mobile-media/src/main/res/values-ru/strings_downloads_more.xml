@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Загрузка треков (осталось %1$d)</string>
+    <string name="music_dl_waiting_wifi">Ждёт Wi-Fi (треков: %1$d)</string>
+    <string name="music_dl_collection_loading">Поиск треков…</string>
+    <string name="music_dl_collection_failed">Не удалось загрузить треки. Попробуйте ещё раз.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">Загрузка треков: %1$d</item>
+        <item quantity="other">Загрузка треков: %1$d</item>
+    </plurals>
+</resources>

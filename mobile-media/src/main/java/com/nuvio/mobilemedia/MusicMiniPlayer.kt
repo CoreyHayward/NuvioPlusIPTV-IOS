@@ -48,6 +48,10 @@ internal sealed interface MusicPageAction {
     data class Album(val id: String?, val title: String, val artist: String, val cover: String?) : MusicPageAction
     data class Artist(val id: String?, val name: String, val cover: String?) : MusicPageAction
     data class Video(val song: Song, val startMs: Long) : MusicPageAction
+    /** The app's Downloads page: Music › Local (downloaded songs). */
+    data object Local : MusicPageAction
+    /** Settings › Downloads › Google Drive. */
+    data object Drive : MusicPageAction
 }
 
 /** How the app-wide bar and the Music page talk to each other. */

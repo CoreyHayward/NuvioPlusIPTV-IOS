@@ -281,9 +281,6 @@ internal fun MusicLocalScreen(
         else SheetRow(Icons.Default.Wifi, stringResource(R.string.music_dl_share), stringResource(R.string.music_dl_share_sub)) {
             share.start(context.applicationContext); options = false
         }
-        SheetRow(Icons.Default.CloudUpload, stringResource(R.string.music_dl_drive), stringResource(R.string.music_dl_drive_sub)) {
-            options = false; onOpenDrive()
-        }
         SheetRow(Icons.Default.Delete, stringResource(R.string.music_dl_remove_all), danger = true) { options = false; confirmAll = true }
     }
 

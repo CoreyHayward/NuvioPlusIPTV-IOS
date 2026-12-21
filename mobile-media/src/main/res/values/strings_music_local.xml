@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · other music apps see them too</string>
     <string name="music_dl_folder_downloads">With your other downloads</string>
     <string name="music_dl_folder_downloads_sub">The folder your movies and shows download to</string>
-    <string name="music_dl_folder_downloads_none">Choose a download folder on the Downloads page first</string>
+    <string name="music_dl_folder_downloads_none">Choose a folder for movies and shows in Settings › Downloads first</string>
     <string name="music_dl_folder_pick">Choose a folder…</string>
     <string name="music_dl_folder_pick_sub">Any folder on this phone or an SD card</string>
     <string name="music_dl_pause_all">Pause all downloads</string>

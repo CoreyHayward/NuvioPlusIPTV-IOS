@@ -250,6 +250,8 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                 else nowPlaying?.let { vm.openArtist(it) }
             }
             is MusicPageAction.Video -> showVideoFor(action.song, action.startMs)
+            MusicPageAction.Local -> { showNowPlaying = false; panel = ""; ui.musicTab = MusicTab.LOCAL }
+            MusicPageAction.Drive -> { showNowPlaying = false; panel = "Drive" }
         }
     }
     // A track started elsewhere supersedes the minimized video.

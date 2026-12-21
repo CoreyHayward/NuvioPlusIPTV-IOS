@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">Muziek › Nuvio + IPTV · ook andere muziekapps zien ze</string>
     <string name="music_dl_folder_downloads">Bij je andere downloads</string>
     <string name="music_dl_folder_downloads_sub">De map waarin je films en series downloaden</string>
-    <string name="music_dl_folder_downloads_none">Kies eerst een downloadmap op de pagina Downloads</string>
+    <string name="music_dl_folder_downloads_none">Kies eerst een map voor films en series in Instellingen › Downloads</string>
     <string name="music_dl_folder_pick">Map kiezen…</string>
     <string name="music_dl_folder_pick_sub">Elke map op deze telefoon of een SD-kaart</string>
     <string name="music_dl_pause_all">Alle downloads pauzeren</string>

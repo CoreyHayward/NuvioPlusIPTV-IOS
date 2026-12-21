@@ -21,6 +21,7 @@ import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LiveTv
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.NetworkCheck
@@ -273,6 +274,11 @@ internal enum class SettingsPage(
         category = SettingsCategory.Watch,
         parentPage = Root,
     ),
+    Downloads(
+        titleRes = Res.string.compose_settings_root_downloads_title,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
     PhoneMenu(
         titleRes = Res.string.phone_menu_title,
         category = SettingsCategory.Look,
@@ -339,4 +345,5 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.NuTube -> Icons.Default.OndemandVideo
         SettingsPage.Music -> Icons.Default.MusicNote
         SettingsPage.PhoneMenu -> Icons.Default.Edit
+        SettingsPage.Downloads -> Icons.Default.Download
     }

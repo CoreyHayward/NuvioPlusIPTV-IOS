@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">Música › Nuvio + IPTV · otras apps de música también las ven</string>
     <string name="music_dl_folder_downloads">Con tus otras descargas</string>
     <string name="music_dl_folder_downloads_sub">La carpeta donde se descargan tus películas y series</string>
-    <string name="music_dl_folder_downloads_none">Primero elige una carpeta de descargas en la página Descargas</string>
+    <string name="music_dl_folder_downloads_none">Primero elige una carpeta para películas y series en Ajustes › Descargas</string>
     <string name="music_dl_folder_pick">Elegir una carpeta…</string>
     <string name="music_dl_folder_pick_sub">Cualquier carpeta de este teléfono o de una tarjeta SD</string>
     <string name="music_dl_pause_all">Pausar todas las descargas</string>

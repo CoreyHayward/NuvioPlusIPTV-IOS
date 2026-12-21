@@ -13,6 +13,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.Folder
+import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
@@ -65,6 +66,11 @@ import nuvio.composeapp.generated.resources.downloads_section_downloaded
 import nuvio.composeapp.generated.resources.downloads_show_downloads
 import nuvio.composeapp.generated.resources.downloads_titles
 import nuvio.composeapp.generated.resources.downloads_watched_count
+import nuvio.composeapp.generated.resources.dlp_movies
+import nuvio.composeapp.generated.resources.dlp_music
+import nuvio.composeapp.generated.resources.dlp_open_music
+import nuvio.composeapp.generated.resources.dlp_settings
+import nuvio.composeapp.generated.resources.dlp_videos
 import nuvio.composeapp.generated.resources.episodes_season
 import nuvio.composeapp.generated.resources.episodes_specials
 import org.jetbrains.compose.resources.pluralStringResource
@@ -78,7 +84,14 @@ fun DownloadsScreen(
     initialShowId: String? = null,
     onNavigateToShow: ((showId: String, title: String) -> Unit)? = null,
     onBackFromShow: (() -> Unit)? = null,
+    onOpenSettings: (() -> Unit)? = null,
 ) {
+    // NuTube videos and Music songs (Android): one Downloads page for everything.
+    val media = MediaDownloads.source
+    val noMedia = remember { kotlinx.coroutines.flow.MutableStateFlow(emptyList<MediaDownload>()) }
+    val mediaItems by (media?.items ?: noMedia).collectAsStateWithLifecycle()
+    LaunchedEffect(media) { media?.refresh() }
+    var filter by rememberSaveable { mutableStateOf(DownloadFilter.All) }
     val uiState by remember {
         DownloadsRepository.ensureLoaded()
         DownloadsRepository.shownState
@@ -99,7 +112,6 @@ fun DownloadsScreen(
     var actionsItemId by rememberSaveable { mutableStateOf<String?>(null) }
     var deleteItemId by rememberSaveable { mutableStateOf<String?>(null) }
     val speeds = rememberDownloadSpeeds(uiState.items)
-    val picker = rememberPlaylistDownloadFolderPicker(ProfileRepository.activeProfileId)
     val watchStatusOf = remember(watchProgressState, watchedState) {
         { item: DownloadItem -> item.watchStatus(watchProgressState) }
     }
@@ -131,6 +143,12 @@ fun DownloadsScreen(
                     }
                 },
                 actions = {
+                    if (onOpenSettings != null && selectedShowId == null) IconButton(onClick = onOpenSettings) {
+                        Icon(
+                            imageVector = Icons.Rounded.Settings,
+                            contentDescription = stringResource(Res.string.dlp_settings),
+                        )
+                    }
                     IconButton(
                         onClick = {
                             if (!DownloadsPlatformDownloader.openDownloadsDirectory()) {
@@ -149,17 +167,12 @@ fun DownloadsScreen(
 
         val showId = selectedShowId
         if (showId == null) {
-            if (picker != null) item(key = "playlist_destination") {
-                TextButton(onClick = picker.choose) {
-                    Column(modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s12)) {
-                        Text(stringResource(Res.string.playlist_download_folder), style = MaterialTheme.typography.labelLarge)
-                        Text(picker.folder?.label ?: stringResource(Res.string.playlist_download_choose),
-                            style = MaterialTheme.typography.bodyMedium)
-                    }
-                }
-            }
             downloadsRootContent(
                 items = uiState.items,
+                media = mediaItems,
+                source = media,
+                filter = filter,
+                onFilter = { filter = it },
                 speeds = speeds,
                 watchStatusOf = watchStatusOf,
                 onPlay = onOpenDownload,
@@ -191,6 +204,7 @@ fun DownloadsScreen(
         onOpenDetails = { actionsItem?.let(onOpenDetails) },
         onDelete = { deleteItemId = actionsItem?.id },
     )
+    media?.Host()
 
     val deleteItem = deleteItemId?.let { id -> uiState.items.firstOrNull { it.id == id } }
     if (deleteItem != null) {
@@ -210,13 +224,19 @@ fun DownloadsScreen(
 
 private fun LazyListScope.downloadsRootContent(
     items: List<DownloadItem>,
+    media: List<MediaDownload>,
+    source: MediaDownloadSource?,
+    filter: DownloadFilter,
+    onFilter: (DownloadFilter) -> Unit,
     speeds: Map<String, Long>,
     watchStatusOf: (DownloadItem) -> DownloadWatchStatus,
     onPlay: (DownloadItem) -> Unit,
     onOpenShow: (DownloadItem) -> Unit,
     onOpenActions: (DownloadItem) -> Unit,
 ) {
-    if (items.isEmpty()) {
+    val videos = media.filter { it.kind == MediaDownloadKind.Video }
+    val songs = media.filter { it.kind == MediaDownloadKind.Song }
+    if (items.isEmpty() && media.isEmpty()) {
         item(key = "empty") {
             DownloadsEmptyState(
                 title = stringResource(Res.string.downloads_empty_title),
@@ -226,54 +246,89 @@ private fun LazyListScope.downloadsRootContent(
         return
     }
 
-    val activeItems = items.filter { it.status != DownloadStatus.Completed }
     val entries = items.downloadedEntries()
+    val doneVideos = videos.filter { !it.active }
+    val doneSongs = songs.filter { !it.active }
+    val showMovies = filter == DownloadFilter.All || filter == DownloadFilter.Movies
+    val showVideos = filter == DownloadFilter.All || filter == DownloadFilter.Videos
+    val showMusic = filter == DownloadFilter.All || filter == DownloadFilter.Music
+    val activeItems = if (showMovies) items.filter { it.status != DownloadStatus.Completed } else emptyList()
+    val activeMedia = media.filter {
+        it.active && ((it.kind == MediaDownloadKind.Video && showVideos) || (it.kind == MediaDownloadKind.Song && showMusic))
+    }
 
-    item(key = "summary") {
-        val titleCount = items.distinctBy { it.parentMetaId }.size
-        SummaryText(
-            listOf(
-                pluralStringResource(Res.plurals.downloads_titles, titleCount, titleCount),
-                formatBytes(items.sumOf { it.sizeOnDiskBytes }),
-            ),
+    item(key = "storage") {
+        StorageBar(
+            movies = items.sumOf { it.sizeOnDiskBytes },
+            videos = doneVideos.sumOf { it.bytes },
+            music = doneSongs.sumOf { it.bytes },
+            free = source?.freeBytes(),
+            mediaShown = source != null && media.isNotEmpty(),
+        )
+    }
+    // Filter chips only when there's more than films and shows to tell apart.
+    if (source != null && media.isNotEmpty()) item(key = "filters") {
+        DownloadFilterChips(
+            selected = filter,
+            movies = entries.size,
+            videos = doneVideos.size.takeIf { videos.isNotEmpty() },
+            music = doneSongs.size.takeIf { songs.isNotEmpty() },
+            onSelect = onFilter,
         )
     }
 
-    if (activeItems.isNotEmpty()) {
-        item(key = "active_header") {
-            val hasDownloading = activeItems.any { it.status == DownloadStatus.Downloading }
-            val hasPaused = activeItems.any { it.status == DownloadStatus.Paused }
-            SectionHeader(
-                title = stringResource(Res.string.downloads_section_active),
+    if (activeItems.isNotEmpty() || activeMedia.isNotEmpty()) {
+        item(key = "active_card") {
+            val going = activeItems.any { it.status == DownloadStatus.Downloading } ||
+                activeMedia.any { it.state == MediaDownloadState.Downloading || it.state == MediaDownloadState.Waiting ||
+                    it.state == MediaDownloadState.WaitingForWifi }
+            val stopped = activeItems.any { it.status == DownloadStatus.Paused } ||
+                activeMedia.any { it.state == MediaDownloadState.Paused }
+            ActiveDownloadsCard(
+                count = activeItems.size + activeMedia.size,
                 actionText = when {
-                    activeItems.size < 2 -> null
-                    hasDownloading -> stringResource(Res.string.downloads_pause_all)
-                    hasPaused -> stringResource(Res.string.downloads_resume_all)
+                    going -> stringResource(Res.string.downloads_pause_all)
+                    stopped -> stringResource(Res.string.downloads_resume_all)
                     else -> null
                 },
                 onAction = {
-                    if (hasDownloading) {
+                    if (going) {
                         DownloadsRepository.pauseActiveDownloads()
+                        source?.pauseAll()
                     } else {
                         DownloadsRepository.resumePausedDownloads()
+                        source?.resumeAll()
                     }
                 },
-            )
-        }
-        items(items = activeItems, key = { it.id }) { item ->
-            ActiveDownloadRow(
-                item = item,
-                speedBytesPerSecond = speeds[item.id],
-                inShowPage = false,
-                onToggle = item::toggleTransfer,
-                onOpenActions = { onOpenActions(item) },
-            )
+            ) {
+                activeItems.forEach { item ->
+                    ActiveDownloadRow(
+                        item = item,
+                        speedBytesPerSecond = speeds[item.id],
+                        inShowPage = false,
+                        onToggle = item::toggleTransfer,
+                        onOpenActions = { onOpenActions(item) },
+                    )
+                }
+                activeMedia.forEach { item ->
+                    ActiveMediaRow(
+                        item = item,
+                        onToggle = {
+                            when (item.state) {
+                                MediaDownloadState.Paused, MediaDownloadState.Failed -> source?.resume(item)
+                                else -> source?.pause(item)
+                            }
+                        },
+                        onRemove = { source?.remove(item) },
+                    )
+                }
+            }
         }
     }
 
-    if (entries.isNotEmpty()) {
+    if (showMovies && entries.isNotEmpty()) {
         item(key = "downloaded_header") {
-            SectionHeader(title = stringResource(Res.string.downloads_section_downloaded))
+            SectionHeader(title = stringResource(if (source != null && media.isNotEmpty()) Res.string.dlp_movies else Res.string.downloads_section_downloaded))
         }
         items(items = entries, key = { it.key }) { entry ->
             when (entry) {
@@ -291,6 +346,35 @@ private fun LazyListScope.downloadsRootContent(
                     onOpen = { onOpenShow(entry.episodes.first()) },
                 )
             }
+        }
+    }
+
+    if (showVideos && doneVideos.isNotEmpty()) {
+        item(key = "videos_header") { SectionHeader(title = stringResource(Res.string.dlp_videos)) }
+        items(items = doneVideos, key = { "video:" + it.key }) { video ->
+            DownloadedVideoRow(
+                item = video,
+                onPlay = { source?.open(video) },
+                onOpenActions = { source?.openMenu(video) },
+            )
+        }
+    }
+
+    if (showMusic && doneSongs.isNotEmpty()) {
+        item(key = "music_header") {
+            SectionHeader(
+                title = stringResource(Res.string.dlp_music),
+                actionText = stringResource(Res.string.dlp_open_music),
+                onAction = { source?.openMusic() },
+            )
+        }
+        val albums = doneSongs.groupBy { it.albumKey ?: ("song:" + it.key) }.values.toList()
+        if (filter == DownloadFilter.Music) {
+            items(items = albums, key = { "album:" + (it.first().albumKey ?: it.first().key) }) { songsOfAlbum ->
+                DownloadedAlbumRow(songs = songsOfAlbum, onOpen = { source?.openMusic() })
+            }
+        } else item(key = "music_albums") {
+            AlbumCoverRow(albums = albums, onOpen = { source?.openMusic() })
         }
     }
 }

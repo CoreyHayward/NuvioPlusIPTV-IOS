@@ -115,6 +115,15 @@ internal fun LazyListScope.settingsRootContent(
                                 onPageClick = onPageClick,
                             )
                         }
+                        if (!com.nuvio.app.isIos) {
+                            SettingsGroupDivider(isTablet = isTablet)
+                            SettingsPageRow(
+                                page = SettingsPage.Downloads,
+                                description = Res.string.dlp_settings_desc,
+                                isTablet = isTablet,
+                                onPageClick = onPageClick,
+                            )
+                        }
                     }
                     SettingsCategory.Services -> {
                         SettingsPageRow(

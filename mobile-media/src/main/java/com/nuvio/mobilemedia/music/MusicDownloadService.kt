@@ -41,14 +41,34 @@ class MusicDownloadService : Service() {
         val helper = DownloadNotificationHelper(this, CHANNEL)
         val manager = owner.musicDownloads.downloadManager(this)
         update?.cancel()
+        val songs = owner.musicDownloads.songFiles
         update = CoroutineScope(Dispatchers.Main.immediate + owner.job).launch {
             do {
-                startForeground(7302, helper.buildProgressNotification(
+                // Songs saved as files (one at a time, with their own progress), else Music's older queue.
+                val files = songs.files.value
+                val going = files.filter { it.status == MusicDownloadStatus.DOWNLOADING || it.status == MusicDownloadStatus.QUEUED }
+                val notice = if (going.isNotEmpty() && !songs.paused.value && !songs.holding) {
+                    val current = going.firstOrNull { it.status == MusicDownloadStatus.DOWNLOADING }
+                    val percent = current?.takeIf { it.total > 0 }?.let { (it.bytes * 100 / it.total).toInt() } ?: -1
+                    androidx.core.app.NotificationCompat.Builder(this@MusicDownloadService, CHANNEL)
+                        .setSmallIcon(R.drawable.ic_music_notification)
+                        .setContentTitle(getString(
+                            if (songs.waitingForWifi.value) R.string.music_dl_waiting_wifi else R.string.music_dl_downloading_songs,
+                            going.size))
+                        .setContentText(current?.song?.title)
+                        .setOnlyAlertOnce(true).setOngoing(true)
+                        .setProgress(100, percent.coerceAtLeast(0), percent < 0)
+                        .build()
+                } else helper.buildProgressNotification(
                     this@MusicDownloadService, R.drawable.ic_music_notification, null, null,
                     manager.currentDownloads, manager.notMetRequirements
-                ))
+                )
+                startForeground(7302, notice)
                 delay(1000)
-            } while (!manager.isIdle && !manager.downloadsPaused)
+                val songsGoing = !songs.paused.value && !songs.holding && songs.files.value.any {
+                    it.status == MusicDownloadStatus.DOWNLOADING || it.status == MusicDownloadStatus.QUEUED
+                }
+            } while ((!manager.isIdle && !manager.downloadsPaused) || songsGoing)
             stopSelf(startId)
         }
         return START_NOT_STICKY

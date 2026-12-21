@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Şarkılar indiriliyor (%1$d kaldı)</string>
+    <string name="music_dl_waiting_wifi">Wi-Fi bekleniyor (%1$d şarkı)</string>
+    <string name="music_dl_collection_loading">Şarkılar bulunuyor…</string>
+    <string name="music_dl_collection_failed">Şarkılar yüklenemedi. Tekrar dene.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d şarkı indiriliyor</item>
+        <item quantity="other">%1$d şarkı indiriliyor</item>
+    </plurals>
+</resources>

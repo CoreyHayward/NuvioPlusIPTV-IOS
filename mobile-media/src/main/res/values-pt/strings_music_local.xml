@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">Música › Nuvio + IPTV · outras apps de música também as veem</string>
     <string name="music_dl_folder_downloads">Com as outras transferências</string>
     <string name="music_dl_folder_downloads_sub">A pasta para onde os filmes e séries são transferidos</string>
-    <string name="music_dl_folder_downloads_none">Escolha primeiro uma pasta de transferências na página Transferências</string>
+    <string name="music_dl_folder_downloads_none">Escolha primeiro uma pasta para filmes e séries em Definições › Downloads</string>
     <string name="music_dl_folder_pick">Escolher uma pasta…</string>
     <string name="music_dl_folder_pick_sub">Qualquer pasta deste telemóvel ou de um cartão SD</string>
     <string name="music_dl_pause_all">Pausar todas as transferências</string>

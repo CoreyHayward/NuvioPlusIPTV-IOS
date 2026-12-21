@@ -42,7 +42,9 @@ import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
+import kotlinx.coroutines.launch
 import androidx.compose.material.icons.filled.GraphicEq
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.filled.Refresh
@@ -320,6 +322,9 @@ internal fun MusicCard(
 ) {
     val menu = LocalTrackMenu.current
     var focused by remember { mutableStateOf(false) }
+    // Hold an album or playlist: Download (every song on it).
+    var collectionMenu by remember { mutableStateOf(false) }
+    if (collectionMenu) item.browseId?.let { CollectionMenu(it, item.title, item.subtitle, item.thumbnailUrl) { collectionMenu = false } }
     val scale by animateFloatAsState(
         targetValue = if (focused) 1.035f else 1f,
         animationSpec = tween(140),
@@ -346,7 +351,7 @@ internal fun MusicCard(
                 onClick = onClick,
                 onLongClick = item.videoId?.takeUnless { it.contains(':') }?.let { id ->
                     { menu(Song(id, item.title, item.subtitle, item.thumbnailUrl, isVideo = item.isVideo)) }
-                }
+                } ?: item.browseId?.takeIf(::isSongCollection)?.let { { collectionMenu = true } }
             )
             .padding(6.dp)
     ) {
@@ -840,4 +845,38 @@ internal fun formatMusicTime(milliseconds: Long): String {
 
 internal val LocalTrackMenu = androidx.compose.runtime.staticCompositionLocalOf<(Song) -> Unit> {
     error("Music track menu missing")
+}
+
+
+/** An album or playlist browse id (not an artist or a page), whose songs can be downloaded at once. */
+internal fun isSongCollection(browseId: String): Boolean =
+    browseId.startsWith("MPREb") || browseId.startsWith("VL") || browseId.startsWith("OLAK5uy")
+
+/** Hold an album or playlist card: Download every song on it (they go to Music › Local and the Downloads page). */
+@Composable
+internal fun CollectionMenu(browseId: String, title: String, subtitle: String, cover: String?, onDismiss: () -> Unit) {
+    val context = androidx.compose.ui.platform.LocalContext.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    var loading by remember { mutableStateOf(false) }
+    val failed = stringResource(R.string.music_dl_collection_failed)
+    LocalSheet(onDismiss = onDismiss) {
+        SheetHeader(cover, title, subtitle)
+        SheetRow(androidx.compose.material.icons.Icons.Default.Download, stringResource(R.string.music_dl_download),
+            if (loading) stringResource(R.string.music_dl_collection_loading) else null, enabled = !loading) {
+            loading = true
+            scope.launch {
+                val songs = com.music.bitchord.data.YtMusicRepository.allSongs(browseId).getOrNull()
+                loading = false
+                if (songs.isNullOrEmpty()) {
+                    android.widget.Toast.makeText(context, failed, android.widget.Toast.LENGTH_SHORT).show()
+                } else {
+                    MusicDownloads.downloadAll(songs)
+                    android.widget.Toast.makeText(context,
+                        context.resources.getQuantityString(R.plurals.music_dl_collection_added, songs.size, songs.size),
+                        android.widget.Toast.LENGTH_SHORT).show()
+                    onDismiss()
+                }
+            }
+        }
+    }
 }

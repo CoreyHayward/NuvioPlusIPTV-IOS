@@ -78,6 +78,11 @@ object MobileMedia {
     /** Draws the app's own Music switches (play while browsing, background play) at the top of the page's ⚙. */
     var musicSwitches: (@Composable () -> Unit)? = null
 
+    /** Starts Music for [profile] if it isn't running yet (Settings › Downloads reads its song settings). */
+    suspend fun ensureMusic(app: Context, profile: Int): Boolean = switching.withLock {
+        if (MusicRuntime.current?.profile == profile) true else startMusic(app, profile)
+    }
+
     /** Starts Music for [profile] (once), like opening the Music page. False if another start replaced it. Call under [switching]. */
     private suspend fun startMusic(app: Context, profile: Int): Boolean {
         checkProfile(app, profile, true)

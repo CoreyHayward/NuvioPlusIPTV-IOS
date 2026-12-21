@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">Müzik › Nuvio + IPTV · diğer müzik uygulamaları da görür</string>
     <string name="music_dl_folder_downloads">Diğer indirmelerinle</string>
     <string name="music_dl_folder_downloads_sub">Film ve dizilerinin indirildiği klasör</string>
-    <string name="music_dl_folder_downloads_none">Önce İndirilenler sayfasında bir indirme klasörü seç</string>
+    <string name="music_dl_folder_downloads_none">Önce Ayarlar › İndirmeler\'de filmler ve diziler için bir klasör seç</string>
     <string name="music_dl_folder_pick">Klasör seç…</string>
     <string name="music_dl_folder_pick_sub">Bu telefondaki ya da SD karttaki herhangi bir klasör</string>
     <string name="music_dl_pause_all">Tüm indirmeleri duraklat</string>

@@ -30,7 +30,7 @@
     <string name="music_dl_folder_music_sub">Musique › Nuvio + IPTV · les autres applis musicales les voient aussi</string>
     <string name="music_dl_folder_downloads">Avec vos autres téléchargements</string>
     <string name="music_dl_folder_downloads_sub">Le dossier où se téléchargent vos films et séries</string>
-    <string name="music_dl_folder_downloads_none">Choisissez d\'abord un dossier de téléchargement sur la page Téléchargements</string>
+    <string name="music_dl_folder_downloads_none">Choisissez d\'abord un dossier pour les films et séries dans Paramètres › Téléchargements</string>
     <string name="music_dl_folder_pick">Choisir un dossier…</string>
     <string name="music_dl_folder_pick_sub">N\'importe quel dossier de ce téléphone ou d\'une carte SD</string>
     <string name="music_dl_pause_all">Mettre en pause tous les téléchargements</string>

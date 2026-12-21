@@ -36,21 +36,28 @@ internal fun VideoDownloadDialog(
     dismiss: () -> Unit,
 ) = key(profile, clip.id) {
     val app = LocalContext.current.applicationContext
-    val transfer by NuTubeDownloads.status.collectAsState()
     var choices by remember { mutableStateOf<List<VideoDownloadQuality>?>(null) }
     var selected by remember { mutableIntStateOf(0) }
     var message by remember { mutableIntStateOf(0) }
     LaunchedEffect(Unit) {
-        if (transfer?.failed == false) {
-            message = R.string.nt_download_busy
-            return@LaunchedEffect
-        }
         try {
             val saved = withContext(Dispatchers.IO) {
-                NuTubeDownloads.file(NuTubeDownloads.directory(app, profile), clip).length() > 0
+                NuTubeDownloads.saved(app, profile).any { it.clip.id == clip.id }
             }
             if (saved) {
                 message = R.string.nt_download_saved
+                return@LaunchedEffect
+            }
+            if (NuTubeDownloads.queued(profile, clip.id)) {
+                message = R.string.nt_download_waiting
+                return@LaunchedEffect
+            }
+            // Settings › Downloads › NuTube video quality: a height set there downloads without asking.
+            val height = NuTubeDownloadSettings.height(app)
+            if (height > 0) {
+                val started = NuTubeDownloads.start(app, profile, clip, height = height)
+                Toast.makeText(app, if (started) R.string.nt_download_queued else R.string.nt_download_failed, Toast.LENGTH_SHORT).show()
+                dismiss()
                 return@LaunchedEffect
             }
             val source = checkNotNull(resolve(clip.watch))
@@ -90,9 +97,7 @@ internal fun VideoDownloadDialog(
             val quality = choices?.getOrNull(selected)
             if (quality != null) Button(onClick = {
                 val started = NuTubeDownloads.start(app, profile, clip, quality)
-                val text = if (started) R.string.nt_download_progress
-                    else if (NuTubeDownloads.status.value?.failed == false) R.string.nt_download_busy
-                    else R.string.nt_download_failed
+                val text = if (started) R.string.nt_download_queued else R.string.nt_download_failed
                 Toast.makeText(app, text, Toast.LENGTH_SHORT).show()
                 dismiss()
             }) { Text(stringResource(R.string.nt_download)) }

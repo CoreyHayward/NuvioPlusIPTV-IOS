@@ -2175,6 +2175,10 @@ internal fun MainAppContent(
                         onOpenDownload = ::openDownloadedItem,
                     )
                 }
+                entry<DownloadsSettingsRoute> { route ->
+                    val onBack = rememberGuardedPopBackStack(navController, route)
+                    com.nuvio.app.features.downloads.DownloadsSettingsScreen(onBack = onBack)
+                }
                 entry<CalendarRoute> { route ->
                     CalendarDestination(route = route, navController = navController)
                 }

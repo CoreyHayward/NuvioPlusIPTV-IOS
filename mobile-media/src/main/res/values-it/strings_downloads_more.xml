@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Download dei brani (%1$d rimasti)</string>
+    <string name="music_dl_waiting_wifi">In attesa del Wi-Fi (%1$d brani)</string>
+    <string name="music_dl_collection_loading">Ricerca dei brani…</string>
+    <string name="music_dl_collection_failed">Impossibile caricare i brani. Riprova.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">Download di %1$d brano</item>
+        <item quantity="other">Download di %1$d brani</item>
+    </plurals>
+</resources>
