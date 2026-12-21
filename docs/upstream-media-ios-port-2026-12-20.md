@@ -10,8 +10,8 @@ candidate by `d3df1a738` before the final media port. The build therefore includ
 dev baseline as well as the targeted upstream Mobile changes below.
 
 Compared upstream snapshot `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` through upstream `dev`
-`84f46a4662c48da1363af8384a096e37b3e60057`, including PR #139 (merged as `5108486f4`) and the
-later `6170508ee`, `7531b373`, `4d4f3ad2`, and `84f46a466` changes. The audit and iOS adaptations are:
+`0388b777c856476ad055e784f83bb55e4ce4eefd`, including PR #139 (merged as `5108486f4`) and the
+media commits through `a67d9dec8`. The audit and iOS adaptations are:
 
 - `dcc1a9c57` adds real fullscreen NuTube playback and double-tap seeking. The iOS player already
   had its platform-specific landscape fullscreen and seek gestures; those remain available.
@@ -69,9 +69,9 @@ later `6170508ee`, `7531b373`, `4d4f3ad2`, and `84f46a466` changes. The audit an
   supplied by the upstream media module.
 - `dc13d682` only removes old test-build notes; it contains no application change to port.
 
-The current upstream `dev` tip `cba13cfa4c37dacc16c49442066bf5e9e16d584e` was fetched read-only
-and compared with the current iOS candidate. Since the prior audit point
-`a5784243ecb9bca89d58a9c1ef6ba7401b66a80c`, the iOS-relevant upstream changes are:
+The current upstream `dev` tip `0388b777c856476ad055e784f83bb55e4ce4eefd` was fetched read-only
+and compared with the current iOS candidate. It is 57 commits beyond the shared snapshot. Since the
+previous audit point `cba13cfa4c37dacc16c49442066bf5e9e16d584e`, the media changes are:
 
 - `28b0e171da3014237f645a39c660e8de2139c236` adds Music collection downloads that follow all
   continuation cursors and show progress. The iOS port resolves audio-only M4A streams, queues
@@ -82,12 +82,38 @@ and compared with the current iOS candidate. Since the prior audit point
   the iOS Compose resources for the same ten locales.
 - `cb4563524f3293e6b384fcc3c40538ab79d2e3a7` fixes an Android Compose weight scope and has no iOS
   counterpart.
-- `cba13cfa4c37dacc16c49442066bf5e9e16d584e` only clears test notes.
+- `f201fcf3f` spaces the Music player actions and keeps the source readable against artwork. iOS
+  uses evenly distributed controls and shows a separate “Playing from” source line below track
+  metadata.
+- `b87a03dc9` avoids repeated account-library requests and reserves Android's spinner for manual
+  refresh. iOS restores the selected account's cached likes/playlists immediately, refreshes the two
+  feeds in parallel with a 10-minute cache window, and reports independent errors for each feed.
+- `a30ad2654` saves named offline Music collections. iOS persists collection names and stable folder
+  names, stores files under `Documents/nuvio_downloads/Music/<collection>/`, prunes references when
+  files are removed, and opens completed items in the Music player. Android's public Music-folder
+  and removable-folder destinations are platform-specific and are not the iOS storage location.
+- `7bb03b3f7` adds NuTube card bylines and channel photos. iOS resolves missing channel ids from
+  player details, loads channel metadata lazily, caches successful lookups, and leaves incomplete
+  results retryable.
+- `bfbac0ca2` loads Liked Music by its account playlist id without depending on the Home feed. iOS
+  requests the account's `VLLM` playlist directly, then falls back to the likes feed and playlist
+  listing if YouTube changes that endpoint.
+- `b316bd1c9` retries refused YouTube Music download links with another client and adds failure
+  diagnostics. iOS retries one 403/410 transfer at a time, excludes each refused client, persists
+  the retry state, and reports the final failure in Downloads.
+- `a67d9dec8` opens the account library from saved data and refreshes likes/playlists together. iOS
+  restores profile-and-account-scoped data before network refresh and publishes the first likes page
+  while continuation pages load.
+- `adad82086` adds an Android translation for removing a shared downloaded collection. iOS removes
+  downloads individually and prunes each removed item from saved collections, so it has no matching
+  multi-download confirmation operation or string.
+- `9532c4a31`, `e05855957`, and `0388b777c` change private-test workflows or test notes only; there
+  are no additional media behavior changes after `a67d9dec8` in the current upstream tip.
 
-The upstream `dev` tip was rechecked at `cba13cfa4c37dacc16c49442066bf5e9e16d584e`. The earlier
-changes `c50a91e98`, `589b1333a`, `9c6477841`, `a5784243e`, and `b7912a480` have now been ported
-where iOS has an equivalent capability. The port keeps platform-specific storage, navigation, and
-player integrations; it does not make the iOS build feature-identical to Android.
+The upstream `dev` tip was rechecked at `0388b777c856476ad055e784f83bb55e4ce4eefd`. The earlier
+changes `c50a91e98`, `589b1333a`, `9c6477841`, `a5784243e`, and `b7912a480` are also ported where iOS
+has an equivalent capability. The port keeps platform-specific storage, navigation, and player
+integrations; the remaining differences are listed below.
 
 ## Navigation and NuTube
 
@@ -165,11 +191,12 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   iOS does not expose the Android equalizer, device output rate, bit-perfect status, or hardware
   decoder identity through this player bridge.
 - Android Music settings also expose stream/download quality, Wi-Fi-only downloads, skip silence,
-  fade, equalizer, add-on providers, and Last.fm. iOS now has a Wi-Fi-only downloads setting and
-  applies it to foreground and background URLSession transfers. YouTube Music download support is
-  limited to direct M4A; WebM-only tracks and Navidrome/WebDAV remote-track downloads are not
-  supported. The iOS source/player stack has no silence-skip/fade/equalizer DSP, add-on manifest
-  runtime, or Last.fm account/scrobble client. Settings only show controls that work on iOS.
+  fade, equalizer, add-on providers, and Last.fm. iOS supports Wi-Fi-only downloads, HTTP JSON
+  add-ons, and profile-scoped Last.fm login/scrobbling. YouTube Music downloads require a direct
+  M4A stream; WebM-only streams cannot be saved. Navidrome, WebDAV, direct HTTPS, add-on, and imported
+  files can use the shared iOS Downloads pipeline. The iOS source/player stack has no
+  silence-skip/fade/equalizer DSP, and add-ons requiring BitChord authentication or lossless-only
+  playback are not enabled. Settings only show controls that work on iOS.
 - Music video playback uses the iOS MPV YouTube resolver and pauses the audio stream while video
   plays. There is no separate Android-style Media3 video session or native picture-in-picture
   implementation in this port.
@@ -192,6 +219,20 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   repeat, seek, and app-hosted playback.
 - Added source, account, refresh, and Music settings controls. The browsing and background playback
   switches are available, and the iOS app declares the audio background mode.
+- Ported Music's Google Drive uploader with user-configured OAuth client credentials, device-code
+  sign-in, profile-scoped Keychain storage, a private `Nuvio Music` folder, upload de-duplication,
+  per-file progress, disconnect, and token revoke. It uploads imported Files audio and completed
+  Music downloads; it does not mirror changes or remove Drive copies.
+- Drive uploads run while the iOS app is active and cap each file at 256 MB because the current iOS
+  implementation buffers one audio file before its resumable upload request. iOS may suspend an
+  upload if the app is backgrounded. Users provide their own Google OAuth client ID and secret.
+- Added the upstream HTTP JSON Music add-on protocol, including manifest discovery, per-source
+  enable/quality settings, catalogue search, stream resolution, and source preference. The iOS port
+  does not load provider code; it declines add-ons that require BitChord authentication or an
+  unsupported lossless-only path.
+- Added profile-scoped Last.fm sign-in, secure session storage, enable/disable, now-playing
+  announcements, and scrobbling after half the track or four minutes (for tracks at least 30
+  seconds long). Scrobbling errors do not interrupt playback.
 - Added per-profile Music autoplay and playback-speed preferences. Both are applied by the app-hosted
   MPV player, including when it prepares the next queue item.
 - Added YouTube Music account history, account-backed likes, and create/add/remove/delete actions
@@ -202,6 +243,8 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   are already active or complete, and reports unsupported audio formats. Completed songs appear in
   the shared Downloads page and the Music Downloaded songs list; opening them uses the background
   Music player.
+- Named offline collections are persisted per app profile and mirrored into nested Music folders
+  in the app's managed iOS Downloads area. Deleting a download prunes it from any collection.
 
 ## Existing account, storage, and playback notes
 
@@ -253,10 +296,9 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   additional curated rows (Because, New releases, and Music videos) are grouped into provider
   shelves on iOS when the service returns matching items; iOS does not implement Android's curator
   ranking service or its exact row taxonomy.
-- YouTube Music search on iOS is song-focused and combines local, Navidrome, and YouTube Music
-  tracks. Android's separate album/artist and curator discovery surfaces are not represented as
-  equivalent result types in the iOS search flow; Navidrome albums and locally derived album/artist
-  pages are available separately.
+- YouTube Music search supports Songs, Videos, Albums, Artists, and Playlists filters. Browse
+  results open as provider-backed pages; Android's curator ranking and exact category ordering are
+  not reproduced by the iOS UI.
 - Music Library has All/Playlists/Songs/Albums/Artists filters, source filters, pinned Liked songs,
   Downloaded and History entries, sort/grid controls, album save and artist follow. “Recently
   added” uses the current provider/list order because iOS does not persist a uniform added timestamp
@@ -268,16 +310,21 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   Compose/MPV host. Android Media3 notification/session integration, decoder selection, seek
   storyboard previews, HDR diagnostics, and native picture-in-picture have no equivalent in the
   current iOS player bridge.
+- Ported Music LAN Party with the upstream guest page and JSON protocol, shared playback queue,
+  track search, lock and approval controls, guest-owned queue removal, and skip voting. The host is
+  an iOS foreground server: background suspension or app termination can end guest access, and iOS
+  has no Android-style foreground-service notification or persistent-host guarantee.
 - NuTube and Music downloads share the iOS Downloads repository. The Wi-Fi-only policy is available
   in Settings › Downloads and media settings; iOS applies it to URLSession requests. Video downloads
-  remain limited to direct progressive MP4 formats, and Music downloads to direct M4A. iOS cannot
-  convert HLS video or download remote Navidrome/WebDAV tracks through the current pipeline. Large
-  playlists must stay open while their item URLs are resolved and queued, though already-queued
-  file transfers can continue through background URLSession.
-- Android Music's Google Drive backup, Last.fm account/scrobbling, and LAN Party server are not
-  ported. The iOS provider set is YouTube Music, Navidrome, WebDAV, imported Files audio, and direct
-  HTTPS audio. Android's add-on source preference and its app-hosted services have no iOS counterpart
-  in this port.
+  remain limited to direct progressive MP4 formats, and YouTube Music downloads to direct M4A. iOS
+  cannot convert HLS video. Large playlists must stay open while their item URLs are resolved and
+  queued, though already-queued file transfers can continue through background URLSession.
+- Google Drive uploads require the user to configure an OAuth client in Music settings. Imported
+  Files audio and completed Music downloads are supported; per-file uploads are limited to 256 MB,
+  buffer the audio in memory, and may be suspended when iOS backgrounds the app. iOS does not mirror
+  Drive changes or delete uploaded copies.
+- The iOS provider set is YouTube Music, Navidrome, WebDAV, imported Files audio, direct HTTPS audio,
+  supported HTTP JSON add-ons, and Google Drive upload for local music files.
 - Navigation intentionally differs: the user selected customizable root tabs, iOS More after five
   visible items, and a separate Profile/Settings control. This preserves the approved iOS navigation
   design rather than Android's phone menu behavior.
@@ -285,6 +332,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   including the selected profile's bearer token, data-sync identity, and page id. Parsing walks every
   TV secondary-navigation section, prefers the selected subscriptions tab, handles both root and
   nested TV surface grids/lists, and falls back to scanning that selected tab for video renderers.
+  Channel uploads use the same TV Videos-tab params as the upstream browse helper, then try the
+  returned Videos endpoint and the `VL`-prefixed stable uploads playlist. When the direct channel
+  page is an empty shell, the iOS channel view reuses matching videos already parsed from the
+  signed-in Subscriptions feed.
   Unsupported non-empty feed layouts and network failures are shown as errors; an empty response
   identifies the profile and offers refresh/profile switching. No authenticated iOS run has verified
   the signed-in feed yet, so a successful build alone is not evidence that the feed works.

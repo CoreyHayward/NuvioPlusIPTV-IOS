@@ -46,6 +46,7 @@ internal data class IosMusicFolder(val title: String, val kind: String, val id: 
 
 /** Per-profile remote music accounts. Secrets live in the iOS Keychain via ServerStorage. */
 internal class IosMusicSources(private val profile: Int) {
+    val addons: IosMusicAddons by lazy { IosMusicAddons(profile) }
     private val client by lazy {
         HttpClient(Darwin) {
             expectSuccess = false
@@ -121,6 +122,7 @@ internal class IosMusicSources(private val profile: Int) {
         defaults.removeObjectForKey(storageKey)
         ServerStorage.write(secretPrefix + "navToken", null)
         ServerStorage.write(secretPrefix + "davPassword", null)
+        IosMusicAddons(profile).clear()
     }
 
     suspend fun albums(offset: Int = 0): List<IosMusicAlbum> {
@@ -149,6 +151,12 @@ internal class IosMusicSources(private val profile: Int) {
         )).objectAt("searchResult3")
         return tracks(result?.array("song"))
     }
+
+    suspend fun searchAddons(query: String): IosMusicAddonSearch = addons.search(query)
+
+    suspend fun addonStream(track: IosMusicTrack): IosMusicAddonStream = addons.stream(track)
+
+    suspend fun addonStreamUrl(track: IosMusicTrack): String = addons.streamUrl(track)
 
     suspend fun createPlaylist(name: String): IosMusicPlaylist {
         require(name.isNotBlank())
@@ -245,7 +253,14 @@ internal class IosMusicSources(private val profile: Int) {
             folders = entries.filter { it.directory }.map { IosMusicFolder(it.name, "dav", it.uri) },
             tracks = entries.filterNot { it.directory }.map { entry ->
                 val id = "webdav:${entry.uri}"
-                IosMusicTrack(id, entry.name.substringBeforeLast('.', entry.name), id, artist = "WebDAV")
+                IosMusicTrack(
+                    id,
+                    entry.name.substringBeforeLast('.', entry.name),
+                    id,
+                    artist = "WebDAV",
+                    sourceName = "WebDAV",
+                    fileExtension = entry.name.substringAfterLast('.', "").lowercase().takeIf { it in AUDIO_EXTENSIONS },
+                )
             },
         )
     }
@@ -287,6 +302,8 @@ internal class IosMusicSources(private val profile: Int) {
             starred = row["starred"]?.takeUnless { it == JsonNull }?.let {
                 (it as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: true
             },
+            sourceName = "Navidrome",
+            fileExtension = row.string("suffix").lowercase().takeIf { it in AUDIO_EXTENSIONS },
         )
     }
 
@@ -296,8 +313,8 @@ internal class IosMusicSources(private val profile: Int) {
         val uri = NSURL(string = raw.trim()) ?: error("Enter a valid server address.")
         val scheme = uri.scheme?.lowercase()
         val host = uri.host?.lowercase().orEmpty()
-        require(scheme == "https" || (scheme == "http" && host in setOf("localhost", "127.0.0.1", "::1"))) {
-            "Use HTTPS for your music server (HTTP is allowed on localhost)."
+        require(scheme == "https" || (scheme == "http" && host.isIOSMusicLocalHost())) {
+            "Use HTTPS for your music server (HTTP is allowed on your local network)."
         }
         require(uri.user == null && uri.password == null && uri.query == null && uri.fragment == null) {
             "Enter the server address without credentials, query parameters or a fragment."
@@ -375,7 +392,7 @@ private fun base64(value: String): String {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun iosMd5(data: ByteArray): String {
+internal fun iosMd5(data: ByteArray): String {
     val digest = UByteArray(CC_MD5_DIGEST_LENGTH.toInt())
     CC_MD5(data.refTo(0), data.size.toUInt(), digest.refTo(0))
     return digest.joinToString("") { it.toString(16).padStart(2, '0') }

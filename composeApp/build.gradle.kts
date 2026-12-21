@@ -781,6 +781,7 @@ tasks.withType<KotlinNativeSimulatorTest>().configureEach {
 
 configurations.matching { it.name == "iosMainImplementation" }.configureEach {
     project.dependencies.add(name, libs.ktor.client.darwin)
+    project.dependencies.add(name, "io.ktor:ktor-server-cio:" + libs.versions.ktor.get())
 }
 
 configurations.all {

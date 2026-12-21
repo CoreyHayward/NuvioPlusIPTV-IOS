@@ -27,8 +27,9 @@ actual object TrailerPlaybackResolver {
 
     actual suspend fun resolveAudioDownloadOptionFromYouTubeUrl(
         youtubeUrl: String,
+        excludedClients: Set<String>,
     ): TrailerAudioDownloadOption? {
         if (youtubeUrl.isBlank()) return null
-        return extractor.extractAudioDownloadOption(youtubeUrl)
+        return extractor.extractAudioDownloadOption(youtubeUrl, excludedClients)
     }
 }

@@ -35,6 +35,7 @@ import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
@@ -56,6 +57,7 @@ import com.nuvio.app.features.trailer.TrailerPlaybackState
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
+import kotlinx.coroutines.flow.collect
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
@@ -71,6 +73,8 @@ internal object IosMusicPlayback {
     var index by mutableStateOf(-1)
         private set
     var profile by mutableStateOf<Int?>(null)
+        private set
+    var activeSourceName by mutableStateOf<String?>(null)
         private set
     var shuffle by mutableStateOf(false)
     var repeatMode by mutableIntStateOf(0) // 0 off, 1 all, 2 one
@@ -101,19 +105,51 @@ internal object IosMusicPlayback {
         if (start !in tracks.indices) return
         val wasReady = state.playWhenReady
         val track = tracks[start]
+        var resolvedSourceName = track.sourceName ?: when {
+            track.uri.startsWith("youtube:") -> "YouTube Music"
+            track.uri.startsWith("navidrome:") -> "Navidrome"
+            track.uri.startsWith("webdav:") -> "WebDAV"
+            track.uri.startsWith("addon:") -> "Music add-on"
+            track.uri.startsWith("file:") -> "On this device"
+            track.uri.startsWith("download:") -> "Downloads"
+            else -> "Music source"
+        }
         val uri = try {
             when {
                 track.uri.startsWith("navidrome:") -> sources.streamUrl(track)
                 track.uri.startsWith("webdav:") -> track.uri.removePrefix("webdav:")
+                track.uri.startsWith("addon:") -> sources.addonStream(track).let { stream ->
+                    resolvedSourceName = stream.sourceName
+                    stream.url
+                }
+                track.uri.startsWith("download:") -> {
+                    val downloadId = track.uri.removePrefix("download:")
+                    DownloadsRepository.findPlayableMusicDownloadByVideoId(downloadId)
+                        ?.let(DownloadsRepository::playableLocalFileUri)
+                        ?: error("This downloaded music file is no longer available.")
+                }
                 track.uri.startsWith("youtube:") -> {
                     val videoId = track.uri.removePrefix("youtube:")
-                    DownloadsRepository.findPlayableMusicDownloadByVideoId(videoId)
+                    val localFile = DownloadsRepository.findPlayableMusicDownloadByVideoId(videoId)
                         ?.let(DownloadsRepository::playableLocalFileUri)
-                        ?: requireNotNull(
-                            TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(
-                                "https://www.youtube.com/watch?v=$videoId",
-                            ),
-                        ) { "YouTube Music could not resolve a playable audio stream on this build." }
+                    if (localFile != null) {
+                        resolvedSourceName = "Downloads"
+                        localFile
+                    } else {
+                        val preferredAddon = if (IosMediaStorage.readBoolPreference(profileId, "music", "prefer_addon_sources", false)) {
+                            sources.addons.matchingStream(track)
+                        } else null
+                        if (preferredAddon != null) {
+                            resolvedSourceName = preferredAddon.sourceName
+                            preferredAddon.url
+                        } else {
+                            requireNotNull(
+                                TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(
+                                    "https://www.youtube.com/watch?v=$videoId",
+                                ),
+                            ) { "YouTube Music could not resolve a playable audio stream on this build." }
+                        }
+                    }
                 }
                 else -> track.uri
             }
@@ -130,6 +166,7 @@ internal object IosMusicPlayback {
         profile = profileId
         queue = tracks
         index = start
+        activeSourceName = resolvedSourceName
         IosMediaStorage.writeMusicShelf(profileId, "queue", tracks)
         state.changePresentation()
         if (!wasReady) state.togglePlayback()
@@ -231,6 +268,7 @@ internal object IosMusicPlayback {
         state.controller?.clearNowPlayingInfo()
         state.controller = null
         source = null
+        activeSourceName = null
         queue = emptyList()
         index = -1
         profile = null
@@ -244,6 +282,10 @@ internal fun IosMusicPlaybackHost() {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
     val state = IosMusicPlayback.state
+    LaunchedEffect(settings.musicEnabled, profile) {
+        if (settings.musicEnabled) IosMusicPartyManager.stopUnlessProfile(profile)
+        else IosMusicPartyManager.stop()
+    }
     if (IosMusicPlayback.profile != null && IosMusicPlayback.profile != profile) {
         IosMusicPlayback.stop(preserveSavedQueue = true)
         return
@@ -254,7 +296,28 @@ internal fun IosMusicPlaybackHost() {
     }
     val source = IosMusicPlayback.source ?: return
     val sources = remember(profile) { IosMusicSources(profile) }
+    val lastFm = remember(profile) { IosLastFmScrobbler(profile) }
     val track = IosMusicPlayback.current
+    LaunchedEffect(profile) {
+        snapshotFlow {
+            val currentTrack = IosMusicPlayback.current
+            val snapshot = IosMusicPlayback.state.snapshot
+            listOf(currentTrack, snapshot.positionMs, snapshot.durationMs, snapshot.isPlaying)
+        }.collect { values ->
+            val currentTrack = values.getOrNull(0) as? IosMusicTrack ?: return@collect
+            if (IosMusicPlayback.profile != profile) return@collect
+            val position = values.getOrNull(1) as? Long ?: 0L
+            val duration = values.getOrNull(2) as? Long ?: 0L
+            val playing = values.getOrNull(3) as? Boolean ?: false
+            try {
+                lastFm.onPlayback(currentTrack, position, duration, playing)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                // Scrobbling is best-effort and must never interrupt playback.
+            }
+        }
+    }
     LaunchedEffect(track?.id) {
         val currentTrack = track ?: return@LaunchedEffect
         if (!currentTrack.uri.startsWith("navidrome:")) return@LaunchedEffect

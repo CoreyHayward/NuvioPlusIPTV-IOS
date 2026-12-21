@@ -41,7 +41,7 @@ internal actual object DownloadsPlatformDownloader {
         request: DownloadPlatformRequest,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
         onSuccess: (localFileUri: String, totalBytes: Long?) -> Unit,
-        onFailure: (message: String) -> Unit,
+        onFailure: (message: String, httpStatusCode: Int?) -> Unit,
         onPaused: () -> Unit,
     ): DownloadsTaskHandle {
         val scheduler = checkNotNull(downloadScheduler) { "Downloads are not initialized" }
@@ -55,7 +55,7 @@ internal actual object DownloadsPlatformDownloader {
                     when (item.status) {
                         DownloadStatus.Downloading -> onProgress(item.downloadedBytes, item.totalBytes)
                         DownloadStatus.Completed -> onSuccess(checkNotNull(item.localFileUri), item.totalBytes)
-                        DownloadStatus.Failed -> onFailure(item.errorMessage ?: "Download failed")
+                        DownloadStatus.Failed -> onFailure(item.errorMessage ?: "Download failed", null)
                         DownloadStatus.Paused -> onPaused()
                     }
                     item.status == DownloadStatus.Downloading
@@ -81,13 +81,13 @@ internal actual object DownloadsPlatformDownloader {
         return runCatching { file.delete() }.getOrDefault(false)
     }
 
-    actual fun removePartialFile(destinationFileName: String): Boolean {
+    actual fun removePartialFile(item: DownloadItem): Boolean {
         val scheduler = downloadScheduler ?: return false
-        scheduler.remove(destinationFileName)
+        scheduler.remove(item.fileName)
         return true
     }
 
-    actual fun resolveLocalFileUri(localFileUri: String?, destinationFileName: String): String? {
+    actual fun resolveLocalFileUri(localFileUri: String?, item: DownloadItem): String? {
         if (localFileUri?.startsWith("content://") == true) {
             val resolver = appContext?.contentResolver ?: return null
             return runCatching {
@@ -100,7 +100,7 @@ internal actual object DownloadsPlatformDownloader {
             ?.let { return it.toURI().toString() }
 
         val context = appContext ?: return null
-        val fileName = destinationFileName.trim().takeIf { it.isNotBlank() }
+        val fileName = item.fileName.trim().takeIf { it.isNotBlank() }
             ?: localFileUri
                 ?.toLocalFileOrNull()
                 ?.name

@@ -62,6 +62,12 @@ data class DownloadItem(
     val playlistSource: PlaylistDownloadSource? = null,
     /** On Demand downloads: the title's group ("movie:<playlist>:<group>"), so profiles that hide it don't see it. */
     val vodCategory: String? = null,
+    /** YouTube Music client used for this direct audio URL, when source retry is supported. */
+    val sourceClient: String? = null,
+    /** YouTube Music clients that returned an expired or refused download URL. */
+    val refusedSourceClients: List<String> = emptyList(),
+    /** iOS folder name for a named offline Music collection; Android uses its media-store tree. */
+    val musicCollectionDirectory: String? = null,
 ) {
     val isEpisode: Boolean
         get() = seasonNumber != null && episodeNumber != null
@@ -124,6 +130,24 @@ enum class DownloadEnqueueResult {
             P2pDisabled -> getString(Res.string.downloads_enqueue_p2p_disabled)
         }
     }
+
+    val musicRelativePath: String
+        get() {
+            val directory = musicCollectionDirectory?.takeIf { contentType.equals("music", ignoreCase = true) }
+                ?.let(::safeMusicCollectionDirectory)
+                ?: return fileName
+            return "Music/$directory/$fileName"
+        }
+}
+
+private fun safeMusicCollectionDirectory(raw: String): String {
+    val cleaned = raw
+        .replace(Regex("""[\\/:*?"<>|\p{Cc}]"""), " ")
+        .trim { it.isWhitespace() || it == '.' }
+        .take(72)
+        .trimEnd { it.isWhitespace() || it == '.' || it.isHighSurrogate() }
+    if (cleaned.isBlank()) return "Music"
+    return if (cleaned.substringBefore('.').matches(Regex("(?i)CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]"))) "_$cleaned" else cleaned
 }
 
 internal fun List<DownloadItem>.sortedForSeriesDownloads(): List<DownloadItem> =

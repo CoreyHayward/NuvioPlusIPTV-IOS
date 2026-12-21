@@ -16,6 +16,8 @@ import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.io.IOException
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -69,6 +71,10 @@ internal class IosYouTubeAccounts(
     private val profile: Int,
     private val feature: String,
 ) {
+    private val accessTokenMutex = Mutex()
+    private var cachedAccessRefreshToken: String? = null
+    private var cachedAccessToken: String? = null
+    private var cachedAccessExpiresAtMs = 0L
     private val client by lazy {
         HttpClient(Darwin) {
             expectSuccess = false
@@ -85,7 +91,12 @@ internal class IosYouTubeAccounts(
 
     fun selected(): IosYouTubeAccount? = accounts().firstOrNull { it.selected }
 
-    fun clear() = ServerStorage.write(key, null)
+    fun clear() {
+        ServerStorage.write(key, null)
+        cachedAccessRefreshToken = null
+        cachedAccessToken = null
+        cachedAccessExpiresAtMs = 0L
+    }
 
     fun select(id: String) {
         val current = accounts()
@@ -207,6 +218,11 @@ internal class IosYouTubeAccounts(
         val token = current.firstOrNull { it.selected }?.refreshToken ?: return
         val remaining = current.filterNot { it.refreshToken == token }
         persist(remaining.mapIndexed { index, account -> account.copy(selected = index == 0) })
+        if (cachedAccessRefreshToken == token) {
+            cachedAccessRefreshToken = null
+            cachedAccessToken = null
+            cachedAccessExpiresAtMs = 0L
+        }
     }
 
     /** Gets a short-lived access token and the selected channel token for YouTube InnerTube calls. */
@@ -217,26 +233,47 @@ internal class IosYouTubeAccounts(
         return IosYouTubeAuth(access, selected.pageIdToken, oauth.apiKey, oauth.clientVersion, selected.dataSyncId, oauth.visitorData)
     }
 
+    suspend fun invalidateAccessToken(accessToken: String) {
+        accessTokenMutex.withLock {
+            if (cachedAccessToken == accessToken) {
+                cachedAccessRefreshToken = null
+                cachedAccessToken = null
+                cachedAccessExpiresAtMs = 0L
+            }
+        }
+    }
+
     suspend fun apiConfiguration(): IosYouTubeClientConfig = youtubeOAuthClient().let {
         IosYouTubeClientConfig(it.apiKey, it.clientVersion, it.visitorData)
     }
 
     private suspend fun refreshAccess(refreshToken: String): String {
-        val oauth = youtubeOAuthClient()
-        val tokenResponse = postJson(
-            "https://www.youtube.com/o/oauth2/token",
-            buildJsonObject {
-                put("refresh_token", refreshToken)
-                put("client_id", oauth.clientId)
-                put("client_secret", oauth.clientSecret)
-                put("grant_type", "refresh_token")
-            }.toString(),
-        )
-        val access = tokenResponse.string("access_token")
-        check(access.isNotBlank()) {
-            tokenResponse.string("error_description", "error").ifBlank { "YouTube could not refresh this account." }
+        return accessTokenMutex.withLock {
+            val now = LiveTvClock.nowMs()
+            cachedAccessToken?.takeIf {
+                cachedAccessRefreshToken == refreshToken && cachedAccessExpiresAtMs > now + 60_000L
+            }?.let { return@withLock it }
+
+            val oauth = youtubeOAuthClient()
+            val tokenResponse = postJson(
+                "https://www.youtube.com/o/oauth2/token",
+                buildJsonObject {
+                    put("refresh_token", refreshToken)
+                    put("client_id", oauth.clientId)
+                    put("client_secret", oauth.clientSecret)
+                    put("grant_type", "refresh_token")
+                }.toString(),
+            )
+            val access = tokenResponse.string("access_token")
+            check(access.isNotBlank()) {
+                tokenResponse.string("error_description", "error").ifBlank { "YouTube could not refresh this account." }
+            }
+            val expiresIn = tokenResponse.int("expires_in").takeIf { it > 0 } ?: 3600
+            cachedAccessRefreshToken = refreshToken
+            cachedAccessToken = access
+            cachedAccessExpiresAtMs = LiveTvClock.nowMs() + expiresIn.coerceIn(60, 86_400) * 1000L
+            access
         }
-        return access
     }
 
     private suspend fun loadProfiles(refreshToken: String, access: String): List<IosYouTubeAccount> {

@@ -20,10 +20,14 @@ expect object TrailerPlaybackResolver {
     suspend fun resolveProgressiveMp4OptionsFromYouTubeUrl(youtubeUrl: String): List<TrailerProgressiveDownloadOption>
 
     /** A directly downloadable audio-only YouTube format, when the platform can resolve one. */
-    suspend fun resolveAudioDownloadOptionFromYouTubeUrl(youtubeUrl: String): TrailerAudioDownloadOption?
+    suspend fun resolveAudioDownloadOptionFromYouTubeUrl(
+        youtubeUrl: String,
+        excludedClients: Set<String> = emptySet(),
+    ): TrailerAudioDownloadOption?
 }
 
 data class TrailerAudioDownloadOption(
     val url: String,
     val fileExtension: String,
+    val client: String = "",
 )

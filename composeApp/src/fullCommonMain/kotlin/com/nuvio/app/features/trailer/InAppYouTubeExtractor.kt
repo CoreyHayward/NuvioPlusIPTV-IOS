@@ -148,11 +148,19 @@ class InAppYouTubeExtractor {
     suspend fun extractSingleUrl(youtubeUrl: String): String? =
         extract(youtubeUrl, singleUrl = true)?.videoUrl
 
-    suspend fun extractAudioDownloadOption(youtubeUrl: String): TrailerAudioDownloadOption? {
-        val source = extract(youtubeUrl, singleUrl = false, audioDownloadOnly = true) ?: return null
+    suspend fun extractAudioDownloadOption(
+        youtubeUrl: String,
+        excludedClients: Set<String> = emptySet(),
+    ): TrailerAudioDownloadOption? {
+        val source = extract(
+            youtubeUrl,
+            singleUrl = false,
+            audioDownloadOnly = true,
+            excludedAudioClients = excludedClients,
+        ) ?: return null
         val url = source.audioUrl?.takeIf(String::isNotBlank) ?: return null
         val extension = source.audioFileExtension?.lowercase()?.takeIf { it == "m4a" } ?: return null
-        return TrailerAudioDownloadOption(url, extension)
+        return TrailerAudioDownloadOption(url, extension, source.audioClient.orEmpty())
     }
 
     /** Returns a progressive MP4 suitable for the app's HTTP download queue, if available. */
@@ -172,12 +180,20 @@ class InAppYouTubeExtractor {
         progressiveMp4Only: Boolean = false,
         progressiveOptions: MutableList<TrailerProgressiveDownloadOption>? = null,
         audioDownloadOnly: Boolean = false,
+        excludedAudioClients: Set<String> = emptySet(),
     ): TrailerPlaybackSource? = withContext(Dispatchers.Default) {
         if (youtubeUrl.isBlank()) return@withContext null
 
         try {
             withTimeout(EXTRACTOR_TIMEOUT_MS) {
-                extractPlaybackSourceInternal(youtubeUrl, singleUrl, progressiveMp4Only, progressiveOptions, audioDownloadOnly)
+                extractPlaybackSourceInternal(
+                    youtubeUrl,
+                    singleUrl,
+                    progressiveMp4Only,
+                    progressiveOptions,
+                    audioDownloadOnly,
+                    excludedAudioClients,
+                )
             }
         } catch (timeout: TimeoutCancellationException) {
             log.w { "Trailer extractor timed out for $youtubeUrl" }
@@ -196,6 +212,7 @@ class InAppYouTubeExtractor {
         progressiveMp4Only: Boolean,
         progressiveOptions: MutableList<TrailerProgressiveDownloadOption>?,
         audioDownloadOnly: Boolean,
+        excludedAudioClients: Set<String>,
     ): TrailerPlaybackSource? {
         val videoId = extractVideoId(youtubeUrl) ?: return null
 
@@ -374,7 +391,9 @@ class InAppYouTubeExtractor {
             return singleUrlSource(bestManifest, bestProgressive)
         }
         val bestVideo = pickBestForClient(adaptiveVideo, PREFERRED_SEPARATE_CLIENT)
-        val audioCandidates = if (audioDownloadOnly) adaptiveAudio.filter { it.ext == "m4a" } else adaptiveAudio
+        val audioCandidates = if (audioDownloadOnly) {
+            adaptiveAudio.filter { it.ext == "m4a" && it.client !in excludedAudioClients }
+        } else adaptiveAudio
         val bestAudio = pickBestForClient(audioCandidates, PREFERRED_SEPARATE_CLIENT)
 
         return TrailerExtractionPlatform.buildPlaybackSource(

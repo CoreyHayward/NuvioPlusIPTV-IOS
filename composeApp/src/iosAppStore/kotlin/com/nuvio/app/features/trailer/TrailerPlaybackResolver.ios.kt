@@ -9,5 +9,8 @@ actual object TrailerPlaybackResolver {
 
     actual suspend fun resolveProgressiveMp4OptionsFromYouTubeUrl(youtubeUrl: String): List<TrailerProgressiveDownloadOption> = emptyList()
 
-    actual suspend fun resolveAudioDownloadOptionFromYouTubeUrl(youtubeUrl: String): TrailerAudioDownloadOption? = null
+    actual suspend fun resolveAudioDownloadOptionFromYouTubeUrl(
+        youtubeUrl: String,
+        excludedClients: Set<String>,
+    ): TrailerAudioDownloadOption? = null
 }

@@ -193,6 +193,15 @@ internal fun IosMusicNowPlayingDialog(
 ) {
     val scope = rememberCoroutineScope()
     val playback = IosMusicPlayback.state
+    val sourceLabel = IosMusicPlayback.activeSourceName ?: track.sourceName ?: when {
+        track.uri.startsWith("youtube:") -> "YouTube Music"
+        track.uri.startsWith("navidrome:") -> "Navidrome"
+        track.uri.startsWith("webdav:") -> "WebDAV"
+        track.uri.startsWith("addon:") -> "Music add-on"
+        track.uri.startsWith("file:") -> "On this device"
+        track.uri.startsWith("download:") -> "Downloads"
+        else -> "Music source"
+    }
     var tab by remember(track.id) { mutableStateOf("Lyrics") }
     var lyrics by remember(track.id) { mutableStateOf<IosLyrics?>(null) }
     var lyricsLoading by remember(track.id) { mutableStateOf(false) }
@@ -354,6 +363,7 @@ internal fun IosMusicNowPlayingDialog(
 
                     Text(track.title, style = MaterialTheme.typography.headlineSmall, color = MaterialTheme.colorScheme.onSurface, maxLines = 2, overflow = TextOverflow.Ellipsis)
                     Text(listOf(track.artist, track.albumName).filterNotNull().filter(String::isNotBlank).joinToString(" · "), color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                    Text("Playing from $sourceLabel", style = MaterialTheme.typography.labelSmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     playback.error?.let { Text(it, color = MaterialTheme.colorScheme.error, maxLines = 2, overflow = TextOverflow.Ellipsis) }
                     if (track.thumbnailUrl.isNotBlank()) AsyncImage(
                         model = track.thumbnailUrl,
@@ -469,13 +479,7 @@ internal fun IosMusicNowPlayingDialog(
                                     MusicInfoRow("Artist", track.artist)
                                     track.albumName?.takeIf(String::isNotBlank)?.let { MusicInfoRow("Album", it) }
                                     MusicInfoRow("Duration", track.duration.ifBlank { "Unknown" })
-                                    MusicInfoRow("Source", when {
-                                        track.uri.startsWith("youtube:") -> "YouTube Music"
-                                        track.uri.startsWith("navidrome:") -> "Navidrome"
-                                        track.uri.startsWith("webdav:") -> "WebDAV"
-                                        track.uri.startsWith("file:") -> "On this device"
-                                        else -> "Music source"
-                                    })
+                                    MusicInfoRow("Source", sourceLabel)
                                     if (mediaInfoLoading) CircularProgressIndicator(Modifier.padding(8.dp))
                                     mediaInfo?.audioCodec?.let { MusicInfoRow("Audio codec", it) }
                                     mediaInfo?.audioSampleRate?.let { MusicInfoRow("Sample rate", "${it / 1_000} kHz") }

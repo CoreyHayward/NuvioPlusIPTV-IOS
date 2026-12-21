@@ -5,4 +5,5 @@ data class TrailerPlaybackSource(
     val audioUrl: String? = null,
     val headers: Map<String, String> = emptyMap(),
     val audioFileExtension: String? = null,
+    val audioClient: String? = null,
 )

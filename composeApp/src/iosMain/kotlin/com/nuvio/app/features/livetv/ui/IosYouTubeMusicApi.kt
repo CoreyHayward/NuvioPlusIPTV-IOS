@@ -27,6 +27,17 @@ import kotlinx.coroutines.ensureActive
 
 internal data class IosYouTubeMusicPlaylist(val id: String, val title: String)
 internal data class IosYouTubeMusicShelf(val title: String, val tracks: List<IosMusicTrack>)
+internal data class IosYouTubeMusicBrowseItem(
+    val id: String,
+    val title: String,
+    val subtitle: String,
+    val kind: String,
+    val thumbnailUrl: String,
+)
+internal data class IosYouTubeMusicSearchResults(
+    val tracks: List<IosMusicTrack>,
+    val browseItems: List<IosYouTubeMusicBrowseItem>,
+)
 
 /** YouTube Music web client for personalized search; account tokens remain in the feature Keychain scope. */
 internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
@@ -52,6 +63,26 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         return pagedTracks("search", body)
     }
 
+    suspend fun searchResults(rawQuery: String, filter: String = "Songs"): IosYouTubeMusicSearchResults {
+        require(rawQuery.isNotBlank()) { "Enter a music search term." }
+        val filterParam = when (filter) {
+            "Videos" -> "EgWKAQIQAWoKEAkQChAFEAMQBA=="
+            "Albums" -> "EgWKAQIYAWoKEAkQChAFEAMQBA=="
+            "Artists" -> "EgWKAQIgAWoKEAkQChAFEAMQBA=="
+            "Playlists" -> "EgWKAQIoAWoKEAkQChAFEAMQBA=="
+            else -> "EgWKAQIIAWoKEAkQChAFEAMQBA=="
+        }
+        val body = buildJsonObject {
+            put("query", rawQuery.trim().take(250))
+            put("params", filterParam)
+        }
+        val first = request("search", body)
+        return IosYouTubeMusicSearchResults(
+            tracks = pagedTracksFrom("search", body, first),
+            browseItems = parseBrowseItems(first),
+        )
+    }
+
     suspend fun home(): List<IosMusicTrack> =
         pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_home") })
 
@@ -64,9 +95,38 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         }
     }
 
-    suspend fun likedTracks(): List<IosMusicTrack> =
-        pagedTracks("browse", buildJsonObject { put("browseId", "VLLM") })
-            .map { it.copy(starred = true) }
+    suspend fun likedTracks(onFirstPage: (List<IosMusicTrack>) -> Unit = {}): List<IosMusicTrack> {
+        val failures = mutableListOf<String>()
+        val attempts: List<suspend () -> List<IosMusicTrack>> = listOf(
+            // Android's account library requests the account playlist directly; LM becomes VLLM.
+            { pagedTracks("browse", buildJsonObject { put("browseId", "VLLM") }, onFirstPage = onFirstPage) },
+            { pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_liked_videos") }, onFirstPage = onFirstPage) },
+            {
+                val playlist = playlists().firstOrNull {
+                    it.id.removePrefix("VL") == "LM"
+                }
+                if (playlist == null) emptyList() else playlistTracks(playlist.id, onFirstPage)
+            },
+            {
+                homeShelves().firstOrNull {
+                    it.title.equals("Liked Music", true) || it.title.equals("Liked songs", true) || it.title.equals("Your likes", true)
+                }?.tracks.orEmpty()
+            },
+        )
+        for (attempt in attempts) {
+            try {
+                val result = attempt()
+                if (result.isNotEmpty()) return result.map { it.copy(starred = true) }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                failures += failure.message.orEmpty()
+            }
+        }
+        val detail = failures.firstOrNull { it.isNotBlank() }
+        if (detail != null) error("Couldn't load YouTube Music liked songs. $detail")
+        error("YouTube Music returned no liked songs for this account.")
+    }
 
     suspend fun librarySongs(): List<IosMusicTrack> =
         pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_liked_videos") })
@@ -77,8 +137,14 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
     suspend fun playlists(): List<IosYouTubeMusicPlaylist> =
         pagedPlaylists(buildJsonObject { put("browseId", "FEmusic_liked_playlists") })
 
-    suspend fun playlistTracks(id: String): List<IosMusicTrack> =
-        pagedTracks("browse", buildJsonObject { put("browseId", "VL${id.removePrefix("VL")}") })
+    suspend fun playlistTracks(id: String, onFirstPage: (List<IosMusicTrack>) -> Unit = {}): List<IosMusicTrack> =
+        pagedTracks("browse", buildJsonObject { put("browseId", "VL${id.removePrefix("VL")}") }, onFirstPage = onFirstPage)
+
+    suspend fun albumTracks(id: String): List<IosMusicTrack> =
+        pagedTracks("browse", buildJsonObject { put("browseId", id) })
+
+    suspend fun artistTracks(id: String): List<IosMusicTrack> =
+        pagedTracks("browse", buildJsonObject { put("browseId", id) })
 
     /** Download All follows the playlist cursor to its end instead of the display-page limit. */
     suspend fun playlistTracksForDownload(id: String): List<IosMusicTrack> =
@@ -157,6 +223,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         endpoint: String,
         payload: JsonObject,
         query: Map<String, String> = emptyMap(),
+        retryUnauthorized: Boolean = true,
     ): JsonElement {
         val auth = accounts.auth() ?: error("Sign in to YouTube Music to browse this account.")
         loadClientConfig()
@@ -194,6 +261,10 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         }
         val raw = response.bodyAsText()
         require(raw.length <= 12 * 1024 * 1024) { "YouTube Music returned an oversized response." }
+        if (response.status.value == 401 && retryUnauthorized) {
+            accounts.invalidateAccessToken(auth.accessToken)
+            return request(endpoint, payload, query, retryUnauthorized = false)
+        }
         check(response.status.value in 200..299) { "YouTube Music request returned HTTP " + response.status.value + "." }
         return runCatching { Json.parseToJsonElement(raw) }
             .getOrElse { error("YouTube Music returned unreadable account data.") }
@@ -203,24 +274,80 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         endpoint: String,
         payload: JsonObject,
         continueAll: Boolean = false,
+        onFirstPage: ((List<IosMusicTrack>) -> Unit)? = null,
+    ): List<IosMusicTrack> = pagedTracksFrom(endpoint, payload, request(endpoint, payload), continueAll, onFirstPage)
+
+    private suspend fun pagedTracksFrom(
+        endpoint: String,
+        payload: JsonObject,
+        initial: JsonElement,
+        continueAll: Boolean = false,
+        onFirstPage: ((List<IosMusicTrack>) -> Unit)? = null,
     ): List<IosMusicTrack> {
         val rows = linkedMapOf<String, IosMusicTrack>()
-        var response = request(endpoint, payload)
+        var response = initial
         val seenTokens = mutableSetOf<String>()
+        var isFirstPage = true
+        fun appendPage(value: JsonElement) {
+            val pageTracks = parseTracks(value)
+            pageTracks.forEach { if (it.id !in rows) rows[it.id] = it }
+            if (isFirstPage && pageTracks.isNotEmpty()) {
+                isFirstPage = false
+                onFirstPage?.invoke(pageTracks)
+            }
+        }
         if (continueAll) {
             while (true) {
                 currentCoroutineContext().ensureActive()
-                parseTracks(response).forEach { if (it.id !in rows) rows[it.id] = it }
+                appendPage(response)
                 val token = continuationToken(response)?.takeIf(seenTokens::add) ?: return rows.values.toList()
                 response = request("browse", buildJsonObject { put("continuation", token) }, continuationQuery(token))
             }
         }
         repeat(MAX_PAGES) { pageIndex ->
-            parseTracks(response).forEach { if (it.id !in rows) rows[it.id] = it }
+            appendPage(response)
             if (pageIndex == MAX_PAGES - 1) return rows.values.toList()
             val token = continuationToken(response)?.takeIf(seenTokens::add) ?: return rows.values.toList()
             response = request("browse", buildJsonObject { put("continuation", token) }, continuationQuery(token))
         }
+        return rows.values.toList()
+    }
+
+    private fun parseBrowseItems(root: JsonElement): List<IosYouTubeMusicBrowseItem> {
+        val rows = linkedMapOf<String, IosYouTubeMusicBrowseItem>()
+        fun visit(value: JsonElement, depth: Int) {
+            if (depth > 32 || rows.size >= 80) return
+            when (value) {
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val renderer = value["musicTwoRowItemRenderer"] as? JsonObject
+                    if (renderer != null) {
+                        val id = findText(renderer, "browseId").ifBlank { findText(renderer, "playlistId") }
+                        val title = displayText(renderer["title"])
+                        if (id.isNotBlank() && title.isNotBlank()) {
+                            val normalizedId = id.removePrefix("VL")
+                            val kind = when {
+                                id.startsWith("UC") -> "artist"
+                                id.startsWith("MPRE") || id.startsWith("OLAK") -> "album"
+                                id.startsWith("VL") || id.startsWith("PL") || id.startsWith("LM") -> "playlist"
+                                else -> ""
+                            }
+                            if (kind.isNotBlank()) {
+                                rows["$kind:$normalizedId"] = IosYouTubeMusicBrowseItem(
+                                    id = normalizedId,
+                                    title = title,
+                                    subtitle = displayText(renderer["subtitle"]),
+                                    kind = kind,
+                                    thumbnailUrl = findThumbnailUrl(renderer).orEmpty(),
+                                )
+                            }
+                        }
+                    } else value.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
         return rows.values.toList()
     }
 
@@ -324,6 +451,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                 duration = duration,
                                 thumbnailUrl = findThumbnailUrl(renderer).orEmpty(),
                                 playlistEntryId = findText(renderer, "playlistSetVideoId").takeIf(String::isNotBlank),
+                                sourceName = "YouTube Music",
                             )
                             result[track.id] = track
                         }

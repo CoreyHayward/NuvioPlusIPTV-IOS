@@ -141,10 +141,12 @@ internal actual object DownloadsPlatformDownloader {
         request: DownloadPlatformRequest,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
         onSuccess: (localFileUri: String, totalBytes: Long?) -> Unit,
-        onFailure: (message: String) -> Unit,
+        onFailure: (message: String, httpStatusCode: Int?) -> Unit,
         onPaused: () -> Unit,
     ): DownloadsTaskHandle {
-        val tempPath = "${downloadsDirectoryPath()}/${request.destinationFileName}.part"
+        val relativePath = request.item.musicRelativePath
+        val tempPath = "${downloadsDirectoryPath()}/$relativePath.part"
+        ensureDownloadParentDirectory(tempPath)
         val partialBytes = fileSizeOrNull(tempPath)?.coerceAtLeast(0L) ?: 0L
         if (
             request.canUseBackgroundSession() &&
@@ -167,8 +169,10 @@ internal actual object DownloadsPlatformDownloader {
 
         scope.launch {
             val downloadsDirectory = downloadsDirectoryPath()
-            val destinationPath = "$downloadsDirectory/${request.destinationFileName}"
-            val tempPath = "$downloadsDirectory/${request.destinationFileName}.part"
+            val relativePath = request.item.musicRelativePath
+            val destinationPath = "$downloadsDirectory/$relativePath"
+            val tempPath = "$destinationPath.part"
+            ensureDownloadParentDirectory(destinationPath)
 
             try {
                 DownloadSubtitles.prepare(request.item, NSURL.fileURLWithPath(destinationPath).absoluteString!!)
@@ -199,7 +203,8 @@ internal actual object DownloadsPlatformDownloader {
             } catch (_: CancellationException) {
                 handle.cancelNativeTask()
             } catch (error: Throwable) {
-                onFailure(error.message ?: runBlocking { getString(Res.string.download_failed) })
+                val message = error.message ?: runBlocking { getString(Res.string.download_failed) }
+                onFailure(message, (error as? IosDownloadHttpStatusException)?.statusCode)
             }
         }
 
@@ -209,7 +214,7 @@ internal actual object DownloadsPlatformDownloader {
     actual fun restoreItem(item: DownloadItem): DownloadItem {
         if (item.status != DownloadStatus.Downloading) return item
 
-        val destinationPath = "${downloadsDirectoryPath()}/${item.fileName}"
+        val destinationPath = "${downloadsDirectoryPath()}/${item.musicRelativePath}"
         if (NSFileManager.defaultManager.fileExistsAtPath(destinationPath)) {
             val uri = NSURL.fileURLWithPath(destinationPath).absoluteString ?: "file://$destinationPath"
             val size = fileSizeOrNull(destinationPath)
@@ -246,20 +251,20 @@ internal actual object DownloadsPlatformDownloader {
         return removePathIfExists("${downloadsDirectoryPath()}/$fileName")
     }
 
-    actual fun removePartialFile(destinationFileName: String): Boolean {
-        val destinationPath = "${downloadsDirectoryPath()}/$destinationFileName"
+    actual fun removePartialFile(item: DownloadItem): Boolean {
+        val destinationPath = "${downloadsDirectoryPath()}/${item.musicRelativePath}"
         DownloadSubtitleStorage(NSURL.fileURLWithPath(destinationPath).absoluteString!!).remove()
         return removePathIfExists("$destinationPath.part")
     }
 
-    actual fun resolveLocalFileUri(localFileUri: String?, destinationFileName: String): String? {
+    actual fun resolveLocalFileUri(localFileUri: String?, item: DownloadItem): String? {
         localFileUri?.toLocalPath()
             ?.takeIf { NSFileManager.defaultManager.fileExistsAtPath(it) }
             ?.let { path ->
                 return NSURL.fileURLWithPath(path).absoluteString ?: "file://$path"
             }
 
-        val fileName = destinationFileName.trim().takeIf { it.isNotBlank() }
+        val fileName = item.musicRelativePath.trim().takeIf { it.isNotBlank() }
             ?: localFileUri?.toLocalPath()?.substringAfterLast('/')?.takeIf { it.isNotBlank() }
             ?: return null
         val currentPath = "${downloadsDirectoryPath()}/$fileName"
@@ -310,8 +315,10 @@ private data class IosBackgroundDownloadCallbacks(
     val fileName: String,
     val onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
     val onSuccess: (localFileUri: String, totalBytes: Long?) -> Unit,
-    val onFailure: (message: String) -> Unit,
+    val onFailure: (message: String, httpStatusCode: Int?) -> Unit,
 )
+
+private data class IosBackgroundDownloadFailure(val message: String, val httpStatusCode: Int?)
 
 private data class IosBackgroundDownloadProgress(
     var lastBytes: Long = -1L,
@@ -346,6 +353,7 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
     private val tasksById = mutableMapOf<String, NSURLSessionDownloadTask>()
     private val handlesById = mutableMapOf<String, IosBackgroundDownloadsTaskHandle>()
     private val callbacksById = mutableMapOf<String, IosBackgroundDownloadCallbacks>()
+    private val pendingFailures = mutableMapOf<String, IosBackgroundDownloadFailure>()
     private val progressById = mutableMapOf<String, IosBackgroundDownloadProgress>()
     private val finishedTaskIds = mutableSetOf<String>()
     private val prepareCallbacks = mutableListOf<() -> Unit>()
@@ -358,12 +366,12 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
         request: DownloadPlatformRequest,
         onProgress: (downloadedBytes: Long, totalBytes: Long?) -> Unit,
         onSuccess: (localFileUri: String, totalBytes: Long?) -> Unit,
-        onFailure: (message: String) -> Unit,
+        onFailure: (message: String, httpStatusCode: Int?) -> Unit,
     ): DownloadsTaskHandle {
         val downloadId = request.item.id
         handlesById[downloadId]?.let { existing ->
             callbacksById[downloadId] = IosBackgroundDownloadCallbacks(
-                fileName = request.destinationFileName,
+                fileName = request.item.musicRelativePath,
                 onProgress = onProgress,
                 onSuccess = onSuccess,
                 onFailure = onFailure,
@@ -377,7 +385,7 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
 
         val handle = IosBackgroundDownloadsTaskHandle(downloadId)
         val callbacks = IosBackgroundDownloadCallbacks(
-            fileName = request.destinationFileName,
+            fileName = request.item.musicRelativePath,
             onProgress = onProgress,
             onSuccess = onSuccess,
             onFailure = onFailure,
@@ -516,7 +524,11 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
 
         val result = downloadTask.response.toDownloadResult()
         if (result.statusCode !in 200..299) {
-            fail(downloadId, runBlocking { getString(Res.string.network_request_failed_http, result.statusCode) })
+            removePathIfExists(didFinishDownloadingToURL.path.orEmpty())
+            pendingFailures[downloadId] = IosBackgroundDownloadFailure(
+                runBlocking { getString(Res.string.network_request_failed_http, result.statusCode) },
+                result.statusCode,
+            )
             finishedTaskIds += downloadId
             return
         }
@@ -524,6 +536,7 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
         val directory = downloadsDirectoryPath()
         val partialPath = "$directory/${callbacks.fileName}.part"
         val destinationPath = "$directory/${callbacks.fileName}"
+        ensureDownloadParentDirectory(destinationPath)
         val sourcePath = didFinishDownloadingToURL.path
         if (sourcePath.isNullOrBlank()) {
             fail(downloadId, runBlocking { getString(Res.string.downloads_error_finalize_file_failed) })
@@ -572,12 +585,17 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
         didCompleteWithError: NSError?,
     ) {
         val downloadId = task.taskDescription ?: return
+        val pendingFailure = pendingFailures.remove(downloadId)
+        val callbacks = callbacksById[downloadId]
         if (didCompleteWithError != null && downloadId !in finishedTaskIds) {
             fail(downloadId, didCompleteWithError.localizedDescription)
         } else if (didCompleteWithError == null && downloadId !in finishedTaskIds) {
             fail(downloadId, runBlocking { getString(Res.string.download_failed) })
         }
         cleanup(downloadId)
+        pendingFailure?.let { failure ->
+            runCatching { callbacks?.onFailure(failure.message, failure.httpStatusCode) }
+        }
     }
 
     override fun URLSessionDidFinishEventsForBackgroundURLSession(session: NSURLSession) {
@@ -607,8 +625,8 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
         ).also { session = it }
     }
 
-    private fun fail(downloadId: String, message: String) {
-        runCatching { callbacksById[downloadId]?.onFailure(message) }
+    private fun fail(downloadId: String, message: String, httpStatusCode: Int? = null) {
+        runCatching { callbacksById[downloadId]?.onFailure(message, httpStatusCode) }
     }
 
     private fun cleanup(downloadId: String) {
@@ -617,6 +635,7 @@ private class IosBackgroundDownloadsDelegate : NSObject(), NSURLSessionDownloadD
         tasksById.remove(downloadId)
         progressById.remove(downloadId)
         finishedTaskIds.remove(downloadId)
+        pendingFailures.remove(downloadId)
     }
 
     private fun reportProgress(downloadId: String, downloadedBytes: Long, totalBytes: Long?) {
@@ -657,6 +676,8 @@ private fun DownloadPlatformRequest.canUseBackgroundSession(): Boolean {
     val url = NSURL(string = sourceUrl) ?: return false
     return url.host?.isNotBlank() == true && url.user == null && url.password == null
 }
+
+private data class IosDownloadHttpStatusException(val statusCode: Int, override val message: String) : Exception(message)
 
 internal data class IosDownloadResult(
     val statusCode: Int,
@@ -841,6 +862,18 @@ private fun NSURLResponse?.toDownloadResult(): IosDownloadResult {
 }
 
 @OptIn(ExperimentalForeignApi::class)
+private fun ensureDownloadParentDirectory(path: String) {
+    val parent = path.substringBeforeLast('/', missingDelimiterValue = "")
+    if (parent.isBlank()) return
+    NSFileManager.defaultManager.createDirectoryAtPath(
+        path = parent,
+        withIntermediateDirectories = true,
+        attributes = null,
+        error = null,
+    )
+}
+
+@OptIn(ExperimentalForeignApi::class)
 private fun downloadsDirectoryPath(): String {
     val root = NSHomeDirectory().trimEnd('/')
     val path = "$root/Documents/nuvio_downloads"
@@ -910,7 +943,10 @@ private suspend fun downloadToDestination(
     }
 
     if (result.statusCode !in 200..299) {
-        error(runBlocking { getString(Res.string.network_request_failed_http, result.statusCode) })
+        throw IosDownloadHttpStatusException(
+            result.statusCode,
+            runBlocking { getString(Res.string.network_request_failed_http, result.statusCode) },
+        )
     }
 
     val isPartialResume = attemptedRangeRequest && result.statusCode == 206 && resumeFromBytes > 0L

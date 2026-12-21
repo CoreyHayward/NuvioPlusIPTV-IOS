@@ -5,6 +5,8 @@ import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
 import io.ktor.client.request.header
 import io.ktor.client.request.post
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import io.ktor.client.request.setBody
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
@@ -32,7 +34,12 @@ internal data class IosYouTubeLibrary(
     val playlists: List<IosYouTubePlaylist>,
     val continuation: String?,
 )
-internal data class IosYouTubeVideoPage(val videos: List<IosVideoClip>, val continuation: String?)
+internal data class IosYouTubeVideoPage(
+    val videos: List<IosVideoClip>,
+    val continuation: String?,
+    val channelTitle: String? = null,
+)
+internal data class IosYouTubeFeedChannel(val name: String, val imageUrl: String, val id: String? = null)
 internal data class IosYouTubeSubscriptions(
     val videos: List<IosVideoClip>,
     val shorts: List<IosVideoClip>,
@@ -45,10 +52,10 @@ internal enum class IosYouTubeSearchFilter(
     val innerTubeParams: String?,
 ) {
     ALL(Res.string.touch_youtube_search_all, null),
-    VIDEOS(Res.string.touch_youtube_search_videos, "EgIQAQ%3D%3D"),
-    SHORTS(Res.string.touch_youtube_search_shorts, "EgIQCQ%3D%3D"),
-    CHANNELS(Res.string.touch_youtube_search_channels, "EgIQAg%3D%3D"),
-    LIVE(Res.string.touch_youtube_search_live, "EgJAAQ%3D%3D"),
+    VIDEOS(Res.string.touch_youtube_search_videos, "EgIQAQ=="),
+    SHORTS(Res.string.touch_youtube_search_shorts, "EgIQCQ=="),
+    CHANNELS(Res.string.touch_youtube_search_channels, "EgIQAg=="),
+    LIVE(Res.string.touch_youtube_search_live, "EgJAAQ=="),
 }
 internal data class IosYouTubeComment(
     val id: String,
@@ -65,6 +72,8 @@ private const val IOS_YOUTUBE_TV_USER_AGENT =
 
 /** Authenticated TVHTML5 InnerTube calls used by both NuTube and the YouTube Music source. */
 internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
+    private val channelMetadataLock = Mutex()
+    private val channelMetadataCache = linkedMapOf<String, IosYouTubeFeedChannel?>()
     private val client by lazy {
         HttpClient(Darwin) {
             expectSuccess = false
@@ -106,7 +115,138 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
 
     suspend fun channelPage(channelId: String): IosYouTubeVideoPage {
         require(channelId.startsWith("UC") && channelId.length > 2) { "This channel cannot be opened." }
-        return videoPage("browse", buildJsonObject { put("browseId", channelId) }, requireSignIn = false)
+        val candidatePages = mutableListOf<JsonElement>()
+        // Match MediaServiceCore's BrowseApiHelper.getChannelVideosQuery(clientTV, channelId).
+        // A plain channel browse returns the channel shell; the Videos tab needs its fixed params.
+        val videosParams = "EgZ2aWRlb3PyBgQKAjoA"
+        suspend fun tryBrowse(body: JsonObject): JsonElement? = try {
+            request("browse", body, requireSignIn = false)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
+
+        tryBrowse(buildJsonObject {
+            put("browseId", channelId)
+            put("params", videosParams)
+        })?.let(candidatePages::add)
+
+        // The channel shell is useful for its display title and any endpoint-specific params, but
+        // it is optional: the Videos-tab query above should still work if the shell request fails.
+        val root = tryBrowse(buildJsonObject { put("browseId", channelId) })
+        val tabEndpoint = root?.let(::findChannelVideosEndpoint)
+        if (candidatePages.none { parseVideos(it).isNotEmpty() } && tabEndpoint != null &&
+            (tabEndpoint.first != channelId || tabEndpoint.second != videosParams)
+        ) {
+            tryBrowse(buildJsonObject {
+                put("browseId", tabEndpoint.first)
+                tabEndpoint.second.takeIf(String::isNotBlank)?.let { put("params", it) }
+            })?.let(candidatePages::add)
+        }
+        // YouTube's stable uploads playlist is UC… -> UU…. InnerTube browse uses playlist ids
+        // with a VL prefix; bare UU… can return a successful but empty channel shell.
+        if (candidatePages.none { parseVideos(it).isNotEmpty() }) {
+            tryBrowse(buildJsonObject {
+                put("browseId", "VL" + "UU" + channelId.removePrefix("UC"))
+            })?.let(candidatePages::add)
+        }
+        root?.let(candidatePages::add)
+        // A channel's Videos tab can return an empty shell with a continuation token. Prefer a
+        // page that actually contains uploads so that shell doesn't hide the stable UU… feed.
+        val uploadsPage = candidatePages.firstOrNull { parseVideos(it).isNotEmpty() }
+            ?: candidatePages.firstOrNull { continuation(it) != null }
+            ?: candidatePages.firstOrNull()
+            ?: error("YouTube could not load this channel's videos.")
+        val channelTitle = root?.let(::parseFeedChannel)?.name?.takeIf(String::isNotBlank)
+        return IosYouTubeVideoPage(parseVideos(uploadsPage), continuation(uploadsPage), channelTitle)
+    }
+
+    /** Resolve channel byline and artwork for feed cards, including cards that omit channel IDs. */
+    suspend fun feedChannel(channelId: String, videoId: String = ""): IosYouTubeFeedChannel? = channelMetadataLock.withLock {
+        val knownChannelId = channelId.takeIf { it.startsWith("UC") && it.length > 2 }
+        val videoKey = videoId.takeIf(String::isNotBlank)?.let { "video:$it" }
+        val initialKey = knownChannelId?.let { "channel:$it" } ?: videoKey ?: return null
+        // Match the upstream FeedChannels cache: a failed or incomplete lookup is not a
+        // permanent answer. YouTube sometimes returns an empty channel shell before the
+        // account-scoped feed has finished settling; later cards should be allowed to retry.
+        channelMetadataCache[initialKey]?.let { return it }
+
+        var resolvedId = knownChannelId
+        var fallbackName = ""
+        var fallbackImage = ""
+        if (resolvedId == null && !videoId.isNullOrBlank()) {
+            val details = try {
+                val player = request("player", buildJsonObject { put("videoId", videoId) }, requireSignIn = false)
+                findVideoDetails(player)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+            resolvedId = details?.channelId?.takeIf { it.startsWith("UC") && it.length > 2 }
+            fallbackName = details?.author.orEmpty()
+            fallbackImage = details?.imageUrl.orEmpty()
+        }
+
+        val channelKey = resolvedId?.let { "channel:$it" }
+        if (channelKey != null) {
+            val cached = channelMetadataCache[channelKey]
+            if (cached != null) {
+                channelMetadataCache[initialKey] = cached
+                return cached
+            }
+        }
+        val channel = if (resolvedId != null) {
+            try {
+                val page = request("browse", buildJsonObject { put("browseId", resolvedId) }, requireSignIn = false)
+                parseFeedChannel(page)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                null
+            }
+        } else null
+        val details = when {
+            channel != null -> channel.copy(
+                name = channel.name.ifBlank { fallbackName },
+                imageUrl = channel.imageUrl.ifBlank { fallbackImage },
+                id = resolvedId,
+            )
+            fallbackName.isNotBlank() || fallbackImage.isNotBlank() -> IosYouTubeFeedChannel(fallbackName, fallbackImage, resolvedId)
+            else -> null
+        }
+        if (details != null && (details.name.isNotBlank() || details.imageUrl.isNotBlank())) {
+            channelMetadataCache[initialKey] = details
+            if (channelKey != null) channelMetadataCache[channelKey] = details
+        }
+        while (channelMetadataCache.size > 256) channelMetadataCache.entries.iterator().run { next(); remove() }
+        details
+    }
+
+    private data class IosYouTubeVideoAuthor(val channelId: String?, val author: String, val imageUrl: String)
+
+    private fun findVideoDetails(root: JsonElement): IosYouTubeVideoAuthor? {
+        var found: IosYouTubeVideoAuthor? = null
+        fun visit(value: JsonElement, depth: Int) {
+            if (found != null || depth > 28) return
+            when (value) {
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val details = value["videoDetails"] as? JsonObject
+                    if (details != null) {
+                        found = IosYouTubeVideoAuthor(
+                            channelId = details.string("channelId").takeIf(String::isNotBlank),
+                            author = details.string("author"),
+                            imageUrl = details.obj("authorThumbnail")?.let(::bestThumbnail).orEmpty(),
+                        )
+                    } else value.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
+        return found
     }
 
     suspend fun continuationPage(
@@ -222,7 +362,12 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         return IosYouTubeVideoPage(parseVideos(root, includeChannels), continuation(root))
     }
 
-    private suspend fun request(endpoint: String, body: JsonObject, requireSignIn: Boolean = true): JsonElement {
+    private suspend fun request(
+        endpoint: String,
+        body: JsonObject,
+        requireSignIn: Boolean = true,
+        retryUnauthorized: Boolean = true,
+    ): JsonElement {
         val auth = try {
             accounts.auth()
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -290,6 +435,10 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         }
         val raw = response.bodyAsText()
         require(raw.length <= 12 * 1024 * 1024) { "YouTube returned an oversized account library." }
+        if (response.status.value == 401 && auth != null && retryUnauthorized) {
+            accounts.invalidateAccessToken(auth.accessToken)
+            return request(endpoint, body, requireSignIn, retryUnauthorized = false)
+        }
         check(response.status.value in 200..299) { "YouTube $endpoint request returned HTTP " + response.status.value + "." }
         return runCatching { Json.parseToJsonElement(raw) }
             .getOrElse { error("YouTube returned unreadable account data.") }
@@ -326,7 +475,9 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                             if (id.startsWith("UC") && id.length > 2) {
                                 found[id] = IosVideoClip(
                                     id = id,
-                                    title = channelRenderer.label("title").ifBlank { "YouTube channel" },
+                                    title = channelRenderer.label("title")
+                                        .ifBlank { channelRenderer.findText("title").orEmpty() }
+                                        .ifBlank { "YouTube channel" },
                                     channel = channelRenderer.label("subscriberCountText"),
                                     channelId = id,
                                     thumbnailUrl = channelRenderer.thumbnailUrl(),
@@ -412,6 +563,71 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         visit(root, 0)
         return found.values.toList()
     }
+
+    private fun parseFeedChannel(root: JsonElement): IosYouTubeFeedChannel? {
+        var found: IosYouTubeFeedChannel? = null
+        fun visit(value: JsonElement, depth: Int) {
+            if (depth > 36 || found != null) return
+            when (value) {
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val renderer = (value["channelMetadataRenderer"] as? JsonObject)
+                        ?: (value["c4TabbedHeaderRenderer"] as? JsonObject)
+                        ?: (value["channelHeaderRenderer"] as? JsonObject)
+                    if (renderer != null) {
+                        val name = renderer.label("title")
+                        val avatar = renderer.obj("avatar")?.let(::bestThumbnail)
+                            ?: renderer.obj("thumbnail")?.let(::bestThumbnail)
+                        if (name.isNotBlank() || !avatar.isNullOrBlank()) {
+                            found = IosYouTubeFeedChannel(name, avatar.orEmpty())
+                        }
+                    } else value.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
+        return found
+    }
+
+    private fun findChannelVideosEndpoint(root: JsonElement): Pair<String, String>? {
+        var found: Pair<String, String>? = null
+        fun visit(value: JsonElement, depth: Int) {
+            if (depth > 36 || found != null) return
+            when (value) {
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val tab = value["tabRenderer"] as? JsonObject
+                    if (tab != null && tab.label("title").equals("Videos", ignoreCase = true)) {
+                        val endpoint = tab.obj("endpoint")?.obj("browseEndpoint")
+                            ?: tab.obj("navigationEndpoint")?.obj("browseEndpoint")
+                        val browseId = endpoint?.string("browseId").orEmpty()
+                        if (browseId.startsWith("UC")) {
+                            found = browseId to endpoint?.string("params").orEmpty()
+                            return
+                        }
+                    }
+                    value.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
+        return found
+    }
+
+    private fun bestThumbnail(value: JsonObject): String? =
+        (value["thumbnails"] as? JsonArray).orEmpty()
+            .mapNotNull { it as? JsonObject }
+            .mapNotNull { thumbnail ->
+                val url = thumbnail.string("url")
+                val size = (thumbnail["width"] as? JsonPrimitive)?.content?.toIntOrNull()?.let { width ->
+                    width * ((thumbnail["height"] as? JsonPrimitive)?.content?.toIntOrNull() ?: width)
+                } ?: 0
+                url.takeIf { it.startsWith("https://", ignoreCase = true) }?.let { size to it }
+            }
+            .maxByOrNull { it.first }
+            ?.second
 
     private fun parseLibrary(root: JsonElement): IosYouTubeLibrary {
         val videos = parseVideos(root)
@@ -653,6 +869,9 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                     .firstNotNullOfOrNull { key -> (this[key] as? JsonPrimitive)?.content?.takeIf(String::isNotBlank) }
                     ?: (this["runs"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.get("text")?.readText(depth + 1) }
                         ?.joinToString("")?.takeIf(String::isNotBlank)
+                    ?: (this["accessibilityData"] as? JsonObject)?.string("label")?.takeIf(String::isNotBlank)
+                    ?: (this["accessibility"] as? JsonObject)?.obj("accessibilityData")?.string("label")
+                        ?.takeIf(String::isNotBlank)
             }
         }
     }
