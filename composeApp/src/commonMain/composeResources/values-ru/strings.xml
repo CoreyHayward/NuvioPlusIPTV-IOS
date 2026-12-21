@@ -2717,4 +2717,8 @@
         <item quantity="many">%d плейлистов</item>
         <item quantity="other">%d плейлиста</item>
     </plurals>
+    <string name="music_dl_all">Скачать все</string>
+    <string name="music_dl_downloaded_songs">Загруженные треки</string>
+    <string name="music_dl_collection_queued">Музыка добавлена в очередь загрузки.</string>
+    <string name="music_dl_collection_error">Не удалось поставить все треки в очередь. Попробуйте ещё раз.</string>
 </resources>

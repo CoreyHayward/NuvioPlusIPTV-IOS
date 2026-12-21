@@ -3728,4 +3728,8 @@
     <string name="ios_music_refresh_stream_info">Refresh stream info</string>
     <string name="ios_music_stream_info_limit">iOS reports the active stream format. Hardware output rate, equalizer state and bit-perfect status are not exposed by this player.</string>
     <string name="ios_media_stream_info_limit">iOS reports the active MPV stream format. Hardware decoder identity and display HDR capability are not exposed by this player bridge.</string>
+    <string name="music_dl_all">Download all</string>
+    <string name="music_dl_downloaded_songs">Downloaded songs</string>
+    <string name="music_dl_collection_queued">Music was added to the download queue.</string>
+    <string name="music_dl_collection_error">Couldn’t queue all tracks. Please try again.</string>
 </resources>

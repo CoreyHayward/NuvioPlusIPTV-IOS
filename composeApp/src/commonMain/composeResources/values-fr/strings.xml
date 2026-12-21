@@ -3054,4 +3054,8 @@
         <item quantity="many">%d playlists</item>
         <item quantity="other">%d playlists</item>
     </plurals>
+    <string name="music_dl_all">Tout télécharger</string>
+    <string name="music_dl_downloaded_songs">Titres téléchargés</string>
+    <string name="music_dl_collection_queued">La musique a été ajoutée à la file de téléchargement.</string>
+    <string name="music_dl_collection_error">Impossible de mettre tous les titres en file d’attente. Réessayez.</string>
 </resources>

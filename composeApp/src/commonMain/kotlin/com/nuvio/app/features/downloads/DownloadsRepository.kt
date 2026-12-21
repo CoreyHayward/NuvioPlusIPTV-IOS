@@ -79,7 +79,18 @@ object DownloadsRepository {
         val normalizedVideoId = videoId?.trim().orEmpty()
         if (normalizedVideoId.isBlank()) return null
         return _uiState.value.items.firstOrNull { item ->
-            item.videoId == normalizedVideoId && item.hasPlayableLocalFile()
+            !item.contentType.equals("music", ignoreCase = true) &&
+                item.videoId == normalizedVideoId && item.hasPlayableLocalFile()
+        }
+    }
+
+    fun findPlayableMusicDownloadByVideoId(videoId: String?): DownloadItem? {
+        ensureLoaded()
+        val normalizedVideoId = videoId?.trim().orEmpty()
+        if (normalizedVideoId.isBlank()) return null
+        return _uiState.value.items.firstOrNull { item ->
+            item.contentType.equals("music", ignoreCase = true) &&
+                item.videoId == normalizedVideoId && item.hasPlayableLocalFile()
         }
     }
 

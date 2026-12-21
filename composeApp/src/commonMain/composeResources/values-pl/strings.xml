@@ -3032,4 +3032,8 @@
         <item quantity="many">%d playlist</item>
         <item quantity="other">%d playlisty</item>
     </plurals>
+    <string name="music_dl_all">Pobierz wszystko</string>
+    <string name="music_dl_downloaded_songs">Pobrane utwory</string>
+    <string name="music_dl_collection_queued">Muzyka została dodana do kolejki pobierania.</string>
+    <string name="music_dl_collection_error">Nie udało się dodać wszystkich utworów do kolejki. Spróbuj ponownie.</string>
 </resources>

@@ -22,6 +22,8 @@ import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
+import kotlinx.coroutines.currentCoroutineContext
+import kotlinx.coroutines.ensureActive
 
 internal data class IosYouTubeMusicPlaylist(val id: String, val title: String)
 
@@ -67,6 +69,14 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
 
     suspend fun playlistTracks(id: String): List<IosMusicTrack> =
         pagedTracks("browse", buildJsonObject { put("browseId", "VL${id.removePrefix("VL")}") })
+
+    /** Download All follows the playlist cursor to its end instead of the display-page limit. */
+    suspend fun playlistTracksForDownload(id: String): List<IosMusicTrack> =
+        pagedTracks(
+            "browse",
+            buildJsonObject { put("browseId", "VL${id.removePrefix("VL")}") },
+            continueAll = true,
+        )
 
     suspend fun setLiked(videoId: String, liked: Boolean) {
         val response = request(
@@ -179,10 +189,22 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
             .getOrElse { error("YouTube Music returned unreadable account data.") }
     }
 
-    private suspend fun pagedTracks(endpoint: String, payload: JsonObject): List<IosMusicTrack> {
+    private suspend fun pagedTracks(
+        endpoint: String,
+        payload: JsonObject,
+        continueAll: Boolean = false,
+    ): List<IosMusicTrack> {
         val rows = linkedMapOf<String, IosMusicTrack>()
         var response = request(endpoint, payload)
         val seenTokens = mutableSetOf<String>()
+        if (continueAll) {
+            while (true) {
+                currentCoroutineContext().ensureActive()
+                parseTracks(response).forEach { if (it.id !in rows) rows[it.id] = it }
+                val token = continuationToken(response)?.takeIf(seenTokens::add) ?: return rows.values.toList()
+                response = request("browse", buildJsonObject { put("continuation", token) }, continuationQuery(token))
+            }
+        }
         repeat(MAX_PAGES) { pageIndex ->
             parseTracks(response).forEach { if (it.id !in rows) rows[it.id] = it }
             if (pageIndex == MAX_PAGES - 1) return rows.values.toList()

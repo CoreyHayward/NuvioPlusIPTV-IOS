@@ -3070,4 +3070,8 @@
         <item quantity="many">%d playlist</item>
         <item quantity="other">%d playlist</item>
     </plurals>
+    <string name="music_dl_all">Scarica tutto</string>
+    <string name="music_dl_downloaded_songs">Brani scaricati</string>
+    <string name="music_dl_collection_queued">La musica è stata aggiunta alla coda dei download.</string>
+    <string name="music_dl_collection_error">Impossibile mettere in coda tutti i brani. Riprova.</string>
 </resources>

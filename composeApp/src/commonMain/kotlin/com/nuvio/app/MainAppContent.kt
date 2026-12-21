@@ -114,6 +114,7 @@ import com.nuvio.app.features.collection.CollectionSyncService
 import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.details.MetaScreenSettingsRepository
 import com.nuvio.app.features.downloads.DownloadItem
+import com.nuvio.app.features.downloads.MusicDownloadPlayback
 import com.nuvio.app.features.downloads.DownloadSubtitles
 import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.home.HomeCatalogSection
@@ -1064,6 +1065,10 @@ internal fun MainAppContent(
                 item.folder?.let { folder ->
                     coroutineScope.launch { NuvioToastController.show(getString(Res.string.playlist_download_reconnect, folder.label)) }
                 }
+                return
+            }
+            if (item.contentType.equals("music", ignoreCase = true)) {
+                MusicDownloadPlayback.play(item, sourceUrl, activePlaybackProfileId)
                 return
             }
             val resumeEntry = item.videoId

@@ -14,6 +14,7 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.rounded.KeyboardArrowRight
 import androidx.compose.material.icons.rounded.Download
 import androidx.compose.material.icons.rounded.MoreVert
+import androidx.compose.material.icons.rounded.MusicNote
 import androidx.compose.material.icons.rounded.Pause
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material3.CircularProgressIndicator
@@ -75,7 +76,9 @@ internal fun ActiveDownloadRow(
             DownloadThumbnail(imageUrl = item.landscapeArtwork())
         },
         title = if (inShowPage) item.episodeDisplayTitle() else item.title,
-        subtitle = if (inShowPage) null else item.episodeLabel(),
+        subtitle = if (inShowPage) null else if (item.contentType.equals("music", ignoreCase = true)) {
+            listOfNotNull(item.streamTitle, item.streamSubtitle).filter(String::isNotBlank).joinToString(DownloadTextSeparator)
+        } else item.episodeLabel(),
         onClick = onOpenActions,
         onLongClick = onOpenActions,
         footer = {
@@ -126,6 +129,33 @@ internal fun DownloadedMovieRow(
         },
         trailing = {
             MoreActionsButton(onClick = onOpenActions)
+        },
+    )
+}
+
+@Composable
+internal fun DownloadedMusicRow(
+    item: DownloadItem,
+    onPlay: () -> Unit,
+    onOpenActions: () -> Unit,
+) {
+    DownloadRow(
+        artwork = { DownloadThumbnail(imageUrl = item.posterArtwork()) },
+        title = item.title,
+        subtitle = listOfNotNull(
+            item.streamTitle.takeIf { it.isNotBlank() },
+            item.streamSubtitle?.takeIf { it.isNotBlank() },
+            formatBytes(item.sizeOnDiskBytes),
+        ).joinToString(DownloadTextSeparator),
+        onClick = onPlay,
+        onLongClick = onOpenActions,
+        trailing = {
+            Icon(
+                imageVector = Icons.Rounded.MusicNote,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(horizontal = NuvioTokens.Space.s12),
+            )
         },
     )
 }

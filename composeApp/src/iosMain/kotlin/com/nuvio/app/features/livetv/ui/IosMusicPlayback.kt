@@ -15,6 +15,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.downloads.DownloadsRepository
 import com.nuvio.app.features.player.PlatformPlayerSurface
 import com.nuvio.app.features.player.PlayerNowPlayingInfo
 import com.nuvio.app.features.player.PlayerResizeMode
@@ -61,11 +62,16 @@ internal object IosMusicPlayback {
             when {
                 track.uri.startsWith("navidrome:") -> sources.streamUrl(track)
                 track.uri.startsWith("webdav:") -> track.uri.removePrefix("webdav:")
-                track.uri.startsWith("youtube:") -> requireNotNull(
-                    TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(
-                        "https://www.youtube.com/watch?v=" + track.uri.removePrefix("youtube:"),
-                    ),
-                ) { "YouTube Music could not resolve a playable audio stream on this build." }
+                track.uri.startsWith("youtube:") -> {
+                    val videoId = track.uri.removePrefix("youtube:")
+                    DownloadsRepository.findPlayableMusicDownloadByVideoId(videoId)
+                        ?.let(DownloadsRepository::playableLocalFileUri)
+                        ?: requireNotNull(
+                            TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(
+                                "https://www.youtube.com/watch?v=$videoId",
+                            ),
+                        ) { "YouTube Music could not resolve a playable audio stream on this build." }
+                }
                 else -> track.uri
             }
         } catch (cancelled: kotlinx.coroutines.CancellationException) {

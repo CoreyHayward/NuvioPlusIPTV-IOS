@@ -67,6 +67,18 @@ later `6170508ee`, `7531b373`, `4d4f3ad2`, and `84f46a466` changes. The audit an
   supplied by the upstream media module.
 - `dc13d682` only removes old test-build notes; it contains no application change to port.
 
+The later upstream `dev` tip `cba13cfa4c37dacc16c49442066bf5e9e16d584e` was also checked. Since
+the prior audit at `a5784243ecb9bca89d58a9c1ef6ba7401b66a80c`, the iOS-relevant update is
+`28b0e171da3014237f645a39c660e8de2139c236`: Music collections can queue every song, follow all
+continuation cursors, and show download progress. The iOS port resolves audio-only M4A streams,
+queues selected tracks through the existing background Downloads repository, exposes single-track
+and collection actions, and plays completed files through the app-hosted Music player. It follows
+YouTube Music playlist cursors until the end or a repeated cursor and can be cancelled.
+`cb4563524f3293e6b384fcc3c40538ab79d2e3a7` fixes an Android Compose weight scope and has no iOS
+counterpart. `37adb3a8eff3b7547f914ae1b430d3a361e07106` translates the new download action/error
+labels; those labels are ported to iOS Compose resources in the same ten locales. The tip commit
+`cba13cfa4c37dacc16c49442066bf5e9e16d584e` only clears test notes.
+
 ## Navigation and NuTube
 
 - Added a discoverable Home quick-access row above the hero for enabled NuTube and Music.
@@ -143,11 +155,12 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - The Music Info panel reports audio codec, sample rate, and channel count when MPV provides them.
   iOS does not expose the Android equalizer, device output rate, bit-perfect status, or hardware
   decoder identity through this player bridge.
-- The translated Android Music settings also expose stream/download quality, Wi-Fi-only downloads,
-  skip silence, fade, equalizer, add-on providers, and Last.fm. This iOS source/player stack has no
-  matching remote-track download pipeline, silence-skip/fade/equalizer DSP, add-on manifest runtime,
-  or Last.fm account/scrobble client. iOS exposes supported autoplay, speed, background-play, and
-  source/account controls instead of showing settings that have no effect.
+- The Android Music settings also expose stream/download quality, Wi-Fi-only downloads, skip
+  silence, fade, equalizer, add-on providers, and Last.fm. iOS now downloads YouTube Music audio
+  when the resolver returns a direct M4A stream; WebM-only tracks, Navidrome/WebDAV remote-track
+  downloads, and the Wi-Fi-only toggle are not supported. The iOS source/player stack also has no
+  silence-skip/fade/equalizer DSP, add-on manifest runtime, or Last.fm account/scrobble client.
+  Settings only show controls that work on iOS.
 - Music video playback uses the iOS MPV YouTube resolver and pauses the audio stream while video
   plays. There is no separate Android-style Media3 video session or native picture-in-picture
   implementation in this port.
@@ -175,6 +188,11 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - Added YouTube Music account history, account-backed likes, and create/add/remove/delete actions
   for playlists the signed-in account owns. New playlists are created as private. Local playlists,
   favorites, listening history, and Navidrome playlist/favorite operations remain available.
+- Added single-track and Download all actions for YouTube Music songs, local collections, and
+  available music shelves. Playlist Download all follows continuation pages, skips downloads that
+  are already active or complete, and reports unsupported audio formats. Completed songs appear in
+  the shared Downloads page and the Music Downloaded songs list; opening them uses the background
+  Music player.
 
 ## Existing account, storage, and playback notes
 
@@ -206,6 +224,11 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   rotation auto-enters fullscreen; iPad-sized windows do not use that automatic rule. The existing
   iOS player system-bar hook does not explicitly hide the status bar or home indicator for this
   Compose player.
-- Remote Music sources stream on demand; only Files imports are guaranteed to remain available
-  offline. Imported title, artist, and album tags are read where present; embedded cover art is not
-  extracted.
+- YouTube Music M4A downloads and Files imports remain available offline. Other remote Music sources
+  stream on demand. iOS background URLSession continues downloads already queued, but the app must
+  remain active while a large collection is being resolved and queued; if iOS terminates the app
+  during that preparation, tracks not yet queued must be requested again. Imported title, artist,
+  and album tags are read where present; embedded cover art is not extracted.
+- Music collection downloads require an audio-only M4A stream from YouTube. The App Store
+  distribution deliberately disables this YouTube extractor; this download feature is available in
+  the full distribution used by the authorized Debug IPA workflow.

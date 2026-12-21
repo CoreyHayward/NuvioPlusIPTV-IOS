@@ -102,6 +102,7 @@ internal object TrailerExtractionPlatform {
         TrailerPlaybackSource(
             videoUrl = videoUrl,
             audioUrl = audioUrl,
+            audioFileExtension = bestAudio?.ext,
         )
     }
 

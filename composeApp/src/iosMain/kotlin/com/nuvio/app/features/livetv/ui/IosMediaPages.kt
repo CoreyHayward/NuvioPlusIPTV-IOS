@@ -81,6 +81,7 @@ import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.LocalVerticalBarWidth
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.StreamBehaviorHints
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import com.nuvio.app.features.trailer.TrailerPlaybackSource
 import com.nuvio.app.features.trailer.TrailerPlaybackState
@@ -99,7 +100,9 @@ import io.ktor.http.URLBuilder
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.readBytes
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -115,6 +118,10 @@ import nuvio.composeapp.generated.resources.ios_media_stream_info_limit
 import nuvio.composeapp.generated.resources.ios_media_stream_quality_note
 import nuvio.composeapp.generated.resources.mobile_music_background_play
 import nuvio.composeapp.generated.resources.mobile_music_while_browsing
+import nuvio.composeapp.generated.resources.music_dl_all
+import nuvio.composeapp.generated.resources.music_dl_collection_error
+import nuvio.composeapp.generated.resources.music_dl_collection_queued
+import nuvio.composeapp.generated.resources.music_dl_downloaded_songs
 import nuvio.composeapp.generated.resources.mopt_autoplay
 import nuvio.composeapp.generated.resources.mopt_autoplay_next
 import nuvio.composeapp.generated.resources.mopt_playback
@@ -130,6 +137,7 @@ import nuvio.composeapp.generated.resources.touch_media_watch_later
 import nuvio.composeapp.generated.resources.touch_music_settings_title
 import nuvio.composeapp.generated.resources.touch_music_ui_info
 import nuvio.composeapp.generated.resources.touch_music_ui_like
+import nuvio.composeapp.generated.resources.touch_music_ui_preparing
 import nuvio.composeapp.generated.resources.touch_player_toolbar_button_quality
 import nuvio.composeapp.generated.resources.touch_youtube_search_all
 import nuvio.composeapp.generated.resources.touch_youtube_search_live
@@ -2256,10 +2264,29 @@ private fun IosMusicPage(profile: Int) {
     var showNowPlaying by remember(profile) { mutableStateOf(false) }
     var accountRevision by remember(profile) { mutableIntStateOf(0) }
     var musicLoadGeneration by remember(profile) { mutableIntStateOf(0) }
+    var preparingDownloads by remember(profile) { mutableStateOf(false) }
+    var downloadStatus by remember(profile) { mutableStateOf<Boolean?>(null) }
     var remoteLikedIds by remember(profile) { mutableStateOf(emptySet<String>()) }
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val downloadState by DownloadsRepository.uiState.collectAsStateWithLifecycle()
+    val downloadedMusic = remember(downloadState.items) {
+        downloadState.items
+            .filter { it.contentType.equals("music", ignoreCase = true) && it.status == DownloadStatus.Completed }
+            .filter { it.videoId.isNotBlank() }
+            .map { item ->
+                IosMusicTrack(
+                    id = "youtube:${item.videoId}",
+                    title = item.title,
+                    uri = "youtube:${item.videoId}",
+                    artist = item.streamTitle.ifBlank { "YouTube Music" },
+                    albumName = item.streamSubtitle,
+                    thumbnailUrl = item.poster.orEmpty().ifBlank { item.logo.orEmpty() },
+                )
+            }
+    }
     val page = route.lastOrNull()
     val selectedYoutubeAccount = accountStore.selected()
+    val downloadedSongsTitle = stringResource(Res.string.music_dl_downloaded_songs)
 
     fun open(next: IosMusicFolder) {
         route = route + next
@@ -2284,6 +2311,7 @@ private fun IosMusicPage(profile: Int) {
     }
 
     LaunchedEffect(profile) {
+        DownloadsRepository.ensureLoaded()
         IosMusicPlayback.restoreQueue(profile, IosMediaStorage.readMusicShelf(profile, "queue"))
     }
 
@@ -2313,6 +2341,7 @@ private fun IosMusicPage(profile: Int) {
                     add(IosMusicFolder("On this device", "device"))
                     add(IosMusicFolder("Favorites", "favorites"))
                     add(IosMusicFolder("Recently played", "history"))
+                    if (downloadedMusic.isNotEmpty()) add(IosMusicFolder(downloadedSongsTitle, "music-downloads"))
                     if (accountStore.selected() != null) {
                         add(IosMusicFolder("YouTube Music home", "youtube-home"))
                         add(IosMusicFolder("YouTube Music liked music", "youtube-liked"))
@@ -2332,6 +2361,7 @@ private fun IosMusicPage(profile: Int) {
                     IosMusicListing(tracks = (favorites + serverRows + accountRows).distinctBy { it.id })
                 }
                 "history" -> IosMusicListing(tracks = recent)
+                "music-downloads" -> IosMusicListing(tracks = downloadedMusic)
                 "youtube-search" -> IosMusicListing(tracks = youtubeResults)
                 "youtube-home" -> IosMusicListing(tracks = youtubeMusic.home())
                 "youtube-liked" -> IosMusicListing(tracks = youtubeMusic.likedTracks())
@@ -2366,6 +2396,17 @@ private fun IosMusicPage(profile: Int) {
             }
         } finally {
             if (requestGeneration == musicLoadGeneration) busy = false
+        }
+    }
+
+    LaunchedEffect(page?.kind, page?.id, downloadedMusic, downloadedSongsTitle) {
+        when (page?.kind) {
+            "music-downloads" -> listing = IosMusicListing(tracks = downloadedMusic)
+            null -> {
+                val folders = listing.folders.filterNot { it.kind == "music-downloads" }.toMutableList()
+                if (downloadedMusic.isNotEmpty()) folders.add(IosMusicFolder(downloadedSongsTitle, "music-downloads"))
+                if (folders != listing.folders) listing = listing.copy(folders = folders)
+            }
         }
     }
 
@@ -2409,11 +2450,108 @@ private fun IosMusicPage(profile: Int) {
         }
     }
 
+    fun downloadMusicTracks(displayRows: List<IosMusicTrack>) {
+        if (preparingDownloads || busy) return
+        val requestRevision = accountRevision
+        preparingDownloads = true
+        downloadStatus = null
+        error = null
+        scope.launch {
+            var queued = 0
+            var alreadyAvailable = 0
+            var unavailable = 0
+            try {
+                DownloadsRepository.ensureLoaded()
+                val rows = if (page?.kind == "youtube-playlist") {
+                    youtubeMusic.playlistTracksForDownload(page.id)
+                } else displayRows
+                val downloadable = rows.asSequence()
+                    .filter { it.uri.startsWith("youtube:") }
+                    .distinctBy { it.uri.removePrefix("youtube:") }
+                    .toList()
+                check(downloadable.isNotEmpty()) {
+                    "Offline music downloads are available for YouTube Music tracks on this iOS build."
+                }
+                for (track in downloadable) {
+                    currentCoroutineContext().ensureActive()
+                    if (requestRevision != accountRevision) return@launch
+                    val videoId = track.uri.removePrefix("youtube:")
+                    val existing = DownloadsRepository.uiState.value.items.firstOrNull {
+                        it.contentType.equals("music", ignoreCase = true) && it.videoId == videoId
+                    }
+                    if (existing?.status != DownloadStatus.Failed) {
+                        alreadyAvailable++
+                        continue
+                    }
+                    val audio = try {
+                        TrailerPlaybackResolver.resolveAudioDownloadOptionFromYouTubeUrl(
+                            "https://www.youtube.com/watch?v=$videoId",
+                        )
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (audio == null || audio.fileExtension != "m4a") {
+                        unavailable++
+                        continue
+                    }
+                    val stream = StreamItem(
+                        name = track.artist,
+                        description = track.albumName,
+                        url = audio.url,
+                        addonName = "YouTube Music",
+                        addonId = "youtube-music",
+                        behaviorHints = StreamBehaviorHints(filename = "$videoId.m4a"),
+                    )
+                    when (DownloadsRepository.enqueueFromStream(
+                        contentType = "music",
+                        videoId = videoId,
+                        parentMetaId = "music:$videoId",
+                        parentMetaType = "music",
+                        title = track.title,
+                        logo = track.thumbnailUrl.takeIf(String::isNotBlank),
+                        poster = track.thumbnailUrl.takeIf(String::isNotBlank),
+                        background = null,
+                        seasonNumber = null,
+                        episodeNumber = null,
+                        episodeTitle = null,
+                        episodeThumbnail = null,
+                        stream = stream,
+                    )) {
+                        DownloadEnqueueResult.Started, DownloadEnqueueResult.Replaced -> queued++
+                        else -> unavailable++
+                    }
+                }
+                if (requestRevision == accountRevision) {
+                    downloadStatus = unavailable == 0 && (queued > 0 || alreadyAvailable > 0)
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestRevision == accountRevision) downloadStatus = false
+            } finally {
+                preparingDownloads = false
+            }
+        }
+    }
+
     Column(Modifier.fillMaxSize()) {
         if (page != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { route = route.dropLast(1); query = ""; error = null }) { Text("‹ Back") }
                 Text(page.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (page.kind in setOf("youtube-playlist", "youtube-home", "youtube-liked", "youtube-library-songs", "youtube-history", "favorites", "history", "collection", "queue")) {
+                    TextButton(
+                        enabled = listing.tracks.isNotEmpty() && !preparingDownloads && !busy,
+                        onClick = { downloadMusicTracks(listing.tracks) },
+                    ) {
+                        Text(
+                            if (preparingDownloads) stringResource(Res.string.touch_music_ui_preparing)
+                            else stringResource(Res.string.music_dl_all),
+                        )
+                    }
+                }
                 if (page.kind == "queue" && IosMusicPlayback.queue.isNotEmpty()) {
                     TextButton(onClick = { saving = true; saveName = "" }) { Text("Save queue") }
                 }
@@ -2576,6 +2714,13 @@ private fun IosMusicPage(profile: Int) {
             }
         }
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 6.dp)) }
+        downloadStatus?.let { succeeded ->
+            Text(
+                stringResource(if (succeeded) Res.string.music_dl_collection_queued else Res.string.music_dl_collection_error),
+                color = if (succeeded) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.error,
+                modifier = Modifier.padding(vertical = 4.dp),
+            )
+        }
         if (page != null && listing.tracks.isNotEmpty()) {
             OutlinedTextField(query, { query = it }, modifier = Modifier.fillMaxWidth(), singleLine = true, label = { Text("Filter tracks") })
         }
@@ -2609,6 +2754,12 @@ private fun IosMusicPage(profile: Int) {
                         }
                         TextButton(onClick = { playTrack(playRows, rowIndex) }) { Text("Play") }
                         TextButton(onClick = { runPlaybackAction { IosMusicPlayback.enqueue(profile, track, sources) } }) { Text("Queue") }
+                        if (isYouTubeTrack) IconButton(
+                            enabled = !preparingDownloads && !busy,
+                            onClick = { downloadMusicTracks(listOf(track)) },
+                        ) {
+                            Icon(Icons.Rounded.Download, contentDescription = "Download song")
+                        }
                         TextButton(onClick = {
                             val requestRevision = accountRevision
                             scope.launch {

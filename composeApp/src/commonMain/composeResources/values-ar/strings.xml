@@ -2955,4 +2955,8 @@
         <item quantity="many">%d قائمة تشغيل</item>
         <item quantity="other">%d قائمة تشغيل</item>
     </plurals>
+    <string name="music_dl_all">تنزيل الكل</string>
+    <string name="music_dl_downloaded_songs">الأغاني التي تم تنزيلها</string>
+    <string name="music_dl_collection_queued">تمت إضافة الموسيقى إلى قائمة التنزيلات.</string>
+    <string name="music_dl_collection_error">تعذّر وضع كل المقاطع في قائمة الانتظار. حاول مرة أخرى.</string>
 </resources>

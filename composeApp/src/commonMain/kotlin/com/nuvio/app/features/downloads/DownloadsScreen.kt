@@ -307,6 +307,11 @@ private fun LazyListScope.downloadsRootContent(
                     onPlay = { onPlay(entry.item) },
                     onOpenActions = { onOpenActions(entry.item) },
                 )
+                is DownloadedEntry.Music -> DownloadedMusicRow(
+                    item = entry.item,
+                    onPlay = { onPlay(entry.item) },
+                    onOpenActions = { onOpenActions(entry.item) },
+                )
                 is DownloadedEntry.Show -> DownloadedShowRow(
                     cover = entry.episodes.first(),
                     episodeCount = entry.episodes.size,
@@ -509,6 +514,11 @@ internal sealed interface DownloadedEntry {
         override val addedAtEpochMs: Long get() = item.createdAtEpochMs
     }
 
+    data class Music(val item: DownloadItem) : DownloadedEntry {
+        override val key: String get() = item.id
+        override val addedAtEpochMs: Long get() = item.createdAtEpochMs
+    }
+
     data class Show(
         val episodes: List<DownloadItem>,
         val downloadingCount: Int,
@@ -524,8 +534,11 @@ internal fun List<DownloadItem>.downloadedEntries(): List<DownloadedEntry> {
         .groupingBy { it.parentMetaId }
         .eachCount()
     val movies = completed
-        .filterNot { it.isEpisode }
+        .filterNot { it.isEpisode || it.contentType.equals("music", ignoreCase = true) }
         .map { DownloadedEntry.Movie(it) }
+    val music = completed
+        .filter { !it.isEpisode && it.contentType.equals("music", ignoreCase = true) }
+        .map { DownloadedEntry.Music(it) }
     val shows = completed
         .filter { it.isEpisode }
         .groupBy { it.parentMetaId }
@@ -535,7 +548,7 @@ internal fun List<DownloadItem>.downloadedEntries(): List<DownloadedEntry> {
                 downloadingCount = downloadingByShow[showId] ?: 0,
             )
         }
-    return (movies + shows).sortedByDescending { it.addedAtEpochMs }
+    return (movies + music + shows).sortedByDescending { it.addedAtEpochMs }
 }
 
 private fun DownloadItem.toggleTransfer() {

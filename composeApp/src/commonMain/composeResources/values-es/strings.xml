@@ -2977,4 +2977,8 @@
         <item quantity="many">%d listas</item>
         <item quantity="other">%d listas</item>
     </plurals>
+    <string name="music_dl_all">Descargar todo</string>
+    <string name="music_dl_downloaded_songs">Canciones descargadas</string>
+    <string name="music_dl_collection_queued">La música se añadió a la cola de descargas.</string>
+    <string name="music_dl_collection_error">No se pudieron poner en cola todas las canciones. Inténtalo de nuevo.</string>
 </resources>

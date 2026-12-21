@@ -2829,4 +2829,8 @@
     <string name="livetv_xtream_lineup_url">URL da playlist M3U (opcional)</string>
     <string name="livetv_xtream_lineup_description">Usa os nomes, grupos e ordem dos canais da M3U enquanto a reprodução passa por este login Xtream. Entradas sem correspondência são ignoradas. Deixe em branco para usar a lista do Xtream. Adicione o link XMLTV separadamente em Guias.</string>
     <string name="livetv_xtream_lineup_invalid_url">Digite uma URL de playlist HTTP ou HTTPS válida.</string>
+    <string name="music_dl_all">Baixar tudo</string>
+    <string name="music_dl_downloaded_songs">Músicas baixadas</string>
+    <string name="music_dl_collection_queued">As músicas foram adicionadas à fila de downloads.</string>
+    <string name="music_dl_collection_error">Não foi possível colocar todas as faixas na fila. Tente novamente.</string>
 </resources>

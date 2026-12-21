@@ -3058,4 +3058,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
         <item quantity="one">%d çalma listesi</item>
         <item quantity="other">%d çalma listesi</item>
     </plurals>
+    <string name="music_dl_all">Tümünü indir</string>
+    <string name="music_dl_downloaded_songs">İndirilen şarkılar</string>
+    <string name="music_dl_collection_queued">Müzikler indirme sırasına eklendi.</string>
+    <string name="music_dl_collection_error">Tüm parçalar sıraya eklenemedi. Lütfen tekrar deneyin.</string>
 </resources>
