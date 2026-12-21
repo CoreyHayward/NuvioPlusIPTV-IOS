@@ -1,7 +1,6 @@
 package com.nuvio.app.features.simkl
 
 import co.touchlab.kermit.Logger
-import com.nuvio.app.features.tracking.RewatchPromptRepository
 import com.nuvio.app.features.tracking.TrackingAuthProvider
 import com.nuvio.app.features.tracking.TrackingCapability
 import com.nuvio.app.features.tracking.TrackingProviderDescriptor
@@ -177,7 +176,7 @@ object SimklAuthRepository : TrackingAuthProvider {
         storedState = SimklStoredAuthState()
         persistMetadata()
         SimklSyncRepository.clearLocalState()
-        RewatchPromptRepository.clear()
+        SimklRewatchConsentRepository.clear()
         publish(error = null)
     }
 
@@ -316,6 +315,31 @@ object SimklAuthRepository : TrackingAuthProvider {
         if (isSimklRewatchPlanEligible(storedState.accountType)) return storedState.accountType
         fetchAndStoreUserSettings()
         return storedState.accountType
+    }
+
+    /**
+     * Corrects the cached plan when the account says rewatches are not part of it.
+     *
+     * Simkl answers a stop with `rewatch_status: "pro_required"` when the account can no longer record
+     * rewatches, and its guide names that answer as the moment to correct the cached plan. Without the
+     * correction every rewatch decision would keep being made against a plan the account no longer has,
+     * so the flag would keep going out and each rewatch would be dropped.
+     *
+     * Only the plan is written. The user's own setting and the sessions already on their account are
+     * left alone, so an account that resubscribes finds everything as it was: a plan that does not
+     * prove Pro or VIP is read again, which is where the upgrade is picked up.
+     *
+     * Answers whether the plan was corrected, so a caller can tell a real correction from an account
+     * that was on a plan without rewatches already.
+     */
+    suspend fun markPlanAsFree(): Boolean {
+        ensureLoaded()
+        authorizedAccessToken() ?: return false
+        val current = storedState
+        if (!isSimklRewatchPlanEligible(current.accountType)) return false
+        storedState = current.copy(accountType = SIMKL_FREE_PLAN)
+        persistMetadata()
+        return true
     }
 
     internal suspend fun synchronizeUserSettings(activityWatermark: String?) {

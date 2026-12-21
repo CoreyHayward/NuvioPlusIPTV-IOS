@@ -182,7 +182,6 @@ data class SimklPlaybackSession(
 
 @Serializable
 data class SimklSyncSnapshot(
-    val schemaVersion: Int = 2,
     val isInitialized: Boolean = false,
     val watermark: String? = null,
     val activities: SimklActivities? = null,
@@ -194,6 +193,18 @@ data class SimklSyncSnapshot(
      * position with rewatch progress.
      */
     val rewatchRuns: List<RewatchRunPosition> = emptyList(),
+    /**
+     * The sessions [rewatchRuns] were derived from, kept so a change of the rewatch mode can
+     * re-derive them without another read of the account.
+     */
+    val rewatchSessions: List<SimklLibraryEntry> = emptyList(),
+    /**
+     * Whether [rewatchSessions] is the whole set the account holds.
+     *
+     * False on a snapshot from before this feature, or after a read that failed: the next sync then
+     * reads without `date_from` instead of taking a delta that would never mention the old sessions.
+     */
+    val rewatchSessionsComplete: Boolean = false,
     val lastSyncedAtEpochMs: Long? = null,
     val lastCheckedAtEpochMs: Long? = null,
 )
