@@ -1,7 +1,7 @@
 package com.nuvio.app.features.simkl
 
 import co.touchlab.kermit.Logger
-import com.nuvio.app.features.tracking.RewatchIntentRepository
+import com.nuvio.app.features.tracking.RewatchPromptRepository
 import com.nuvio.app.features.tracking.TrackingAuthProvider
 import com.nuvio.app.features.tracking.TrackingCapability
 import com.nuvio.app.features.tracking.TrackingProviderDescriptor
@@ -177,7 +177,7 @@ object SimklAuthRepository : TrackingAuthProvider {
         storedState = SimklStoredAuthState()
         persistMetadata()
         SimklSyncRepository.clearLocalState()
-        RewatchIntentRepository.clear()
+        RewatchPromptRepository.clear()
         publish(error = null)
     }
 
