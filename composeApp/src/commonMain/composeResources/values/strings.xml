@@ -696,6 +696,10 @@
     <string name="rewatch_prompt_confirm">Record</string>
     <string name="rewatch_prompt_confirm_continue">Add to Next Up</string>
     <string name="rewatch_prompt_dismiss">No</string>
+    <string name="rewatch_notice_recorded">Recorded in Simkl</string>
+    <string name="rewatch_notice_recorded_run">Recorded and added to Next Up</string>
+    <string name="rewatch_notice_declined">Nothing recorded</string>
+    <string name="rewatch_notice_failed">The rewatch could not be recorded</string>
     <string name="home_view_all">View All</string>
     <string name="play_manually">Play manually</string>
     <string name="poster_logo_content_description">%1$s logo</string>
@@ -1976,6 +1980,8 @@
     <string name="generic_addon">Addon</string>
     <string name="action_saved">Saved</string>
     <string name="action_play_episode">Play %1$s</string>
+    <string name="action_watch_again">Watch again</string>
+    <string name="action_watch_again_episode">Watch again %1$s</string>
     <string name="action_resume_episode">Resume %1$s</string>
     <string name="collections_import_error_empty_json">JSON is empty.</string>
     <string name="collections_import_error_collection_blank_id">Collection %1$d has blank id.</string>
