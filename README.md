@@ -32,7 +32,7 @@
 - **📥 One Downloads page:** movies, shows, NuTube videos and songs in one place, with one settings page.
 - **⚡ Faster and more stable:** quicker channel changes, and big guides use much less memory.
 - **🏆 Sports:** team logos, new game cards, pinned scores and a score card in the player.
-- **Built on Nuvio Mobile 1.1.0-beta.8.**
+- **Built on Nuvio Mobile 1.1.0-beta.10.**
 
 NuTube and Music start switched off. Turn them on in **Settings → Menu & Features**. The full list is in the [release notes](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases).
 
@@ -253,7 +253,7 @@ Protect what you watch without installing a separate VPN app. **Settings → VPN
 
 ### 🔎 Part of Nuvio, not bolted on
 - **Menu & Features:** put each page in the menu bar (up to 5), under **More**, or turn it off, and drag to reorder.
-- Everything you get in Nuvio Mobile is still here: your addons, library, Continue Watching, Trakt, Simkl and MDBList, subtitles and the player.
+- Everything you get in Nuvio Mobile is still here: your addons, library with statuses like Watching, Completed and Dropped, Continue Watching, Trakt, Simkl and MDBList, subtitles and the player.
 - Live TV, Sports, Calendar, On Demand and Recordings sit inside the app, with their settings in Nuvio's own Settings.
 - **Search** finds Live TV channels and On Demand movies and series along with everything else.
 - **Search Settings** finds Live TV settings too and jumps straight to them.

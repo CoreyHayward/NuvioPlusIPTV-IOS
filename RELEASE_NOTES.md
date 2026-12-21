@@ -8,7 +8,7 @@ This is the biggest update yet: NuTube and Music arrive on your phone, the menu 
 - **A new menu bar:** choose up to 5 pages for the bar, and find the rest under **More**
 - **One Downloads page:** movies, shows, NuTube videos and songs together
 - **Faster and more stable:** quicker channel changes, and big guides use much less memory
-- **Updated to Nuvio Mobile 1.1.0-beta.8**
+- **Updated to Nuvio Mobile 1.1.0-beta.10**
 
 NuTube and Music start switched off. Turn them on in **Settings › Menu & Features**.
 
@@ -66,12 +66,18 @@ NuTube and Music start switched off. Turn them on in **Settings › Menu & Featu
 - **Profiles & Sync:** the list of choices is in a sensible order, and you can change a whole group at once
 - Much more of the app is translated
 
-## From Nuvio Mobile 1.1.0-beta.8
+## From Nuvio Mobile 1.1.0-beta.10
 - New animated launch screen
+- Library statuses like Watching, Completed and Dropped, with a filter
+- Much more reliable automatic subtitle sync, with a new sync panel in the player
+- Track rewatches on Simkl (needs Simkl PRO or VIP)
+- Rebuilt Trakt sync, with a **Sync now** button
 - Torrent streams can be downloaded
 - Library badge on posters
+- Put rating sources in your own order, and let the player remember your brightness
 - Catalogs and Collections moved to Settings › Content & Discovery, where you can also add Live TV, Sports and On Demand rows to Home
 - Better right-to-left subtitles, and videos resume without flashing the first frame
+- Many MDBList, subtitle and player fixes from the Nuvio team
 
 ## Fixed
 - Watching a show from its start while it's still on no longer stops at the point where you began
