@@ -124,17 +124,19 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         videoPage("browse", buildJsonObject { put("browseId", "FEsubscriptions") }, requireSignIn = true)
 
     suspend fun subscriptionsData(): IosYouTubeSubscriptions {
-        val root = request("browse", buildJsonObject { put("browseId", "FEsubscriptions") }, requireSignIn = true)
-        val allChannels = try {
-            parseChannels(
-                request("browse", buildJsonObject { put("browseId", "FEchannels") }, requireSignIn = true),
-            )
-        } catch (cancelled: kotlinx.coroutines.CancellationException) {
-            throw cancelled
-        } catch (_: Exception) {
-            emptyList()
+        var lastFailure: Exception? = null
+        repeat(3) { attempt ->
+            try {
+                val root = request("browse", buildJsonObject { put("browseId", "FEsubscriptions") }, requireSignIn = true)
+                return parseSubscriptions(root)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                lastFailure = failure
+                if (attempt < 2) kotlinx.coroutines.delay(300L * (attempt + 1))
+            }
         }
-        return parseSubscriptions(root, allChannels)
+        throw lastFailure ?: IllegalStateException("Could not load YouTube subscriptions.")
     }
 
     suspend fun historyPage(): IosYouTubeVideoPage =
@@ -309,11 +311,15 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                         "videoRenderer",
                         "gridVideoRenderer",
                         "compactVideoRenderer",
+                        "pivotVideoRenderer",
+                        "tvMusicVideoRenderer",
                         "playlistVideoRenderer",
                         "playlistPanelVideoRenderer",
                         "reelItemRenderer",
                     ).firstNotNullOfOrNull { value[it] as? JsonObject }
                     val shortsRenderer = value["shortsLockupViewModel"] as? JsonObject
+                    val tileRenderer = value["tileRenderer"] as? JsonObject
+                    val lockupRenderer = value["lockupViewModel"] as? JsonObject
                     when {
                         channelRenderer != null -> {
                             val id = channelRenderer.string("channelId").ifBlank { channelRenderer.browseChannelId() }
@@ -343,19 +349,49 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                             }
                             shortsRenderer.values.forEach { visit(it, depth + 1) }
                         }
+                        tileRenderer != null || lockupRenderer != null -> {
+                            val modernRenderer = tileRenderer ?: lockupRenderer ?: return
+                            val id = modernRenderer.findString("videoId").orEmpty().takeIf(IosVideoLibrary::isVideoId)
+                            if (id != null) {
+                                val contentType = modernRenderer.findString("contentType").orEmpty()
+                                val title = modernRenderer.findText("title").orEmpty().ifBlank { id }
+                                val subtitle = modernRenderer.findText("subtitle").orEmpty()
+                                val isShort = contentType.contains("SHORT", ignoreCase = true) ||
+                                    modernRenderer.findString("style").orEmpty().contains("SHORTS", ignoreCase = true)
+                                found[id] = IosVideoClip(
+                                    id = id,
+                                    title = title,
+                                    channel = subtitle,
+                                    duration = modernRenderer.findText("lengthText").orEmpty(),
+                                    channelId = modernRenderer.findString("channelId")
+                                        ?.takeIf { it.startsWith("UC") }
+                                        ?: modernRenderer.findString("browseId")?.takeIf { it.startsWith("UC") }
+                                        ?: modernRenderer.ownerChannelId(),
+                                    isShort = isShort,
+                                    isLive = modernRenderer.hasLiveBadge(),
+                                    thumbnailUrl = modernRenderer.thumbnailUrl(),
+                                    percentWatched = modernRenderer.findInt("percentDurationWatched")
+                                        ?: modernRenderer.findInt("startPercent")
+                                        ?: 0,
+                                )
+                            }
+                            modernRenderer.values.forEach { visit(it, depth + 1) }
+                        }
                         renderer != null -> {
                             val id = renderer.string("videoId").takeIf(IosVideoLibrary::isVideoId)
+                                ?: renderer.findString("videoId")?.takeIf(IosVideoLibrary::isVideoId)
                             if (id != null) {
                                 found[id] = IosVideoClip(
                                     id = id,
-                                    title = renderer.label("title").ifBlank { id },
+                                    title = renderer.label("title").ifBlank { renderer.label("primaryText") }.ifBlank { id },
                                     channel = renderer.label("ownerText")
                                         .ifBlank { renderer.label("shortBylineText") }
                                         .ifBlank { renderer.label("longBylineText") },
                                     duration = renderer.label("lengthText")
                                         .ifBlank { renderer.label("lengthSeconds") },
                                     channelId = renderer.ownerChannelId(),
-                                    isShort = value.containsKey("reelItemRenderer"),
+                                    isShort = value.containsKey("reelItemRenderer") || value.containsKey("tvMusicVideoRenderer") &&
+                                        renderer.label("badges").contains("short", ignoreCase = true),
                                     isLive = renderer.containsKey("upcomingEventData") ||
                                         renderer.label("badges").contains("live", ignoreCase = true) ||
                                         renderer.label("lengthText").equals("LIVE", ignoreCase = true),
@@ -369,41 +405,6 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                         }
                         else -> value.values.forEach { visit(it, depth + 1) }
                     }
-                }
-                else -> Unit
-            }
-        }
-        visit(root, 0)
-        return found.values.toList()
-    }
-
-    private fun parseChannels(root: JsonElement): List<IosVideoClip> {
-        val found = linkedMapOf<String, IosVideoClip>()
-        fun addChannel(renderer: JsonObject, isTab: Boolean) {
-            val id = renderer.string("channelId").ifBlank { renderer.browseChannelId() }
-            val thumbnail = renderer.thumbnailUrl()
-            if (!id.startsWith("UC") || id.length <= 2 || (isTab && thumbnail.isBlank())) return
-            found[id] = IosVideoClip(
-                id = id,
-                title = renderer.label("title").ifBlank { "YouTube channel" },
-                channel = renderer.label("subscriberCountText"),
-                channelId = id,
-                thumbnailUrl = thumbnail,
-                isChannel = true,
-                channelHandle = renderer.label("channelHandleText").ifBlank { renderer.findChannelHandle() },
-                hasNew = renderer.hasNewContent(),
-            )
-        }
-        fun visit(value: JsonElement, depth: Int) {
-            if (depth > 36 || found.size >= 500) return
-            when (value) {
-                is JsonArray -> value.forEach { visit(it, depth + 1) }
-                is JsonObject -> {
-                    (value["tabRenderer"] as? JsonObject)?.let { addChannel(it, isTab = true) }
-                    sequenceOf("channelRenderer", "gridChannelRenderer", "compactChannelRenderer")
-                        .firstNotNullOfOrNull { value[it] as? JsonObject }
-                        ?.let { addChannel(it, isTab = false) }
-                    value.values.forEach { visit(it, depth + 1) }
                 }
                 else -> Unit
             }
@@ -437,8 +438,41 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         return IosYouTubeLibrary(videos, playlists.values.toList(), continuation(root))
     }
 
-    private fun parseSubscriptions(root: JsonElement, allChannels: List<IosVideoClip>): IosYouTubeSubscriptions {
-        val feedRoot = findTab(root, "FEsubscriptions")?.get("content") ?: root
+    private fun parseSubscriptions(root: JsonElement): IosYouTubeSubscriptions {
+        val page = root as? JsonObject
+        val tvBrowse = page?.obj("contents")?.obj("tvBrowseRenderer")
+        val tvBrowseContent = tvBrowse?.obj("content")
+        val rootContent = tvBrowseContent?.obj("tvSurfaceContentRenderer")?.obj("content")
+        val firstNavSection = (tvBrowseContent?.obj("tvSecondaryNavRenderer")?.get("sections") as? JsonArray)
+            ?.firstOrNull() as? JsonObject
+        val tabs = firstNavSection?.obj("tvSecondaryNavSectionRenderer")?.get("tabs") as? JsonArray
+        val channelTabs = tabs?.mapNotNull { wrapper ->
+            val item = wrapper as? JsonObject ?: return@mapNotNull null
+            item.obj("tabRenderer") ?: item.obj("expandableTabRenderer")
+        }.orEmpty()
+        val subscriptionsTab = channelTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
+            ?: channelTabs.firstOrNull()
+        val selectedContent = subscriptionsTab?.obj("content")
+        val selectedTvContent = selectedContent?.obj("tvSurfaceContentRenderer")?.obj("content")
+        val rootGridItems = rootContent?.obj("gridRenderer")?.get("items")
+        val rootPlaylistItems = rootContent?.obj("twoColumnRenderer")?.obj("rightColumn")
+            ?.obj("playlistVideoListRenderer")?.get("contents")
+        val selectedItems = selectedContent?.obj("sectionListRenderer")?.get("contents")
+            ?: selectedContent?.obj("richGridRenderer")?.get("contents")
+            ?: selectedTvContent?.obj("gridRenderer")?.get("items")
+            ?: selectedTvContent?.obj("sectionListRenderer")?.get("contents")
+            ?: selectedContent?.obj("gridRenderer")?.get("items")
+        val rootSectionItems = rootContent?.obj("sectionListRenderer")?.get("contents") as? JsonArray
+        val rootShelfItems = rootSectionItems?.firstOrNull { item ->
+            (item as? JsonObject)?.containsKey("shelfRenderer") == true
+        }
+        val feedItems = rootGridItems ?: rootPlaylistItems ?: selectedItems ?: rootShelfItems
+        val feedRoot = (subscriptionsTab ?: rootContent) ?: root
+        val hasRecognizedLayout = channelTabs.isNotEmpty() || rootGridItems != null || rootPlaylistItems != null ||
+            selectedItems != null || rootContent?.obj("sectionListRenderer") != null
+        check(hasRecognizedLayout) {
+            "YouTube returned an unsupported Subscriptions layout. Refresh the page or try again later."
+        }
         data class Shelf(val title: String, val videos: List<IosVideoClip>, val isShorts: Boolean)
         val shelves = mutableListOf<Shelf>()
         fun collectShelves(value: JsonElement, depth: Int) {
@@ -448,6 +482,8 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                 is JsonObject -> {
                     val renderer = (value["shelfRenderer"] as? JsonObject)
                         ?: (value["richShelfRenderer"] as? JsonObject)
+                        ?: (value["gridRenderer"] as? JsonObject)
+                        ?: (value["playlistVideoListRenderer"] as? JsonObject)
                     if (renderer != null) {
                         val videos = parseVideos(renderer)
                         val title = renderer.label("title")
@@ -460,70 +496,51 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
             }
         }
         collectShelves(feedRoot, 0)
-        val allVideos = parseVideos(feedRoot)
+        val allVideos = feedItems?.let { parseVideos(it) }.orEmpty()
         val hasTripletRows = shelves.any { !it.isShorts && it.videos.size == 3 }
-        val latest = if (hasTripletRows) {
+        val usingSectionListFallback = rootGridItems == null && rootPlaylistItems == null &&
+            selectedContent?.obj("sectionListRenderer") != null
+        val latest = if (usingSectionListFallback && hasTripletRows) {
             shelves.filter { !it.isShorts && it.videos.size == 3 }.flatMap { it.videos }
         } else allVideos.filterNot { it.isShort }
         val shorts = (shelves.filter { it.isShorts }.flatMap { it.videos } + allVideos.filter { it.isShort })
             .map { it.copy(isShort = true) }
             .distinctBy { it.id }
-
-        val tabs = mutableListOf<IosVideoClip>()
-        fun collectChannelTabs(value: JsonElement, depth: Int) {
-            if (depth > 32) return
-            when (value) {
-                is JsonArray -> value.forEach { collectChannelTabs(it, depth + 1) }
-                is JsonObject -> {
-                    val tab = value["tabRenderer"] as? JsonObject
-                    if (tab != null) {
-                        val id = tab.browseChannelId()
-                        val artwork = tab.thumbnailUrl()
-                        if (id.startsWith("UC") && artwork.isNotBlank()) {
-                            tabs += IosVideoClip(
-                                id = id,
-                                title = tab.label("title").ifBlank { "YouTube channel" },
-                                channelId = id,
-                                thumbnailUrl = artwork,
-                                isChannel = true,
-                                channelHandle = tab.label("channelHandleText").ifBlank { tab.findChannelHandle() },
-                                hasNew = tab.hasNewContent(),
-                            )
-                        }
-                    } else value.values.forEach { collectChannelTabs(it, depth + 1) }
-                }
-                else -> Unit
-            }
+        val feedEntries = when (feedItems) {
+            is JsonArray -> feedItems.size
+            is JsonObject -> feedItems.size
+            else -> 0
         }
-        collectChannelTabs(root, 0)
-        val distinctCount = tabs.map { it.channelId }.distinct().size
-        val split = (tabs.size - distinctCount).coerceAtLeast(0)
-        val topChannels = tabs.take(split).distinctBy { it.channelId }
-        val pageChannels = tabs.drop(split).distinctBy { it.channelId }
-        var channels = (pageChannels + allChannels).distinctBy { it.channelId }
+        check(allVideos.isNotEmpty() || feedEntries == 0 || shorts.isNotEmpty()) {
+            "YouTube returned subscription entries in a format this iOS version could not display. Refresh the page or try again later."
+        }
+
+        val channelClips = channelTabs.mapNotNull { tab ->
+            val id = tab.endpointBrowseId().takeIf { it.startsWith("UC") } ?: return@mapNotNull null
+            val title = tab.label("title").trim()
+            val artwork = tab.thumbnailUrl()
+            if (title.isBlank() || artwork.isBlank()) return@mapNotNull null
+            IosVideoClip(
+                id = id,
+                title = title,
+                channelId = id,
+                thumbnailUrl = artwork,
+                isChannel = true,
+                channelHandle = tab.label("channelHandleText").ifBlank { tab.findChannelHandle() },
+                hasNew = tab.obj("presentationStyle")?.string("style") == "NEW_CONTENT",
+            )
+        }
+        val distinctCount = channelClips.map { it.channelId }.distinct().size
+        val split = (channelClips.size - distinctCount).coerceAtLeast(0)
+        val topChannels = channelClips.take(split).distinctBy { it.channelId }
+        var channels = channelClips.drop(split).distinctBy { it.channelId }
         var top = topChannels
-        if (pageChannels.size != distinctCount) {
+        if (channels.size != distinctCount) {
             top = emptyList()
-            channels = (tabs + allChannels).distinctBy { it.channelId }
+            channels = channelClips.distinctBy { it.channelId }
         }
         channels = channels.sortedBy { it.title.lowercase() }
-        return IosYouTubeSubscriptions(latest, shorts, top, channels, continuation(feedRoot))
-    }
-
-    private fun findTab(root: JsonElement, browseId: String): JsonObject? {
-        fun find(value: JsonElement, depth: Int): JsonObject? {
-            if (depth > 36) return null
-            return when (value) {
-                is JsonArray -> value.firstNotNullOfOrNull { find(it, depth + 1) }
-                is JsonObject -> {
-                    val tab = value["tabRenderer"] as? JsonObject
-                    if (tab?.browseId() == browseId) tab
-                    else value.values.firstNotNullOfOrNull { find(it, depth + 1) }
-                }
-                else -> null
-            }
-        }
-        return find(root, 0)
+        return IosYouTubeSubscriptions(latest, shorts, top, channels, continuation(feedRoot) ?: continuation(root))
     }
 
     private fun parseComments(root: JsonElement): List<IosYouTubeComment> {
@@ -579,11 +596,56 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
     }
 
     private fun JsonObject.label(key: String): String {
-        val value = this[key] as? JsonObject ?: return string(key)
-        (value["simpleText"] as? JsonPrimitive)?.content?.let { return it }
-        val runs = value["runs"] as? JsonArray ?: return ""
-        return runs.mapNotNull { (it as? JsonObject)?.get("text") as? JsonPrimitive }
-            .joinToString("") { it.content }
+        return this[key]?.readText().orEmpty().ifBlank { string(key) }
+    }
+
+    private fun JsonObject.endpointBrowseId(): String =
+        obj("endpoint")?.obj("browseEndpoint")?.string("browseId")
+            ?.takeIf(String::isNotBlank)
+            ?: obj("navigationEndpoint")?.obj("browseEndpoint")?.string("browseId")
+                ?.takeIf(String::isNotBlank)
+            ?: string("browseId")
+
+    private fun JsonObject.findText(key: String, depth: Int = 0): String? {
+        if (depth > 24) return null
+        this[key]?.readText()?.takeIf(String::isNotBlank)?.let { return it }
+        return values.firstNotNullOfOrNull { value ->
+            when (value) {
+                is JsonArray -> value.firstNotNullOfOrNull { (it as? JsonObject)?.findText(key, depth + 1) }
+                is JsonObject -> value.findText(key, depth + 1)
+                else -> null
+            }
+        }
+    }
+
+    private fun JsonElement.readText(depth: Int = 0): String? {
+        if (depth > 16) return null
+        return when (this) {
+            is JsonPrimitive -> if (isString) content.takeIf(String::isNotBlank) else null
+            is JsonArray -> mapNotNull { it.readText(depth + 1) }.joinToString("").takeIf(String::isNotBlank)
+            is JsonObject -> {
+                sequenceOf("simpleText", "content", "text")
+                    .firstNotNullOfOrNull { key -> (this[key] as? JsonPrimitive)?.content?.takeIf(String::isNotBlank) }
+                    ?: (this["runs"] as? JsonArray)?.mapNotNull { (it as? JsonObject)?.get("text")?.readText(depth + 1) }
+                        ?.joinToString("")?.takeIf(String::isNotBlank)
+            }
+        }
+    }
+
+    private fun JsonObject.hasLiveBadge(): Boolean {
+        fun find(value: JsonElement, depth: Int): Boolean {
+            if (depth > 20) return false
+            return when (value) {
+                is JsonPrimitive -> false
+                is JsonArray -> value.any { find(it, depth + 1) }
+                is JsonObject -> value.any { (key, child) ->
+                    if (key.contains("badge", true) || key.contains("live", true) || key.contains("upcoming", true)) {
+                        child.toString().contains("LIVE", true) || child.toString().contains("UPCOMING", true)
+                    } else find(child, depth + 1)
+                }
+            }
+        }
+        return find(this, 0)
     }
 
     private fun JsonObject.ownerChannelId(): String {
@@ -619,8 +681,6 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         }
         return find(this, 0).orEmpty()
     }
-
-    private fun JsonObject.browseId(): String = string("browseId").ifBlank { findString("browseId").orEmpty() }
 
     private fun JsonObject.findString(key: String, depth: Int = 0): String? {
         if (depth > 24) return null

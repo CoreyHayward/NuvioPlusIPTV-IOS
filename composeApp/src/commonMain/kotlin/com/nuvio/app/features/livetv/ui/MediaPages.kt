@@ -38,12 +38,11 @@ internal object MediaPages {
     /** The page's settings list is reused by Settings › NuTube and Settings › Music. */
     var options: (@Composable (videos: Boolean, profile: Int) -> Unit)? = null
     var videosAvailable = false
-    var continueVideos: (@Composable () -> Unit)? = null
     var forget: ((Int) -> Unit)? = null
     /** Optional platform-owned player surface that must stay mounted while its page is closed. */
     var backgroundContent: (@Composable () -> Unit)? = null
     var onClose: (() -> Unit)? = null
-    /** iPhone native-tab owner can route Home quick access into the matching tab directly. */
+    /** iPhone native-tab owner can route media entry points into the matching tab directly. */
     var selectNativeTab: ((String) -> Unit)? = null
 
     private val _showing = MutableStateFlow<String?>(null)
@@ -66,18 +65,6 @@ internal object MediaPages {
         openedFromNativeTab = fromNativeTab || routeToNativeTab
         _showing.value = which
         if (routeToNativeTab) select?.invoke(nativeTab!!)
-    }
-    fun openFromHome(which: String) {
-        val nativeTab = when (which) {
-            VIDEOS -> "NuTube"
-            MUSIC -> "Music"
-            else -> null
-        }
-        val select = selectNativeTab
-        if (nativeTab != null && select != null) {
-            open(which, fromNativeTab = true)
-            select(nativeTab)
-        } else open(which)
     }
     fun close() {
         openedFromNativeTab = false

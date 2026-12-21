@@ -1094,14 +1094,6 @@ fun HomeScreen(
             topPadding = if (showHeroSlot) 0.dp else null,
             listState = homeListState,
         ) {
-            // Keep optional media destinations at the top of Home so they remain
-            // discoverable even when iOS places them in the native More list.
-            if (calendarSettings.videosEnabled || calendarSettings.musicEnabled) {
-                com.nuvio.app.features.livetv.ui.MediaPages.continueVideos?.let { content ->
-                    item(key = "home_nutube_progress", contentType = "nutube") { content() }
-                }
-            }
-
             if (showHeroSlot) {
                 item(key = "home_hero", contentType = "hero") {
                     val homeHeroState = rememberHomeHeroState(homeUiState.heroItems)

@@ -27,15 +27,11 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.MusicNote
-import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.rounded.Refresh
 import androidx.compose.material.icons.rounded.Settings
 import androidx.compose.material.icons.rounded.Search
 import androidx.compose.material.icons.rounded.Close
 import androidx.compose.material.icons.rounded.Download
-import androidx.compose.material.icons.rounded.MusicNote
-import androidx.compose.material.icons.rounded.OndemandVideo
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.CircularProgressIndicator
@@ -761,7 +757,6 @@ private fun IosYouTubeShortsShelf(clips: List<IosVideoClip>, onPlay: (IosVideoCl
 internal fun installIosMediaPages() {
     MediaPages.videosAvailable = AppFeaturePolicy.youTubeTrailerPlaybackEnabled
     MediaPages.options = { videos, profile -> IosMediaOptionsContent(videos, profile) }
-    MediaPages.continueVideos = { IosMediaQuickAccess() }
     MediaPages.forget = { profile ->
         IosMediaStorage.forgetProfile(profile)
         IosYouTubeAccounts.clearProfile(profile)
@@ -781,40 +776,6 @@ internal fun installIosMediaPages() {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val contentModifier = inline ?: Modifier.fillMaxSize().then(externalInsets).then(nativeProfileControlSpace)
             IosMediaPage(videos, profile, close, contentModifier, showClose = !nativeTabDestination)
-        }
-    }
-}
-
-@Composable
-private fun IosMediaQuickAccess() {
-    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
-    Row(
-        Modifier.fillMaxWidth().padding(horizontal = 16.dp, vertical = 8.dp),
-        horizontalArrangement = Arrangement.spacedBy(10.dp),
-    ) {
-        if (MediaPages.videosAvailable && settings.videosEnabled) {
-            Surface(
-                modifier = Modifier.weight(1f).clickable { MediaPages.openFromHome(MediaPages.VIDEOS) },
-                shape = RoundedCornerShape(14.dp),
-                tonalElevation = 2.dp,
-            ) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.OndemandVideo, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("NuTube", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall)
-                }
-            }
-        }
-        if (MediaPages.available && settings.musicEnabled) {
-            Surface(
-                modifier = Modifier.weight(1f).clickable { MediaPages.openFromHome(MediaPages.MUSIC) },
-                shape = RoundedCornerShape(14.dp),
-                tonalElevation = 2.dp,
-            ) {
-                Row(Modifier.padding(14.dp), verticalAlignment = Alignment.CenterVertically) {
-                    Icon(Icons.Rounded.MusicNote, contentDescription = null, tint = MaterialTheme.colorScheme.primary)
-                    Text("Music", Modifier.padding(start = 8.dp), style = MaterialTheme.typography.titleSmall)
-                }
-            }
         }
     }
 }
@@ -1942,8 +1903,16 @@ private fun IosNuTubePage(profile: Int) {
         if (resolving) CircularProgressIndicator(Modifier.padding(10.dp))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 6.dp)) }
         status?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp)) }
-        if (rows.isEmpty() && !resolving && error == null && !(tab == 6 && showAllSubscriptions)) {
-            Text(if (tab == 0) "Search for a video to get started." else "Nothing here yet.", modifier = Modifier.padding(16.dp))
+        val hasSubscriptionShorts = tab == 6 && selectedChannel == null && !showAllSubscriptions &&
+            subscriptionsFilter == IosSubscriptionsFilter.ALL && !subscriptionData?.shorts.isNullOrEmpty()
+        if (rows.isEmpty() && !resolving && error == null && !(tab == 6 && showAllSubscriptions) && !hasSubscriptionShorts) {
+            val emptyMessage = when {
+                tab == 0 -> "Search for a video to get started."
+                tab == 6 && selectedChannel != null -> "This channel has no videos in this category yet."
+                tab == 6 -> "No recent videos from your subscriptions."
+                else -> "Nothing here yet."
+            }
+            Text(emptyMessage, modifier = Modifier.padding(16.dp))
         }
         val displayGroups = remember(rows) { groupContiguousYouTubeShorts(rows) }
         val orderedSubscriptionChannels = when (subscriptionsSort) {
@@ -2032,6 +2001,11 @@ private fun IosNuTubePage(profile: Int) {
                     }
                 }
             } else {
+            if (hasSubscriptionShorts) {
+                item(key = "youtube_subscription_shorts") {
+                    IosYouTubeShortsShelf(subscriptionData?.shorts.orEmpty(), ::play)
+                }
+            }
             if (tab == 7 && selectedPlaylist == null && playlists.isNotEmpty()) {
                 item(key = "youtube_library_playlists_heading") {
                     Text("Playlists", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
@@ -2104,11 +2078,6 @@ private fun IosNuTubePage(profile: Int) {
                             onRemoveDownload = { download?.let { DownloadsRepository.cancelDownload(it.id) } },
                         )
                     }
-                }
-                if (tab == 6 && selectedChannel == null && subscriptionsFilter == IosSubscriptionsFilter.ALL &&
-                    groupIndex == 0 && !subscriptionData?.shorts.isNullOrEmpty()
-                ) {
-                    IosYouTubeShortsShelf(subscriptionData?.shorts.orEmpty(), ::play)
                 }
             }
             if (!showAllSubscriptions && remoteContinuation != null && (tab == 0 || selectedChannel != null || tab in 1..9 || tab == 13)) {

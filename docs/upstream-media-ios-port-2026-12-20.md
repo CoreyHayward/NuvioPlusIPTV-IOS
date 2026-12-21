@@ -55,10 +55,12 @@ later `6170508ee`, `7531b373`, `4d4f3ad2`, and `84f46a466` changes. The audit an
   list, shows the channel strip and its filters, uses account/local watch progress for Unwatched,
   and supports A–Z/activity sorting and unsubscribe actions. Selecting a channel opens its uploads
   directly; iOS does not add another nested channel-detail screen.
-- The TV InnerTube request now carries the pinned engine's browse context (TV user agent, screen,
-  visitor data, locale fields, TV app flags, and safety flags). Subscriptions parsing now selects
-  the `FEsubscriptions` tab before extracting its video shelves and reads tab-based channel entries
-  as well as channel renderers from `FEchannels`, matching the upstream page and channel fallback.
+- The TV InnerTube request carries the pinned engine's browse context (TV user agent, screen,
+  visitor data, locale fields, TV app flags, and safety flags). Subscriptions parsing now follows
+  the same response paths as the pinned Android engine: root TV grid, root playlist list, selected
+  subscriptions tab, then the first root shelf. Channel entries come from the direct secondary
+  navigation tabs on that same response; iOS no longer makes a separate `FEchannels` request that
+  could return a generic placeholder.
 - `84f46a466` shares NuTube and Music options between each page's settings and Settings › NuTube/Music,
   adds the Music app switches to its page settings, and translates the settings labels. The iOS Settings
   pages now render the same platform-supported controls as the page settings. Music autoplay and
@@ -67,27 +69,33 @@ later `6170508ee`, `7531b373`, `4d4f3ad2`, and `84f46a466` changes. The audit an
   supplied by the upstream media module.
 - `dc13d682` only removes old test-build notes; it contains no application change to port.
 
-The later upstream `dev` tip `cba13cfa4c37dacc16c49442066bf5e9e16d584e` was also checked. Since
-the prior audit at `a5784243ecb9bca89d58a9c1ef6ba7401b66a80c`, the iOS-relevant update is
-`28b0e171da3014237f645a39c660e8de2139c236`: Music collections can queue every song, follow all
-continuation cursors, and show download progress. The iOS port resolves audio-only M4A streams,
-queues selected tracks through the existing background Downloads repository, exposes single-track
-and collection actions, and plays completed files through the app-hosted Music player. It follows
-YouTube Music playlist cursors until the end or a repeated cursor and can be cancelled.
-`cb4563524f3293e6b384fcc3c40538ab79d2e3a7` fixes an Android Compose weight scope and has no iOS
-counterpart. `37adb3a8eff3b7547f914ae1b430d3a361e07106` translates the new download action/error
-labels; those labels are ported to iOS Compose resources in the same ten locales. The tip commit
-`cba13cfa4c37dacc16c49442066bf5e9e16d584e` only clears test notes.
+The current upstream `dev` tip `cba13cfa4c37dacc16c49442066bf5e9e16d584e` was fetched read-only
+and compared with the current iOS candidate. Since the prior audit point
+`a5784243ecb9bca89d58a9c1ef6ba7401b66a80c`, the iOS-relevant upstream changes are:
+
+- `28b0e171da3014237f645a39c660e8de2139c236` adds Music collection downloads that follow all
+  continuation cursors and show progress. The iOS port resolves audio-only M4A streams, queues
+  available tracks through the shared Downloads repository, exposes single-track and collection
+  actions, and plays completed files through the app-hosted Music player. It stops on cancellation
+  or a repeated cursor.
+- `37adb3a8eff3b7547f914ae1b430d3a361e07106` translates Download all labels; these are ported in
+  the iOS Compose resources for the same ten locales.
+- `cb4563524f3293e6b384fcc3c40538ab79d2e3a7` fixes an Android Compose weight scope and has no iOS
+  counterpart.
+- `cba13cfa4c37dacc16c49442066bf5e9e16d584e` only clears test notes.
+
+The earlier upstream changes `c50a91e98`, `589b1333a`, `9c6477841`, `a5784243e`, and `b7912a480`
+are also checked against this iOS tree. They expose the remaining product differences listed below;
+the current iOS build is not feature-identical to Android dev.
 
 ## Navigation and NuTube
 
-- Added a discoverable Home quick-access row above the hero for enabled NuTube and Music.
 - Added NuTube and Music to the iOS native tab list when their existing feature switches are on.
   Live TV and Sports continue to use their visibility preferences. Settings › Menu & Features now
   controls optional tab visibility and order on iOS; enabled destinations after the fifth appear in
   SwiftUI's native More list. Profile/Settings remains a separate top-right control.
-- NuTube opens full screen from its native tab, Home quick access, and existing Settings/Live TV
-  entry points. Search, Home, Trending, Music, Gaming, Sports, channel browsing, subscriptions,
+- NuTube opens from its native tab and existing Settings/Live TV entry points. Search, Home,
+  Trending, Music, Gaming, Sports, channel browsing, subscriptions,
   library playlists, watch later, account history, continuation loading, and local saved/history
   lists are available.
 - Added TV device-code sign-in, YouTube account/channel-profile switching, refresh, and sign-out.
@@ -105,7 +113,7 @@ labels; those labels are ported to iOS Compose resources in the same ten locales
   rotation enters fullscreen and leaving it while sideways waits for portrait before re-entry.
 - Added a download quality picker for available progressive MP4 formats, then starts the selected
   format in the existing Downloads queue.
-- Settings, Live TV, Home, and other NuTube/Music entry points now select the enabled native tab
+- Settings, Live TV, and other NuTube/Music entry points now select the enabled native tab
   when the native tab controller is present. The full-screen overlay remains a fallback for hosts
   without native tab navigation. This avoids the old Settings-only modal path.
 - Settings › NuTube and Settings › Music show the same iOS-supported playback controls as the
@@ -214,9 +222,9 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   app keeps its own recently played list.
 - Restricted or private videos that require account cookies may not play through the iOS resolver.
 - The Unwatched filter uses InnerTube account progress and iOS's saved playback progress where
-  available; if YouTube omits progress data, the video is treated as unwatched. iOS uses the
-  available Subscriptions/FEchannels page data for the channel list, so YouTube schema changes can
-  make channel details or new-activity markers incomplete.
+  available; if YouTube omits progress data, the video is treated as unwatched. The channel strip
+  comes from direct secondary-navigation tabs in the Subscriptions response, like Android's
+  `SubscriptionsPage`; YouTube schema changes can still make channel details incomplete.
 - iOS download quality selection currently supports the progressive MP4 formats returned by
   YouTube. HLS-to-file conversion and its quality-specific muxing path are not supported by the
   current iOS Downloads pipeline; HLS-only videos cannot be downloaded.
@@ -232,3 +240,36 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - Music collection downloads require an audio-only M4A stream from YouTube. The App Store
   distribution deliberately disables this YouTube extractor; this download feature is available in
   the full distribution used by the authorized Debug IPA workflow.
+
+## Remaining differences from upstream Mobile `dev`
+
+- This candidate intentionally omits Home shortcut cards for NuTube and Music. Upstream commit
+  `589b1333a` adds a NuTube content row to Android Home; the iOS shortcut cards were removed at the
+  user's request. NuTube and Music remain discoverable through configurable native tabs and existing
+  Settings/Live TV entry points.
+- Upstream `589b1333a` adds Music Home rows such as Jump back in and Made for you, an Edit Home
+  control, and a mini-player above Android's menu bar on every page. iOS currently opens a Music
+  source browser with provider lists and search; its compact controls are inside Music and its
+  full-screen Now Playing view is app-hosted. It does not yet show those recommendation rows or a
+  cross-page mini-player.
+- Upstream `c50a91e98` redesigns Music Library as a filtered, sortable list/grid with pinned Liked
+  songs, Downloaded, and History entries, and adds save/follow actions on album and artist pages.
+  iOS has profile-scoped Favorites, History, downloaded songs, local playlists, and album browsing,
+  but keeps them as source folders; it does not have the same unified filters/grid or artist follow.
+- Upstream `9c6477841` lets NuTube playback shrink into a bar while browsing. iOS supports inline and
+  full-screen playback, Shorts swiping, and autoplay, but does not yet collapse the player into a
+  browsing mini-player.
+- Upstream `a5784243e` adds Wi-Fi-only rules for every download and download controls from album
+  pages. iOS routes supported NuTube and YouTube Music downloads through the shared queue, but does
+  not enforce a Wi-Fi-only policy. It can queue YouTube Music M4A collections; WebDAV and Navidrome
+  remote-track downloads remain unsupported.
+- Upstream `b7912a480` presents downloaded music, this device's music, and server music in one Local
+  tab. iOS has those capabilities in separate source folders and uses the app's shared Downloads
+  page for completed files. The platform-specific storage and background download paths differ.
+- Navigation intentionally differs: the user selected customizable root tabs, iOS More after five
+  visible items, and a separate Profile/Settings control. This preserves the approved iOS navigation
+  design rather than Android's phone menu behavior.
+- The current subscription-feed fix ports the Android response fallback and channel-tab source, but a
+  successful Debug build cannot confirm a signed-in YouTube feed without an authenticated run. The
+  UI now reports unsupported response layouts and separates request/parser failures from an empty
+  subscriptions feed.
