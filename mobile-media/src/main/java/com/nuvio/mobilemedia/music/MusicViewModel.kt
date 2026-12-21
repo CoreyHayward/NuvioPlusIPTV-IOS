@@ -876,7 +876,10 @@ class MusicViewModel constructor(
         val downloads = MusicDownloads
         viewModelScope.launch {
             val result = try {
-                val songs = downloads.downloadAll(request.songs, request.continuation).await()
+                val songs = downloads.downloadAll(
+                    request.songs, request.continuation,
+                    musicFolder(request.browseId, request.title, request.type == BrowseType.ALBUM)
+                ).await()
                 request.copy(songs = songs, continuation = null, preparingDownload = false,
                     downloadError = downloads.state.value.error)
             } catch (e: CancellationException) {

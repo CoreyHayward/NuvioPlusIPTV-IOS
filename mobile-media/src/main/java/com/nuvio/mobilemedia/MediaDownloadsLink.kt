@@ -26,6 +26,8 @@ import com.nuvio.mobilemedia.music.MusicRuntime
 import com.nuvio.mobilemedia.music.MusicTheme
 import com.nuvio.mobilemedia.music.SongFolder
 import com.nuvio.mobilemedia.music.SongFolderSheet
+import com.nuvio.mobilemedia.music.byTrack
+import com.nuvio.mobilemedia.music.decodeFolders
 import com.nuvio.mobilemedia.music.songFromData
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
@@ -79,14 +81,16 @@ object SongDownloads {
     fun items(app: Context, profile: Int): Flow<List<SongDownloadInfo>> = MusicRuntime.live.flatMapLatest { runtime ->
         if (runtime != null && runtime.profile == profile) {
             val store = runtime.musicDownloads
-            combine(store.state, store.songFiles.waitingForWifi) { state, wifi ->
+            val index = store.songFiles.collections.map { it.byTrack() }
+            combine(store.state, store.songFiles.waitingForWifi, index) { state, wifi, folders ->
                 state.items.map { item ->
+                    val folder = folders[item.videoId]
                     SongDownloadInfo(
                         videoId = item.videoId,
                         title = item.song.title,
                         artist = item.song.artist,
-                        album = item.song.albumName,
-                        albumKey = item.song.albumId ?: item.song.albumName?.let { "${item.song.artist}\u0000$it" },
+                        album = folder?.title ?: item.song.albumName,
+                        albumKey = folder?.let { "folder:" + it.id } ?: item.song.albumId ?: item.song.albumName?.let { "${item.song.artist}\u0000$it" },
                         artwork = item.song.thumbnailUrl,
                         bytes = item.bytes,
                         total = item.totalBytes,
@@ -103,17 +107,19 @@ object SongDownloads {
         val file = File(app.filesDir, "music_song_files_p$profile.json")
         if (!file.isFile) return@runCatching emptyList()
         val array = JSONArray(file.readText())
+        val folders = decodeFolders(array.optJSONObject(array.length() - 1)?.optString("folders").orEmpty()).byTrack()
         (0 until array.length()).mapNotNull { i ->
             val o = array.getJSONObject(i)
             val song = songFromData(o.optJSONObject("song")?.toString()?.toByteArray(Charsets.UTF_8)) ?: return@mapNotNull null
+            val folder = folders[song.videoId]
             val bytes = o.optLong("bytes")
             val status = o.optString("status").ifBlank { "FAILED" }
             SongDownloadInfo(
                 videoId = song.videoId,
                 title = song.title,
                 artist = song.artist,
-                album = song.albumName,
-                albumKey = song.albumId ?: song.albumName?.let { "${song.artist}\u0000$it" },
+                album = folder?.title ?: song.albumName,
+                albumKey = folder?.let { "folder:" + it.id } ?: song.albumId ?: song.albumName?.let { "${song.artist}\u0000$it" },
                 artwork = song.thumbnailUrl,
                 bytes = bytes,
                 total = if (status == "COMPLETE") bytes else o.optLong("total"),

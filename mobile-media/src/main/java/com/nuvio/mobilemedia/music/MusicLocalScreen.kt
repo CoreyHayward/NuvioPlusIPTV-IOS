@@ -93,18 +93,26 @@ import com.nuvio.mobilemedia.MobileMedia
 import com.nuvio.mobilemedia.R
 
 /** Downloaded songs grouped like the TV's Music › Local: albums with two or more songs, else the song alone. */
-private sealed interface LocalGroup {
+internal sealed interface LocalGroup {
     val key: String
-    data class Album(override val key: String, val name: String, val artist: String, val songs: List<MusicDownloadItem>) : LocalGroup
+    data class Album(override val key: String, val name: String, val artist: String, val songs: List<MusicDownloadItem>, val folder: MusicFolder? = null) : LocalGroup
     data class One(val item: MusicDownloadItem) : LocalGroup {
         override val key: String
             get() = "song:" + item.videoId
     }
 }
 
-private fun groupDownloaded(done: List<MusicDownloadItem>): List<LocalGroup> {
-    val byAlbum = done.groupBy { it.song.albumId?.takeIf { id -> id.isNotBlank() } ?: it.song.albumName?.takeIf { n -> n.isNotBlank() }?.let { n -> "name:" + n.lowercase() } }
+internal fun groupDownloaded(done: List<MusicDownloadItem>, folders: List<MusicFolder>): List<LocalGroup> {
+    val byId = done.associateBy { it.videoId }
     val groups = mutableListOf<LocalGroup>()
+    val grouped = hashSetOf<String>()
+    for (folder in folders) {
+        val songs = folder.ids.mapNotNull(byId::get)
+        if (songs.isEmpty()) continue
+        grouped.addAll(folder.ids)
+        groups += LocalGroup.Album("folder:" + folder.id, folder.title, "", songs, folder)
+    }
+    val byAlbum = done.filterNot { it.videoId in grouped }.groupBy { it.song.albumId?.takeIf { id -> id.isNotBlank() } ?: it.song.albumName?.takeIf { n -> n.isNotBlank() }?.let { n -> "name:" + n.lowercase() } }
     byAlbum.forEach { (key, songs) ->
         if (key == null || songs.size < 2) songs.forEach { groups += LocalGroup.One(it) }
         else groups += LocalGroup.Album("album:$key", songs.first().song.albumName.orEmpty(), songs.first().song.artist, songs)
@@ -115,6 +123,13 @@ private fun groupDownloaded(done: List<MusicDownloadItem>): List<LocalGroup> {
             is LocalGroup.One -> (it.item.song.albumName ?: it.item.song.title).lowercase()
         }
     }
+}
+
+@Composable
+private fun LocalGroup.Album.subtitle() = when (folder?.album) {
+    true -> stringResource(R.string.music_lib_kind_album)
+    false -> stringResource(R.string.music_lib_kind_playlist)
+    null -> artist
 }
 
 /**
@@ -150,7 +165,8 @@ internal fun MusicLocalScreen(
 
     val active = downloads.items.filter { it.status != MusicDownloadStatus.COMPLETE }
     val done = downloads.completed
-    val groups = remember(done) { groupDownloaded(done) }
+    val folders by MusicDownloads.songFiles.collections.collectAsState()
+    val groups = remember(done, folders) { groupDownloaded(done, folders) }
     val count = downloads.items.size
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
@@ -202,7 +218,7 @@ internal fun MusicLocalScreen(
                         LocalLine(
                             cover = group.songs.first().song.thumbnailUrl,
                             title = group.name,
-                            sub = listOf(group.artist, pluralStringResource(R.plurals.music_dl_songs, group.songs.size, group.songs.size),
+                            sub = listOf(group.subtitle(), pluralStringResource(R.plurals.music_dl_songs, group.songs.size, group.songs.size),
                                 formatDownloadBytes(group.songs.sumOf { it.totalBytes })).filter { it.isNotBlank() }.joinToString(" · "),
                             onClick = { openAlbum = if (expanded) null else group.key },
                             onLongClick = { albumMenu = group },
@@ -287,7 +303,7 @@ internal fun MusicLocalScreen(
     albumMenu?.let { album ->
         LocalSheet(onDismiss = { albumMenu = null }) {
             SheetHeader(album.songs.first().song.thumbnailUrl, album.name,
-                listOf(album.artist, pluralStringResource(R.plurals.music_dl_songs, album.songs.size, album.songs.size), formatDownloadBytes(album.songs.sumOf { it.totalBytes })).filter { it.isNotBlank() }.joinToString(" · "))
+                listOf(album.subtitle(), pluralStringResource(R.plurals.music_dl_songs, album.songs.size, album.songs.size), formatDownloadBytes(album.songs.sumOf { it.totalBytes })).filter { it.isNotBlank() }.joinToString(" · "))
             val songs = album.songs.map { it.song }
             SheetRow(Icons.Default.PlayArrow, stringResource(R.string.music_dl_play)) { albumMenu = null; onPlay(songs, 0) }
             SheetRow(Icons.Default.Shuffle, stringResource(R.string.music_dl_shuffle)) { albumMenu = null; onPlay(songs.shuffled(), 0) }
@@ -301,11 +317,20 @@ internal fun MusicLocalScreen(
     }
 
     confirmRemove?.let { album ->
+        val shared = folders.filterNot { it.id == album.folder?.id }.flatMapTo(hashSetOf()) { it.ids }
+        val remove = album.songs.filterNot { it.videoId in shared }
         AlertDialog(
             onDismissRequest = { confirmRemove = null },
             title = { Text(stringResource(R.string.music_dl_remove_q, album.name)) },
-            text = { Text(stringResource(R.string.music_dl_remove_album, album.songs.size, album.name)) },
-            confirmButton = { TextButton({ confirmRemove = null; album.songs.forEach { MusicDownloads.remove(it.videoId) } }) { Text(stringResource(R.string.music_dl_remove)) } },
+            text = { Text(stringResource(
+                if (remove.size == album.songs.size) R.string.music_dl_remove_album else R.string.music_dl_remove_shared,
+                remove.size, album.name
+            )) },
+            confirmButton = { TextButton({
+                confirmRemove = null
+                album.folder?.let { MusicDownloads.songFiles.forgetFolder(it.id) }
+                remove.forEach { MusicDownloads.remove(it.videoId) }
+            }) { Text(stringResource(R.string.music_dl_remove)) } },
             dismissButton = { TextButton({ confirmRemove = null }) { Text(stringResource(R.string.touch_action_cancel)) } },
         )
     }
