@@ -243,6 +243,14 @@ class YouTubeViewModel(
     private val service: com.liskovsoft.mediaserviceinterfaces.ServiceManager
         get() = YouTubeAccountScopes.engine(context, videoScope)
     private val videoScope = YouTubeAccountScopes.current()
+
+    internal suspend fun feedChannel(videoId: String): FeedChannel? = runInterruptible(Dispatchers.IO) {
+        if (!YouTubeAccountScopes.active(videoScope)) return@runInterruptible null
+        val meta = service.mediaItemService.getMetadataObserve(videoId)
+            .timeout(6, TimeUnit.SECONDS).blockingFirst()
+        FeedChannel(meta.channelId, meta.author, meta.authorImageUrl)
+    }
+
     private val content: ContentService get() = service.contentService
 
     /** The page being shown: pages opened from it go on top, and Back takes them off. */

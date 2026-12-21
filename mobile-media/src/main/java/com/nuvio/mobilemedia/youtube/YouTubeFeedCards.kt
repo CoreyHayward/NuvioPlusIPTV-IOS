@@ -29,6 +29,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.automirrored.filled.VolumeOff
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material3.Icon
@@ -130,11 +131,14 @@ internal fun LazyGridState.previewCandidates(): List<PreviewCandidate> {
     }
 }
 
+internal val LocalFeedChannels = androidx.compose.runtime.staticCompositionLocalOf<FeedChannels?> { null }
+internal val LocalFeedSubscriptions = androidx.compose.runtime.staticCompositionLocalOf<Map<String, FeedChannel>> { emptyMap() }
+
 /** List item keys of video cards start with this, so the one in view can be told apart from headers and spinners. */
 internal const val VIDEO_KEY_PREFIX = "v:"
 
 /**
- * A full-width card like the YouTube app's: the whole thumbnail, then the channel's initial, the title and the
+ * A full-width card like the YouTube app's: the whole thumbnail, then the channel's image, the title and the
  * details. When [active] and [resolvePreview] finds a stream, a muted preview plays over the thumbnail.
  */
 @Composable
@@ -152,7 +156,19 @@ internal fun BigVideoCard(
         ChannelRow(item, modifier, onClick)
         return
     }
-    val details = item.author.orEmpty()
+    val channels = LocalFeedChannels.current
+    val known = item.channelId?.let { LocalFeedSubscriptions.current[it] }
+    val channel = androidx.compose.runtime.key(item.videoId, item.channelId, known, channels) {
+        val result by produceState(known) {
+            val video = item.videoId
+            if (known == null && channels != null && item.kind == YtKind.VIDEO && video != null) {
+                delay(300) // Skip cards scrolled past quickly.
+                value = channels.resolve(video, item.channelId)
+            }
+        }
+        result
+    }
+    val details = channel?.name?.takeIf { it.isNotBlank() } ?: item.author.orEmpty()
     val channelName = details.substringBefore(" • ").trim()
     val menu = LocalVideoMenu.current
     Column(modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = { menu(item) })) {
@@ -194,7 +210,16 @@ internal fun BigVideoCard(
                 Modifier.size(36.dp).clip(CircleShape).background(MaterialTheme.colorScheme.surfaceVariant),
                 contentAlignment = Alignment.Center,
             ) {
-                Text(channelName.take(1).uppercase().ifBlank { "?" }, style = MaterialTheme.typography.titleSmall, color = Color.White)
+                if (channelName.isBlank()) {
+                    Icon(Icons.Default.Person, null, tint = MaterialTheme.colorScheme.onSurfaceVariant)
+                } else {
+                    Text(channelName.take(1).uppercase(), style = MaterialTheme.typography.titleSmall,
+                        color = MaterialTheme.colorScheme.onSurfaceVariant)
+                }
+                channel?.image?.takeIf { it.isNotBlank() }?.let { image ->
+                    AsyncImage(model = image, contentDescription = null,
+                        modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+                }
             }
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f)) {
