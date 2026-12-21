@@ -22,4 +22,5 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - Music: the refresh spinner in Library only shows when you pull down, not while your account loads in the background (thanks bArKEr).
 - Music: "Playing from YouTube" in Now Playing is easier to read over bright covers, and the top buttons are evenly spaced (thanks bArKEr).
 - NuTube: video cards that showed a "?" now show the channel's picture and name (thanks bArKEr).
+- Music: Library now shows your Liked songs again, along with all your playlists, including your own playlists with "liked" in the name (thanks bArKEr).
 
