@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
 <resources>
+    <string name="music_dl_all">Scarica tutto</string>
+    <string name="music_dl_rest">Scarica il resto</string>
+    <string name="music_dl_collection_error">Impossibile mettere in coda tutti i brani. Riprova.</string>
     <string name="music_dl_downloaded">Scaricati</string>
     <string name="music_dl_downloading_pct">Download %1$d%%</string>
     <string name="music_dl_waiting">In attesa</string>

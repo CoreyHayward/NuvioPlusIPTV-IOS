@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
 <resources>
+    <string name="music_dl_all">Tout télécharger</string>
+    <string name="music_dl_rest">Télécharger le reste</string>
+    <string name="music_dl_collection_error">Impossible de mettre tous les titres en file d’attente. Réessayez.</string>
     <string name="music_dl_downloaded">Téléchargés</string>
     <string name="music_dl_downloading_pct">Téléchargement %1$d%%</string>
     <string name="music_dl_waiting">En attente</string>

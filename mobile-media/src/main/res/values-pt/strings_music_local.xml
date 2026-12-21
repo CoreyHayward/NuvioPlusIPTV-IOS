@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
 <resources>
+    <string name="music_dl_all">Transferir tudo</string>
+    <string name="music_dl_rest">Transferir o resto</string>
+    <string name="music_dl_collection_error">Não foi possível colocar todas as faixas na fila. Tenta novamente.</string>
     <string name="music_dl_downloaded">Transferidas</string>
     <string name="music_dl_downloading_pct">A transferir %1$d%%</string>
     <string name="music_dl_waiting">Em espera</string>

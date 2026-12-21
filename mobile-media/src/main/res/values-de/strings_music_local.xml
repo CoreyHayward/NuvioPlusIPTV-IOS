@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
 <resources>
+    <string name="music_dl_all">Alle herunterladen</string>
+    <string name="music_dl_rest">Rest herunterladen</string>
+    <string name="music_dl_collection_error">Nicht alle Titel konnten eingereiht werden. Bitte versuche es erneut.</string>
     <string name="music_dl_downloaded">Heruntergeladen</string>
     <string name="music_dl_downloading_pct">Wird heruntergeladen %1$d%%</string>
     <string name="music_dl_waiting">Wartet</string>

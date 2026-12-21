@@ -1,6 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Music › Local: downloaded songs saved as files, this phone's music, Save songs to. -->
 <resources>
+    <string name="music_dl_all">Alles downloaden</string>
+    <string name="music_dl_rest">Rest downloaden</string>
+    <string name="music_dl_collection_error">Kon niet alle nummers in de wachtrij zetten. Probeer het opnieuw.</string>
     <string name="music_dl_downloaded">Gedownload</string>
     <string name="music_dl_downloading_pct">Downloaden %1$d%%</string>
     <string name="music_dl_waiting">Wacht</string>

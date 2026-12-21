@@ -29,3 +29,4 @@ headings as changes land on dev. Typing in the box uses the box instead and leav
 - NuTube downloads: several videos can wait in line now (no more "another video is downloading"), can be paused and carried on, and save next to your movies (or a folder of their own) instead of only inside the app. With a quality picked in Settings › Downloads, Download starts right away without asking.
 - Only on Wi-Fi: movies, NuTube videos and songs wait for Wi-Fi and then carry on. Keep going with the app closed off: NuTube videos and songs stop when you leave the app and carry on when you come back (movies always keep going).
 - Music: hold an album or playlist card for a Download button that downloads every song on it.
+- Fixed the failed test build (Music Library rows). Music album and playlist pages: Download all now gets every song, even ones not scrolled to yet, and shows its progress; its new texts are translated.
