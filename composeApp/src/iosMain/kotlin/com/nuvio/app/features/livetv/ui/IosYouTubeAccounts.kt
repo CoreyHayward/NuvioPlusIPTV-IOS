@@ -47,6 +47,7 @@ internal data class IosYouTubeAuth(
     val apiKey: String,
     val clientVersion: String,
     val dataSyncId: String,
+    val visitorData: String,
 )
 
 internal data class IosYouTubeOAuthClient(
@@ -54,9 +55,10 @@ internal data class IosYouTubeOAuthClient(
     val clientSecret: String,
     val apiKey: String,
     val clientVersion: String,
+    val visitorData: String,
 )
 
-internal data class IosYouTubeClientConfig(val apiKey: String, val clientVersion: String)
+internal data class IosYouTubeClientConfig(val apiKey: String, val clientVersion: String, val visitorData: String)
 
 /**
  * iOS counterpart to YouTubeAccountScopes. Android's account engine is Android/JVM-only, so this
@@ -212,11 +214,11 @@ internal class IosYouTubeAccounts(
         val selected = selected() ?: return null
         val oauth = youtubeOAuthClient()
         val access = refreshAccess(selected.refreshToken)
-        return IosYouTubeAuth(access, selected.pageIdToken, oauth.apiKey, oauth.clientVersion, selected.dataSyncId)
+        return IosYouTubeAuth(access, selected.pageIdToken, oauth.apiKey, oauth.clientVersion, selected.dataSyncId, oauth.visitorData)
     }
 
     suspend fun apiConfiguration(): IosYouTubeClientConfig = youtubeOAuthClient().let {
-        IosYouTubeClientConfig(it.apiKey, it.clientVersion)
+        IosYouTubeClientConfig(it.apiKey, it.clientVersion, it.visitorData)
     }
 
     private suspend fun refreshAccess(refreshToken: String): String {
@@ -319,10 +321,11 @@ internal class IosYouTubeAccounts(
         val match = Regex("""clientId:"([^"]+\.apps\.googleusercontent\.com)",\s*[^:"]+:"([^"]+)"""").find(script)
             ?: error("YouTube did not provide a TV sign-in client.")
         val apiKey = Regex("\\\"INNERTUBE_API_KEY\\\":\\\"([^\\\"]+)\\\"").find(pageText)?.groupValues?.get(1).orEmpty()
+        val visitorData = Regex("\\\"VISITOR_DATA\\\":\\\"([^\\\"]+)\\\"").find(pageText)?.groupValues?.get(1).orEmpty()
         val clientVersion = Regex("\\\"INNERTUBE_CLIENT_VERSION\\\":\\\"([^\\\"]+)\\\"").find(pageText)?.groupValues?.get(1)
             ?: Regex("\\\"clientVersion\\\":\\\"(7\\.[^\\\"]+)\\\"").find(pageText)?.groupValues?.get(1)
             ?: "7.20251215.00.00"
-        return IosYouTubeOAuthClient(match.groupValues[1], match.groupValues[2], apiKey, clientVersion).also {
+        return IosYouTubeOAuthClient(match.groupValues[1], match.groupValues[2], apiKey, clientVersion, visitorData).also {
             cachedOAuthClient = it
             cachedAt = LiveTvClock.nowMs()
         }

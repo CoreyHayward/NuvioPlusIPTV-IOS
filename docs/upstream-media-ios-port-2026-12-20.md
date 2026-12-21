@@ -55,6 +55,10 @@ later `6170508ee`, `7531b373`, `4d4f3ad2`, and `84f46a466` changes. The audit an
   list, shows the channel strip and its filters, uses account/local watch progress for Unwatched,
   and supports A–Z/activity sorting and unsubscribe actions. Selecting a channel opens its uploads
   directly; iOS does not add another nested channel-detail screen.
+- The TV InnerTube request now carries the pinned engine's browse context (TV user agent, screen,
+  visitor data, locale fields, TV app flags, and safety flags). Subscriptions parsing now selects
+  the `FEsubscriptions` tab before extracting its video shelves and reads tab-based channel entries
+  as well as channel renderers from `FEchannels`, matching the upstream page and channel fallback.
 - `84f46a466` shares NuTube and Music options between each page's settings and Settings › NuTube/Music,
   adds the Music app switches to its page settings, and translates the settings labels. The iOS Settings
   pages now render the same platform-supported controls as the page settings. Music autoplay and
