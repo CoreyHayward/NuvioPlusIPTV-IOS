@@ -19,6 +19,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Sports
 
 ## Other
+- Updates: everyone now starts on Stable. Frequent test builds are only for people who pick Beta in Settings › About › Update channel and confirm the warning, and switching back offers the last Stable version when it fits.
 - Test notes are now split: private test builds use their own list, so they no longer take lines away from the public Beta notes.
 - New "Build Private Test App" button in Actions: keeps sending test builds to the private test app, even after Build Test App switches to public Beta releases.
 

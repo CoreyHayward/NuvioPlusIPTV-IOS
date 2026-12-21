@@ -13,6 +13,7 @@ This is the biggest update yet: NuTube and Music arrive on your phone, the menu 
 NuTube and Music start switched off. Turn them on in **Settings › Menu & Features**.
 
 ## Good to know before you update
+- Updates now come in two kinds: **Stable** (everyone starts here) and **Beta** for frequent test builds. Beta builds can be unstable, so it asks before switching. Change it in **Settings › About › Update channel**
 - Settings now sits under **More** in the menu bar. Everything else in your bar stays where it was
 - The "sync this" switches in Profiles & Sync now apply to your whole account, not just one device
 
