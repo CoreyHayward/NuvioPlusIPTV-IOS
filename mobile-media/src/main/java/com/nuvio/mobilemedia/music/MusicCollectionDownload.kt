@@ -60,7 +60,9 @@ internal data class CollectionProgress(
 internal fun collectionProgress(
     tracks: List<Song>,
     morePages: Boolean,
-    downloads: MusicDownloadsState
+    downloads: MusicDownloadsState,
+    folder: MusicFolder? = null,
+    saved: List<MusicFolder> = emptyList(),
 ): CollectionProgress {
     val items = downloads.items.associateBy { it.videoId }
     val ids = tracks.filter { it.canDownload() }.mapTo(mutableSetOf()) { it.videoId }
@@ -81,10 +83,13 @@ internal fun collectionProgress(
             else -> if (id in downloads.starting) active++
         }
     }
+    // Download all can also group tracks that are already on the phone.
+    val needsFolder = folder != null && ids.isNotEmpty() &&
+        saved.none { it.id == folder.id && it.ids == ids.toList() }
     return CollectionProgress(
         total = ids.size, completed = done, active = active > 0,
         paused = active > 0 && (downloads.paused || paused == active),
         fraction = (done + partial) / ids.size.coerceAtLeast(1),
-        canQueue = morePages || done + active < ids.size
+        canQueue = morePages || done + active < ids.size || needsFolder
     )
 }

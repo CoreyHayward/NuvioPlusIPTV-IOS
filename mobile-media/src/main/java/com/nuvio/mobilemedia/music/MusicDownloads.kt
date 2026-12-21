@@ -263,7 +263,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
 
     // Owned by this profile, so going back during preparation does not drop the
     // rest of the album. Resolving pages and checking the old index can block.
-    fun downloadAll(songs: List<Song>, continuation: String? = null) = scope.async {
+    internal fun downloadAll(songs: List<Song>, continuation: String? = null, collection: MusicFolder? = null) = scope.async {
         val tracks = collectionTracks(songs, continuation)
         ensureActive()
         val index = checkNotNull(manager).downloadIndex
@@ -275,6 +275,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
             if (old?.state == Download.STATE_FAILED) failed.add(id)
             old == null || old.state == Download.STATE_FAILED
         }
+        val ids = tracks.filter { it.canDownload() }.map { it.videoId }.distinct()
         withContext(Dispatchers.Main.immediate) {
             if (songFiles.folder.value == SongFolder.OtherDownloads &&
                 com.nuvio.mobilemedia.MobileMedia.downloadsFolder() == null
@@ -284,7 +285,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
             }
             failed.forEach { manager?.removeDownload(it) }
             _state.update { it.copy(error = null) }
-            songFiles.addAll(eligible)
+            songFiles.addAll(eligible, collection, ids)
         }
         tracks
     }
@@ -293,6 +294,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
 
     fun cancel(videoId: String) {
         if (isFile(videoId)) { songFiles.remove(videoId); return }
+        songFiles.forget(setOf(videoId))
         retries.remove(videoId)
         preparingJobs.remove(videoId)?.cancel()
         manager?.removeDownload(videoId)
@@ -302,6 +304,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
 
     fun remove(videoId: String) {
         if (isFile(videoId)) { songFiles.remove(videoId); return }
+        songFiles.forget(setOf(videoId))
         retries.remove(videoId)
         preparingJobs.remove(videoId)?.cancel()
         manager?.removeDownload(videoId)
@@ -338,6 +341,7 @@ class MusicDownloadsStore internal constructor(private val library: MusicRuntime
         val settled = downloads().filter {
             it.state == Download.STATE_COMPLETED || it.state == Download.STATE_FAILED
         }
+        songFiles.forget(settled.map { it.request.id }.toSet())
         settled.forEach { manager?.removeDownload(it.request.id) }
         refresh()
     }

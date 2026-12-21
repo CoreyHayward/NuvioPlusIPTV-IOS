@@ -96,8 +96,10 @@ internal fun MusicDetailScreen(
     val playFocus = remember { FocusRequester() }
     val firstTrackFocus = remember { FocusRequester() }
     val compact = LocalConfiguration.current.screenWidthDp < 600
-    val progress = remember(state.songs, state.continuation, downloads) {
-        collectionProgress(state.songs, !state.continuation.isNullOrBlank(), downloads)
+    val folders by MusicDownloads.songFiles.collections.collectAsState()
+    val progress = remember(state, downloads, folders) {
+        collectionProgress(state.songs, !state.continuation.isNullOrBlank(), downloads,
+            musicFolder(state.browseId, state.title), folders)
     }
     LaunchedEffect(state.browseId, state.loading) {
         if (!state.loading && state.songs.isNotEmpty()) {
@@ -442,6 +444,8 @@ private fun MusicDetailActions(
                         text = when {
                             state.preparingDownload -> stringResource(R.string.touch_music_ui_preparing)
                             allDownloaded -> stringResource(R.string.music_dl_downloaded)
+                            progress.canQueue && progress.completed == progress.total && state.continuation.isNullOrBlank() ->
+                                stringResource(R.string.music_lib_download_all)
                             progress.canQueue && (progress.completed > 0 || progress.active) ->
                                 stringResource(R.string.music_dl_rest)
                             progress.canQueue -> stringResource(R.string.music_dl_all)

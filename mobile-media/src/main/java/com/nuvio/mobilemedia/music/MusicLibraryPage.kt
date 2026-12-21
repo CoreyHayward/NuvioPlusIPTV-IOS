@@ -903,7 +903,12 @@ private fun SongListPage(
                         if (missing.isEmpty() && downloadable.isNotEmpty()) Icons.Default.DownloadDone else Icons.Default.Download,
                         stringResource(R.string.music_lib_download_all),
                         enabled = missing.isNotEmpty(),
-                    ) { MusicDownloads.downloadAll(missing) }
+                    ) {
+                        val collection = if (sourceChips && query.isBlank() && sub == null) {
+                            musicFolder("library:liked", title)
+                        } else null
+                        MusicDownloads.downloadAll(downloadable, collection = collection)
+                    }
                     Spacer(Modifier.weight(1f))
                     Text(
                         stringResource(sort.labelRes), color = MusicPalette.textMuted, fontSize = 12.5.sp,

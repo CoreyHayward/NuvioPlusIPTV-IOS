@@ -40,6 +40,7 @@ import androidx.compose.material.icons.filled.AccountCircle
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DownloadDone
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.PlayArrow
@@ -80,6 +81,7 @@ internal fun LibraryActionButton(
     icon: androidx.compose.ui.graphics.vector.ImageVector,
     label: String,
     modifier: Modifier = Modifier,
+    enabled: Boolean = true,
     onClick: () -> Unit
 ) {
     var focused by remember { mutableStateOf(false) }
@@ -93,7 +95,7 @@ internal fun LibraryActionButton(
                 RoundedCornerShape(50)
             )
             .onFocusChanged { focused = it.isFocused }
-            .clickable(onClick = onClick)
+            .clickable(enabled = enabled, onClick = onClick)
             .padding(horizontal = 16.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(7.dp)
@@ -123,6 +125,12 @@ internal fun MusicLocalPlaylistScreen(
 ) {
     val playback by MusicPlayer.state.collectAsState()
     val songs = remember(playlist.songs) { playlist.songs.map { it.toSong() } }
+    val downloads by MusicDownloads.state.collectAsState()
+    val folders by MusicDownloads.songFiles.collections.collectAsState()
+    val folder = musicFolder("local:" + playlist.id, playlist.name)
+    val progress = remember(songs, downloads, folders, folder) {
+        collectionProgress(songs, false, downloads, folder, folders)
+    }
     val firstFocus = remember { FocusRequester() }
     var backFocused by remember { mutableStateOf(false) }
 
@@ -197,6 +205,21 @@ internal fun MusicLocalPlaylistScreen(
                         icon = Icons.Default.Delete,
                         label = stringResource(R.string.touch_music_ui_delete_playlist),
                         onClick = onDelete
+                    )
+                }
+                if (progress.total > 0) {
+                    Spacer(Modifier.height(10.dp))
+                    val done = !progress.canQueue && progress.completed == progress.total
+                    LibraryActionButton(
+                        icon = if (done) Icons.Default.DownloadDone else Icons.Default.Download,
+                        label = when {
+                            progress.canQueue -> stringResource(R.string.music_lib_download_all)
+                            done -> stringResource(R.string.music_dl_downloaded)
+                            progress.paused -> stringResource(R.string.music_dl_paused)
+                            else -> stringResource(R.string.music_dl_downloading_pct, (progress.fraction * 100).toInt())
+                        },
+                        enabled = progress.canQueue,
+                        onClick = { MusicDownloads.downloadAll(songs, collection = folder) }
                     )
                 }
                 Spacer(Modifier.height(12.dp))

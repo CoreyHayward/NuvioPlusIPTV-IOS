@@ -71,6 +71,8 @@ internal data class SongFile(
 internal class SongFileStore(private val library: MusicRuntime, private val scope: CoroutineScope) {
     private val _files = MutableStateFlow<List<SongFile>>(emptyList())
     val files: StateFlow<List<SongFile>> = _files.asStateFlow()
+    private val _collections = MutableStateFlow<List<MusicFolder>>(emptyList())
+    val collections = _collections.asStateFlow()
     private val _folder = MutableStateFlow<SongFolder>(SongFolder.PhoneMusic)
     val folder: StateFlow<SongFolder> = _folder.asStateFlow()
     private val _paused = MutableStateFlow(false)
@@ -111,6 +113,9 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
         val loaded = runCatching {
             val text = listFile(c).takeIf { it.isFile }?.readText() ?: return@runCatching emptyList()
             val array = JSONArray(text)
+            // Older lists contain only song records. A final non-song record
+            // keeps membership and queue changes in the same atomic save.
+            _collections.value = decodeFolders(array.optJSONObject(array.length() - 1)?.optString("folders").orEmpty())
             (0 until array.length()).mapNotNull { fromJson(array.getJSONObject(it)) }
         }.getOrDefault(emptyList())
         // A download stopped by the app closing carries on.
@@ -139,8 +144,12 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
     }
 
     // One queue update and one disk write, even for a long playlist.
-    fun addAll(songs: List<Song>) {
-        if (songs.isEmpty()) return
+    fun addAll(songs: List<Song>, collection: MusicFolder?, ids: List<String>) {
+        if (collection != null) _collections.update { it.saveFolder(collection, ids) }
+        if (songs.isEmpty()) {
+            save()
+            return
+        }
         change { queuedCollection(it, songs) }
         pump()
     }
@@ -173,9 +182,21 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
         if (on) runningJob?.cancel() else pump()
     }
 
+    fun forget(ids: Set<String>) {
+        if (_collections.value.isEmpty()) return
+        _collections.update { it.withoutTracks(ids) }
+        save()
+    }
+
+    fun forgetFolder(id: String) {
+        _collections.update { list -> list.filterNot { it.id == id } }
+        save()
+    }
+
     /** Takes the song out and deletes its file (finished or not). */
     fun remove(videoId: String) {
         if (runningId == videoId) runningJob?.cancel()
+        forget(setOf(videoId))
         val gone = _files.value.filter { it.videoId == videoId }
         change { list -> list.filterNot { it.videoId == videoId } }
         val c = app ?: return
@@ -183,7 +204,9 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
     }
 
     fun removeAll() {
+        _collections.value = emptyList()
         _files.value.map { it.videoId }.forEach(::remove)
+        save()
     }
 
     /** The finished file of a song, for the player or sharing; null while it isn't one. */
@@ -201,7 +224,7 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
                     val from = Uri.parse(f.uri ?: continue)
                     val name = f.name ?: fileName(f.song, f.extension)
                     val moved = runCatching {
-                        val target = create(c, to, name, mimeOf(f.extension), part = false)
+                        val target = create(c, to, name, mimeOf(f.extension), part = false, id = id)
                         c.contentResolver.openInputStream(from).use { input ->
                             c.contentResolver.openOutputStream(target, "w").use { output ->
                                 checkNotNull(input).copyTo(checkNotNull(output))
@@ -232,6 +255,8 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
                 runCatching {
                     val array = JSONArray()
                     snapshot.forEach { array.put(toJson(it)) }
+                    val folders = _collections.value
+                    if (folders.isNotEmpty()) array.put(JSONObject().put("folders", encodeFolders(folders)))
                     val file = listFile(c)
                     val temp = File(file.parentFile, file.name + ".tmp")
                     temp.writeText(array.toString())
@@ -291,7 +316,7 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
                 (source.bytes > 0L && entry.total > 0L && entry.total != source.bytes) || !exists(c, Uri.parse(entry.uri))
             if (fresh) {
                 entry.uri?.let { deleteFile(c, Uri.parse(it)) }
-                val part = create(c, _folder.value, name, mimeOf(source.extension), part = true)
+                val part = create(c, _folder.value, name, mimeOf(source.extension), part = true, id = videoId)
                 patch { it.copy(uri = part.toString(), name = name, bytes = 0L, total = source.bytes, extension = source.extension) }
                 entry = current() ?: return
             }
@@ -388,33 +413,51 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
         SongFolder.PhoneMusic -> null
     }
 
+    private fun childFolder(c: Context, tree: Uri, parent: Uri, name: String): Uri {
+        val children = DocumentsContract.buildChildDocumentsUriUsingTree(tree, DocumentsContract.getDocumentId(parent))
+        val columns = arrayOf(DocumentsContract.Document.COLUMN_DOCUMENT_ID,
+            DocumentsContract.Document.COLUMN_DISPLAY_NAME, DocumentsContract.Document.COLUMN_MIME_TYPE)
+        val directory = DocumentsContract.Document.MIME_TYPE_DIR
+        c.contentResolver.query(children, columns, null, null, null)?.use { cursor ->
+            while (cursor.moveToNext()) {
+                if (cursor.getString(1) == name && cursor.getString(2) == directory) {
+                    return DocumentsContract.buildDocumentUriUsingTree(tree, cursor.getString(0))
+                }
+            }
+        } ?: throw IOException("Cannot read the download folder.")
+        return DocumentsContract.createDocument(c.contentResolver, parent, directory, name)
+            ?: throw IOException("Cannot create the music subfolder.")
+    }
+
     /** A new, empty file; [part] marks it unfinished (hidden from other apps, or named .part). */
-    private fun create(c: Context, folder: SongFolder, name: String, mime: String, part: Boolean): Uri {
+    private fun create(c: Context, folder: SongFolder, name: String, mime: String, part: Boolean, id: String): Uri {
+        val child = _collections.value.firstOrNull { id in it.ids }?.directory
         val tree = treeOf(folder)
         if (tree != null) {
             val parent = DocumentsContract.buildDocumentUriUsingTree(tree, DocumentsContract.getTreeDocumentId(tree))
             return DocumentsContract.createDocument(
-                c.contentResolver, parent,
+                c.contentResolver, if (child == null) parent else childFolder(c, tree, parent, child),
                 if (part) "application/octet-stream" else mime,
                 if (part) "$name.part" else name,
             ) ?: throw IOException("The download folder can't be written to.")
         }
         if (folder == SongFolder.OtherDownloads) throw IOException("Choose a download folder first.")
+        val relative = if (child == null) FOLDER_NAME else "$FOLDER_NAME/$child"
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             val values = ContentValues().apply {
                 put(MediaStore.MediaColumns.DISPLAY_NAME, name)
                 put(MediaStore.MediaColumns.MIME_TYPE, mime)
-                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/" + FOLDER_NAME)
+                put(MediaStore.MediaColumns.RELATIVE_PATH, Environment.DIRECTORY_MUSIC + "/" + relative)
                 if (part) put(MediaStore.MediaColumns.IS_PENDING, 1)
             }
             return c.contentResolver.insert(MediaStore.Audio.Media.getContentUri(MediaStore.VOLUME_EXTERNAL_PRIMARY), values)
                 ?: throw IOException("The Music folder can't be written to.")
         }
         // Before Android 10 the shared Music folder needs a storage permission; the app's own Music folder doesn't.
-        val dir = File(c.getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: File(c.filesDir, "Music"), FOLDER_NAME).apply { mkdirs() }
+        val dir = File(c.getExternalFilesDir(Environment.DIRECTORY_MUSIC) ?: File(c.filesDir, "Music"), relative).apply { mkdirs() }
         var file = File(dir, if (part) "$name.part" else name)
         var n = 2
-        while (file.exists()) file = File(dir, (if (part) "${name.substringBeforeLast('.')} ($n).${name.substringAfterLast('.')}.part" else "${name.substringBeforeLast('.')} ($n).${name.substringAfterLast('.')}")).also { n++ }
+        while (file.exists() || (part && File(dir, file.name.removeSuffix(".part")).exists())) file = File(dir, (if (part) "${name.substringBeforeLast('.')} ($n).${name.substringAfterLast('.')}.part" else "${name.substringBeforeLast('.')} ($n).${name.substringAfterLast('.')}")).also { n++ }
         file.createNewFile()
         return Uri.fromFile(file)
     }

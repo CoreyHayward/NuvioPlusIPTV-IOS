@@ -874,7 +874,7 @@ internal fun CollectionMenu(browseId: String, title: String, subtitle: String, c
                 if (songs.isNullOrEmpty()) {
                     android.widget.Toast.makeText(context, failed, android.widget.Toast.LENGTH_SHORT).show()
                 } else {
-                    MusicDownloads.downloadAll(songs)
+                    MusicDownloads.downloadAll(songs, collection = musicFolder(browseId, title))
                     android.widget.Toast.makeText(context,
                         context.resources.getQuantityString(R.plurals.music_dl_collection_added, songs.size, songs.size),
                         android.widget.Toast.LENGTH_SHORT).show()

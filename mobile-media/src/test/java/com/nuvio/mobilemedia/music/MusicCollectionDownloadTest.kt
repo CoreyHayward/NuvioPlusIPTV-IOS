@@ -18,6 +18,45 @@ class MusicCollectionDownloadTest {
     private fun item(id: String, status: MusicDownloadStatus, fraction: Float = 0f) =
         MusicDownloadItem(song(id), status, fraction, 0L, 0L)
 
+    @Test fun downloadedCollectionsKeepOrderAndSharedSongsAfterRestart() {
+        val album = musicFolder("MPREb1", "Live")!!
+        val playlist = musicFolder("VLPL1", "live")!!
+        val saved = emptyList<MusicFolder>().saveFolder(album, listOf("b", "a", "b"))
+            .saveFolder(playlist, listOf("a", "c"))
+        val loaded = decodeFolders(encodeFolders(saved))
+        assertEquals(saved, loaded)
+        assertEquals(listOf("Live", "live (2)"), loaded.map { it.directory })
+        assertEquals(playlist, musicFolder("account:playlist:PL1", "live"))
+        val files = listOf("a", "b", "c", "loose").map { item(it, MusicDownloadStatus.COMPLETE) }
+        val groups = groupDownloaded(files, loaded)
+        assertEquals(3, groups.size)
+        val albums = groups.filterIsInstance<LocalGroup.Album>()
+        assertEquals(listOf("b", "a"), albums.first { it.folder?.album == true }.songs.map { it.videoId })
+        assertEquals(listOf("a", "c"), albums.first { it.folder?.album == false }.songs.map { it.videoId })
+        assertEquals(album.id, loaded.byTrack()["a"]?.id)
+        assertEquals(listOf("c"), loaded.withoutTracks(setOf("a", "b")).single().ids)
+        assertEquals(4, groupDownloaded(files, decodeFolders("")).size)
+    }
+
+    @Test fun alreadyDownloadedSongsCanFormAnotherPlaylistWithoutDownloadingAgain() {
+        val folder = musicFolder("VLPL2", "Mix")!!
+        val songs = listOf(song("a"), song("b"))
+        val downloads = MusicDownloadsState(songs.map { item(it.videoId, MusicDownloadStatus.COMPLETE) })
+        val saved = emptyList<MusicFolder>().saveFolder(folder, listOf("a", "b"))
+        assertTrue(collectionProgress(songs, false, downloads, folder).canQueue)
+        assertFalse(collectionProgress(songs, false, downloads, folder, saved).canQueue)
+        assertTrue(collectionProgress(songs.reversed(), false, downloads, folder, saved).canQueue)
+    }
+
+    @Test fun directoryNamesStayInTheChosenFolder() {
+        assertEquals("Music", safeMusicDirectory("../.."))
+        assertEquals("Road Trip", safeMusicDirectory("Road/Trip"))
+        assertEquals("_CON", safeMusicDirectory("CON"))
+        assertTrue(safeMusicDirectory("a".repeat(71) + "😀").length == 71)
+        val bad = MusicFolder("id", "name", directory = "../outside")
+        assertTrue(decodeFolders(encodeFolders(listOf(bad))).isEmpty())
+    }
+
     @Test fun albumWithNoMorePagesNeedsNoExtraLookup() = runBlocking {
         val album = listOf(song("one"), song("two"))
         assertSame(album, collectionTracks(album, null) { error("Unexpected page") })
