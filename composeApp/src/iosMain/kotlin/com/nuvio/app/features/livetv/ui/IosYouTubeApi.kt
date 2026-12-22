@@ -50,6 +50,15 @@ internal data class IosYouTubeVideoPage(
     val continuation: String?,
     val channelTitle: String? = null,
 )
+private data class IosYouTubeBadgeState(val live: Boolean, val upcoming: Boolean)
+private val YOUTUBE_BADGE_ROOTS = listOf(
+    "badges",
+    "thumbnailOverlays",
+    "topStandaloneBadge",
+    "topStandaloneBadgeRenderer",
+    "metadataBadgeRenderer",
+    "style",
+)
 internal data class IosYouTubeStoryboardFrame(
     val imageUrl: String,
     val column: Int,
@@ -985,6 +994,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                             val modernRenderer = tileRenderer ?: lockupRenderer ?: return
                             val id = modernRenderer.findString("videoId").orEmpty().takeIf(IosVideoLibrary::isVideoId)
                             if (id != null) {
+                                val badges = modernRenderer.badgeState()
                                 val contentType = modernRenderer.findString("contentType").orEmpty()
                                 val title = modernRenderer.findText("title").orEmpty().ifBlank { id }
                                 val subtitle = modernRenderer.findText("subtitle").orEmpty()
@@ -1000,12 +1010,12 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                                         ?: modernRenderer.findString("browseId")?.takeIf { it.startsWith("UC") }
                                         ?: modernRenderer.ownerChannelId(),
                                     isShort = isShort,
-                                    isLive = modernRenderer.hasLiveBadge() && !modernRenderer.hasUpcomingBadge(),
+                                    isLive = badges.live && !badges.upcoming,
                                     thumbnailUrl = modernRenderer.thumbnailUrl(),
                                     percentWatched = modernRenderer.findInt("percentDurationWatched")
                                         ?: modernRenderer.findInt("startPercent")
                                         ?: 0,
-                                    isUpcoming = modernRenderer.hasUpcomingBadge(),
+                                    isUpcoming = badges.upcoming,
                                 )
                             }
                             modernRenderer.values.forEach { visit(it, depth + 1) }
@@ -1014,6 +1024,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                             val id = renderer.string("videoId").takeIf(IosVideoLibrary::isVideoId)
                                 ?: renderer.findString("videoId")?.takeIf(IosVideoLibrary::isVideoId)
                             if (id != null) {
+                                val badges = renderer.badgeState()
                                 found[id] = IosVideoClip(
                                     id = id,
                                     title = renderer.label("title").ifBlank { renderer.label("primaryText") }.ifBlank { id },
@@ -1025,17 +1036,14 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                                     channelId = renderer.ownerChannelId(),
                                     isShort = value.containsKey("reelItemRenderer") || value.containsKey("tvMusicVideoRenderer") &&
                                         renderer.label("badges").contains("short", ignoreCase = true),
-                                    isLive = !renderer.containsKey("upcomingEventData") &&
-                                        (renderer.label("badges").contains("live", ignoreCase = true) ||
-                                            renderer.label("lengthText").equals("LIVE", ignoreCase = true)),
+                                    isLive = !badges.upcoming &&
+                                        (badges.live || renderer.label("lengthText").equals("LIVE", ignoreCase = true)),
                                     thumbnailUrl = renderer.thumbnailUrl(),
                                     hasNew = renderer.hasNewContent(),
                                     percentWatched = renderer.findInt("percentDurationWatched")
                                         ?: renderer.findInt("percentWatched")
                                         ?: 0,
-                                    isUpcoming = renderer.containsKey("upcomingEventData") ||
-                                        renderer.label("badges").contains("upcoming", ignoreCase = true) ||
-                                        renderer.toString().contains("BADGE_STYLE_TYPE_UPCOMING", ignoreCase = true),
+                                    isUpcoming = badges.upcoming,
                                 )
                             }
                         }
@@ -1441,25 +1449,35 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         }
     }
 
-    private fun JsonObject.hasLiveBadge(): Boolean {
-        fun find(value: JsonElement, depth: Int): Boolean {
-            if (depth > 20) return false
-            return when (value) {
-                is JsonPrimitive -> false
-                is JsonArray -> value.any { find(it, depth + 1) }
-                is JsonObject -> value.any { (key, child) ->
-                    if (key.contains("badge", true) || key.contains("live", true) || key.contains("upcoming", true)) {
-                        child.toString().contains("LIVE", true) && !child.toString().contains("UPCOMING", true)
-                    } else find(child, depth + 1)
+    private fun JsonObject.badgeState(): IosYouTubeBadgeState {
+        // Scan badge fields directly; serializing the full renderer allocates a large string per card.
+        var live = false
+        var upcoming = containsKey("upcomingEventData")
+
+        fun visit(value: JsonElement, depth: Int) {
+            if (depth > 12 || (live && upcoming)) return
+            when (value) {
+                is JsonPrimitive -> if (value.isString) {
+                    val marker = value.content
+                    live = live || marker.contains("LIVE", ignoreCase = true)
+                    upcoming = upcoming || marker.contains("UPCOMING", ignoreCase = true) ||
+                        marker.contains("PREMIERE", ignoreCase = true)
+                }
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> value.forEach { (key, child) ->
+                    live = live || key.contains("LIVE", ignoreCase = true)
+                    upcoming = upcoming || key.contains("UPCOMING", ignoreCase = true) ||
+                        key.contains("PREMIERE", ignoreCase = true)
+                    if (!(live && upcoming)) visit(child, depth + 1)
                 }
             }
         }
-        return find(this, 0)
-    }
 
-    private fun JsonObject.hasUpcomingBadge(): Boolean =
-        containsKey("upcomingEventData") || toString().contains("UPCOMING", ignoreCase = true) ||
-            toString().contains("PREMIERE", ignoreCase = true)
+        for (key in YOUTUBE_BADGE_ROOTS) {
+            this[key]?.let { visit(it, 0) }
+        }
+        return IosYouTubeBadgeState(live, upcoming)
+    }
 
     private fun JsonObject.ownerChannelId(): String {
         val owner = this["ownerText"] ?: this["shortBylineText"] ?: this["longBylineText"] ?: return ""
@@ -1545,7 +1563,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                         when (item) {
                             is JsonPrimitive -> item.content.equals("true", true) ||
                                 (item.content.toIntOrNull() ?: 0) > 0 || item.content.contains("new", true)
-                            else -> item.toString() != "null"
+                            else -> true
                         }
                     } else find(item, depth + 1)
                 }
