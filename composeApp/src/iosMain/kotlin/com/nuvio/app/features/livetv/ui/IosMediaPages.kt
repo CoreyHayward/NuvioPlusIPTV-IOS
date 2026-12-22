@@ -79,6 +79,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.uikit.LocalUIViewController
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -120,6 +121,8 @@ import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Semaphore
+import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.Json
@@ -209,6 +212,7 @@ import platform.posix.fseek
 import platform.posix.ftell
 import platform.posix.fwrite
 import kotlin.random.Random
+import kotlin.math.pow
 
 internal data class IosVideoClip(
     val id: String,
@@ -227,6 +231,8 @@ internal data class IosVideoClip(
     val sourceBrowseParams: String? = null,
     val resumePositionMs: Long = 0L,
     val isUpcoming: Boolean = false,
+    val originalTitle: String? = null,
+    val originalThumbnailUrl: String? = null,
 ) {
     val watchUrl: String get() = "https://www.youtube.com/watch?v=$id"
 }
@@ -506,9 +512,9 @@ internal object IosMediaStorage {
                 put("durationMs", JsonPrimitive(savedDuration))
                 put("lastWatchedEpochMs", JsonPrimitive(now))
                 put("percent", JsonPrimitive(percent))
-                put("title", JsonPrimitive(clip.title.ifBlank { previous?.string("title").orEmpty() }))
+                put("title", JsonPrimitive((clip.originalTitle ?: clip.title).ifBlank { previous?.string("title").orEmpty() }))
                 put("channel", JsonPrimitive(clip.channel.ifBlank { previous?.string("channel").orEmpty() }))
-                put("thumbnailUrl", JsonPrimitive(clip.thumbnailUrl.ifBlank { previous?.string("thumbnailUrl").orEmpty() }))
+                put("thumbnailUrl", JsonPrimitive((clip.originalThumbnailUrl ?: clip.thumbnailUrl).ifBlank { previous?.string("thumbnailUrl").orEmpty() }))
             }
         }
         defaults.setObject(next.toString(), forKey = videoProgressKey(profile))
@@ -848,9 +854,10 @@ internal object IosMediaStorage {
     private fun encodeVideos(clips: List<IosVideoClip>): String = buildJsonArray {
         clips.distinctBy { it.id }.forEach { clip ->
             add(JsonArray(listOf(
-                JsonPrimitive(clip.id), JsonPrimitive(clip.title), JsonPrimitive(clip.channel),
+                JsonPrimitive(clip.id), JsonPrimitive(clip.originalTitle ?: clip.title), JsonPrimitive(clip.channel),
                 JsonPrimitive(clip.duration), JsonPrimitive(clip.channelId), JsonPrimitive(clip.isShort), JsonPrimitive(clip.isLive),
-                JsonPrimitive(clip.thumbnailUrl), JsonPrimitive(clip.isUpcoming),
+                JsonPrimitive(clip.originalThumbnailUrl ?: clip.thumbnailUrl), JsonPrimitive(clip.isUpcoming),
+                JsonPrimitive((clip.originalTitle ?: clip.title)), JsonPrimitive((clip.originalThumbnailUrl ?: clip.thumbnailUrl)),
             )))
         }
     }.toString()
@@ -906,6 +913,8 @@ internal object IosMediaStorage {
                 isLive = (row.getOrNull(6) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
                 thumbnailUrl = row.getOrNull(7).stringOrNull().orEmpty(),
                 isUpcoming = (row.getOrNull(8) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
+                originalTitle = row.getOrNull(9).stringOrNull()?.takeIf(String::isNotBlank),
+                originalThumbnailUrl = row.getOrNull(10).stringOrNull()?.takeIf(String::isNotBlank),
             )
         }.distinctBy { it.id }
     }
@@ -1557,7 +1566,30 @@ private fun IosMediaOptionsContent(
     onAutoSubtitlesChange: ((Boolean) -> Unit)? = null,
     onFullscreenChange: ((Boolean) -> Unit)? = null,
     onSkipSecondsChange: ((Int) -> Unit)? = null,
+    onYouTubePlaybackSpeedChange: ((Float) -> Unit)? = null,
+    onYouTubeVolumeOffsetChange: ((Int) -> Unit)? = null,
 ) {
+    val communityRevision = IosYouTubeCommunitySettings.revision
+    var deArrowTitles by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "dearrow_titles", true))
+    }
+    var deArrowThumbnails by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "dearrow_thumbnails", true))
+    }
+    var sponsorBlockEnabled by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "sponsorblock_enabled", false))
+    }
+    var sponsorBlockAsk by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "sponsorblock_ask", false))
+    }
+    var sponsorBlockNotice by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "sponsorblock_notice", true))
+    }
+    var sponsorBlockCategories by remember(profile, communityRevision) {
+        val saved = IosMediaStorage.readStringListPreference(profile, "nutube", "sponsorblock_categories").toSet()
+        val configured = IosMediaStorage.readBoolPreference(profile, "nutube", "sponsorblock_categories_configured", false)
+        mutableStateOf(if (configured) saved.filterNot { it == "__none__" }.toSet() else IosYouTubeCommunity.defaultSponsorCategories)
+    }
     var savedAutoplay by remember(profile, videos) {
         mutableStateOf(IosMediaStorage.readBoolPreference(profile, if (videos) "nutube" else "music", "autoplay_next", true))
     }
@@ -1566,6 +1598,12 @@ private fun IosMediaOptionsContent(
     }
     var preferredVideoHeight by remember(profile) {
         mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "preferred_height", 0))
+    }
+    var preferredVideoCodec by remember(profile) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "nutube", "codec_preference", "auto"))
+    }
+    var youtubeCompatibilityMode by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "compatibility_mode", false))
     }
     var savedFullscreen by remember(profile) {
         mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "fullscreen", false))
@@ -1608,6 +1646,33 @@ private fun IosMediaOptionsContent(
     var keywordInput by remember(profile) { mutableStateOf("") }
     var savedPlaybackSpeed by remember(profile) {
         mutableStateOf(IosMediaStorage.readFloatPreference(profile, "music", "playback_speed", 1f).coerceIn(0.5f, 2f))
+    }
+    var savedYouTubePlaybackSpeed by remember(profile) {
+        mutableStateOf(IosMediaStorage.readFloatPreference(profile, "nutube", "playback_speed", 1f).coerceIn(0.25f, 2f))
+    }
+    var savedYouTubeVolumeOffset by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "volume_offset_db", 0).coerceIn(-12, 6))
+    }
+    var liveChatSize by remember(profile) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "nutube", "chat_size", "medium"))
+    }
+    var liveChatPosition by remember(profile) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "nutube", "chat_position", "center_end"))
+    }
+    var liveChatMessageColor by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "chat_text_color", -1))
+    }
+    var liveChatNameColor by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "chat_name_color", 0xFF9BB8FF.toInt()))
+    }
+    var liveChatOpacity by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "chat_background_opacity", 60).coerceIn(0, 100))
+    }
+    var liveChatMessageColorInput by remember(profile, liveChatMessageColor) {
+        mutableStateOf(chatColorHex(liveChatMessageColor))
+    }
+    var liveChatNameColorInput by remember(profile, liveChatNameColor) {
+        mutableStateOf(chatColorHex(liveChatNameColor))
     }
     var streamQualityKbps by remember(profile) {
         mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "music", "stream_quality_kbps", 320).coerceIn(96, 320))
@@ -1785,6 +1850,114 @@ private fun IosMediaOptionsContent(
                     }) { Text("↑") }
                 }
             }
+            Text("Community", style = MaterialTheme.typography.titleSmall)
+            IosMediaSwitchRow("Use DeArrow titles", deArrowTitles) { value ->
+                deArrowTitles = value
+                IosMediaStorage.writeBoolPreference(profile, "nutube", "dearrow_titles", value)
+                IosYouTubeCommunitySettings.changed()
+            }
+            IosMediaSwitchRow("Use DeArrow thumbnails", deArrowThumbnails) { value ->
+                deArrowThumbnails = value
+                IosMediaStorage.writeBoolPreference(profile, "nutube", "dearrow_thumbnails", value)
+                IosYouTubeCommunitySettings.changed()
+            }
+            IosMediaSwitchRow("SponsorBlock", sponsorBlockEnabled) { value ->
+                sponsorBlockEnabled = value
+                IosMediaStorage.writeBoolPreference(profile, "nutube", "sponsorblock_enabled", value)
+                IosYouTubeCommunitySettings.changed()
+            }
+            if (sponsorBlockEnabled) {
+                IosMediaSwitchRow("Ask before skipping", sponsorBlockAsk) { value ->
+                    sponsorBlockAsk = value
+                    IosMediaStorage.writeBoolPreference(profile, "nutube", "sponsorblock_ask", value)
+                    IosYouTubeCommunitySettings.changed()
+                }
+                IosMediaSwitchRow("Show skip notices", sponsorBlockNotice) { value ->
+                    sponsorBlockNotice = value
+                    IosMediaStorage.writeBoolPreference(profile, "nutube", "sponsorblock_notice", value)
+                    IosYouTubeCommunitySettings.changed()
+                }
+                IosYouTubeCommunity.sponsorCategories.forEach { (category, label) ->
+                    IosMediaSwitchRow(label, category in sponsorBlockCategories) { enabled ->
+                        sponsorBlockCategories = sponsorBlockCategories.toMutableSet().apply {
+                            if (enabled) add(category) else remove(category)
+                        }
+                        IosMediaStorage.writeStringListPreference(
+                            profile,
+                            "nutube",
+                            "sponsorblock_categories",
+                            sponsorBlockCategories.toList().sorted().ifEmpty { listOf("__none__") },
+                        )
+                        IosMediaStorage.writeBoolPreference(profile, "nutube", "sponsorblock_categories_configured", true)
+                        IosYouTubeCommunitySettings.changed()
+                    }
+                }
+            }
+            Text("Live chat", style = MaterialTheme.typography.titleSmall)
+            Text("Available on streams that expose a YouTube live chat.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Chat size")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("small" to "Small", "medium" to "Medium", "large" to "Large").forEach { (size, label) ->
+                    FilterChip(
+                        selected = liveChatSize == size,
+                        onClick = {
+                            liveChatSize = size
+                            IosMediaStorage.writeStringPreference(profile, "nutube", "chat_size", size)
+                        },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            Text("Chat position")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(
+                    "top_start" to "Top left", "center_start" to "Middle left", "bottom_start" to "Bottom left",
+                    "top_center" to "Top center", "center_center" to "Center", "bottom_center" to "Bottom center",
+                    "top_end" to "Top right", "center_end" to "Middle right", "bottom_end" to "Bottom right",
+                ).forEach { (position, label) ->
+                    FilterChip(
+                        selected = liveChatPosition == position,
+                        onClick = {
+                            liveChatPosition = position
+                            IosMediaStorage.writeStringPreference(profile, "nutube", "chat_position", position)
+                        },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            OutlinedTextField(
+                value = liveChatMessageColorInput,
+                onValueChange = { value ->
+                    liveChatMessageColorInput = value.filter { it in '0'..'9' || it.uppercaseChar() in 'A'..'F' }.take(6).uppercase()
+                    parseChatColor(liveChatMessageColorInput)?.let { color ->
+                        liveChatMessageColor = color
+                        IosMediaStorage.writeIntPreference(profile, "nutube", "chat_text_color", color)
+                    }
+                },
+                label = { Text("Message text color (hex)") },
+                singleLine = true,
+            )
+            OutlinedTextField(
+                value = liveChatNameColorInput,
+                onValueChange = { value ->
+                    liveChatNameColorInput = value.filter { it in '0'..'9' || it.uppercaseChar() in 'A'..'F' }.take(6).uppercase()
+                    parseChatColor(liveChatNameColorInput)?.let { color ->
+                        liveChatNameColor = color
+                        IosMediaStorage.writeIntPreference(profile, "nutube", "chat_name_color", color)
+                    }
+                },
+                label = { Text("Name color (hex)") },
+                singleLine = true,
+            )
+            Text("Chat background opacity: $liveChatOpacity%")
+            Slider(
+                value = liveChatOpacity.toFloat(),
+                onValueChange = { value ->
+                    liveChatOpacity = value.toInt().coerceIn(0, 100)
+                    IosMediaStorage.writeIntPreference(profile, "nutube", "chat_background_opacity", liveChatOpacity)
+                },
+                valueRange = 0f..100f,
+            )
             IosMediaSwitchRow(stringResource(Res.string.mopt_autoplay_next), autoplayValue) { value ->
                 savedAutoplay = value
                 IosMediaStorage.writeBoolPreference(profile, "nutube", "autoplay_next", value)
@@ -1794,6 +1967,34 @@ private fun IosMediaOptionsContent(
                 savedAutoSubtitles = value
                 IosMediaStorage.writeBoolPreference(profile, "nutube", "auto_subtitles", value)
                 onAutoSubtitlesChange?.invoke(value)
+            }
+            Text(stringResource(Res.string.mopt_speed))
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f).forEach { speed ->
+                    FilterChip(
+                        selected = savedYouTubePlaybackSpeed == speed,
+                        onClick = {
+                            savedYouTubePlaybackSpeed = speed
+                            IosMediaStorage.writeFloatPreference(profile, "nutube", "playback_speed", speed)
+                            onYouTubePlaybackSpeedChange?.invoke(speed)
+                        },
+                        label = { Text("${speed}×") },
+                    )
+                }
+            }
+            Text("Volume offset")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(0, -3, -6, -9, -12, 3, 6).forEach { db ->
+                    FilterChip(
+                        selected = savedYouTubeVolumeOffset == db,
+                        onClick = {
+                            savedYouTubeVolumeOffset = db
+                            IosMediaStorage.writeIntPreference(profile, "nutube", "volume_offset_db", db)
+                            onYouTubeVolumeOffsetChange?.invoke(db)
+                        },
+                        label = { Text(if (db > 0) "+$db dB" else "$db dB") },
+                    )
+                }
             }
             Text("Preferred video quality")
             Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
@@ -1808,6 +2009,33 @@ private fun IosMediaOptionsContent(
                     )
                 }
             }
+            Text("Preferred video codec")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("auto" to "Auto", "avc" to "H.264", "vp9" to "VP9", "av1" to "AV1").forEach { (codec, label) ->
+                    FilterChip(
+                        selected = preferredVideoCodec == codec,
+                        onClick = {
+                            preferredVideoCodec = codec
+                            IosMediaStorage.writeStringPreference(profile, "nutube", "codec_preference", codec)
+                        },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            Text(
+                "The codec preference applies when YouTube offers multiple formats at the chosen quality. H.264 is the compatibility option.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
+            IosMediaSwitchRow("Prefer compatible YouTube streams", youtubeCompatibilityMode) { enabled ->
+                youtubeCompatibilityMode = enabled
+                IosMediaStorage.writeBoolPreference(profile, "nutube", "compatibility_mode", enabled)
+            }
+            Text(
+                "When enabled, NuTube requests H.264 and caps the starting resolution at 1080p. iOS does not expose the Android hardware-decoder profile used for automatic compatibility detection.",
+                style = MaterialTheme.typography.bodySmall,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+            )
             IosMediaSwitchRow(stringResource(Res.string.ios_media_open_fullscreen), fullscreenValue) { value ->
                 savedFullscreen = value
                 IosMediaStorage.writeBoolPreference(profile, "nutube", "fullscreen", value)
@@ -2204,6 +2432,111 @@ internal fun IosMediaSwitchRow(label: String, checked: Boolean, onCheckedChange:
 }
 
 @Composable
+private fun androidx.compose.foundation.layout.BoxScope.IosSponsorBlockFeedback(
+    segment: IosSponsorBlockSegment?,
+    notice: String?,
+    onSkip: (IosSponsorBlockSegment) -> Unit,
+    onDismiss: () -> Unit,
+) {
+    if (segment == null && notice == null) return
+    Surface(
+        modifier = Modifier.align(Alignment.BottomCenter).padding(14.dp),
+        shape = RoundedCornerShape(16.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = 0.96f),
+        tonalElevation = 6.dp,
+    ) {
+        Row(
+            Modifier.padding(horizontal = 12.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp),
+        ) {
+            Text(
+                text = segment?.let {
+                    "${IosYouTubeCommunity.sponsorCategories.firstOrNull { row -> row.first == it.category }?.second ?: "SponsorBlock"} detected"
+                } ?: notice.orEmpty(),
+                modifier = Modifier.weight(1f),
+                maxLines = 2,
+                overflow = TextOverflow.Ellipsis,
+            )
+            segment?.let {
+                TextButton(onClick = { onSkip(it) }) { Text("Skip") }
+                TextButton(onClick = onDismiss) { Text("Dismiss") }
+            }
+        }
+    }
+}
+
+private fun chatColorHex(color: Int): String =
+    (color.toLong() and 0x00FFFFFFL).toString(16).uppercase().padStart(6, '0')
+
+private fun parseChatColor(value: String): Int? {
+    if (value.length != 6 || value.any { it !in '0'..'9' && it.uppercaseChar() !in 'A'..'F' }) return null
+    val rgb = value.toLongOrNull(16) ?: return null
+    return (0xFF000000L or rgb).toInt()
+}
+
+@Composable
+private fun androidx.compose.foundation.layout.BoxScope.IosLiveChatOverlay(
+    messages: List<IosYouTubeLiveChatMessage>,
+    loading: Boolean,
+    error: String?,
+    size: String,
+    position: String,
+    messageColor: Int,
+    nameColor: Int,
+    backgroundOpacity: Int,
+    onClose: () -> Unit,
+) {
+    val alignment = when (position) {
+        "top_start" -> Alignment.TopStart
+        "center_start" -> Alignment.CenterStart
+        "bottom_start" -> Alignment.BottomStart
+        "top_center" -> Alignment.TopCenter
+        "center_center" -> Alignment.Center
+        "bottom_center" -> Alignment.BottomCenter
+        "top_end" -> Alignment.TopEnd
+        "bottom_end" -> Alignment.BottomEnd
+        else -> Alignment.CenterEnd
+    }
+    val fontSize = when (size) {
+        "small" -> 10.sp
+        "large" -> 16.sp
+        else -> 13.sp
+    }
+    val maxHeight = when (size) {
+        "small" -> 150.dp
+        "large" -> 260.dp
+        else -> 210.dp
+    }
+    Surface(
+        modifier = Modifier.align(alignment).padding(12.dp).fillMaxWidth(0.42f).heightIn(max = maxHeight),
+        shape = RoundedCornerShape(12.dp),
+        color = MaterialTheme.colorScheme.surface.copy(alpha = backgroundOpacity.coerceIn(0, 100) / 100f),
+        tonalElevation = 3.dp,
+    ) {
+        Column(Modifier.padding(horizontal = 10.dp, vertical = 6.dp), verticalArrangement = Arrangement.spacedBy(3.dp)) {
+            Row(verticalAlignment = Alignment.CenterVertically) {
+                Text("Live chat", modifier = Modifier.weight(1f), style = MaterialTheme.typography.labelMedium)
+                IconButton(onClick = onClose, modifier = Modifier.size(28.dp)) {
+                    Icon(Icons.Rounded.Close, contentDescription = "Close live chat", modifier = Modifier.size(18.dp))
+                }
+            }
+            when {
+                error != null -> Text(error, color = MaterialTheme.colorScheme.error, fontSize = fontSize, maxLines = 3, overflow = TextOverflow.Ellipsis)
+                messages.isEmpty() && loading -> Text("Connecting…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = fontSize)
+                messages.isEmpty() -> Text("Waiting for messages…", color = MaterialTheme.colorScheme.onSurfaceVariant, fontSize = fontSize)
+                else -> messages.takeLast(8).forEach { line ->
+                    Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
+                        Text(line.author, modifier = Modifier.weight(0.35f), color = Color(nameColor), fontSize = fontSize, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                        Text(line.message, modifier = Modifier.weight(0.65f), color = Color(messageColor), fontSize = fontSize, maxLines = 2, overflow = TextOverflow.Ellipsis)
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
 private fun IosMediaPage(videos: Boolean, profile: Int, onClose: () -> Unit, modifier: Modifier, showClose: Boolean) {
     Column(modifier.fillMaxSize().padding(horizontal = 16.dp)) {
         Box(Modifier.fillMaxWidth().height(48.dp), contentAlignment = Alignment.Center) {
@@ -2227,6 +2560,34 @@ private fun IosMediaPage(videos: Boolean, profile: Int, onClose: () -> Unit, mod
 private fun IosNuTubePage(profile: Int) {
     val scope = rememberCoroutineScope()
     val settingsRevision = IosMediaStorage.mediaSettingsRevision
+    val communityRevision = IosYouTubeCommunitySettings.revision
+    val deArrowTitles by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "dearrow_titles", true))
+    }
+    val deArrowThumbnails by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "dearrow_thumbnails", true))
+    }
+    val sponsorBlockEnabled by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "sponsorblock_enabled", false))
+    }
+    val sponsorBlockAsk by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "sponsorblock_ask", false))
+    }
+    val sponsorBlockNotice by remember(profile, communityRevision) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "sponsorblock_notice", true))
+    }
+    val sponsorBlockCategories = remember(profile, communityRevision) {
+        val configured = IosMediaStorage.readBoolPreference(profile, "nutube", "sponsorblock_categories_configured", false)
+        val saved = IosMediaStorage.readStringListPreference(profile, "nutube", "sponsorblock_categories")
+            .filterNot { it == "__none__" }.toSet()
+        if (configured) saved else IosYouTubeCommunity.defaultSponsorCategories
+    }
+    var communityBrandings by remember(profile) { mutableStateOf(emptyMap<String, IosYouTubeBranding>()) }
+    var communityLookups by remember(profile) { mutableStateOf(emptySet<String>()) }
+    var sponsorSegments by remember(profile) { mutableStateOf(emptyList<IosSponsorBlockSegment>()) }
+    var sponsorPrompt by remember(profile) { mutableStateOf<IosSponsorBlockSegment?>(null) }
+    var sponsorNoticeText by remember(profile) { mutableStateOf<String?>(null) }
+    val communityLookupGate = remember(profile) { Semaphore(4) }
     val hideShorts by remember(profile, settingsRevision) {
         mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "hide_shorts", false))
     }
@@ -2235,6 +2596,21 @@ private fun IosNuTubePage(profile: Int) {
     }
     val hideUpcoming by remember(profile, settingsRevision) {
         mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "hide_upcoming", true))
+    }
+    val liveChatSize by remember(profile, settingsRevision) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "nutube", "chat_size", "medium"))
+    }
+    val liveChatPosition by remember(profile, settingsRevision) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "nutube", "chat_position", "center_end"))
+    }
+    val liveChatMessageColor by remember(profile, settingsRevision) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "chat_text_color", -1))
+    }
+    val liveChatNameColor by remember(profile, settingsRevision) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "chat_name_color", 0xFF9BB8FF.toInt()))
+    }
+    val liveChatOpacity by remember(profile, settingsRevision) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "chat_background_opacity", 60))
     }
     val hiddenKeywords by remember(profile, settingsRevision) {
         mutableStateOf(IosMediaStorage.readStringListPreference(profile, "nutube", "hidden_keywords").map { it.lowercase() })
@@ -2249,6 +2625,9 @@ private fun IosNuTubePage(profile: Int) {
     var searchResults by remember(profile) { mutableStateOf(emptyList<IosVideoClip>()) }
     var remoteRows by remember(profile) { mutableStateOf(emptyList<IosVideoClip>()) }
     var playlists by remember(profile) { mutableStateOf(emptyList<IosYouTubePlaylist>()) }
+    var pinnedPlaylistEntries by remember(profile, settingsRevision) {
+        mutableStateOf(IosMediaStorage.readStringListPreference(profile, "nutube", "pinned_playlists"))
+    }
     var selectedPlaylist by remember(profile) { mutableStateOf<IosYouTubePlaylist?>(null) }
     var selectedChannel by remember(profile) { mutableStateOf<Pair<String, String>?>(null) }
     var remoteContinuation by remember(profile) { mutableStateOf<String?>(null) }
@@ -2269,10 +2648,20 @@ private fun IosNuTubePage(profile: Int) {
     var autoSubtitles by remember(profile) { mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "auto_subtitles", true)) }
     var defaultFullscreen by remember(profile) { mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "fullscreen", false)) }
     var skipSeconds by remember(profile) { mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "skip_seconds", 10).coerceIn(5, 30)) }
+    var youtubePlaybackSpeed by remember(profile) {
+        mutableStateOf(IosMediaStorage.readFloatPreference(profile, "nutube", "playback_speed", 1f).coerceIn(0.25f, 2f))
+    }
+    var youtubeVolumeOffsetDb by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "volume_offset_db", 0).coerceIn(-12, 6))
+    }
     var fullScreen by remember(profile) { mutableStateOf(false) }
     var playerMinimized by remember(profile) { mutableStateOf(false) }
     var holdFullscreenUntilPortrait by remember(profile) { mutableStateOf(false) }
     var active by remember(profile) { mutableStateOf<IosVideoClip?>(null) }
+    var showLiveChat by remember(profile) { mutableStateOf(false) }
+    var liveChatLines by remember(profile) { mutableStateOf(emptyList<IosYouTubeLiveChatMessage>()) }
+    var liveChatLoading by remember(profile) { mutableStateOf(false) }
+    var liveChatError by remember(profile) { mutableStateOf<String?>(null) }
     var source by remember(profile) { mutableStateOf<TrailerPlaybackSource?>(null) }
     var resolving by remember(profile) { mutableStateOf(false) }
     var playbackGeneration by remember(profile) { mutableIntStateOf(0) }
@@ -2367,11 +2756,62 @@ private fun IosNuTubePage(profile: Int) {
             (clip.channelId.isNotBlank() && clip.channelId in hiddenChannelIds) ||
             hiddenKeywords.any { it in text }
     }
-    val rows = rawRows.filterNot(::isHiddenByVideoSettings)
+    val unbrandedRows = rawRows.filterNot(::isHiddenByVideoSettings)
+    fun withCommunityBranding(clip: IosVideoClip): IosVideoClip {
+        if (!deArrowTitles && !deArrowThumbnails) return clip
+        val originalTitle = clip.originalTitle ?: clip.title
+        val originalThumbnail = clip.originalThumbnailUrl ?: clip.thumbnailUrl
+        val branding = communityBrandings[clip.id]
+        return clip.copy(
+            title = if (deArrowTitles) branding?.title ?: originalTitle else originalTitle,
+            thumbnailUrl = if (deArrowThumbnails) branding?.thumbnailUrl ?: originalThumbnail else originalThumbnail,
+            originalTitle = originalTitle,
+            originalThumbnailUrl = originalThumbnail,
+        )
+    }
+    val brandingSourceRows = unbrandedRows + subscriptionData?.relevant.orEmpty() + subscriptionData?.shorts.orEmpty()
+    val brandingCandidateIds = remember(brandingSourceRows, deArrowTitles, deArrowThumbnails) {
+        if (!deArrowTitles && !deArrowThumbnails) emptyList()
+        else brandingSourceRows.asSequence().filterNot { it.isLive || it.isChannel }.map { it.id }.distinct().take(60).toList()
+    }
+    LaunchedEffect(profile, brandingCandidateIds) {
+        val requested = brandingCandidateIds.filterNot { it in communityLookups }
+        if (requested.isEmpty()) return@LaunchedEffect
+        val results = supervisorScope {
+            requested.map { videoId -> async {
+                val branding = try {
+                    communityLookupGate.withPermit { IosYouTubeCommunity.branding(videoId) }
+                } catch (cancelled: CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    null
+                }
+                videoId to branding
+            } }.map { it.await() }
+        }
+        communityBrandings = communityBrandings + results.mapNotNull { (id, branding) -> branding?.let { id to it } }
+        communityLookups = communityLookups + results.filter { it.second != null }.map { it.first }
+    }
+    val rows = unbrandedRows.map(::withCommunityBranding)
     val subscriptionChannels = remember(subscriptionData?.topChannels, subscriptionData?.channels) {
         val top = subscriptionData?.topChannels.orEmpty()
         val topIds = top.map { it.channelId }.toSet()
         top + subscriptionData?.channels.orEmpty().filterNot { it.channelId in topIds }
+    }
+    val pinnedPlaylistIds = pinnedPlaylistEntries.map { it.substringBefore('|') }.toSet()
+    val pinnedPlaylistTitles = pinnedPlaylistEntries.mapNotNull { entry ->
+        val id = entry.substringBefore('|').takeIf(String::isNotBlank) ?: return@mapNotNull null
+        val title = entry.substringAfter('|', id).takeIf(String::isNotBlank) ?: id
+        id to title
+    }.toMap()
+    val pinnedPlaylistRows = pinnedPlaylistTitles.map { (id, title) -> IosYouTubePlaylist(id, title, "") }
+        .distinctBy { it.id }
+        .sortedBy { it.title.lowercase() }
+    val orderedPlaylists = remember(playlists, pinnedPlaylistIds, pinnedPlaylistTitles) {
+        playlists.sortedWith(
+            compareBy<IosYouTubePlaylist> { it.id !in pinnedPlaylistIds }
+                .thenBy { pinnedPlaylistTitles[it.id]?.lowercase() ?: it.title.lowercase() },
+        )
     }
     val windowSize = LocalWindowInfo.current.containerSize
     val density = LocalDensity.current
@@ -2453,15 +2893,20 @@ private fun IosNuTubePage(profile: Int) {
     }
 
     suspend fun resolvePreferredVideoSource(clip: IosVideoClip): TrailerPlaybackSource? {
-        val preferredHeight = IosMediaStorage.readIntPreference(profile, "nutube", "preferred_height", 0)
+        val requestedHeight = IosMediaStorage.readIntPreference(profile, "nutube", "preferred_height", 0)
             .takeIf { it in setOf(2160, 1440, 1080, 720, 480, 360) } ?: 0
-        if (preferredHeight > 0) {
-            val formats = TrailerPlaybackResolver.resolveProgressiveMp4OptionsFromYouTubeUrl(clip.watchUrl)
-            val selected = formats.firstOrNull { it.height == preferredHeight }
-                ?: formats.filter { it.height != null && it.height <= preferredHeight }.maxByOrNull { it.height ?: 0 }
-            if (selected != null) return TrailerPlaybackSource(videoUrl = selected.url)
-        }
-        return TrailerPlaybackResolver.resolveFromYouTubeUrl(clip.watchUrl)
+        val compatibilityMode = IosMediaStorage.readBoolPreference(profile, "nutube", "compatibility_mode", false)
+        val preferredHeight = if (compatibilityMode) when {
+            requestedHeight <= 0 -> 1080
+            else -> minOf(requestedHeight, 1080)
+        } else requestedHeight
+        val codec = if (compatibilityMode) "avc" else IosMediaStorage.readStringPreference(profile, "nutube", "codec_preference", "auto")
+            .takeIf { it in setOf("auto", "avc", "vp9", "av1") } ?: "auto"
+        return TrailerPlaybackResolver.resolveFromYouTubeUrl(
+            youtubeUrl = clip.watchUrl,
+            preferredVideoHeight = preferredHeight,
+            preferredVideoCodec = codec,
+        )
     }
 
     suspend fun withAutomaticCaption(clip: IosVideoClip, playback: TrailerPlaybackSource): TrailerPlaybackSource {
@@ -2476,19 +2921,22 @@ private fun IosNuTubePage(profile: Int) {
     }
 
     fun play(clip: IosVideoClip) {
+        val sourceClip = rawRows.firstOrNull { it.id == clip.id } ?: clip
         val generation = ++playbackGeneration
         IosMusicPlayback.pause()
+        showLiveChat = false
+        liveChatLines = emptyList()
         playerMinimized = false
         val keepFullscreen = fullScreen
-        active = clip
-        fullScreen = keepFullscreen || defaultFullscreen || clip.isShort
+        active = sourceClip
+        fullScreen = keepFullscreen || defaultFullscreen || sourceClip.isShort
         holdFullscreenUntilPortrait = false
         source = null
         error = null
-        history = (listOf(clip) + history.filterNot { it.id == clip.id }).take(100)
+        history = (listOf(sourceClip) + history.filterNot { it.id == sourceClip.id }).take(100)
         IosMediaStorage.writeVideos(profile, "history", history)
         DownloadsRepository.ensureLoaded()
-        val localFileUri = DownloadsRepository.findPlayableDownloadByVideoId(clip.id)
+        val localFileUri = DownloadsRepository.findPlayableDownloadByVideoId(sourceClip.id)
             ?.let { DownloadsRepository.playableLocalFileUri(it) }
         if (localFileUri != null) {
             source = TrailerPlaybackSource(videoUrl = localFileUri)
@@ -2496,16 +2944,16 @@ private fun IosNuTubePage(profile: Int) {
             return
         }
         resolving = true
-        val prefetched = if (prefetchedClip?.id == clip.id) prefetchedSource else null
+        val prefetched = if (prefetchedClip?.id == sourceClip.id) prefetchedSource else null
         if (prefetched != null) {
             prefetchedClip = null
             prefetchedSource = null
         }
         scope.launch {
             try {
-                val resolved = prefetched ?: resolvePreferredVideoSource(clip)
+                val resolved = prefetched ?: resolvePreferredVideoSource(sourceClip)
                 if (generation == playbackGeneration) {
-                    source = resolved?.let { withAutomaticCaption(clip, it) }
+                    source = resolved?.let { withAutomaticCaption(sourceClip, it) }
                     if (resolved == null) error = "This video could not be played on this build."
                 }
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
@@ -2634,9 +3082,43 @@ private fun IosNuTubePage(profile: Int) {
         }
     }
 
-    LaunchedEffect(profile, tab, accountRevision, selectedPlaylist, selectedChannel) {
+    fun openPlaylist(playlist: IosYouTubePlaylist, selectPlaylistsTab: Boolean = false) {
+        val requestRevision = accountRevision
         val requestGeneration = ++remoteRequestGeneration
-        if ((tab !in 1..9 && tab != 13 && tab != 14 && selectedChannel == null) || (tab == 7 && selectedPlaylist != null)) return@LaunchedEffect
+        resolving = true
+        error = null
+        status = null
+        scope.launch {
+            try {
+                val page = youtube.playlistPage(playlist.id)
+                if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision && accountStore.selected() != null) {
+                    if (selectPlaylistsTab && "Playlists" in visibleTabNames) {
+                        selectedChannel = null
+                        selectedPlaylist = playlist
+                        tab = 7
+                        if (IosMediaStorage.readBoolPreference(profile, "nutube", "remember_last_tab", true)) {
+                            IosMediaStorage.writeStringPreference(profile, "nutube", "last_tab", "Playlists")
+                        }
+                    }
+                    selectedPlaylist = playlist
+                    remoteRows = page.videos
+                    remoteContinuation = page.continuation
+                }
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision) {
+                    error = failure.message ?: "Could not open this playlist."
+                }
+            } finally {
+                if (requestGeneration == remoteRequestGeneration) resolving = false
+            }
+        }
+    }
+
+    LaunchedEffect(profile, tab, accountRevision, selectedPlaylist, selectedChannel) {
+        if ((tab !in 1..9 && tab != 13 && tab != 14 && selectedChannel == null) || selectedPlaylist != null) return@LaunchedEffect
+        val requestGeneration = ++remoteRequestGeneration
         val signedIn = accountStore.selected() != null
         val requiresAccount = selectedChannel == null && tab in 6..9
         remoteRows = emptyList()
@@ -2723,12 +3205,16 @@ private fun IosNuTubePage(profile: Int) {
                     }
                 }
                 tab == 6 -> {
-                    val page = youtube.subscriptionsData()
+                    val page = kotlinx.coroutines.withTimeoutOrNull(45_000L) {
+                        youtube.subscriptionsData()
+                    } ?: error("YouTube took too long to load subscriptions. Tap Refresh to try again.")
                     if (requestGeneration == remoteRequestGeneration) {
                         subscriptionData = page
                         remoteRows = page.videos
                         remoteContinuation = page.continuation
-                        if (page.videos.isEmpty() && page.shorts.isEmpty() && page.relevant.isEmpty() &&
+                        if (page.feedError != null) {
+                            error = "Some subscription videos could not be loaded: ${page.feedError}"
+                        } else if (page.videos.isEmpty() && page.shorts.isEmpty() && page.relevant.isEmpty() &&
                             (page.channels.isNotEmpty() || page.topChannels.isNotEmpty())
                         ) {
                             error = "YouTube returned your subscribed channels but no videos in the subscription feed. Refresh or switch accounts to retry."
@@ -2786,10 +3272,102 @@ private fun IosNuTubePage(profile: Int) {
     }
 
     LaunchedEffect(profile) { DownloadsRepository.ensureLoaded() }
+    LaunchedEffect(active?.id, showLiveChat) {
+        val video = active
+        liveChatLines = emptyList()
+        liveChatError = null
+        if (video == null || !video.isLive || !showLiveChat) return@LaunchedEffect
+        liveChatLoading = true
+        try {
+            var page = youtube.liveChatPage(video.id)
+            var continuation: String? = page.continuation
+                ?: error("YouTube did not provide live chat for this stream.")
+            while (continuation != null && showLiveChat && active?.id == video.id) {
+                delay(page.timeoutMs.coerceIn(1_000L, 30_000L))
+                page = youtube.liveChatPage(video.id, continuation)
+                if (active?.id != video.id || !showLiveChat) return@LaunchedEffect
+                liveChatLines = (liveChatLines + page.messages).distinctBy { it.id }.takeLast(8)
+                continuation = page.continuation
+                if (continuation == null) liveChatError = "The live chat ended."
+            }
+        } catch (cancelled: CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            liveChatError = failure.message ?: "Could not load this YouTube live chat."
+        } finally {
+            liveChatLoading = false
+        }
+    }
     Column(Modifier.fillMaxSize()) {
-      val current = active
+      val current = active?.let(::withCommunityBranding)
       if (current != null) {
         val playerState = remember(current.id) { TrailerPlaybackState() }
+        val youtubeOutputMultiplier = 10.0.pow(youtubeVolumeOffsetDb.toDouble() / 20.0).toFloat().coerceIn(0f, 2f)
+        LaunchedEffect(playerState.controller, youtubePlaybackSpeed, youtubeOutputMultiplier) {
+            playerState.controller?.let { controller ->
+                controller.setPlaybackSpeed(youtubePlaybackSpeed)
+                controller.setOutputVolumeMultiplier(youtubeOutputMultiplier)
+            }
+        }
+        DisposableEffect(playerState) {
+            onDispose { playerState.controller?.setOutputVolumeMultiplier(1f) }
+        }
+        val consumedSponsorSegments = remember(current.id) { mutableSetOf<Long>() }
+        LaunchedEffect(current.id, sponsorBlockEnabled, sponsorBlockCategories, communityRevision) {
+            sponsorSegments = emptyList()
+            sponsorPrompt = null
+            if (!sponsorBlockEnabled || current.isLive || sponsorBlockCategories.isEmpty()) return@LaunchedEffect
+            val segments = try {
+                IosYouTubeCommunity.sponsorSegments(current.id, sponsorBlockCategories)
+            } catch (cancelled: CancellationException) {
+                throw cancelled
+            } catch (_: Exception) {
+                emptyList()
+            }
+            if (active?.id == current.id) sponsorSegments = segments
+        }
+        LaunchedEffect(current.id, playerState, sponsorSegments, sponsorBlockEnabled, sponsorBlockAsk) {
+            if (!sponsorBlockEnabled || current.isLive || sponsorSegments.isEmpty()) return@LaunchedEffect
+            while (true) {
+                if (playerState.snapshot.isPlaying) {
+                    val position = playerState.snapshot.positionMs
+                    if (sponsorPrompt?.let { position > it.endMs + 200L } == true) sponsorPrompt = null
+                    val segment = sponsorSegments.firstOrNull {
+                        it.startMs !in consumedSponsorSegments &&
+                            position >= it.startMs && position < it.endMs - 400L
+                    }
+                    if (segment != null) {
+                        if (sponsorBlockAsk) {
+                            sponsorPrompt = segment
+                        } else {
+                            consumedSponsorSegments += segment.startMs
+                            playerState.seekTo(segment.endMs)
+                            if (sponsorBlockNotice) {
+                                val label = IosYouTubeCommunity.sponsorCategories.firstOrNull { it.first == segment.category }?.second
+                                    ?: "SponsorBlock segment"
+                                sponsorNoticeText = "Skipped $label"
+                            }
+                        }
+                    }
+                }
+                delay(200L)
+            }
+        }
+        LaunchedEffect(sponsorNoticeText) {
+            if (sponsorNoticeText == null) return@LaunchedEffect
+            delay(2_500L)
+            sponsorNoticeText = null
+        }
+        fun skipSponsorSegment(segment: IosSponsorBlockSegment) {
+            consumedSponsorSegments += segment.startMs
+            playerState.seekTo(segment.endMs)
+            sponsorPrompt = null
+            if (sponsorBlockNotice) {
+                val label = IosYouTubeCommunity.sponsorCategories.firstOrNull { it.first == segment.category }?.second
+                    ?: "SponsorBlock segment"
+                sponsorNoticeText = "Skipped $label"
+            }
+        }
         LaunchedEffect(current.id, current.resumePositionMs) {
             if (current.resumePositionMs > 0L) {
                 playerState.snapshot = playerState.snapshot.copy(
@@ -3006,6 +3584,10 @@ private fun IosNuTubePage(profile: Int) {
                         modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
                         onClick = ::requestQuality,
                     ) { Text(if (qualityLoading) "Loading quality…" else "Quality") }
+                    if (current.isLive) TextButton(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(top = 56.dp, end = 12.dp),
+                        onClick = { showLiveChat = !showLiveChat },
+                    ) { Text(if (showLiveChat) "Hide chat" else "Live chat") }
                     TextButton(
                         modifier = Modifier.align(Alignment.TopStart).padding(12.dp),
                         onClick = { playerPanelTab = "Actions"; showPlayerPanel = true },
@@ -3037,21 +3619,73 @@ private fun IosNuTubePage(profile: Int) {
                         color = androidx.compose.ui.graphics.Color.White,
                         style = MaterialTheme.typography.labelLarge,
                     )
+                    IosSponsorBlockFeedback(
+                        segment = sponsorPrompt,
+                        notice = sponsorNoticeText,
+                        onSkip = ::skipSponsorSegment,
+                        onDismiss = {
+                            sponsorPrompt?.let { consumedSponsorSegments += it.startMs }
+                            sponsorPrompt = null
+                        },
+                    )
+                    if (current.isLive && showLiveChat) IosLiveChatOverlay(
+                        messages = liveChatLines,
+                        loading = liveChatLoading,
+                        error = liveChatError,
+                        size = liveChatSize,
+                        position = liveChatPosition,
+                        messageColor = liveChatMessageColor,
+                        nameColor = liveChatNameColor,
+                        backgroundOpacity = liveChatOpacity,
+                        onClose = { showLiveChat = false },
+                    )
                 }
             }
         } else {
-            TrailerPlayer(
-                source = source,
-                state = playerState,
-                isLoading = resolving,
-                errorMessage = error,
-                onRetry = { play(current) },
-                modifier = if (playerMinimized) Modifier.size(1.dp).alpha(0.01f) else Modifier.fillMaxWidth().weight(0.6f),
-                title = current.title,
-                onDoubleTapSeek = skip,
-                doubleTapSeekSeconds = skipSeconds,
-                scrubPreview = scrubPreview,
-            )
+            Box(
+                Modifier.fillMaxWidth().then(
+                    if (playerMinimized) Modifier.height(1.dp).alpha(0.01f) else Modifier.weight(0.6f),
+                ),
+            ) {
+                TrailerPlayer(
+                    source = source,
+                    state = playerState,
+                    isLoading = resolving,
+                    errorMessage = error,
+                    onRetry = { play(current) },
+                    modifier = Modifier.fillMaxSize(),
+                    title = current.title,
+                    onDoubleTapSeek = skip,
+                    doubleTapSeekSeconds = skipSeconds,
+                    scrubPreview = scrubPreview,
+                )
+                IosSponsorBlockFeedback(
+                    segment = sponsorPrompt,
+                    notice = sponsorNoticeText,
+                    onSkip = ::skipSponsorSegment,
+                    onDismiss = {
+                        sponsorPrompt?.let { consumedSponsorSegments += it.startMs }
+                        sponsorPrompt = null
+                    },
+                )
+                if (current.isLive) {
+                    TextButton(
+                        modifier = Modifier.align(Alignment.TopEnd).padding(6.dp),
+                        onClick = { showLiveChat = !showLiveChat },
+                    ) { Text(if (showLiveChat) "Hide chat" else "Live chat") }
+                    if (showLiveChat) IosLiveChatOverlay(
+                        messages = liveChatLines,
+                        loading = liveChatLoading,
+                        error = liveChatError,
+                        size = liveChatSize,
+                        position = liveChatPosition,
+                        messageColor = liveChatMessageColor,
+                        nameColor = liveChatNameColor,
+                        backgroundOpacity = liveChatOpacity,
+                        onClose = { showLiveChat = false },
+                    )
+                }
+            }
             if (playerMinimized) {
                 Surface(
                     modifier = Modifier.fillMaxWidth().clickable { playerMinimized = false },
@@ -3357,6 +3991,23 @@ private fun IosNuTubePage(profile: Int) {
                 }
             }
         }
+        if (tab == 1 && selectedPlaylist == null && pinnedPlaylistRows.isNotEmpty()) {
+            Column(verticalArrangement = Arrangement.spacedBy(4.dp)) {
+                Text("Pinned playlists", style = MaterialTheme.typography.titleSmall)
+                Row(
+                    Modifier.fillMaxWidth().horizontalScroll(rememberScrollState()),
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                ) {
+                    pinnedPlaylistRows.forEach { playlist ->
+                        FilterChip(
+                            selected = false,
+                            onClick = { openPlaylist(playlist, selectPlaylistsTab = true) },
+                            label = { Text(playlist.title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
+                        )
+                    }
+                }
+            }
+        }
         if (selectedChannel != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { selectedChannel = null }) { Text("‹ ${stringResource(Res.string.touch_youtube_subs_back)}") }
@@ -3389,9 +4040,11 @@ private fun IosNuTubePage(profile: Int) {
                 }
             }
         }
-        if (tab == 7 && selectedPlaylist != null) {
+        if (selectedPlaylist != null) {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                TextButton(onClick = { selectedPlaylist = null }) { Text("‹ Playlists") }
+                TextButton(onClick = { selectedPlaylist = null }) {
+                    Text(if (tab == 7) "‹ Playlists" else "‹ NuTube")
+                }
                 Text(selectedPlaylist?.title.orEmpty(), maxLines = 1, overflow = TextOverflow.Ellipsis)
             }
         }
@@ -3426,8 +4079,10 @@ private fun IosNuTubePage(profile: Int) {
         if (resolving) CircularProgressIndicator(Modifier.padding(10.dp))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 6.dp)) }
         status?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp)) }
-        val visibleSubscriptionRelevant = subscriptionData?.relevant.orEmpty().filterNot(::isHiddenByVideoSettings)
-        val visibleSubscriptionShorts = subscriptionData?.shorts.orEmpty().filterNot(::isHiddenByVideoSettings)
+        val visibleSubscriptionRelevant = subscriptionData?.relevant.orEmpty()
+            .filterNot(::isHiddenByVideoSettings).map(::withCommunityBranding)
+        val visibleSubscriptionShorts = subscriptionData?.shorts.orEmpty()
+            .filterNot(::isHiddenByVideoSettings).map(::withCommunityBranding)
         val hasSubscriptionRelevant = tab == 6 && selectedChannel == null && !showAllSubscriptions &&
             visibleSubscriptionRelevant.isNotEmpty()
         val hasSubscriptionShorts = tab == 6 && selectedChannel == null && !showAllSubscriptions &&
@@ -3553,40 +4208,29 @@ private fun IosNuTubePage(profile: Int) {
                 item(key = "youtube_library_playlists_heading") {
                     Text("Playlists", style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(top = 6.dp))
                 }
-                items(playlists, key = { "playlist:" + it.id }) { playlist ->
+                items(orderedPlaylists, key = { "playlist:" + it.id }) { playlist ->
                     Surface(
                         shape = RoundedCornerShape(12.dp),
                         tonalElevation = 1.dp,
-                        modifier = Modifier.fillMaxWidth().clickable {
-                            val requestRevision = accountRevision
-                            val requestGeneration = ++remoteRequestGeneration
-                            resolving = true
-                            error = null
-                            scope.launch {
-                                try {
-                                    val page = youtube.playlistPage(playlist.id)
-                                    if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision && tab == 7 && accountStore.selected() != null) {
-                                        remoteRows = page.videos
-                                        remoteContinuation = page.continuation
-                                        selectedPlaylist = playlist
-                                    }
-                                } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                                    throw cancelled
-                                } catch (failure: Exception) {
-                                    if (requestGeneration == remoteRequestGeneration && requestRevision == accountRevision) {
-                                        error = failure.message ?: "Could not open this playlist."
-                                    }
-                                } finally {
-                                    if (requestGeneration == remoteRequestGeneration) resolving = false
+                        modifier = Modifier.fillMaxWidth().clickable { openPlaylist(playlist) },
+                    ) {
+                        Row(Modifier.padding(horizontal = 14.dp, vertical = 8.dp), verticalAlignment = Alignment.CenterVertically) {
+                            Column(Modifier.weight(1f)) {
+                                Text(playlist.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                if (playlist.videoCount.isNotBlank()) {
+                                    Text(playlist.videoCount, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
                                 }
                             }
-                        },
-                    ) {
-                        Column(Modifier.padding(horizontal = 14.dp, vertical = 12.dp)) {
-                            Text(playlist.title, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                            if (playlist.videoCount.isNotBlank()) {
-                                Text(playlist.videoCount, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                            }
+                            val isPinned = playlist.id in pinnedPlaylistIds
+                            TextButton(onClick = {
+                                val next = if (isPinned) {
+                                    pinnedPlaylistEntries.filterNot { it.substringBefore('|') == playlist.id }
+                                } else {
+                                    pinnedPlaylistEntries.filterNot { it.substringBefore('|') == playlist.id } + "${playlist.id}|${playlist.title}"
+                                }
+                                pinnedPlaylistEntries = next
+                                IosMediaStorage.writeStringListPreference(profile, "nutube", "pinned_playlists", next)
+                            }) { Text(if (isPinned) "Unpin" else "Pin") }
                         }
                     }
                 }
@@ -3746,6 +4390,8 @@ private fun IosNuTubePage(profile: Int) {
                 onAutoSubtitlesChange = { autoSubtitles = it },
                 onFullscreenChange = { defaultFullscreen = it },
                 onSkipSecondsChange = { skipSeconds = it },
+                onYouTubePlaybackSpeedChange = { youtubePlaybackSpeed = it },
+                onYouTubeVolumeOffsetChange = { youtubeVolumeOffsetDb = it },
             )
         },
         confirmButton = { TextButton(onClick = { showSettings = false }) { Text(stringResource(Res.string.touch_youtube_subs_done)) } },

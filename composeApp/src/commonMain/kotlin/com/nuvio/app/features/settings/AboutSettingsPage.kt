@@ -38,6 +38,7 @@ internal fun LazyListScope.aboutSettingsContent(
     isTablet: Boolean,
     onSupportersContributorsClick: () -> Unit,
     onLicensesAttributionsClick: () -> Unit,
+    onIosAvailabilityClick: () -> Unit,
     onCheckForUpdatesClick: (() -> Unit)?,
     onTestUpdateBannerClick: (() -> Unit)?,
     showSupportersContributorsPage: Boolean,
@@ -73,6 +74,14 @@ internal fun LazyListScope.aboutSettingsContent(
                     icon = SettingsPage.LicensesAttributions.icon,
                     isTablet = isTablet,
                     onClick = onLicensesAttributionsClick,
+                )
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsNavigationRow(
+                    title = stringResource(SettingsPage.IosAvailability.titleRes),
+                    description = stringResource(Res.string.ios_availability_intro),
+                    icon = SettingsPage.IosAvailability.icon,
+                    isTablet = isTablet,
+                    onClick = onIosAvailabilityClick,
                 )
                 if (onCheckForUpdatesClick != null) {
                     SettingsGroupDivider(isTablet = isTablet)

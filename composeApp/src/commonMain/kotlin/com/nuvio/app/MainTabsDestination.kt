@@ -132,7 +132,6 @@ internal fun MainTabsDestination(
         }
         // Settings › Menu & Features: the pages the person put in the bar, then More for the rest.
         // iPhone's native tab bar exposes the enabled media destinations and supplies More itself.
-        val useMenu = PhoneMenu.supported && !useNativeNavigation
         LaunchedEffect(useMenu) { PhoneMenu.setInUse(useMenu) }
         val menuLayout by remember { PhoneMenu.layout }.collectAsStateWithLifecycle(PhoneMenu.current())
         val visiblePages = rememberVisibleMenuPages()
@@ -161,7 +160,13 @@ internal fun MainTabsDestination(
             selectedTab == AppScreenTab.More && (!useMenu || !showMore) -> AppScreenTab.Home
             useMenu && selectedMenuPage in menuLayout.hidden -> AppScreenTab.Home
             useMenu && selectedTab == AppScreenTab.LiveTv && !showLiveTvTab -> AppScreenTab.Home
-            else -> sportsNavigationFallback(selectedTab, showSportsTab, showLiveTvTab)
+            else -> rootTabVisibilityFallback(
+                selectedTab = selectedTab,
+                showLiveTv = showLiveTvTab,
+                showSports = showSportsTab,
+                showNuTube = showNuTubeTab,
+                showMusic = showMusicTab,
+            )
         }
         LaunchedEffect(rootRouteActive, selectedTab, availableTab) {
             if (rootRouteActive && availableTab != selectedTab) onTabSelected(availableTab)

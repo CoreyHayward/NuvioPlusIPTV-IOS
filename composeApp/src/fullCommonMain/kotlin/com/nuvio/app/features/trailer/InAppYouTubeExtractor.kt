@@ -51,6 +51,7 @@ internal data class StreamCandidate(
     // Always true for video/progressive candidates, so it never affects them.
     val isDefaultAudioTrack: Boolean = true,
     val bitrate: Double = 0.0,
+    val videoCodec: String = "",
 )
 
 private data class ManifestBestVariant(
@@ -140,10 +141,14 @@ class InAppYouTubeExtractor {
     suspend fun extractPlaybackSource(
         youtubeUrl: String,
         maxAudioBitrateKbps: Int? = null,
+        preferredVideoHeight: Int? = null,
+        preferredVideoCodec: String? = null,
     ): TrailerPlaybackSource? = extract(
         youtubeUrl,
         singleUrl = false,
         maxAudioBitrateKbps = maxAudioBitrateKbps,
+        preferredVideoHeight = preferredVideoHeight,
+        preferredVideoCodec = preferredVideoCodec,
     )
 
     /**
@@ -191,6 +196,8 @@ class InAppYouTubeExtractor {
         audioDownloadOnly: Boolean = false,
         excludedAudioClients: Set<String> = emptySet(),
         maxAudioBitrateKbps: Int? = null,
+        preferredVideoHeight: Int? = null,
+        preferredVideoCodec: String? = null,
     ): TrailerPlaybackSource? = withContext(Dispatchers.Default) {
         if (youtubeUrl.isBlank()) return@withContext null
 
@@ -204,6 +211,8 @@ class InAppYouTubeExtractor {
                     audioDownloadOnly,
                     excludedAudioClients,
                     maxAudioBitrateKbps,
+                    preferredVideoHeight,
+                    preferredVideoCodec,
                 )
             }
         } catch (timeout: TimeoutCancellationException) {
@@ -225,6 +234,8 @@ class InAppYouTubeExtractor {
         audioDownloadOnly: Boolean,
         excludedAudioClients: Set<String>,
         maxAudioBitrateKbps: Int?,
+        preferredVideoHeight: Int?,
+        preferredVideoCodec: String?,
     ): TrailerPlaybackSource? {
         val videoId = extractVideoId(youtubeUrl) ?: return null
 
@@ -295,6 +306,7 @@ class InAppYouTubeExtractor {
                         height = height,
                         fps = fps,
                         ext = if (mimeType.contains("webm")) "webm" else "mp4",
+                        videoCodec = videoCodecFromMimeType(mimeType),
                     )
                 }
 
@@ -324,6 +336,7 @@ class InAppYouTubeExtractor {
                             height = height,
                             fps = fps,
                             ext = if (mimeType.contains("webm")) "webm" else "mp4",
+                            videoCodec = videoCodecFromMimeType(mimeType),
                         )
                     } else if (hasAudio) {
                         val bitrate = format.numberValue("bitrate")
@@ -389,7 +402,7 @@ class InAppYouTubeExtractor {
             }
         }
 
-        val bestProgressive = sortCandidates(progressive).firstOrNull()
+        val bestProgressive = pickPreferredVideo(progressive, preferredVideoHeight, preferredVideoCodec)
         if (singleUrl) {
             if (progressiveMp4Only) {
                 val choices = sortCandidates(progressive.filter { it.ext == "mp4" }).distinctBy { it.height }
@@ -403,7 +416,12 @@ class InAppYouTubeExtractor {
             }
             return singleUrlSource(bestManifest, bestProgressive)
         }
-        val bestVideo = pickBestForClient(adaptiveVideo, PREFERRED_SEPARATE_CLIENT)
+        val bestVideo = pickPreferredVideoForClient(
+            adaptiveVideo,
+            PREFERRED_SEPARATE_CLIENT,
+            preferredVideoHeight,
+            preferredVideoCodec,
+        )
         val audioCandidates = if (audioDownloadOnly) {
             adaptiveAudio.filter { it.ext == "m4a" && it.client !in excludedAudioClients }
         } else adaptiveAudio
@@ -646,6 +664,16 @@ class InAppYouTubeExtractor {
         return height * 1_000_000_000.0 + fps * 1_000_000.0 + bitrate
     }
 
+    private fun videoCodecFromMimeType(mimeType: String): String {
+        val normalized = mimeType.lowercase()
+        return when {
+            "av01" in normalized -> "av1"
+            "vp09" in normalized || "vp9" in normalized -> "vp9"
+            "avc1" in normalized || "avc3" in normalized -> "avc"
+            else -> ""
+        }
+    }
+
     private fun audioScore(bitrate: Double, audioSampleRate: Double): Double {
         return bitrate * 1_000_000.0 + audioSampleRate
     }
@@ -666,6 +694,52 @@ class InAppYouTubeExtractor {
             return sortCandidates(sameClient).firstOrNull()
         }
         return sortCandidates(items).firstOrNull()
+    }
+
+    private fun pickPreferredVideoForClient(
+        items: List<StreamCandidate>,
+        clientKey: String,
+        preferredHeight: Int?,
+        preferredCodec: String?,
+    ): StreamCandidate? {
+        val sameClient = items.filter { it.client == clientKey }
+        return pickPreferredVideo(sameClient.ifEmpty { items }, preferredHeight, preferredCodec)
+    }
+
+    private fun pickPreferredVideo(
+        items: List<StreamCandidate>,
+        preferredHeight: Int?,
+        preferredCodec: String?,
+    ): StreamCandidate? {
+        if (items.isEmpty()) return null
+        val codecOrder = when (preferredCodec?.lowercase()) {
+            "auto" -> listOf("vp9", "avc", "av1")
+            "avc" -> listOf("avc", "vp9", "av1")
+            "vp9" -> listOf("vp9", "avc", "av1")
+            "av1" -> listOf("av1", "vp9", "avc")
+            else -> null
+        }
+        if ((preferredHeight == null || preferredHeight <= 0) && codecOrder == null) {
+            return sortCandidates(items).firstOrNull()
+        }
+        val targetHeight = preferredHeight?.takeIf { it > 0 }
+        val selectedHeight = when {
+            targetHeight == null && codecOrder == null -> return sortCandidates(items).firstOrNull()
+            targetHeight == null -> items.maxOfOrNull { it.height }
+            items.any { it.height == targetHeight } -> targetHeight
+            else -> items.filter { it.height in 1..targetHeight }.maxOfOrNull { it.height }
+                ?: items.minOfOrNull { it.height }
+        }
+        val atHeight = selectedHeight?.let { height -> items.filter { it.height == height } }.orEmpty()
+        if (atHeight.isEmpty()) return sortCandidates(items).firstOrNull()
+        if (codecOrder == null) return sortCandidates(atHeight).firstOrNull()
+        return atHeight.sortedWith(
+            compareBy<StreamCandidate> { codecOrder.indexOf(it.videoCodec).let { rank -> if (rank < 0) codecOrder.size else rank } }
+                .thenByDescending { it.score }
+                .thenBy { if (it.hasN) 1 else 0 }
+                .thenBy { containerPreference(it.ext) }
+                .thenBy { it.priority },
+        ).firstOrNull()
     }
 
     private fun pickBestAudioForClient(

@@ -116,6 +116,7 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
         playerVC?.configureAudioOutput(audioOutput: audioOutput)
     }
     func setPlaybackSpeed(speed: Float) { playerVC?.setSpeed(speed) }
+    func setOutputVolumeMultiplier(multiplier: Float) { playerVC?.setOutputVolumeMultiplier(multiplier) }
     func configureMusicAudioEffects(skipSilence: Bool, equalizerPreset: String) {
         playerVC?.configureMusicAudioEffects(skipSilence: skipSilence, equalizerPreset: equalizerPreset)
     }
@@ -322,6 +323,9 @@ final class MPVPlayerViewController: UIViewController {
     private var startupSubtitles: [PluginSubtitle] = []
     private var playbackProxyURL: String?
     private var musicFadeBaseVolume: Double?
+    private var musicFadeMultiplier = 1.0
+    private var outputVolumeMultiplier = 1.0
+    private var requestedPlaybackSpeed = 1.0
     private var playbackProtectionRequired = false
     /// mpv's sub-add needs a loaded file. An add-on subtitle selected before that (Nuvio restores
     /// the remembered one as soon as add-ons answer, often while the stream still opens) waits here.
@@ -577,6 +581,7 @@ final class MPVPlayerViewController: UIViewController {
         // FFmpeg recreates it at the next frames; keep hardware decoding meanwhile.
         checkError(mpv_set_option_string(mpv, "hwdec-software-fallback", "300"))
         checkError(mpv_set_option_string(mpv, "ao", Self.defaultAudioOutput))
+        checkError(mpv_set_option_string(mpv, "volume-max", "200"))
         checkError(mpv_set_option_string(mpv, "audio-channels", "auto"))
         checkError(mpv_set_option_string(mpv, "audio-fallback-to-null", "yes"))
         checkError(mpv_set_option_string(mpv, "vulkan-swap-mode", "fifo"))
@@ -594,6 +599,8 @@ final class MPVPlayerViewController: UIViewController {
         checkError(mpv_set_option_string(mpv, "hdr-compute-peak", "yes"))
 
         checkError(mpv_initialize(mpv))
+        setSpeed(Float(requestedPlaybackSpeed))
+        applyCombinedOutputVolume()
         // MPV options persist across loadfile calls on this handle.
         originalForwardBytes = packetOption("demuxer-max-bytes")
         originalBackBytes = packetOption("demuxer-max-back-bytes")
@@ -947,8 +954,9 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func setSpeed(_ speed: Float) {
+        requestedPlaybackSpeed = min(2.0, max(0.25, Double(speed.isFinite ? speed : 1)))
         guard mpv != nil else { return }
-        var s = Double(speed)
+        var s = requestedPlaybackSpeed
         mpv_set_property(mpv, "speed", MPV_FORMAT_DOUBLE, &s)
     }
 
@@ -986,12 +994,22 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     func setMusicFadeVolume(_ multiplier: Float) {
+        musicFadeMultiplier = Double(max(0, min(1, multiplier)))
+        applyCombinedOutputVolume()
+    }
+
+    func setOutputVolumeMultiplier(_ multiplier: Float) {
+        outputVolumeMultiplier = Double(max(0, min(2, multiplier)))
+        applyCombinedOutputVolume()
+    }
+
+    private func applyCombinedOutputVolume() {
         guard mpv != nil else { return }
         if musicFadeBaseVolume == nil {
             let current = getDouble("volume")
             musicFadeBaseVolume = current > 0 ? current : 100
         }
-        var volume = (musicFadeBaseVolume ?? 100) * Double(max(0, min(1, multiplier)))
+        var volume = (musicFadeBaseVolume ?? 100) * musicFadeMultiplier * outputVolumeMultiplier
         checkError(mpv_set_property(mpv, "volume", MPV_FORMAT_DOUBLE, &volume))
     }
 

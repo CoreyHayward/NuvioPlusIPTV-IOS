@@ -2145,7 +2145,7 @@ internal object LiveTvRepository {
                 filtered.shiftedBy(shift)
             }
             if (key !in overrides) auto[key] = EpgAssignment(c.sourceId, c.xmltvId)
-            c.icon?.takeIf { it.isNotBlank() }?.let { logos[key] = it }
+            (c.icon?.takeIf { it.isNotBlank() } ?: savedLogos[key])?.let { logos[key] = it }
         }
         if (tvgShifts.isNotEmpty()) REPORT.add("Guide: ${tvgShifts.size} channels moved by the playlist's tvg-shift")
         // Shows that already aired and the new guide no longer has (many guides start at "now", or
@@ -2627,35 +2627,6 @@ internal object LiveTvRepository {
         }
     }
 
-    private fun epgLogosMissing(): Boolean =
-        !LiveTvFiles.exists(LiveTvDirs.STATE, EPG_LOGOS_FILE) &&
-            prefs.currentPlaylists().any { it.liveEnabled && it.logoSource == "epg" }
-
-    /** The last guide read that was kept back for losing most of its channels: its fingerprint and how many downloads in a row did. */
-    /** Channel key -> the guide's logo, as last matched (one "key<TAB>logo" per line). */
-    private fun readEpgLogos(): Map<String, String> = runCatching {
-        val text = LiveTvFiles.readSmall(LiveTvDirs.STATE, EPG_LOGOS_FILE) ?: return@runCatching emptyMap<String, String>()
-        val out = HashMap<String, String>()
-        text.lineSequence().forEach { line ->
-            val tab = line.indexOf('\t')
-            if (tab > 0 && tab < line.length - 1) out[line.substring(0, tab)] = line.substring(tab + 1)
-        }
-        out
-    }.getOrDefault(emptyMap())
-
-    private fun saveEpgLogos(logos: Map<String, String>) {
-        runCatching {
-            val text = buildString {
-                logos.forEach { (key, logo) ->
-                    if (key.none { it == '\t' || it == '\n' || it == '\r' } && logo.none { it == '\n' || it == '\r' })
-                        append(key).append('\t').append(logo).append('\n')
-                }
-            }
-            LiveTvFiles.writeSmall(LiveTvDirs.STATE, EPG_LOGOS_FILE, text)
-        }
-    }
-
-    /** A playlist prefers the guide's logos but none have been saved yet. */
     private fun epgLogosMissing(): Boolean =
         !LiveTvFiles.exists(LiveTvDirs.STATE, EPG_LOGOS_FILE) &&
             prefs.currentPlaylists().any { it.liveEnabled && it.logoSource == "epg" }

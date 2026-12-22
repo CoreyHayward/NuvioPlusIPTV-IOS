@@ -162,6 +162,10 @@ actual fun PlatformPlayerSurface(
                 bridge.setPlaybackSpeed(speed)
             }
 
+            override fun setOutputVolumeMultiplier(multiplier: Float) {
+                bridge.setOutputVolumeMultiplier(multiplier.coerceIn(0f, 2f))
+            }
+
             override fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String) {
                 bridge.configureMusicAudioEffects(skipSilence, equalizerPreset)
             }

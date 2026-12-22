@@ -346,8 +346,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   hide/reorder controls, feed filters, region, auto captions, and a preferred video height. When a
   height is selected, iOS uses a matching progressive MP4 if available and falls back to its normal
   resolver otherwise. The default NuTube tab order follows Android's Home, Subscriptions, History,
-  Playlists and category feeds, with Search retained as an iOS page. Codec preference and
-  compatibility mode do not map to controls exposed by the iOS resolver/player bridge.
+  Playlists and category feeds, with Search retained as an iOS page. A profile-scoped compatibility
+  setting now prefers H.264 and requests video up to 1080p; when YouTube exposes no matching lower
+  stream, the resolver can still fall back to an available format. Android's device-specific codec
+  and hardware-decoder profile selectors have no equivalent in the iOS resolver/player bridge.
 - Music audio-quality, skip-silence, fade, and EQ choices are stored per app profile. iOS resolves
   YouTube audio at the selected bitrate cap and applies its effects in MPV; the software EQ curve is
   an iOS adaptation rather than the Android device equalizer. Device output-rate and bit-perfect
@@ -373,10 +375,16 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - The Subscriptions request uses the pinned Android TV browse context and `FEsubscriptions` query,
   including the selected profile's bearer token, data-sync identity, and page id. Parsing prefers
   the TV secondary-navigation tabs used by Android's `BrowseResultTV.getTabs()`, with standard
-  browse tabs as a compatibility fallback. It identifies channel tabs by thumbnail and browse ID,
-  reads the selected tab's nested TV `sectionListRenderer` used by the upstream TV-list helper, and
-  falls back to scanning that selected tab for video renderers. It also displays the upstream “Most relevant”
-  shelf, Shorts shelf, and channel row separately from the newest-first video list.
+  browse tabs as a compatibility fallback. The newest-first list follows the pinned engine's item
+  source order (root grid, right-column playlist, selected `FEsubscriptions` tab, then root shelf),
+  parses TV and regular feed renderer variants, and follows up to ten continuation pages while the
+  combined list has at most 60 videos, as `BrowseService2.continueIfNeededTV()` does. Repeated
+  cursors stop cleanly and a continuation failure preserves loaded videos while showing an error.
+  It identifies channel tabs by thumbnail and browse ID, reads the selected tab's nested TV
+  `sectionListRenderer` used by the upstream TV-list helper, and falls back to scanning that selected
+  tab for video renderers. It displays the upstream “Most relevant” shelf, Shorts shelf, and channel
+  row separately from the newest-first video list. Initial loading has a bounded timeout; empty and
+  partially-loaded account feeds now explain whether videos, channels, or a continuation failed.
   Channel uploads use the same TV Videos-tab params as the upstream browse helper, then try the
   returned Videos endpoint and the `VL`-prefixed stable uploads playlist. When the direct channel
   page is an empty shell, the iOS channel view reuses matching videos already parsed from the
@@ -444,11 +452,13 @@ software; its fixed five-band EQ is an adaptation of Android's device-dependent 
 Music downloads retain the chosen bitrate cap during URL refresh. These playback controls still need
 runtime verification on iOS.
 
-The latest device-code sign-in and Subscriptions feed work is statically reviewed, but no
-authenticated iOS runtime session has confirmed that YouTube returns the expected channel rows.
-Debug runs `50932015136`, `50934569578`, `50937098620`, `50939665786`, `50942121288`,
-`50944611763`, `50947071149`, `50949506263`, and `50951925719` ended in the GitHub runner queue
-without executing checkout or build steps. Run `50956949495` also ended cancelled with zero runner
-steps, so it produced no artifact. The current candidate was pushed to the authorized integration
-ref after that cancellation. The next run must confirm the actual checkout SHA and a successful
-artifact for that exact candidate; a build alone will not establish signed-in feed behavior.
+The device-code sign-in and Subscriptions feed work is statically reviewed, but no authenticated iOS
+runtime session has confirmed that YouTube returns the expected video rows. Earlier Debug runs
+`50932015136`, `50934569578`, `50937098620`, `50939665786`, `50942121288`, `50944611763`,
+`50947071149`, `50949506263`, and `50951925719` ended in the runner queue without executing build
+steps; `50956949495` and `50979664509` ended before checkout. Run `50981997516` was picked up and
+checked out the integration input, but Kotlin/Native compilation failed before IPA packaging. The
+current source fixes its reported duplicate declarations, stale route fallback, unsupported sealed
+case, missing Settings callback, and Kotlin/Native collection calls. Build 230 is the next candidate;
+its exact checkout and artifact still need confirmation. A successful build alone will not establish
+signed-in feed behavior.

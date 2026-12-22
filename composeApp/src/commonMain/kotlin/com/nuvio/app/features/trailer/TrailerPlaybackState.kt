@@ -15,7 +15,7 @@ internal class TrailerPlaybackState {
         private set
     var error by mutableStateOf<String?>(null)
     var scrubPositionMs by mutableStateOf<Long?>(null)
-    var controller: PlayerEngineController? = null
+    var controller by mutableStateOf<PlayerEngineController?>(null)
     var presentationId by mutableIntStateOf(0)
         private set
 

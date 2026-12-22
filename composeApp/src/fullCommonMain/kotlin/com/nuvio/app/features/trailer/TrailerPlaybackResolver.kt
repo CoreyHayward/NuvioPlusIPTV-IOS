@@ -6,9 +6,16 @@ actual object TrailerPlaybackResolver {
     actual suspend fun resolveFromYouTubeUrl(
         youtubeUrl: String,
         maxAudioBitrateKbps: Int?,
+        preferredVideoHeight: Int?,
+        preferredVideoCodec: String?,
     ): TrailerPlaybackSource? {
         if (youtubeUrl.isBlank()) return null
-        return extractor.extractPlaybackSource(youtubeUrl, maxAudioBitrateKbps)
+        return extractor.extractPlaybackSource(
+            youtubeUrl,
+            maxAudioBitrateKbps,
+            preferredVideoHeight,
+            preferredVideoCodec,
+        )
     }
 
     actual suspend fun resolveSingleUrlFromYouTubeUrl(youtubeUrl: String): String? {

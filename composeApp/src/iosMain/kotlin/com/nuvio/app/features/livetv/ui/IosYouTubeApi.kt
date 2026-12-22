@@ -103,6 +103,7 @@ internal data class IosYouTubeSubscriptions(
     val continuation: String?,
     val relevant: List<IosVideoClip> = emptyList(),
     val relevantTitle: String? = null,
+    val feedError: String? = null,
 )
 internal enum class IosYouTubeSearchFilter(
     val label: org.jetbrains.compose.resources.StringResource,
@@ -123,6 +124,12 @@ internal data class IosYouTubeComment(
     val repliesContinuation: String?,
 )
 internal data class IosYouTubeCommentPage(val comments: List<IosYouTubeComment>, val continuation: String?)
+internal data class IosYouTubeLiveChatMessage(val id: String, val author: String, val message: String)
+internal data class IosYouTubeLiveChatPage(
+    val messages: List<IosYouTubeLiveChatMessage>,
+    val continuation: String?,
+    val timeoutMs: Long = 5_000L,
+)
 
 private data class IosYouTubeHistoryTracking(
     val eventId: String,
@@ -557,18 +564,48 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                         continuation = continuation(root),
                     )
                 }
-                if (parsed.videos.isNotEmpty() || parsed.shorts.isNotEmpty() || parsed.relevant.isNotEmpty()) return parsed
+                // Android's BrowseService2.continueIfNeededTV eagerly follows up to ten
+                // continuations while its first subscriptions page has 60 or fewer items.
+                // The first TV response often carries channel tabs and shelves but leaves the
+                // newest-video grid behind a continuation, so mirror that initial fill here.
+                val combinedVideos = parsed.videos.toMutableList()
+                val seenContinuations = mutableSetOf<String>()
+                var continuationToken = parsed.continuation
+                var continuationFailure: Exception? = null
+                var continuationPages = 0
+                while (continuationPages < 10) {
+                    val token = continuationToken?.takeIf(String::isNotBlank) ?: break
+                    if (combinedVideos.size > 60 || !seenContinuations.add(token)) break
+                    continuationPages++
+                    try {
+                        val next = continuationPage(token, requireSignIn = true)
+                        combinedVideos += next.videos
+                        continuationToken = next.continuation?.takeIf { it !in seenContinuations }
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        continuationFailure = failure
+                        continuationToken = null
+                    }
+                    if (continuationFailure != null) break
+                }
+                val filled = parsed.copy(
+                    videos = combinedVideos.distinctBy { it.id },
+                    continuation = continuationToken,
+                    feedError = continuationFailure?.message?.takeIf(String::isNotBlank),
+                )
+                if (filled.videos.isNotEmpty() || filled.shorts.isNotEmpty() || filled.relevant.isNotEmpty()) return filled
 
                 // The TV renderer parser deliberately keeps the selected All tab and its shelves
                 // separate. If YouTube moves its videos into another nested renderer, retain the
                 // channel data and use the same recursive renderer walk as the ordinary feed.
                 val nonLatestIds = (parsed.shorts + parsed.relevant).mapTo(mutableSetOf()) { it.id }
                 val fallbackVideos = parseVideos(root).filterNot { it.id in nonLatestIds }
-                if (fallbackVideos.isNotEmpty()) return parsed.copy(
+                if (fallbackVideos.isNotEmpty()) return filled.copy(
                     videos = fallbackVideos,
-                    continuation = parsed.continuation ?: continuation(root),
+                    continuation = continuationToken ?: continuation(root),
                 )
-                lastEmpty = parsed
+                lastEmpty = filled
                 if (attempt < 2) kotlinx.coroutines.delay(300L * (attempt + 1))
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
@@ -619,6 +656,77 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         }
         val root = request("next", body, requireSignIn = false)
         return IosYouTubeCommentPage(parseComments(root), continuation(root))
+    }
+
+    /** Loads the TV watch-page chat key, then polls the same InnerTube continuation Android uses. */
+    suspend fun liveChatPage(videoId: String, token: String? = null): IosYouTubeLiveChatPage {
+        require(Regex("^[A-Za-z0-9_-]{11}$").matches(videoId)) { "This video has no live chat." }
+        val root = if (token.isNullOrBlank()) {
+            request("next", buildJsonObject { put("videoId", videoId) }, requireSignIn = false)
+        } else {
+            request("live_chat/get_live_chat", buildJsonObject {
+                put("continuation", token)
+                putJsonObject("webClientInfo") { put("isDocumentHidden", false) }
+            }, requireSignIn = false)
+        }
+        val chat = if (token.isNullOrBlank()) {
+            findLiveChatRenderer(root)
+        } else {
+            (root as? JsonObject)?.obj("continuationContents")?.obj("liveChatContinuation")
+                ?: findObject(root, "liveChatContinuation")
+        } ?: return IosYouTubeLiveChatPage(emptyList(), null)
+        if (token.isNullOrBlank()) {
+            return IosYouTubeLiveChatPage(emptyList(), chatContinuation(chat), timeoutMs = 2_000L)
+        }
+        val messages = (chat["actions"] as? JsonArray).orEmpty().mapNotNull { actionElement ->
+            val action = actionElement as? JsonObject ?: return@mapNotNull null
+            val item = action.obj("addChatItemAction")?.obj("item") ?: return@mapNotNull null
+            val renderer = sequenceOf(
+                "liveChatTextMessageRenderer",
+                "liveChatPaidMessageRenderer",
+                "liveChatPaidStickerRenderer",
+                "liveChatMembershipItemRenderer",
+            ).firstNotNullOfOrNull { item[it] as? JsonObject } ?: return@mapNotNull null
+            val id = renderer.string("id").takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val author = renderer["authorName"]?.readText().orEmpty().ifBlank { "YouTube user" }
+            val message = renderer["message"]?.readText().orEmpty()
+                .ifBlank { renderer["purchaseAmountText"]?.readText().orEmpty() }
+            message.takeIf(String::isNotBlank)?.let { IosYouTubeLiveChatMessage(id, author, it) }
+        }
+        return IosYouTubeLiveChatPage(
+            messages = messages,
+            continuation = chatContinuation(chat),
+            timeoutMs = chatTimeoutMs(chat),
+        )
+    }
+
+    private fun chatContinuation(value: JsonObject): String? =
+        (value["continuations"] as? JsonArray).orEmpty().firstNotNullOfOrNull { element ->
+            val row = element as? JsonObject ?: return@firstNotNullOfOrNull null
+            sequenceOf("timedContinuationData", "invalidationContinuationData", "reloadContinuationData")
+                .firstNotNullOfOrNull { row.obj(it)?.string("continuation")?.takeIf(String::isNotBlank) }
+        }
+
+    private fun chatTimeoutMs(value: JsonObject): Long =
+        (value["continuations"] as? JsonArray).orEmpty().firstNotNullOfOrNull { element ->
+            val row = element as? JsonObject ?: return@firstNotNullOfOrNull null
+            sequenceOf("timedContinuationData", "invalidationContinuationData")
+                .firstNotNullOfOrNull { row.obj(it)?.string("timeoutMs")?.toLongOrNull() }
+        }?.coerceIn(1_000L, 30_000L) ?: 5_000L
+
+    private fun findLiveChatRenderer(root: JsonElement): JsonObject? =
+        (root as? JsonObject)?.obj("contents")?.obj("twoColumnWatchNextResults")
+            ?.obj("conversationBar")?.obj("liveChatRenderer")
+            ?: findObject(root, "liveChatRenderer")
+
+    private fun findObject(root: JsonElement, key: String, depth: Int = 0): JsonObject? {
+        if (depth > 40) return null
+        return when (root) {
+            is JsonArray -> root.firstNotNullOfOrNull { findObject(it, key, depth + 1) }
+            is JsonObject -> (root[key] as? JsonObject)
+                ?: root.values.firstNotNullOfOrNull { findObject(it, key, depth + 1) }
+            else -> null
+        }
     }
 
     suspend fun setVideoRating(videoId: String, rating: String) {
@@ -1036,22 +1144,25 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         // Prefer the selected FEsubscriptions tab. Some TV responses include an empty root grid
         // for the channel navigation alongside the real feed under the selected tab; choosing the
         // first non-null container makes that empty grid look like a successful empty feed.
+        // Mirror BrowseResultTV.getItems() from the pinned Android engine: root grid, right-column
+        // playlist, the selected FEsubscriptions tab's list/grid, then the first root shelf. Keep
+        // additional renderer variants after those exact choices for newer or older YouTube shapes.
         val feedCandidates = listOfNotNull(
-            selectedTvSectionItems,
-            selectedTvListItems,
-            rootTvSectionItems,
-            rootTvListItems,
-            selectedContent?.obj("sectionListRenderer")?.get("contents"),
-            selectedContent?.obj("richGridRenderer")?.get("contents"),
-            selectedTvContent?.obj("richGridRenderer")?.get("contents"),
-            selectedTvContent?.obj("gridRenderer")?.get("items"),
-            selectedTvContent?.obj("sectionListRenderer")?.get("contents"),
-            selectedTvContent?.obj("twoColumnRenderer")?.obj("rightColumn")
-                ?.obj("playlistVideoListRenderer")?.get("contents"),
-            selectedContent?.obj("gridRenderer")?.get("items"),
             rootGridItems,
             rootPlaylistItems,
+            selectedContent?.obj("sectionListRenderer")?.get("contents"),
+            selectedContent?.obj("richGridRenderer")?.get("contents"),
+            selectedTvContent?.obj("gridRenderer")?.get("items"),
+            selectedTvSectionItems,
+            selectedTvListItems,
+            selectedContent?.obj("tvListRenderer")?.get("contents"),
+            selectedTvContent?.obj("richGridRenderer")?.get("contents"),
+            selectedTvContent?.obj("twoColumnRenderer")?.obj("rightColumn")
+                ?.obj("playlistVideoListRenderer")?.get("contents"),
             rootShelfItems,
+            rootTvSectionItems,
+            rootTvListItems,
+            selectedContent?.obj("gridRenderer")?.get("items"),
             rootSectionItems,
         )
         val feedItems = feedCandidates.firstOrNull { candidate -> parseVideos(candidate).isNotEmpty() }
@@ -1114,7 +1225,19 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                 else -> false
             }
         }
-        check(!hasUnparsedFeedEntries || allVideos.isNotEmpty() || shorts.isNotEmpty()) {
+        val subscriptionContinuation = listOfNotNull(
+            selectedContent?.obj("sectionListRenderer"),
+            selectedContent?.obj("richGridRenderer"),
+            selectedTvContent?.obj("gridRenderer"),
+            selectedTvContent?.obj("sectionListRenderer"),
+            selectedTvContent?.obj("tvGridRenderer"),
+            selectedTvContent?.obj("tvListRenderer"),
+            rootContent?.obj("twoColumnRenderer")?.obj("rightColumn")?.obj("playlistVideoListRenderer"),
+            rootContent?.obj("sectionListRenderer"),
+            rootShelfItems,
+            rootContent?.obj("gridRenderer"),
+        ).firstNotNullOfOrNull(::continuationFromContainer)
+        check(!hasUnparsedFeedEntries || allVideos.isNotEmpty() || shorts.isNotEmpty() || subscriptionContinuation != null) {
             "YouTube returned subscription entries in a format this iOS version could not display. Refresh the page or try again later."
         }
 
@@ -1152,7 +1275,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
             shorts = shorts,
             topChannels = top,
             channels = channels,
-            continuation = continuation(feedRoot) ?: continuation(root),
+            continuation = subscriptionContinuation ?: continuation(feedRoot) ?: continuation(root),
             relevant = relevant,
             relevantTitle = relevantShelf?.title?.takeIf(String::isNotBlank),
         )
@@ -1371,18 +1494,27 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         return find(this, 0)
     }
 
-    private fun continuation(root: JsonElement): String? {
+    private fun continuation(root: JsonElement): String? = continuationFromContainer(root)
+
+    /** Reads all continuation shapes used by YouTube browse grids, sections, shelves, and tabs. */
+    private fun continuationFromContainer(root: JsonElement?): String? {
+        if (root == null) return null
         fun find(value: JsonElement, depth: Int): String? {
             if (depth > 32) return null
             return when (value) {
                 is JsonArray -> value.firstNotNullOfOrNull { find(it, depth + 1) }
                 is JsonObject -> {
                     val renderer = value["continuationItemRenderer"] as? JsonObject
-                    if (renderer != null) {
-                        val endpoint = renderer["continuationEndpoint"] as? JsonObject
-                        val command = endpoint?.get("continuationCommand") as? JsonObject
-                        (command?.get("token") as? JsonPrimitive)?.content?.takeIf(String::isNotBlank)
-                    } else value.values.firstNotNullOfOrNull { find(it, depth + 1) }
+                    val direct = sequenceOf(
+                        renderer?.obj("continuationEndpoint")?.obj("continuationCommand")?.string("token"),
+                        value.obj("continuationEndpoint")?.obj("continuationCommand")?.string("token"),
+                        value.obj("continuationCommand")?.string("token"),
+                        value.obj("nextContinuationData")?.string("continuation"),
+                        value.obj("reloadContinuationData")?.string("continuation"),
+                        value.obj("timedContinuationData")?.string("continuation"),
+                        value.string("continuation"),
+                    ).firstOrNull { !it.isNullOrBlank() }
+                    direct ?: value.values.firstNotNullOfOrNull { find(it, depth + 1) }
                 }
                 else -> null
             }

@@ -255,12 +255,15 @@ internal object IosMusicCurator {
         val artists = weights.entries.sortedByDescending { it.value }.map { it.key }
         val linkedArtistIds = linkedMapOf<String, String>()
         own.forEach { track ->
-            track.artistBrowseId?.takeIf(String::isNotBlank)?.let { linkedArtistIds.putIfAbsent(artistKey(track), it) }
+            track.artistBrowseId?.takeIf(String::isNotBlank)?.let { browseId ->
+                val key = artistKey(track)
+                if (key !in linkedArtistIds) linkedArtistIds[key] = browseId
+            }
         }
         val artistLinks = artists.take(6).joinToString("|") { key -> "$key:${linkedArtistIds[key].orEmpty()}" }
         val seeds = (recents.filter { usable(it) } + favorites.filter { usable(it) } + own)
             .sortedByDescending { stats[it.id]?.let { row -> row.first * decay(row.second) } ?: 0.0 }
-            .distinctBy(::artistKey).take(12)
+            .distinctBy { artistKey(it) }.take(12)
         return "${scope ?: "local"}|${artists.take(6).joinToString("|")}|$artistLinks|${seeds.take(4).joinToString("|") { it.id }}|${favorites.size}|${playlists.values.sumOf { it.size }}"
     }
 
@@ -306,8 +309,10 @@ internal object IosMusicCurator {
             val key = artistKey(track)
             if (key.isBlank()) return
             weight[key] = (weight[key] ?: 0.0) + value
-            names.putIfAbsent(key, mainArtist(track))
-            track.artistBrowseId?.takeIf(String::isNotBlank)?.let { browseIds.putIfAbsent(key, it) }
+            if (key !in names) names[key] = mainArtist(track)
+            track.artistBrowseId?.takeIf(String::isNotBlank)?.let { browseId ->
+                if (key !in browseIds) browseIds[key] = browseId
+            }
         }
         stats.forEach { (id, row) -> ownById[id]?.let { addTaste(it, 3.0 * row.first.coerceAtLeast(0) * decay(row.second)) } }
         favorites.forEachIndexed { index, track -> if (usable(track)) addTaste(track, if (index < 60) 1.6 else 0.8) }
@@ -354,12 +359,12 @@ internal object IosMusicCurator {
         val weekRandom = Random((weekSeed * 31L + artists.take(3).hashCode()).toInt())
         val quickSeeds = (recents.filter { usable(it) } + favorites.filter { usable(it) } + own)
             .sortedByDescending { stats[it.id]?.let { row -> row.first * decay(row.second) } ?: 0.0 }
-            .distinctBy(artistKey).take(12).take(3)
+            .distinctBy { artistKey(it) }.take(12).take(3)
         val anchorSeeds = anchors.mapNotNull { artist -> own.firstOrNull { artistKey(it) == artist.key } }
-        val recentSeeds = recents.filter { usable(it) }.distinctBy(artistKey)
+        val recentSeeds = recents.filter { usable(it) }.distinctBy { artistKey(it) }
             .filter { recent -> quickSeeds.none { it.id == recent.id } }.take(2)
         val edgeSeeds = favorites.filter { (weight[artistKey(it)] ?: 0.0) < 3.0 && usable(it) }
-            .shuffled(weekRandom).distinctBy(artistKey).take(2)
+            .shuffled(weekRandom).distinctBy { artistKey(it) }.take(2)
         val radioSeeds = (quickSeeds + anchorSeeds + recentSeeds + edgeSeeds).distinctBy { it.id }
         val radios = if (youtube == null) emptyMap() else coroutineScope {
             radioSeeds.map { seed -> async {
@@ -411,7 +416,7 @@ internal object IosMusicCurator {
         used += onRepeat.map { it.id }
         val forgotten = favorites.drop(30).filter { usable(it) }
             .filter { (stats[it.id]?.second ?: 0L) < now - 45 * DAY_MS && it.id !in used }
-            .shuffled(weekRandom).distinctBy(artistKey).take(20)
+            .shuffled(weekRandom).distinctBy { artistKey(it) }.take(20)
         used += forgotten.map { it.id }
         val because = recentSeeds.mapNotNull { seed ->
             val songs = pick(radioFor(seed).filterNot { it.isVideo }, 12, 2) { it.id in heard || it.id in likedIds }

@@ -185,14 +185,12 @@ internal fun DownloadsHomeRow(title: String, sectionPadding: Dp, modifier: Modif
     ) { entry ->
         val item: DownloadItem = when (entry) {
             is DownloadedEntry.Movie -> entry.item
-            is DownloadedEntry.Music -> entry.item
             is DownloadedEntry.Show -> entry.episodes.first()
         }
         val poster = remember(item.parentMetaId, pattern) { item.customPosterUrl(pattern) } ?: item.posterArtwork()
         val open: () -> Unit = when (entry) {
             // A movie plays; a show opens its episodes on Downloads.
             is DownloadedEntry.Movie -> { { HomeLiveRowActions.openDownload?.invoke(entry.item) } }
-            is DownloadedEntry.Music -> { { HomeLiveRowActions.openDownload?.invoke(entry.item) } }
             is DownloadedEntry.Show -> { { HomeLiveRowActions.openDownloadShow?.invoke(item.parentMetaId, item.title) } }
         }
         NuvioPosterCard(

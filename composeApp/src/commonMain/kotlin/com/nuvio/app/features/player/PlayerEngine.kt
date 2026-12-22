@@ -16,6 +16,8 @@ interface PlayerEngineController {
     fun seekBy(offsetMs: Long)
     fun retry()
     fun setPlaybackSpeed(speed: Float)
+    /** Multiplies the active stream's normal output level. */
+    fun setOutputVolumeMultiplier(multiplier: Float) {}
     /** Music-only audio processing. Other playback surfaces leave the default no-op in place. */
     fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String) {}
     /** Multiplies the player's normal output level for a Music fade transition. */

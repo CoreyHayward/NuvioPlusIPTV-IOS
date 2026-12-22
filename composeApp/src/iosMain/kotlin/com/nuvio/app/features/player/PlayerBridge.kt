@@ -48,6 +48,7 @@ interface NuvioPlayerBridge {
     )
     fun configureAudioOutput(audioOutput: String)
     fun setPlaybackSpeed(speed: Float)
+    fun setOutputVolumeMultiplier(multiplier: Float)
     fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String)
     fun setMusicFadeVolume(multiplier: Float)
     fun setMuted(muted: Boolean)

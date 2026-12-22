@@ -11,6 +11,8 @@ expect object TrailerPlaybackResolver {
     suspend fun resolveFromYouTubeUrl(
         youtubeUrl: String,
         maxAudioBitrateKbps: Int? = null,
+        preferredVideoHeight: Int? = null,
+        preferredVideoCodec: String? = null,
     ): TrailerPlaybackSource?
 
     /** One URL with video and audio together, for playing a YouTube video as a stream. */
