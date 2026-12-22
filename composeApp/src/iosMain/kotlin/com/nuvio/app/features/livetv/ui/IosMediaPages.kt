@@ -288,6 +288,7 @@ internal data class IosMusicTrack(
     val sourceName: String? = null,
     val fileExtension: String? = null,
     val isVideo: Boolean = false,
+    val artistBrowseId: String? = null,
 )
 
 private fun iosMusicDriveFiles(profile: Int): List<IosMusicDriveFile> {
@@ -581,6 +582,8 @@ internal object IosMediaStorage {
                 thumbnailUrl = row.getOrNull(6).stringOrNull().orEmpty(),
                 sourceName = row.getOrNull(7).stringOrNull()?.takeIf(String::isNotBlank),
                 fileExtension = row.getOrNull(8).stringOrNull()?.takeIf(String::isNotBlank),
+                isVideo = (row.getOrNull(9) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
+                artistBrowseId = row.getOrNull(10).stringOrNull()?.takeIf(String::isNotBlank),
             )
         }.distinctBy { it.id }
     }
@@ -636,7 +639,7 @@ internal object IosMediaStorage {
                         JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
                         JsonPrimitive(track.artist), JsonPrimitive(track.albumName.orEmpty()), JsonPrimitive(track.duration),
                         JsonPrimitive(track.thumbnailUrl), JsonPrimitive(track.sourceName.orEmpty()), JsonPrimitive(track.fileExtension.orEmpty()),
-                        JsonPrimitive(track.isVideo),
+                        JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()),
                     )))
                 }
             })
@@ -713,6 +716,7 @@ internal object IosMediaStorage {
                     sourceName = row.getOrNull(7).stringOrNull()?.takeIf(String::isNotBlank),
                     fileExtension = row.getOrNull(8).stringOrNull()?.takeIf(String::isNotBlank),
                     isVideo = (row.getOrNull(9) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
+                    artistBrowseId = row.getOrNull(10).stringOrNull()?.takeIf(String::isNotBlank),
                 )
             }
             name to tracks
@@ -727,7 +731,7 @@ internal object IosMediaStorage {
                         JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
                         JsonPrimitive(track.artist), JsonPrimitive(track.albumName.orEmpty()), JsonPrimitive(track.duration),
                         JsonPrimitive(track.thumbnailUrl), JsonPrimitive(track.sourceName.orEmpty()), JsonPrimitive(track.fileExtension.orEmpty()),
-                        JsonPrimitive(track.isVideo),
+                        JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()),
                     ))
                 }))
             }
@@ -855,7 +859,7 @@ internal object IosMediaStorage {
                     JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
                     JsonPrimitive(track.artist), JsonPrimitive(track.albumName.orEmpty()), JsonPrimitive(track.duration),
                     JsonPrimitive(track.thumbnailUrl), JsonPrimitive(track.sourceName.orEmpty()), JsonPrimitive(track.fileExtension.orEmpty()),
-                    JsonPrimitive(track.isVideo),
+                    JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()),
                 )))
             }
         }
@@ -878,6 +882,7 @@ internal object IosMediaStorage {
                 sourceName = row.getOrNull(7).stringOrNull()?.takeIf(String::isNotBlank),
                 fileExtension = row.getOrNull(8).stringOrNull()?.takeIf(String::isNotBlank),
                 isVideo = (row.getOrNull(9) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
+                artistBrowseId = row.getOrNull(10).stringOrNull()?.takeIf(String::isNotBlank),
             )
         }.let { if (preserveDuplicates) it else it.distinctBy { track -> track.id } }
     }

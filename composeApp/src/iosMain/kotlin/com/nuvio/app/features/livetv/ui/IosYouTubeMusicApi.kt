@@ -576,6 +576,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                 title = title.ifBlank { "YouTube Music track" },
                                 uri = "youtube:" + videoId,
                                 artist = artist.ifBlank { "YouTube Music" },
+                                artistBrowseId = columns.getOrNull(1)?.get("text")?.let(::linkedArtistBrowseId),
                                 albumName = album.takeIf(String::isNotBlank),
                                 duration = duration,
                                 thumbnailUrl = findThumbnailUrl(renderer).orEmpty(),
@@ -600,6 +601,8 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                     title = title.ifBlank { "YouTube Music track" },
                                     uri = "youtube:$videoId",
                                     artist = artist,
+                                    artistBrowseId = linkedArtistBrowseId(panel["longBylineText"])
+                                        ?: linkedArtistBrowseId(panel["shortBylineText"]),
                                     duration = displayText(panel["lengthText"]),
                                     thumbnailUrl = findThumbnailUrl(panel).orEmpty(),
                                     sourceName = "YouTube Music",
@@ -799,6 +802,18 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         val runs = obj["runs"] as? JsonArray ?: return ""
         return runs.mapNotNull { (it as? JsonObject)?.get("text") as? JsonPrimitive }
             .joinToString("") { it.content }
+    }
+
+    private fun linkedArtistBrowseId(value: JsonElement?): String? {
+        val runs = ((value as? JsonObject)?.get("runs") as? JsonArray).orEmpty()
+        return runs.firstNotNullOfOrNull { element ->
+            val run = element as? JsonObject ?: return@firstNotNullOfOrNull null
+            val endpoint = run.obj("navigationEndpoint")?.obj("browseEndpoint") ?: return@firstNotNullOfOrNull null
+            val browseId = endpoint.string("browseId").takeIf(String::isNotBlank) ?: return@firstNotNullOfOrNull null
+            val pageType = endpoint.obj("browseEndpointContextSupportedConfigs")
+                ?.obj("browseEndpointContextMusicConfig")?.string("pageType").orEmpty()
+            browseId.takeIf { "ARTIST" in pageType || it.startsWith("UC") }
+        }
     }
 
     private fun JsonObject.string(key: String): String =

@@ -73,7 +73,7 @@ internal object IosMusicCurator {
     private val radioGate = Semaphore(4)
     private val artistPageGate = Semaphore(3)
 
-    private data class ArtistTaste(val key: String, val name: String, val weight: Double)
+    private data class ArtistTaste(val key: String, val name: String, val weight: Double, val browseId: String?)
 
     private fun mainArtist(track: IosMusicTrack): String = track.artist
         .split(Regex("(?i)\\s*(?:,|&| feat\\.? | ft\\.? | x )\\s*"))
@@ -122,6 +122,7 @@ internal object IosMusicCurator {
             sourceName = row.string("sourceName").takeIf(String::isNotBlank),
             fileExtension = row.string("fileExtension").takeIf(String::isNotBlank),
             isVideo = row.string("isVideo").toBooleanStrictOrNull() ?: false,
+            artistBrowseId = row.string("artistBrowseId").takeIf(String::isNotBlank),
         )
     }
 
@@ -147,6 +148,7 @@ internal object IosMusicCurator {
             put("starred", track.starred?.toString().orEmpty()); put("playlistEntryId", track.playlistEntryId.orEmpty())
             put("thumbnailUrl", track.thumbnailUrl); put("sourceName", track.sourceName.orEmpty())
             put("fileExtension", track.fileExtension.orEmpty()); put("isVideo", track.isVideo)
+            put("artistBrowseId", track.artistBrowseId.orEmpty())
         }) }
     }
 
@@ -249,10 +251,15 @@ internal object IosMusicCurator {
         playlists.values.flatten().filter { usable(it) }.forEach { add(it, 0.5) }
         recents.take(20).filter { usable(it) }.forEach { add(it, 1.0) }
         val artists = weights.entries.sortedByDescending { it.value }.map { it.key }
+        val linkedArtistIds = linkedMapOf<String, String>()
+        own.forEach { track ->
+            track.artistBrowseId?.takeIf(String::isNotBlank)?.let { linkedArtistIds.putIfAbsent(artistKey(track), it) }
+        }
+        val artistLinks = artists.take(6).joinToString("|") { key -> "$key:${linkedArtistIds[key].orEmpty()}" }
         val seeds = (recents.filter { usable(it) } + favorites.filter { usable(it) } + own)
             .sortedByDescending { stats[it.id]?.let { row -> row.first * decay(row.second) } ?: 0.0 }
             .distinctBy(::artistKey).take(12)
-        return "${scope ?: "local"}|${artists.take(6).joinToString("|")}|${seeds.take(4).joinToString("|") { it.id }}|${favorites.size}|${playlists.values.sumOf { it.size }}"
+        return "${scope ?: "local"}|${artists.take(6).joinToString("|")}|$artistLinks|${seeds.take(4).joinToString("|") { it.id }}|${favorites.size}|${playlists.values.sumOf { it.size }}"
     }
 
     suspend fun build(
@@ -292,18 +299,20 @@ internal object IosMusicCurator {
         val ownById = own.associateBy { it.id }
         val weight = HashMap<String, Double>()
         val names = HashMap<String, String>()
+        val browseIds = HashMap<String, String>()
         fun addTaste(track: IosMusicTrack, value: Double) {
             val key = artistKey(track)
             if (key.isBlank()) return
             weight[key] = (weight[key] ?: 0.0) + value
             names.putIfAbsent(key, mainArtist(track))
+            track.artistBrowseId?.takeIf(String::isNotBlank)?.let { browseIds.putIfAbsent(key, it) }
         }
         stats.forEach { (id, row) -> ownById[id]?.let { addTaste(it, 3.0 * row.first.coerceAtLeast(0) * decay(row.second)) } }
         favorites.forEachIndexed { index, track -> if (usable(track)) addTaste(track, if (index < 60) 1.6 else 0.8) }
         playlists.values.flatten().filter { usable(it) }.forEach { addTaste(it, 0.5) }
         recents.take(20).filter { usable(it) }.forEach { addTaste(it, 1.0) }
         val artists = weight.entries.sortedByDescending { it.value }
-            .map { ArtistTaste(it.key, names[it.key] ?: it.key, it.value) }
+            .map { ArtistTaste(it.key, names[it.key] ?: it.key, it.value, browseIds[it.key]) }
         if (artists.isEmpty()) return IosMusicCuration(builtAtMs = now, fingerprint = tasteFingerprint)
         val likedIds = favorites.filter { usable(it) }.mapTo(mutableSetOf()) { it.id }
         val heard = stats.filterValues { it.first > 0 }.keys + recents.map { it.id }
@@ -423,10 +432,13 @@ internal object IosMusicCurator {
             artists.take(6).map { artist -> async {
                 artistPageGate.withPermit {
                     try {
-                        val results = youtube.searchResults(artist.name, "Artists").browseItems
-                        val matched = results.firstOrNull { it.kind == "artist" && normalize(it.title) == artist.key }
-                            ?: return@withPermit emptyList<IosYouTubeMusicShelf>()
-                        youtube.moodGenreShelves(matched.browseId ?: matched.id, matched.params)
+                        val browseId = artist.browseId ?: run {
+                            val results = youtube.searchResults(artist.name, "Artists").browseItems
+                            val matched = results.firstOrNull { it.kind == "artist" && normalize(it.title) == artist.key }
+                                ?: return@withPermit emptyList<IosYouTubeMusicShelf>()
+                            matched.browseId ?: matched.id
+                        }
+                        youtube.moodGenreShelves(browseId, null)
                     } catch (cancelled: kotlinx.coroutines.CancellationException) {
                         throw cancelled
                     } catch (_: Exception) {

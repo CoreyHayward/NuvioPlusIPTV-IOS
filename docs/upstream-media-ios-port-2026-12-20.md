@@ -314,8 +314,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   Curation uses the local play counts, favorites, recent tracks, playlists, YTM radio results, and
   artist pages to build Daily Mixes, On repeat, Rediscover, Discover Weekly, Release Radar, and Fans
   also like. Daily/weekly picks use a taste fingerprint; cached recommendations are restored on
-  launch and rebuilt when local taste changes or the six-hour cache expires. Radio results retain
-  YouTube's audio/video marker so Music Videos is a separate Home row. Discover is an iOS Music
+  launch and rebuilt when local taste changes or the six-hour cache expires. YouTube Music track
+  bylines retain linked artist browse IDs in profile libraries and curation caches; artist pages use
+  those IDs directly and fall back to a title-matched search for older or unlinked rows. Radio
+  results retain YouTube's audio/video marker so Music Videos is a separate Home row. Discover is an iOS Music
   Library folder containing Discover Weekly, Release Radar, and Fans also like; Android presents
   it as a dedicated Music tab. Home also reads the independent New Releases/Explore supplements
   and can request further Home continuation pages. Music Explore exposes Android's Mood & Genres
@@ -386,9 +388,17 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 ## Current upstream dev alignment (2026-12-22)
 
 The upstream Mobile `dev` tip was refreshed to `7734d10bc52fe043c983210bf903f9fcec69ba16`, 276
-commits beyond the shared `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` sync snapshot. Its
-`mobile-media/src/main` tree has no changes since the prior media audit at `9984c8b772078abc2ca633cc0ae1ece5ff7797dc`;
-the NuTube and Music behavior described above remains the current upstream media port.
+commits beyond the shared `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` sync snapshot. The candidate
+contains this tip as an ancestor. Upstream `mobile-media` (including its engine) has no changes since
+the prior media audit at `9984c8b772078abc2ca633cc0ae1ece5ff7797dc`; the NuTube and Music behavior
+described above remains the current upstream media port.
+
+For the wider current-dev audit, 229 of the 255 changed common-source/resource paths since `9984c8b`
+match the candidate byte-for-byte. The remaining 24 paths are iOS adaptations in root navigation,
+localized resource additions, asynchronous Home catalog loading and playback scheduling, the Infuse
+deep link, Simkl redirect, stream resolution, and sideload updater presentation. All upstream keys
+from the changed localization files are present in the candidate. The two removed common files are
+also absent from the candidate. No current upstream common-source file is missing from the candidate.
 
 The iOS candidate now includes the current upstream shared application changes, with the existing
 iOS implementation retained where the platform needs a different host:
@@ -423,8 +433,8 @@ The current candidate also ports Android Music Home's distinct Because, New rele
 Videos rows. Radio results preserve the audio/video marker, the rows have profile-scoped visibility
 and order controls, and recommendations restore from a profile-scoped JSON cache keyed to a taste
 fingerprint. The iOS curator follows Android's daily/weekly seed rotation and recommendation groups;
-artist pages are found by exact-name YouTube Music search because this iOS track model does not carry
-the Android engine's linked artist browse IDs.
+it uses linked artist browse IDs from YouTube Music track bylines when available and retains exact-name
+search as a compatibility fallback for old cached or unlinked rows.
 
 Music playback settings now also match upstream's bitrate quality choices, skip-silence toggle,
 fade duration, and Off/Flat/Bass/Vocal/Rock EQ presets. The iOS MPV bridge applies the effects in
