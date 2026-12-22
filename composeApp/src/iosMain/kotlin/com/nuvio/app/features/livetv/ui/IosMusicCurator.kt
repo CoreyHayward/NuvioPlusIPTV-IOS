@@ -17,6 +17,13 @@ import kotlinx.serialization.json.add
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import platform.Foundation.NSCalendar
+import platform.Foundation.NSCalendarIdentifierGregorian
+import platform.Foundation.NSCalendarUnitDay
+import platform.Foundation.NSCalendarUnitMonth
+import platform.Foundation.NSCalendarUnitYear
+import platform.Foundation.NSDate
+import platform.Foundation.dateWithTimeIntervalSince1970
 
 internal data class IosCuratedMix(
     val name: String,
@@ -25,6 +32,12 @@ internal data class IosCuratedMix(
 )
 
 internal data class IosCuratedFeed(val title: String, val tracks: List<IosMusicTrack>)
+
+internal data class IosMusicListen(
+    val track: IosMusicTrack,
+    val plays: Int,
+    val lastPlayedMs: Long,
+)
 
 internal data class IosCuratedRelease(
     val title: String,
@@ -75,26 +88,168 @@ internal object IosMusicCurator {
 
     private data class ArtistTaste(val key: String, val name: String, val weight: Double, val browseId: String?)
 
-    private fun mainArtist(track: IosMusicTrack): String = track.artist
-        .split(Regex("(?i)\\s*(?:,|&| feat\\.? | ft\\.? | x )\\s*"))
-        .firstOrNull().orEmpty().trim()
+    private fun splitArtistNames(byline: String): List<String> = byline.substringBefore(" • ").trim()
+        .split(Regex("\\s*(?:,|&|\\bfeat\\.?|\\bft\\.?|\\band\\b)\\s*", RegexOption.IGNORE_CASE))
+        .map(String::trim).filter(String::isNotBlank).distinct()
 
-    private fun artistKey(track: IosMusicTrack): String = mainArtist(track)
-        .lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
-
-    private fun usable(track: IosMusicTrack): Boolean {
-        if (track.isVideo || !track.uri.startsWith("youtube:") ||
-            !IosVideoLibrary.isVideoId(track.uri.removePrefix("youtube:")) || track.title.isBlank()
-        ) return false
-        val title = track.title.lowercase()
-        if (listOf("karaoke", "instrumental", "cover", "reaction", "live version").any { it in title }) return false
-        val parts = track.duration.split(':').map(String::toLongOrNull)
-        if (parts.isNotEmpty() && parts.all { it != null }) {
-            val durationMs = parts.filterNotNull().fold(0L) { total, part -> total * 60L + part } * 1_000L
-            if (durationMs !in MIN_TRACK_MS..MAX_TRACK_MS) return false
+    private fun cleanArtistName(author: String): String {
+        var value = author.substringBefore(" • ").trim()
+        if (value.isBlank()) return ""
+        if (value.endsWith("VEVO", true) && value.length > 4) value = value.dropLast(4).trim()
+        val suffixes = listOf(" - Topic", " - topic", " VEVO", " vevo", " Official Audio", " Official Video", " Official", " official", " - Official")
+        var changed = true
+        while (changed) {
+            changed = false
+            suffixes.firstOrNull { value.endsWith(it) }?.let { suffix ->
+                value = value.removeSuffix(suffix).trim()
+                changed = true
+            }
         }
-        return true
+        return value.ifBlank { author.substringBefore(" • ").trim() }
     }
+
+    private fun normalizeArtistName(author: String): String {
+        var value = author.substringBefore(" • ").lowercase().trim()
+        value = value.removeSuffix(" - topic").removeSuffix(" topic").trim()
+        if (value.endsWith("vevo")) value = value.removeSuffix("vevo").trim()
+        value = value.removeSuffix(" official audio").removeSuffix(" official video").removeSuffix(" official").trim()
+        value = value.replace(Regex("[^\\p{L}\\p{N}]+"), " ").replace(Regex("\\s+"), " ").trim()
+        return if (value in setOf("unknown artist", "music", "youtube music", "various artists", "vevo")) "" else value
+    }
+
+    private fun mainArtist(track: IosMusicTrack): String =
+        splitArtistNames(track.artist).firstOrNull()?.let(::cleanArtistName).orEmpty()
+
+    private fun artistKey(track: IosMusicTrack): String =
+        normalizeArtistName(splitArtistNames(track.artist).firstOrNull().orEmpty())
+
+    private fun significantTitleTokens(title: String): Set<String> = title.lowercase()
+        .replace(Regex("\\([^)]*\\)|\\[[^]]*]"), " ")
+        .replace(Regex("[^\\p{L}\\p{N}]+"), " ")
+        .split(' ')
+        .filter { it.length >= 3 && it !in TITLE_STOP_WORDS }
+        .toSet()
+
+    private fun songKey(track: IosMusicTrack): String {
+        val tokens = significantTitleTokens(track.title)
+        val titleKey = if (tokens.isEmpty()) {
+            track.title.lowercase().replace(Regex("[^\\p{L}\\p{N}]+"), " ").trim()
+        } else tokens.sorted().joinToString(" ")
+        if (titleKey.isBlank()) return ""
+        val artist = normalizeArtistName(track.artist)
+        return if (tokens.size >= 2) titleKey else "$artist|$titleKey"
+    }
+
+    private fun sameSong(left: IosMusicTrack, right: IosMusicTrack): Boolean {
+        val a = significantTitleTokens(left.title)
+        val b = significantTitleTokens(right.title)
+        if (a.size < 2 || b.size < 2) return songKey(left) == songKey(right)
+        val shared = a.count { it in b }
+        return shared.toDouble() / minOf(a.size, b.size) >= 0.6
+    }
+
+    private fun variantOrTalk(title: String): Boolean = (VARIANT_WORDS + TALK_WORDS).any { word ->
+        Regex("(^|[^\\p{L}\\p{N}])${Regex.escape(word)}([^\\p{L}\\p{N}]|$)", RegexOption.IGNORE_CASE).containsMatchIn(title)
+    }
+
+    private fun usable(track: IosMusicTrack, allowVideo: Boolean = false): Boolean {
+        if (!track.uri.startsWith("youtube:") || !IosVideoLibrary.isVideoId(track.uri.removePrefix("youtube:")) || track.title.isBlank()) return false
+        if (track.isVideo && !allowVideo) return false
+        if (variantOrTalk(track.title)) return false
+        val parts = track.duration.split(':').map(String::toLongOrNull)
+        val durationMs = if (parts.isNotEmpty() && parts.all { it != null }) {
+            parts.filterNotNull().fold(0L) { total, part -> total * 60L + part } * 1_000L
+        } else 0L
+        return durationMs == 0L || durationMs in MIN_TRACK_MS..MAX_TRACK_MS
+    }
+
+    private fun cleanSongTitle(title: String, artist: String): String {
+        var text = title
+        val dash = Regex("^\\s*(.+?)\\s+[-–—]\\s+(.+)$").find(text)
+        if (dash != null) {
+            val left = normalizeArtistName(dash.groupValues[1])
+            val wanted = normalizeArtistName(artist)
+            if (left.isNotBlank() && wanted.isNotBlank() && (left.contains(wanted) || wanted.contains(left))) text = dash.groupValues[2]
+        }
+        return text.replace(Regex("[\\[(][^)\\]]*[)\\]]"), " ")
+            .replace(Regex("\\s+(?:ft\\.?|feat\\.?|featuring)\\s.*$", RegexOption.IGNORE_CASE), "")
+            .replace(Regex("[\\\"'’‘“”`]"), "")
+            .replace(Regex("\\s+"), " ").trim()
+    }
+
+    private fun isoWeekSeed(epochDay: Long): Long {
+        fun yearAndOrdinal(day: Long): Pair<Long, Long> {
+            val shifted = day + 719_468L
+            val era = shifted / 146_097L
+            val dayOfEra = shifted - era * 146_097L
+            val yearOfEra = (dayOfEra - dayOfEra / 1_460L + dayOfEra / 36_524L - dayOfEra / 146_096L) / 365L
+            var year = yearOfEra + era * 400L
+            val dayOfYear = dayOfEra - (365L * yearOfEra + yearOfEra / 4L - yearOfEra / 100L)
+            val marchMonth = (5L * dayOfYear + 2L) / 153L
+            val month = marchMonth + if (marchMonth < 10L) 3L else -9L
+            val dayOfMonth = dayOfYear - (153L * marchMonth + 2L) / 5L + 1L
+            if (month <= 2L) year++
+            val daysBeforeMonth = when (month.toInt()) {
+                1 -> 0L
+                2 -> 31L
+                3 -> 59L
+                4 -> 90L
+                5 -> 120L
+                6 -> 151L
+                7 -> 181L
+                8 -> 212L
+                9 -> 243L
+                10 -> 273L
+                11 -> 304L
+                else -> 334L
+            }
+            val leapDay = if (month > 2L && (year % 4L == 0L && (year % 100L != 0L || year % 400L == 0L))) 1L else 0L
+            return year to (daysBeforeMonth + leapDay + dayOfMonth)
+        }
+
+        val mondayBasedWeekday = ((epochDay + 3L) % 7L + 7L) % 7L
+        val thursday = epochDay + (3L - mondayBasedWeekday)
+        val (year, ordinal) = yearAndOrdinal(thursday)
+        val week = (ordinal - 1L) / 7L + 1L
+        return year * 100L + week
+    }
+
+    private fun localEpochDay(nowMs: Long): Long {
+        val calendar = NSCalendar(calendarIdentifier = NSCalendarIdentifierGregorian) ?: NSCalendar.currentCalendar
+        calendar.setTimeZone(NSCalendar.currentCalendar.timeZone)
+        val parts = calendar.components(
+            NSCalendarUnitYear or NSCalendarUnitMonth or NSCalendarUnitDay,
+            fromDate = NSDate.dateWithTimeIntervalSince1970(nowMs / 1_000.0),
+        )
+        val month = parts.month.toLong()
+        var year = parts.year.toLong()
+        val day = parts.day.toLong()
+        year -= if (month <= 2L) 1L else 0L
+        val era = year / 400L
+        val yearOfEra = year - era * 400L
+        val marchMonth = month + if (month > 2L) -3L else 9L
+        val dayOfYear = (153L * marchMonth + 2L) / 5L + day - 1L
+        val dayOfEra = yearOfEra * 365L + yearOfEra / 4L - yearOfEra / 100L + dayOfYear
+        return era * 146_097L + dayOfEra - 719_468L
+    }
+
+    private val VARIANT_WORDS = listOf(
+        "cover", "karaoke", "instrumental", "nightcore", "slowed", "reverb", "8d audio", "sped up", "tribute",
+        "made famous", "in the style of", "backing track", "live at", "live from", "live on", "remix",
+        "choreography", "dance studio", "guitar lesson", "how to play", "tiktok", "fortnite", "mashup",
+        "nonstop", "medley", "compilation", "party mix", "mega mix", "dj mix", "playlist",
+    )
+    private val TALK_WORDS = listOf(
+        "interview", "reaction", "podcast", "behind the scenes", "making of", "tutorial", "unboxing", "review",
+        "trailer", "teaser", "performs", "late late show", "homefest", "choreography", "dance studio",
+        "guitar lesson", "how to play",
+    )
+    private val TITLE_STOP_WORDS = setOf(
+        "the", "a", "an", "and", "or", "of", "to", "in", "on", "for", "with", "from", "official", "video",
+        "audio", "lyrics", "lyric", "music", "feat", "ft", "remix", "version", "edit", "hd", "hq", "visualizer",
+        "visualiser", "topic", "live", "performance", "full", "album", "explicit", "remaster", "remastered",
+        "legendado", "traducao", "tradução", "clipe", "oficial",
+    )
 
     private fun JsonObject.string(key: String): String = (this[key] as? JsonPrimitive)?.content.orEmpty()
     private fun JsonObject.int(key: String): Int = string(key).toIntOrNull() ?: 0
@@ -234,6 +389,7 @@ internal object IosMusicCurator {
         playlists: Map<String, List<IosMusicTrack>>,
         stats: Map<String, Pair<Int, Long>>,
         scope: String?,
+        listeningTracks: List<IosMusicListen> = emptyList(),
     ): String {
         val now = Clock.System.now().toEpochMilliseconds()
         fun decay(lastPlayed: Long): Double {
@@ -241,29 +397,30 @@ internal object IosMusicCurator {
             val days = (now - lastPlayed).coerceAtLeast(0L) / DAY_MS.toDouble()
             return exp(-days * 0.693 / 21.0)
         }
-        val own = (favorites + recents + playlists.values.flatten()).filter { usable(it) }.distinctBy { it.id }
+        val own = (recents + favorites + playlists.values.flatten()).filter { usable(it) }.distinctBy { it.id }
+        val listens = listeningTracks.sortedByDescending { it.plays.coerceAtLeast(0) * decay(it.lastPlayedMs) }
         val weights = mutableMapOf<String, Double>()
         fun add(track: IosMusicTrack, amount: Double) {
             val key = artistKey(track)
-            if (key.isNotBlank()) weights[key] = (weights[key] ?: 0.0) + amount
+            if (key.isBlank()) return
+            weights[key] = (weights[key] ?: 0.0) + amount
         }
-        val byId = own.associateBy { it.id }
-        stats.forEach { (id, row) -> byId[id]?.let { add(it, 3.0 * row.first.coerceAtLeast(0) * decay(row.second)) } }
+        listens.forEach { listen -> add(listen.track, 3.0 * listen.plays.coerceAtLeast(0) * decay(listen.lastPlayedMs)) }
         favorites.forEachIndexed { index, track -> if (usable(track)) add(track, if (index < 60) 1.6 else 0.8) }
         playlists.values.flatten().filter { usable(it) }.forEach { add(it, 0.5) }
         recents.take(20).filter { usable(it) }.forEach { add(it, 1.0) }
         val artists = weights.entries.sortedByDescending { it.value }.map { it.key }
         val linkedArtistIds = linkedMapOf<String, String>()
-        own.forEach { track ->
+        (listens.map { it.track } + own).forEach { track ->
             track.artistBrowseId?.takeIf(String::isNotBlank)?.let { browseId ->
                 val key = artistKey(track)
                 if (key !in linkedArtistIds) linkedArtistIds[key] = browseId
             }
         }
         val artistLinks = artists.take(6).joinToString("|") { key -> "$key:${linkedArtistIds[key].orEmpty()}" }
-        val seeds = (recents.filter { usable(it) } + favorites.filter { usable(it) } + own)
-            .sortedByDescending { stats[it.id]?.let { row -> row.first * decay(row.second) } ?: 0.0 }
-            .distinctBy { artistKey(it) }.take(12)
+        val ownById = own.associateBy { it.id }
+        val seeds = (listens.map { ownById[it.track.id] ?: it.track } + recents.filter { usable(it) } + favorites.filter { usable(it) })
+            .filterNot { isVariant(it.title) }.distinctBy { artistKey(it) }.take(12)
         return "${scope ?: "local"}|${artists.take(6).joinToString("|")}|$artistLinks|${seeds.take(4).joinToString("|") { it.id }}|${favorites.size}|${playlists.values.sumOf { it.size }}"
     }
 
@@ -274,33 +431,19 @@ internal object IosMusicCurator {
         stats: Map<String, Pair<Int, Long>>,
         youtube: IosYouTubeMusicApi?,
         scope: String? = null,
+        listeningTracks: List<IosMusicListen> = emptyList(),
     ): IosMusicCuration {
         val now = Clock.System.now().toEpochMilliseconds()
-        val tasteFingerprint = fingerprint(favorites, recents, playlists, stats, scope)
-        fun mainArtist(track: IosMusicTrack): String = track.artist
-            .split(Regex("(?i)\\s*(?:,|&| feat\\.? | ft\\.? | x )\\s*"))
-            .firstOrNull().orEmpty().trim()
-        fun artistKey(track: IosMusicTrack): String = mainArtist(track)
-            .lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
-        fun usable(track: IosMusicTrack, allowVideo: Boolean = false): Boolean {
-            if (!track.uri.startsWith("youtube:") || !IosVideoLibrary.isVideoId(track.uri.removePrefix("youtube:")) || track.title.isBlank()) return false
-            if (track.isVideo && !allowVideo) return false
-            val title = track.title.lowercase()
-            if (listOf("karaoke", "instrumental", "cover", "reaction", "live version").any { it in title }) return false
-            val parts = track.duration.split(':').map(String::toLongOrNull)
-            if (parts.isNotEmpty() && parts.all { it != null }) {
-                val durationMs = parts.filterNotNull().fold(0L) { total, part -> total * 60L + part } * 1_000L
-                if (durationMs !in MIN_TRACK_MS..MAX_TRACK_MS) return false
-            }
-            return true
-        }
+        val tasteFingerprint = fingerprint(favorites, recents, playlists, stats, scope, listeningTracks)
         fun decay(lastPlayed: Long): Double {
             if (lastPlayed <= 0L) return 0.5
             val days = (now - lastPlayed).coerceAtLeast(0L) / DAY_MS.toDouble()
             return exp(-days * 0.693 / 21.0)
         }
 
-        val own = (favorites + recents + playlists.values.flatten()).filter { usable(it) }.distinctBy { it.id }
+        val own = (recents + favorites + playlists.values.flatten()).filter { usable(it) }.distinctBy { it.id }
+        val listens = listeningTracks.sortedByDescending { it.plays.coerceAtLeast(0) * decay(it.lastPlayedMs) }
+        val listenById = listens.associate { it.track.id to it.track }
         val ownById = own.associateBy { it.id }
         val weight = HashMap<String, Double>()
         val names = HashMap<String, String>()
@@ -314,15 +457,22 @@ internal object IosMusicCurator {
                 if (key !in browseIds) browseIds[key] = browseId
             }
         }
-        stats.forEach { (id, row) -> ownById[id]?.let { addTaste(it, 3.0 * row.first.coerceAtLeast(0) * decay(row.second)) } }
+        listens.forEach { listen -> addTaste(listen.track, 3.0 * listen.plays.coerceAtLeast(0) * decay(listen.lastPlayedMs)) }
         favorites.forEachIndexed { index, track -> if (usable(track)) addTaste(track, if (index < 60) 1.6 else 0.8) }
         playlists.values.flatten().filter { usable(it) }.forEach { addTaste(it, 0.5) }
         recents.take(20).filter { usable(it) }.forEach { addTaste(it, 1.0) }
         val artists = weight.entries.sortedByDescending { it.value }
             .map { ArtistTaste(it.key, names[it.key] ?: it.key, it.value, browseIds[it.key]) }
         if (artists.isEmpty()) return IosMusicCuration(builtAtMs = now, fingerprint = tasteFingerprint)
-        val likedIds = favorites.filter { usable(it) }.mapTo(mutableSetOf()) { it.id }
-        val heard = stats.filterValues { it.first > 0 }.keys + recents.map { it.id }
+        val likedIds = favorites.mapTo(mutableSetOf()) { it.id }
+        val heard = stats.filterValues { it.first > 0 }.keys + own.map { it.id }
+        val ownByArtist = own.groupBy(::artistKey).mapValues { (_, items) ->
+            items.sortedByDescending { track ->
+                (stats[track.id]?.let { it.first * decay(it.second) } ?: 0.0) + if (track.id in likedIds) 0.5 else 0.0
+            }
+        }
+        val seedTracks = (listens.map { ownById[it.track.id] ?: it.track } + recents.filter { usable(it) } + favorites.filter { usable(it) })
+            .filterNot { isVariant(it.title) }.distinctBy(::artistKey).take(12)
         val used = mutableSetOf<String>()
 
         fun pick(
@@ -337,7 +487,7 @@ internal object IosMusicCurator {
                 if (result.size >= limit || track.id in used || exclude(track)) continue
                 val key = artistKey(track)
                 if ((artistCounts[key] ?: 0) >= perArtist) continue
-                if (result.any { it.title.equals(track.title, ignoreCase = true) && artistKey(it) == key }) continue
+                if (result.any { sameSong(it, track) }) continue
                 artistCounts[key] = (artistCounts[key] ?: 0) + 1
                 result += track
                 used += track.id
@@ -353,14 +503,12 @@ internal object IosMusicCurator {
         }
 
         val anchors = artists.take(4)
-        val daySeed = now / DAY_MS
-        val weekSeed = daySeed / 7L
-        val dayRandom = Random((daySeed * 31L + artists.take(6).hashCode()).toInt())
-        val weekRandom = Random((weekSeed * 31L + artists.take(3).hashCode()).toInt())
-        val quickSeeds = (recents.filter { usable(it) } + favorites.filter { usable(it) } + own)
-            .sortedByDescending { stats[it.id]?.let { row -> row.first * decay(row.second) } ?: 0.0 }
-            .distinctBy { artistKey(it) }.take(12).take(3)
-        val anchorSeeds = anchors.mapNotNull { artist -> own.firstOrNull { artistKey(it) == artist.key } }
+        val daySeed = localEpochDay(now)
+        val weekSeed = isoWeekSeed(daySeed)
+        val dayRandom = Random((daySeed * 31L + tasteFingerprint.hashCode()).toInt())
+        val weekRandom = Random((weekSeed * 31L + artists.take(3).joinToString().hashCode()).toInt())
+        val quickSeeds = seedTracks.take(3)
+        val anchorSeeds = anchors.mapNotNull { artist -> ownByArtist[artist.key]?.firstOrNull() }
         val recentSeeds = recents.filter { usable(it) }.distinctBy { artistKey(it) }
             .filter { recent -> quickSeeds.none { it.id == recent.id } }.take(2)
         val edgeSeeds = favorites.filter { (weight[artistKey(it)] ?: 0.0) < 3.0 && usable(it) }
@@ -384,33 +532,39 @@ internal object IosMusicCurator {
         val known = weight.filterValues { it >= 1.0 }.keys
         val allRadio = radios.values.flatten().filter { usable(it, allowVideo = true) }
         val musicVideos = allRadio.filter { it.isVideo }.distinctBy { it.id }.take(24)
-        val quickRadio = quickSeeds.flatMap(::radioFor).filterNot { it.isVideo }.distinctBy { it.id }.shuffled(dayRandom)
-        val freshQuick = pick(quickRadio, 12, 2) { it.id in heard || it.id in likedIds }
+        val quickRadio = interleave(*quickSeeds.map { seed -> radioFor(seed).filterNot { it.isVideo } }.toTypedArray())
+            .distinctBy { it.id }.shuffled(dayRandom)
+        val freshQuick = pick(quickRadio, 12, 2) { it.id in heard }
         val familiarQuick = pick(
-            artists.take(8).flatMap { artist -> own.filter { artistKey(it) == artist.key }.take(3) }.shuffled(dayRandom),
+            artists.take(8).flatMap { artist -> ownByArtist[artist.key].orEmpty().take(3) }.shuffled(dayRandom),
             6,
             1,
         )
-        val quickPicks = (freshQuick.take(9) + familiarQuick).take(15)
+        val quickPicks = interleave(freshQuick.take(9), familiarQuick).take(15)
 
-        val dailyMixes = anchors.mapNotNull { anchor ->
-            val ownByAnchor = own.filter { artistKey(it) == anchor.key }
-            val seed = ownByAnchor.firstOrNull() ?: return@mapNotNull null
-            val pool = radioFor(seed)
+        val dailyMixes = anchors.mapIndexedNotNull { index, anchor ->
+            val ownByAnchor = ownByArtist[anchor.key].orEmpty()
+            val seed = ownByAnchor.firstOrNull() ?: return@mapIndexedNotNull null
+            val pool = radioFor(seed).filterNot { it.isVideo }
             val ownTracks = pick(ownByAnchor.shuffled(dayRandom), 8, 8)
             val neighbors = pool.map(::artistKey).filter { it in known && it != anchor.key }.distinct()
-            val neighborTracks = pick(neighbors.flatMap { key -> own.filter { artistKey(it) == key }.take(2) }.shuffled(dayRandom), 8, 2)
-            val fresh = pick(pool.filterNot { it.isVideo }, 12, 2) { it.id in heard }
-            val tracks = interleave(ownTracks, fresh, neighborTracks).distinctBy { it.id }.take(30)
-            if (tracks.size < 6) return@mapNotNull null
-            val mixArtists = tracks.map(::mainArtist).filter(String::isNotBlank).distinct().take(4)
-            IosCuratedMix("Daily Mix", listOf(anchor.name) + mixArtists.filterNot { artistKey(IosMusicTrack("", "", "", it)) == anchor.key }, tracks)
+            val neighborTracks = pick(neighbors.flatMap { key -> ownByArtist[key].orEmpty().take(2) }.shuffled(dayRandom), 8, 2)
+            val fresh = pick(pool, 12, 2) { it.id in heard }
+            val tracks = interleave(ownTracks, fresh, neighborTracks).take(30)
+            if (tracks.size < 6) return@mapIndexedNotNull null
+            val mixArtists = tracks.map(::mainArtist).filter(String::isNotBlank)
+                .groupingBy { it }.eachCount().entries.sortedByDescending { it.value }.map { it.key }
+            IosCuratedMix(
+                "Daily Mix ${index + 1}",
+                (listOf(anchor.name) + mixArtists.filter { normalizeArtistName(it) != anchor.key }).take(4),
+                tracks,
+            )
         }.mapIndexed { index, mix -> mix.copy(name = "Daily Mix ${index + 1}") }
 
         val onRepeat = stats.entries.asSequence()
             .filter { it.value.first >= 2 && now - it.value.second < 30 * DAY_MS }
             .sortedByDescending { it.value.first }
-            .mapNotNull { ownById[it.key] }
+            .mapNotNull { ownById[it.key] ?: listenById[it.key] }
             .filterNot { it.id in used }
             .take(20).toList()
         used += onRepeat.map { it.id }
@@ -419,13 +573,16 @@ internal object IosMusicCurator {
             .shuffled(weekRandom).distinctBy { artistKey(it) }.take(20)
         used += forgotten.map { it.id }
         val because = recentSeeds.mapNotNull { seed ->
-            val songs = pick(radioFor(seed).filterNot { it.isVideo }, 12, 2) { it.id in heard || it.id in likedIds }
-            if (songs.size < 4) null else IosCuratedFeed("Because you listened to ${mainArtist(seed)}", songs)
+            val songs = pick(radioFor(seed).filterNot { it.isVideo }, 12, 2) { it.id in heard }
+            if (songs.size < 4) null else IosCuratedFeed(
+                "Because you listened to ${cleanSongTitle(seed.title, seed.artist).ifBlank { seed.title }}",
+                songs,
+            )
         }
 
         val consensus = allRadio.groupingBy(::artistKey).eachCount()
         val discover = pick(
-            allRadio.filter { !it.isVideo && it.id !in heard && it.id !in likedIds && (weight[artistKey(it)] ?: 0.0) < 1.5 }
+            allRadio.filter { it.id !in heard && it.id !in likedIds && (weight[artistKey(it)] ?: 0.0) < 1.5 }
                 .distinctBy { it.id }
                 .shuffled(weekRandom)
                 .sortedByDescending { (consensus[artistKey(it)] ?: 0) + if (artistKey(it) !in known) 1 else 0 },
@@ -441,7 +598,7 @@ internal object IosMusicCurator {
                     try {
                         val browseId = artist.browseId ?: run {
                             val results = youtube.searchResults(artist.name, "Artists").browseItems
-                            val matched = results.firstOrNull { it.kind == "artist" && normalize(it.title) == artist.key }
+                            val matched = results.firstOrNull { it.kind == "artist" && normalizeArtistName(it.title) == artist.key }
                                 ?: return@withPermit emptyList<IosYouTubeMusicShelf>()
                             matched.browseId ?: matched.id
                         }
@@ -472,7 +629,7 @@ internal object IosMusicCurator {
             .distinctBy { it.item.browseId ?: it.item.id }.sortedByDescending { it.year ?: 0 }.take(20)
         val relatedCounts = relatedRows.groupingBy { it.browseId ?: it.id }.eachCount()
         val fansAlsoLike = relatedRows.distinctBy { it.browseId ?: it.id }
-            .filter { normalize(it.title) !in known }
+            .filter { normalizeArtistName(it.title) !in known }
             .sortedByDescending { relatedCounts[it.browseId ?: it.id] ?: 0 }.take(15)
 
         return IosMusicCuration(
@@ -490,5 +647,4 @@ internal object IosMusicCurator {
         )
     }
 
-    private fun normalize(value: String): String = value.lowercase().replace(Regex("[^\\p{L}\\p{N}]"), "")
 }

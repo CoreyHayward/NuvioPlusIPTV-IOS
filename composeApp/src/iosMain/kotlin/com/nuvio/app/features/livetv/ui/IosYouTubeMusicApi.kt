@@ -74,6 +74,8 @@ private val YOUTUBE_MUSIC_HOME_SUPPLEMENTS = setOf(
     "FEmusic_explore",
 )
 
+private val IOS_YOUTUBE_VIDEO_ID = Regex("[A-Za-z0-9_-]{11}")
+
 /** YouTube Music web client for personalized search; account tokens remain in the feature Keychain scope. */
 internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
     private val client by lazy {
@@ -174,6 +176,48 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
             put("isAudioOnly", true)
         })
         return parseTracks(response).filterNot { it.uri == "youtube:$videoId" }.distinctBy { it.id }
+    }
+
+    /** Lyrics from YouTube Music's Lyrics tab for the exact song video. */
+    suspend fun lyrics(videoId: String): List<IosLyricLine> {
+        require(IOS_YOUTUBE_VIDEO_ID.matches(videoId)) { "This track has no YouTube Music lyrics id." }
+        val next = request("next", buildJsonObject {
+            put("videoId", videoId)
+            put("playlistId", "RDAMVM$videoId")
+            put("isAudioOnly", true)
+        })
+        val tabs = objectsNamed(next, "tabRenderer").toList()
+        val tab = tabs.firstOrNull { displayText(it["title"]).equals("Lyrics", ignoreCase = true) }
+            ?: tabs.drop(1).firstOrNull { findBrowseEndpoint(it) != null }
+            ?: return emptyList()
+        val endpoint = findBrowseEndpoint(tab) ?: return emptyList()
+        val browseId = endpoint.string("browseId").takeIf(String::isNotBlank) ?: return emptyList()
+        val page = request("browse", buildJsonObject {
+            put("browseId", browseId)
+            endpoint.string("params").takeIf(String::isNotBlank)?.let { put("params", it) }
+        })
+        val description = objectsNamed(page, "musicDescriptionShelfRenderer").firstOrNull()
+            ?.get("description")?.let(::displayText).orEmpty()
+        return description.lineSequence().map(String::trim).filter(String::isNotEmpty)
+            .map { IosLyricLine(null, it) }.toList()
+    }
+
+    /** Timed captions for the exact song video, used after catalogue lyrics. */
+    @OptIn(kotlin.io.encoding.ExperimentalEncodingApi::class)
+    suspend fun transcript(videoId: String): List<IosLyricLine> {
+        require(IOS_YOUTUBE_VIDEO_ID.matches(videoId)) { "This track has no YouTube transcript id." }
+        val idBytes = videoId.encodeToByteArray()
+        val params = kotlin.io.encoding.Base64.Default.encodeToString(byteArrayOf(10, idBytes.size.toByte()) + idBytes)
+        val response = request("get_transcript", buildJsonObject { put("params", params) })
+        return objectsNamed(response, "transcriptCueRenderer").mapNotNull { cue ->
+            val start = cue["startOffsetMs"]?.let { (it as? JsonPrimitive)?.content?.toLongOrNull() }
+                ?: return@mapNotNull null
+            val text = cue["cue"]?.let(::displayText)?.trim(' ', '\n', '♪').orEmpty()
+            text.takeIf(String::isNotEmpty)?.let {
+                val end = cue["durationMs"]?.let { duration -> (duration as? JsonPrimitive)?.content?.toLongOrNull() }?.plus(start)
+                IosLyricLine(start, it, endMs = end)
+            }
+        }.sortedBy { it.timeMs ?: Long.MAX_VALUE }.toList()
     }
 
     private fun homeFeedFrom(response: JsonElement): IosYouTubeMusicHomeFeed {
@@ -805,6 +849,23 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         val runs = obj["runs"] as? JsonArray ?: return ""
         return runs.mapNotNull { (it as? JsonObject)?.get("text") as? JsonPrimitive }
             .joinToString("") { it.content }
+    }
+
+    private fun objectsNamed(root: JsonElement, name: String): Sequence<JsonObject> {
+        val matches = mutableListOf<JsonObject>()
+        fun visit(value: JsonElement, depth: Int) {
+            if (depth > 32) return
+            when (value) {
+                is JsonArray -> value.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    (value[name] as? JsonObject)?.let(matches::add)
+                    value.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
+        return matches.asSequence()
     }
 
     private fun linkedArtistBrowseId(value: JsonElement?): String? {

@@ -89,6 +89,8 @@ internal object IosMusicPlayback {
         private set
     var profile by mutableStateOf<Int?>(null)
         private set
+    var listenSession by mutableIntStateOf(0)
+        private set
     var activeSourceName by mutableStateOf<String?>(null)
         private set
     var shuffle by mutableStateOf(false)
@@ -98,11 +100,20 @@ internal object IosMusicPlayback {
         private set
     private var sleepTimerEndMark: TimeMark? = null
     private var playbackGeneration = 0
+    private var recordedListenSession = -1
     private var streamRecoveryTriedFor: String? = null
     private var pendingRecoverySeek: Pair<String, Long>? = null
     var sleepTimerRemainingMs by mutableStateOf<Long?>(null)
         private set
     val current get() = if (source == null) null else queue.getOrNull(index)
+
+    fun hasRecordedListen(session: Int): Boolean = recordedListenSession == session
+
+    fun recordQualifiedListen(profileId: Int, track: IosMusicTrack, session: Int) {
+        if (profile != profileId || current?.id != track.id || listenSession != session || recordedListenSession == session) return
+        recordedListenSession = session
+        IosMediaStorage.recordMusicListen(profileId, track)
+    }
 
     fun requestNowPlaying() {
         nowPlayingRequested = true
@@ -221,6 +232,8 @@ internal object IosMusicPlayback {
         fadeSeconds = IosMediaStorage.readIntPreference(profileId, "music", "fade_seconds", 0).coerceIn(0, 10)
         queue = tracks
         index = start
+        listenSession += 1
+        recordedListenSession = -1
         activeSourceName = resolvedSourceName
         IosMediaStorage.writeMusicShelf(profileId, "queue", tracks)
         state.changePresentation()
@@ -418,6 +431,7 @@ internal fun IosMusicPlaybackHost() {
     val sources = remember(profile) { IosMusicSources(profile) }
     val lastFm = remember(profile) { IosLastFmScrobbler(profile) }
     val track = IosMusicPlayback.current
+    val listenSession = IosMusicPlayback.listenSession
     LaunchedEffect(profile) {
         snapshotFlow {
             val currentTrack = IosMusicPlayback.current
@@ -460,6 +474,26 @@ internal fun IosMusicPlaybackHost() {
             } else {
                 kotlinx.coroutines.delay(500)
             }
+        }
+    }
+    LaunchedEffect(profile, track?.id, listenSession) {
+        val currentTrack = track ?: return@LaunchedEffect
+        if (IosMusicPlayback.profile != profile) return@LaunchedEffect
+        val durationMs = parseMusicDurationMs(currentTrack.duration)
+        val thresholdMs = if (durationMs > 0L) minOf(30_000L, durationMs / 2) else 30_000L
+        var listenedMs = 0L
+        var submitted = IosMusicPlayback.hasRecordedListen(listenSession)
+        var lastTick = TimeSource.Monotonic.markNow()
+        while (IosMusicPlayback.current?.id == currentTrack.id && IosMusicPlayback.listenSession == listenSession) {
+            kotlinx.coroutines.delay(1_000L)
+            if (state.snapshot.isPlaying) {
+                listenedMs += lastTick.elapsedNow().inWholeMilliseconds.coerceIn(0L, 2_000L)
+                if (!submitted && listenedMs >= thresholdMs) {
+                    submitted = true
+                    IosMusicPlayback.recordQualifiedListen(profile, currentTrack, listenSession)
+                }
+            }
+            lastTick = TimeSource.Monotonic.markNow()
         }
     }
     LaunchedEffect(state.snapshot.isEnded, state.presentationId) {
@@ -616,7 +650,7 @@ internal fun IosMusicMiniPlayer() {
     }
 }
 
-private fun parseMusicDurationMs(value: String): Long {
+internal fun parseMusicDurationMs(value: String): Long {
     val parts = value.split(':').mapNotNull(String::toLongOrNull)
     if (parts.isEmpty()) return 0L
     val seconds = parts.fold(0L) { total, part -> total * 60L + part }

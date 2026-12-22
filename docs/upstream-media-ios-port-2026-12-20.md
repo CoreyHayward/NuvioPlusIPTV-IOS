@@ -178,8 +178,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   queue editing/selection, repeat, shuffle, favorites, local/provider playlist selection, active
   stream information, a sleep timer, and a YouTube Music video view that returns to the matching
   song position.
-- Lyrics are fetched from LRCLIB when the Lyrics view opens using the track title and artist, with
-  album and duration when available. Synced lines follow the current playback position.
+- Lyrics use the upstream provider chain: BiniLyrics, BetterLyrics, LRCLIB, then authenticated
+  YouTube Music catalogue lyrics and transcript fallback. The iOS parser handles synced LRC,
+  enhanced word timing, QQ/YRC karaoke data, and TTML with backing-vocal and duet tracks.
+  Synced lines follow the current audio or music-video position.
 
 ## iOS adaptations and limits
 
@@ -212,8 +214,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - Music video playback uses the iOS MPV YouTube resolver and pauses the audio stream while video
   plays. There is no separate Android-style Media3 video session or native picture-in-picture
   implementation in this port.
-- Lyrics requests send the current track title and artist to LRCLIB only when the Lyrics view is
-  selected. Imported local audio stays on device; iOS now extracts title, artist, album, duration,
+- Lyrics requests run only when the Lyrics view is selected. Public providers receive title and
+  artist metadata; the YouTube Music fallback uses the signed profile account and video ID. The
+  iOS decoder ports Android's timed LRC/YRC/TTML presentation without Android's Media3 subtitle
+  renderer. Imported local audio stays on device; iOS now extracts title, artist, album, duration,
   and embedded ID3/MP4 cover art when present. Tag reading is bounded to the first and last 8 MiB
   for large files, and embedded art larger than 8 MiB is skipped.
 
@@ -324,8 +328,15 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   and can request further Home continuation pages. Music Explore exposes Android's Mood & Genres
   categories, New Releases, Charts, and each category's shelf browse endpoints.
 - YouTube Music search supports Songs, Videos, Albums, Artists, and Playlists filters. Browse
-  results open as provider-backed pages; Android's curator ranking and exact category ordering are
-  not reproduced by the iOS UI.
+  results open as provider-backed pages. The iOS curator now follows Android's artist taste weights,
+  qualified listening history, seeded rotations, deduplication, and mix groupings; the exact order
+  of remote YouTube shelves can still differ when iOS receives different browse metadata.
+- Curator listening history is profile-scoped and records a YouTube track only after 30 seconds of
+  actual playback, or half of a shorter track. Music-video playback and audio share one listen
+  session, so switching between them cannot count the same listen twice. The existing local
+  “Played” sort remains based on play starts for compatibility with older library data; those
+  older counts are not migrated into qualified listening history because their playback time is
+  unknown.
 - Music Library has All/Playlists/Songs/Albums/Artists filters, source filters, pinned Liked songs,
   Downloaded and History entries, sort/grid controls, album save and artist follow. “Recently
   added” uses the current provider/list order because iOS does not persist a uniform added timestamp
@@ -458,13 +469,18 @@ software; its fixed five-band EQ is an adaptation of Android's device-dependent 
 Music downloads retain the chosen bitrate cap during URL refresh. These playback controls still need
 runtime verification on iOS.
 
-The device-code sign-in and Subscriptions feed work is statically reviewed, but no authenticated iOS
-runtime session has confirmed that YouTube returns the expected video rows. Earlier Debug runs
+Upstream Mobile `dev` was rechecked on 2026-12-22 and remains at
+`7734d10bc52fe043c983210bf903f9fcec69ba16`; no newer upstream commits were available to port at
+that check. The device-code sign-in and Subscriptions feed work is statically reviewed, but no
+authenticated iOS runtime session has confirmed that YouTube returns the expected video rows.
+Earlier Debug runs
 `50932015136`, `50934569578`, `50937098620`, `50939665786`, `50942121288`, `50944611763`,
 `50947071149`, `50949506263`, and `50951925719` ended in the runner queue without executing build
 steps; `50956949495` and `50979664509` ended before checkout. Run `50981997516` checked out the
 integration input but Kotlin/Native compilation failed before IPA packaging. Run `51001228029`
-remained queued for 15 minutes and was canceled by GitHub without runner steps. The current source
-fixes the earlier compile errors and adds the iOS local Music share port. Build 231 is the next
-candidate; its exact checkout and artifact still need confirmation. A successful build alone will
-not establish signed-in feed behavior.
+remained queued for 15 minutes and was canceled by GitHub without runner steps. Run `51005978461`
+also ended as a queued-run failure with no executed steps or artifact. The current source addresses
+the earlier compile issues, includes the iOS local Music share port and upstream Music provider lyrics
+chain, and aligns recommendation listens with upstream's actual-playback threshold. Build 232 is
+the next candidate; its exact checkout and artifact still need confirmation. A successful build
+alone will not establish signed-in feed behavior.

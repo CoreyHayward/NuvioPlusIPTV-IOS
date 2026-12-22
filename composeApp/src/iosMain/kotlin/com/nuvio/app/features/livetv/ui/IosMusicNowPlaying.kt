@@ -47,7 +47,11 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.buildAnnotatedString
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -57,18 +61,8 @@ import com.nuvio.app.features.trailer.TrailerPlaybackSource
 import com.nuvio.app.features.trailer.TrailerPlaybackState
 import com.nuvio.app.features.trailer.TrailerPlayer
 import com.nuvio.app.features.player.PlayerMediaInfo
-import io.ktor.client.HttpClient
-import io.ktor.client.engine.darwin.Darwin
-import io.ktor.client.plugins.HttpTimeout
-import io.ktor.client.request.get
-import io.ktor.client.request.header
-import io.ktor.client.statement.bodyAsText
-import io.ktor.http.URLBuilder
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_done
 import nuvio.composeapp.generated.resources.ios_music_refresh_stream_info
@@ -104,82 +98,12 @@ import nuvio.composeapp.generated.resources.touch_youtube_ui_liked
 import nuvio.composeapp.generated.resources.touch_youtube_ui_loading
 import org.jetbrains.compose.resources.stringResource
 
-private data class IosLyricLine(val timeMs: Long?, val text: String)
-private data class IosLyrics(val source: String, val lines: List<IosLyricLine>)
-
-private object IosMusicLyricsRepository {
-    private val client by lazy {
-        HttpClient(Darwin) {
-            expectSuccess = false
-            install(HttpTimeout) {
-                requestTimeoutMillis = 5_000
-                connectTimeoutMillis = 4_000
-                socketTimeoutMillis = 5_000
-            }
-        }
-    }
-    private val cache = mutableMapOf<String, IosLyrics?>()
-
-    suspend fun lyrics(track: IosMusicTrack): IosLyrics? {
-        val key = listOf(track.id, track.title, track.artist, track.albumName.orEmpty(), track.duration).joinToString("|")
-        if (key in cache) return cache[key]
-        val query = URLBuilder("https://lrclib.net/api/get").apply {
-            parameters.append("track_name", track.title.take(250))
-            parameters.append("artist_name", track.artist.take(250))
-            track.albumName?.takeIf(String::isNotBlank)?.let { parameters.append("album_name", it.take(250)) }
-            musicDurationMs(track.duration).takeIf { it > 0L }?.let { parameters.append("duration", (it / 1_000L).toString()) }
-        }.buildString()
-        val response = client.get(query) { header("User-Agent", "NuvioPlusIPTV-iOS/1.0") }
-        if (response.status.value == 404) {
-            cache[key] = null
-            return null
-        }
-        check(response.status.value in 200..299) { "Lyrics lookup returned HTTP ${response.status.value}." }
-        val body = response.bodyAsText()
-        require(body.length <= 512 * 1024) { "Lyrics response was too large." }
-        val root = Json.parseToJsonElement(body) as? JsonObject ?: error("Lyrics response was unreadable.")
-        val synced = root.string("syncedLyrics")
-        val plain = root.string("plainLyrics")
-        val lines = if (synced.isNotBlank()) parseLrc(synced) else plain.lineSequence()
-            .map(String::trim)
-            .filter(String::isNotEmpty)
-            .map { IosLyricLine(null, it) }
-            .toList()
-        val result = if (lines.isNotEmpty()) IosLyrics("LRCLIB", lines) else null
-        cache[key] = result
-        return result
-    }
-
-    private fun parseLrc(value: String): List<IosLyricLine> {
-        val stamp = Regex("\\[(\\d{1,2}):(\\d{2})(?:[.:](\\d{1,3}))?]")
-        return value.lineSequence().flatMap { line ->
-            val times = stamp.findAll(line).mapNotNull { match ->
-                val minutes = match.groupValues[1].toLongOrNull() ?: return@mapNotNull null
-                val seconds = match.groupValues[2].toLongOrNull() ?: return@mapNotNull null
-                val fraction = match.groupValues[3]
-                val fractionMs = when (fraction.length) {
-                    1 -> fraction.toLongOrNull()?.times(100L)
-                    2 -> fraction.toLongOrNull()?.times(10L)
-                    3 -> fraction.toLongOrNull()
-                    else -> 0L
-                } ?: 0L
-                minutes * 60_000L + seconds * 1_000L + fractionMs
-            }.toList()
-            val text = line.replace(stamp, "").trim()
-            if (times.isEmpty()) sequenceOf(IosLyricLine(null, text).takeIf { text.isNotBlank() })
-                .filterNotNull()
-            else times.asSequence().map { IosLyricLine(it, text) }.filter { text.isNotBlank() }
-        }.sortedBy { it.timeMs ?: Long.MAX_VALUE }.toList()
-    }
-
-    private fun JsonObject.string(key: String): String = (this[key] as? JsonPrimitive)?.content.orEmpty()
-}
-
 @Composable
 internal fun IosMusicNowPlayingDialog(
     profile: Int,
     track: IosMusicTrack,
     sources: IosMusicSources,
+    youtubeMusic: IosYouTubeMusicApi,
     collections: Map<String, List<IosMusicTrack>>,
     navidromePlaylists: List<IosMusicPlaylist>,
     youtubePlaylists: List<IosYouTubeMusicPlaylist>,
@@ -213,10 +137,12 @@ internal fun IosMusicNowPlayingDialog(
     var lyrics by remember(track.id) { mutableStateOf<IosLyrics?>(null) }
     var lyricsLoading by remember(track.id) { mutableStateOf(false) }
     var lyricsError by remember(track.id) { mutableStateOf<String?>(null) }
+    var lyricsRetry by remember(track.id) { mutableStateOf(0) }
     var showCollections by remember(track.id) { mutableStateOf(false) }
     var showVideoQueue by remember(track.id) { mutableStateOf(false) }
     var newCollection by remember(track.id) { mutableStateOf("") }
     var videoMode by remember(track.id) { mutableStateOf(false) }
+    var videoLyricsVisible by remember(track.id) { mutableStateOf(false) }
     var showSleepTimer by remember(track.id) { mutableStateOf(false) }
     var videoLoading by remember(track.id) { mutableStateOf(false) }
     var videoSource by remember(track.id) { mutableStateOf<TrailerPlaybackSource?>(null) }
@@ -225,6 +151,7 @@ internal fun IosMusicNowPlayingDialog(
     var mediaInfo by remember(track.id) { mutableStateOf<PlayerMediaInfo?>(null) }
     var mediaInfoLoading by remember(track.id) { mutableStateOf(false) }
     val videoState = remember(track.id) { TrailerPlaybackState() }
+    val listenSession = IosMusicPlayback.listenSession
 
     suspend fun closeVideo() {
         videoState.controller?.pause()
@@ -237,12 +164,12 @@ internal fun IosMusicNowPlayingDialog(
         playback.play()
     }
 
-    LaunchedEffect(tab, track.id) {
-        if (tab != "Lyrics") return@LaunchedEffect
+    LaunchedEffect(tab, track.id, lyricsRetry, videoLyricsVisible) {
+        if (tab != "Lyrics" && !videoLyricsVisible) return@LaunchedEffect
         lyricsLoading = true
         lyricsError = null
         try {
-            lyrics = IosMusicLyricsRepository.lyrics(track)
+            lyrics = IosMusicLyricsRepository.lyrics(track, youtubeMusic)
         } catch (cancelled: CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
@@ -263,6 +190,25 @@ internal fun IosMusicNowPlayingDialog(
             mediaInfo = null
         } finally {
             mediaInfoLoading = false
+        }
+    }
+
+    LaunchedEffect(videoMode, track.id, listenSession) {
+        if (!videoMode || IosMusicPlayback.profile != profile) return@LaunchedEffect
+        val trackDurationMs = parseMusicDurationMs(track.duration)
+        var listenedMs = 0L
+        var lastTick = kotlin.time.TimeSource.Monotonic.markNow()
+        while (videoMode && IosMusicPlayback.listenSession == listenSession && !IosMusicPlayback.hasRecordedListen(listenSession)) {
+            kotlinx.coroutines.delay(1_000L)
+            if (videoState.snapshot.isPlaying) {
+                listenedMs += lastTick.elapsedNow().inWholeMilliseconds.coerceIn(0L, 2_000L)
+                val durationMs = videoState.snapshot.durationMs.takeIf { it > 0L } ?: trackDurationMs
+                val thresholdMs = if (durationMs > 0L) minOf(30_000L, durationMs / 2) else 30_000L
+                if (listenedMs >= thresholdMs) {
+                    IosMusicPlayback.recordQualifiedListen(profile, track, listenSession)
+                }
+            }
+            lastTick = kotlin.time.TimeSource.Monotonic.markNow()
         }
     }
 
@@ -308,6 +254,21 @@ internal fun IosMusicNowPlayingDialog(
                         TextButton(onClick = { scope.launch { runCatching { IosMusicPlayback.previous(sources) } } }) { Text(stringResource(Res.string.touch_music_ui_previous_track)) }
                         TextButton(onClick = { scope.launch { runCatching { IosMusicPlayback.next(sources) } } }) { Text(stringResource(Res.string.touch_music_ui_next_track)) }
                         TextButton(onClick = { showVideoQueue = true }) { Text(stringResource(Res.string.touch_music_ui_up_next)) }
+                        TextButton(onClick = { videoLyricsVisible = !videoLyricsVisible }) {
+                            Text(if (videoLyricsVisible) "Hide lyrics" else stringResource(Res.string.touch_music_ui_lyrics))
+                        }
+                    }
+                    if (videoLyricsVisible) {
+                        Surface(Modifier.fillMaxWidth().height(190.dp), color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(18.dp)) {
+                            IosMusicLyricsPanel(
+                                lyrics = lyrics,
+                                loading = lyricsLoading,
+                                error = lyricsError,
+                                positionMs = videoState.snapshot.positionMs,
+                                onRetry = { lyrics = null; lyricsError = null; lyricsRetry++ },
+                                modifier = Modifier.fillMaxSize(),
+                            )
+                        }
                     }
                     TrailerPlayer(
                         source = videoSource,
@@ -442,36 +403,14 @@ internal fun IosMusicNowPlayingDialog(
                     Surface(Modifier.weight(1f).fillMaxWidth(), color = MaterialTheme.colorScheme.surfaceVariant, shape = RoundedCornerShape(18.dp)) {
                         when (tab) {
                             "Lyrics" -> {
-                                when {
-                                    lyricsLoading -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
-                                    lyricsError != null -> Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                        Text(lyricsError.orEmpty(), color = MaterialTheme.colorScheme.error)
-                                        TextButton(onClick = { lyrics = null; lyricsError = null }) { Text("Retry") }
-                                    }
-                                    lyrics == null -> Box(Modifier.fillMaxSize(), contentAlignment = Alignment.Center) {
-                                        Text("No lyrics found for this track.", color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                    }
-                                    else -> {
-                                        val loadedLyrics = lyrics!!
-                                        val activeLine = loadedLyrics.lines.indexOfLast { it.timeMs != null && it.timeMs <= playback.snapshot.positionMs }
-                                        val lyricListState = rememberLazyListState()
-                                        LaunchedEffect(activeLine) {
-                                            if (activeLine >= 0) lyricListState.animateScrollToItem((activeLine - 2).coerceAtLeast(0))
-                                        }
-                                        Column(Modifier.fillMaxSize().padding(16.dp)) {
-                                            Text("Lyrics · ${loadedLyrics.source}", style = MaterialTheme.typography.labelMedium, color = MaterialTheme.colorScheme.onSurfaceVariant)
-                                            LazyColumn(Modifier.weight(1f), state = lyricListState, verticalArrangement = Arrangement.spacedBy(8.dp)) {
-                                                itemsIndexed(loadedLyrics.lines) { index, line ->
-                                                    Text(
-                                                        line.text,
-                                                        color = if (index == activeLine) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurface.copy(alpha = 0.78f),
-                                                        style = if (index == activeLine) MaterialTheme.typography.titleMedium else MaterialTheme.typography.bodyLarge,
-                                                    )
-                                                }
-                                            }
-                                        }
-                                    }
-                                }
+                                IosMusicLyricsPanel(
+                                    lyrics = lyrics,
+                                    loading = lyricsLoading,
+                                    error = lyricsError,
+                                    positionMs = playback.snapshot.positionMs,
+                                    onRetry = { lyrics = null; lyricsError = null; lyricsRetry++ },
+                                    modifier = Modifier.fillMaxSize(),
+                                )
                             }
                             "Info" -> {
                                 Column(

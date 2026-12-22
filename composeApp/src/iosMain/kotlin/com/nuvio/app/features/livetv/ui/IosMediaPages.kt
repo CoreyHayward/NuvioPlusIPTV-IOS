@@ -676,12 +676,24 @@ internal object IosMediaStorage {
         val current = runCatching { Json.parseToJsonElement(defaults.stringForKey(key) ?: "{}") as? JsonObject }
             .getOrNull().orEmpty()
         val old = current[track.id] as? JsonObject
+        val entries = current.toMutableMap()
+        entries[track.id] = buildJsonObject {
+            put("plays", ((old?.get("plays") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0) + 1)
+            put("lastPlayed", Clock.System.now().toEpochMilliseconds())
+            put("title", track.title)
+            put("artist", track.artist)
+            put("uri", track.uri.takeIf { it.startsWith("youtube:") }.orEmpty())
+            put("thumbnailUrl", track.thumbnailUrl)
+            put("artistBrowseId", track.artistBrowseId.orEmpty())
+        }
         val next = buildJsonObject {
-            current.forEach { (id, value) -> if (id != track.id) put(id, value) }
-            putJsonObject(track.id) {
-                put("plays", ((old?.get("plays") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0) + 1)
-                put("lastPlayed", Clock.System.now().toEpochMilliseconds())
-            }
+            entries.entries.sortedWith(
+                compareByDescending<Map.Entry<String, JsonElement>> {
+                    ((it.value as? JsonObject)?.get("plays") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+                }.thenByDescending {
+                    ((it.value as? JsonObject)?.get("lastPlayed") as? JsonPrimitive)?.content?.toLongOrNull() ?: 0L
+                },
+            ).take(1_000).forEach { put(it.key, it.value) }
         }
         defaults.setObject(next.toString(), forKey = key)
         musicStatsRevision++
@@ -693,9 +705,87 @@ internal object IosMediaStorage {
 
     fun readMusicPlayStats(profile: Int): Map<String, Pair<Int, Long>> {
         val root = runCatching {
-            Json.parseToJsonElement(defaults.stringForKey(musicStatsKey(profile)) ?: "{}") as? JsonObject
+            Json.parseToJsonElement(defaults.stringForKey(musicListeningKey(profile)) ?: "{}") as? JsonObject
         }.getOrNull() ?: return emptyMap()
-        return root.keys.associateWith { musicTrackStats(profile, it) }
+        return root.mapValues { (_, value) ->
+            val row = value as? JsonObject
+            val plays = (row?.get("plays") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+            val lastPlayed = (row?.get("lastPlayed") as? JsonPrimitive)?.content?.toLongOrNull() ?: 0L
+            plays to lastPlayed
+        }
+    }
+
+    /** Records a qualified YouTube Music listen after the player confirms enough active playback. */
+    fun recordMusicListen(profile: Int, track: IosMusicTrack) {
+        val videoId = when {
+            track.uri.startsWith("youtube:") -> track.uri.removePrefix("youtube:")
+            track.uri.startsWith("download:") -> track.uri.removePrefix("download:")
+            else -> return
+        }
+        if (!IosVideoLibrary.isVideoId(videoId) || track.title.isBlank()) return
+        val key = musicListeningKey(profile)
+        val current = runCatching { Json.parseToJsonElement(defaults.stringForKey(key) ?: "{}") as? JsonObject }
+            .getOrNull().orEmpty()
+        val old = current[track.id] as? JsonObject
+        val entries = current.toMutableMap()
+        entries[track.id] = buildJsonObject {
+            put("videoId", videoId)
+            put("plays", ((old?.get("plays") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0) + 1)
+            put("lastPlayed", Clock.System.now().toEpochMilliseconds())
+            put("title", track.title)
+            put("artist", track.artist)
+            put("uri", "youtube:$videoId")
+            put("thumbnailUrl", track.thumbnailUrl)
+            put("artistBrowseId", track.artistBrowseId.orEmpty())
+        }
+        val next = buildJsonObject {
+            entries.entries.sortedWith(
+                compareByDescending<Map.Entry<String, JsonElement>> {
+                    ((it.value as? JsonObject)?.get("plays") as? JsonPrimitive)?.content?.toIntOrNull() ?: 0
+                }.thenByDescending {
+                    ((it.value as? JsonObject)?.get("lastPlayed") as? JsonPrimitive)?.content?.toLongOrNull() ?: 0L
+                },
+            ).take(1_000).forEach { put(it.key, it.value) }
+        }
+        defaults.setObject(next.toString(), forKey = key)
+        musicStatsRevision++
+    }
+
+    fun readMusicListeningTracks(profile: Int): List<IosMusicListen> {
+        val root = runCatching {
+            Json.parseToJsonElement(defaults.stringForKey(musicListeningKey(profile)) ?: "{}") as? JsonObject
+        }.getOrNull() ?: return emptyList()
+        val historyById = readMusicShelf(profile, "history").associateBy { it.id }
+        return root.mapNotNull { (id, value) ->
+            val row = value as? JsonObject ?: return@mapNotNull null
+            val historyTrack = historyById[id]
+            val uri = (row["uri"] as? JsonPrimitive)?.content?.takeIf(String::isNotBlank) ?: historyTrack?.uri.orEmpty()
+            val title = (row["title"] as? JsonPrimitive)?.content?.takeIf(String::isNotBlank)
+                ?: historyTrack?.title?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val artist = (row["artist"] as? JsonPrimitive)?.content?.takeIf(String::isNotBlank)
+                ?: historyTrack?.artist?.takeIf(String::isNotBlank) ?: return@mapNotNull null
+            if (!uri.startsWith("youtube:") || !IosVideoLibrary.isVideoId(uri.removePrefix("youtube:"))) return@mapNotNull null
+            val plays = (row["plays"] as? JsonPrimitive)?.content?.toIntOrNull()?.coerceAtLeast(0) ?: 0
+            val lastPlayed = (row["lastPlayed"] as? JsonPrimitive)?.content?.toLongOrNull() ?: 0L
+            val thumbnail = (row["thumbnailUrl"] as? JsonPrimitive)?.content?.takeIf(String::isNotBlank)
+                ?: historyTrack?.thumbnailUrl.orEmpty()
+            val artistBrowseId = (row["artistBrowseId"] as? JsonPrimitive)?.content?.takeIf(String::isNotBlank)
+                ?: historyTrack?.artistBrowseId
+            IosMusicListen(
+                track = IosMusicTrack(
+                    id = id,
+                    uri = uri,
+                    title = title,
+                    artist = artist,
+                    albumName = historyTrack?.albumName,
+                    duration = historyTrack?.duration.orEmpty(),
+                    thumbnailUrl = thumbnail,
+                    artistBrowseId = artistBrowseId,
+                ),
+                plays = plays,
+                lastPlayedMs = lastPlayed,
+            )
+        }.sortedWith(compareByDescending<IosMusicListen> { it.plays }.thenByDescending { it.lastPlayedMs }).take(1_000)
     }
 
     fun toggleMusicFavorite(profile: Int, track: IosMusicTrack): Boolean {
@@ -837,6 +927,7 @@ internal object IosMediaStorage {
             defaults.removeObjectForKey("ios_media_music_p${profile}_$shelf")
         }
         defaults.removeObjectForKey(musicStatsKey(profile))
+        defaults.removeObjectForKey(musicListeningKey(profile))
         defaults.removeObjectForKey(collectionsKey(profile))
         defaults.removeObjectForKey(offlineCollectionsKey(profile))
         defaults.removeObjectForKey(youtubeMusicLibraryKey(profile))
@@ -924,6 +1015,7 @@ internal object IosMediaStorage {
     private fun videoKey(profile: Int, key: String) = "ios_media_nutube_p${profile}_$key"
     private fun musicKey(profile: Int) = "ios_media_music_p$profile"
     private fun musicStatsKey(profile: Int) = "ios_media_music_p${profile}_play_stats"
+    private fun musicListeningKey(profile: Int) = "ios_media_music_p${profile}_listening"
     private fun collectionsKey(profile: Int) = "ios_media_music_collections_p$profile"
     private fun offlineCollectionsKey(profile: Int) = "ios_media_music_offline_collections_p$profile"
     private fun youtubeMusicLibraryKey(profile: Int) = "ios_media_music_youtube_account_library_p$profile"
@@ -4909,12 +5001,14 @@ private fun IosMusicPage(profile: Int) {
         val requestAccountId = selectedYoutubeAccountId
         val curationFavorites = (favorites + remoteLikedTracks).distinctBy { it.id }
         val curationStats = IosMediaStorage.readMusicPlayStats(profile)
+        val curationListens = IosMediaStorage.readMusicListeningTracks(profile)
         val fingerprint = IosMusicCurator.fingerprint(
             curationFavorites,
             recent,
             collections,
             curationStats,
             requestAccountId,
+            curationListens,
         )
         if (!forceRefresh && musicCuration.fingerprint == fingerprint &&
             musicCurationLastLoadedAt > 0L && now - musicCurationLastLoadedAt < 30 * 60_000L
@@ -4938,6 +5032,7 @@ private fun IosMusicPage(profile: Int) {
                 stats = curationStats,
                 youtube = youtubeMusic.takeIf { requestAccountId != null },
                 scope = requestAccountId,
+                listeningTracks = curationListens,
             )
             if (page == null && selectedYoutubeAccountId == requestAccountId) {
                 musicCuration = result
@@ -5086,8 +5181,11 @@ private fun IosMusicPage(profile: Int) {
                 "discover" -> {
                     val discoverFavorites = (favorites + remoteLikedTracks).distinctBy { it.id }
                     val discoverStats = IosMediaStorage.readMusicPlayStats(profile)
+                    val discoverListens = IosMediaStorage.readMusicListeningTracks(profile)
                     val discoverScope = accountStore.selected()?.id
-                    val fingerprint = IosMusicCurator.fingerprint(discoverFavorites, recent, collections, discoverStats, discoverScope)
+                    val fingerprint = IosMusicCurator.fingerprint(
+                        discoverFavorites, recent, collections, discoverStats, discoverScope, discoverListens,
+                    )
                     val cached = IosMusicCurator.cached(profile)?.takeIf {
                         it.fingerprint == fingerprint && !IosMusicCurator.isStale(it, fingerprint, Clock.System.now().toEpochMilliseconds())
                     }
@@ -5098,6 +5196,7 @@ private fun IosMusicPage(profile: Int) {
                         stats = discoverStats,
                         youtube = youtubeMusic.takeIf { discoverScope != null },
                         scope = discoverScope,
+                        listeningTracks = discoverListens,
                     ).also { IosMusicCurator.saveCache(profile, it) }
                     if (requestGeneration == musicLoadGeneration) {
                         musicCuration = curation
@@ -6441,6 +6540,7 @@ private fun IosMusicPage(profile: Int) {
             profile = profile,
             track = currentTrack,
             sources = sources,
+            youtubeMusic = youtubeMusic,
             collections = collections,
             navidromePlaylists = navidromePlaylists,
             youtubePlaylists = youtubePlaylists,
