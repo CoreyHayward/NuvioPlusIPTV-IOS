@@ -24,7 +24,6 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
-import kotlin.io.encoding.encodeToString
 
 internal data class IosYouTubeMusicPlaylist(
     val id: String,
@@ -208,7 +207,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
     suspend fun transcript(videoId: String): List<IosLyricLine> {
         require(IOS_YOUTUBE_VIDEO_ID.matches(videoId)) { "This track has no YouTube transcript id." }
         val idBytes = videoId.encodeToByteArray()
-        val params = kotlin.io.encoding.Base64.Default.encodeToString(byteArrayOf(10, idBytes.size.toByte()) + idBytes)
+        val params = kotlin.io.encoding.Base64.Default.encode(byteArrayOf(10, idBytes.size.toByte()) + idBytes)
         val response = request("get_transcript", buildJsonObject { put("params", params) })
         return objectsNamed(response, "transcriptCueRenderer").mapNotNull { cue ->
             val start = cue["startOffsetMs"]?.let { (it as? JsonPrimitive)?.content?.toLongOrNull() }
