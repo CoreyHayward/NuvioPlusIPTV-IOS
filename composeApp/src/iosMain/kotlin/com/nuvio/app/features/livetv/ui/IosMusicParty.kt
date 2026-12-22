@@ -130,6 +130,10 @@ internal object IosMusicPartyManager {
 
     @OptIn(ExperimentalResourceApi::class)
     fun start(profile: Int, api: IosYouTubeMusicApi) {
+        if (!MediaPages.available) {
+            stop()
+            return
+        }
         if (_state.value.running || _state.value.starting) return
         val attempt = ++generation
         hostProfile = profile

@@ -1488,6 +1488,12 @@ private fun IosYouTubeStoryboardPreview(
 }
 
 internal fun installIosMediaPages() {
+    // Keep these implementations available in source for a later iOS re-enable, while
+    // hiding both page entry points for this candidate. Trailer playback has its own policy.
+    MediaPages.featurePagesEnabled = false
+    IosMusicPlayback.stop(preserveSavedQueue = true)
+    IosMusicPartyManager.stop()
+    IosMusicShareManager.stop()
     MediaPages.videosAvailable = AppFeaturePolicy.youTubeTrailerPlaybackEnabled
     MediaPages.options = { videos, profile -> IosMediaOptionsContent(videos, profile) }
     MediaPages.downloadsOptions = { IosDownloadsSettingsContent() }
@@ -1495,14 +1501,15 @@ internal fun installIosMediaPages() {
         IosMediaStorage.forgetProfile(profile)
         IosYouTubeAccounts.clearProfile(profile)
     }
-    MediaPages.backgroundContent = { IosMusicPlaybackHost() }
-    MediaPages.miniPlayerContent = { IosMusicMiniPlayer() }
+    MediaPages.backgroundContent = null
+    MediaPages.miniPlayerContent = null
     MediaPages.onClose = {
         if (!LiveTvPreferences.currentSettings().musicWhileBrowsing) {
             IosMusicPlayback.pause()
         }
     }
-    MediaPages.content = { videos, profile, close, inline, nativeTabDestination ->
+    MediaPages.content = content@{ videos, profile, close, inline, nativeTabDestination ->
+        if (!MediaPages.featurePagesEnabled) return@content
         val hasVerticalRail = LocalVerticalBarWidth.current > 0.dp
         val externalInsets = if (inline == null) {
             Modifier.padding(LocalVerticalBarPadding.current).padding(WindowInsets.safeDrawing.asPaddingValues())

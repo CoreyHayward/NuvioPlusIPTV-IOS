@@ -116,6 +116,7 @@ internal object IosMusicPlayback {
     }
 
     fun requestNowPlaying() {
+        if (!MediaPages.available) return
         nowPlayingRequested = true
         MediaPages.open(MediaPages.MUSIC)
     }
@@ -125,6 +126,7 @@ internal object IosMusicPlayback {
     }
 
     fun restoreQueue(profileId: Int, tracks: List<IosMusicTrack>) {
+        if (!MediaPages.available) return
         if (profile != null || tracks.isEmpty()) return
         profile = profileId
         queue = tracks
@@ -162,6 +164,7 @@ internal object IosMusicPlayback {
     }
 
     suspend fun play(profileId: Int, tracks: List<IosMusicTrack>, start: Int, sources: IosMusicSources) {
+        if (!MediaPages.available) return
         if (start !in tracks.indices) return
         val generation = ++playbackGeneration
         state.controller?.setMusicFadeVolume(1f)
@@ -249,6 +252,7 @@ internal object IosMusicPlayback {
         profileId: Int,
         errorMessage: String,
     ): Boolean {
+        if (!MediaPages.available) return false
         val track = current ?: return false
         if (
             profile != profileId ||
@@ -302,7 +306,10 @@ internal object IosMusicPlayback {
         state.controller?.pause()
     }
 
-    fun toggle() = state.togglePlayback()
+    fun toggle() {
+        if (!MediaPages.available) return
+        state.togglePlayback()
+    }
 
     fun setSleepTimer(minutes: Int?) {
         if (minutes == null) {
@@ -328,6 +335,7 @@ internal object IosMusicPlayback {
     }
 
     suspend fun enqueue(profileId: Int, track: IosMusicTrack, sources: IosMusicSources) {
+        if (!MediaPages.available) return
         if (queue.isEmpty() || profile != profileId) {
             play(profileId, listOf(track), 0, sources)
         } else {
@@ -415,16 +423,24 @@ internal fun IosMusicPlaybackHost() {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
     val state = IosMusicPlayback.state
-    LaunchedEffect(settings.musicEnabled, profile) {
-        if (settings.musicEnabled) IosMusicPartyManager.stopUnlessProfile(profile)
-        else IosMusicPartyManager.stop()
+    val musicEnabled = MediaPages.available && settings.musicEnabled
+    LaunchedEffect(musicEnabled, profile) {
+        if (musicEnabled) {
+            IosMusicPartyManager.stopUnlessProfile(profile)
+            IosMusicShareManager.stopUnlessProfile(profile)
+            if (IosMusicPlayback.profile != null && IosMusicPlayback.profile != profile) {
+                IosMusicPlayback.stop(preserveSavedQueue = true)
+            }
+        } else {
+            IosMusicPartyManager.stop()
+            IosMusicShareManager.stop()
+            IosMusicPlayback.stop(preserveSavedQueue = true)
+        }
     }
     if (IosMusicPlayback.profile != null && IosMusicPlayback.profile != profile) {
-        IosMusicPlayback.stop(preserveSavedQueue = true)
         return
     }
-    if (!settings.musicEnabled) {
-        IosMusicPlayback.stop()
+    if (!musicEnabled) {
         return
     }
     val source = IosMusicPlayback.source ?: return

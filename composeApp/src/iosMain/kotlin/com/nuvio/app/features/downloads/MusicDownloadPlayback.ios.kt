@@ -3,6 +3,7 @@ package com.nuvio.app.features.downloads
 import com.nuvio.app.features.livetv.ui.IosMusicPlayback
 import com.nuvio.app.features.livetv.ui.IosMusicSources
 import com.nuvio.app.features.livetv.ui.IosMusicTrack
+import com.nuvio.app.features.livetv.ui.MediaPages
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -12,6 +13,7 @@ actual object MusicDownloadPlayback {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
 
     actual fun play(item: DownloadItem, localFileUri: String, profileId: Int) {
+        if (!MediaPages.available) return
         val track = IosMusicTrack(
             id = "download:${item.id}",
             title = item.title,

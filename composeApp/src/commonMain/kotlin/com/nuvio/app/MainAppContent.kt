@@ -582,11 +582,28 @@ internal fun MainAppContent(
         initialTab,
         currentRoute,
         sharedTabletTab,
+        liveTvSettings.videosEnabled,
+        liveTvSettings.musicEnabled,
     ) {
         // The shared tablet host follows Swift's selection directly. Treating the
         // broadcast as a second tap would scroll a newly selected tab to the top.
         if (sharedTabletTab != null) return@LaunchedEffect
         NativeTabBridge.requestedTabs.collectLatest { requestedTab ->
+            val requestedMediaPageEnabled = when (requestedTab) {
+                com.nuvio.app.core.ui.NativeNavigationTab.NuTube ->
+                    com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable &&
+                        LiveTvPreferences.settings.value.videosEnabled
+                com.nuvio.app.core.ui.NativeNavigationTab.Music ->
+                    com.nuvio.app.features.livetv.ui.MediaPages.available &&
+                        LiveTvPreferences.settings.value.musicEnabled
+                else -> true
+            }
+            if (!requestedMediaPageEnabled) {
+                if (useNativeNavigation && currentRoute is TabsRoute && latestSelectedTab != AppScreenTab.Home) {
+                    activateTab(AppScreenTab.Home)
+                }
+                return@collectLatest
+            }
             when (requestedTab) {
                 com.nuvio.app.core.ui.NativeNavigationTab.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.open(
                     com.nuvio.app.features.livetv.ui.MediaPages.VIDEOS,

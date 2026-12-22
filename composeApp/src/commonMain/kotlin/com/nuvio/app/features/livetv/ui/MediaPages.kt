@@ -32,16 +32,27 @@ internal object MediaPages {
      */
     var content: (@Composable (videos: Boolean, profile: Int, close: () -> Unit, inline: Modifier?, nativeTabDestination: Boolean) -> Unit)? = null
 
+    /** Platform-wide gate for the standalone NuTube and Music pages. */
+    var featurePagesEnabled = true
+        set(value) {
+            field = value
+            if (!value && _showing.value != null) close()
+        }
+
+    private var platformVideosAvailable = false
+
     /** True while the menu-bar screen is showing the open page itself, so [MediaPagesHost] leaves it alone. */
     internal var hostedInline by mutableStateOf(false)
-    val available get() = content != null
+    val available get() = featurePagesEnabled && content != null
     /** The page's settings list is reused by Settings › NuTube and Settings › Music. */
     var options: (@Composable (videos: Boolean, profile: Int) -> Unit)? = null
     /** Platform-supported download settings shown under Settings › Downloads. */
     var downloadsOptions: (@Composable (isTablet: Boolean) -> Unit)? = null
     /** Where the phone's own music page opens when Music › Local sends you there (navidrome, webdav, queues); read once. */
     var localStart: String? = null
-    var videosAvailable = false
+    var videosAvailable: Boolean
+        get() = featurePagesEnabled && platformVideosAvailable
+        set(value) { platformVideosAvailable = value }
     /**
      * The music bar shown above the menu bar on every page while a song is loaded (Android). Draws into the given
      * modifier's spot and returns true while it's on screen; its own Now Playing opens the Music page when needed.
@@ -65,6 +76,10 @@ internal object MediaPages {
     internal var openedFromNativeTab: Boolean = false
 
     fun open(which: String, fromNativeTab: Boolean = false) {
+        if (which != VIDEOS && which != MUSIC) return
+        if (!featurePagesEnabled || (which == VIDEOS && !platformVideosAvailable) ||
+            (which == MUSIC && content == null)
+        ) return
         val nativeTab = when (which) {
             VIDEOS -> "NuTube"
             MUSIC -> "Music"

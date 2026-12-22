@@ -85,6 +85,10 @@ internal object IosMusicShareManager {
 
     @OptIn(ExperimentalResourceApi::class)
     fun start(profile: Int) {
+        if (!MediaPages.available) {
+            stop()
+            return
+        }
         stopUnlessProfile(profile)
         if (_state.value.running || _state.value.starting) return
         val attempt = ++generation
