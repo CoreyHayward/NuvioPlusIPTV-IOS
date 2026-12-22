@@ -271,7 +271,7 @@ internal object IosMusicShareManager {
         fileName: String = path.substringAfterLast('/'),
         attachment: Boolean = false,
     ) {
-        val result = withContext(Dispatchers.IO) { readLocalFileRange(path, rangeHeader) }
+        val result = withContext(Dispatchers.Default) { readLocalFileRange(path, rangeHeader) }
         response.headers.append(HttpHeaders.AcceptRanges, "bytes")
         response.headers.append(HttpHeaders.CacheControl, "no-store")
         if (result.range != null) {

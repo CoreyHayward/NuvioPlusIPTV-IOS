@@ -564,7 +564,7 @@ private fun MusicInfoRow(label: String, value: String) {
     }
 }
 
-private fun musicDurationMs(value: String): Long {
+internal fun musicDurationMs(value: String): Long {
     val parts = value.split(':').mapNotNull(String::toLongOrNull)
     if (parts.isEmpty()) return 0L
     return parts.fold(0L) { total, part -> total * 60L + part } * 1_000L

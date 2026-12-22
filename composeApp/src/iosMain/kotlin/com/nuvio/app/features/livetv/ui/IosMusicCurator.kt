@@ -148,9 +148,16 @@ internal object IosMusicCurator {
         return shared.toDouble() / minOf(a.size, b.size) >= 0.6
     }
 
-    private fun variantOrTalk(title: String): Boolean = (VARIANT_WORDS + TALK_WORDS).any { word ->
-        Regex("(^|[^\\p{L}\\p{N}])${Regex.escape(word)}([^\\p{L}\\p{N}]|$)", RegexOption.IGNORE_CASE).containsMatchIn(title)
-    }
+    private fun containsWord(title: String, word: String): Boolean =
+        Regex(
+            "(^|[^\\p{L}\\p{N}])${Regex.escape(word)}([^\\p{L}\\p{N}]|$)",
+            RegexOption.IGNORE_CASE,
+        ).containsMatchIn(title)
+
+    private fun isVariant(title: String): Boolean = VARIANT_WORDS.any { containsWord(title, it) }
+
+    private fun variantOrTalk(title: String): Boolean =
+        VARIANT_WORDS.any { containsWord(title, it) } || TALK_WORDS.any { containsWord(title, it) }
 
     private fun usable(track: IosMusicTrack, allowVideo: Boolean = false): Boolean {
         if (!track.uri.startsWith("youtube:") || !IosVideoLibrary.isVideoId(track.uri.removePrefix("youtube:")) || track.title.isBlank()) return false

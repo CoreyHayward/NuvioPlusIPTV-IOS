@@ -131,6 +131,7 @@ internal object IosYouTubeCommunity {
         return segments
     }
 
+    @OptIn(ExperimentalForeignApi::class)
     private suspend fun fetchDeArrowThumbnail(videoId: String, timestamp: Double): String? {
         val directory = cacheDirectory
         NSFileManager.defaultManager.createDirectoryAtPath(

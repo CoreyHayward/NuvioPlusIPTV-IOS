@@ -24,6 +24,7 @@ import kotlinx.serialization.json.putJsonArray
 import kotlinx.serialization.json.putJsonObject
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
+import kotlin.io.encoding.encodeToString
 
 internal data class IosYouTubeMusicPlaylist(
     val id: String,
