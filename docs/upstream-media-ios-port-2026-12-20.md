@@ -315,9 +315,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   artist pages to build Daily Mixes, On repeat, Rediscover, Discover Weekly, Release Radar, and Fans
   also like. Daily/weekly picks use a taste fingerprint; cached recommendations are restored on
   launch and rebuilt when local taste changes or the six-hour cache expires. YouTube Music track
-  bylines retain linked artist browse IDs in profile libraries and curation caches; artist pages use
-  those IDs directly and fall back to a title-matched search for older or unlinked rows. Radio
-  results retain YouTube's audio/video marker so Music Videos is a separate Home row. Discover is an iOS Music
+  bylines retain linked artist and album browse IDs in profile libraries and curation caches. Artist
+  pages use linked IDs directly, with a title-matched search fallback for older or unlinked rows;
+  Now Playing artwork opens its linked album, or the artist when no album link exists. Radio results
+  retain YouTube's audio/video marker so Music Videos is a separate Home row. Discover is an iOS Music
   Library folder containing Discover Weekly, Release Radar, and Fans also like; Android presents
   it as a dedicated Music tab. Home also reads the independent New Releases/Explore supplements
   and can request further Home continuation pages. Music Explore exposes Android's Mood & Genres
@@ -434,7 +435,8 @@ Videos rows. Radio results preserve the audio/video marker, the rows have profil
 and order controls, and recommendations restore from a profile-scoped JSON cache keyed to a taste
 fingerprint. The iOS curator follows Android's daily/weekly seed rotation and recommendation groups;
 it uses linked artist browse IDs from YouTube Music track bylines when available and retains exact-name
-search as a compatibility fallback for old cached or unlinked rows.
+search as a compatibility fallback for old cached or unlinked rows. The Now Playing artwork opens
+the linked album or artist page when YouTube provides those browse IDs.
 
 Music playback settings now also match upstream's bitrate quality choices, skip-silence toggle,
 fade duration, and Off/Flat/Bass/Vocal/Rock EQ presets. The iOS MPV bridge applies the effects in

@@ -187,6 +187,8 @@ internal fun IosMusicNowPlayingDialog(
     canStartRadio: Boolean,
     onToggleFavorite: () -> Unit,
     onStartRadio: () -> Unit,
+    onOpenAlbum: (browseId: String, title: String, thumbnailUrl: String?) -> Unit,
+    onOpenArtist: (browseId: String, name: String, thumbnailUrl: String?) -> Unit,
     onAddToCollection: (String) -> Unit,
     onCreateCollection: (String) -> Unit,
     onAddToNavidromePlaylist: (IosMusicPlaylist) -> Unit,
@@ -377,7 +379,15 @@ internal fun IosMusicNowPlayingDialog(
                         model = track.thumbnailUrl,
                         contentDescription = "${track.title} album artwork",
                         contentScale = ContentScale.Crop,
-                        modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(18.dp)),
+                        modifier = Modifier.fillMaxWidth().height(210.dp).clip(RoundedCornerShape(18.dp))
+                            .clickable(enabled = !track.albumBrowseId.isNullOrBlank() || !track.artistBrowseId.isNullOrBlank()) {
+                                val albumId = track.albumBrowseId?.takeIf(String::isNotBlank)
+                                val artistId = track.artistBrowseId?.takeIf(String::isNotBlank)
+                                when {
+                                    albumId != null -> onOpenAlbum(albumId, track.albumName?.ifBlank { track.title } ?: track.title, track.thumbnailUrl)
+                                    artistId != null -> onOpenArtist(artistId, track.artist, track.thumbnailUrl)
+                                }
+                            },
                     )
 
                     if (playback.snapshot.durationMs > 0L) {

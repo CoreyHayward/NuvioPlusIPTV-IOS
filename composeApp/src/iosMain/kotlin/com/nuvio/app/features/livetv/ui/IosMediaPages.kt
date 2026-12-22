@@ -289,6 +289,7 @@ internal data class IosMusicTrack(
     val fileExtension: String? = null,
     val isVideo: Boolean = false,
     val artistBrowseId: String? = null,
+    val albumBrowseId: String? = null,
 )
 
 private fun iosMusicDriveFiles(profile: Int): List<IosMusicDriveFile> {
@@ -584,6 +585,7 @@ internal object IosMediaStorage {
                 fileExtension = row.getOrNull(8).stringOrNull()?.takeIf(String::isNotBlank),
                 isVideo = (row.getOrNull(9) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
                 artistBrowseId = row.getOrNull(10).stringOrNull()?.takeIf(String::isNotBlank),
+                albumBrowseId = row.getOrNull(11).stringOrNull()?.takeIf(String::isNotBlank),
             )
         }.distinctBy { it.id }
     }
@@ -639,7 +641,7 @@ internal object IosMediaStorage {
                         JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
                         JsonPrimitive(track.artist), JsonPrimitive(track.albumName.orEmpty()), JsonPrimitive(track.duration),
                         JsonPrimitive(track.thumbnailUrl), JsonPrimitive(track.sourceName.orEmpty()), JsonPrimitive(track.fileExtension.orEmpty()),
-                        JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()),
+                        JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()), JsonPrimitive(track.albumBrowseId.orEmpty()),
                     )))
                 }
             })
@@ -717,6 +719,7 @@ internal object IosMediaStorage {
                     fileExtension = row.getOrNull(8).stringOrNull()?.takeIf(String::isNotBlank),
                     isVideo = (row.getOrNull(9) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
                     artistBrowseId = row.getOrNull(10).stringOrNull()?.takeIf(String::isNotBlank),
+                    albumBrowseId = row.getOrNull(11).stringOrNull()?.takeIf(String::isNotBlank),
                 )
             }
             name to tracks
@@ -731,7 +734,7 @@ internal object IosMediaStorage {
                         JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
                         JsonPrimitive(track.artist), JsonPrimitive(track.albumName.orEmpty()), JsonPrimitive(track.duration),
                         JsonPrimitive(track.thumbnailUrl), JsonPrimitive(track.sourceName.orEmpty()), JsonPrimitive(track.fileExtension.orEmpty()),
-                        JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()),
+                        JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()), JsonPrimitive(track.albumBrowseId.orEmpty()),
                     ))
                 }))
             }
@@ -859,7 +862,7 @@ internal object IosMediaStorage {
                     JsonPrimitive(track.id), JsonPrimitive(track.title), JsonPrimitive(track.uri),
                     JsonPrimitive(track.artist), JsonPrimitive(track.albumName.orEmpty()), JsonPrimitive(track.duration),
                     JsonPrimitive(track.thumbnailUrl), JsonPrimitive(track.sourceName.orEmpty()), JsonPrimitive(track.fileExtension.orEmpty()),
-                    JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()),
+                    JsonPrimitive(track.isVideo), JsonPrimitive(track.artistBrowseId.orEmpty()), JsonPrimitive(track.albumBrowseId.orEmpty()),
                 )))
             }
         }
@@ -883,6 +886,7 @@ internal object IosMediaStorage {
                 fileExtension = row.getOrNull(8).stringOrNull()?.takeIf(String::isNotBlank),
                 isVideo = (row.getOrNull(9) as? JsonPrimitive)?.content?.toBooleanStrictOrNull() ?: false,
                 artistBrowseId = row.getOrNull(10).stringOrNull()?.takeIf(String::isNotBlank),
+                albumBrowseId = row.getOrNull(11).stringOrNull()?.takeIf(String::isNotBlank),
             )
         }.let { if (preserveDuplicates) it else it.distinctBy { track -> track.id } }
     }
@@ -5804,6 +5808,14 @@ private fun IosMusicPage(profile: Int) {
                     check(station.isNotEmpty()) { "YouTube Music did not return radio tracks for this song." }
                     IosMusicPlayback.play(profile, station, 0, sources)
                 }
+            },
+            onOpenAlbum = { browseId, title, thumbnailUrl ->
+                showNowPlaying = false
+                open(IosMusicFolder(title, "youtube-album", browseId, browseId = browseId, thumbnailUrl = thumbnailUrl))
+            },
+            onOpenArtist = { browseId, name, thumbnailUrl ->
+                showNowPlaying = false
+                open(IosMusicFolder(name, "youtube-artist", browseId, browseId = browseId, thumbnailUrl = thumbnailUrl))
             },
             onAddToCollection = { name ->
                 val updated = (collections[name].orEmpty() + currentTrack).distinctBy { it.id }

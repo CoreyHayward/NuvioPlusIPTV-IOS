@@ -123,6 +123,7 @@ internal object IosMusicCurator {
             fileExtension = row.string("fileExtension").takeIf(String::isNotBlank),
             isVideo = row.string("isVideo").toBooleanStrictOrNull() ?: false,
             artistBrowseId = row.string("artistBrowseId").takeIf(String::isNotBlank),
+            albumBrowseId = row.string("albumBrowseId").takeIf(String::isNotBlank),
         )
     }
 
@@ -149,6 +150,7 @@ internal object IosMusicCurator {
             put("thumbnailUrl", track.thumbnailUrl); put("sourceName", track.sourceName.orEmpty())
             put("fileExtension", track.fileExtension.orEmpty()); put("isVideo", track.isVideo)
             put("artistBrowseId", track.artistBrowseId.orEmpty())
+            put("albumBrowseId", track.albumBrowseId.orEmpty())
         }) }
     }
 

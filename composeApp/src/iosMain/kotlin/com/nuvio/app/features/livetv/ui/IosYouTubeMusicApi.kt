@@ -577,6 +577,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                 uri = "youtube:" + videoId,
                                 artist = artist.ifBlank { "YouTube Music" },
                                 artistBrowseId = columns.getOrNull(1)?.get("text")?.let(::linkedArtistBrowseId),
+                                albumBrowseId = columns.getOrNull(2)?.get("text")?.let(::linkedAlbumBrowseId),
                                 albumName = album.takeIf(String::isNotBlank),
                                 duration = duration,
                                 thumbnailUrl = findThumbnailUrl(renderer).orEmpty(),
@@ -603,6 +604,8 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                     artist = artist,
                                     artistBrowseId = linkedArtistBrowseId(panel["longBylineText"])
                                         ?: linkedArtistBrowseId(panel["shortBylineText"]),
+                                    albumBrowseId = linkedAlbumBrowseId(panel["longBylineText"])
+                                        ?: linkedAlbumBrowseId(panel["shortBylineText"]),
                                     duration = displayText(panel["lengthText"]),
                                     thumbnailUrl = findThumbnailUrl(panel).orEmpty(),
                                     sourceName = "YouTube Music",
@@ -805,14 +808,22 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
     }
 
     private fun linkedArtistBrowseId(value: JsonElement?): String? {
+        return linkedMusicBrowseId(value, "ARTIST", listOf("UC"))
+    }
+
+    private fun linkedAlbumBrowseId(value: JsonElement?): String? {
+        return linkedMusicBrowseId(value, "ALBUM", listOf("MPRE", "OLAK"))
+    }
+
+    private fun linkedMusicBrowseId(value: JsonElement?, pageType: String, prefixes: List<String>): String? {
         val runs = ((value as? JsonObject)?.get("runs") as? JsonArray).orEmpty()
         return runs.firstNotNullOfOrNull { element ->
             val run = element as? JsonObject ?: return@firstNotNullOfOrNull null
             val endpoint = run.obj("navigationEndpoint")?.obj("browseEndpoint") ?: return@firstNotNullOfOrNull null
             val browseId = endpoint.string("browseId").takeIf(String::isNotBlank) ?: return@firstNotNullOfOrNull null
-            val pageType = endpoint.obj("browseEndpointContextSupportedConfigs")
+            val endpointPageType = endpoint.obj("browseEndpointContextSupportedConfigs")
                 ?.obj("browseEndpointContextMusicConfig")?.string("pageType").orEmpty()
-            browseId.takeIf { "ARTIST" in pageType || it.startsWith("UC") }
+            browseId.takeIf { pageType in endpointPageType || prefixes.any(it::startsWith) }
         }
     }
 
