@@ -823,7 +823,7 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
             val browseId = endpoint.string("browseId").takeIf(String::isNotBlank) ?: return@firstNotNullOfOrNull null
             val endpointPageType = endpoint.obj("browseEndpointContextSupportedConfigs")
                 ?.obj("browseEndpointContextMusicConfig")?.string("pageType").orEmpty()
-            browseId.takeIf { pageType in endpointPageType || prefixes.any(it::startsWith) }
+            browseId.takeIf { pageType in endpointPageType || prefixes.any { prefix -> browseId.startsWith(prefix) } }
         }
     }
 
