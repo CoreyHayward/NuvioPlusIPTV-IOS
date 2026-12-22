@@ -7,6 +7,11 @@ on:
         description: Branch or commit to build
         required: true
         type: string
+      runner_label:
+        description: macOS runner label
+        required: false
+        type: string
+        default: xcode-27
       artifact_name:
         description: Override the Actions artifact name
         required: false
@@ -54,7 +59,7 @@ permissions:
 
 jobs:
   build:
-    runs-on: xcode-27
+    runs-on: ${{ inputs.runner_label }}
     timeout-minutes: ${{ inputs.configuration == 'Release' && 120 || 90 }}
     outputs:
       app_version: ${{ steps.metadata.outputs.app_version }}

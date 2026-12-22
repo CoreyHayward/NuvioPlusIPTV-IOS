@@ -10,12 +10,13 @@ on:
         type: string
         default: dev
       backend:
-        description: Build provider (Codemagic requires one-time setup)
+        description: Build provider (GetMac requires its GitHub App to be connected)
         required: true
         type: choice
         options:
           - github
           - codemagic
+          - getmac
         default: github
       configuration:
         description: Xcode build configuration (Debug skips Kotlin/Native release optimization)
@@ -35,12 +36,13 @@ concurrency:
 
 jobs:
   build:
-    if: inputs.backend == 'github'
+    if: inputs.backend == 'github' || inputs.backend == 'getmac'
     uses: ./.github/workflows/ios-build-ipa.yml
     with:
       ref: ${{ inputs.branch }}
       configuration: ${{ inputs.configuration }}
       release_candidate: false
+      runner_label: ${{ inputs.backend == 'getmac' && 'getmac-tahoe' || 'xcode-27' }}
     secrets:
       IOS_GRADLE_CACHE_KEY: ${{ secrets.IOS_GRADLE_CACHE_KEY }}
       NUVIO_BACKEND_URL: ${{ secrets.NUVIO_BACKEND_URL }}

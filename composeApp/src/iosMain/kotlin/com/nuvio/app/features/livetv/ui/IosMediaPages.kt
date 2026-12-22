@@ -447,7 +447,6 @@ internal object IosMediaStorage {
     fun writeBoolPreference(profile: Int, feature: String, name: String, value: Boolean) {
         defaults.setObject(value.toString(), forKey = preferenceKey(profile, feature, name))
         mediaSettingsRevision++
-        if (feature == "nutube" && name == "continue_watching_home") videoProgressRevision++
     }
 
     fun readIntPreference(profile: Int, feature: String, name: String, default: Int): Int =
@@ -1491,7 +1490,6 @@ private fun IosYouTubeStoryboardPreview(
 internal fun installIosMediaPages() {
     MediaPages.videosAvailable = AppFeaturePolicy.youTubeTrailerPlaybackEnabled
     MediaPages.options = { videos, profile -> IosMediaOptionsContent(videos, profile) }
-    MediaPages.continueVideos = { IosNuTubeContinueWatchingContent() }
     MediaPages.downloadsOptions = { IosDownloadsSettingsContent() }
     MediaPages.forget = { profile ->
         IosMediaStorage.forgetProfile(profile)
@@ -1513,117 +1511,6 @@ internal fun installIosMediaPages() {
         Surface(Modifier.fillMaxSize(), color = MaterialTheme.colorScheme.background) {
             val contentModifier = inline ?: Modifier.fillMaxSize().then(externalInsets).then(nativeProfileControlSpace)
             IosMediaPage(videos, profile, close, contentModifier, showClose = !nativeTabDestination)
-        }
-    }
-}
-
-@Composable
-private fun IosNuTubeContinueWatchingContent() {
-    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
-    val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
-    val progressRevision = IosMediaStorage.videoProgressRevision
-    val enabled = MediaPages.videosAvailable && settings.videosEnabled &&
-        IosMediaStorage.readBoolPreference(profile, "nutube", "continue_watching_home", false)
-    if (!enabled) return
-    val videos = remember(profile, progressRevision) { IosMediaStorage.readContinueVideos(profile) }
-    if (videos.isEmpty()) return
-
-    Column(
-        modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp),
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = 16.dp),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-        ) {
-            Text(
-                stringResource(Res.string.compose_settings_page_continue_watching),
-                style = MaterialTheme.typography.titleMedium,
-            )
-            Surface(
-                color = MaterialTheme.colorScheme.primaryContainer,
-                shape = RoundedCornerShape(8.dp),
-            ) {
-                Text(
-                    "NuTube",
-                    modifier = Modifier.padding(horizontal = 8.dp, vertical = 3.dp),
-                    color = MaterialTheme.colorScheme.onPrimaryContainer,
-                    style = MaterialTheme.typography.labelSmall,
-                )
-            }
-        }
-        LazyRow(
-            contentPadding = androidx.compose.foundation.layout.PaddingValues(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp),
-        ) {
-            items(videos, key = IosVideoProgress::id) { video ->
-                Column(
-                    modifier = Modifier.width(200.dp)
-                        .clip(RoundedCornerShape(12.dp))
-                        .clickable { MediaPages.openVideoFromHome(video.id) },
-                    verticalArrangement = Arrangement.spacedBy(3.dp),
-                ) {
-                    Box(
-                        modifier = Modifier.fillMaxWidth().height(112.dp)
-                            .clip(RoundedCornerShape(12.dp))
-                            .background(MaterialTheme.colorScheme.surfaceVariant),
-                    ) {
-                        val poster = video.thumbnailUrl.ifBlank { "https://i.ytimg.com/vi/${video.id}/hqdefault.jpg" }
-                        AsyncImage(
-                            model = poster,
-                            contentDescription = video.title,
-                            modifier = Modifier.fillMaxSize(),
-                            contentScale = ContentScale.Crop,
-                        )
-                        val remainingMinutes = ((video.durationMs - video.positionMs).coerceAtLeast(0L) + 59_999L) / 60_000L
-                        if (remainingMinutes > 0L) {
-                            val hours = remainingMinutes / 60L
-                            val label = if (hours > 0L) {
-                                stringResource(Res.string.home_continue_watching_hours_minutes_left, hours.toInt(), (remainingMinutes % 60L).toInt())
-                            } else {
-                                stringResource(Res.string.home_continue_watching_minutes_left, remainingMinutes.toInt())
-                            }
-                            Text(
-                                label,
-                                modifier = Modifier.align(Alignment.BottomEnd).padding(end = 6.dp, bottom = 9.dp)
-                                    .clip(RoundedCornerShape(4.dp))
-                                    .background(Color.Black.copy(alpha = 0.82f))
-                                    .padding(horizontal = 5.dp, vertical = 2.dp),
-                                color = Color.White,
-                                style = MaterialTheme.typography.labelSmall,
-                                maxLines = 1,
-                            )
-                        }
-                        Box(
-                            modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().height(3.dp)
-                                .background(Color.White.copy(alpha = 0.28f)),
-                        ) {
-                            Box(
-                                modifier = Modifier.fillMaxWidth((video.percent / 100f).coerceIn(0f, 1f))
-                                    .fillMaxSize()
-                                    .background(MaterialTheme.colorScheme.primary),
-                            )
-                        }
-                    }
-                    Text(
-                        video.title.ifBlank { video.id },
-                        modifier = Modifier.padding(top = 2.dp),
-                        style = MaterialTheme.typography.bodyMedium,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                    )
-                    if (video.channel.isNotBlank()) {
-                        Text(
-                            video.channel,
-                            style = MaterialTheme.typography.bodySmall,
-                            color = MaterialTheme.colorScheme.onSurfaceVariant,
-                            maxLines = 1,
-                            overflow = TextOverflow.Ellipsis,
-                        )
-                    }
-                }
-            }
         }
     }
 }
@@ -1703,9 +1590,6 @@ private fun IosMediaOptionsContent(
     }
     var savedSkipSeconds by remember(profile) {
         mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "nutube", "skip_seconds", 10).coerceIn(5, 30))
-    }
-    var showContinueOnHome by remember(profile) {
-        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "continue_watching_home", false))
     }
     var hideShorts by remember(profile) {
         mutableStateOf(IosMediaStorage.readBoolPreference(profile, "nutube", "hide_shorts", false))
@@ -1832,13 +1716,6 @@ private fun IosMediaOptionsContent(
         }
         Text(stringResource(Res.string.mopt_playback), style = MaterialTheme.typography.titleMedium)
         if (videos) {
-            IosMediaSwitchRow(
-                "Show ${stringResource(Res.string.compose_settings_page_continue_watching)} on Home",
-                showContinueOnHome,
-            ) { enabled ->
-                showContinueOnHome = enabled
-                IosMediaStorage.writeBoolPreference(profile, "nutube", "continue_watching_home", enabled)
-            }
             IosMediaSwitchRow("Hide Shorts in NuTube feeds", hideShorts) { enabled ->
                 hideShorts = enabled
                 IosMediaStorage.writeBoolPreference(profile, "nutube", "hide_shorts", enabled)
@@ -3059,15 +2936,6 @@ private fun IosNuTubePage(profile: Int) {
         }
     }
 
-    LaunchedEffect(MediaPages.pendingVideoId) {
-        val videoId = MediaPages.consumePendingVideoId() ?: return@LaunchedEffect
-        val clip = IosMediaStorage.readContinueVideos(profile)
-            .firstOrNull { it.id == videoId }
-            ?.toClip()
-            ?: IosVideoClip(videoId, videoId)
-        play(clip)
-    }
-
     fun download(clip: IosVideoClip) {
         if (resolving) return
         resolving = true
@@ -3217,6 +3085,8 @@ private fun IosNuTubePage(profile: Int) {
         remoteRows = emptyList()
         playlists = emptyList()
         remoteContinuation = null
+        error = null
+        status = null
         if (tab == 6 && selectedChannel == null) subscriptionData = null
         if (requiresAccount && !signedIn) {
             remoteRows = if (tab == 9) history else emptyList()
@@ -3224,7 +3094,6 @@ private fun IosNuTubePage(profile: Int) {
             return@LaunchedEffect
         }
         resolving = true
-        error = null
         try {
             when {
                 selectedChannel != null -> {
@@ -3255,6 +3124,9 @@ private fun IosNuTubePage(profile: Int) {
                         }.orEmpty()
                         remoteRows = page.videos.ifEmpty { subscriptionFallback }
                         remoteContinuation = page.continuation
+                        if (remoteRows.isEmpty() && page.continuation == null) {
+                            error = "YouTube returned no recent uploads for this channel. Tap Refresh to retry or go back to Subscriptions."
+                        }
                         val current = selectedChannel
                         val resolvedTitle = page.channelTitle?.takeIf(String::isNotBlank)
                         if (current != null && current.second in setOf("Channel", "YouTube channel") && resolvedTitle != null) {
@@ -3305,12 +3177,19 @@ private fun IosNuTubePage(profile: Int) {
                         subscriptionData = page
                         remoteRows = page.videos
                         remoteContinuation = page.continuation
+                        status = page.feedNotice
                         if (page.feedError != null) {
-                            error = "Some subscription videos could not be loaded: ${page.feedError}"
-                        } else if (page.videos.isEmpty() && page.shorts.isEmpty() && page.relevant.isEmpty() &&
-                            (page.channels.isNotEmpty() || page.topChannels.isNotEmpty())
-                        ) {
-                            error = "YouTube returned your subscribed channels but no videos in the subscription feed. Refresh or switch accounts to retry."
+                            error = if (page.videos.isNotEmpty() || page.shorts.isNotEmpty() || page.relevant.isNotEmpty()) {
+                                "Some subscription videos could not be loaded: ${page.feedError}"
+                            } else {
+                                page.feedError
+                            }
+                        } else if (page.videos.isEmpty() && page.shorts.isEmpty() && page.relevant.isEmpty()) {
+                            error = if (page.channels.isNotEmpty() || page.topChannels.isNotEmpty()) {
+                                "YouTube returned your subscribed channels but no videos in the subscription feed. Refresh or open a channel to retry."
+                            } else {
+                                "YouTube returned no channels or videos for this account's subscription feed. Refresh or switch accounts to retry."
+                            }
                         }
                     }
                 }

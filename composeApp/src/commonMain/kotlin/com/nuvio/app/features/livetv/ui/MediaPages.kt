@@ -42,7 +42,6 @@ internal object MediaPages {
     /** Where the phone's own music page opens when Music › Local sends you there (navidrome, webdav, queues); read once. */
     var localStart: String? = null
     var videosAvailable = false
-    var continueVideos: (@Composable () -> Unit)? = null
     /**
      * The music bar shown above the menu bar on every page while a song is loaded (Android). Draws into the given
      * modifier's spot and returns true while it's on screen; its own Now Playing opens the Music page when needed.
@@ -56,10 +55,6 @@ internal object MediaPages {
     var onClose: (() -> Unit)? = null
     /** iPhone native-tab owner can route media entry points into the matching tab directly. */
     var selectNativeTab: ((String) -> Unit)? = null
-    /** A NuTube video selected from the Home progress row waits here until the page is composed. */
-    var pendingVideoId: String? by mutableStateOf(null)
-        private set
-
     private val _showing = MutableStateFlow<String?>(null)
     /** NuTube ([VIDEOS]) or Music ([MUSIC]) while one is open, from anywhere in the app. */
     val showing: StateFlow<String?> = _showing.asStateFlow()
@@ -83,20 +78,8 @@ internal object MediaPages {
     }
     fun close() {
         openedFromNativeTab = false
-        pendingVideoId = null
         _showing.value = null
         onClose?.invoke()
-    }
-
-    fun openVideoFromHome(videoId: String) {
-        pendingVideoId = videoId
-        open(VIDEOS)
-    }
-
-    fun consumePendingVideoId(): String? {
-        val videoId = pendingVideoId
-        pendingVideoId = null
-        return videoId
     }
 }
 

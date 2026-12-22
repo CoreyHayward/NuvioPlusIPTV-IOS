@@ -136,9 +136,9 @@ integrations; the remaining differences are listed below.
   channel identities never use `NSUserDefaults`.
 - Added autoplay-next, initial fullscreen, and configurable double-tap seek preferences. Fullscreen
   locks video to landscape and shows seek feedback.
-- Added Android's optional NuTube Continue Watching row to Home. It is off by default, keeps
-  per-profile playback position and video metadata, shows progress and time remaining, and resumes
-  the saved position when a card is selected. It is separate from the removed Home shortcut cards.
+- NuTube playback progress remains profile-scoped, but the Home Continue Watching carousel and its
+  setting are removed at the user's direction. Videos resume from NuTube's own history and player
+  controls; no NuTube or Music quick-access cards are inserted into the app Home screen.
 - Added YouTube-style search filters for All, Videos, Shorts, Channels, and Live. Results retain
   YouTube's order; All may add one matching channel card at the top. Consecutive Shorts render in a
   horizontal portrait-card shelf.
@@ -308,10 +308,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 
 ## Remaining differences from upstream Mobile `dev`
 
-- The Android NuTube Continue Watching content row is available on Home when its per-profile
-  setting is enabled; it defaults off. The old iOS Home shortcut cards remain removed. NuTube and
-  Music are discoverable as optional, reorderable native tabs; iOS puts overflow after five items
-  in More and keeps Profile/Settings separate.
+- Android offers an optional NuTube Continue Watching row on Home. iOS intentionally removes that
+  row as well as NuTube/Music quick-access cards from Home, following the user's UI direction.
+  NuTube and Music remain discoverable as optional, reorderable native tabs; iOS puts overflow
+  after five items in More and keeps Profile/Settings separate.
 - The iOS Music Home follows Android's reorderable row set: Jump back in, Quick picks, Made for you,
   Recently played, Your playlists, Because you listened to, New releases, Music Videos, and the
   YouTube Music service feed. Row visibility/order and recommendation cache are profile scoped.
@@ -390,7 +390,9 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   visible items, and a separate Profile/Settings control. This preserves the approved iOS navigation
   design rather than Android's phone menu behavior.
 - The Subscriptions request uses the pinned Android TV browse context and `FEsubscriptions` query,
-  including the selected profile's bearer token, data-sync identity, and page id. Parsing prefers
+  including the selected profile's bearer token and page-id header, matching the pinned engine's
+  selected-account headers. iOS does not send the account data-sync identity as `onBehalfOfUser` in
+  the TV request. Parsing prefers
   the TV secondary-navigation tabs used by Android's `BrowseResultTV.getTabs()`, with standard
   browse tabs as a compatibility fallback. The newest-first list follows the pinned engine's item
   source order (root grid, right-column playlist, selected `FEsubscriptions` tab, then root shelf),
@@ -407,9 +409,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   page is an empty shell, the iOS channel view reuses matching videos already parsed from the
   signed-in Subscriptions feed.
   Unsupported non-empty feed layouts and network failures are shown as errors. If YouTube returns
-  channel navigation without feed videos, iOS displays a feed diagnostic with refresh and account
-  switching. No authenticated iOS run has verified the signed-in feed yet, so a successful build
-  alone is not evidence that the feed works.
+  channel navigation without feed videos, iOS tries recent uploads from up to four subscribed
+  channels as a bounded fallback, with an on-page notice. Empty channel and feed results show an
+  explicit refresh/retry message. No authenticated iOS run has verified the signed-in feed yet, so a
+  successful build alone is not evidence that the feed works.
 
 ## Current upstream dev alignment (2026-12-22)
 
@@ -444,11 +447,11 @@ iOS implementation retained where the platform needs a different host:
 
 The iOS-specific navigation decisions remain in place: NuTube and Music are optional reorderable
 native tabs, iOS More contains overflow after five visible tabs, and Profile/Settings is separate.
-The Home NuTube/Music shortcut cards stay removed. The optional NuTube continuation row is
-profile-scoped and disabled by default, matching Android; selecting an item opens NuTube at its
-saved position. iOS uses its own Music mini-player instead of Android's persistent Music bar.
-Android media-session/UI code, release workflows, and test changes are not copied into the iOS
-candidate. The fork's IPA workflows remain unchanged.
+All NuTube/Music quick-access and continue-watching rows stay off the app Home screen at the user's
+direction. iOS uses its own Music mini-player instead of Android's persistent Music bar. Android
+media-session/UI code and test changes are not copied into the iOS candidate. The fork's Build IPA
+Artifact workflow now has an optional GetMac backend (`getmac-tahoe`) for the connected free runner;
+no release workflow was run and no paid allowance was used.
 
 The latest upstream media behavior now also has iOS ports for the signed storyboard scrub preview,
 one-shot Music URL refresh/resume, the TV Subscriptions tab parser and “Most relevant” shelf, and
@@ -479,8 +482,10 @@ Earlier Debug runs
 steps; `50956949495` and `50979664509` ended before checkout. Run `50981997516` checked out the
 integration input but Kotlin/Native compilation failed before IPA packaging. Run `51001228029`
 remained queued for 15 minutes and was canceled by GitHub without runner steps. Run `51005978461`
-also ended as a queued-run failure with no executed steps or artifact. The current source addresses
-the earlier compile issues, includes the iOS local Music share port and upstream Music provider lyrics
-chain, and aligns recommendation listens with upstream's actual-playback threshold. Build 232 is
-the next candidate; its exact checkout and artifact still need confirmation. A successful build
-alone will not establish signed-in feed behavior.
+also ended as a queued-run failure with no executed steps or artifact. Later compile diagnostics
+were fixed, including the multiplatform Base64 API mismatch. Those repeated GitHub-hosted queue
+timeouts were stopped after the user connected GetMac. The new candidate will be built once through
+the fork Build IPA Artifact workflow using Debug, the integration branch as both workflow ref and
+source input, and the connected GetMac free runner. `CURRENT_PROJECT_VERSION` is 235 for that
+candidate. A matching successful artifact and exact commit still need confirmation; a successful
+build alone will not establish signed-in feed behavior.

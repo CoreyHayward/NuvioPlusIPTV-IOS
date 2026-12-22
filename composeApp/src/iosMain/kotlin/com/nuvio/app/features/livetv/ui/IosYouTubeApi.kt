@@ -13,6 +13,9 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.URLBuilder
 import io.ktor.http.contentType
+import kotlinx.coroutines.async
+import kotlinx.coroutines.awaitAll
+import kotlinx.coroutines.supervisorScope
 import com.nuvio.app.features.player.PlayerSettingsStorage
 import com.nuvio.app.features.streams.StreamSubtitle
 import kotlinx.serialization.json.Json
@@ -104,6 +107,7 @@ internal data class IosYouTubeSubscriptions(
     val relevant: List<IosVideoClip> = emptyList(),
     val relevantTitle: String? = null,
     val feedError: String? = null,
+    val feedNotice: String? = null,
 )
 internal enum class IosYouTubeSearchFilter(
     val label: org.jetbrains.compose.resources.StringResource,
@@ -354,7 +358,6 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
             header("Referer", "https://www.youtube.com/tv")
             header("X-YouTube-Client-Name", "7")
             header("X-YouTube-Client-Version", auth.clientVersion)
-            header("X-Goog-AuthUser", "0")
             auth.pageIdToken.takeIf(String::isNotBlank)?.let { header("X-Goog-PageId", it) }
         }
         if (response.status.value == 401) accounts.invalidateAccessToken(auth.accessToken)
@@ -384,7 +387,9 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         // Match MediaServiceCore's BrowseApiHelper.getChannelVideosQuery(clientTV, channelId).
         // A plain channel browse returns the channel shell; the Videos tab needs its fixed params.
         val videosParams = "EgZ2aWRlb3PyBgQKAjoA"
-        val browseId = sourceBrowseId?.takeIf { it.startsWith("UC") } ?: channelId
+        // Preserve the exact browse endpoint from the Android TabMediaItem. Some channel tabs
+        // use a playlist-style id; the canonical UC id remains the fallback for the Videos tab.
+        val browseId = sourceBrowseId?.takeIf(String::isNotBlank) ?: channelId
         val requireAccountContext = accounts.selected() != null
         var videoQuerySucceeded = false
         var lastVideoQueryFailure: Exception? = null
@@ -614,7 +619,55 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                 if (attempt < 2) kotlinx.coroutines.delay(300L * (attempt + 1))
             }
         }
-        return lastEmpty ?: throw lastFailure ?: IllegalStateException("Could not load YouTube subscriptions.")
+        val emptyFeed = lastEmpty ?: throw lastFailure ?: IllegalStateException("Could not load YouTube subscriptions.")
+        val channelUploads = fallbackSubscriptionVideos(emptyFeed.topChannels + emptyFeed.channels)
+        if (channelUploads.isNotEmpty()) {
+            return emptyFeed.copy(
+                videos = channelUploads,
+                continuation = null,
+                feedNotice = "Showing recent uploads from up to four subscribed channels because YouTube returned an empty combined feed.",
+            )
+        }
+        return emptyFeed.copy(
+            feedError = emptyFeed.feedError ?: lastFailure?.message?.takeIf(String::isNotBlank)
+                ?: if (emptyFeed.channels.isNotEmpty() || emptyFeed.topChannels.isNotEmpty()) {
+                    "YouTube returned your subscribed channels but no recent uploads from the subscription feed. Refresh or open a channel to retry."
+                } else {
+                    "YouTube returned no channels or videos for the authenticated Subscriptions feed. Refresh or switch accounts to retry."
+                },
+        )
+    }
+
+    /**
+     * TV's combined FEsubscriptions response occasionally omits its video grid while retaining
+     * the account's channel tabs. Match Android's channel uploads request for a small fallback
+     * set so a valid account feed does not become a silent empty page.
+     */
+    private suspend fun fallbackSubscriptionVideos(channels: List<IosVideoClip>): List<IosVideoClip> {
+        val targets = channels.filter { it.channelId.startsWith("UC") }
+            .distinctBy(IosVideoClip::channelId)
+            .take(4)
+        if (targets.isEmpty()) return emptyList()
+        return supervisorScope {
+            targets.map { channel ->
+                async {
+                    try {
+                        channelPage(channel.channelId, channel.sourceBrowseId, channel.sourceBrowseParams)
+                            .videos
+                            .map { video ->
+                                video.copy(
+                                    channel = video.channel.ifBlank { channel.title },
+                                    channelId = video.channelId.ifBlank { channel.channelId },
+                                )
+                            }
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        emptyList()
+                    }
+                }
+            }.awaitAll().flatten().distinctBy(IosVideoClip::id)
+        }
     }
 
     suspend fun historyPage(): IosYouTubeVideoPage =
@@ -833,9 +886,6 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                 putJsonObject("user") {
                     put("enableSafetyMode", false)
                     put("lockedSafetyMode", false)
-                    auth?.dataSyncId?.takeIf(String::isNotBlank)?.let { dataSyncId ->
-                        put("onBehalfOfUser", dataSyncId)
-                    }
                 }
             }
             put("racyCheckOk", true)
@@ -849,7 +899,6 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
             header("X-YouTube-Client-Name", "7")
             header("X-YouTube-Client-Version", version)
             if (auth != null) {
-                header("X-Goog-AuthUser", "0")
                 auth.pageIdToken.takeIf(String::isNotBlank)?.let { pageId -> header("X-Goog-PageId", pageId) }
             }
             header("Origin", "https://www.youtube.com")
@@ -1001,11 +1050,16 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
             when (value) {
                 is JsonArray -> value.forEach { visit(it, depth + 1) }
                 is JsonObject -> {
-                    val renderer = (value["channelMetadataRenderer"] as? JsonObject)
-                        ?: (value["c4TabbedHeaderRenderer"] as? JsonObject)
-                        ?: (value["channelHeaderRenderer"] as? JsonObject)
+                    val renderer = sequenceOf(
+                        "channelMetadataRenderer",
+                        "c4TabbedHeaderRenderer",
+                        "channelHeaderRenderer",
+                        "tvChannelHeaderRenderer",
+                    ).firstNotNullOfOrNull { value[it] as? JsonObject }
                     if (renderer != null) {
                         val name = renderer.label("title")
+                            .ifBlank { renderer.label("titleText") }
+                            .ifBlank { renderer.label("channelName") }
                         val avatar = renderer.obj("avatar")?.let(::bestThumbnail)
                             ?: renderer.obj("thumbnail")?.let(::bestThumbnail)
                         if (name.isNotBlank() || !avatar.isNullOrBlank()) {
@@ -1118,10 +1172,10 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         // thumbnail and browse ID as channels. Mirror that filter so feed and channel identity
         // come from the same response collection and preserve YouTube's top-channel ordering.
         val channelTabs = secondaryTabs.filter { tab ->
-            tab.endpointBrowseId().isNotBlank() && tab.thumbnailUrl().isNotBlank()
+            tab.endpointBrowseId().isNotBlank() && tab.obj("thumbnail") != null
         }.ifEmpty {
             resultTabs.filter { tab ->
-                tab.endpointBrowseId().isNotBlank() && tab.thumbnailUrl().isNotBlank()
+                tab.endpointBrowseId().isNotBlank() && tab.obj("thumbnail") != null
             }
         }
         val selectedContent = subscriptionsTab?.obj("content")
@@ -1242,12 +1296,13 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         }
 
         val channelClips = channelTabs.mapNotNull { tab ->
-            val id = tab.endpointBrowseId().takeIf { it.startsWith("UC") } ?: return@mapNotNull null
+            val browseId = tab.endpointBrowseId().takeIf(String::isNotBlank) ?: return@mapNotNull null
+            val id = browseId.takeIf { it.startsWith("UC") } ?: return@mapNotNull null
             val handle = tab.label("channelHandleText").ifBlank { tab.findChannelHandle() }
             val title = tab.label("title").ifBlank { tab.findText("title").orEmpty() }
                 .trim().ifBlank { handle.ifBlank { "YouTube channel" } }
             val artwork = tab.thumbnailUrl()
-            if (artwork.isBlank()) return@mapNotNull null
+            if (artwork.isBlank() && tab.obj("thumbnail") == null) return@mapNotNull null
             IosVideoClip(
                 id = id,
                 title = title,
@@ -1256,7 +1311,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                 isChannel = true,
                 channelHandle = handle,
                 hasNew = tab.obj("presentationStyle")?.string("style") == "NEW_CONTENT",
-                sourceBrowseId = id,
+                sourceBrowseId = browseId,
                 sourceBrowseParams = tab.endpointBrowseParams().takeIf(String::isNotBlank),
             )
         }
