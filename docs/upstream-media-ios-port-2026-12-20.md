@@ -437,6 +437,7 @@ authenticated iOS runtime session has confirmed that YouTube returns the expecte
 Debug runs `50932015136`, `50934569578`, `50937098620`, `50939665786`, `50942121288`,
 `50944611763`, `50947071149`, `50949506263`, and `50951925719` ended in the GitHub runner queue
 without executing checkout or build steps. Run `50956949495` also ended cancelled with zero runner
-steps, so it produced no artifact. The current candidate must be pushed before another workflow
-dispatch. The next run must confirm the actual checkout SHA and a successful artifact for that exact
-candidate; a build alone will not establish signed-in feed behavior.
+steps, so it produced no artifact. Candidate `eba105d6a82efe27ea4ff1a7cb3e2c3312e8eaea` was
+pushed to the authorized integration ref after that cancellation. The next run must confirm the
+actual checkout SHA and a successful artifact for that exact candidate; a build alone will not
+establish signed-in feed behavior.
