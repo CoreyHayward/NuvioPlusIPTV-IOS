@@ -9,9 +9,9 @@ The fork's `origin/dev` tip `0695878ece42418b4d29c5f9258ac007fe12c309` was merge
 candidate by `d3df1a738` before the final media port. The build therefore includes the current fork
 dev baseline as well as the targeted upstream Mobile changes below.
 
-Compared upstream snapshot `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` through upstream `dev`
-`9984c8b772078abc2ca633cc0ae1ece5ff7797dc`, including PR #139 (merged as `5108486f4`) and the
-media commits through `a67d9dec8`. The audit and iOS adaptations are:
+Compared upstream snapshot `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` through the refreshed upstream
+`dev` tip `7734d10bc52fe043c983210bf903f9fcec69ba16`, including PR #139 (merged as `5108486f4`) and
+the media commits through `a67d9dec8`. The audit and iOS adaptations are:
 
 - `dcc1a9c57` adds real fullscreen NuTube playback and double-tap seeking. The iOS player already
   had its platform-specific landscape fullscreen and seek gestures; those remain available.
@@ -72,8 +72,8 @@ media commits through `a67d9dec8`. The audit and iOS adaptations are:
   supplied by the upstream media module.
 - `dc13d682` only removes old test-build notes; it contains no application change to port.
 
-The current upstream `dev` tip `9984c8b772078abc2ca633cc0ae1ece5ff7797dc` was fetched read-only
-and compared with the current iOS candidate. It is 58 commits beyond the shared snapshot. Since the
+The prior media audit point `9984c8b772078abc2ca633cc0ae1ece5ff7797dc` was compared read-only with
+the iOS candidate. Since the
 previous audit point `cba13cfa4c37dacc16c49442066bf5e9e16d584e`, the media changes are:
 
 - `28b0e171da3014237f645a39c660e8de2139c236` adds Music collection downloads that follow all
@@ -116,7 +116,7 @@ previous audit point `cba13cfa4c37dacc16c49442066bf5e9e16d584e`, the media chang
   or README/release notes only; there are no additional media behavior changes after `a67d9dec8` in
   the current upstream tip.
 
-The upstream `dev` tip was rechecked at `9984c8b772078abc2ca633cc0ae1ece5ff7797dc`. The earlier
+The upstream `dev` tip was refreshed to `7734d10bc52fe043c983210bf903f9fcec69ba16`. The earlier
 changes `c50a91e98`, `589b1333a`, `9c6477841`, `a5784243e`, and `b7912a480` are also ported where iOS
 has an equivalent capability. The port keeps platform-specific storage, navigation, and player
 integrations; the remaining differences are listed below.
@@ -336,6 +336,12 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - Music Local combines imported Files tracks, completed and active downloads, playlists, and
   connected servers. iOS cannot enumerate the Apple Music system library through this KMP surface;
   “On this device” means files the user imports through Files.
+- Ported Android's tokenized Music Local sharing page with browse/search, web playback, per-track
+  downloads, and a browser-generated ZIP. The iOS server uses app-owned imported/downloaded files,
+  stops when the active app profile changes, and requires Nuvio to remain foregrounded. It serves
+  files in bounded 128 MiB HTTP ranges; building the ZIP happens in the receiving browser and needs
+  enough client memory. The page is currently English-only. Android's server can continue outside
+  the foreground UI and streams a server-generated compressed ZIP.
 - The app-wide Music mini-player and collapsible NuTube player are implemented with the existing iOS
   Compose/MPV host. Android Media3 notification/session integration, decoder selection, IPTV frame
   extraction, HDR diagnostics, and native picture-in-picture have no equivalent in the current iOS
@@ -456,9 +462,9 @@ The device-code sign-in and Subscriptions feed work is statically reviewed, but 
 runtime session has confirmed that YouTube returns the expected video rows. Earlier Debug runs
 `50932015136`, `50934569578`, `50937098620`, `50939665786`, `50942121288`, `50944611763`,
 `50947071149`, `50949506263`, and `50951925719` ended in the runner queue without executing build
-steps; `50956949495` and `50979664509` ended before checkout. Run `50981997516` was picked up and
-checked out the integration input, but Kotlin/Native compilation failed before IPA packaging. The
-current source fixes its reported duplicate declarations, stale route fallback, unsupported sealed
-case, missing Settings callback, and Kotlin/Native collection calls. Build 230 is the next candidate;
-its exact checkout and artifact still need confirmation. A successful build alone will not establish
-signed-in feed behavior.
+steps; `50956949495` and `50979664509` ended before checkout. Run `50981997516` checked out the
+integration input but Kotlin/Native compilation failed before IPA packaging. Run `51001228029`
+remained queued for 15 minutes and was canceled by GitHub without runner steps. The current source
+fixes the earlier compile errors and adds the iOS local Music share port. Build 231 is the next
+candidate; its exact checkout and artifact still need confirmation. A successful build alone will
+not establish signed-in feed behavior.

@@ -144,7 +144,7 @@ internal object IosMusicPartyManager {
                 candidate.start(wait = false)
                 val port = candidate.engine.resolvedConnectors().firstOrNull()?.port
                     ?: error("The local Music party server did not open a port.")
-                val ip = currentIosPartyIpv4()
+                val ip = currentIosLanIpv4()
                 if (attempt != generation) {
                     candidate.stopSuspend()
                     return@launch
@@ -497,7 +497,7 @@ internal object IosMusicPartyManager {
 }
 
 @OptIn(ExperimentalForeignApi::class)
-private fun currentIosPartyIpv4(): String? = memScoped {
+internal fun currentIosLanIpv4(): String? = memScoped {
     val head = alloc<CPointerVar<ifaddrs>>()
     if (getifaddrs(head.ptr) != 0) return null
     val first = head.value ?: return null

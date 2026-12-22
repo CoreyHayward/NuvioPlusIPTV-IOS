@@ -821,6 +821,8 @@ internal object IosMediaStorage {
     @OptIn(ExperimentalForeignApi::class)
     fun forgetProfile(profile: Int) {
         if (IosMusicPlayback.profile == profile) IosMusicPlayback.stop(preserveSavedQueue = false)
+        IosMusicPartyManager.stopForProfile(profile)
+        IosMusicShareManager.stopForProfile(profile)
         listOf("saved", "later", "history").forEach { defaults.removeObjectForKey(videoKey(profile, it)) }
         defaults.removeObjectForKey(videoProgressKey(profile))
         val importedFolder = "${NSHomeDirectory()}/Documents/NuvioMusic/"
@@ -848,7 +850,6 @@ internal object IosMediaStorage {
         IosMusicSources(profile).clear()
         IosLastFmScrobbler(profile).clear()
         IosMusicDriveUploaders.forgetProfile(profile)
-        IosMusicPartyManager.stopForProfile(profile)
     }
 
     private fun encodeVideos(clips: List<IosVideoClip>): String = buildJsonArray {
@@ -4526,6 +4527,7 @@ private fun IosMusicPage(profile: Int) {
     var showAccounts by remember(profile) { mutableStateOf(false) }
     var showMusicSettings by remember(profile) { mutableStateOf(false) }
     var showMusicParty by remember(profile) { mutableStateOf(false) }
+    var showMusicShare by remember(profile) { mutableStateOf(false) }
     var showNowPlaying by remember(profile) { mutableStateOf(false) }
     var accountRevision by remember(profile) { mutableIntStateOf(0) }
     var musicLoadGeneration by remember(profile) { mutableIntStateOf(0) }
@@ -4713,6 +4715,7 @@ private fun IosMusicPage(profile: Int) {
     }
 
     LaunchedEffect(profile) {
+        IosMusicShareManager.stopUnlessProfile(profile)
         DownloadsRepository.ensureLoaded()
         IosMusicPlayback.restoreQueue(profile, IosMediaStorage.readMusicShelf(profile, "queue"))
     }
@@ -5416,6 +5419,7 @@ private fun IosMusicPage(profile: Int) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 TextButton(onClick = { route = route.dropLast(1); query = ""; error = null }) { Text("‹ Back") }
                 Text(page.title, modifier = Modifier.weight(1f), style = MaterialTheme.typography.titleMedium, maxLines = 1, overflow = TextOverflow.Ellipsis)
+                if (page.kind == "local") TextButton(onClick = { showMusicShare = true }) { Text("Share") }
                 if (page.kind in setOf("library", "library-playlists", "favorites", "youtube-liked", "youtube-library-songs", "youtube-playlists") && selectedYoutubeAccount != null) {
                     TextButton(
                         enabled = !accountLibraryLoading,
@@ -6337,6 +6341,13 @@ private fun IosMusicPage(profile: Int) {
         properties = DialogProperties(usePlatformDefaultWidth = false),
     ) {
         IosMusicPartyPanel(profile, youtubeMusic) { showMusicParty = false }
+    }
+
+    if (showMusicShare) Dialog(
+        onDismissRequest = { showMusicShare = false },
+        properties = DialogProperties(usePlatformDefaultWidth = false),
+    ) {
+        IosMusicSharePanel(profile) { showMusicShare = false }
     }
 
     if (showEditHome) AlertDialog(
