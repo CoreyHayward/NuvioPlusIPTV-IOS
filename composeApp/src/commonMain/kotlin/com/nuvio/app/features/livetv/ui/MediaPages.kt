@@ -56,6 +56,9 @@ internal object MediaPages {
     var onClose: (() -> Unit)? = null
     /** iPhone native-tab owner can route media entry points into the matching tab directly. */
     var selectNativeTab: ((String) -> Unit)? = null
+    /** A NuTube video selected from the Home progress row waits here until the page is composed. */
+    var pendingVideoId: String? by mutableStateOf(null)
+        private set
 
     private val _showing = MutableStateFlow<String?>(null)
     /** NuTube ([VIDEOS]) or Music ([MUSIC]) while one is open, from anywhere in the app. */
@@ -80,8 +83,20 @@ internal object MediaPages {
     }
     fun close() {
         openedFromNativeTab = false
+        pendingVideoId = null
         _showing.value = null
         onClose?.invoke()
+    }
+
+    fun openVideoFromHome(videoId: String) {
+        pendingVideoId = videoId
+        open(VIDEOS)
+    }
+
+    fun consumePendingVideoId(): String? {
+        val videoId = pendingVideoId
+        pendingVideoId = null
+        return videoId
     }
 }
 

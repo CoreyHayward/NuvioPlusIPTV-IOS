@@ -38,6 +38,7 @@ internal data class IosYouTubeMusicShelf(
     val channelId: String? = null,
     val reloadKey: String? = null,
     val trackPlaylistId: String? = null,
+    val browseItems: List<IosYouTubeMusicBrowseItem> = emptyList(),
 )
 internal data class IosYouTubeMusicBrowseItem(
     val id: String,
@@ -45,10 +46,32 @@ internal data class IosYouTubeMusicBrowseItem(
     val subtitle: String,
     val kind: String,
     val thumbnailUrl: String,
+    val browseId: String? = null,
+    val params: String? = null,
+)
+internal data class IosYouTubeMusicMood(
+    val title: String,
+    val browseId: String,
+    val params: String?,
+    val thumbnailUrl: String,
+)
+internal data class IosYouTubeMusicMoodSection(
+    val title: String,
+    val items: List<IosYouTubeMusicMood>,
 )
 internal data class IosYouTubeMusicSearchResults(
     val tracks: List<IosMusicTrack>,
     val browseItems: List<IosYouTubeMusicBrowseItem>,
+)
+internal data class IosYouTubeMusicHomeFeed(
+    val shelves: List<IosYouTubeMusicShelf>,
+    val continuation: String?,
+)
+
+private val YOUTUBE_MUSIC_HOME_SUPPLEMENTS = setOf(
+    "FEmusic_new_releases",
+    "FEmusic_new_releases_albums",
+    "FEmusic_explore",
 )
 
 /** YouTube Music web client for personalized search; account tokens remain in the feature Keychain scope. */
@@ -98,13 +121,68 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
     suspend fun home(): List<IosMusicTrack> =
         pagedTracks("browse", buildJsonObject { put("browseId", "FEmusic_home") })
 
-    suspend fun homeShelves(): List<IosYouTubeMusicShelf> {
-        val response = request("browse", buildJsonObject { put("browseId", "FEmusic_home") })
-        return parseHomeShelves(response).ifEmpty {
+    suspend fun homeShelves(): List<IosYouTubeMusicShelf> = homeFeed().shelves
+
+    suspend fun homeFeed(): IosYouTubeMusicHomeFeed = homeFeedFrom(
+        request("browse", buildJsonObject { put("browseId", "FEmusic_home") }),
+    )
+
+    /** Android follows this feed's own continuation as the listener scrolls. */
+    suspend fun moreHome(token: String): IosYouTubeMusicHomeFeed {
+        require(token.isNotBlank()) { "YouTube Music did not return a Home continuation." }
+        return homeFeedFrom(
+            request("browse", buildJsonObject { put("continuation", token) }, continuationQuery(token)),
+        )
+    }
+
+    /** Android requests these independently so the main personalized feed can render first. */
+    suspend fun homeSupplement(browseId: String): List<IosYouTubeMusicShelf> {
+        require(browseId in YOUTUBE_MUSIC_HOME_SUPPLEMENTS) { "This YouTube Music shelf is not supported." }
+        return homeFeedFrom(request("browse", buildJsonObject { put("browseId", browseId) })).shelves
+    }
+
+    suspend fun moodAndGenres(): List<IosYouTubeMusicMoodSection> =
+        parseMoodAndGenres(request("browse", buildJsonObject { put("browseId", "FEmusic_moods_and_genres") }))
+
+    suspend fun moodGenreShelves(browseId: String, params: String?): List<IosYouTubeMusicShelf> {
+        require(browseId.isNotBlank()) { "This YouTube Music category has no browse endpoint." }
+        return homeFeedFrom(request("browse", buildJsonObject {
+            put("browseId", browseId)
+            params?.takeIf(String::isNotBlank)?.let { put("params", it) }
+        })).shelves
+    }
+
+    suspend fun newReleases(): List<IosYouTubeMusicShelf> =
+        (homeSupplement("FEmusic_new_releases_albums") + homeSupplement("FEmusic_new_releases"))
+            .distinctBy { shelf ->
+                shelf.title.lowercase() to (shelf.tracks.map(IosMusicTrack::id) to shelf.browseItems.map { it.kind to it.id })
+            }
+
+    suspend fun charts(): List<IosYouTubeMusicShelf> = homeFeedFrom(
+        request("browse", buildJsonObject {
+            put("browseId", "FEmusic_charts")
+            put("params", "sgYPRkVtdXNpY19leHBsb3Jl")
+        }),
+    ).shelves
+
+    /** The personalized station YouTube Music builds around one song. */
+    suspend fun radio(videoId: String): List<IosMusicTrack> {
+        require(IosVideoLibrary.isVideoId(videoId)) { "This track cannot start a YouTube Music radio." }
+        val response = request("next", buildJsonObject {
+            put("videoId", videoId)
+            put("playlistId", "RDAMVM$videoId")
+            put("isAudioOnly", true)
+        })
+        return parseTracks(response).filterNot { it.uri == "youtube:$videoId" }.distinctBy { it.id }
+    }
+
+    private fun homeFeedFrom(response: JsonElement): IosYouTubeMusicHomeFeed {
+        val shelves = parseHomeShelves(response).ifEmpty {
             parseTracks(response).takeIf { it.isNotEmpty() }
                 ?.let { listOf(IosYouTubeMusicShelf("From YouTube Music", it)) }
                 .orEmpty()
         }
+        return IosYouTubeMusicHomeFeed(shelves, continuationToken(response))
     }
 
     suspend fun likedTracks(onFirstPage: (List<IosMusicTrack>) -> Unit = {}): List<IosMusicTrack> {
@@ -367,7 +445,11 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                 is JsonObject -> {
                     val renderer = value["musicTwoRowItemRenderer"] as? JsonObject
                     if (renderer != null) {
-                        val id = findText(renderer, "browseId").ifBlank { findText(renderer, "playlistId") }
+                        val browseEndpoint = findBrowseEndpoint(renderer)
+                        val endpointBrowseId = browseEndpoint?.string("browseId").orEmpty()
+                        val id = endpointBrowseId.ifBlank {
+                            findText(renderer, "browseId").ifBlank { findText(renderer, "playlistId") }
+                        }
                         val title = displayText(renderer["title"])
                         if (id.isNotBlank() && title.isNotBlank()) {
                             val normalizedId = id.removePrefix("VL")
@@ -384,6 +466,8 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                     subtitle = displayText(renderer["subtitle"]),
                                     kind = kind,
                                     thumbnailUrl = findThumbnailUrl(renderer).orEmpty(),
+                                    browseId = endpointBrowseId.takeIf(String::isNotBlank) ?: id,
+                                    params = browseEndpoint?.string("params")?.takeIf(String::isNotBlank),
                                 )
                             }
                         }
@@ -497,10 +581,34 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                                 thumbnailUrl = findThumbnailUrl(renderer).orEmpty(),
                                 playlistEntryId = findText(renderer, "playlistSetVideoId").takeIf(String::isNotBlank),
                                 sourceName = "YouTube Music",
+                                isVideo = artist.contains("views", ignoreCase = true) ||
+                                    findText(renderer, "rowType").equals("video", ignoreCase = true),
                             )
                             result[track.id] = track
                         }
-                    } else value.values.forEach { visit(it, depth + 1) }
+                    } else {
+                        val panel = value["playlistPanelVideoRenderer"] as? JsonObject
+                        if (panel != null) {
+                            val videoId = panel.string("videoId").takeIf(IosVideoLibrary::isVideoId)
+                            if (videoId != null) {
+                                val title = displayText(panel["title"])
+                                val byline = displayText(panel["longBylineText"])
+                                    .ifBlank { displayText(panel["shortBylineText"]) }
+                                val artist = byline.substringBefore(" · ").ifBlank { "YouTube Music" }
+                                val track = IosMusicTrack(
+                                    id = "youtube:$videoId",
+                                    title = title.ifBlank { "YouTube Music track" },
+                                    uri = "youtube:$videoId",
+                                    artist = artist,
+                                    duration = displayText(panel["lengthText"]),
+                                    thumbnailUrl = findThumbnailUrl(panel).orEmpty(),
+                                    sourceName = "YouTube Music",
+                                    isVideo = byline.contains("views", ignoreCase = true),
+                                )
+                                result[track.id] = track
+                            }
+                        } else value.values.forEach { visit(it, depth + 1) }
+                    }
                 }
                 else -> Unit
             }
@@ -524,13 +632,15 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                         }
                         val content = renderer["contents"] ?: renderer["content"]
                         val tracks = content?.let(::parseTracks).orEmpty()
-                        if (title.isNotBlank() && tracks.isNotEmpty()) {
+                        val browseItems = content?.let(::parseBrowseItems).orEmpty()
+                        if (title.isNotBlank() && (tracks.isNotEmpty() || browseItems.isNotEmpty())) {
                             result += IosYouTubeMusicShelf(
                                 title = title,
                                 tracks = tracks,
                                 channelId = findText(renderer, "channelId").takeIf(String::isNotBlank),
                                 reloadKey = findText(renderer, "reloadKey").takeIf(String::isNotBlank),
                                 trackPlaylistId = content?.let { findText(it, "playlistId") }?.takeIf(String::isNotBlank),
+                                browseItems = browseItems,
                             )
                         }
                         content?.let { visit(it, depth + 1) }
@@ -540,7 +650,43 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
             }
         }
         visit(root, 0)
-        return result.distinctBy { it.title.lowercase() to it.tracks.map(IosMusicTrack::id) }
+        return result.distinctBy { shelf ->
+            shelf.title.lowercase() to (shelf.tracks.map(IosMusicTrack::id) to shelf.browseItems.map { it.kind to it.id })
+        }
+    }
+
+    private fun parseMoodAndGenres(root: JsonElement): List<IosYouTubeMusicMoodSection> {
+        val rootObject = root as? JsonObject ?: return emptyList()
+        val tabs = rootObject.obj("contents")?.obj("singleColumnBrowseResultsRenderer")?.get("tabs") as? JsonArray
+        val sections = (((tabs?.firstOrNull() as? JsonObject)?.obj("tabRenderer")
+            ?.obj("content")?.obj("sectionListRenderer")?.get("contents")) as? JsonArray).orEmpty()
+        val parsed = sections.mapNotNull { section ->
+            val grid = (section as? JsonObject)?.obj("gridRenderer") ?: return@mapNotNull null
+            val title = displayText(grid.obj("header")?.obj("gridHeaderRenderer")?.get("title"))
+            val items = (grid["items"] as? JsonArray).orEmpty().mapNotNull { item ->
+                val button = (item as? JsonObject)?.obj("musicNavigationButtonRenderer") ?: return@mapNotNull null
+                val endpoint = button.obj("clickCommand")?.obj("browseEndpoint")
+                    ?: button.obj("navigationEndpoint")?.obj("browseEndpoint")
+                    ?: findBrowseEndpoint(button)
+                    ?: return@mapNotNull null
+                val browseId = endpoint.string("browseId").takeIf(String::isNotBlank) ?: return@mapNotNull null
+                val label = displayText(button["buttonText"]).takeIf(String::isNotBlank) ?: return@mapNotNull null
+                IosYouTubeMusicMood(
+                    title = label,
+                    browseId = browseId,
+                    params = endpoint.string("params").takeIf(String::isNotBlank),
+                    thumbnailUrl = findThumbnailUrl(button).orEmpty(),
+                )
+            }
+            if (title.isBlank() || items.isEmpty()) null else IosYouTubeMusicMoodSection(title, items)
+        }
+        return parsed.filterIndexed { index, section ->
+            if (section.title.equals("For you", ignoreCase = true)) return@filterIndexed false
+            val later = parsed.drop(index + 1).flatMapTo(mutableSetOf()) { laterSection ->
+                laterSection.items.map { it.browseId to it.params }
+            }
+            section.items.none { (it.browseId to it.params) in later }
+        }
     }
 
     private fun findThumbnailUrl(root: JsonElement): String? {
@@ -657,6 +803,8 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
 
     private fun JsonObject.string(key: String): String =
         (this[key] as? JsonPrimitive)?.content.orEmpty()
+
+    private fun JsonObject.obj(key: String): JsonObject? = this[key] as? JsonObject
 
     private fun JsonArray?.orEmpty(): List<JsonElement> = this?.toList().orEmpty()
 }

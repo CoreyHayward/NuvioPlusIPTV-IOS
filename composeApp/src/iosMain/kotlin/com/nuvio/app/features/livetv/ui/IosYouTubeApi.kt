@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.ui
 import io.ktor.client.HttpClient
 import io.ktor.client.engine.darwin.Darwin
 import io.ktor.client.plugins.HttpTimeout
+import io.ktor.client.request.get
 import io.ktor.client.request.header
 import io.ktor.client.request.post
 import kotlinx.coroutines.sync.Mutex
@@ -12,6 +13,8 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.URLBuilder
 import io.ktor.http.contentType
+import com.nuvio.app.features.player.PlayerSettingsStorage
+import com.nuvio.app.features.streams.StreamSubtitle
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonElement
@@ -27,12 +30,15 @@ import nuvio.composeapp.generated.resources.touch_youtube_search_channels
 import nuvio.composeapp.generated.resources.touch_youtube_search_live
 import nuvio.composeapp.generated.resources.touch_youtube_search_shorts
 import nuvio.composeapp.generated.resources.touch_youtube_search_videos
+import kotlin.random.Random
+import kotlin.time.Clock
 
 internal data class IosYouTubePlaylist(val id: String, val title: String, val videoCount: String)
 internal data class IosYouTubeLibrary(
     val videos: List<IosVideoClip>,
     val playlists: List<IosYouTubePlaylist>,
     val continuation: String?,
+    val playlistError: String? = null,
 )
 internal data class IosYouTubeVideoPage(
     val videos: List<IosVideoClip>,
@@ -118,13 +124,30 @@ internal data class IosYouTubeComment(
 )
 internal data class IosYouTubeCommentPage(val comments: List<IosYouTubeComment>, val continuation: String?)
 
+private data class IosYouTubeHistoryTracking(
+    val eventId: String,
+    val visitorMonitoringData: String,
+    val ofParam: String,
+    val clientPlaybackNonce: String,
+    val lastPositionMs: Long? = null,
+    val lastReportedAtMs: Long = 0L,
+    val lastRecordAtMs: Long = 0L,
+    val finishedReported: Boolean = false,
+)
+
+private const val YOUTUBE_HISTORY_REPORT_INTERVAL_MS = 20_000L
+private const val YOUTUBE_HISTORY_RECORD_RENEW_MS = 30 * 60_000L
+private const val YOUTUBE_HISTORY_START_THRESHOLD_MS = 3 * 60_000L
+
 private const val IOS_YOUTUBE_TV_USER_AGENT =
     "Mozilla/5.0 (ChromiumStylePlatform) Cobalt/25.lts.30.1034943-gold (unlike Gecko), Unknown_TV_Unknown_0/Unknown (Unknown, Unknown)"
 
 /** Authenticated TVHTML5 InnerTube calls used by both NuTube and the YouTube Music source. */
-internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
+internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private val profile: Int? = null) {
     private val channelMetadataLock = Mutex()
     private val channelMetadataCache = linkedMapOf<String, IosYouTubeFeedChannel?>()
+    private val historyReportLock = Mutex()
+    private val historyTracking = mutableMapOf<String, IosYouTubeHistoryTracking>()
     private val client by lazy {
         HttpClient(Darwin) {
             expectSuccess = false
@@ -151,10 +174,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
     }
 
     suspend fun homePage(): IosYouTubeVideoPage =
-        videoPage("browse", buildJsonObject { put("browseId", "FEwhat_to_watch") }, requireSignIn = false)
-
-    suspend fun trendingPage(): IosYouTubeVideoPage =
-        videoPage("browse", buildJsonObject { put("browseId", "FEtrending") }, requireSignIn = false)
+        videoPage("browse", buildJsonObject { put("browseId", "default") }, requireSignIn = false)
 
     suspend fun shortsPage(): IosYouTubeVideoPage {
         val page = videoPage("browse", buildJsonObject { put("browseId", "FEshorts") }, requireSignIn = false)
@@ -186,6 +206,162 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         }
         val level = levels.maxByOrNull { it.width.toLong() * it.height.toLong() } ?: return null
         return IosYouTubeStoryboard(baseTemplate, level)
+    }
+
+    /** Resolve one YouTube caption track in the user's preferred subtitle language. */
+    suspend fun preferredCaptionTrack(videoId: String): StreamSubtitle? {
+        if (!Regex("^[A-Za-z0-9_-]{11}$").matches(videoId)) return null
+        val player = request("player", buildJsonObject { put("videoId", videoId) }, requireSignIn = false) as? JsonObject
+            ?: return null
+        val rows = player.obj("captions")?.obj("playerCaptionsTracklistRenderer")
+            ?.get("captionTracks") as? JsonArray ?: return null
+        data class Candidate(val language: String, val name: String, val kind: String, val url: String)
+        val candidates = rows.mapNotNull { item ->
+            val row = item as? JsonObject ?: return@mapNotNull null
+            val baseUrl = row.string("baseUrl").takeIf { it.startsWith("https://", ignoreCase = true) }
+                ?: return@mapNotNull null
+            val language = row.string("languageCode").trim().lowercase().takeIf(String::isNotBlank)
+                ?: return@mapNotNull null
+            val url = URLBuilder(baseUrl).apply { parameters.append("fmt", "vtt") }.buildString()
+            Candidate(language, row.label("name").ifBlank { language }, row.string("kind"), url)
+        }
+        if (candidates.isEmpty()) return null
+        val languages = listOf(
+            PlayerSettingsStorage.loadPreferredSubtitleLanguage(),
+            PlayerSettingsStorage.loadSecondaryPreferredSubtitleLanguage(),
+        ).mapNotNull { raw ->
+            raw?.trim()?.lowercase()?.substringBefore('-')?.substringBefore('_')
+                ?.takeIf { it.isNotBlank() && it !in setOf("none", "device", "forced") }
+        }
+        val selected = languages.firstNotNullOfOrNull { preferred ->
+            candidates.firstOrNull { it.language.substringBefore('-') == preferred }
+        } ?: candidates.firstOrNull { it.kind != "asr" }
+            ?: candidates.firstOrNull { it.language == "en" }
+            ?: candidates.first()
+        return StreamSubtitle(selected.url, selected.language, selected.name)
+    }
+
+    /**
+     * Mirrors Android's signed-in watch-history update. The local iOS progress store remains the
+     * source of truth for Continue Watching; these YouTube stats calls are best effort because
+     * the endpoint and its player metadata are private and can change without notice.
+     */
+    suspend fun reportHistoryPosition(accountId: String, videoId: String, positionMs: Long, durationMs: Long) {
+        if (!Regex("^[A-Za-z0-9_-]{11}$").matches(videoId) || positionMs < 1_000L || durationMs <= 0L) return
+        historyReportLock.withLock {
+            if (accounts.selected()?.id != accountId) return@withLock
+            val key = "$accountId:$videoId"
+            val now = Clock.System.now().toEpochMilliseconds()
+            if (historyTracking[key] == null) {
+                val player = request("player", buildJsonObject { put("videoId", videoId) }, requireSignIn = true)
+                if (accounts.selected()?.id != accountId) return@withLock
+                val watchTimeUrl = (player as? JsonObject)
+                    ?.obj("playbackTracking")
+                    ?.obj("videostatsWatchtimeUrl")
+                    ?.string("baseUrl")
+                    ?.takeIf(String::isNotBlank)
+                    ?: return@withLock
+                val parameters = URLBuilder(watchTimeUrl).parameters
+                val newTracking = IosYouTubeHistoryTracking(
+                    eventId = parameters["ei"].orEmpty(),
+                    visitorMonitoringData = parameters["vm"].orEmpty(),
+                    ofParam = parameters["of"].orEmpty(),
+                    clientPlaybackNonce = newClientPlaybackNonce(),
+                )
+                if (newTracking.eventId.isBlank() || newTracking.visitorMonitoringData.isBlank() || newTracking.ofParam.isBlank()) {
+                    return@withLock
+                }
+                historyTracking[key] = newTracking
+            }
+
+            val almostFinished = durationMs - positionMs < durationMs * 5L / 100L
+            val previous = historyTracking[key] ?: return@withLock
+            if (!almostFinished && now - previous.lastReportedAtMs < YOUTUBE_HISTORY_REPORT_INTERVAL_MS) return@withLock
+            val auth = accounts.auth() ?: return@withLock
+            if (accounts.selected()?.id != accountId) return@withLock
+            val positionSeconds = positionMs / 1_000f
+            val durationSeconds = durationMs / 1_000f
+            val oldPositionSeconds = previous.lastPositionMs?.div(1_000f)
+                ?: if (positionMs < YOUTUBE_HISTORY_START_THRESHOLD_MS) 0f else positionSeconds
+
+            if (almostFinished) {
+                if (!previous.finishedReported) {
+                    sendHistoryStats(
+                        "https://www.youtube.com/api/stats/playback?ns=yt&ver=2",
+                        auth,
+                        listOf("final" to "1", "docid" to videoId,
+                            "cpn" to previous.clientPlaybackNonce, "ei" to previous.eventId,
+                            "vm" to previous.visitorMonitoringData, "of" to previous.ofParam),
+                    )
+                    sendHistoryStats(
+                        "https://www.youtube.com/api/stats/watchtime?ns=yt&ver=2&final=1",
+                        auth,
+                        listOf("docid" to videoId, "st" to durationSeconds.toString(),
+                            "et" to durationSeconds.toString(), "cmt" to durationSeconds.toString(),
+                            "cpn" to previous.clientPlaybackNonce, "ei" to previous.eventId,
+                            "vm" to previous.visitorMonitoringData, "of" to previous.ofParam),
+                    )
+                }
+                historyTracking[key] = previous.copy(
+                    lastPositionMs = positionMs,
+                    lastReportedAtMs = now,
+                    lastRecordAtMs = now,
+                    finishedReported = true,
+                )
+                return@withLock
+            }
+
+            if (previous.lastRecordAtMs == 0L || now - previous.lastRecordAtMs >= YOUTUBE_HISTORY_RECORD_RENEW_MS) {
+                sendHistoryStats(
+                    "https://www.youtube.com/api/stats/playback?ns=yt&ver=2",
+                    auth,
+                    listOf("docid" to videoId,
+                        "len" to durationSeconds.toString(), "cmt" to oldPositionSeconds.toString(),
+                        "cpn" to previous.clientPlaybackNonce, "ei" to previous.eventId,
+                        "vm" to previous.visitorMonitoringData, "of" to previous.ofParam),
+                )
+            }
+            sendHistoryStats(
+                "https://www.youtube.com/api/stats/watchtime?ns=yt&ver=2",
+                auth,
+                listOf("docid" to videoId, "len" to durationSeconds.toString(),
+                    "st" to oldPositionSeconds.toString(), "et" to positionSeconds.toString(),
+                    "cmt" to positionSeconds.toString(), "cpn" to previous.clientPlaybackNonce,
+                    "ei" to previous.eventId, "vm" to previous.visitorMonitoringData, "of" to previous.ofParam),
+            )
+            historyTracking[key] = previous.copy(
+                lastPositionMs = positionMs,
+                lastReportedAtMs = now,
+                lastRecordAtMs = if (previous.lastRecordAtMs == 0L || now - previous.lastRecordAtMs >= YOUTUBE_HISTORY_RECORD_RENEW_MS) now else previous.lastRecordAtMs,
+            )
+        }
+    }
+
+    private suspend fun sendHistoryStats(baseUrl: String, auth: IosYouTubeAuth, params: List<Pair<String, String>>) {
+        val url = URLBuilder(baseUrl).apply {
+            params.forEach { (name, value) -> parameters.append(name, value) }
+        }.buildString()
+        val response = client.get(url) {
+            header("Authorization", "Bearer ${auth.accessToken}")
+            header("User-Agent", IOS_YOUTUBE_TV_USER_AGENT)
+            header("Referer", "https://www.youtube.com/tv")
+            header("X-YouTube-Client-Name", "7")
+            header("X-YouTube-Client-Version", auth.clientVersion)
+            header("X-Goog-AuthUser", "0")
+            auth.pageIdToken.takeIf(String::isNotBlank)?.let { header("X-Goog-PageId", it) }
+        }
+        if (response.status.value == 401) accounts.invalidateAccessToken(auth.accessToken)
+        check(response.status.value in 200..299) {
+            "YouTube playback history request returned HTTP ${response.status.value}."
+        }
+    }
+
+    private fun newClientPlaybackNonce(): String {
+        val hex = "0123456789abcdef"
+        return Random.nextBytes(12).joinToString("") { byte ->
+            val value = byte.toInt() and 0xff
+            "${hex[value shr 4]}${hex[value and 0x0f]}"
+        }
     }
 
     suspend fun categoryPage(browseId: String): IosYouTubeVideoPage =
@@ -364,10 +540,36 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
 
     suspend fun subscriptionsData(): IosYouTubeSubscriptions {
         var lastFailure: Exception? = null
+        var lastEmpty: IosYouTubeSubscriptions? = null
         repeat(3) { attempt ->
             try {
                 val root = request("browse", buildJsonObject { put("browseId", "FEsubscriptions") }, requireSignIn = true)
-                return parseSubscriptions(root)
+                val parsed = try {
+                    parseSubscriptions(root)
+                } catch (failure: Exception) {
+                    val fallbackVideos = parseVideos(root)
+                    if (fallbackVideos.isEmpty()) throw failure
+                    IosYouTubeSubscriptions(
+                        videos = fallbackVideos,
+                        shorts = emptyList(),
+                        topChannels = emptyList(),
+                        channels = emptyList(),
+                        continuation = continuation(root),
+                    )
+                }
+                if (parsed.videos.isNotEmpty() || parsed.shorts.isNotEmpty() || parsed.relevant.isNotEmpty()) return parsed
+
+                // The TV renderer parser deliberately keeps the selected All tab and its shelves
+                // separate. If YouTube moves its videos into another nested renderer, retain the
+                // channel data and use the same recursive renderer walk as the ordinary feed.
+                val nonLatestIds = (parsed.shorts + parsed.relevant).mapTo(mutableSetOf()) { it.id }
+                val fallbackVideos = parseVideos(root).filterNot { it.id in nonLatestIds }
+                if (fallbackVideos.isNotEmpty()) return parsed.copy(
+                    videos = fallbackVideos,
+                    continuation = parsed.continuation ?: continuation(root),
+                )
+                lastEmpty = parsed
+                if (attempt < 2) kotlinx.coroutines.delay(300L * (attempt + 1))
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
             } catch (failure: Exception) {
@@ -375,7 +577,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                 if (attempt < 2) kotlinx.coroutines.delay(300L * (attempt + 1))
             }
         }
-        throw lastFailure ?: IllegalStateException("Could not load YouTube subscriptions.")
+        return lastEmpty ?: throw lastFailure ?: IllegalStateException("Could not load YouTube subscriptions.")
     }
 
     suspend fun historyPage(): IosYouTubeVideoPage =
@@ -395,7 +597,17 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
 
     suspend fun library(): IosYouTubeLibrary {
         val root = request("browse", buildJsonObject { put("browseId", "FElibrary") })
-        return parseLibrary(root)
+        val library = parseLibrary(root)
+        val playlistResult = try {
+            parseLibrary(request("browse", buildJsonObject { put("browseId", "FEplaylist_aggregation") }, requireSignIn = true))
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (failure: Exception) {
+            return library.copy(playlistError = failure.message ?: "Could not load YouTube playlists.")
+        }
+        return library.copy(
+            playlists = (playlistResult.playlists + library.playlists).distinctBy { it.id },
+        )
     }
 
     suspend fun playlistPage(playlistId: String): IosYouTubeVideoPage =
@@ -479,6 +691,9 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         val apiKey = auth?.apiKey ?: publicConfig?.apiKey.orEmpty()
         val version = auth?.clientVersion ?: publicConfig?.clientVersion.orEmpty()
         val visitorData = auth?.visitorData ?: publicConfig?.visitorData.orEmpty()
+        val region = profile?.let {
+            IosMediaStorage.readStringPreference(it, "nutube", "content_region", "")
+        }.orEmpty().trim().uppercase().takeIf { it.matches(Regex("^[A-Z]{2}$")) }
         require(apiKey.isNotBlank()) { "YouTube did not provide its InnerTube API key." }
         val url = URLBuilder("https://www.youtube.com/youtubei/v1/" + endpoint).apply {
             parameters.append("key", apiKey)
@@ -492,9 +707,11 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                     put("clientScreen", "WATCH")
                     put("userAgent", IOS_YOUTUBE_TV_USER_AGENT)
                     put("hl", "en")
-                    put("gl", "US")
                     put("acceptLanguage", "en-US,en")
-                    put("acceptRegion", "US")
+                    region?.let {
+                        put("gl", it)
+                        put("acceptRegion", it)
+                    }
                     put("utcOffsetMinutes", "0")
                     visitorData.takeIf(String::isNotBlank)?.let { put("visitorData", it) }
                     putJsonObject("tvAppInfo") {
@@ -620,11 +837,12 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                                         ?: modernRenderer.findString("browseId")?.takeIf { it.startsWith("UC") }
                                         ?: modernRenderer.ownerChannelId(),
                                     isShort = isShort,
-                                    isLive = modernRenderer.hasLiveBadge(),
+                                    isLive = modernRenderer.hasLiveBadge() && !modernRenderer.hasUpcomingBadge(),
                                     thumbnailUrl = modernRenderer.thumbnailUrl(),
                                     percentWatched = modernRenderer.findInt("percentDurationWatched")
                                         ?: modernRenderer.findInt("startPercent")
                                         ?: 0,
+                                    isUpcoming = modernRenderer.hasUpcomingBadge(),
                                 )
                             }
                             modernRenderer.values.forEach { visit(it, depth + 1) }
@@ -644,14 +862,17 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                                     channelId = renderer.ownerChannelId(),
                                     isShort = value.containsKey("reelItemRenderer") || value.containsKey("tvMusicVideoRenderer") &&
                                         renderer.label("badges").contains("short", ignoreCase = true),
-                                    isLive = renderer.containsKey("upcomingEventData") ||
-                                        renderer.label("badges").contains("live", ignoreCase = true) ||
-                                        renderer.label("lengthText").equals("LIVE", ignoreCase = true),
+                                    isLive = !renderer.containsKey("upcomingEventData") &&
+                                        (renderer.label("badges").contains("live", ignoreCase = true) ||
+                                            renderer.label("lengthText").equals("LIVE", ignoreCase = true)),
                                     thumbnailUrl = renderer.thumbnailUrl(),
                                     hasNew = renderer.hasNewContent(),
                                     percentWatched = renderer.findInt("percentDurationWatched")
                                         ?: renderer.findInt("percentWatched")
                                         ?: 0,
+                                    isUpcoming = renderer.containsKey("upcomingEventData") ||
+                                        renderer.label("badges").contains("upcoming", ignoreCase = true) ||
+                                        renderer.toString().contains("BADGE_STYLE_TYPE_UPCOMING", ignoreCase = true),
                                 )
                             }
                         }
@@ -767,34 +988,31 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         val tvBrowse = contents?.obj("tvBrowseRenderer")
         val tvBrowseContent = tvBrowse?.obj("content")
         val rootContent = tvBrowseContent?.obj("tvSurfaceContentRenderer")?.obj("content")
-        // The pinned Android BrowseHelper reads BrowseResult.contents.{two,single}Column...tabs.
-        // Use that same result-tab collection for the All feed and every subscribed channel.
-        // TV surface responses can wrap tabs differently, so keep the secondary-navigation path
-        // as a compatibility fallback for that response shape.
+        // The pinned Android BrowseResultTV helper reads tabs from the first TV secondary-nav
+        // section. Prefer that exact collection; standard browse tabs are only a compatibility
+        // fallback for older or differently-shaped responses.
         val navSections = tvBrowseContent?.obj("tvSecondaryNavRenderer")?.get("sections") as? JsonArray
-        val secondaryTabs = navSections?.flatMap { sectionWrapper ->
-            val section = sectionWrapper as? JsonObject ?: return@flatMap emptyList()
-            val sectionRenderer = section.obj("tvSecondaryNavSectionRenderer")
+        val firstSection = (navSections?.firstOrNull() as? JsonObject)?.let { section ->
+            section.obj("tvSecondaryNavSectionRenderer")
                 ?: section.obj("secondaryNavSectionRenderer")
                 ?: section
-            val tabs = sectionRenderer.get("tabs") as? JsonArray ?: return@flatMap emptyList()
-            tabs.mapNotNull { wrapper ->
+        }
+        val secondaryTabs = (firstSection?.get("tabs") as? JsonArray)?.mapNotNull { wrapper ->
                 val item = wrapper as? JsonObject ?: return@mapNotNull null
                 item.obj("tabRenderer") ?: item.obj("expandableTabRenderer")
-            }
-        }.orEmpty()
-        val allTabs = resultTabs.ifEmpty { secondaryTabs }
-        val subscriptionsTab = resultTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
-            ?: secondaryTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
-            ?: resultTabs.firstOrNull()
+            }.orEmpty()
+        val allTabs = secondaryTabs.ifEmpty { resultTabs }
+        val subscriptionsTab = secondaryTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
+            ?: resultTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
             ?: secondaryTabs.firstOrNull()
+            ?: resultTabs.firstOrNull()
         // BrowseHelper.getTabs() keeps every tab, then SubscriptionsPage treats tabs with both a
         // thumbnail and browse ID as channels. Mirror that filter so feed and channel identity
         // come from the same response collection and preserve YouTube's top-channel ordering.
-        val channelTabs = resultTabs.filter { tab ->
+        val channelTabs = secondaryTabs.filter { tab ->
             tab.endpointBrowseId().isNotBlank() && tab.thumbnailUrl().isNotBlank()
         }.ifEmpty {
-            secondaryTabs.filter { tab ->
+            resultTabs.filter { tab ->
                 tab.endpointBrowseId().isNotBlank() && tab.thumbnailUrl().isNotBlank()
             }
         }
@@ -860,6 +1078,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                         val videos = parseVideos(renderer)
                         val title = renderer.label("title")
                         val isShorts = title.contains("short", ignoreCase = true) ||
+                            renderer.string("tvhtml5ShelfRendererType") == "TVHTML5_SHELF_RENDERER_TYPE_SHORTS" ||
                             (videos.isNotEmpty() && videos.all { it.isShort })
                         if (videos.isNotEmpty()) shelves += Shelf(title, videos, isShorts)
                     } else value.values.forEach { collectShelves(it, depth + 1) }
@@ -901,7 +1120,9 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
 
         val channelClips = channelTabs.mapNotNull { tab ->
             val id = tab.endpointBrowseId().takeIf { it.startsWith("UC") } ?: return@mapNotNull null
-            val title = tab.label("title").trim().ifBlank { "YouTube channel" }
+            val handle = tab.label("channelHandleText").ifBlank { tab.findChannelHandle() }
+            val title = tab.label("title").ifBlank { tab.findText("title").orEmpty() }
+                .trim().ifBlank { handle.ifBlank { "YouTube channel" } }
             val artwork = tab.thumbnailUrl()
             if (artwork.isBlank()) return@mapNotNull null
             IosVideoClip(
@@ -910,7 +1131,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                 channelId = id,
                 thumbnailUrl = artwork,
                 isChannel = true,
-                channelHandle = tab.label("channelHandleText").ifBlank { tab.findChannelHandle() },
+                channelHandle = handle,
                 hasNew = tab.obj("presentationStyle")?.string("style") == "NEW_CONTENT",
                 sourceBrowseId = id,
                 sourceBrowseParams = tab.endpointBrowseParams().takeIf(String::isNotBlank),
@@ -1044,13 +1265,17 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
                 is JsonArray -> value.any { find(it, depth + 1) }
                 is JsonObject -> value.any { (key, child) ->
                     if (key.contains("badge", true) || key.contains("live", true) || key.contains("upcoming", true)) {
-                        child.toString().contains("LIVE", true) || child.toString().contains("UPCOMING", true)
+                        child.toString().contains("LIVE", true) && !child.toString().contains("UPCOMING", true)
                     } else find(child, depth + 1)
                 }
             }
         }
         return find(this, 0)
     }
+
+    private fun JsonObject.hasUpcomingBadge(): Boolean =
+        containsKey("upcomingEventData") || toString().contains("UPCOMING", ignoreCase = true) ||
+            toString().contains("PREMIERE", ignoreCase = true)
 
     private fun JsonObject.ownerChannelId(): String {
         val owner = this["ownerText"] ?: this["shortBylineText"] ?: this["longBylineText"] ?: return ""

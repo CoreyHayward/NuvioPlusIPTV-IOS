@@ -136,6 +136,9 @@ integrations; the remaining differences are listed below.
   channel identities never use `NSUserDefaults`.
 - Added autoplay-next, initial fullscreen, and configurable double-tap seek preferences. Fullscreen
   locks video to landscape and shows seek feedback.
+- Added Android's optional NuTube Continue Watching row to Home. It is off by default, keeps
+  per-profile playback position and video metadata, shows progress and time remaining, and resumes
+  the saved position when a card is selected. It is separate from the removed Home shortcut cards.
 - Added YouTube-style search filters for All, Videos, Shorts, Channels, and Live. Results retain
   YouTube's order; All may add one matching channel card at the top. Consecutive Shorts render in a
   horizontal portrait-card shelf.
@@ -268,13 +271,15 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - The YouTube account path uses the same TV device-code flow as Android and reads account data with
   authenticated InnerTube requests. YouTube's web client configuration and response schema are not
   a stable public API, so service changes can require updates.
-- NuTube account feeds, remote watch-later, and history are read-only; NuTube saved/watch-later
-  actions and video history are stored locally. YouTube ratings, subscriptions, comments, and
-  playlist writes use authenticated InnerTube calls when YouTube accepts the request. Local Music
-  favorites/playlists and Navidrome favorites/playlists remain writable through their providers.
-- YouTube Music history is read from the account. iOS playback does not submit YouTube's private
-  playback-tracking requests, so a song played here may not appear in remote YouTube history; the
-  app keeps its own recently played list.
+- NuTube account feeds, remote watch-later, and history lists are read-only; NuTube saved/watch-later
+  actions and playback progress are stored locally. While signed in, iOS also best-effort reports
+  video position to YouTube's private playback-tracking endpoints so account history can sync.
+  YouTube may reject or change that protocol. Ratings, subscriptions, comments, and playlist writes
+  use authenticated InnerTube calls when YouTube accepts the request. Local Music favorites and
+  playlists remain writable through their providers.
+- YouTube Music history is read from the account. Music track playback does not submit YouTube's
+  private music playback-tracking requests, so a song played here may not appear in remote YouTube
+  Music history; the app keeps its own recently played list.
 - Restricted or private videos that require account cookies may not play through the iOS resolver.
 - The Unwatched filter uses InnerTube account progress and iOS's saved playback progress where
   available; if YouTube omits progress data, the video is treated as unwatched. The channel strip
@@ -299,15 +304,22 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 
 ## Remaining differences from upstream Mobile `dev`
 
-- The Android Home NuTube content row and the old iOS Home shortcut cards are intentionally absent.
-  The user asked to remove the Home shortcuts. NuTube and Music are discoverable as optional,
-  reorderable native tabs; iOS puts overflow after five items in More and keeps Profile/Settings
-  separate.
-- The iOS Music Home now has Jump back in, Quick picks, Made for you, Recently played, Your
-  playlists, and YouTube Music shelves, with profile-scoped hide/reorder controls. Android's
-  additional curated rows (Because, New releases, and Music videos) are grouped into provider
-  shelves on iOS when the service returns matching items; iOS does not implement Android's curator
-  ranking service or its exact row taxonomy.
+- The Android NuTube Continue Watching content row is available on Home when its per-profile
+  setting is enabled; it defaults off. The old iOS Home shortcut cards remain removed. NuTube and
+  Music are discoverable as optional, reorderable native tabs; iOS puts overflow after five items
+  in More and keeps Profile/Settings separate.
+- The iOS Music Home follows Android's reorderable row set: Jump back in, Quick picks, Made for you,
+  Recently played, Your playlists, Because you listened to, New releases, Music Videos, and the
+  YouTube Music service feed. Row visibility/order and recommendation cache are profile scoped.
+  Curation uses the local play counts, favorites, recent tracks, playlists, YTM radio results, and
+  artist pages to build Daily Mixes, On repeat, Rediscover, Discover Weekly, Release Radar, and Fans
+  also like. Daily/weekly picks use a taste fingerprint; cached recommendations are restored on
+  launch and rebuilt when local taste changes or the six-hour cache expires. Radio results retain
+  YouTube's audio/video marker so Music Videos is a separate Home row. Discover is an iOS Music
+  Library folder containing Discover Weekly, Release Radar, and Fans also like; Android presents
+  it as a dedicated Music tab. Home also reads the independent New Releases/Explore supplements
+  and can request further Home continuation pages. Music Explore exposes Android's Mood & Genres
+  categories, New Releases, Charts, and each category's shelf browse endpoints.
 - YouTube Music search supports Songs, Videos, Albums, Artists, and Playlists filters. Browse
   results open as provider-backed pages; Android's curator ranking and exact category ordering are
   not reproduced by the iOS UI.
@@ -315,6 +327,9 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   Downloaded and History entries, sort/grid controls, album save and artist follow. “Recently
   added” uses the current provider/list order because iOS does not persist a uniform added timestamp
   for provider tracks.
+- Now Playing can start a YouTube Music radio from the current song. The iOS player uses the
+  returned queue in its app-hosted MPV player; it does not attach Android Media3's persistent session
+  or notification controls to that radio.
 - Music Local combines imported Files tracks, completed and active downloads, playlists, and
   connected servers. iOS cannot enumerate the Apple Music system library through this KMP surface;
   “On this device” means files the user imports through Files.
@@ -322,6 +337,14 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   Compose/MPV host. Android Media3 notification/session integration, decoder selection, IPTV frame
   extraction, HDR diagnostics, and native picture-in-picture have no equivalent in the current iOS
   player bridge.
+- NuTube uses Android's active TV browse IDs for Home and the Live, Music, Gaming, Sports, and News
+  feeds. Trending is retired upstream. The Playlists page also reads `FEplaylist_aggregation` for
+  account playlists alongside the library response. Per-profile settings include remembered tab,
+  hide/reorder controls, feed filters, region, auto captions, and a preferred video height. When a
+  height is selected, iOS uses a matching progressive MP4 if available and falls back to its normal
+  resolver otherwise. The default NuTube tab order follows Android's Home, Subscriptions, History,
+  Playlists and category feeds, with Search retained as an iOS page. Codec preference and
+  compatibility mode do not map to controls exposed by the iOS resolver/player bridge.
 - Music audio-quality, skip-silence, fade, and EQ choices are stored per app profile. iOS resolves
   YouTube audio at the selected bitrate cap and applies its effects in MPV; the software EQ curve is
   an iOS adaptation rather than the Android device equalizer. Device output-rate and bit-perfect
@@ -346,18 +369,19 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   design rather than Android's phone menu behavior.
 - The Subscriptions request uses the pinned Android TV browse context and `FEsubscriptions` query,
   including the selected profile's bearer token, data-sync identity, and page id. Parsing prefers
-  `twoColumnBrowseResultsRenderer.tabs` or `singleColumnBrowseResultsRenderer.tabs` like the pinned
-  Android `BrowseHelper.getTabs()`, identifies channel tabs by thumbnail and browse ID, reads the
-  selected tab's nested TV `sectionListRenderer` used by the upstream TV-list helper, and falls back
-  to scanning that selected tab for video renderers. It also displays the upstream “Most relevant”
+  the TV secondary-navigation tabs used by Android's `BrowseResultTV.getTabs()`, with standard
+  browse tabs as a compatibility fallback. It identifies channel tabs by thumbnail and browse ID,
+  reads the selected tab's nested TV `sectionListRenderer` used by the upstream TV-list helper, and
+  falls back to scanning that selected tab for video renderers. It also displays the upstream “Most relevant”
   shelf, Shorts shelf, and channel row separately from the newest-first video list.
   Channel uploads use the same TV Videos-tab params as the upstream browse helper, then try the
   returned Videos endpoint and the `VL`-prefixed stable uploads playlist. When the direct channel
   page is an empty shell, the iOS channel view reuses matching videos already parsed from the
   signed-in Subscriptions feed.
-  Unsupported non-empty feed layouts and network failures are shown as errors; an empty response
-  identifies the profile and offers refresh/profile switching. No authenticated iOS run has verified
-  the signed-in feed yet, so a successful build alone is not evidence that the feed works.
+  Unsupported non-empty feed layouts and network failures are shown as errors. If YouTube returns
+  channel navigation without feed videos, iOS displays a feed diagnostic with refresh and account
+  switching. No authenticated iOS run has verified the signed-in feed yet, so a successful build
+  alone is not evidence that the feed works.
 
 ## Current upstream dev alignment (2026-12-22)
 
@@ -384,8 +408,9 @@ iOS implementation retained where the platform needs a different host:
 
 The iOS-specific navigation decisions remain in place: NuTube and Music are optional reorderable
 native tabs, iOS More contains overflow after five visible tabs, and Profile/Settings is separate.
-The Home NuTube/Music shortcut cards stay removed, and iOS does not attach Android's Home video
-continuation row. iOS uses its own Music mini-player instead of Android's persistent Music bar.
+The Home NuTube/Music shortcut cards stay removed. The optional NuTube continuation row is
+profile-scoped and disabled by default, matching Android; selecting an item opens NuTube at its
+saved position. iOS uses its own Music mini-player instead of Android's persistent Music bar.
 Android media-session/UI code, release workflows, and test changes are not copied into the iOS
 candidate. The fork's IPA workflows remain unchanged.
 
@@ -393,6 +418,13 @@ The latest upstream media behavior now also has iOS ports for the signed storybo
 one-shot Music URL refresh/resume, the TV Subscriptions tab parser and “Most relevant” shelf, and
 local Music import duration/cover extraction. These use the existing iOS API, Coil, Files picker,
 Keychain, Downloads repository, and MPV host in place of Media3 and Android storage services.
+
+The current candidate also ports Android Music Home's distinct Because, New releases, and Music
+Videos rows. Radio results preserve the audio/video marker, the rows have profile-scoped visibility
+and order controls, and recommendations restore from a profile-scoped JSON cache keyed to a taste
+fingerprint. The iOS curator follows Android's daily/weekly seed rotation and recommendation groups;
+artist pages are found by exact-name YouTube Music search because this iOS track model does not carry
+the Android engine's linked artist browse IDs.
 
 Music playback settings now also match upstream's bitrate quality choices, skip-silence toggle,
 fade duration, and Off/Flat/Bass/Vocal/Rock EQ presets. The iOS MPV bridge applies the effects in
@@ -404,6 +436,7 @@ The latest device-code sign-in and Subscriptions feed work is statically reviewe
 authenticated iOS runtime session has confirmed that YouTube returns the expected channel rows.
 Debug runs `50932015136`, `50934569578`, `50937098620`, `50939665786`, `50942121288`,
 `50944611763`, `50947071149`, `50949506263`, and `50951925719` ended in the GitHub runner queue
-without executing checkout or build steps. The next run must confirm the actual checkout SHA and a
-successful artifact for that exact candidate; a build alone will not establish signed-in feed
-behavior.
+without executing checkout or build steps. Run `50956949495` also ended cancelled with zero runner
+steps, so it produced no artifact. The current candidate must be pushed before another workflow
+dispatch. The next run must confirm the actual checkout SHA and a successful artifact for that exact
+candidate; a build alone will not establish signed-in feed behavior.

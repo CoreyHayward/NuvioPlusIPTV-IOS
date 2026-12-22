@@ -41,6 +41,7 @@ internal data class IosWebDavEntry(val name: String, val uri: String, val direct
 internal data class IosMusicListing(
     val folders: List<IosMusicFolder> = emptyList(),
     val tracks: List<IosMusicTrack> = emptyList(),
+    val shelves: List<IosYouTubeMusicShelf> = emptyList(),
 )
 internal data class IosMusicFolder(
     val title: String,
@@ -48,6 +49,7 @@ internal data class IosMusicFolder(
     val id: String = "",
     val browseId: String? = null,
     val browseParams: String? = null,
+    val thumbnailUrl: String? = null,
 )
 
 /** Per-profile remote music accounts. Secrets live in the iOS Keychain via ServerStorage. */

@@ -184,7 +184,9 @@ internal fun IosMusicNowPlayingDialog(
     navidromePlaylists: List<IosMusicPlaylist>,
     youtubePlaylists: List<IosYouTubeMusicPlaylist>,
     isFavorite: Boolean,
+    canStartRadio: Boolean,
     onToggleFavorite: () -> Unit,
+    onStartRadio: () -> Unit,
     onAddToCollection: (String) -> Unit,
     onCreateCollection: (String) -> Unit,
     onAddToNavidromePlaylist: (IosMusicPlaylist) -> Unit,
@@ -408,6 +410,7 @@ internal fun IosMusicNowPlayingDialog(
 
                     Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(8.dp)) {
                         TextButton(onClick = onToggleFavorite) { Text(if (isFavorite) "♥ ${stringResource(Res.string.touch_youtube_ui_liked)}" else "♡ ${stringResource(Res.string.touch_music_ui_like)}") }
+                        if (canStartRadio && track.uri.startsWith("youtube:")) TextButton(onClick = onStartRadio) { Text("Start radio") }
                         TextButton(onClick = { showCollections = true }) { Text(stringResource(Res.string.touch_music_ui_add_to_playlist)) }
                         TextButton(onClick = { showSleepTimer = true }) {
                             val remaining = IosMusicPlayback.sleepTimerRemainingMs

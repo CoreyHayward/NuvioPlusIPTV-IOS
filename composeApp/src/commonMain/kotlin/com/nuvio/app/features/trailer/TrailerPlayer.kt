@@ -128,6 +128,7 @@ private fun TrailerPlaybackSurface(
         sourceUrl = source.videoUrl,
         sourceAudioUrl = source.audioUrl,
         sourceHeaders = source.headers,
+        externalSubtitles = source.externalSubtitles,
         useYoutubeChunkedPlayback = true,
         modifier = Modifier.fillMaxSize(),
         playWhenReady = state.playWhenReady && !restoringPosition && !state.snapshot.isEnded &&
