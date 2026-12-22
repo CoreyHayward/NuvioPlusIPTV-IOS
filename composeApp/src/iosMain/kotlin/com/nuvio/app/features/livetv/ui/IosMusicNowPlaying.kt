@@ -193,6 +193,9 @@ internal fun IosMusicNowPlayingDialog(
 ) {
     val scope = rememberCoroutineScope()
     val playback = IosMusicPlayback.state
+    val youtubeMusicAudioBitrateKbps = remember(profile) {
+        IosMediaStorage.readIntPreference(profile, "music", "stream_quality_kbps", 320).coerceIn(96, 320)
+    }
     val sourceLabel = IosMusicPlayback.activeSourceName ?: track.sourceName ?: when {
         track.uri.startsWith("youtube:") -> "YouTube Music"
         track.uri.startsWith("navidrome:") -> "Navidrome"
@@ -272,6 +275,7 @@ internal fun IosMusicNowPlayingDialog(
         try {
             videoSource = requireNotNull(TrailerPlaybackResolver.resolveFromYouTubeUrl(
                 "https://www.youtube.com/watch?v=${track.uri.removePrefix("youtube:")}",
+                youtubeMusicAudioBitrateKbps,
             )) { "YouTube did not provide a replacement music video." }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -313,6 +317,7 @@ internal fun IosMusicNowPlayingDialog(
                                 try {
                                     videoSource = requireNotNull(TrailerPlaybackResolver.resolveFromYouTubeUrl(
                                         "https://www.youtube.com/watch?v=${track.uri.removePrefix("youtube:")}",
+                                        youtubeMusicAudioBitrateKbps,
                                     )) { "Could not find a playable music video." }
                                 } catch (cancelled: CancellationException) {
                                     throw cancelled
@@ -345,6 +350,7 @@ internal fun IosMusicNowPlayingDialog(
                                 try {
                                     videoSource = requireNotNull(TrailerPlaybackResolver.resolveFromYouTubeUrl(
                                         "https://www.youtube.com/watch?v=${track.uri.removePrefix("youtube:")}",
+                                        youtubeMusicAudioBitrateKbps,
                                     )) { "Could not find a playable music video." }
                                     videoState.snapshot = videoState.snapshot.copy(positionMs = resumePositionMs)
                                 } catch (cancelled: CancellationException) {

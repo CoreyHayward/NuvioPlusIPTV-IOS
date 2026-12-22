@@ -16,6 +16,10 @@ interface PlayerEngineController {
     fun seekBy(offsetMs: Long)
     fun retry()
     fun setPlaybackSpeed(speed: Float)
+    /** Music-only audio processing. Other playback surfaces leave the default no-op in place. */
+    fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String) {}
+    /** Multiplies the player's normal output level for a Music fade transition. */
+    fun setMusicFadeVolume(multiplier: Float) {}
     /** The speed chosen by the viewer, excluding temporary buffer recovery. */
     fun userPlaybackSpeed(currentSpeed: Float): Float = currentSpeed
     /** One recovery signal from the active engine; the predicate expires as soon as playback recovers. */

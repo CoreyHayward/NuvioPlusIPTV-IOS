@@ -171,6 +171,7 @@ object DownloadsRepository {
         playlistSource: PlaylistDownloadSource? = null,
         vodCategory: String? = null,
         sourceClient: String? = null,
+        musicMaxAudioBitrateKbps: Int? = null,
         musicCollectionDirectory: String? = null,
     ): DownloadEnqueueResult {
         ensureLoaded()
@@ -258,6 +259,7 @@ object DownloadsRepository {
             providerAddonId = stream.addonId,
             sourceUrl = sourceUrl,
             sourceClient = sourceClient,
+            musicMaxAudioBitrateKbps = musicMaxAudioBitrateKbps?.takeIf { contentType.equals("music", ignoreCase = true) }?.coerceIn(96, 320),
             sourceHeaders = if (playlistSource == null) sanitizeRequestHeaders(stream.behaviorHints.proxyHeaders?.request) else emptyMap(),
             sourceResponseHeaders = if (playlistSource == null) sanitizeResponseHeaders(stream.behaviorHints.proxyHeaders?.response) else emptyMap(),
             torrentSource = torrentSource,
@@ -570,6 +572,7 @@ object DownloadsRepository {
                 val alternative = TrailerPlaybackResolver.resolveAudioDownloadOptionFromYouTubeUrl(
                     "https://www.youtube.com/watch?v=${item.videoId}",
                     refused.toSet(),
+                    item.musicMaxAudioBitrateKbps,
                 ) ?: error("YouTube refused the audio link from every available client.")
                 if (alternative.client.isBlank() || alternative.client in refused) {
                     error("YouTube did not provide a fresh audio link from another client.")

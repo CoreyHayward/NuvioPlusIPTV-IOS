@@ -3,9 +3,12 @@ package com.nuvio.app.features.trailer
 actual object TrailerPlaybackResolver {
     private val extractor by lazy { InAppYouTubeExtractor() }
 
-    actual suspend fun resolveFromYouTubeUrl(youtubeUrl: String): TrailerPlaybackSource? {
+    actual suspend fun resolveFromYouTubeUrl(
+        youtubeUrl: String,
+        maxAudioBitrateKbps: Int?,
+    ): TrailerPlaybackSource? {
         if (youtubeUrl.isBlank()) return null
-        return extractor.extractPlaybackSource(youtubeUrl)
+        return extractor.extractPlaybackSource(youtubeUrl, maxAudioBitrateKbps)
     }
 
     actual suspend fun resolveSingleUrlFromYouTubeUrl(youtubeUrl: String): String? {
@@ -28,8 +31,9 @@ actual object TrailerPlaybackResolver {
     actual suspend fun resolveAudioDownloadOptionFromYouTubeUrl(
         youtubeUrl: String,
         excludedClients: Set<String>,
+        maxAudioBitrateKbps: Int?,
     ): TrailerAudioDownloadOption? {
         if (youtubeUrl.isBlank()) return null
-        return extractor.extractAudioDownloadOption(youtubeUrl, excludedClients)
+        return extractor.extractAudioDownloadOption(youtubeUrl, excludedClients, maxAudioBitrateKbps)
     }
 }

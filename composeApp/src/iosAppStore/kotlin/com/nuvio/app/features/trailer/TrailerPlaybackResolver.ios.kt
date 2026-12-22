@@ -1,7 +1,7 @@
 package com.nuvio.app.features.trailer
 
 actual object TrailerPlaybackResolver {
-    actual suspend fun resolveFromYouTubeUrl(youtubeUrl: String): TrailerPlaybackSource? = null
+    actual suspend fun resolveFromYouTubeUrl(youtubeUrl: String, maxAudioBitrateKbps: Int?): TrailerPlaybackSource? = null
 
     actual suspend fun resolveSingleUrlFromYouTubeUrl(youtubeUrl: String): String? = null
 
@@ -12,5 +12,6 @@ actual object TrailerPlaybackResolver {
     actual suspend fun resolveAudioDownloadOptionFromYouTubeUrl(
         youtubeUrl: String,
         excludedClients: Set<String>,
+        maxAudioBitrateKbps: Int?,
     ): TrailerAudioDownloadOption? = null
 }

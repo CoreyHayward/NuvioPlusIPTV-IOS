@@ -50,6 +50,7 @@ internal data class StreamCandidate(
     // alternate-language dub track, not the video's original/default audio.
     // Always true for video/progressive candidates, so it never affects them.
     val isDefaultAudioTrack: Boolean = true,
+    val bitrate: Double = 0.0,
 )
 
 private data class ManifestBestVariant(
@@ -136,8 +137,14 @@ private val CLIENTS = listOf(
 class InAppYouTubeExtractor {
     private val log = Logger.withTag(TRAILER_EXTRACTOR_TAG)
 
-    suspend fun extractPlaybackSource(youtubeUrl: String): TrailerPlaybackSource? =
-        extract(youtubeUrl, singleUrl = false)
+    suspend fun extractPlaybackSource(
+        youtubeUrl: String,
+        maxAudioBitrateKbps: Int? = null,
+    ): TrailerPlaybackSource? = extract(
+        youtubeUrl,
+        singleUrl = false,
+        maxAudioBitrateKbps = maxAudioBitrateKbps,
+    )
 
     /**
      * Returns one URL that carries both video and audio, for players that take a
@@ -151,12 +158,14 @@ class InAppYouTubeExtractor {
     suspend fun extractAudioDownloadOption(
         youtubeUrl: String,
         excludedClients: Set<String> = emptySet(),
+        maxAudioBitrateKbps: Int? = null,
     ): TrailerAudioDownloadOption? {
         val source = extract(
             youtubeUrl,
             singleUrl = false,
             audioDownloadOnly = true,
             excludedAudioClients = excludedClients,
+            maxAudioBitrateKbps = maxAudioBitrateKbps,
         ) ?: return null
         val url = source.audioUrl?.takeIf(String::isNotBlank) ?: return null
         val extension = source.audioFileExtension?.lowercase()?.takeIf { it == "m4a" } ?: return null
@@ -181,6 +190,7 @@ class InAppYouTubeExtractor {
         progressiveOptions: MutableList<TrailerProgressiveDownloadOption>? = null,
         audioDownloadOnly: Boolean = false,
         excludedAudioClients: Set<String> = emptySet(),
+        maxAudioBitrateKbps: Int? = null,
     ): TrailerPlaybackSource? = withContext(Dispatchers.Default) {
         if (youtubeUrl.isBlank()) return@withContext null
 
@@ -193,6 +203,7 @@ class InAppYouTubeExtractor {
                     progressiveOptions,
                     audioDownloadOnly,
                     excludedAudioClients,
+                    maxAudioBitrateKbps,
                 )
             }
         } catch (timeout: TimeoutCancellationException) {
@@ -213,6 +224,7 @@ class InAppYouTubeExtractor {
         progressiveOptions: MutableList<TrailerProgressiveDownloadOption>?,
         audioDownloadOnly: Boolean,
         excludedAudioClients: Set<String>,
+        maxAudioBitrateKbps: Int?,
     ): TrailerPlaybackSource? {
         val videoId = extractVideoId(youtubeUrl) ?: return null
 
@@ -335,6 +347,7 @@ class InAppYouTubeExtractor {
                             fps = 0,
                             ext = if (mimeType.contains("webm")) "webm" else "m4a",
                             isDefaultAudioTrack = isDefaultAudioTrack,
+                            bitrate = bitrate,
                         )
                     }
                 }
@@ -394,7 +407,11 @@ class InAppYouTubeExtractor {
         val audioCandidates = if (audioDownloadOnly) {
             adaptiveAudio.filter { it.ext == "m4a" && it.client !in excludedAudioClients }
         } else adaptiveAudio
-        val bestAudio = pickBestForClient(audioCandidates, PREFERRED_SEPARATE_CLIENT)
+        val bestAudio = pickBestAudioForClient(
+            audioCandidates,
+            PREFERRED_SEPARATE_CLIENT,
+            maxAudioBitrateKbps,
+        )
 
         return TrailerExtractionPlatform.buildPlaybackSource(
             bestManifest = bestManifest,
@@ -649,6 +666,26 @@ class InAppYouTubeExtractor {
             return sortCandidates(sameClient).firstOrNull()
         }
         return sortCandidates(items).firstOrNull()
+    }
+
+    private fun pickBestAudioForClient(
+        items: List<StreamCandidate>,
+        clientKey: String,
+        maxAudioBitrateKbps: Int?,
+    ): StreamCandidate? {
+        val defaultTracks = items.filter { it.isDefaultAudioTrack }.ifEmpty { items }
+        val maxBitsPerSecond = maxAudioBitrateKbps
+            ?.takeIf { it > 0 }
+            ?.times(1_000.0)
+            ?: return pickBestForClient(defaultTracks, clientKey)
+
+        val capped = defaultTracks.filter { it.bitrate <= 0.0 || it.bitrate <= maxBitsPerSecond }
+        if (capped.isNotEmpty()) return pickBestForClient(capped, clientKey)
+
+        // If every known stream exceeds the requested cap, use the lowest available rate.
+        val lowestRate = defaultTracks.minOfOrNull { it.bitrate.takeIf { rate -> rate > 0.0 } ?: Double.MAX_VALUE }
+            ?: return null
+        return pickBestForClient(defaultTracks.filter { it.bitrate == lowestRate }, clientKey)
     }
 
     private fun containerPreference(ext: String): Int {

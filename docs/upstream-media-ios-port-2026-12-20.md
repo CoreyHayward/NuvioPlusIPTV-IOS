@@ -195,15 +195,17 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   hardware decoder/HDR diagnostics are Android-only. iOS uses the app-hosted MPV surface and its
   existing background audio setup.
 - The Music Info panel reports audio codec, sample rate, and channel count when MPV provides them.
-  iOS does not expose the Android equalizer, device output rate, bit-perfect status, or hardware
-  decoder identity through this player bridge.
-- Android Music settings also expose stream/download quality, Wi-Fi-only downloads, skip silence,
-  fade, equalizer, add-on providers, and Last.fm. iOS supports Wi-Fi-only downloads, HTTP JSON
-  add-ons, and profile-scoped Last.fm login/scrobbling. YouTube Music downloads require a direct
+  iOS does not expose device output rate, bit-perfect status, or hardware decoder identity through
+  this player bridge. Its Music equalizer is a software MPV/FFmpeg five-band approximation of
+  Android's device-specific equalizer curves.
+- Ported Android Music's stream/download bitrate limits, skip-silence, fade, and equalizer settings
+  to the iOS MPV player. YouTube Music bitrate limits apply when a track is resolved; downloads
+  retain the chosen limit during an expired-link retry. Skip-silence uses FFmpeg's silence-removal
+  filter, fade ramps player volume at track boundaries, and EQ presets use fixed software bands.
+  Other providers supply their own stream quality. YouTube Music downloads still require a direct
   M4A stream; WebM-only streams cannot be saved. Navidrome, WebDAV, direct HTTPS, add-on, and imported
-  files can use the shared iOS Downloads pipeline. The iOS source/player stack has no
-  silence-skip/fade/equalizer DSP, and add-ons requiring BitChord authentication or lossless-only
-  playback are not enabled. Settings only show controls that work on iOS.
+  files can use the shared iOS Downloads pipeline. Add-ons requiring BitChord authentication or
+  lossless-only playback are not enabled. Settings only show controls supported by the iOS player.
 - Music video playback uses the iOS MPV YouTube resolver and pauses the audio stream while video
   plays. There is no separate Android-style Media3 video session or native picture-in-picture
   implementation in this port.
@@ -320,6 +322,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   Compose/MPV host. Android Media3 notification/session integration, decoder selection, IPTV frame
   extraction, HDR diagnostics, and native picture-in-picture have no equivalent in the current iOS
   player bridge.
+- Music audio-quality, skip-silence, fade, and EQ choices are stored per app profile. iOS resolves
+  YouTube audio at the selected bitrate cap and applies its effects in MPV; the software EQ curve is
+  an iOS adaptation rather than the Android device equalizer. Device output-rate and bit-perfect
+  indicators remain unsupported.
 - Ported Music LAN Party with the upstream guest page and JSON protocol, shared playback queue,
   track search, lock and approval controls, guest-owned queue removal, and skip voting. The host is
   an iOS foreground server: background suspension or app termination can end guest access, and iOS
@@ -388,9 +394,16 @@ one-shot Music URL refresh/resume, the TV Subscriptions tab parser and “Most r
 local Music import duration/cover extraction. These use the existing iOS API, Coil, Files picker,
 Keychain, Downloads repository, and MPV host in place of Media3 and Android storage services.
 
+Music playback settings now also match upstream's bitrate quality choices, skip-silence toggle,
+fade duration, and Off/Flat/Bass/Vocal/Rock EQ presets. The iOS MPV bridge applies the effects in
+software; its fixed five-band EQ is an adaptation of Android's device-dependent equalizer. YouTube
+Music downloads retain the chosen bitrate cap during URL refresh. These playback controls still need
+runtime verification on iOS.
+
 The latest device-code sign-in and Subscriptions feed work is statically reviewed, but no
 authenticated iOS runtime session has confirmed that YouTube returns the expected channel rows.
-The previous Debug run `50905197953` reached a runner but failed compiling its older checked-out
-candidate `02c18dfa48f1aef53439986cf7bf1e4fc6d6b231`; it produced no IPA artifact. The current
-candidate still needs a matching successful Debug build, and a build alone will not establish
-signed-in feed behavior.
+Debug runs `50932015136`, `50934569578`, `50937098620`, `50939665786`, `50942121288`,
+`50944611763`, `50947071149`, `50949506263`, and `50951925719` ended in the GitHub runner queue
+without executing checkout or build steps. The next run must confirm the actual checkout SHA and a
+successful artifact for that exact candidate; a build alone will not establish signed-in feed
+behavior.

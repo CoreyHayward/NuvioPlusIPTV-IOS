@@ -66,6 +66,8 @@ data class DownloadItem(
     val sourceClient: String? = null,
     /** YouTube Music clients that returned an expired or refused download URL. */
     val refusedSourceClients: List<String> = emptyList(),
+    /** Bitrate ceiling selected when this YouTube Music download was queued. */
+    val musicMaxAudioBitrateKbps: Int? = null,
     /** iOS folder name for a named offline Music collection; Android uses its media-store tree. */
     val musicCollectionDirectory: String? = null,
 ) {

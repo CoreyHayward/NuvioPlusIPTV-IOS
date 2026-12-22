@@ -116,6 +116,10 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
         playerVC?.configureAudioOutput(audioOutput: audioOutput)
     }
     func setPlaybackSpeed(speed: Float) { playerVC?.setSpeed(speed) }
+    func configureMusicAudioEffects(skipSilence: Bool, equalizerPreset: String) {
+        playerVC?.configureMusicAudioEffects(skipSilence: skipSilence, equalizerPreset: equalizerPreset)
+    }
+    func setMusicFadeVolume(multiplier: Float) { playerVC?.setMusicFadeVolume(multiplier) }
     func setMuted(muted: Bool) { playerVC?.setMuted(muted) }
     func setResizeMode(mode: Int32) { playerVC?.setResize(Int(mode)) }
     func syncVideoSurfaceLayout(width: Double, height: Double) {
@@ -317,6 +321,7 @@ final class MPVPlayerViewController: UIViewController {
     private var pendingLoadRequest: PendingLoadRequest?
     private var startupSubtitles: [PluginSubtitle] = []
     private var playbackProxyURL: String?
+    private var musicFadeBaseVolume: Double?
     private var playbackProtectionRequired = false
     /// mpv's sub-add needs a loaded file. An add-on subtitle selected before that (Nuvio restores
     /// the remembered one as soon as add-ons answer, often while the stream still opens) waits here.
@@ -945,6 +950,49 @@ final class MPVPlayerViewController: UIViewController {
         guard mpv != nil else { return }
         var s = Double(speed)
         mpv_set_property(mpv, "speed", MPV_FORMAT_DOUBLE, &s)
+    }
+
+    func configureMusicAudioEffects(skipSilence: Bool, equalizerPreset: String) {
+        guard mpv != nil else { return }
+        var filters: [String] = []
+        if skipSilence {
+            filters.append(
+                "silenceremove=start_periods=0:stop_periods=-1:stop_duration=0.35:" +
+                    "stop_threshold=-50dB:stop_silence=0.1:window=0.02:detection=rms"
+            )
+        }
+        let gains: [Double]
+        switch equalizerPreset.uppercased() {
+        case "BASS": gains = [6, 3, 0, 0, 0]
+        case "VOCAL": gains = [0, 3, 4, 3, 0]
+        case "ROCK": gains = [4, 3, -2, 3, 4]
+        case "FLAT": gains = [0, 0, 0, 0, 0]
+        default: gains = []
+        }
+        let centers = [60, 250, 1_000, 4_000, 12_000]
+        filters.append(contentsOf: zip(centers, gains).map { pair in
+            let (frequency, gain) = pair
+            return "equalizer=f=\(frequency):width_type=q:width=1:g=\(gain)"
+        })
+
+        command("af", args: ["remove", "@nuvio_music_effects"], checkForErrors: false)
+        guard !filters.isEmpty else { return }
+        let graph = filters.joined(separator: ",")
+        command(
+            "af",
+            args: ["add", "@nuvio_music_effects:lavfi=[\(graph)]:fix-pts=yes"],
+            checkForErrors: false
+        )
+    }
+
+    func setMusicFadeVolume(_ multiplier: Float) {
+        guard mpv != nil else { return }
+        if musicFadeBaseVolume == nil {
+            let current = getDouble("volume")
+            musicFadeBaseVolume = current > 0 ? current : 100
+        }
+        var volume = (musicFadeBaseVolume ?? 100) * Double(max(0, min(1, multiplier)))
+        checkError(mpv_set_property(mpv, "volume", MPV_FORMAT_DOUBLE, &volume))
     }
 
     func setMuted(_ muted: Bool) {

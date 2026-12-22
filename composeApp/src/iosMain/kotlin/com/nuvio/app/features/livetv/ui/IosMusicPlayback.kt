@@ -68,9 +68,11 @@ import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-private suspend fun resolveYouTubeMusicStream(videoId: String): String? {
+private suspend fun resolveYouTubeMusicStream(videoId: String, profileId: Int): String? {
     val watchUrl = "https://www.youtube.com/watch?v=$videoId"
-    val resolved = TrailerPlaybackResolver.resolveFromYouTubeUrl(watchUrl)
+    val maxKbps = IosMediaStorage.readIntPreference(profileId, "music", "stream_quality_kbps", 320)
+        .coerceIn(96, 320)
+    val resolved = TrailerPlaybackResolver.resolveFromYouTubeUrl(watchUrl, maxKbps)
     return resolved?.audioUrl?.takeIf(String::isNotBlank)
         ?: resolved?.videoUrl?.takeIf(String::isNotBlank)
         ?: TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(watchUrl)
@@ -91,6 +93,7 @@ internal object IosMusicPlayback {
         private set
     var shuffle by mutableStateOf(false)
     var repeatMode by mutableIntStateOf(0) // 0 off, 1 all, 2 one
+    var fadeSeconds by mutableIntStateOf(0)
     var nowPlayingRequested by mutableStateOf(false)
         private set
     private var sleepTimerEndMark: TimeMark? = null
@@ -117,9 +120,40 @@ internal object IosMusicPlayback {
         index = -1
     }
 
+    fun updateAudioEffects(profileId: Int) {
+        if (profile != profileId) return
+        state.controller?.configureMusicAudioEffects(
+            skipSilence = IosMediaStorage.readBoolPreference(profileId, "music", "skip_silence", false),
+            equalizerPreset = IosMediaStorage.readStringPreference(profileId, "music", "equalizer_preset", "OFF"),
+        )
+    }
+
+    fun updateFadeSeconds(profileId: Int, seconds: Int) {
+        val selected = seconds.coerceIn(0, 10)
+        IosMediaStorage.writeIntPreference(profileId, "music", "fade_seconds", selected)
+        if (profile == profileId) {
+            fadeSeconds = selected
+            applyMusicFade(state.snapshot)
+        }
+    }
+
+    fun applyMusicFade(snapshot: com.nuvio.app.features.player.PlayerPlaybackSnapshot = state.snapshot) {
+        val controller = state.controller ?: return
+        val fadeMs = fadeSeconds * 1_000L
+        if (fadeMs <= 0L || snapshot.durationMs <= 0L) {
+            controller.setMusicFadeVolume(1f)
+            return
+        }
+        val fadeIn = (snapshot.positionMs.toFloat() / fadeMs.toFloat()).coerceIn(0f, 1f)
+        val remaining = (snapshot.durationMs - snapshot.positionMs).coerceAtLeast(0L)
+        val fadeOut = (remaining.toFloat() / fadeMs.toFloat()).coerceIn(0f, 1f)
+        controller.setMusicFadeVolume(minOf(fadeIn, fadeOut))
+    }
+
     suspend fun play(profileId: Int, tracks: List<IosMusicTrack>, start: Int, sources: IosMusicSources) {
         if (start !in tracks.indices) return
         val generation = ++playbackGeneration
+        state.controller?.setMusicFadeVolume(1f)
         streamRecoveryTriedFor = current?.id
         pendingRecoverySeek = null
         state.error = null
@@ -164,7 +198,7 @@ internal object IosMusicPlayback {
                             preferredAddon.url
                         } else {
                             requireNotNull(
-                                resolveYouTubeMusicStream(videoId),
+                                resolveYouTubeMusicStream(videoId, profileId),
                             ) { "YouTube Music could not resolve a playable audio stream on this build." }
                         }
                     }
@@ -184,6 +218,7 @@ internal object IosMusicPlayback {
         val headers = if (track.uri.startsWith("webdav:")) sources.webDavHeaders(uri) else emptyMap()
         state.controller?.pause()
         profile = profileId
+        fadeSeconds = IosMediaStorage.readIntPreference(profileId, "music", "fade_seconds", 0).coerceIn(0, 10)
         queue = tracks
         index = start
         activeSourceName = resolvedSourceName
@@ -221,7 +256,7 @@ internal object IosMusicPlayback {
         return try {
             val videoId = track.uri.removePrefix("youtube:")
             val freshUrl = withTimeout(15_000L) {
-                resolveYouTubeMusicStream(videoId)
+                resolveYouTubeMusicStream(videoId, profileId)
             } ?: error("YouTube Music did not return a replacement playback stream.")
             if (generation != playbackGeneration || profile != profileId || current?.id != track.id) return true
 
@@ -340,9 +375,11 @@ internal object IosMusicPlayback {
         pendingRecoverySeek = null
         setSleepTimer(null)
         if (!preserveSavedQueue) profile?.let { IosMediaStorage.writeMusicShelf(it, "queue", emptyList()) }
+        state.controller?.setMusicFadeVolume(1f)
         state.controller?.pause()
         state.controller?.clearNowPlayingInfo()
         state.controller = null
+        fadeSeconds = 0
         source = null
         activeSourceName = null
         queue = emptyList()
@@ -461,6 +498,9 @@ internal fun IosMusicPlaybackHost() {
             state.seekTo(resumePosition.coerceAtMost(readySnapshot.durationMs))
         }
     }
+    LaunchedEffect(profile, track?.id, state.presentationId, IosMusicPlayback.fadeSeconds) {
+        snapshotFlow { state.snapshot }.collect(IosMusicPlayback::applyMusicFade)
+    }
     DisposableEffect(settings.musicBackgroundPlay) {
         val observer = NSNotificationCenter.defaultCenter.addObserverForName(
             name = UIApplicationDidEnterBackgroundNotification,
@@ -480,6 +520,8 @@ internal fun IosMusicPlaybackHost() {
             onControllerReady = { controller ->
                 state.controller = controller
                 controller.setPlaybackSpeed(IosMediaStorage.readFloatPreference(profile, "music", "playback_speed", 1f).coerceIn(0.5f, 2f))
+                IosMusicPlayback.updateAudioEffects(profile)
+                controller.setMusicFadeVolume(if (IosMusicPlayback.fadeSeconds > 0) 0f else 1f)
                 state.currentTrackMetadata()?.let(controller::updateNowPlayingMetadata)
             },
             onSnapshot = { snapshot -> state.snapshot = snapshot },

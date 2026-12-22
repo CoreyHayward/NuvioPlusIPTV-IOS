@@ -1238,6 +1238,21 @@ private fun IosMediaOptionsContent(
     var savedPlaybackSpeed by remember(profile) {
         mutableStateOf(IosMediaStorage.readFloatPreference(profile, "music", "playback_speed", 1f).coerceIn(0.5f, 2f))
     }
+    var streamQualityKbps by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "music", "stream_quality_kbps", 320).coerceIn(96, 320))
+    }
+    var downloadQualityKbps by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "music", "download_quality_kbps", 320).coerceIn(96, 320))
+    }
+    var skipMusicSilence by remember(profile) {
+        mutableStateOf(IosMediaStorage.readBoolPreference(profile, "music", "skip_silence", false))
+    }
+    var musicFadeSeconds by remember(profile) {
+        mutableIntStateOf(IosMediaStorage.readIntPreference(profile, "music", "fade_seconds", 0).coerceIn(0, 10))
+    }
+    var musicEqualizerPreset by remember(profile) {
+        mutableStateOf(IosMediaStorage.readStringPreference(profile, "music", "equalizer_preset", "OFF").uppercase())
+    }
     val addonManager = remember(profile) { IosMusicAddons(profile) }
     var musicAddons by remember(profile) { mutableStateOf(addonManager.configs) }
     var addonUrl by remember(profile) { mutableStateOf("") }
@@ -1344,6 +1359,54 @@ private fun IosMediaOptionsContent(
                     )
                 }
             }
+            Text("Streaming quality")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(96, 192, 320).forEach { kbps ->
+                    FilterChip(
+                        selected = streamQualityKbps == kbps,
+                        onClick = {
+                            streamQualityKbps = kbps
+                            IosMediaStorage.writeIntPreference(profile, "music", "stream_quality_kbps", kbps)
+                        },
+                        label = { Text(if (kbps == 320) "Best available" else "$kbps kbps") },
+                    )
+                }
+            }
+            Text("The selected limit applies when the next YouTube Music track starts.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
+            Text("Skip silence")
+            IosMediaSwitchRow("Remove longer silent gaps", skipMusicSilence) { enabled ->
+                skipMusicSilence = enabled
+                IosMediaStorage.writeBoolPreference(profile, "music", "skip_silence", enabled)
+                IosMusicPlayback.updateAudioEffects(profile)
+            }
+            Text("Fade between tracks")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(0, 1, 2, 3, 5, 8, 10).forEach { seconds ->
+                    FilterChip(
+                        selected = musicFadeSeconds == seconds,
+                        onClick = {
+                            musicFadeSeconds = seconds
+                            IosMusicPlayback.updateFadeSeconds(profile, seconds)
+                        },
+                        label = { Text(if (seconds == 0) "Off" else "$seconds sec") },
+                    )
+                }
+            }
+            Text("Equalizer")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf("OFF" to "Off", "FLAT" to "Flat", "BASS" to "Bass", "VOCAL" to "Vocal", "ROCK" to "Rock").forEach { (preset, label) ->
+                    FilterChip(
+                        selected = musicEqualizerPreset == preset,
+                        onClick = {
+                            musicEqualizerPreset = preset
+                            IosMediaStorage.writeStringPreference(profile, "music", "equalizer_preset", preset)
+                            IosMusicPlayback.updateAudioEffects(profile)
+                        },
+                        label = { Text(label) },
+                    )
+                }
+            }
+            Text("iOS applies audio effects through the built-in player. Presets use fixed software EQ bands.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Text(
                 stringResource(Res.string.ios_media_music_player_note),
                 style = MaterialTheme.typography.bodySmall,
@@ -1362,6 +1425,20 @@ private fun IosMediaOptionsContent(
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )
+            Text("Download quality")
+            Row(Modifier.horizontalScroll(rememberScrollState()), horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                listOf(96, 192, 320).forEach { kbps ->
+                    FilterChip(
+                        selected = downloadQualityKbps == kbps,
+                        onClick = {
+                            downloadQualityKbps = kbps
+                            IosMediaStorage.writeIntPreference(profile, "music", "download_quality_kbps", kbps)
+                        },
+                        label = { Text(if (kbps == 320) "Best available" else "$kbps kbps") },
+                    )
+                }
+            }
+            Text("YouTube Music downloads use M4A audio up to this bitrate, or the lowest available track when none fit.", style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(6.dp)) {
                 OutlinedTextField(
                     addonUrl,
@@ -3704,6 +3781,12 @@ private fun IosMusicPage(profile: Int) {
                                 val youtubeId = track.uri.removePrefix("youtube:")
                                 val audio = TrailerPlaybackResolver.resolveAudioDownloadOptionFromYouTubeUrl(
                                     "https://www.youtube.com/watch?v=$youtubeId",
+                                    maxAudioBitrateKbps = IosMediaStorage.readIntPreference(
+                                        profile,
+                                        "music",
+                                        "download_quality_kbps",
+                                        320,
+                                    ).coerceIn(96, 320),
                                 ) ?: error("YouTube did not return a downloadable audio stream.")
                                 require(audio.fileExtension == "m4a") { "This YouTube audio format cannot be saved on iOS." }
                                 sourceClient = audio.client
@@ -3779,6 +3862,12 @@ private fun IosMusicPage(profile: Int) {
                         episodeThumbnail = null,
                         stream = stream,
                         sourceClient = sourceClient,
+                        musicMaxAudioBitrateKbps = IosMediaStorage.readIntPreference(
+                            profile,
+                            "music",
+                            "download_quality_kbps",
+                            320,
+                        ).coerceIn(96, 320),
                         musicCollectionDirectory = offlineCollectionDirectory,
                     )) {
                         DownloadEnqueueResult.Started, DownloadEnqueueResult.Replaced -> {

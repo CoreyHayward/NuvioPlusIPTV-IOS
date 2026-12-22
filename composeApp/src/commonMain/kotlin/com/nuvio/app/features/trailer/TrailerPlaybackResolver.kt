@@ -8,7 +8,10 @@ data class TrailerProgressiveDownloadOption(
 }
 
 expect object TrailerPlaybackResolver {
-    suspend fun resolveFromYouTubeUrl(youtubeUrl: String): TrailerPlaybackSource?
+    suspend fun resolveFromYouTubeUrl(
+        youtubeUrl: String,
+        maxAudioBitrateKbps: Int? = null,
+    ): TrailerPlaybackSource?
 
     /** One URL with video and audio together, for playing a YouTube video as a stream. */
     suspend fun resolveSingleUrlFromYouTubeUrl(youtubeUrl: String): String?
@@ -23,6 +26,7 @@ expect object TrailerPlaybackResolver {
     suspend fun resolveAudioDownloadOptionFromYouTubeUrl(
         youtubeUrl: String,
         excludedClients: Set<String> = emptySet(),
+        maxAudioBitrateKbps: Int? = null,
     ): TrailerAudioDownloadOption?
 }
 
