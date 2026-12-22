@@ -52,6 +52,7 @@ internal data class StreamCandidate(
     val isDefaultAudioTrack: Boolean = true,
     val bitrate: Double = 0.0,
     val videoCodec: String = "",
+    val userAgent: String = "",
 )
 
 private data class ManifestBestVariant(
@@ -68,6 +69,7 @@ internal data class ManifestCandidate(
     val selectedVariantUrl: String,
     val height: Int,
     val bandwidth: Long,
+    val userAgent: String = "",
 )
 
 internal data class TrailerRequestResponse(
@@ -307,6 +309,7 @@ class InAppYouTubeExtractor {
                         fps = fps,
                         ext = if (mimeType.contains("webm")) "webm" else "mp4",
                         videoCodec = videoCodecFromMimeType(mimeType),
+                        userAgent = client.userAgent,
                     )
                 }
 
@@ -337,6 +340,7 @@ class InAppYouTubeExtractor {
                             fps = fps,
                             ext = if (mimeType.contains("webm")) "webm" else "mp4",
                             videoCodec = videoCodecFromMimeType(mimeType),
+                            userAgent = client.userAgent,
                         )
                     } else if (hasAudio) {
                         val bitrate = format.numberValue("bitrate")
@@ -361,6 +365,7 @@ class InAppYouTubeExtractor {
                             ext = if (mimeType.contains("webm")) "webm" else "m4a",
                             isDefaultAudioTrack = isDefaultAudioTrack,
                             bitrate = bitrate,
+                            userAgent = client.userAgent,
                         )
                     }
                 }
@@ -387,6 +392,7 @@ class InAppYouTubeExtractor {
                     selectedVariantUrl = variant.url,
                     height = variant.height,
                     bandwidth = variant.bandwidth,
+                    userAgent = CLIENTS.firstOrNull { it.key == clientKey }?.userAgent.orEmpty(),
                 )
                 if (
                     bestManifest == null ||

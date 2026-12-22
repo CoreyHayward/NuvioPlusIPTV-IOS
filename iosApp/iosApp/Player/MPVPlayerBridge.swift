@@ -344,7 +344,12 @@ final class MPVPlayerViewController: UIViewController {
         }
         return controller
     }()
-    private lazy var eventQueue = DispatchQueue(label: "mpv-events", qos: .userInitiated)
+    private let eventQueueKey = DispatchSpecificKey<Bool>()
+    private lazy var eventQueue: DispatchQueue = {
+        let queue = DispatchQueue(label: "mpv-events", qos: .userInitiated)
+        queue.setSpecific(key: eventQueueKey, value: true)
+        return queue
+    }()
     private var recentPlaybackLogs: [String] = []
     private var activeRequestHeaders: [String: String] = [:]
     private var preferredAudioLanguages: [String] = []
@@ -1284,7 +1289,16 @@ final class MPVPlayerViewController: UIViewController {
         deactivateAudioSession()
         guard let ctx = mpv else { return }
         mpv = nil  // nil first so event loop stops reading
-        mpv_terminate_destroy(ctx)
+        if DispatchQueue.getSpecific(key: eventQueueKey) == true {
+            // Finish teardown after the current event handler stops using the context.
+            eventQueue.async {
+                mpv_terminate_destroy(ctx)
+            }
+        } else {
+            eventQueue.sync {
+                mpv_terminate_destroy(ctx)
+            }
+        }
     }
 
     private func activateAudioSessionForPlayback() {

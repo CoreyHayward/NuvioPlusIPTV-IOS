@@ -1269,8 +1269,8 @@ private fun IosYouTubeClipCard(
 ) {
     var showMoreActions by remember(profile, clip.id) { mutableStateOf(false) }
     var feedChannel by remember(profile, clip.channelId, clip.id) { mutableStateOf<IosYouTubeFeedChannel?>(null) }
-    LaunchedEffect(profile, clip.channelId, clip.id) {
-        if (!clip.isChannel && clip.id.isNotBlank()) {
+    LaunchedEffect(profile, clip.channelId, clip.id, clip.channel) {
+        if (!clip.isChannel && clip.id.isNotBlank() && clip.channel.isBlank()) {
             kotlinx.coroutines.delay(300)
             feedChannel = try {
                 resolveChannel(clip.channelId, clip.id)
@@ -3139,6 +3139,9 @@ private fun IosNuTubePage(profile: Int) {
                     if (requestGeneration == remoteRequestGeneration) {
                         remoteRows = page.videos
                         remoteContinuation = page.continuation
+                        if (page.videos.isEmpty() && page.continuation == null) {
+                            error = "YouTube Home returned no videos this app could display. Tap Refresh to retry."
+                        }
                     }
                 }
                 tab == 2 -> {
@@ -3411,7 +3414,7 @@ private fun IosNuTubePage(profile: Int) {
         LaunchedEffect(playerState.error, current.id) {
             val statusCode = Regex("\\b(403|410|416)\\b").find(playerState.error.orEmpty())?.groupValues?.getOrNull(1)?.toIntOrNull()
             val resume = playerState.snapshot.positionMs
-            if (statusCode == null || statusCode !in setOf(403, 410, 416) || resume <= 0L || recoveryUsed) return@LaunchedEffect
+            if (statusCode == null || statusCode !in setOf(403, 410, 416) || recoveryUsed) return@LaunchedEffect
             recoveryUsed = true
             val generation = ++playbackGeneration
             playerState.error = null

@@ -13,9 +13,11 @@ import io.ktor.client.statement.bodyAsText
 import io.ktor.http.ContentType
 import io.ktor.http.URLBuilder
 import io.ktor.http.contentType
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.async
 import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
+import kotlinx.coroutines.withContext
 import com.nuvio.app.features.player.PlayerSettingsStorage
 import com.nuvio.app.features.streams.StreamSubtitle
 import kotlinx.serialization.json.Json
@@ -185,7 +187,7 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
     }
 
     suspend fun homePage(): IosYouTubeVideoPage =
-        videoPage("browse", buildJsonObject { put("browseId", "default") }, requireSignIn = false)
+        videoPage("browse", buildJsonObject { put("browseId", "FEwhat_to_watch") }, requireSignIn = false)
 
     suspend fun shortsPage(): IosYouTubeVideoPage {
         val page = videoPage("browse", buildJsonObject { put("browseId", "FEshorts") }, requireSignIn = false)
@@ -831,7 +833,9 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         includeChannels: Boolean = false,
     ): IosYouTubeVideoPage {
         val root = request(endpoint, body, requireSignIn)
-        return IosYouTubeVideoPage(parseVideos(root, includeChannels), continuation(root))
+        return withContext(Dispatchers.Default) {
+            IosYouTubeVideoPage(parseVideos(root, includeChannels), continuation(root))
+        }
     }
 
     private suspend fun request(
@@ -913,8 +917,10 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
             return request(endpoint, body, requireSignIn, retryUnauthorized = false)
         }
         check(response.status.value in 200..299) { "YouTube $endpoint request returned HTTP " + response.status.value + "." }
-        return runCatching { Json.parseToJsonElement(raw) }
-            .getOrElse { error("YouTube returned unreadable account data.") }
+        return withContext(Dispatchers.Default) {
+            runCatching { Json.parseToJsonElement(raw) }
+                .getOrElse { error("YouTube returned unreadable account data.") }
+        }
     }
 
     private fun parseVideos(root: JsonElement, includeChannels: Boolean = false): List<IosVideoClip> {
