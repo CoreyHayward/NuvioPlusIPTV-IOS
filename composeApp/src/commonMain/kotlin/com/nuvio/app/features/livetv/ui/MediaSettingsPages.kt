@@ -6,13 +6,13 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Switch
+import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.getValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
-import androidx.compose.material3.Switch
-import androidx.compose.material3.Text
+import androidx.compose.runtime.getValue
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.settings.SettingsGroup
@@ -46,6 +46,7 @@ internal fun LazyListScope.musicSettingsContent(isTablet: Boolean) {
     item(key = "music_options") { MediaOptionsCard(videos = false, isTablet = isTablet) }
 }
 
+/** Every setting the page's ⚙ has (same list, same saved values), under the switches. Only while the section is on. */
 @Composable
 private fun MediaOptionsCard(videos: Boolean, isTablet: Boolean) {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -64,7 +65,7 @@ internal fun MusicPageSwitches() {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     @Composable
     fun SwitchLine(title: String, value: Boolean, update: (Boolean) -> Unit) {
-        Row(
+        androidx.compose.foundation.layout.Row(
             Modifier.fillMaxWidth().clickable { update(!value) }.padding(vertical = 6.dp),
             verticalAlignment = Alignment.CenterVertically,
         ) {

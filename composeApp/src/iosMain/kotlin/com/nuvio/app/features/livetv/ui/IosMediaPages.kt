@@ -19,6 +19,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.offset
+import androidx.compose.foundation.layout.requiredSize
 import androidx.compose.foundation.layout.safeDrawing
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -66,6 +68,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.ExperimentalComposeUiApi
@@ -106,7 +109,9 @@ import io.ktor.client.request.header
 import io.ktor.client.statement.bodyAsText
 import io.ktor.http.URLBuilder
 import kotlinx.cinterop.ExperimentalForeignApi
-import kotlinx.cinterop.readBytes
+import kotlinx.cinterop.addressOf
+import kotlinx.cinterop.convert
+import kotlinx.cinterop.usePinned
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.async
@@ -180,7 +185,6 @@ import org.jetbrains.compose.resources.stringResource
 import kotlinx.serialization.json.buildJsonArray
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.putJsonObject
-import platform.Foundation.NSData
 import platform.Foundation.NSFileManager
 import platform.Foundation.NSHomeDirectory
 import platform.Foundation.NSUserDefaults
@@ -192,6 +196,14 @@ import kotlin.time.Clock
 import platform.UIKit.UIDocumentPickerViewController
 import platform.UIKit.UIPasteboard
 import platform.darwin.NSObject
+import platform.posix.SEEK_END
+import platform.posix.SEEK_SET
+import platform.posix.fclose
+import platform.posix.fopen
+import platform.posix.fread
+import platform.posix.fseek
+import platform.posix.ftell
+import platform.posix.fwrite
 import kotlin.random.Random
 
 internal data class IosVideoClip(
@@ -611,8 +623,10 @@ internal object IosMediaStorage {
         defaults.removeObjectForKey(videoProgressKey(profile))
         val importedFolder = "${NSHomeDirectory()}/Documents/NuvioMusic/"
         readMusic(profile).filter { it.uri.startsWith("file:") }.forEach { track ->
-            val path = NSURL(string = track.uri)?.path
-            if (path?.startsWith(importedFolder) == true) NSFileManager.defaultManager.removeItemAtPath(path, null)
+            listOf(track.uri, track.thumbnailUrl).filter { it.startsWith("file:") }.forEach { fileUrl ->
+                val path = NSURL(string = fileUrl)?.path
+                if (path?.startsWith(importedFolder) == true) NSFileManager.defaultManager.removeItemAtPath(path, null)
+            }
         }
         defaults.removeObjectForKey(musicKey(profile))
         listOf("favorites", "history", "queue", "saved-albums", "followed-artists").forEach { shelf ->
@@ -1069,6 +1083,88 @@ private fun IosYouTubeShortsShelf(clips: List<IosVideoClip>, onPlay: (IosVideoCl
                 }
             }
         }
+    }
+}
+
+@Composable
+private fun IosYouTubeRelevantShelf(
+    title: String,
+    clips: List<IosVideoClip>,
+    onPlay: (IosVideoClip) -> Unit,
+) {
+    if (clips.isEmpty()) return
+    Column(verticalArrangement = Arrangement.spacedBy(6.dp)) {
+        Text(title.ifBlank { "Most relevant" }, style = MaterialTheme.typography.titleSmall)
+        LazyRow(horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+            items(clips, key = { "subscription-relevant:${it.id}" }) { clip ->
+                Surface(
+                    modifier = Modifier.width(220.dp).clickable { onPlay(clip) },
+                    shape = RoundedCornerShape(12.dp),
+                    tonalElevation = 1.dp,
+                ) {
+                    Column {
+                        if (clip.thumbnailUrl.isNotBlank()) AsyncImage(
+                            model = clip.thumbnailUrl,
+                            contentDescription = null,
+                            contentScale = ContentScale.Crop,
+                            modifier = Modifier.fillMaxWidth().height(124.dp),
+                        )
+                        Text(
+                            clip.title,
+                            modifier = Modifier.padding(horizontal = 10.dp, vertical = 8.dp),
+                            maxLines = 2,
+                            overflow = TextOverflow.Ellipsis,
+                            style = MaterialTheme.typography.bodySmall,
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun IosYouTubeStoryboardPreview(
+    storyboard: IosYouTubeStoryboard,
+    positionMs: Long,
+    durationMs: Long,
+) {
+    val frame = remember(storyboard, positionMs, durationMs) {
+        storyboard.frameAt(positionMs, durationMs)
+    } ?: return
+    Column(
+        Modifier.width(136.dp)
+            .background(Color.Black.copy(alpha = 0.9f), RoundedCornerShape(8.dp))
+            .padding(4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.spacedBy(3.dp),
+    ) {
+        Box(
+            Modifier.size(128.dp, 72.dp)
+                .clip(RoundedCornerShape(5.dp))
+                .background(Color.Black),
+        ) {
+            AsyncImage(
+                model = frame.imageUrl,
+                contentDescription = null,
+                contentScale = ContentScale.FillBounds,
+                modifier = Modifier.requiredSize(
+                    width = 128.dp * frame.columns.toFloat(),
+                    height = 72.dp * frame.rows.toFloat(),
+                ).offset(
+                    x = -(128.dp * frame.column.toFloat()),
+                    y = -(72.dp * frame.row.toFloat()),
+                ),
+            )
+        }
+        val seconds = positionMs.coerceAtLeast(0L) / 1_000L
+        val minutes = seconds / 60L
+        val clock = if (seconds >= 3_600L) {
+            "${seconds / 3_600L}:${(minutes % 60L).toString().padStart(2, '0')}:${(seconds % 60L).toString().padStart(2, '0')}"
+        } else {
+            "$minutes:${(seconds % 60L).toString().padStart(2, '0')}"
+        }
+        Text(clock, color = Color.White, style = MaterialTheme.typography.labelSmall)
     }
 }
 
@@ -2042,6 +2138,23 @@ private fun IosNuTubePage(profile: Int) {
             }
         }
         var recoveryUsed by remember(current.id) { mutableStateOf(false) }
+        var storyboard by remember(current.id) { mutableStateOf<IosYouTubeStoryboard?>(null) }
+        var storyboardLookupAttempted by remember(current.id) { mutableStateOf(false) }
+        LaunchedEffect(current.id, playerState.scrubPositionMs != null) {
+            if (playerState.scrubPositionMs != null && !storyboardLookupAttempted) {
+                storyboardLookupAttempted = true
+                scope.launch {
+                    val loaded = try {
+                        kotlinx.coroutines.withTimeoutOrNull(10_000L) { youtube.storyboard(current.id) }
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (_: Exception) {
+                        null
+                    }
+                    if (active?.id == current.id) storyboard = loaded
+                }
+            }
+        }
         val currentRowIndex = rows.indexOfFirst { it.id == current.id }
         val nextClip = rows.getOrNull(currentRowIndex + 1)
         val remainingMs = (playerState.snapshot.durationMs - playerState.snapshot.positionMs).coerceAtLeast(0L)
@@ -2049,6 +2162,11 @@ private fun IosNuTubePage(profile: Int) {
             val delta = if (forward) skipSeconds * 1_000L else -skipSeconds * 1_000L
             playerState.seekTo((playerState.snapshot.positionMs + delta).coerceAtLeast(0L))
         }
+        val previewBoard = storyboard
+        val scrubPreview: (@Composable (positionMs: Long, fraction: Float) -> Unit)? =
+            if (previewBoard == null) null else { positionMs, _ ->
+                IosYouTubeStoryboardPreview(previewBoard, positionMs, playerState.snapshot.durationMs)
+            }
         LaunchedEffect(playerState.error, current.id) {
             val statusCode = Regex("\\b(403|410|416)\\b").find(playerState.error.orEmpty())?.groupValues?.getOrNull(1)?.toIntOrNull()
             val resume = playerState.snapshot.positionMs
@@ -2190,6 +2308,7 @@ private fun IosNuTubePage(profile: Int) {
                         onExitFullscreen = ::leaveFullscreen,
                         onDoubleTapSeek = skip,
                         doubleTapSeekSeconds = skipSeconds,
+                        scrubPreview = scrubPreview,
                     )
                     if (!current.isShort) TextButton(
                         modifier = Modifier.align(Alignment.TopEnd).padding(12.dp),
@@ -2239,6 +2358,7 @@ private fun IosNuTubePage(profile: Int) {
                 title = current.title,
                 onDoubleTapSeek = skip,
                 doubleTapSeekSeconds = skipSeconds,
+                scrubPreview = scrubPreview,
             )
             if (playerMinimized) {
                 Surface(
@@ -2609,9 +2729,13 @@ private fun IosNuTubePage(profile: Int) {
         if (resolving) CircularProgressIndicator(Modifier.padding(10.dp))
         error?.let { Text(it, color = MaterialTheme.colorScheme.error, modifier = Modifier.padding(vertical = 6.dp)) }
         status?.let { Text(it, color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(vertical = 6.dp)) }
+        val hasSubscriptionRelevant = tab == 6 && selectedChannel == null && !showAllSubscriptions &&
+            !subscriptionData?.relevant.isNullOrEmpty()
         val hasSubscriptionShorts = tab == 6 && selectedChannel == null && !showAllSubscriptions &&
             subscriptionsFilter == IosSubscriptionsFilter.ALL && !subscriptionData?.shorts.isNullOrEmpty()
-        if (rows.isEmpty() && !resolving && error == null && !(tab == 6 && showAllSubscriptions) && !hasSubscriptionShorts) {
+        if (rows.isEmpty() && !resolving && error == null && !(tab == 6 && showAllSubscriptions) &&
+            !hasSubscriptionShorts && !hasSubscriptionRelevant
+        ) {
             val emptyMessage = when {
                 tab == 0 -> "Search for a video to get started."
                 tab == 6 && selectedChannel != null ->
@@ -2712,6 +2836,15 @@ private fun IosNuTubePage(profile: Int) {
                     }
                 }
             } else {
+            if (hasSubscriptionRelevant) {
+                item(key = "youtube_subscription_relevant") {
+                    IosYouTubeRelevantShelf(
+                        subscriptionData?.relevantTitle.orEmpty(),
+                        subscriptionData?.relevant.orEmpty(),
+                        ::play,
+                    )
+                }
+            }
             if (hasSubscriptionShorts) {
                 item(key = "youtube_subscription_shorts") {
                     IosYouTubeShortsShelf(subscriptionData?.shorts.orEmpty(), ::play)
@@ -4841,12 +4974,19 @@ private suspend fun copyImportedAudio(url: NSURL): IosMusicTrack {
         check(NSFileManager.defaultManager.copyItemAtPath(source, destination, null)) { "Could not copy the audio file." }
         val localUrl = NSURL.fileURLWithPath(destination).absoluteString ?: "file://$destination"
         val metadata = loadImportedAudioMetadata(destination)
+        val coverPath = metadata.artwork?.takeIf { it.isNotEmpty() && it.size <= 8 * 1024 * 1024 }?.let { artwork ->
+            val extension = artwork.audioArtworkExtension()
+            val path = "$destination.cover.$extension"
+            path.takeIf { artwork.writeImportedArtwork(it) }
+        }
         return IosMusicTrack(
             id = destination.substringAfterLast('/'),
             title = metadata.title ?: rawName.substringBeforeLast('.', rawName),
             uri = localUrl,
             artist = metadata.artist ?: "Unknown Artist",
             albumName = metadata.album,
+            duration = metadata.duration.orEmpty(),
+            thumbnailUrl = coverPath?.let { NSURL.fileURLWithPath(it).absoluteString }.orEmpty(),
             sourceName = "On this device",
             fileExtension = rawName.substringAfterLast('.', "").lowercase().takeIf { it in IOS_MUSIC_DOWNLOAD_EXTENSIONS },
         )
@@ -4859,28 +4999,82 @@ private data class IosImportedAudioMetadata(
     val title: String?,
     val artist: String?,
     val album: String?,
+    val duration: String? = null,
+    val artwork: ByteArray? = null,
 )
 
 @OptIn(ExperimentalForeignApi::class)
 private fun loadImportedAudioMetadata(path: String): IosImportedAudioMetadata {
-    val data = runCatching { NSFileManager.defaultManager.contentsAtPath(path) }.getOrNull()
-        ?: return IosImportedAudioMetadata(null, null, null)
-    val bytes = runCatching { data.bytes?.readBytes(data.length.toInt()) }.getOrNull()
-        ?: return IosImportedAudioMetadata(null, null, null)
-    val id3 = readId3Metadata(bytes)
-    val mp4 = readMp4Metadata(bytes)
+    // Avoid materializing an entire imported audio file (which can be hundreds of MB) just to
+    // read tags. ID3 lives at the start and MP4 metadata is usually near either end.
+    val windows = readImportedAudioWindows(path)
+    if (windows.isEmpty()) return IosImportedAudioMetadata(null, null, null)
+    val id3 = windows.map(::readId3Metadata)
+    val mp4 = windows.map(::readMp4Metadata)
     return IosImportedAudioMetadata(
-        title = id3.title ?: mp4.title,
-        artist = id3.artist ?: mp4.artist,
-        album = id3.album ?: mp4.album,
+        title = id3.firstNotNullOfOrNull { it.title } ?: mp4.firstNotNullOfOrNull { it.title },
+        artist = id3.firstNotNullOfOrNull { it.artist } ?: mp4.firstNotNullOfOrNull { it.artist },
+        album = id3.firstNotNullOfOrNull { it.album } ?: mp4.firstNotNullOfOrNull { it.album },
+        duration = id3.firstNotNullOfOrNull { it.duration } ?: mp4.firstNotNullOfOrNull { it.duration },
+        artwork = id3.firstNotNullOfOrNull { it.artwork } ?: mp4.firstNotNullOfOrNull { it.artwork },
     )
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun readImportedAudioWindows(path: String): List<ByteArray> {
+    val file = fopen(path, "rb") ?: return emptyList()
+    return try {
+        if (fseek(file, 0, SEEK_END) != 0) return emptyList()
+        val fileSize = ftell(file)
+        if (fileSize <= 0L || fseek(file, 0, SEEK_SET) != 0) return emptyList()
+        val windowSize = 8 * 1024 * 1024
+        fun readAt(offset: Long, length: Int): ByteArray? {
+            if (length <= 0 || fseek(file, offset, SEEK_SET) != 0) return null
+            val result = ByteArray(length)
+            val read = result.usePinned { pinned ->
+                fread(pinned.addressOf(0), 1.convert(), result.size.convert(), file).toLong()
+            }
+            return result.takeIf { read == length.toLong() }
+        }
+        if (fileSize <= windowSize.toLong()) {
+            listOfNotNull(readAt(0L, fileSize.toInt()))
+        } else {
+            listOfNotNull(
+                readAt(0L, windowSize),
+                readAt(fileSize - windowSize.toLong(), windowSize),
+            )
+        }
+    } finally {
+        fclose(file)
+    }
+}
+
+@OptIn(ExperimentalForeignApi::class)
+private fun ByteArray.writeImportedArtwork(path: String): Boolean {
+    val file = fopen(path, "wb") ?: return false
+    return try {
+        if (isEmpty()) return false
+        usePinned { pinned ->
+            fwrite(pinned.addressOf(0), 1.convert(), size.convert(), file).toLong() == size.toLong()
+        }
+    } finally {
+        fclose(file)
+    }
+}
+
+private fun ByteArray.audioArtworkExtension(): String = when {
+    size >= 8 && u8(0) == 0x89 && ascii(1, 3) == "PNG" -> "png"
+    size >= 12 && ascii(0, 4) == "RIFF" && ascii(8, 4) == "WEBP" -> "webp"
+    else -> "jpg"
 }
 
 private fun readId3Metadata(bytes: ByteArray): IosImportedAudioMetadata {
     if (bytes.size >= 10 && bytes[0] == 'I'.code.toByte() && bytes[1] == 'D'.code.toByte() && bytes[2] == '3'.code.toByte()) {
         val version = bytes.u8(3)
         if (version in 2..4) {
-            val tagEnd = (10L + bytes.syncSafeInt(6)).coerceAtMost(bytes.size.toLong()).toInt()
+            val declaredTagEnd = 10L + bytes.syncSafeInt(6)
+            val tagEnd = declaredTagEnd.coerceAtMost(bytes.size.toLong()).toInt()
+            val tagIsComplete = declaredTagEnd <= bytes.size.toLong()
             val frameHeaderLength = if (version == 2) 6 else 10
             val frameIdLength = if (version == 2) 3 else 4
             var offset = 10
@@ -4891,6 +5085,8 @@ private fun readId3Metadata(bytes: ByteArray): IosImportedAudioMetadata {
             var title: String? = null
             var artist: String? = null
             var album: String? = null
+            var durationMs: Long? = null
+            var artwork: ByteArray? = null
             while (offset + frameHeaderLength <= tagEnd) {
                 val frameId = bytes.ascii(offset, frameIdLength)
                 if (frameId.all { it == '\u0000' || it == ' ' }) break
@@ -4902,17 +5098,33 @@ private fun readId3Metadata(bytes: ByteArray): IosImportedAudioMetadata {
                 val valueEnd = (valueStart.toLong() + frameSize).coerceAtMost(tagEnd.toLong()).toInt()
                 if (valueEnd <= valueStart) break
                 val value = when (frameId) {
-                    "TIT2", "TT2", "TPE1", "TP1", "TALB", "TAL" -> decodeId3Text(bytes, valueStart, valueEnd)
+                    "TIT2", "TT2", "TPE1", "TP1", "TALB", "TAL", "TLEN" -> decodeId3Text(bytes, valueStart, valueEnd)
                     else -> null
                 }
                 when (frameId) {
                     "TIT2", "TT2" -> if (title == null) title = value
                     "TPE1", "TP1" -> if (artist == null) artist = value
                     "TALB", "TAL" -> if (album == null) album = value
+                    "TLEN" -> if (durationMs == null) durationMs = value?.toLongOrNull()?.takeIf { it > 0L }
+                    "APIC", "PIC" -> if (artwork == null) {
+                        // The first bounded file window may end in the middle of a large APIC
+                        // frame. Do not persist a truncated image as if it were complete.
+                        if (tagIsComplete && valueStart.toLong() + frameSize <= bytes.size.toLong()) {
+                            artwork = readId3Artwork(bytes, valueStart, valueEnd, version)
+                        }
+                    }
                 }
                 offset = valueEnd
             }
-            if (title != null || artist != null || album != null) return IosImportedAudioMetadata(title, artist, album)
+            if (title != null || artist != null || album != null || durationMs != null || artwork != null) {
+                return IosImportedAudioMetadata(
+                    title = title,
+                    artist = artist,
+                    album = album,
+                    duration = durationMs?.let(::formatImportedAudioDuration),
+                    artwork = artwork,
+                )
+            }
         }
     }
 
@@ -4931,6 +5143,8 @@ private fun readMp4Metadata(bytes: ByteArray): IosImportedAudioMetadata {
     var title: String? = null
     var artist: String? = null
     var album: String? = null
+    var durationMs: Long? = null
+    var artwork: ByteArray? = null
 
     fun readItems(start: Int, end: Int, depth: Int) {
         if (depth > 8) return
@@ -4945,8 +5159,9 @@ private fun readMp4Metadata(bytes: ByteArray): IosImportedAudioMetadata {
                 val childSize = bytes.bigEndianUnsignedInt(child)
                 if (childSize < 8 || childSize > Int.MAX_VALUE || child.toLong() + childSize > itemEnd.toLong()) break
                 if (bytes.ascii(child + 4, 4) == "data" && childSize >= 16) {
-                    val value = bytes.copyOfRange(child + 16, child + childSize.toInt())
-                        .decodeToString().trim('\u0000', ' ', '\n', '\r')
+                    val valueBytes = bytes.copyOfRange(child + 16, child + childSize.toInt())
+                    val value = valueBytes.decodeToString().trim('\u0000', ' ', '\n', '\r')
+                    if (itemType == "covr" && artwork == null && valueBytes.isNotEmpty()) artwork = valueBytes
                     if (value.isNotEmpty()) when (itemType) {
                         "\u00A9nam" -> if (title == null) title = value
                         "\u00A9ART", "aART" -> if (artist == null) artist = value
@@ -4972,13 +5187,85 @@ private fun readMp4Metadata(bytes: ByteArray): IosImportedAudioMetadata {
             when (type) {
                 "moov", "udta", "meta" -> scan(contentStart.coerceAtMost(atomEnd), atomEnd, depth + 1)
                 "ilst" -> readItems(contentStart.coerceAtMost(atomEnd), atomEnd, depth + 1)
+                "mvhd" -> {
+                    if (atomEnd - offset >= 32) {
+                        val version = bytes.u8(offset + 8)
+                        val timescaleOffset = if (version == 1) offset + 28 else offset + 20
+                        val durationOffset = if (version == 1) offset + 32 else offset + 24
+                        val durationLength = if (version == 1) 8 else 4
+                        if (timescaleOffset + 4 <= atomEnd && durationOffset + durationLength <= atomEnd) {
+                            val timescale = bytes.bigEndianUnsignedInt(timescaleOffset)
+                            val duration = if (version == 1) bytes.bigEndianLong(durationOffset)
+                            else bytes.bigEndianUnsignedInt(durationOffset)
+                            if (timescale > 0L && duration > 0L) {
+                                durationMs = ((duration.toDouble() * 1_000.0) / timescale.toDouble()).toLong()
+                                    .takeIf { it > 0L }
+                            }
+                        }
+                    }
+                }
             }
             offset = atomEnd
         }
     }
 
     scan(0, bytes.size, 0)
-    return IosImportedAudioMetadata(title, artist, album)
+    // A fast-start MP4 has moov near the front; otherwise the bounded tail window can still
+    // contain a complete moov atom after the much larger mdat payload.
+    if (title == null || artist == null || album == null || durationMs == null || artwork == null) {
+        for (marker in 4 until (bytes.size - 4).coerceAtLeast(4)) {
+            if (bytes.ascii(marker, 4) != "moov") continue
+            val atomStart = marker - 4
+            val atomSize = bytes.bigEndianUnsignedInt(atomStart)
+            if (atomSize < 8 || atomSize > Int.MAX_VALUE || atomStart.toLong() + atomSize > bytes.size.toLong()) continue
+            scan(atomStart, atomStart + atomSize.toInt(), 0)
+        }
+    }
+    return IosImportedAudioMetadata(
+        title = title,
+        artist = artist,
+        album = album,
+        duration = durationMs?.let(::formatImportedAudioDuration),
+        artwork = artwork,
+    )
+}
+
+private fun readId3Artwork(bytes: ByteArray, start: Int, end: Int, version: Int): ByteArray? {
+    if (start + 5 >= end) return null
+    val encoding = bytes.u8(start)
+    var cursor = start + 1
+    if (version == 2) {
+        if (cursor + 4 >= end) return null
+        cursor += 3 // PIC stores a three-byte image format instead of a MIME string.
+        cursor += 1 // Picture type.
+    } else {
+        while (cursor < end && bytes.u8(cursor) != 0) cursor++ // MIME type terminator.
+        if (cursor + 1 >= end) return null
+        cursor += 2 // MIME terminator and picture type.
+    }
+    if (encoding == 1 && cursor + 1 < end && bytes.u8(cursor) == 0xFF && bytes.u8(cursor + 1) == 0xFE) cursor += 2
+    else if (encoding == 1 && cursor + 1 < end && bytes.u8(cursor) == 0xFE && bytes.u8(cursor + 1) == 0xFF) cursor += 2
+    val wide = encoding == 1 || encoding == 2
+    if (wide) {
+        while (cursor + 1 < end && (bytes.u8(cursor) != 0 || bytes.u8(cursor + 1) != 0)) cursor += 2
+        cursor += 2
+    } else {
+        while (cursor < end && bytes.u8(cursor) != 0) cursor++
+        cursor++
+    }
+    return if (cursor < end) bytes.copyOfRange(cursor, end).takeIf { it.isNotEmpty() } else null
+}
+
+private fun formatImportedAudioDuration(durationMs: Long): String {
+    val totalSeconds = durationMs.coerceAtLeast(0L) / 1_000L
+    val hours = totalSeconds / 3_600L
+    val minutes = totalSeconds / 60L % 60L
+    val seconds = totalSeconds % 60L
+    return if (hours > 0L) {
+        "$hours:${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}"
+    } else {
+        "${totalSeconds / 60L}:${seconds.toString().padStart(2, '0')}"
+    }
 }
 
 private fun decodeId3Text(bytes: ByteArray, start: Int, end: Int): String? {
@@ -5016,6 +5303,11 @@ private fun ByteArray.u8(index: Int): Int = this[index].toInt() and 0xff
 private fun ByteArray.u24(index: Int): Int = (u8(index) shl 16) or (u8(index + 1) shl 8) or u8(index + 2)
 private fun ByteArray.syncSafeInt(index: Int): Int = (u8(index) shl 21) or (u8(index + 1) shl 14) or (u8(index + 2) shl 7) or u8(index + 3)
 private fun ByteArray.bigEndianInt(index: Int): Int = (u8(index) shl 24) or (u8(index + 1) shl 16) or (u8(index + 2) shl 8) or u8(index + 3)
+private fun ByteArray.bigEndianLong(index: Int): Long =
+    (u8(index).toLong() shl 56) or (u8(index + 1).toLong() shl 48) or
+        (u8(index + 2).toLong() shl 40) or (u8(index + 3).toLong() shl 32) or
+        (u8(index + 4).toLong() shl 24) or (u8(index + 5).toLong() shl 16) or
+        (u8(index + 6).toLong() shl 8) or u8(index + 7).toLong()
 private fun ByteArray.bigEndianUnsignedInt(index: Int): Long =
     (u8(index).toLong() shl 24) or (u8(index + 1).toLong() shl 16) or (u8(index + 2).toLong() shl 8) or u8(index + 3).toLong()
 private fun ByteArray.ascii(start: Int, length: Int): String =

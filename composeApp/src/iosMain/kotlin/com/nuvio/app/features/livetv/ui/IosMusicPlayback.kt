@@ -59,11 +59,22 @@ import com.nuvio.app.features.trailer.TrailerPlaybackResolver
 import platform.Foundation.NSNotificationCenter
 import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import kotlinx.coroutines.flow.collect
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withTimeout
+import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
+
+private suspend fun resolveYouTubeMusicStream(videoId: String): String? {
+    val watchUrl = "https://www.youtube.com/watch?v=$videoId"
+    val resolved = TrailerPlaybackResolver.resolveFromYouTubeUrl(watchUrl)
+    return resolved?.audioUrl?.takeIf(String::isNotBlank)
+        ?: resolved?.videoUrl?.takeIf(String::isNotBlank)
+        ?: TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(watchUrl)
+}
 
 /** The iOS engine belongs to the app host so Music keeps playing across page navigation. */
 internal object IosMusicPlayback {
@@ -83,6 +94,9 @@ internal object IosMusicPlayback {
     var nowPlayingRequested by mutableStateOf(false)
         private set
     private var sleepTimerEndMark: TimeMark? = null
+    private var playbackGeneration = 0
+    private var streamRecoveryTriedFor: String? = null
+    private var pendingRecoverySeek: Pair<String, Long>? = null
     var sleepTimerRemainingMs by mutableStateOf<Long?>(null)
         private set
     val current get() = if (source == null) null else queue.getOrNull(index)
@@ -105,6 +119,10 @@ internal object IosMusicPlayback {
 
     suspend fun play(profileId: Int, tracks: List<IosMusicTrack>, start: Int, sources: IosMusicSources) {
         if (start !in tracks.indices) return
+        val generation = ++playbackGeneration
+        streamRecoveryTriedFor = current?.id
+        pendingRecoverySeek = null
+        state.error = null
         val wasReady = state.playWhenReady
         val track = tracks[start]
         var resolvedSourceName = track.sourceName ?: when {
@@ -146,9 +164,7 @@ internal object IosMusicPlayback {
                             preferredAddon.url
                         } else {
                             requireNotNull(
-                                TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(
-                                    "https://www.youtube.com/watch?v=$videoId",
-                                ),
+                                resolveYouTubeMusicStream(videoId),
                             ) { "YouTube Music could not resolve a playable audio stream on this build." }
                         }
                     }
@@ -158,11 +174,13 @@ internal object IosMusicPlayback {
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (failure: Exception) {
+            if (generation != playbackGeneration) return
             state.controller?.pause()
             state.error = failure.message ?: "This track could not be played."
             state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = false, isEnded = false)
             return
         }
+        if (generation != playbackGeneration) return
         val headers = if (track.uri.startsWith("webdav:")) sources.webDavHeaders(uri) else emptyMap()
         state.controller?.pause()
         profile = profileId
@@ -174,7 +192,60 @@ internal object IosMusicPlayback {
         if (!wasReady) state.togglePlayback()
         state.error = null
         source = TrailerPlaybackSource(videoUrl = uri, headers = headers)
+        streamRecoveryTriedFor = null
         IosMediaStorage.addMusicHistory(profileId, track)
+    }
+
+    /** Refresh an expired YouTube Music URL once and resume at the point playback stopped. */
+    suspend fun recoverExpiredYouTubeStream(
+        profileId: Int,
+        errorMessage: String,
+    ): Boolean {
+        val track = current ?: return false
+        if (
+            profile != profileId ||
+            !track.uri.startsWith("youtube:") ||
+            activeSourceName != "YouTube Music" ||
+            streamRecoveryTriedFor == track.id ||
+            !state.playWhenReady
+        ) return false
+        val status = Regex("\\b(403|410|416)\\b").find(errorMessage)?.groupValues?.getOrNull(1)?.toIntOrNull()
+        if (status !in setOf(403, 410, 416)) return false
+        val resumePosition = state.snapshot.positionMs.coerceAtLeast(0L)
+        if (resumePosition == 0L) return false
+
+        streamRecoveryTriedFor = track.id
+        val generation = ++playbackGeneration
+        state.error = null
+        state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = true, isEnded = false)
+        return try {
+            val videoId = track.uri.removePrefix("youtube:")
+            val freshUrl = withTimeout(15_000L) {
+                resolveYouTubeMusicStream(videoId)
+            } ?: error("YouTube Music did not return a replacement playback stream.")
+            if (generation != playbackGeneration || profile != profileId || current?.id != track.id) return true
+
+            state.controller?.pause()
+            state.changePresentation()
+            state.snapshot = state.snapshot.copy(
+                positionMs = resumePosition,
+                isPlaying = false,
+                isLoading = true,
+                isEnded = false,
+            )
+            pendingRecoverySeek = track.id to resumePosition
+            activeSourceName = "YouTube Music"
+            source = TrailerPlaybackSource(videoUrl = freshUrl)
+            true
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            if (generation == playbackGeneration && profile == profileId && current?.id == track.id) {
+                state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = false, isEnded = false)
+                state.error = "The YouTube Music playback URL expired. Retry to look up a fresh stream."
+            }
+            true
+        }
     }
 
     fun pause() {
@@ -264,6 +335,9 @@ internal object IosMusicPlayback {
     }
 
     fun stop(preserveSavedQueue: Boolean = true) {
+        playbackGeneration++
+        streamRecoveryTriedFor = null
+        pendingRecoverySeek = null
         setSleepTimer(null)
         if (!preserveSavedQueue) profile?.let { IosMediaStorage.writeMusicShelf(it, "queue", emptyList()) }
         state.controller?.pause()
@@ -276,6 +350,13 @@ internal object IosMusicPlayback {
         profile = null
         state.error = null
         state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = false)
+    }
+
+    fun pendingRecoveryPosition(trackId: String): Long? =
+        pendingRecoverySeek?.takeIf { it.first == trackId }?.second
+
+    fun clearPendingRecoveryPosition(trackId: String) {
+        if (pendingRecoverySeek?.first == trackId) pendingRecoverySeek = null
     }
 }
 
@@ -359,6 +440,25 @@ internal fun IosMusicPlaybackHost() {
         while (true) {
             kotlinx.coroutines.delay(1_000L)
             IosMusicPlayback.updateSleepTimer()
+        }
+    }
+    LaunchedEffect(profile, track?.id) {
+        snapshotFlow { state.error }.collect { message ->
+            if (!message.isNullOrBlank()) IosMusicPlayback.recoverExpiredYouTubeStream(profile, message)
+        }
+    }
+    LaunchedEffect(profile, track?.id, state.presentationId) {
+        val currentTrack = track ?: return@LaunchedEffect
+        val resumePosition = IosMusicPlayback.pendingRecoveryPosition(currentTrack.id) ?: return@LaunchedEffect
+        val readySnapshot = withTimeoutOrNull(15_000L) {
+            snapshotFlow { state.snapshot }.first { it.durationMs > 0L && !it.isLoading }
+        }
+        if (IosMusicPlayback.profile != profile || IosMusicPlayback.current?.id != currentTrack.id) return@LaunchedEffect
+        IosMusicPlayback.clearPendingRecoveryPosition(currentTrack.id)
+        if (readySnapshot == null) {
+            state.error = "The YouTube Music stream refreshed, but playback could not resume at the previous position."
+        } else {
+            state.seekTo(resumePosition.coerceAtMost(readySnapshot.durationMs))
         }
     }
     DisposableEffect(settings.musicBackgroundPlay) {

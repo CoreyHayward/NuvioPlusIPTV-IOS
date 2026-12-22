@@ -89,10 +89,12 @@ internal fun isWatchProgressComplete(
     positionMs: Long,
     durationMs: Long,
     isEnded: Boolean,
+    completionFraction: Double? = null,
 ): Boolean = isProgressComplete(
     positionMs = positionMs,
     durationMs = durationMs,
     isEnded = isEnded,
+    completionFraction = completionFraction,
 )
 
 internal fun List<WatchProgressEntry>.resumeEntryForSeries(metaId: String): WatchProgressEntry? {
@@ -132,6 +134,7 @@ internal fun List<WatchProgressEntry>.continueWatchingEntries(
         .filter { entry -> entry.resolvedProgressKey() in identityKeys }
         .filter { entry -> entry.shouldTreatAsInProgressForContinueWatching() }
         .sortedByDescending { it.lastUpdatedEpochMs }
+    // Live TV fork: a title watched from your provider and from your addons shows once.
     return com.nuvio.app.features.livetv.ondemand.VodContinueTwins.collapse(inProgress)
 }
 

@@ -51,18 +51,19 @@ media commits through `a67d9dec8`. The audit and iOS adaptations are:
   is limited to phone-sized windows.
 - `4d4f3ad2` moves subscribed channels into the Subscriptions page, adds channel selection and new
   activity markers, filters for All/Videos/Shorts/Live/Unwatched, and adds an all-channel list with
-  sorting and unsubscribe management. iOS now reads the Subscriptions page plus the full channel
-  list, shows the channel strip and its filters, uses account/local watch progress for Unwatched,
+  sorting and unsubscribe management. iOS reads every channel tab returned in the TV page, shows the
+  channel strip and its filters, uses account/local watch progress for Unwatched,
   and supports A–Z/activity sorting and unsubscribe actions. Selecting a channel carries through the
   original tab browse endpoint and params, using the selected account context for uploads and
   continuation. Request failures remain visible in the page; iOS does not add another nested
   channel-detail screen. Runtime verification of the signed-in channel feed is still required.
 - The TV InnerTube request carries the pinned engine's browse context (TV user agent, screen,
   visitor data, locale fields, TV app flags, and safety flags). Subscriptions parsing now follows
-  the same response paths as the pinned Android engine: root TV grid, root playlist list, selected
-  subscriptions tab, then the first root shelf. Channel entries come from the direct secondary
-  navigation tabs on that same response; iOS no longer makes a separate `FEchannels` request that
-  could return a generic placeholder.
+  the pinned engine's selected-tab path through `tvSurfaceContentRenderer.content.sectionListRenderer`,
+  then falls back to root TV grid/list and selected-tab video renderers. Channel entries follow the
+  pinned `BrowseHelper.getTabs()` collection and thumbnail-plus-browse-ID filter used by Android's
+  `SubscriptionsPage`, with a TV secondary-navigation fallback for alternate payloads. iOS no longer
+  makes a separate `FEchannels` request that could return a generic placeholder.
 - `84f46a466` shares NuTube and Music options between each page's settings and Settings › NuTube/Music,
   adds the Music app switches to its page settings, and translates the settings labels. The iOS Settings
   pages now render the same platform-supported controls as the page settings. Music autoplay and
@@ -182,9 +183,10 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - The iOS player supports Auto adaptive playback and manual progressive MP4 choices returned by
   the resolver. HLS-to-file conversion, Android Media3 track selection/codec preferences, decoder
   identity, and display HDR capability are not exposed by this iOS MPV bridge.
-- Android seek storyboard extraction needs a second video/image pipeline. The iOS player bridge
-  does not expose storyboard frames and the existing iOS seek-thumbnail platform remains disabled;
-  NuTube scrubbing shows time and seek controls without preview images.
+- NuTube now reads the signed YouTube storyboard recipe on the first seek and shows its sprite-sheet
+  preview while scrubbing. This uses the iOS Ktor/Coil image path instead of Android's cached
+  `BitmapRegionDecoder` pipeline. IPTV seek-thumbnail extraction remains disabled because the iOS
+  player bridge does not expose IPTV frame extraction.
 - NuTube supports local Saved and Watch later, account comments/ratings/subscriptions, and saves to
   returned YouTube playlists. InnerTube is an undocumented web client, so YouTube can reject or
   change these authenticated operations. Playlist edits can also fail for playlists the account
@@ -206,8 +208,9 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   plays. There is no separate Android-style Media3 video session or native picture-in-picture
   implementation in this port.
 - Lyrics requests send the current track title and artist to LRCLIB only when the Lyrics view is
-  selected. Imported local audio stays on device; its title, artist, and album are extracted from
-  ID3/MP4 tags where present, but embedded cover art is not extracted.
+  selected. Imported local audio stays on device; iOS now extracts title, artist, album, duration,
+  and embedded ID3/MP4 cover art when present. Tag reading is bounded to the first and last 8 MiB
+  for large files, and embedded art larger than 8 MiB is skipped.
 
 ## Music
 
@@ -217,8 +220,9 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   Search combines local library matches, Navidrome results, and signed-in YouTube Music results.
 - Kept Files import and HTTPS URL import, and added WebDAV and Navidrome setup, browsing, search,
   album and playlist playback, and Navidrome favorite updates.
-- Files import now reads available embedded title, artist, and album tags with a filename fallback.
-  YouTube Music and Navidrome metadata remain available from their providers.
+- Files import reads available embedded title, artist, album, duration, and cover art with filename
+  fallback. The parser handles common ID3 APIC/PIC and MP4 `covr` metadata; unsupported tag formats
+  still fall back to the filename and provider metadata remains unchanged.
 - Added local favorites, recently played tracks, editable local playlists, Navidrome playlist
   create/add/remove/delete actions, queue save/restore, duplicate-safe queue editing, shuffle,
   repeat, seek, and app-hosted playback.
@@ -272,7 +276,7 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - Restricted or private videos that require account cookies may not play through the iOS resolver.
 - The Unwatched filter uses InnerTube account progress and iOS's saved playback progress where
   available; if YouTube omits progress data, the video is treated as unwatched. The channel strip
-  comes from direct secondary-navigation tabs in the Subscriptions response, like Android's
+  comes from the Subscriptions result tabs returned by the pinned browse helper, like Android's
   `SubscriptionsPage`; YouTube schema changes can still make channel details incomplete.
 - iOS download quality selection currently supports the progressive MP4 formats returned by
   YouTube. HLS-to-file conversion and its quality-specific muxing path are not supported by the
@@ -284,8 +288,9 @@ through Compose and the existing MPV player instead of copying Android UI or Med
 - YouTube Music M4A downloads and Files imports remain available offline. Other remote Music sources
   stream on demand. iOS background URLSession continues downloads already queued, but the app must
   remain active while a large collection is being resolved and queued; if iOS terminates the app
-  during that preparation, tracks not yet queued must be requested again. Imported title, artist,
-  and album tags are read where present; embedded cover art is not extracted.
+  during that preparation, tracks not yet queued must be requested again. Imported tags, duration,
+  and embedded art are read where present; large-file tag reads are bounded to the first and last
+  8 MiB, and embedded images larger than 8 MiB are skipped.
 - Music collection downloads require an audio-only M4A stream from YouTube. The App Store
   distribution deliberately disables this YouTube extractor; this download feature is available in
   the full distribution used by the authorized Debug IPA workflow.
@@ -312,9 +317,9 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   connected servers. iOS cannot enumerate the Apple Music system library through this KMP surface;
   “On this device” means files the user imports through Files.
 - The app-wide Music mini-player and collapsible NuTube player are implemented with the existing iOS
-  Compose/MPV host. Android Media3 notification/session integration, decoder selection, seek
-  storyboard previews, HDR diagnostics, and native picture-in-picture have no equivalent in the
-  current iOS player bridge.
+  Compose/MPV host. Android Media3 notification/session integration, decoder selection, IPTV frame
+  extraction, HDR diagnostics, and native picture-in-picture have no equivalent in the current iOS
+  player bridge.
 - Ported Music LAN Party with the upstream guest page and JSON protocol, shared playback queue,
   track search, lock and approval controls, guest-owned queue removal, and skip voting. The host is
   an iOS foreground server: background suspension or app termination can end guest access, and iOS
@@ -334,9 +339,12 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   visible items, and a separate Profile/Settings control. This preserves the approved iOS navigation
   design rather than Android's phone menu behavior.
 - The Subscriptions request uses the pinned Android TV browse context and `FEsubscriptions` query,
-  including the selected profile's bearer token, data-sync identity, and page id. Parsing walks every
-  TV secondary-navigation section, prefers the selected subscriptions tab, handles both root and
-  nested TV surface grids/lists, and falls back to scanning that selected tab for video renderers.
+  including the selected profile's bearer token, data-sync identity, and page id. Parsing prefers
+  `twoColumnBrowseResultsRenderer.tabs` or `singleColumnBrowseResultsRenderer.tabs` like the pinned
+  Android `BrowseHelper.getTabs()`, identifies channel tabs by thumbnail and browse ID, reads the
+  selected tab's nested TV `sectionListRenderer` used by the upstream TV-list helper, and falls back
+  to scanning that selected tab for video renderers. It also displays the upstream “Most relevant”
+  shelf, Shorts shelf, and channel row separately from the newest-first video list.
   Channel uploads use the same TV Videos-tab params as the upstream browse helper, then try the
   returned Videos endpoint and the `VL`-prefixed stable uploads playlist. When the direct channel
   page is an empty shell, the iOS channel view reuses matching videos already parsed from the
@@ -344,3 +352,45 @@ through Compose and the existing MPV player instead of copying Android UI or Med
   Unsupported non-empty feed layouts and network failures are shown as errors; an empty response
   identifies the profile and offers refresh/profile switching. No authenticated iOS run has verified
   the signed-in feed yet, so a successful build alone is not evidence that the feed works.
+
+## Current upstream dev alignment (2026-12-22)
+
+The upstream Mobile `dev` tip was refreshed to `7734d10bc52fe043c983210bf903f9fcec69ba16`, 276
+commits beyond the shared `6173a63d1d8d4e0854beb35a0371d99e5bf93be3` sync snapshot. Its
+`mobile-media/src/main` tree has no changes since the prior media audit at `9984c8b772078abc2ca633cc0ae1ece5ff7797dc`;
+the NuTube and Music behavior described above remains the current upstream media port.
+
+The iOS candidate now includes the current upstream shared application changes, with the existing
+iOS implementation retained where the platform needs a different host:
+
+- Simkl account-backed rewatch sessions, pre-play consent, run close/removal, account refresh,
+  completion thresholds, anime receipts, and plan correction.
+- Trakt snapshot sync and iOS persistence, MDBList v2 scrobble handling and completion thresholds,
+  and the current history/sync reconciliation behavior.
+- Library status lists, cross-device status sync, watch-activity automation, picker actions, and
+  poster-menu actions.
+- Subtitle and audio-sync reliability fixes, remembered player brightness, subtitle sync controls,
+  and playback completion/seek behavior.
+- Add-on catalog visibility rules, stream-template formatting for supported sources, rating order
+  and logo sizing, Home Continue Watching fixes, and current updater-channel behavior.
+- Current shared NuTube/Music settings wiring, while iOS keeps its page host, account storage,
+  Downloads pipeline, MPV playback, and source integrations.
+
+The iOS-specific navigation decisions remain in place: NuTube and Music are optional reorderable
+native tabs, iOS More contains overflow after five visible tabs, and Profile/Settings is separate.
+The Home NuTube/Music shortcut cards stay removed, and iOS does not attach Android's Home video
+continuation row. iOS uses its own Music mini-player instead of Android's persistent Music bar.
+Android media-session/UI code, release workflows, and test changes are not copied into the iOS
+candidate. The fork's IPA workflows remain unchanged.
+
+The latest upstream media behavior now also has iOS ports for the signed storyboard scrub preview,
+one-shot Music URL refresh/resume, the TV Subscriptions tab parser and “Most relevant” shelf, and
+local Music import duration/cover extraction. These use the existing iOS API, Coil, Files picker,
+Keychain, Downloads repository, and MPV host in place of Media3 and Android storage services.
+
+The latest device-code sign-in and Subscriptions feed work is statically reviewed, but no
+authenticated iOS runtime session has confirmed that YouTube returns the expected channel rows.
+The previous Debug run `50905197953` reached a runner but failed compiling its older checked-out
+candidate `02c18dfa48f1aef53439986cf7bf1e4fc6d6b231`; it produced no IPA artifact. The current
+candidate still needs a matching successful Debug build, and a build alone will not establish
+signed-in feed behavior.

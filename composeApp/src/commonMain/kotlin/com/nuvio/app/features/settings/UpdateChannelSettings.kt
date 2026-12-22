@@ -26,6 +26,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.core.ui.DialogButton
+import com.nuvio.app.core.ui.DialogButtonStyle
 import com.nuvio.app.core.ui.DialogButtons
 import com.nuvio.app.core.ui.DialogSurface
 import com.nuvio.app.core.ui.nuvio
@@ -38,6 +39,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun UpdateChannelSettingsRow(isTablet: Boolean) {
     val channel by UpdatePreferences.shared.channel.collectAsState()
+    var confirmBeta by rememberSaveable { mutableStateOf(false) }
     var showDialog by rememberSaveable { mutableStateOf(false) }
     val tokens = MaterialTheme.nuvio
     SettingsNavigationRow(
@@ -54,6 +56,29 @@ internal fun UpdateChannelSettingsRow(isTablet: Boolean) {
         },
         onClick = { showDialog = true },
     )
+    if (confirmBeta) {
+        DialogSurface(
+            onDismissRequest = { confirmBeta = false },
+            title = stringResource(Res.string.updates_channel_confirm_title),
+        ) {
+            Text(
+                text = stringResource(Res.string.updates_channel_confirm_message),
+                style = MaterialTheme.typography.bodyLarge,
+                color = tokens.colors.textPrimary,
+            )
+            DialogButtons {
+                DialogButton(text = stringResource(Res.string.action_cancel), onClick = { confirmBeta = false })
+                DialogButton(
+                    text = stringResource(Res.string.updates_channel_confirm_action),
+                    style = DialogButtonStyle.Primary,
+                    onClick = {
+                        confirmBeta = false
+                        UpdatePreferences.shared.setChannel(UpdateChannel.BETA)
+                    },
+                )
+            }
+        }
+    }
     if (showDialog) {
         DialogSurface(
             onDismissRequest = { showDialog = false },
@@ -68,8 +93,12 @@ internal fun UpdateChannelSettingsRow(isTablet: Boolean) {
                             selected = option == channel,
                             role = Role.RadioButton,
                             onClick = {
-                                UpdatePreferences.shared.setChannel(option)
                                 showDialog = false
+                                if (option == UpdateChannel.BETA && channel != option) {
+                                    confirmBeta = true
+                                } else {
+                                    UpdatePreferences.shared.setChannel(option)
+                                }
                             },
                         ).padding(vertical = 12.dp),
                         verticalAlignment = Alignment.CenterVertically,

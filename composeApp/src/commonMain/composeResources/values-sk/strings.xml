@@ -2842,4 +2842,9 @@
     <string name="livetv_xtream_lineup_url">URL playlistu M3U (voliteľné)</string>
     <string name="livetv_xtream_lineup_description">Použije názvy kanálov, skupiny a poradie z M3U, kým prehrávanie prebieha cez toto prihlásenie Xtream. Nezhodné položky sa preskočia. Nechajte prázdne pre zoznam Xtream. Odkaz XMLTV pridajte zvlášť v Sprievodcoch.</string>
     <string name="livetv_xtream_lineup_invalid_url">Zadajte platnú URL playlistu HTTP alebo HTTPS.</string>
+    <string name="settings_tracking_rewatch_semi_automatic">Semi-automaticky</string>
+    <string name="settings_tracking_rewatch_semi_automatic_description">Opýta sa pred prehratím, ktoré by začalo opakované pozretie, a otvorený beh potom zaznamenáva bez ďalšieho pýtania.</string>
+    <string name="settings_tracking_completion_title">Pozreté od</string>
+    <string name="settings_tracking_completion_subtitle">Nuvio nahlási do Simklu prehratie ako dokončené od tejto hodnoty. Záloha, keď neexistuje časová pečiatka outro.</string>
+    <string name="settings_tracking_completion_value">%1$s %</string>
 </resources>

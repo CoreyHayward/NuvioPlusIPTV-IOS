@@ -99,6 +99,7 @@ import com.nuvio.app.navigation.LocalUseNativeNavigation
 import com.nuvio.app.features.party.PartyRepository
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.isIos
+import com.nuvio.app.features.downloads.downloadsSettingsContent
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_root
 import kotlinx.coroutines.delay
@@ -127,7 +128,11 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         SettingsPage.PlaybackBuffer -> !isIos
         SettingsPage.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable
         SettingsPage.Music -> com.nuvio.app.features.livetv.ui.MediaPages.available
-        SettingsPage.Downloads -> com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions != null
+        SettingsPage.Downloads -> if (isIos) {
+            com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions != null
+        } else {
+            true
+        }
         SettingsPage.PhoneMenu -> com.nuvio.app.PhoneMenu.supported
         else -> true
     }
@@ -862,8 +867,10 @@ private fun MobileSettingsScreen(
                 )
                 SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = false)
                 SettingsPage.Music -> musicSettingsContent(isTablet = false)
-                SettingsPage.Downloads -> item {
-                    com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(false)
+                SettingsPage.Downloads -> if (isIos) {
+                    item { com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(false) }
+                } else {
+                    downloadsSettingsContent(isTablet = false)
                 }
                 SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = false)
             }
@@ -1313,8 +1320,10 @@ private fun TabletSettingsScreen(
                     )
                     SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = true)
                     SettingsPage.Music -> musicSettingsContent(isTablet = true)
-                    SettingsPage.Downloads -> item {
-                        com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(true)
+                    SettingsPage.Downloads -> if (isIos) {
+                        item { com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(true) }
+                    } else {
+                        downloadsSettingsContent(isTablet = true)
                     }
                     SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = true)
                 }

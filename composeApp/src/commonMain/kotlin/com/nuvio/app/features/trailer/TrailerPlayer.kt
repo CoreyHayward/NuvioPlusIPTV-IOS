@@ -46,6 +46,7 @@ internal fun TrailerPlayer(
     onExitFullscreen: (() -> Unit)? = null,
     onDoubleTapSeek: ((forward: Boolean) -> Unit)? = null,
     doubleTapSeekSeconds: Int = 10,
+    scrubPreview: (@Composable (positionMs: Long, fraction: Float) -> Unit)? = null,
 ) {
     val error = errorMessage ?: state.error
     EnterImmersivePlayerMode(keepScreenAwake = error == null && state.playWhenReady && !state.snapshot.isEnded)
@@ -92,6 +93,7 @@ internal fun TrailerPlayer(
             onExitFullscreen = onExitFullscreen,
             onDoubleTapSeek = onDoubleTapSeek,
             doubleTapSeekSeconds = doubleTapSeekSeconds,
+            scrubPreview = scrubPreview,
         )
     }
 }

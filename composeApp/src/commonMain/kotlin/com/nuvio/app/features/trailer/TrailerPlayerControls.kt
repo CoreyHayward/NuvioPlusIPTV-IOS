@@ -10,6 +10,7 @@ import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.WindowInsets
 import androidx.compose.foundation.layout.WindowInsetsSides
@@ -57,6 +58,7 @@ internal fun TrailerPlayerControls(
     onExitFullscreen: (() -> Unit)?,
     onDoubleTapSeek: ((forward: Boolean) -> Unit)?,
     doubleTapSeekSeconds: Int,
+    scrubPreview: (@Composable (positionMs: Long, fraction: Float) -> Unit)?,
 ) {
     var controlsVisible by remember { mutableStateOf(true) }
     var seekDirection by remember { mutableStateOf<Boolean?>(null) }
@@ -171,6 +173,26 @@ internal fun TrailerPlayerControls(
                                 onScrubFinished = { state.seekTo(state.scrubPositionMs ?: it) },
                                 modifier = Modifier.fillMaxWidth(),
                             )
+                        }
+                    }
+                    val scrubPositionMs = state.scrubPositionMs
+                    if (scrubPositionMs != null && scrubPreview != null && state.snapshot.durationMs > 0L) {
+                        val fraction = (scrubPositionMs.toFloat() / state.snapshot.durationMs.toFloat()).coerceIn(0f, 1f)
+                        BoxWithConstraints(
+                            Modifier.align(Alignment.BottomCenter).fillMaxWidth()
+                                .then(
+                                    if (fullscreen) Modifier.windowInsetsPadding(
+                                        WindowInsets.safeContent.only(WindowInsetsSides.Bottom),
+                                    ) else Modifier,
+                                )
+                                .padding(horizontal = horizontalPadding)
+                                .padding(bottom = (if (fullscreen) metrics.sliderBottomOffset else 4.dp) + 76.dp),
+                        ) {
+                            val previewWidth = 136.dp
+                            val x = (maxWidth - previewWidth).coerceAtLeast(0.dp) * fraction
+                            Box(Modifier.offset(x = x)) {
+                                scrubPreview(scrubPositionMs, fraction)
+                            }
                         }
                     }
                 }

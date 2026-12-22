@@ -39,6 +39,55 @@ internal data class IosYouTubeVideoPage(
     val continuation: String?,
     val channelTitle: String? = null,
 )
+internal data class IosYouTubeStoryboardFrame(
+    val imageUrl: String,
+    val column: Int,
+    val row: Int,
+    val columns: Int,
+    val rows: Int,
+)
+internal data class IosYouTubeStoryboardLevel(
+    val index: Int,
+    val width: Int,
+    val height: Int,
+    val frameCount: Int,
+    val columns: Int,
+    val rows: Int,
+    val intervalMs: Long,
+    val name: String,
+    val signature: String,
+)
+internal data class IosYouTubeStoryboard(
+    val baseTemplate: String,
+    val level: IosYouTubeStoryboardLevel,
+) {
+    fun frameAt(positionMs: Long, durationMs: Long): IosYouTubeStoryboardFrame? {
+        val perSheet = level.columns * level.rows
+        if (perSheet <= 0 || level.frameCount <= 0) return null
+        val interval = level.intervalMs.takeIf { it > 0L }
+            ?: durationMs.takeIf { it > 0L }?.div(level.frameCount.toLong())
+            ?: return null
+        val frameIndex = (positionMs.coerceAtLeast(0L) / interval)
+            .coerceIn(0L, (level.frameCount - 1).toLong()).toInt()
+        val sheetIndex = frameIndex / perSheet
+        val frameInSheet = frameIndex % perSheet
+        val sheetName = level.name.replace("\$M", sheetIndex.toString())
+        val urlTemplate = baseTemplate
+            .replace("\$L", level.index.toString())
+            .replace("\$N", sheetName)
+            .replace("\$M", sheetIndex.toString())
+        val imageUrl = URLBuilder(urlTemplate).apply {
+            parameters.append("sigh", level.signature)
+        }.buildString()
+        return IosYouTubeStoryboardFrame(
+            imageUrl = imageUrl,
+            column = frameInSheet % level.columns,
+            row = frameInSheet / level.columns,
+            columns = level.columns,
+            rows = level.rows,
+        )
+    }
+}
 internal data class IosYouTubeFeedChannel(val name: String, val imageUrl: String, val id: String? = null)
 internal data class IosYouTubeSubscriptions(
     val videos: List<IosVideoClip>,
@@ -46,6 +95,8 @@ internal data class IosYouTubeSubscriptions(
     val topChannels: List<IosVideoClip>,
     val channels: List<IosVideoClip>,
     val continuation: String?,
+    val relevant: List<IosVideoClip> = emptyList(),
+    val relevantTitle: String? = null,
 )
 internal enum class IosYouTubeSearchFilter(
     val label: org.jetbrains.compose.resources.StringResource,
@@ -108,6 +159,33 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
     suspend fun shortsPage(): IosYouTubeVideoPage {
         val page = videoPage("browse", buildJsonObject { put("browseId", "FEshorts") }, requireSignIn = false)
         return page.copy(videos = page.videos.filterNot { it.isLive }.map { it.copy(isShort = true) })
+    }
+
+    /** Loads YouTube's signed sprite-sheet recipe for the NuTube scrub preview. */
+    suspend fun storyboard(videoId: String): IosYouTubeStoryboard? {
+        if (!Regex("^[A-Za-z0-9_-]{11}$").matches(videoId)) return null
+        val root = request("player", buildJsonObject { put("videoId", videoId) }, requireSignIn = false)
+        val spec = (root as? JsonObject)?.obj("storyboards")
+            ?.obj("playerStoryboardSpecRenderer")?.string("spec")
+            ?.takeIf(String::isNotBlank) ?: return null
+        val parts = spec.split('|')
+        val baseTemplate = parts.firstOrNull()?.takeIf(String::isNotBlank) ?: return null
+        val levels = parts.drop(1).mapIndexedNotNull { index, part ->
+            val fields = part.split('#')
+            if (fields.size < 8) return@mapIndexedNotNull null
+            val width = fields[0].toIntOrNull() ?: return@mapIndexedNotNull null
+            val height = fields[1].toIntOrNull() ?: return@mapIndexedNotNull null
+            val frameCount = fields[2].toIntOrNull() ?: return@mapIndexedNotNull null
+            val columns = fields[3].toIntOrNull() ?: return@mapIndexedNotNull null
+            val rows = fields[4].toIntOrNull() ?: return@mapIndexedNotNull null
+            val intervalMs = fields[5].toLongOrNull() ?: return@mapIndexedNotNull null
+            val name = fields[6].takeIf(String::isNotBlank) ?: return@mapIndexedNotNull null
+            val signature = fields[7].takeIf(String::isNotBlank) ?: return@mapIndexedNotNull null
+            if (width <= 0 || height <= 0 || frameCount <= 0 || columns <= 0 || rows <= 0) return@mapIndexedNotNull null
+            IosYouTubeStoryboardLevel(index, width, height, frameCount, columns, rows, intervalMs, name, signature)
+        }
+        val level = levels.maxByOrNull { it.width.toLong() * it.height.toLong() } ?: return null
+        return IosYouTubeStoryboard(baseTemplate, level)
     }
 
     suspend fun categoryPage(browseId: String): IosYouTubeVideoPage =
@@ -679,27 +757,58 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
 
     private fun parseSubscriptions(root: JsonElement): IosYouTubeSubscriptions {
         val page = root as? JsonObject
-        val tvBrowse = page?.obj("contents")?.obj("tvBrowseRenderer")
+        val contents = page?.obj("contents")
+        val browseResults = contents?.obj("twoColumnBrowseResultsRenderer")
+            ?: contents?.obj("singleColumnBrowseResultsRenderer")
+        val resultTabs = (browseResults?.get("tabs") as? JsonArray).orEmpty().mapNotNull { wrapper ->
+            val item = wrapper as? JsonObject ?: return@mapNotNull null
+            item.obj("tabRenderer") ?: item.obj("expandableTabRenderer")
+        }
+        val tvBrowse = contents?.obj("tvBrowseRenderer")
         val tvBrowseContent = tvBrowse?.obj("content")
         val rootContent = tvBrowseContent?.obj("tvSurfaceContentRenderer")?.obj("content")
-        // The TV page can split the secondary navigation into several sections. Android's
-        // BrowseHelper returns tabs across those sections; looking only at section zero can miss
-        // every subscribed channel while still making the page look successfully empty.
+        // The pinned Android BrowseHelper reads BrowseResult.contents.{two,single}Column...tabs.
+        // Use that same result-tab collection for the All feed and every subscribed channel.
+        // TV surface responses can wrap tabs differently, so keep the secondary-navigation path
+        // as a compatibility fallback for that response shape.
         val navSections = tvBrowseContent?.obj("tvSecondaryNavRenderer")?.get("sections") as? JsonArray
-        val channelTabs = navSections?.flatMap { sectionWrapper ->
+        val secondaryTabs = navSections?.flatMap { sectionWrapper ->
             val section = sectionWrapper as? JsonObject ?: return@flatMap emptyList()
-            val sectionRenderer = section.obj("tvSecondaryNavSectionRenderer") ?: section
+            val sectionRenderer = section.obj("tvSecondaryNavSectionRenderer")
+                ?: section.obj("secondaryNavSectionRenderer")
+                ?: section
             val tabs = sectionRenderer.get("tabs") as? JsonArray ?: return@flatMap emptyList()
             tabs.mapNotNull { wrapper ->
                 val item = wrapper as? JsonObject ?: return@mapNotNull null
                 item.obj("tabRenderer") ?: item.obj("expandableTabRenderer")
             }
         }.orEmpty()
-        val subscriptionsTab = channelTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
-            ?: channelTabs.firstOrNull()
+        val allTabs = resultTabs.ifEmpty { secondaryTabs }
+        val subscriptionsTab = resultTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
+            ?: secondaryTabs.firstOrNull { it.endpointBrowseId() == "FEsubscriptions" }
+            ?: resultTabs.firstOrNull()
+            ?: secondaryTabs.firstOrNull()
+        // BrowseHelper.getTabs() keeps every tab, then SubscriptionsPage treats tabs with both a
+        // thumbnail and browse ID as channels. Mirror that filter so feed and channel identity
+        // come from the same response collection and preserve YouTube's top-channel ordering.
+        val channelTabs = resultTabs.filter { tab ->
+            tab.endpointBrowseId().isNotBlank() && tab.thumbnailUrl().isNotBlank()
+        }.ifEmpty {
+            secondaryTabs.filter { tab ->
+                tab.endpointBrowseId().isNotBlank() && tab.thumbnailUrl().isNotBlank()
+            }
+        }
         val selectedContent = subscriptionsTab?.obj("content")
         val selectedTvContent = selectedContent?.obj("tvSurfaceContentRenderer")?.obj("content")
+        // BrowseHelper's getTVListRenderer() resolves to the TV tab's sectionListRenderer. The
+        // generated model name is misleading: looking for a JSON tvListRenderer here misses the
+        // authenticated feed while still finding the secondary channel tabs.
+        val selectedTvSectionItems = selectedTvContent?.obj("sectionListRenderer")?.get("contents")
+        val selectedTvListItems = selectedTvContent?.obj("tvListRenderer")?.get("contents")
+            ?: selectedContent?.obj("tvListRenderer")?.get("contents")
         val rootGridItems = rootContent?.obj("gridRenderer")?.get("items")
+        val rootTvSectionItems = rootContent?.obj("sectionListRenderer")?.get("contents")
+        val rootTvListItems = rootContent?.obj("tvListRenderer")?.get("contents")
         val rootPlaylistItems = rootContent?.obj("twoColumnRenderer")?.obj("rightColumn")
             ?.obj("playlistVideoListRenderer")?.get("contents")
         val rootSectionItems = rootContent?.obj("sectionListRenderer")?.get("contents") as? JsonArray
@@ -710,6 +819,10 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         // for the channel navigation alongside the real feed under the selected tab; choosing the
         // first non-null container makes that empty grid look like a successful empty feed.
         val feedCandidates = listOfNotNull(
+            selectedTvSectionItems,
+            selectedTvListItems,
+            rootTvSectionItems,
+            rootTvListItems,
             selectedContent?.obj("sectionListRenderer")?.get("contents"),
             selectedContent?.obj("richGridRenderer")?.get("contents"),
             selectedTvContent?.obj("richGridRenderer")?.get("contents"),
@@ -725,8 +838,10 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
         )
         val feedItems = feedCandidates.firstOrNull { candidate -> parseVideos(candidate).isNotEmpty() }
         val feedRoot = (subscriptionsTab ?: rootContent) ?: root
-        val hasRecognizedLayout = channelTabs.isNotEmpty() || rootGridItems != null || rootPlaylistItems != null ||
-            feedCandidates.isNotEmpty() || rootContent?.obj("sectionListRenderer") != null
+        val hasRecognizedLayout = allTabs.isNotEmpty() || rootGridItems != null || rootPlaylistItems != null ||
+            selectedTvSectionItems != null || selectedTvListItems != null || rootTvSectionItems != null ||
+            rootTvListItems != null || feedCandidates.isNotEmpty() ||
+            rootContent?.obj("sectionListRenderer") != null
         check(hasRecognizedLayout) {
             "YouTube returned an unsupported Subscriptions layout. Refresh the page or try again later."
         }
@@ -760,11 +875,16 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
             ?.takeIf { it.isNotEmpty() }
             ?: subscriptionsTab?.let { parseVideos(it) }.orEmpty()
         val hasTripletRows = shelves.any { !it.isShorts && it.videos.size == 3 }
-        val usingSectionListFallback = rootGridItems == null && rootPlaylistItems == null &&
-            selectedContent?.obj("sectionListRenderer") != null
-        val latest = if (usingSectionListFallback && hasTripletRows) {
+        val relevantShelf = if (hasTripletRows) {
+            shelves.firstOrNull { !it.isShorts && it.videos.size != 3 }
+        } else {
+            null
+        }
+        val relevant = relevantShelf?.videos.orEmpty().distinctBy { it.id }
+        val latest = if (hasTripletRows) {
             shelves.filter { !it.isShorts && it.videos.size == 3 }.flatMap { it.videos }
         } else allVideos.filterNot { it.isShort }
+        val uniqueLatest = latest.distinctBy { it.id }
         val shorts = (shelves.filter { it.isShorts }.flatMap { it.videos } + allVideos.filter { it.isShort })
             .map { it.copy(isShort = true) }
             .distinctBy { it.id }
@@ -781,9 +901,9 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
 
         val channelClips = channelTabs.mapNotNull { tab ->
             val id = tab.endpointBrowseId().takeIf { it.startsWith("UC") } ?: return@mapNotNull null
-            val title = tab.label("title").trim()
+            val title = tab.label("title").trim().ifBlank { "YouTube channel" }
             val artwork = tab.thumbnailUrl()
-            if (title.isBlank() || artwork.isBlank()) return@mapNotNull null
+            if (artwork.isBlank()) return@mapNotNull null
             IosVideoClip(
                 id = id,
                 title = title,
@@ -806,7 +926,15 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts) {
             channels = channelClips.distinctBy { it.channelId }
         }
         channels = channels.sortedBy { it.title.lowercase() }
-        return IosYouTubeSubscriptions(latest, shorts, top, channels, continuation(feedRoot) ?: continuation(root))
+        return IosYouTubeSubscriptions(
+            videos = uniqueLatest,
+            shorts = shorts,
+            topChannels = top,
+            channels = channels,
+            continuation = continuation(feedRoot) ?: continuation(root),
+            relevant = relevant,
+            relevantTitle = relevantShelf?.title?.takeIf(String::isNotBlank),
+        )
     }
 
     private fun parseComments(root: JsonElement): List<IosYouTubeComment> {

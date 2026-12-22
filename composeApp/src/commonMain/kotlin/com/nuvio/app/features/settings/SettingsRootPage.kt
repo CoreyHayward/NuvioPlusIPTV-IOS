@@ -115,11 +115,11 @@ internal fun LazyListScope.settingsRootContent(
                                 onPageClick = onPageClick,
                             )
                         }
-                        if (com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions != null) {
+                        if (!com.nuvio.app.isIos) {
                             SettingsGroupDivider(isTablet = isTablet)
                             SettingsPageRow(
                                 page = SettingsPage.Downloads,
-                                description = Res.string.compose_settings_root_downloads_description_appstore,
+                                description = Res.string.dlp_settings_desc,
                                 isTablet = isTablet,
                                 onPageClick = onPageClick,
                             )

@@ -104,6 +104,13 @@ data class DownloadsRoute(override val title: String = "") : AppRoute {
         get() = "Library"
 }
 
+/** Settings › Downloads on its own, from the ⚙ on the Downloads page. */
+@Serializable
+data class DownloadsSettingsRoute(override val title: String = "") : AppRoute {
+    override val preferredTabName: String
+        get() = "Library"
+}
+
 @Serializable
 data class CalendarRoute(override val title: String = "") : AppRoute {
     override val preferredTabName: String
