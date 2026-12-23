@@ -381,6 +381,10 @@ jobs:
 
   update-source:
     needs: publish
+    if: >-
+      always() &&
+      needs.publish.result == 'success' &&
+      needs.publish.outputs.release_tag != ''
     uses: ./.github/workflows/update-ios-app-source.yml
     with:
       release_tag: ${{ needs.publish.outputs.release_tag }}
