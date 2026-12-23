@@ -246,6 +246,16 @@ jobs:
             --path "$RUNNER_TEMP/tested-Version.xcconfig" \
             --app-version "$TESTED_APP_VERSION" \
             --build-number "$TESTED_BUILD_NUMBER"
+          checkout_args=()
+          run_name=$(jq -r '.name' "$RUNNER_TEMP/tested-build-run.json")
+          if [[ "$run_name" != "Build unsigned iOS IPA from $TESTED_SOURCE_SHA (Release)" ]]; then
+            # Get the exact successful job for the attempt that produced the artifact.
+            attempt=$(jq -er '.run_attempt | select(type == "number" and . >= 1)' "$RUNNER_TEMP/tested-build-run.json")
+            gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TESTED_BUILD_RUN_ID/attempts/$attempt/jobs" > "$RUNNER_TEMP/tested-build-jobs.json"
+            job_id=$(jq -er '[.jobs[] | select(.name == "build / build" and .conclusion == "success" and any(.steps[]; .name == "Run actions/checkout@v4" and .conclusion == "success") and any(.steps[]; .name == "Package and validate unsigned IPA" and .conclusion == "success"))] | select(length == 1) | .[0].id' "$RUNNER_TEMP/tested-build-jobs.json")
+            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" > "$RUNNER_TEMP/tested-checkout.log"
+            checkout_args=(--checkout-log "$RUNNER_TEMP/tested-checkout.log")
+          fi
           python3 scripts/validate_ios_release_artifact.py provenance \
             --run-json "$RUNNER_TEMP/tested-build-run.json" \
             --artifact-json "$RUNNER_TEMP/tested-build-artifact.json" \
@@ -256,7 +266,7 @@ jobs:
             --artifact-name "$TESTED_ARTIFACT_NAME" \
             --source-sha "$TESTED_SOURCE_SHA" \
             --app-version "$TESTED_APP_VERSION" \
-            --build-number "$TESTED_BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+            --build-number "$TESTED_BUILD_NUMBER" "${checkout_args[@]}" >> "$GITHUB_OUTPUT"
 
       - name: Download and validate the exact tested IPA artifact
         if: needs.gate.outputs.reuse_existing_artifact == 'true'
