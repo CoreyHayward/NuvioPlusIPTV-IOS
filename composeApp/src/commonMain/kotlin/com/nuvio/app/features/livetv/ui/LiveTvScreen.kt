@@ -216,6 +216,7 @@ fun LiveTvScreen(
         LiveTvViewState.list
     }.collectAsStateWithLifecycle()
     val status by LiveTvRepository.status.collectAsStateWithLifecycle()
+    val rawChannels by LiveTvRepository.channels.collectAsStateWithLifecycle()
     val generation by LiveTvRepository.guideGeneration.collectAsStateWithLifecycle()
     val now by produceState(LiveTvClock.nowMs()) {
         while (true) {
@@ -265,6 +266,16 @@ fun LiveTvScreen(
         if (playlistId == null) state.sections
         else state.sections.filter { it.group.sourceId == null || it.group.sourceId == playlistId }
     }
+    val livePlaylistIds = remember(playlists) {
+        playlists.filter { it.liveEnabled && !it.sportsOnly }.mapTo(HashSet()) { it.id }
+    }
+    val rawBrowsableChannels = remember(rawChannels, livePlaylistIds, status.loadedOnce) {
+        LiveTvRepository.channels.value.any { it.sourceId in livePlaylistIds }
+    }
+    val waitingForInitialChannels = waitingForLiveTvChannels(
+        livePlaylistIds.isNotEmpty(), sections.isEmpty(), status.loadedOnce,
+        rawBrowsableChannels, state.inputChannelCount,
+    )
     val expandedGroupPrefixes = remember(sections, expanded.value) {
         sections.asSequence()
             .map { it.group.id }
@@ -387,7 +398,13 @@ fun LiveTvScreen(
 
             val guideSearchSources = liveTvSearchSources(settings, LiveTvSearchOrigin.GUIDE)
             val nonLiveSearch = searching && query.isNotBlank() && guideSearchSources.any { it != LiveTvSearchSource.LIVE }
-            if (!state.hasSources && !nonLiveSearch) {
+            if (waitingForInitialChannels && !nonLiveSearch) {
+                item {
+                    Box(Modifier.fillMaxWidth().padding(NuvioTokens.Space.s16), contentAlignment = Alignment.Center) {
+                        NuvioLoadingIndicator(size = NuvioTokens.Space.s24)
+                    }
+                }
+            } else if (livePlaylistIds.isEmpty() && !nonLiveSearch) {
                 item { EmptyLiveTv(onOpenSettings) }
             } else if (searching && query.isNotBlank()) {
                 guideSearchSources.forEach { source ->
