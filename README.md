@@ -11,6 +11,7 @@
 [![AltStore Classic](https://img.shields.io/badge/Add%20to-AltStore%20Classic-333333?style=for-the-badge)](https://altdirect.app/?url=https%3A%2F%2Fraw.githubusercontent.com%2FCoreyHayward%2FNuvioPlusIPTV-IOS%2Fios-source%2Fdistribution%2Fsource.json&r=altstore)
 
 [![License](https://img.shields.io/badge/license-GPL--3.0-blue?style=for-the-badge)](LICENSE)
+[![Builds Powered by GetMac](https://getmac.io/badge.svg)](https://getmac.io)
 
 [Features](#features) · [First run](#first-run) · [Install](#install) · [Build](#build-from-source) · [Contribute](#contributing) · [Privacy and security](#privacy-and-security)
 
