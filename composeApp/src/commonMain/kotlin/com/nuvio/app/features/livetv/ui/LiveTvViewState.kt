@@ -40,6 +40,8 @@ internal data class LiveTvListState(
     val favorites: List<LiveChannel> = emptyList(),
     val customGroups: List<CustomGroup> = emptyList(),
     val hasSources: Boolean = false,
+    /** Unfiltered display input, including channels hidden by this profile. */
+    val inputChannelCount: Int = 0,
     /** Groups that need the parental PIN right now (their channels are left out of every list). */
     val lockedGroupIds: Set<String> = emptySet(),
     private val guideStations: GuideStations? = null,
@@ -57,6 +59,16 @@ internal data class LiveTvListState(
     fun hasStationSources(display: List<LiveChannel>, raw: List<LiveChannel>): Boolean =
         stationDisplay === display && stationRaw === raw
 }
+
+/** Don't treat an asynchronous initial restore or projection as a genuinely empty playlist. */
+internal fun waitingForLiveTvChannels(
+    hasSources: Boolean,
+    sectionsEmpty: Boolean,
+    loadedOnce: Boolean,
+    rawBrowsableChannels: Boolean,
+    inputChannelCount: Int,
+): Boolean = hasSources && sectionsEmpty &&
+    (!loadedOnce || (rawBrowsableChannels && inputChannelCount == 0))
 
 /**
  * Builds the grouped channel list from the repository's channels and your preferences, the TV
@@ -296,6 +308,7 @@ internal object LiveTvViewState {
             favorites = shownFavorites,
             customGroups = custom,
             hasSources = hasSources,
+            inputChannelCount = channels.size,
             lockedGroupIds = lockedIds,
         )
     }
