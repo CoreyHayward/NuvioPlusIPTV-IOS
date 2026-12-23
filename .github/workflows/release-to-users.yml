@@ -253,7 +253,7 @@ jobs:
             attempt=$(jq -er '.run_attempt | select(type == "number" and . >= 1)' "$RUNNER_TEMP/tested-build-run.json")
             gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TESTED_BUILD_RUN_ID/attempts/$attempt/jobs" > "$RUNNER_TEMP/tested-build-jobs.json"
             job_id=$(jq -er '[.jobs[] | select(.name == "build / build" and .conclusion == "success" and any(.steps[]; .name == "Run actions/checkout@v4" and .conclusion == "success") and any(.steps[]; .name == "Package and validate unsigned IPA" and .conclusion == "success"))] | select(length == 1) | .[0].id' "$RUNNER_TEMP/tested-build-jobs.json")
-            gh api "repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" > "$RUNNER_TEMP/tested-checkout.log"
+            gh api --allow-escape-sequences "repos/$GITHUB_REPOSITORY/actions/jobs/$job_id/logs" > "$RUNNER_TEMP/tested-checkout.log"
             checkout_args=(--checkout-log "$RUNNER_TEMP/tested-checkout.log")
           fi
           python3 scripts/validate_ios_release_artifact.py provenance \
