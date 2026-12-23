@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Acest telefon nu a putut reda imaginea sau sunetul acestui canal</string>
     <string name="livetv_error_drm">Acest canal este protejat și nu a putut fi deblocat</string>
     <string name="livetv_error_not_playing">Acest canal nu emite în acest moment</string>
+    <string name="livetv_playback_zone_unknown">„%1$s” nu și-a precizat fusul orar, așa că reluările pot începe la ora greșită. Alegeți-l sub Fus orar reluare în meniul playlistului din setările Live TV</string>
 </resources>

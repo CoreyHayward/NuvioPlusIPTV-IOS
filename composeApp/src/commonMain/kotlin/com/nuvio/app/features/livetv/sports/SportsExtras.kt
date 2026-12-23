@@ -43,6 +43,8 @@ data class GameExtras(
     val meetings: List<Meeting> = emptyList(),
     val tableTitle: String? = null,
     val tableHead: List<String> = emptyList(),
+    /** What [tableHead] means ("soccer" for P/GD/Pts, "us" for W/L/PCT): the screen shows the heads in the phone's language instead of the stored list. */
+    val tableHeadCode: String? = null,
     val table: List<TableRow> = emptyList(),
     val venue: String? = null,
     val city: String? = null,
@@ -271,7 +273,7 @@ internal object SportsExtras {
         }
         if (slice.isEmpty()) return e
         val title = mineGroups[0].s("header") ?: st.s("header")
-        return e.copy(tableTitle = title, tableHead = head, table = slice)
+        return e.copy(tableTitle = title, tableHead = head, tableHeadCode = if (soccerLike) "soccer" else "us", table = slice)
     }
 
     // ---- venue, weather, referee, attendance

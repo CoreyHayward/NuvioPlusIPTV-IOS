@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">இந்தத் தலைப்பு பெற்றோர் கட்டுப்பாட்டால் பாதுகாக்கப்பட்டுள்ளது.</string>
     <string name="playlist_download_reconnect">சேமித்த கோப்பைத் திறக்க முடியவில்லை. %1$s மீண்டும் இணைத்து முயற்சிக்கவும்.</string>
     <string name="downloads_playlist_already_saved">இந்தத் தலைப்பு ஏற்கெனவே பதிவிறக்கங்களில் உள்ளது.</string>
+    <string name="playlist_download_folder_unavailable">பதிவிறக்கக் கோப்புறை கிடைக்கவில்லை. டிரைவை மீண்டும் இணைத்து அதே கோப்புறைக்கு அணுகல் வழங்கவும்.</string>
+    <string name="playlist_download_name_conflict">இந்தப் பெயரில் ஒரு கோப்பு பதிவிறக்கக் கோப்புறையில் ஏற்கனவே உள்ளது.</string>
+    <string name="playlist_download_no_video">இந்தப் பிளேலிஸ்ட் உருப்படி பதிவிறக்கக்கூடிய வீடியோ கோப்பைத் தரவில்லை.</string>
+    <string name="playlist_download_could_not_start">Android-ஆல் பதிவிறக்கத்தைத் தொடங்க முடியவில்லை. செயலியைத் திறந்து மீண்டும் முயற்சிக்கவும்.</string>
 </resources>

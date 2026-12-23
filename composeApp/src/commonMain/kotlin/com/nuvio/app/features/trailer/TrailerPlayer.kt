@@ -13,6 +13,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -41,17 +42,23 @@ internal fun TrailerPlayer(
     onRetry: (() -> Unit)?,
     modifier: Modifier = Modifier,
     title: String = "",
+    resizeMode: PlayerResizeMode = PlayerResizeMode.Fit,
     onExitFullscreen: (() -> Unit)? = null,
+    onDoubleTapSeek: ((forward: Boolean) -> Unit)? = null,
+    doubleTapSeekSeconds: Int = 10,
+    scrubPreview: (@Composable (positionMs: Long, fraction: Float) -> Unit)? = null,
 ) {
     val error = errorMessage ?: state.error
     EnterImmersivePlayerMode(keepScreenAwake = error == null && state.playWhenReady && !state.snapshot.isEnded)
     Box(modifier = modifier.background(Color.Black), contentAlignment = Alignment.Center) {
         if (source != null && !isLoading && error == null) {
-            TrailerPlaybackSurface(
-                source = source,
-                state = state,
-                resizeMode = PlayerResizeMode.Fit,
-            )
+            key(state.presentationId) {
+                TrailerPlaybackSurface(
+                    source = source,
+                    state = state,
+                    resizeMode = resizeMode,
+                )
+            }
         }
         when {
             error == null && (isLoading || source != null && state.snapshot.isLoading) -> {
@@ -84,6 +91,9 @@ internal fun TrailerPlayer(
             canControlPlayback = source != null && !isLoading && error == null,
             title = title,
             onExitFullscreen = onExitFullscreen,
+            onDoubleTapSeek = onDoubleTapSeek,
+            doubleTapSeekSeconds = doubleTapSeekSeconds,
+            scrubPreview = scrubPreview,
         )
     }
 }
@@ -117,6 +127,8 @@ private fun TrailerPlaybackSurface(
     PlatformPlayerSurface(
         sourceUrl = source.videoUrl,
         sourceAudioUrl = source.audioUrl,
+        sourceHeaders = source.headers,
+        externalSubtitles = source.externalSubtitles,
         useYoutubeChunkedPlayback = true,
         modifier = Modifier.fillMaxSize(),
         playWhenReady = state.playWhenReady && !restoringPosition && !state.snapshot.isEnded &&

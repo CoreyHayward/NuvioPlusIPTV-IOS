@@ -84,7 +84,7 @@ internal fun rememberHiddenPlaylists(playlists: List<PlaylistSource>, shownIds: 
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val withChannels = remember(channels) { channels.mapTo(HashSet()) { it.sourceId } }
     return remember(playlists, shownIds, withChannels, user.hiddenPlaylists) {
-        playlists.filter { it.liveEnabled && it.id in withChannels && it.id !in shownIds }
+        playlists.filter { it.liveEnabled && !it.sportsOnly && it.id in withChannels && it.id !in shownIds }
             .map { HiddenPlaylist(it.id, it.name, profileHidden = it.id in user.hiddenPlaylists) }
     }
 }

@@ -62,6 +62,7 @@ object XmltvParser {
         selectChannels: (Map<String, XmltvChannel>) -> Set<String>?
     ): XmltvResult {
         val parser = XmlScanner(chunks.iterator())
+        val strings = GuideStrings()
 
         val channels = LinkedHashMap<String, XmltvChannel>()
         val programs = HashMap<String, MutableList<EpgProgram>>()
@@ -79,11 +80,15 @@ object XmltvParser {
         }
 
         var error: String? = null
+        // Whether <tv> was opened and not yet closed: a download cut off partway ends with it still open.
+        var tvOpen = false
         try {
             var event = parser.eventType
             while (event != XmlScanner.END_DOCUMENT) {
+                if (event == XmlScanner.END_TAG && parser.depth == 1 && parser.name == "tv") tvOpen = false
                 if (event == XmlScanner.START_TAG) {
                     when (parser.name) {
+                        "tv" -> if (parser.depth == 1) tvOpen = true
                         "channel" -> readChannel(parser)?.let { channels[it.id] = it }
                         "programme" -> { // XMLTV's element name: keep this spelling
                             if (!wantedResolved) {
@@ -99,7 +104,7 @@ object XmltvParser {
                                 else -> true
                             }
                             if (keep) {
-                                val program = readProgramme(parser, windowStartMs, windowEndMs)
+                                val program = readProgramme(parser, windowStartMs, windowEndMs, strings)
                                 if (program != null) {
                                     if (onPrograms != null) {
                                         if (bufId != channelId) { flush(); bufId = channelId }
@@ -130,6 +135,9 @@ object XmltvParser {
             error = "line ${parser.lineNumber}: " + (e.message?.take(140) ?: e::class.simpleName)
             if (!wantedResolved) wanted = null
         }
+        // The forgiving scanner just stops at the end of a cut-off download: count it as broken, so
+        // the stored listings are kept when they reach further ahead than what this copy holds.
+        if (error == null && tvOpen) error = "line ${parser.lineNumber}: guide ended before </tv>"
         // The last channel's shows (also when the guide broke partway: what was read is kept).
         flush()
         val sorted = programs.mapValues { (_, list) -> orderedPrograms(list) }
@@ -173,7 +181,9 @@ object XmltvParser {
         return XmltvChannel(id, names, icon)
     }
 
-    private fun readProgramme(parser: XmlScanner, windowStart: Long, windowEnd: Long): EpgProgram? {
+    private fun readProgramme(
+        parser: XmlScanner, windowStart: Long, windowEnd: Long, strings: GuideStrings,
+    ): EpgProgram? {
         val start = parseTime(parser.getAttributeValue("start"))
         val stop = parseTime(parser.getAttributeValue("stop"))
         if (start == null || stop == null || stop <= windowStart || start >= windowEnd) {
@@ -236,12 +246,13 @@ object XmltvParser {
             startMs = start,
             stopMs = stop,
             title = title?.trim().orEmpty().ifBlank { "No information" }
-                .let { if (newTag && !com.nuvio.app.features.livetv.record.RecordingRules.isNewTitle(it)) "$it (New)" else it },
+                .let { if (newTag && !com.nuvio.app.features.livetv.record.RecordingRules.isNewTitle(it)) "$it (New)" else it }
+                .let(strings::reuse),
             // Very long descriptions are cut: a big guide holds several hundred thousand listings.
-            description = fullDesc?.let { if (it.length > 800) it.take(800).trimEnd() + "…" else it },
-            category = category?.trim(),
-            episode = episode,
-            icon = icon,
+            description = strings.reuseNullable(fullDesc?.let { if (it.length > 800) it.take(800).trimEnd() + "…" else it }),
+            category = strings.reuseNullable(category?.trim()),
+            episode = strings.reuseNullable(episode),
+            icon = strings.reuseNullable(icon),
             year = year,
             people = people?.take(12) ?: emptyList()
         )

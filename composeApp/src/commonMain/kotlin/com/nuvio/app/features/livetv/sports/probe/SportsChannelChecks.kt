@@ -143,7 +143,7 @@ internal object SportsChannelChecks {
     fun mayPreview(eventId: String, profileId: Int, channel: LiveChannel): Boolean = openingPlayback == 0 && permits(
         SportsProbePage(eventId, profileId), channel,
         if (channel.sourceId == SportsAddonSource.SOURCE_ID) null
-        else LiveTvRepository.displayChannels.value.firstOrNull { it.key == channel.key },
+        else LiveTvRepository.allDisplayChannels.value.firstOrNull { it.key == channel.key },
         strict = true,
     )
 
@@ -164,7 +164,7 @@ internal object SportsChannelChecks {
 
     private fun authorized(owner: SportsProbePage, candidate: LiveChannel, strict: Boolean = false): Boolean {
         if (page != owner || owner.automatic != SportsRepository.settings.value.autoCheckChannels) return false
-        val catalog = LiveTvRepository.displayChannels.value
+        val catalog = LiveTvRepository.allDisplayChannels.value
         val fresh = sources?.takeIf { it.catalog === catalog }?.selected?.get(candidate.key)
         return permits(owner, candidate, fresh, strict)
     }
@@ -277,7 +277,7 @@ internal object SportsChannelChecks {
 
     private fun indexSources(owner: SportsProbePage) {
         sourceIndexJob?.cancel()
-        val current = LiveTvRepository.displayChannels.value
+        val current = LiveTvRepository.allDisplayChannels.value
         val wanted = sourceKeys
         sourceIndexJob = scope.launch {
             val selected = withContext(Dispatchers.Default) {
@@ -289,7 +289,7 @@ internal object SportsChannelChecks {
                     }
                 }
             }
-            if (owner == page && current === LiveTvRepository.displayChannels.value && wanted == sourceKeys) {
+            if (owner == page && current === LiveTvRepository.allDisplayChannels.value && wanted == sourceKeys) {
                 sources = Sources(current, selected)
                 queue.refresh()
             }
@@ -316,7 +316,7 @@ internal object SportsChannelChecks {
             watch(SportsRepository.matches.map { it[owner.eventId] }.distinctUntilChanged())
             watch(SportsRepository.events.map { games -> games.firstOrNull { it.id == owner.eventId }?.state }.distinctUntilChanged())
             launch {
-                LiveTvRepository.displayChannels.collect {
+                LiveTvRepository.allDisplayChannels.collect {
                     queue.refresh()
                     indexSources(owner)
                 }

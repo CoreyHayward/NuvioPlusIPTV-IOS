@@ -103,7 +103,7 @@ object PlayerLaunchStore {
         return entry.launch
     }
 
-    /** The launch's content kind, without claiming or reactivating the player payload. */
+    /** The launch's content kind without claiming or reactivating the player payload (null when it's gone). */
     fun contentTypeOf(launchId: Long): String? = launches[launchId]?.launch?.contentType
 
     fun update(launchId: Long, transform: (PlayerLaunch) -> PlayerLaunch) {

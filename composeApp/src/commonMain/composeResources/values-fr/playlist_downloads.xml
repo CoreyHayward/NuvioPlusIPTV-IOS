@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Ce titre est protégé par le contrôle parental.</string>
     <string name="playlist_download_reconnect">Impossible d'ouvrir le fichier enregistré. Reconnectez %1$s et réessayez.</string>
     <string name="downloads_playlist_already_saved">Ce titre est déjà dans les téléchargements.</string>
+    <string name="playlist_download_folder_unavailable">Dossier de téléchargement indisponible. Reconnectez le lecteur et autorisez l’accès au même dossier.</string>
+    <string name="playlist_download_name_conflict">Un fichier portant ce nom existe déjà dans le dossier de téléchargement.</string>
+    <string name="playlist_download_no_video">Cette entrée de playlist n’a pas renvoyé de fichier vidéo téléchargeable.</string>
+    <string name="playlist_download_could_not_start">Android n’a pas pu lancer le téléchargement. Ouvrez l’appli et réessayez.</string>
 </resources>

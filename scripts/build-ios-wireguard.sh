@@ -42,9 +42,43 @@ export GOCACHE="${DERIVED_FILE_DIR:-$BUILT_PRODUCTS_DIR}/nuvio-go-cache"
 export GOMODCACHE="${GOMODCACHE:-$HOME/Library/Caches/nuvio-go-modules}"
 
 cd "$repo_root/vpn-android/native"
-go build -mod=readonly -trimpath -buildmode=c-archive \
-    -ldflags '-s -w -buildid=' \
-    -o "$BUILT_PRODUCTS_DIR/libnuvio_ios_vpn.a" .
+# Two Go c-archives in one Mach-O can share cgo symbols while initializing
+# separate runtimes. Link both C APIs from a single Go main package.
+if [[ "${NUVIO_IOS_DISTRIBUTION:-appstore}" == full ]]; then
+    work="$(mktemp -d "${DERIVED_FILE_DIR:-$BUILT_PRODUCTS_DIR}/go-media.XXXXXXXX")"
+    trap 'rm -rf "$work"' EXIT
+    # Source commit of the usenet-ios-7aa1cabcf859a259 headers.
+    revision=aaaf67ef1fd08db4c8e6202816f7a2d51ae10452
+    git init -q "$work/usenet"
+    git -C "$work/usenet" fetch -q --depth 1 https://github.com/NuvioMedia/nuvio-usenet-engine.git "$revision"
+    git -C "$work/usenet" checkout -q --detach "$revision"
+    mkdir "$work/vpn"
+    cp -R go.mod go.sum internal ./*.go "$work/vpn/"
+    sed -i '' 's/^package main$/package vpn/' "$work"/vpn/*.go
+    echo 'package main
+import _ "nuvio-vpn-http"' > "$work/usenet/cmd/nuvio-usenet-ios/vpn.go"
+    (
+        cd "$work"
+        go work init ./vpn ./usenet
+        cmake -S usenet/third_party/rapidyenc-native -B yenc -G "Unix Makefiles" \
+            -DCMAKE_SYSTEM_NAME=iOS -DCMAKE_OSX_SYSROOT="$sdk" -DCMAKE_OSX_ARCHITECTURES=arm64 \
+            -DCMAKE_OSX_DEPLOYMENT_TARGET="$minimum" -DTARGET_ARCH=arm64 \
+            -DCMAKE_TRY_COMPILE_TARGET_TYPE=STATIC_LIBRARY -DCMAKE_POLICY_VERSION_MINIMUM=3.5 \
+            -DCMAKE_BUILD_TYPE=Release -DDISABLE_SHARED=ON -DDISABLE_TOOL=ON -DDISABLE_CRC=ON
+        cmake --build yenc --target rapidyenc_static --parallel 4
+        yenc="$work/yenc/rapidyenc_static/librapidyenc.a"
+        export CXX="$(xcrun --sdk "$SDK_NAME" --find clang++)"
+        export CGO_CXXFLAGS="$CGO_CFLAGS"
+        export CGO_LDFLAGS="$CGO_LDFLAGS $yenc"
+        go build -trimpath -buildvcs=false -buildmode=c-archive -ldflags '-s -w -buildid=' \
+            -o "$work/libgo.a" ./usenet/cmd/nuvio-usenet-ios
+        xcrun libtool -static -o "$BUILT_PRODUCTS_DIR/libnuvio_ios_vpn.a" "$work/libgo.a" "$yenc"
+    )
+else
+    go build -mod=readonly -trimpath -buildmode=c-archive \
+        -ldflags '-s -w -buildid=' \
+        -o "$BUILT_PRODUCTS_DIR/libnuvio_ios_vpn.a" .
+fi
 
 # Build the same pinned OpenVPN 3 core as Android, with an iOS packet adapter.
 # Keep the Go cross compiler environment out of CMake's C++ toolchain checks.

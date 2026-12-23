@@ -174,14 +174,13 @@ internal fun PlayerScreenRuntime.togglePlayback() {
         shouldPlay = false
         playerController?.pause()
     } else {
-        if (playbackSnapshot.isEnded) {
-            if (isContinuousLivePlayback) {
-                cancelLiveEndReconnect(resetAttempts = true)
-                reopenLiveSource()
-            } else playerController?.seekTo(0L)
-        }
         shouldPlay = true
-        playerController?.play()
+        if (playbackSnapshot.isEnded && isContinuousLivePlayback) {
+            restartLiveSourceByUser()
+        } else {
+            if (playbackSnapshot.isEnded) playerController?.seekTo(0L)
+            playerController?.play()
+        }
     }
     controlsVisible = true
     publishPartyPlayback(positionMs = if (playbackSnapshot.isEnded) 0L else currentPlaybackPositionMs())
@@ -196,14 +195,13 @@ internal fun PlayerScreenRuntime.setPlaybackPlaying(playing: Boolean) {
         return
     }
     val restart = playing && playbackSnapshot.isEnded
-    if (restart) {
-        if (isContinuousLivePlayback) {
-            cancelLiveEndReconnect(resetAttempts = true)
-            reopenLiveSource()
-        } else playerController?.seekTo(0L)
-    }
     shouldPlay = playing
-    if (playing) playerController?.play() else playerController?.pause()
+    if (restart && isContinuousLivePlayback) {
+        restartLiveSourceByUser()
+    } else {
+        if (restart) playerController?.seekTo(0L)
+        if (playing) playerController?.play() else playerController?.pause()
+    }
     // A seek issued just before may not be reflected in the playback snapshot yet.
     val positionMs = pendingSeekTarget
         ?.takeIf { (_, mark) -> mark.elapsedNow() < PendingSeekWindow }

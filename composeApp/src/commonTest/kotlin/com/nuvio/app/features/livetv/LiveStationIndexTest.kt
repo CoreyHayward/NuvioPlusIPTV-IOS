@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv
 
+import com.nuvio.app.features.livetv.model.ChannelPlacement
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.LiveStationIndex
 import com.nuvio.app.features.livetv.model.LiveTvSettings
@@ -98,5 +99,61 @@ class LiveStationIndexTest {
         }
         assertNull(stations.stationFor(ambiguousCbs.key))
         assertNull(stations.stationFor(spanishFox.key))
+    }
+
+    @Test
+    fun copiedChannelUsesTheOriginalStationsBackups() {
+        val channels = listOf(feed("first", "ESPN HD"), feed("backup", "US: ESPN"))
+        val index = LiveStationIndex.build(channels)
+        val copy = ChannelPlacement.keyFor("first", "custom:pittsburgh")
+        assertEquals(listOf("first", "backup"), index.copiesFor(copy))
+    }
+
+    @Test
+    fun affiliateFormatsMatchWithoutJoiningOtherMarketsOrServices() {
+        val wpXi = listOf(
+            feed("trex", "US| NBC 11 PITTSBURGH PA (WPXI)", "WPXI.us", group = "US| NBC NETWORK"),
+            feed("strong", "US: NBC (WPXI) PITTSBURGH, PA (D) RAW", "1820387", group = "US| NBC HD/RAW"),
+            feed("strong-market", "US: PITTSBURGH, PA WPXI NBC 11 (A) RAW", "1820328", group = "US| NBC HD/RAW"),
+            feed("dream", "|US| NBC 11 (WPXI) Pittsburgh HD", "76569", group = "|US| * LOCAL - NBC"),
+        )
+        val separate = listOf(
+            feed("other-market", "US: NBC 4 (KNBC) LOS ANGELES", "KNBC.us", group = "US| NBC HD/RAW"),
+            feed("conflicting-guide", "US: NBC (WPXI) PITTSBURGH HD", "nbc30wvit.us", group = "US| NBC HD/RAW"),
+            feed("subchannel", "US: NBC 11.2 PITTSBURGH (WPXI)", "WPXI-DT2.us", group = "US| NBC HD/RAW"),
+            feed("timeshift", "US: NBC (WPXI) PITTSBURGH WEST HD", "WPXI.us", group = "US| NBC HD/RAW"),
+            feed("weather", "US: NBC (WPXI) PITTSBURGH WEATHER HD", "WPXI.us", group = "US| NBC HD/RAW"),
+        )
+        val index = LiveStationIndex.build(wpXi + separate)
+        assertEquals(wpXi.map { it.key }.toSet(), index.copiesFor("trex").toSet())
+        separate.forEach { assertNull(index.stationFor(it.key), it.name) }
+    }
+
+    @Test
+    fun namedNhlTeamFeedsMatchWithinUsLeaguePackages() {
+        val index = LiveStationIndex.build(listOf(
+            feed("trex", "NHL TEAM| PITTSBURGH PENGUINS", "836383", group = "US| NHL PACKAGE"),
+            feed("dino", "NHL PITTSBURGH PENGUINS", "1234", group = "|NA| USA NHL"),
+            feed("unrelated", "NHL TEAM| PITTSBURGH PENGUINS", "5555", group = "Other"),
+        ))
+        assertEquals(setOf("trex", "dino"), index.copiesFor("trex").toSet())
+        assertNull(index.stationFor("unrelated"))
+    }
+
+    @Test
+    fun sportsNetworksMatchWithCountryAndMarketEvidence() {
+        val stations = LiveStationIndex.build(listOf(
+            feed("snp-trex", "US| SPORTSNET PITTSBURGH HD", "ATTSportsNetPittsburgh.us"),
+            feed("snp-strong", "US: AT&T SPORTSNET PITTSBURGH HD", "ATTSportsNetPittsburgh.us"),
+            feed("snp-dream", "|US| AT&T SPORTSNET [PITTSBURGH]", "277499"),
+            feed("snp-alt", "US| SPORTSNET PITTSBURGH ALTERNATE", "1932409"),
+            feed("snp-other-market", "US| AT&T SPORTSNET [SOUTHWEST]", "42"),
+            feed("fs1-prime", "US-P| FS1 HD", "1847702", group = "|US| * PRIME SPORTS"),
+            feed("fs1", "US| FOX SPORTS 1 HD", "FoxSports1.us"),
+            feed("fs1-without-prime", "US-P| FOX SPORTS 1 HD", "43"),
+        ))
+        assertEquals(setOf("snp-trex", "snp-strong", "snp-dream"), stations.copiesFor("snp-trex").toSet())
+        assertEquals(setOf("fs1-prime", "fs1"), stations.copiesFor("fs1").toSet())
+        listOf("snp-alt", "snp-other-market", "fs1-without-prime").forEach { assertNull(stations.stationFor(it), it) }
     }
 }

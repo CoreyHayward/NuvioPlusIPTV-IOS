@@ -8,7 +8,11 @@ enum class AppScreenTab {
     Library,
     LiveTv,
     Sports,
+    NuTube,
+    Music,
     Settings,
+    /** The phone menu's More tab: pages that aren't in the bar (Settings › Menu & Features). */
+    More,
     ;
 
     companion object {
@@ -23,6 +27,7 @@ internal enum class AppRootContent {
     Library,
     LiveTv,
     Sports,
+    More,
     Settings,
 }
 
@@ -32,6 +37,9 @@ internal fun AppScreenTab.toRootContent(): AppRootContent = when (this) {
     AppScreenTab.Library -> AppRootContent.Library
     AppScreenTab.LiveTv -> AppRootContent.LiveTv
     AppScreenTab.Sports -> AppRootContent.Sports
+    AppScreenTab.NuTube -> AppRootContent.Home
+    AppScreenTab.Music -> AppRootContent.Home
+    AppScreenTab.More -> AppRootContent.More
     AppScreenTab.Settings -> AppRootContent.Settings
 }
 
@@ -56,7 +64,10 @@ internal fun AppScreenTab.toNativeNavigationTab(): NativeNavigationTab = when (t
     AppScreenTab.Library -> NativeNavigationTab.Library
     AppScreenTab.LiveTv -> NativeNavigationTab.LiveTv
     AppScreenTab.Sports -> NativeNavigationTab.Sports
+    AppScreenTab.NuTube -> NativeNavigationTab.NuTube
+    AppScreenTab.Music -> NativeNavigationTab.Music
     AppScreenTab.Settings -> NativeNavigationTab.Settings
+    AppScreenTab.More -> NativeNavigationTab.More
 }
 
 internal fun NativeNavigationTab.toAppScreenTab(): AppScreenTab = when (this) {
@@ -65,7 +76,10 @@ internal fun NativeNavigationTab.toAppScreenTab(): AppScreenTab = when (this) {
     NativeNavigationTab.Library -> AppScreenTab.Library
     NativeNavigationTab.LiveTv -> AppScreenTab.LiveTv
     NativeNavigationTab.Sports -> AppScreenTab.Sports
+    NativeNavigationTab.NuTube -> AppScreenTab.NuTube
+    NativeNavigationTab.Music -> AppScreenTab.Music
     NativeNavigationTab.Settings -> AppScreenTab.Settings
+    NativeNavigationTab.More -> AppScreenTab.More
 }
 
 /** Keep the root selection reachable when a synced tab visibility setting changes. */
@@ -73,7 +87,11 @@ internal fun rootTabVisibilityFallback(
     selectedTab: AppScreenTab,
     showLiveTv: Boolean,
     showSports: Boolean,
+    showNuTube: Boolean = true,
+    showMusic: Boolean = true,
 ): AppScreenTab = when {
+    selectedTab == AppScreenTab.NuTube && !showNuTube -> AppScreenTab.Home
+    selectedTab == AppScreenTab.Music && !showMusic -> AppScreenTab.Home
     selectedTab == AppScreenTab.LiveTv && !showLiveTv ->
         if (showSports) AppScreenTab.Sports else AppScreenTab.Home
     selectedTab == AppScreenTab.Sports && !showSports ->

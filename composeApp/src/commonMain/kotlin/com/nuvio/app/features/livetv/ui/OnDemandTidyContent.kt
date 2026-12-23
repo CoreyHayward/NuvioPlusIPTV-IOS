@@ -19,6 +19,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
@@ -42,6 +43,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -254,7 +256,8 @@ private fun OnDemandTidySession(
         if (page.directors.isNotEmpty()) item(key = "tidy:directors") {
             NuvioShelfSection(title = stringResource(Res.string.livetv_vod_tidy_directors), entries = page.directors,
                 headerHorizontalPadding = 16.dp, rowContentPadding = PaddingValues(horizontal = 16.dp), key = { it.id }) { director ->
-                TidyFolder(director.name, director.photo, { onFolder("dir${director.id}") }, { hideTidyFolder(scope, "dir${director.id}") })
+                TidyFolder(director.name, director.photo, { onFolder("dir${director.id}") }, { hideTidyFolder(scope, "dir${director.id}") },
+                    count = director.items.size, initials = tidyInitials(director.name))
             }
         }
     }
@@ -272,13 +275,27 @@ private fun TidyMessage(resource: StringResource) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun TidyFolder(title: String, image: String?, onClick: () -> Unit, onHide: () -> Unit, locked: Boolean = false) {
+private fun TidyFolder(
+    title: String, image: String?, onClick: () -> Unit, onHide: () -> Unit, locked: Boolean = false,
+    /** How many titles you have in it (a director's films you have), shown in the corner. */
+    count: Int? = null,
+    /** Shown in a badge when there's no picture (a director without a photo). */
+    initials: String? = null,
+) {
     val tokens = MaterialTheme.nuvio
     Column(Modifier.width(144.dp), verticalArrangement = Arrangement.spacedBy(6.dp)) {
         Box(Modifier.fillMaxWidth().aspectRatio(1.4f).clip(RoundedCornerShape(NuvioTokens.Radius.md))
             .background(tokens.colors.surface).combinedClickable(onClick = onClick, onLongClick = onHide), contentAlignment = Alignment.Center) {
             if (image != null) AsyncImage(model = image, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
+            else if (!initials.isNullOrBlank() && !locked) Box(Modifier.size(56.dp).clip(CircleShape).background(tokens.colors.accent.copy(alpha = 0.22f)),
+                contentAlignment = Alignment.Center) {
+                Text(initials, style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.SemiBold, color = tokens.colors.textPrimary, maxLines = 1)
+            }
             else Icon(if (locked) Icons.Filled.Lock else Icons.Filled.Folder, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.size(32.dp))
+            if (count != null && count > 0) Text("$count", style = MaterialTheme.typography.labelSmall, fontWeight = FontWeight.SemiBold,
+                color = tokens.colors.textPrimary, maxLines = 1,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(6.dp).clip(RoundedCornerShape(NuvioTokens.Radius.sm))
+                    .background(tokens.colors.background.copy(alpha = 0.75f)).padding(horizontal = 6.dp, vertical = 2.dp))
         }
         Text(title, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)
     }
@@ -372,3 +389,13 @@ private fun tidyGenreLabel(key: String): StringResource = when (key) {
     OnDemandRepository.TIDY_ADULT -> Res.string.livetv_vod_tidy_adult
     else -> Res.string.livetv_vod_tidy_other
 }
+
+/** Up to two initials for a name ("Christopher Nolan" -> "CN"), for a picture-less badge. */
+internal fun tidyInitials(name: String): String =
+    name.split(' ', '-').filter { it.isNotBlank() }.let { parts ->
+        when {
+            parts.isEmpty() -> ""
+            parts.size == 1 -> parts[0].take(1)
+            else -> parts.first().take(1) + parts.last().take(1)
+        }
+    }.uppercase()

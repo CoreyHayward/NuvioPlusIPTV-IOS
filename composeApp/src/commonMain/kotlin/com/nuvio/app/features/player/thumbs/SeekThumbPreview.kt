@@ -29,6 +29,20 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_4k_off
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_catchup_direct
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_dash
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_format
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_link_kind
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_low_memory
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_making
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_no_pictures
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_open_failed
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_protected
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_stopped
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_torrent
+import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
 
 private val PreviewShape = RoundedCornerShape(10.dp)
@@ -76,7 +90,7 @@ internal fun SeekThumbAbove(
                         )
                     } else {
                         Text(
-                            message.orEmpty(),
+                            seekThumbMessageText(message.orEmpty()),
                             color = Color.White.copy(alpha = 0.78f),
                             fontSize = 11.sp,
                             textAlign = TextAlign.Center,
@@ -104,6 +118,29 @@ internal fun SeekThumbAbove(
             p.place(x, -p.height - 10.dp.roundToPx())
         }
     }
+}
+
+/**
+ * What the preview spot says, in the user's language. The thumbnail maker stores the English
+ * words (and replays them from its per-video cache), so they are mapped to resources here at
+ * display time — the same pattern the TV app uses. Anything unrecognised (for example a raw
+ * error from the frame reader) is shown as-is.
+ */
+@Composable
+internal fun seekThumbMessageText(message: String): String = when (message) {
+    SeekThumbMessages.MAKING -> stringResource(Res.string.livetv_thumbs_msg_making)
+    SeekThumbMessages.LOW_MEMORY -> stringResource(Res.string.livetv_thumbs_msg_low_memory)
+    SeekThumbMessages.FOUR_K_OFF -> stringResource(Res.string.livetv_thumbs_msg_4k_off)
+    SeekThumbMessages.TORRENT -> stringResource(Res.string.livetv_thumbs_msg_torrent)
+    SeekThumbMessages.DASH -> stringResource(Res.string.livetv_thumbs_msg_dash)
+    SeekThumbMessages.CATCHUP_DIRECT -> stringResource(Res.string.livetv_thumbs_msg_catchup_direct)
+    SeekThumbMessages.PROTECTED -> stringResource(Res.string.livetv_thumbs_msg_protected)
+    "No thumbnails for this kind of link" -> stringResource(Res.string.livetv_thumbs_msg_link_kind)
+    "Thumbnails stopped working for this video" -> stringResource(Res.string.livetv_thumbs_msg_stopped)
+    "The server didn't send thumbnail pictures" -> stringResource(Res.string.livetv_thumbs_msg_no_pictures)
+    "This video's format can't make thumbnails on this device" -> stringResource(Res.string.livetv_thumbs_msg_format)
+    "This video couldn't be opened for thumbnails" -> stringResource(Res.string.livetv_thumbs_msg_open_failed)
+    else -> message
 }
 
 /** "1:02:03" / "12:04". */

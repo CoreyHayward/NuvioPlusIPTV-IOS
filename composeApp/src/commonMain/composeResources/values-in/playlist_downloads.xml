@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Judul ini dilindungi kontrol orang tua.</string>
     <string name="playlist_download_reconnect">File yang disimpan tidak bisa dibuka. Sambungkan lagi %1$s lalu coba lagi.</string>
     <string name="downloads_playlist_already_saved">Judul ini sudah ada di Unduhan.</string>
+    <string name="playlist_download_folder_unavailable">Folder unduhan tidak tersedia. Sambungkan lagi drive-nya dan beri akses ke folder yang sama.</string>
+    <string name="playlist_download_name_conflict">File dengan nama ini sudah ada di folder unduhan.</string>
+    <string name="playlist_download_no_video">Entri playlist ini tidak menghasilkan file video yang bisa diunduh.</string>
+    <string name="playlist_download_could_not_start">Android tidak bisa memulai unduhan. Buka aplikasi lalu coba lagi.</string>
 </resources>

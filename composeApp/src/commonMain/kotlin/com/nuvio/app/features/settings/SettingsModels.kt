@@ -8,6 +8,7 @@ import androidx.compose.material.icons.automirrored.filled.VolumeUp
 import androidx.compose.material.icons.filled.Build
 import androidx.compose.material.icons.filled.Dashboard
 import androidx.compose.material.icons.filled.Description
+import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.Dns
 import androidx.compose.material.icons.filled.Explore
 import androidx.compose.material.icons.filled.Extension
@@ -20,6 +21,10 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LiveTv
+import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.MusicNote
+import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.NetworkCheck
 import androidx.compose.material.icons.filled.Palette
 import androidx.compose.material.icons.filled.Person
@@ -30,6 +35,7 @@ import androidx.compose.material.icons.filled.SmartDisplay
 import androidx.compose.material.icons.filled.Subtitles
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material.icons.filled.VideoSettings
+import androidx.compose.material.icons.filled.ViewModule
 import androidx.compose.material.icons.rounded.Notifications
 import androidx.compose.material.icons.rounded.PlayArrow
 import androidx.compose.material.icons.rounded.Settings
@@ -199,6 +205,11 @@ internal enum class SettingsPage(
         category = SettingsCategory.Watch,
         parentPage = MediaServers,
     ),
+    Catalogs(
+        titleRes = Res.string.compose_settings_page_catalogs,
+        category = SettingsCategory.Watch,
+        parentPage = ContentDiscovery,
+    ),
     Homescreen(
         titleRes = Res.string.compose_settings_page_homescreen,
         category = SettingsCategory.Look,
@@ -259,6 +270,26 @@ internal enum class SettingsPage(
         category = SettingsCategory.Watch,
         parentPage = Root,
     ),
+    NuTube(
+        titleRes = Res.string.mobile_videos_enabled,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    Music(
+        titleRes = Res.string.mobile_music_enabled,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    Downloads(
+        titleRes = Res.string.compose_settings_root_downloads_title,
+        category = SettingsCategory.Watch,
+        parentPage = Root,
+    ),
+    PhoneMenu(
+        titleRes = Res.string.phone_menu_title,
+        category = SettingsCategory.Look,
+        parentPage = Root,
+    ),
 }
 
 internal val SettingsPage.opensInlineOnTablet: Boolean
@@ -295,6 +326,7 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.Plugins -> Icons.Default.Power
         SettingsPage.MediaServers -> Icons.Default.Dns
         SettingsPage.MediaServer -> Icons.Default.Dns
+        SettingsPage.Catalogs -> Icons.Default.ViewModule
         SettingsPage.Usenet -> Icons.Default.Dns
         SettingsPage.UsenetSorting -> Icons.Default.Dns
         SettingsPage.UsenetDiagnostics -> Icons.Default.Dns
@@ -317,4 +349,8 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.PlaybackBuffer -> Icons.Default.NetworkCheck
         SettingsPage.PlaybackP2p -> Icons.Default.Hub
         SettingsPage.LiveTv -> Icons.Default.LiveTv
+        SettingsPage.NuTube -> Icons.Default.OndemandVideo
+        SettingsPage.Music -> Icons.Default.MusicNote
+        SettingsPage.Downloads -> Icons.Default.Download
+        SettingsPage.PhoneMenu -> Icons.Default.Edit
     }

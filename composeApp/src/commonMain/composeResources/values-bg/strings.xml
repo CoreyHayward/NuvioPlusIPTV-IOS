@@ -393,7 +393,7 @@
     <string name="server_error_official_active">Официалният сървър вече е активен.</string>
     <string name="server_error_official_available">Официалният сървър не е наличен.</string>
     <string name="server_error_connection">Неуспешно свързване към сървъра.</string>
-    <string name="server_error_http">Сървърът върна HTTP грешка.</string>
+    <string name="server_error_http">Сървърът върна HTTP грешка %1$d.</string>
     <string name="server_error_response_too_large">Отговорът от сървъра е твърде голям.</string>
     <string name="server_error_invalid_document">Сървърът върна невалиден документ.</string>
     <string name="server_error_version">Неподдържана версия на сървъра.</string>
@@ -2379,8 +2379,8 @@
     <string name="player_external_loading_subtitles">Зареждане на субтитри от добавки...</string>
     <string name="player_external_downloading_subtitles">Изтегляне на субтитри...</string>
     <plurals name="entity_browse_title_count">
-        <item quantity="one">%d заглавие</item>
-        <item quantity="other">%d заглавия</item>
+        <item quantity="one">%1$d заглавие</item>
+        <item quantity="other">%1$d заглавия</item>
     </plurals>
     <string name="settings_playback_auto_skip_segments">Автоматично пропускане</string>
     <string name="settings_playback_auto_skip_none">Няма</string>
@@ -2669,4 +2669,12 @@
     <string name="livetv_playlist_rename_error">Този плейлист не може да бъде преименуван. Опитайте отново.</string>
     <string name="streams_notice_addons_retrying">Добавките не отговориха, затова е показано само On Demand. Нов опит…</string>
     <string name="streams_notice_addons_failed">Добавките не отговориха, затова е показано само On Demand. Натиснете Опресни, за да опитате отново.</string>
+    <string name="livetv_xtream_backup_hosts">Резервни сървъри (по избор, разделени със запетая)</string>
+    <string name="livetv_xtream_backup_hosts_error">Въведете до пет HTTP или HTTPS адреса на сървъри без данни за вход и параметри на заявка.</string>
+    <string name="livetv_xtream_lineup_title">Списък с канали</string>
+    <string name="livetv_xtream_lineup_provider">Списък с канали · Xtream</string>
+    <string name="livetv_xtream_lineup_m3u">Списък с канали · M3U</string>
+    <string name="livetv_xtream_lineup_url">URL на M3U плейлист (по избор)</string>
+    <string name="livetv_xtream_lineup_description">Използва имената, групите и реда на каналите от M3U, докато възпроизвеждането минава през този Xtream вход. Несъвпадащите записи се пропускат. Оставете празно, за да използвате списъка на Xtream. Добавете XMLTV връзката отделно в Справочници.</string>
+    <string name="livetv_xtream_lineup_invalid_url">Въведете валиден HTTP или HTTPS URL на плейлист.</string>
 </resources>

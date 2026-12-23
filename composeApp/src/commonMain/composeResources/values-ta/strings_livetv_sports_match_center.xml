@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">அட்டை</string>
     <string name="livetv_sports_match_incident_injury">காயம்</string>
     <string name="livetv_sports_match_incident_tactical_change">உத்தி மாற்றம்</string>
+    <string name="livetv_sports_match_team_stats">அணி புள்ளிவிவரங்கள்</string>
+    <string name="livetv_sports_match_form">ஃபார்ம்</string>
+    <string name="livetv_sports_match_earlier_meetings">முந்தைய சந்திப்புகள்</string>
+    <string name="livetv_sports_match_chances">வாய்ப்புகள்</string>
+    <string name="livetv_sports_match_win_probability">வெற்றி நிகழ்தகவு</string>
+    <string name="livetv_sports_match_info">போட்டி விவரம்</string>
+    <string name="livetv_sports_match_venue">இடம்</string>
+    <string name="livetv_sports_match_weather">வானிலை</string>
+    <string name="livetv_sports_match_referee">நடுவர்</string>
+    <string name="livetv_sports_match_attendance">வருகை</string>
+    <string name="livetv_sports_match_draw">சமநிலை</string>
 </resources>

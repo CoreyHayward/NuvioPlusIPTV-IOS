@@ -357,6 +357,8 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
     case library = "Library"
     case liveTv = "LiveTv"
     case sports = "Sports"
+    case nuTube = "NuTube"
+    case music = "Music"
     case profile = "Settings"
 
     var fallbackTitle: String {
@@ -370,24 +372,51 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
         case "library": return .library
         case "livetv", "live_tv": return .liveTv
         case "sports": return .sports
+        case "nutube", "videos": return .nuTube
+        case "music": return .music
         case "settings", "profile": return .profile
         default: return nil
         }
     }
 
-    static func rootTabs(showLiveTv: Bool, showSports: Bool) -> [NuvioAppTab] {
-        [.home, .search, .library] +
+    static func rootTabs(
+        showLiveTv: Bool,
+        showSports: Bool,
+        showNuTube: Bool,
+        showMusic: Bool,
+        nativeTabOrder: String
+    ) -> [NuvioAppTab] {
+        let fallback: [NuvioAppTab] = [.home, .search, .library] +
             (showLiveTv ? [.liveTv] : []) +
             (showSports ? [.sports] : []) +
-            [.profile]
+            (showNuTube ? [.nuTube] : []) +
+            (showMusic ? [.music] : [])
+        let available = Set(fallback)
+        let requested = nativeTabOrder
+            .split(separator: ",")
+            .compactMap { from(kotlinName: String($0)) }
+            .filter { $0 != .profile && available.contains($0) }
+        let ordered = ([.home] + requested + fallback).reduce(into: [NuvioAppTab]()) { tabs, tab in
+            if available.contains(tab) && !tabs.contains(tab) { tabs.append(tab) }
+        }
+        return ordered + [.profile]
     }
 
     static func selectionAfterVisibilityChange(
         _ selectedTab: NuvioAppTab,
         showLiveTv: Bool,
-        showSports: Bool
+        showSports: Bool,
+        showNuTube: Bool,
+        showMusic: Bool,
+        nativeTabOrder: String
     ) -> NuvioAppTab {
-        let tabs = rootTabs(showLiveTv: showLiveTv, showSports: showSports)
+        let tabs = rootTabs(
+            showLiveTv: showLiveTv,
+            showSports: showSports,
+            showNuTube: showNuTube,
+            showMusic: showMusic,
+            nativeTabOrder: nativeTabOrder
+        )
         guard !tabs.contains(selectedTab) else { return selectedTab }
         if selectedTab == .sports, showLiveTv { return .liveTv }
         if selectedTab == .liveTv, showSports { return .sports }
@@ -401,6 +430,8 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
         case .library: return "NuvioTabLibrary"
         case .liveTv: return "NuvioTabLiveTV"
         case .sports: return "NuvioTabSports"
+        case .nuTube: return "NuvioTabNuTube"
+        case .music: return "NuvioTabMusic"
         case .profile: return "NuvioTabProfile"
         }
     }
@@ -412,6 +443,8 @@ enum NuvioAppTab: String, CaseIterable, Hashable {
         case .library: return "rectangle.stack.fill"
         case .liveTv: return "tv.fill"
         case .sports: return "sportscourt.fill"
+        case .nuTube: return "play.rectangle.fill"
+        case .music: return "music.note"
         case .profile: return "person.crop.circle.fill"
         }
     }
@@ -614,7 +647,13 @@ final class AppNavigationCoordinator: ObservableObject {
     @Published private(set) var isMainContentMounted = false
     @Published private(set) var isMainContentVisible = false
     @Published private(set) var isAppReady = false
-    @Published private(set) var visibleTabs = NuvioAppTab.allCases
+    @Published private(set) var visibleTabs = NuvioAppTab.rootTabs(
+        showLiveTv: false,
+        showSports: false,
+        showNuTube: false,
+        showMusic: false,
+        nativeTabOrder: "Home,Search,Library"
+    )
     @Published private var localizedTabTitles: [NuvioAppTab: String] = [:]
     @Published private(set) var localizedSwitchProfileTitle = ""
     @Published private(set) var localizedAddProfileTitle = ""
@@ -625,11 +664,13 @@ final class AppNavigationCoordinator: ObservableObject {
     let libraryCoordinator = TabNavigationCoordinator()
     let liveTvCoordinator = TabNavigationCoordinator()
     let sportsCoordinator = TabNavigationCoordinator()
+    let nuTubeCoordinator = TabNavigationCoordinator()
+    let musicCoordinator = TabNavigationCoordinator()
     let settingsCoordinator = TabNavigationCoordinator()
     let appGateController = AppGateController()
     let profileSwitcherController = NativeProfileSwitcherController()
     private var allCoordinators: [TabNavigationCoordinator] {
-        [homeCoordinator, searchCoordinator, libraryCoordinator, liveTvCoordinator, sportsCoordinator, settingsCoordinator]
+        [homeCoordinator, searchCoordinator, libraryCoordinator, liveTvCoordinator, sportsCoordinator, nuTubeCoordinator, musicCoordinator, settingsCoordinator]
     }
 
     func coordinator(for tab: NuvioAppTab) -> TabNavigationCoordinator {
@@ -639,6 +680,8 @@ final class AppNavigationCoordinator: ObservableObject {
         case .library: return libraryCoordinator
         case .liveTv: return liveTvCoordinator
         case .sports: return sportsCoordinator
+        case .nuTube: return nuTubeCoordinator
+        case .music: return musicCoordinator
         case .profile: return settingsCoordinator
         }
     }
@@ -673,8 +716,13 @@ final class AppNavigationCoordinator: ObservableObject {
         addProfile: String,
         liveTv: String,
         sports: String,
+        nuTube: String,
+        music: String,
         showLiveTv: Bool,
-        showSports: Bool
+        showSports: Bool,
+        showNuTube: Bool,
+        showMusic: Bool,
+        nativeTabOrder: String
     ) {
         localizedTabTitles = [
             .home: home,
@@ -682,14 +730,25 @@ final class AppNavigationCoordinator: ObservableObject {
             .library: library,
             .liveTv: liveTv,
             .sports: sports,
+            .nuTube: nuTube,
+            .music: music,
             .profile: profile,
         ]
-        let rootTabs = NuvioAppTab.rootTabs(showLiveTv: showLiveTv, showSports: showSports)
+        let rootTabs = NuvioAppTab.rootTabs(
+            showLiveTv: showLiveTv,
+            showSports: showSports,
+            showNuTube: showNuTube,
+            showMusic: showMusic,
+            nativeTabOrder: nativeTabOrder
+        )
         visibleTabs = rootTabs
         selectedTab = NuvioAppTab.selectionAfterVisibilityChange(
             selectedTab,
             showLiveTv: showLiveTv,
-            showSports: showSports
+            showSports: showSports,
+            showNuTube: showNuTube,
+            showMusic: showMusic,
+            nativeTabOrder: nativeTabOrder
         )
         localizedSwitchProfileTitle = switchProfile
         localizedAddProfileTitle = addProfile
@@ -827,7 +886,7 @@ struct NativeNavComposeView: UIViewControllerRepresentable {
             onActivate: { tabName in
                 appCoordinator.activateTab(named: tabName)
             },
-            onTabTitles: { home, search, library, profile, switchProfile, addProfile, liveTv, sports, showLiveTv, showSports in
+            onTabTitles: { home, search, library, profile, switchProfile, addProfile, liveTv, sports, nuTube, music, showLiveTv, showSports, showNuTube, showMusic, nativeTabOrder in
                 appCoordinator.updateTabTitles(
                     home: home,
                     search: search,
@@ -837,8 +896,13 @@ struct NativeNavComposeView: UIViewControllerRepresentable {
                     addProfile: addProfile,
                     liveTv: liveTv,
                     sports: sports,
+                    nuTube: nuTube,
+                    music: music,
                     showLiveTv: showLiveTv.boolValue,
-                    showSports: showSports.boolValue
+                    showSports: showSports.boolValue,
+                    showNuTube: showNuTube.boolValue,
+                    showMusic: showMusic.boolValue,
+                    nativeTabOrder: nativeTabOrder
                 )
             },
             appGateController: appCoordinator.appGateController,
@@ -890,6 +954,7 @@ struct DetailComposeView: UIViewControllerRepresentable {
     let coordinator: TabNavigationCoordinator
     let appCoordinator: AppNavigationCoordinator
     let sideInsets: EdgeInsets
+    let libraryToolbarItem: LibraryToolbarItem
 
     func makeUIViewController(context: Context) -> RootComposeViewController {
         let verticalBar = VerticalBar()
@@ -914,7 +979,8 @@ struct DetailComposeView: UIViewControllerRepresentable {
             },
             appGateController: appCoordinator.appGateController,
             verticalBar: verticalBar,
-            hinge: hinge
+            hinge: hinge,
+            libraryToolbarItem: libraryToolbarItem
         )
         let host = NuvioComposeHost.wrap(
             controller,
@@ -1006,6 +1072,7 @@ private struct DetailDestinationView: View {
     let wrapper: RouteWrapper
     @ObservedObject var coordinator: TabNavigationCoordinator
     @ObservedObject var appCoordinator: AppNavigationCoordinator
+    @StateObject private var libraryToolbar = LibraryToolbarModel()
 
     private var usesComposeNavigationHeader: Bool {
         wrapper.route is DetailRoute || wrapper.route is StreamRoute
@@ -1032,7 +1099,8 @@ private struct DetailDestinationView: View {
                     route: wrapper.route,
                     coordinator: coordinator,
                     appCoordinator: appCoordinator,
-                    sideInsets: sideInsets
+                    sideInsets: sideInsets,
+                    libraryToolbarItem: libraryToolbar.item
                 )
             }
 
@@ -1047,6 +1115,18 @@ private struct DetailDestinationView: View {
             if usesComposeNavigationHeader {
                 ToolbarItem(placement: .principal) {
                     Color.clear.frame(width: 1, height: 1)
+                }
+            }
+            if libraryToolbar.isVisible {
+                ToolbarItem(placement: .primaryAction) {
+                    Button {
+                        libraryToolbar.item.toggle()
+                    } label: {
+                        Label(
+                            libraryToolbar.label,
+                            image: libraryToolbar.isSaved ? "Bookmark" : "Add"
+                        )
+                    }
                 }
             }
             if wrapper.route is CalendarRoute {
@@ -1069,6 +1149,23 @@ private struct DetailDestinationView: View {
             content.navigationSubtitle(wrapper.route.subtitle ?? "")
         } else {
             content
+        }
+    }
+}
+
+@available(iOS 16.0, *)
+private final class LibraryToolbarModel: ObservableObject {
+    let item = LibraryToolbarItem()
+    @Published private(set) var isVisible = false
+    @Published private(set) var isSaved = false
+    @Published private(set) var label = ""
+
+    init() {
+        item.observe { [weak self] in
+            guard let self else { return }
+            isVisible = item.isVisible
+            isSaved = item.isSaved
+            label = item.label
         }
     }
 }

@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">此手機無法播放此頻道的畫面或聲音</string>
     <string name="livetv_error_drm">此頻道受保護，無法解鎖</string>
     <string name="livetv_error_not_playing">此頻道目前沒有播出</string>
+    <string name="livetv_playback_zone_unknown">“%1$s”未說明其時區，因此重播可能會在錯誤的時間開始。請在 Live TV 設定中該播放清單的選單下，於“回看時區”中選擇它</string>
 </resources>

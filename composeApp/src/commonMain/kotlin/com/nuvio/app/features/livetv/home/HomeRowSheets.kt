@@ -57,6 +57,7 @@ import com.nuvio.app.core.ui.NuvioTokens
 import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.PlatformBackHandler
+import com.nuvio.app.features.livetv.sports.Sport
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.ChannelGroup
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
@@ -445,16 +446,21 @@ private fun RowPicker(picker: Picker, currentSource: String? = null, onBack: () 
         RowChoice(HomeLiveRow.VOD_RECENT_SERIES, seriesLabel),
         RowChoice(HomeLiveRow.VOD_CONTINUE, continueLabel),
     )
+    val sportLabels = mutableMapOf<Sport, String>()
+    for (sport in Sport.entries) sportLabels[sport] = stringResource(sport.labelRes)
+    val sportLabel: (Sport) -> String = { sport -> sportLabels[sport] ?: sport.name }
     val choices = keepUnavailableHomeSource(when (picker) {
         Picker.PLAYLIST_GROUP -> homeChannelSourceChoices(list, names, customOnly = false)
         Picker.MY_GROUP -> homeChannelSourceChoices(list, names, customOnly = true)
-        Picker.SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading)
+        Picker.SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading,
+            sportLabel = sportLabel)
         Picker.VOD_GROUP -> vodChoices
         Picker.VOD_RECENT -> recentChoices
         Picker.EDIT_CHANNELS -> homeChannelSourceChoices(list, names,
             favoritesLabel = stringResource(Res.string.home_rows_pick_favorites), recentLabel = stringResource(Res.string.home_rows_pick_recent))
         Picker.EDIT_SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading,
-            stringResource(Res.string.home_rows_pick_sports_all))
+            stringResource(Res.string.home_rows_pick_sports_all),
+            sportLabel = sportLabel)
         Picker.EDIT_VOD -> recentChoices + vodChoices
     }, currentSource, stringResource(Res.string.home_rows_source_unavailable), stringResource(Res.string.home_rows_source_unavailable_hint))
     HomeRowSourcePanel(title, choices, currentSource,

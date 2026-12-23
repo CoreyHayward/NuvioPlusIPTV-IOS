@@ -26,7 +26,7 @@ internal fun PlayerDestination(
     externalPlayerId: String?,
     externalPlayerNotConfiguredText: String,
     externalPlayerFailedText: String,
-    launchPreparedExternalPlayer: suspend (PlayerLaunch, ExternalPlayerIntentResult.Success) -> Boolean,
+    launchPreparedExternalPlayer: suspend (PlayerLaunch, ExternalPlayerIntentResult.Success, Double?) -> Boolean,
     openExternalStreamUrl: (String) -> Boolean,
     onOpenPartyMedia: (PartyMedia) -> Unit,
 ) {
@@ -123,7 +123,7 @@ internal fun PlayerDestination(
                     coroutineScope.launch {
                         if (navController.currentRoute !== route) return@launch
                         val documentPlayback = com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.owns(request.sourceUrl)
-                        val launched = launchPreparedExternalPlayer(playerLaunch, intentResult)
+                        val launched = launchPreparedExternalPlayer(playerLaunch, intentResult, request.contentEndSeconds)
                         if (!launched) NuvioToastController.show(externalPlayerFailedText)
                         // A document handoff retires the built-in reader. Return to the
                         // recordings list; selecting it again prepares a fresh reader.

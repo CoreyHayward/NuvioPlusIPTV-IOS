@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Deze titel is beveiligd met ouderlijk toezicht.</string>
     <string name="playlist_download_reconnect">Kan het opgeslagen bestand niet openen. Verbind %1$s opnieuw en probeer het nog eens.</string>
     <string name="downloads_playlist_already_saved">Deze titel staat al bij Downloads.</string>
+    <string name="playlist_download_folder_unavailable">Downloadmap niet beschikbaar. Sluit de schijf opnieuw aan en geef toegang tot dezelfde map.</string>
+    <string name="playlist_download_name_conflict">Er bestaat al een bestand met deze naam in de downloadmap.</string>
+    <string name="playlist_download_no_video">Dit afspeellijstitem leverde geen downloadbaar videobestand op.</string>
+    <string name="playlist_download_could_not_start">Android kon de download niet starten. Open de app en probeer het opnieuw.</string>
 </resources>

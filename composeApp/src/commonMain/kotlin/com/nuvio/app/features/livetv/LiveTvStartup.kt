@@ -29,6 +29,10 @@ internal object LiveTvStartup {
             "Live TV started: ${playlists.count { it.liveEnabled }} of ${playlists.size} playlists on, ${LiveTvPreferences.currentEpgSources().size} guides"
         )
         // Nothing to do until a playlist exists; the first one added starts the repository.
+        // The first screen is drawn first; the saved channel list and guide load a little after
+        // it, not during its loading (that read took the processor and memory the first screen
+        // needed). Opening Live TV, Sports, Multiview or a Home Live TV row loads them straight
+        // away (those ask for them themselves), so nothing waits on this.
         if (LiveTvPreferences.currentPlaylists().isNotEmpty() || LiveTvPreferences.currentEpgSources().isNotEmpty()) {
             // A visible Live TV, Sports, Multiview, Home channel row, or channel deep link asks
             // for data immediately. Otherwise leave the first screen time to render first.

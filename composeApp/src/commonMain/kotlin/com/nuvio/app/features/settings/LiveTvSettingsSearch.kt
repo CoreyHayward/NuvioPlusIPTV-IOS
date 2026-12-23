@@ -36,7 +36,7 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
                 key = "live-tv-" + title,
                 title = title,
                 description = summary?.let { stringResource(it) }.orEmpty(),
-                page = if (targetPage == page) pageTitle else sharingTitle,
+                page = when (targetPage) { page -> pageTitle; SettingsPage.Sharing -> sharingTitle; else -> stringResource(targetPage.titleRes) },
                 section = stringResource(section),
                 category = "",
                 icon = targetPage.icon,
@@ -68,6 +68,33 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     row(Res.string.livetv_phone_logos, Res.string.livetv_phone_logos_description)
     row(Res.string.livetv_phone_names, Res.string.livetv_phone_names_description)
     row(Res.string.livetv_phone_numbers, Res.string.livetv_phone_numbers_description)
+    row(Res.string.mobile_compact_rows, Res.string.mobile_compact_rows_desc)
+    row(Res.string.mobile_detailed_guide_rows, Res.string.mobile_detailed_guide_rows_desc)
+    row(Res.string.mobile_two_line_channel_names, Res.string.mobile_two_line_channel_names_desc)
+    row(Res.string.mobile_show_episode_numbers, Res.string.mobile_show_episode_numbers_desc)
+    row(Res.string.mobile_show_program_times, Res.string.mobile_show_program_times_desc)
+    row(Res.string.mobile_show_group_counts, Res.string.mobile_show_group_counts_desc)
+    row(Res.string.mobile_group_icons, Res.string.mobile_group_icons_desc)
+    row(Res.string.mobile_show_all_channels_group, Res.string.mobile_show_all_channels_group_desc)
+    row(Res.string.mobile_remember_last_group, Res.string.mobile_remember_last_group_desc)
+    // NuTube and Music have their own pages (Settings › NuTube, Settings › Music).
+    val channelDisplay = section
+    if (com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable) {
+        targetPage = SettingsPage.NuTube
+        section = Res.string.mobile_videos_enabled
+        row(Res.string.mobile_videos_enabled, Res.string.mobile_videos_enabled_desc)
+    }
+    if (com.nuvio.app.features.livetv.ui.MediaPages.available) {
+        targetPage = SettingsPage.Music
+        section = Res.string.mobile_music_enabled
+        row(Res.string.mobile_music_enabled, Res.string.mobile_music_enabled_desc)
+        row(Res.string.mobile_music_while_browsing, Res.string.mobile_music_while_browsing_desc)
+        row(Res.string.mobile_music_background_play, Res.string.mobile_music_background_play_desc)
+    }
+    targetPage = page
+    section = channelDisplay
+    row(Res.string.mobile_auto_clean, Res.string.mobile_auto_clean_desc)
+    row(Res.string.mobile_clean_terms, Res.string.mobile_clean_terms_desc)
     row(Res.string.livetv_now_line, Res.string.livetv_now_line_description)
     row(Res.string.livetv_24_hour_clock, Res.string.livetv_24_hour_clock_description)
     row(Res.string.livetv_clean_group_names, Res.string.livetv_clean_group_names_description)
@@ -113,6 +140,7 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     row(Res.string.livetv_sports_autoplay, Res.string.livetv_sports_autoplay_hint)
     if (sports.gameAutoplay == com.nuvio.app.features.livetv.sports.SportsAutoplayMode.CHECK) row(Res.string.livetv_sports_autoplay_limit, Res.string.livetv_sports_autoplay_limit_hint)
     if (sportsProbeSupported) row(Res.string.sports_channel_checks, Res.string.sports_channel_checks_description)
+    row(Res.string.mobile_card_design, Res.string.mobile_card_design_desc)
     row(Res.string.livetv_sports_hide_scores, Res.string.livetv_sports_hide_scores_description)
     if (!sports.hideScores) row(Res.string.livetv_sports_score_delay, Res.string.livetv_sports_score_delay_description)
     row(Res.string.livetv_sports_score_chip, Res.string.livetv_sports_score_chip_description)

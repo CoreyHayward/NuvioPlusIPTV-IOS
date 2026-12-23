@@ -5,6 +5,16 @@ import com.nuvio.app.features.livetv.data.CivilTime
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_vod_recently_added
+import nuvio.composeapp.generated.resources.livetv_vod_sort_name_az
+import nuvio.composeapp.generated.resources.livetv_vod_sort_name_za
+import nuvio.composeapp.generated.resources.livetv_vod_sort_newest
+import nuvio.composeapp.generated.resources.livetv_vod_sort_oldest
+import nuvio.composeapp.generated.resources.livetv_vod_sort_provider_order
+import nuvio.composeapp.generated.resources.livetv_vod_sort_rating
+import nuvio.composeapp.generated.resources.random_episode_title
+import org.jetbrains.compose.resources.StringResource
 import kotlin.concurrent.Volatile
 
 enum class VodKind(val key: String) {
@@ -21,16 +31,16 @@ enum class VodKind(val key: String) {
  */
 internal const val VOD_DUP_KEY = "CASE WHEN tmdb IS NOT NULL AND tmdb != '' THEN 't' || tmdb ELSE 'n' || norm || '|' || IFNULL(year, '') END"
 
-/** How On Demand lists are sorted; the names are what's saved, so a sort picked on a TV reads back here. */
-enum class VodSort(val label: String) {
-    DEFAULT("Provider's order"),
-    NAME_AZ("A–Z"),
-    NAME_ZA("Z–A"),
-    NEWEST("Newest release"),
-    OLDEST("Oldest release"),
-    RECENTLY_ADDED("Recently added"),
-    RATING("Highest rated"),
-    SHUFFLE("Shuffle");
+/** How On Demand lists are sorted; the names are what's saved, so a sort picked on a TV reads back here. The label stays English as a fallback; screens show labelRes. */
+enum class VodSort(val label: String, val labelRes: StringResource) {
+    DEFAULT("Provider's order", Res.string.livetv_vod_sort_provider_order),
+    NAME_AZ("A–Z", Res.string.livetv_vod_sort_name_az),
+    NAME_ZA("Z–A", Res.string.livetv_vod_sort_name_za),
+    NEWEST("Newest release", Res.string.livetv_vod_sort_newest),
+    OLDEST("Oldest release", Res.string.livetv_vod_sort_oldest),
+    RECENTLY_ADDED("Recently added", Res.string.livetv_vod_recently_added),
+    RATING("Highest rated", Res.string.livetv_vod_sort_rating),
+    SHUFFLE("Shuffle", Res.string.random_episode_title);
 
     /** The SQL order. Titles with no year (or no rating) go at the end, so they don't fill the top. */
     internal fun orderBy(fallback: String, seed: Long = 1L): String = when (this) {

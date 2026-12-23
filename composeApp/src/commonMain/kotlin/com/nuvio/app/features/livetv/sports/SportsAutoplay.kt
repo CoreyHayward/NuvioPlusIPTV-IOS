@@ -48,7 +48,16 @@ internal object SportsAutoplay {
     /** The game page's Watch button: the first channel, or the best one that works with Check streams first. */
     fun watch(ev: SportsEvent, actions: SportsActions, pageMatches: List<ChannelMatch>) {
         if (SportsRepository.settings.value.gameAutoplay != SportsAutoplayMode.CHECK) {
-            pageMatches.firstOrNull()?.let { actions.onPlay(it.channel, ev.title) }
+            job?.cancel()
+            job = scope.launch {
+                // The channel this game last played on first, else the top of the list.
+                val profile = LiveTvPreferences.activeProfile.value
+                val channels = SportsGameChannels.first(profile, ev.id, pageMatches.map { it.channel })
+                val pick = channels.firstOrNull() ?: return@launch
+                if (LiveTvPreferences.activeProfile.value != profile) return@launch
+                if (ev.state != GameState.POST) SportsLive.picked.value = pick.key to ev.id
+                actions.onPlay(pick, ev.title)
+            }
             return
         }
         start(ev, actions, SportsAutoplayMode.CHECK, pageMatches)
@@ -63,12 +72,16 @@ internal object SportsAutoplay {
                 .filter { it.sourceId != SportsVideos.SOURCE_ID }
                 .distinctBy { it.key }
                 .filter { SportsChannelChecks.mayPreview(ev.id, profile, it) }
+                // The channel this game last played on goes first (checked first too, with Check streams first).
+                .let { SportsGameChannels.first(profile, ev.id, it) }
             val picked = when {
                 candidates.isEmpty() -> null
                 mode == SportsAutoplayMode.CHECK && sportsProbeSupported -> checkFirst(ev, profile, candidates, onPage = pageMatches != null)
                 else -> candidates.first()
             }
             if (picked != null && LiveTvPreferences.activeProfile.value == profile) {
+                // The player knows which game this is (and remembers this channel for it once it plays).
+                SportsLive.picked.value = picked.key to ev.id
                 actions.onPlay(picked, ev.title)
                 return@launch
             }

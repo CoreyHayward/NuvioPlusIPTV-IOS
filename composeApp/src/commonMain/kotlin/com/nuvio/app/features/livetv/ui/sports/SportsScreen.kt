@@ -104,18 +104,53 @@ import kotlinx.coroutines.flow.collect
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_sports
 import nuvio.composeapp.generated.resources.livetv_sports_all_events
+import nuvio.composeapp.generated.resources.livetv_sports_channels_legend
+import nuvio.composeapp.generated.resources.livetv_sports_close_all
+import nuvio.composeapp.generated.resources.livetv_sports_day_on
+import nuvio.composeapp.generated.resources.livetv_sports_day_today
+import nuvio.composeapp.generated.resources.livetv_sports_day_tomorrow
+import nuvio.composeapp.generated.resources.livetv_sports_day_yesterday
+import nuvio.composeapp.generated.resources.livetv_sports_edit_league_list
+import nuvio.composeapp.generated.resources.livetv_sports_finding_highlights
 import nuvio.composeapp.generated.resources.livetv_sports_finished
 import nuvio.composeapp.generated.resources.livetv_sports_following
+import nuvio.composeapp.generated.resources.livetv_sports_game_count
+import nuvio.composeapp.generated.resources.livetv_sports_games_this_week
+import nuvio.composeapp.generated.resources.livetv_sports_getting_games
+import nuvio.composeapp.generated.resources.livetv_sports_getting_today
+import nuvio.composeapp.generated.resources.livetv_sports_hidden_count
 import nuvio.composeapp.generated.resources.livetv_sports_hide_scores
+import nuvio.composeapp.generated.resources.livetv_sports_league_followed
+import nuvio.composeapp.generated.resources.livetv_sports_leagues
 import nuvio.composeapp.generated.resources.livetv_sports_live_now
+import nuvio.composeapp.generated.resources.livetv_sports_more_sports
 import nuvio.composeapp.generated.resources.livetv_sports_my_sports
+import nuvio.composeapp.generated.resources.livetv_sports_networks
+import nuvio.composeapp.generated.resources.livetv_sports_next_match_day
+import nuvio.composeapp.generated.resources.livetv_sports_no_highlights_yet
+import nuvio.composeapp.generated.resources.livetv_sports_no_league_games_ahead
+import nuvio.composeapp.generated.resources.livetv_sports_no_league_games_day
 import nuvio.composeapp.generated.resources.livetv_sports_nothing_followed
 import nuvio.composeapp.generated.resources.livetv_sports_nothing_today
+import nuvio.composeapp.generated.resources.livetv_sports_open_all
+import nuvio.composeapp.generated.resources.livetv_sports_open_multiview
+import nuvio.composeapp.generated.resources.livetv_sports_video_cant_play_now
 import nuvio.composeapp.generated.resources.livetv_sports_pick_teams
+import nuvio.composeapp.generated.resources.livetv_sports_place_in
+import nuvio.composeapp.generated.resources.livetv_sports_refresh
 import nuvio.composeapp.generated.resources.livetv_sports_search
+import nuvio.composeapp.generated.resources.livetv_sports_settings
 import nuvio.composeapp.generated.resources.livetv_sports_show_scores
+import nuvio.composeapp.generated.resources.livetv_sports_showing_leagues
+import nuvio.composeapp.generated.resources.livetv_sports_table
 import nuvio.composeapp.generated.resources.livetv_sports_this_week
+import nuvio.composeapp.generated.resources.livetv_sports_today
+import nuvio.composeapp.generated.resources.livetv_sports_tomorrow
 import nuvio.composeapp.generated.resources.livetv_sports_upcoming
+import nuvio.composeapp.generated.resources.livetv_sports_yesterday
+import nuvio.composeapp.generated.resources.livetv_sports_your_teams
+import nuvio.composeapp.generated.resources.livetv_ui_all
+import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 /** What the Sports hub does outside itself: plays channels, opens pages. */
@@ -125,6 +160,10 @@ data class SportsActions(
     val onOpenGame: (SportsEvent) -> Unit,
     val onOpenLeague: (League) -> Unit,
     val onOpenMultiview: () -> Unit = {},
+    /** A finished game's own recording (Watch it again), played like Recordings plays it. */
+    val onPlayRecording: (com.nuvio.app.features.livetv.record.LiveTvRecording) -> Unit = {},
+    /** Add-ons (a finished game's "Get Nuvio Live Sports" button). */
+    val onOpenAddons: () -> Unit = {},
 )
 
 private enum class SportsTab { MINE, ALL, FOLLOWING, NETWORKS }
@@ -181,7 +220,17 @@ fun SportsScreen(
     var showTeamPicker by remember { mutableStateOf(false) }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
-    val onHighlights: (SportsEvent) -> Unit = { ev -> playGameHighlights(ev, actions, scope) }
+    val findingHighlightsText = stringResource(Res.string.livetv_sports_finding_highlights)
+    val noHighlightsText = stringResource(Res.string.livetv_sports_no_highlights_yet)
+    val cantPlayHighlightsText = stringResource(Res.string.livetv_sports_video_cant_play_now)
+    val onHighlights: (SportsEvent) -> Unit = { ev ->
+        playGameHighlights(
+            ev, actions, scope,
+            findingText = findingHighlightsText,
+            noHighlightsText = noHighlightsText,
+            cantPlayText = cantPlayHighlightsText,
+        )
+    }
 
     Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
         SportsHubHeader(
@@ -193,14 +242,14 @@ fun SportsScreen(
                 if (loading || matching) NuvioLoadingIndicator(size = NuvioTokens.Space.s16)
                 if (isMultiviewSupported) {
                     IconButton(onClick = actions.onOpenMultiview) {
-                        Icon(Icons.Filled.GridView, contentDescription = "Open Multiview", tint = tokens.colors.textPrimary)
+                        Icon(Icons.Filled.GridView, contentDescription = stringResource(Res.string.livetv_sports_open_multiview), tint = tokens.colors.textPrimary)
                     }
                 }
                 IconButton(onClick = { repo.refreshNow() }) {
-                    Icon(Icons.Filled.Refresh, contentDescription = "Refresh", tint = tokens.colors.textPrimary)
+                    Icon(Icons.Filled.Refresh, contentDescription = stringResource(Res.string.livetv_sports_refresh), tint = tokens.colors.textPrimary)
                 }
                 IconButton(onClick = { showSettings = true }) {
-                    Icon(Icons.Filled.Tune, contentDescription = "Sports settings", tint = tokens.colors.textPrimary)
+                    Icon(Icons.Filled.Tune, contentDescription = stringResource(Res.string.livetv_sports_settings), tint = tokens.colors.textPrimary)
                 }
             },
         )
@@ -215,7 +264,7 @@ fun SportsScreen(
                 Chip(stringResource(Res.string.livetv_sports_my_sports), selected = tab == SportsTab.MINE, onClick = { tabIndex = SportsTab.MINE.ordinal })
                 Chip(stringResource(Res.string.livetv_sports_all_events), selected = tab == SportsTab.ALL, onClick = { tabIndex = SportsTab.ALL.ordinal })
                 Chip(stringResource(Res.string.livetv_sports_following), selected = tab == SportsTab.FOLLOWING, onClick = { tabIndex = SportsTab.FOLLOWING.ordinal })
-                Chip("Networks", selected = tab == SportsTab.NETWORKS, onClick = { tabIndex = SportsTab.NETWORKS.ordinal })
+                Chip(stringResource(Res.string.livetv_sports_networks), selected = tab == SportsTab.NETWORKS, onClick = { tabIndex = SportsTab.NETWORKS.ordinal })
             }
             IconButton(onClick = { repo.updateSettings { it.copy(hideScores = !it.hideScores) } }) {
                 Icon(
@@ -357,18 +406,19 @@ private fun MySportsTab(
             item(key = "hero") {
                 FeaturedGames(
                     page.heroes, matches, follows, now, use24h, settings.hideScores,
-                    onOpen = actions.onOpenGame, label = "Your teams",
+                    onOpen = actions.onOpenGame, label = stringResource(Res.string.livetv_sports_your_teams),
                     modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16),
                 )
             }
         }
         if (page.rows.isEmpty()) {
-            item { Text(if (ready == null) "Getting today's games…" else stringResource(Res.string.livetv_sports_nothing_today), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16)) }
+            item { Text(if (ready == null) stringResource(Res.string.livetv_sports_getting_today) else stringResource(Res.string.livetv_sports_nothing_today), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16)) }
         }
         items(page.rows, key = { it.key }) { row ->
             Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
                 MySportsRowHeader(row, tables, now, actions)
-                val state = rememberLazyListState(initialFirstVisibleItemIndex = row.startIndex.coerceIn(0, (row.events.size - 1).coerceAtLeast(0)))
+                // Opens on the game on now or next (worked out from the games now, not when the row was built): played games are off to the left.
+                val state = rememberLazyListState(initialFirstVisibleItemIndex = row.startAt(now))
                 LazyRow(
                     state = state,
                     contentPadding = PaddingValues(horizontal = NuvioTokens.Space.s16),
@@ -408,7 +458,8 @@ private fun MySportsRowHeader(
         team != null -> {
             val info = team.toTeamInfo()
             val found = tables[team.leagueId]?.find(team.teamId)?.second
-            val place = tables[team.leagueId]?.placeText(team.teamId)
+            val placeParts = tables[team.leagueId]?.placeParts(team.teamId)
+            val place = if (placeParts == null) null else stringResource(Res.string.livetv_sports_place_in, placeParts.first, placeParts.second)
             val form = found?.form?.takeLast(5)?.uppercase()?.toList()?.joinToString(" ")?.takeIf { it.isNotBlank() }
             Row(
                 modifier = Modifier
@@ -449,7 +500,7 @@ private fun MySportsRowHeader(
                 Column(modifier = Modifier.weight(1f)) {
                     Text(row.title, style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis)
                     Text(
-                        "League you follow" + if (week > 0) " · $week game${if (week == 1) "" else "s"} this week" else "",
+                        stringResource(Res.string.livetv_sports_league_followed) + if (week > 0) " · " + pluralStringResource(Res.plurals.livetv_sports_games_this_week, week, week) else "",
                         style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1,
                     )
                 }
@@ -476,7 +527,7 @@ private fun TablePill(onDark: Boolean, onClick: () -> Unit) {
             .padding(horizontal = NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        Text("Table", style = MaterialTheme.typography.labelLarge, color = if (onDark) Color.White else tokens.colors.accent, fontWeight = FontWeight.SemiBold)
+        Text(stringResource(Res.string.livetv_sports_table), style = MaterialTheme.typography.labelLarge, color = if (onDark) Color.White else tokens.colors.accent, fontWeight = FontWeight.SemiBold)
         Icon(Icons.Filled.ChevronRight, contentDescription = null, tint = if (onDark) Color.White else tokens.colors.accent, modifier = Modifier.size(16.dp))
     }
 }
@@ -594,9 +645,9 @@ private fun AllEventsTab(
                 contentPadding = PaddingValues(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s4),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
             ) {
-                item { Chip("All", selected = sportFilter == null, onClick = { sportFilter = null; leaguePick = null }) }
+                item { Chip(stringResource(Res.string.livetv_ui_all), selected = sportFilter == null, onClick = { sportFilter = null; leaguePick = null }) }
                 items(sports, key = { it.name }) { s ->
-                    Chip(s.icon + " " + s.label, selected = sportFilter == s.name, onClick = {
+                    Chip(s.icon + " " + stringResource(s.labelRes), selected = sportFilter == s.name, onClick = {
                         if (sportFilter != s.name) leaguePick = null
                         sportFilter = s.name
                     })
@@ -610,9 +661,9 @@ private fun AllEventsTab(
         ) {
             items((-SportsRepository.DAYS_BACK..SportsRepository.DAYS_AHEAD).toList(), key = { it }) { offset ->
                 val label = when (offset) {
-                    -1 -> "Yesterday"
-                    0 -> "Today"
-                    1 -> "Tomorrow"
+                    -1 -> stringResource(Res.string.livetv_sports_yesterday)
+                    0 -> stringResource(Res.string.livetv_sports_today)
+                    1 -> stringResource(Res.string.livetv_sports_tomorrow)
                     else -> SportsDates.shortDayLabel(repo.dayStart(offset) + 12 * 3_600_000L)
                 }
                 Chip(label, selected = day == offset, onClick = { day = offset })
@@ -625,6 +676,7 @@ private fun AllEventsTab(
         }
         val empty = all.isEmpty()
         val pickedLeague = pick?.let { id -> sportLeagues.firstOrNull { it.id == id } }
+        val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
@@ -633,16 +685,19 @@ private fun AllEventsTab(
         ) {
             if (pickedLeague != null) {
                 // ---- one league picked: its games (or its next match day), with its table
-                val dayName = if (day == 0) "today" else if (day == 1) "tomorrow" else if (day == -1) "yesterday" else "on " + SportsDates.dayLabel(dayStart + 12 * 3_600_000L)
                 if (ready != null && page.nextDay != null) {
                     item(key = "next-day") {
+                        val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
                         NextMatchDayNote(
-                            "No ${pickedLeague.name} games $dayName",
-                            "Showing the next match day: " + SportsDates.dayLabel(repo.dayStart(page.nextDay) + 12 * 3_600_000L),
+                            stringResource(Res.string.livetv_sports_no_league_games_day, pickedLeague.name, dayName),
+                            stringResource(Res.string.livetv_sports_next_match_day, SportsDates.dayLabel(repo.dayStart(page.nextDay) + 12 * 3_600_000L)),
                         )
                     }
                 } else if (ready != null && page.noneAhead) {
-                    item(key = "none-ahead") { NextMatchDayNote("No ${pickedLeague.name} games $dayName or in the week ahead", null) }
+                    item(key = "none-ahead") {
+                        val dayName = if (day == 0) stringResource(Res.string.livetv_sports_day_today) else if (day == 1) stringResource(Res.string.livetv_sports_day_tomorrow) else if (day == -1) stringResource(Res.string.livetv_sports_day_yesterday) else stringResource(Res.string.livetv_sports_day_on, SportsDates.dayLabel(dayStart + 12 * 3_600_000L))
+                        NextMatchDayNote(stringResource(Res.string.livetv_sports_no_league_games_ahead, pickedLeague.name, dayName), null)
+                    }
                 }
                 item(key = "table") { LeagueTablePreview(pickedLeague, follows, settings.hideScores) { actions.onOpenLeague(pickedLeague) } }
                 if (all.isNotEmpty()) {
@@ -650,10 +705,10 @@ private fun AllEventsTab(
                         Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.padding(top = NuvioTokens.Space.s4)) {
                             val shownDay = page.nextDay ?: day
                             Text(
-                                when (shownDay) { 0 -> "Today"; 1 -> "Tomorrow"; -1 -> "Yesterday"; else -> SportsDates.dayLabel(repo.dayStart(shownDay) + 12 * 3_600_000L) },
+                                when (shownDay) { 0 -> stringResource(Res.string.livetv_sports_today); 1 -> stringResource(Res.string.livetv_sports_tomorrow); -1 -> stringResource(Res.string.livetv_sports_yesterday); else -> SportsDates.dayLabel(repo.dayStart(shownDay) + 12 * 3_600_000L) },
                                 style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f),
                             )
-                            Text("${all.size} game${if (all.size == 1) "" else "s"}", style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
+                            Text(pluralStringResource(Res.plurals.livetv_sports_game_count, all.size, all.size), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
                         }
                     }
                 }
@@ -664,7 +719,7 @@ private fun AllEventsTab(
                     ) { SportsAutoplay.selectGame(ev, actions) }
                 }
                 if (ready == null || loading && all.isEmpty() && page.nextDay == null && !page.noneAhead) {
-                    item { Text("Getting the games…", style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(vertical = NuvioTokens.Space.s24)) }
+                    item { Text(stringResource(Res.string.livetv_sports_getting_games), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(vertical = NuvioTokens.Space.s24)) }
                 }
             } else {
                 // ---- the big card and live on your channels
@@ -686,7 +741,7 @@ private fun AllEventsTab(
                     item {
                         Text(
                             when {
-                                ready == null || loading -> "Getting today's games…"
+                                ready == null || loading -> stringResource(Res.string.livetv_sports_getting_today)
                                 else -> stringResource(Res.string.livetv_sports_nothing_today)
                             },
                             style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(vertical = NuvioTokens.Space.s24),
@@ -698,7 +753,7 @@ private fun AllEventsTab(
                     Column(modifier = Modifier.fillMaxWidth().clip(tokens.shapes.card).background(tokens.colors.surface.copy(alpha = 0.6f))) {
                         LeagueGroupHeader(
                             league = g.league,
-                            name = g.league?.name ?: g.games.first().let { SportsCatalog.league(it.leagueId)?.name } ?: "More sports",
+                            name = g.league?.name ?: g.games.first().let { SportsCatalog.league(it.leagueId)?.name } ?: stringResource(Res.string.livetv_sports_more_sports),
                             live = g.games.count { it.state == GameState.LIVE && it.hasTime },
                             onChannels = if (matches.isEmpty()) null else g.games.count { it.state != GameState.POST && matches[it.id]?.isNotEmpty() == true },
                             total = g.games.size,
@@ -725,7 +780,7 @@ private fun AllEventsTab(
                 }
                 if (groups.isNotEmpty() && matches.isNotEmpty()) {
                     item(key = "legend") {
-                        Text("Blue number: games on your channels · grey: all games that day", style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s4))
+                        Text(stringResource(Res.string.livetv_sports_channels_legend), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s4))
                     }
                 }
             }
@@ -750,14 +805,14 @@ private fun LeaguesHeading(
     val hidden = remember(settings, follows) { repo.hiddenLeagueCount(settings, follows) }
     Row(verticalAlignment = Alignment.CenterVertically, modifier = Modifier.fillMaxWidth().padding(top = NuvioTokens.Space.s4)) {
         Column(modifier = Modifier.weight(1f)) {
-            Text("Leagues", style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold)
+            Text(stringResource(Res.string.livetv_sports_leagues), style = MaterialTheme.typography.titleSmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold)
             Text(
-                "Showing $count league${if (count == 1) "" else "s"}" + if (hidden > 0) " · $hidden hidden" else "",
+                pluralStringResource(Res.plurals.livetv_sports_showing_leagues, count, count) + if (hidden > 0) " · " + stringResource(Res.string.livetv_sports_hidden_count, hidden) else "",
                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1,
             )
         }
-        LinkButton("Edit League List", onChoose)
-        if (showToggle) LinkButton(if (allOpen) "Close all" else "Open all") { onToggleAll(!allOpen) }
+        LinkButton(stringResource(Res.string.livetv_sports_edit_league_list), onChoose)
+        if (showToggle) LinkButton(stringResource(if (allOpen) Res.string.livetv_sports_close_all else Res.string.livetv_sports_open_all)) { onToggleAll(!allOpen) }
     }
 }
 

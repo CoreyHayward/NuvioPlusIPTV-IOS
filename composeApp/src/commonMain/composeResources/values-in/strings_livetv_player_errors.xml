@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Ponsel ini tidak dapat memutar gambar atau suara saluran ini</string>
     <string name="livetv_error_drm">Saluran ini dilindungi dan tidak dapat dibuka</string>
     <string name="livetv_error_not_playing">Saluran ini sedang tidak tayang</string>
+    <string name="livetv_playback_zone_unknown">\"%1$s\" tidak menyebutkan zona waktunya, jadi tayangan ulang bisa mulai di waktu yang salah. Pilih di bawah Zona waktu tonton ulang di menu playlist di pengaturan Live TV</string>
 </resources>

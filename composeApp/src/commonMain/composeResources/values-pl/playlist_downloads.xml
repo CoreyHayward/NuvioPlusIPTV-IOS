@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Ten tytuł jest chroniony kontrolą rodzicielską.</string>
     <string name="playlist_download_reconnect">Nie można otworzyć zapisanego pliku. Podłącz ponownie %1$s i spróbuj jeszcze raz.</string>
     <string name="downloads_playlist_already_saved">Ten tytuł jest już w pobranych.</string>
+    <string name="playlist_download_folder_unavailable">Folder pobierania niedostępny. Podłącz dysk ponownie i przyznaj dostęp do tego samego folderu.</string>
+    <string name="playlist_download_name_conflict">Plik o tej nazwie już istnieje w folderze pobierania.</string>
+    <string name="playlist_download_no_video">Ten wpis listy nie zwrócił pliku wideo do pobrania.</string>
+    <string name="playlist_download_could_not_start">Android nie mógł rozpocząć pobierania. Otwórz aplikację i spróbuj ponownie.</string>
 </resources>

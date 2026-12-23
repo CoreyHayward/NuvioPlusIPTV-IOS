@@ -28,6 +28,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import com.nuvio.app.features.autosync.AutoSyncMpvCoordinator
 import com.nuvio.app.features.autosync.AutoSyncMpvEngineController
+import com.nuvio.app.features.audiosync.AudioSyncNativeRegistry
 import com.nuvio.app.features.audiosync.createIosAudioSyncFallback
 import com.nuvio.app.features.autosync.IosAutoSyncMpvPlatform
 import com.nuvio.app.features.settings.currentIosPlaybackRoute
@@ -63,6 +64,7 @@ actual fun PlatformPlayerSurface(
     modifier: Modifier,
     playWhenReady: Boolean,
     initialPositionMs: Long?,
+    initialProgressFraction: Float?,
     initialPositionRequestKey: String?,
     resizeMode: PlayerResizeMode,
     playbackEngine: AndroidPlaybackEngine?,
@@ -158,6 +160,18 @@ actual fun PlatformPlayerSurface(
 
             override fun setPlaybackSpeed(speed: Float) {
                 bridge.setPlaybackSpeed(speed)
+            }
+
+            override fun setOutputVolumeMultiplier(multiplier: Float) {
+                bridge.setOutputVolumeMultiplier(multiplier.coerceIn(0f, 2f))
+            }
+
+            override fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String) {
+                bridge.configureMusicAudioEffects(skipSilence, equalizerPreset)
+            }
+
+            override fun setMusicFadeVolume(multiplier: Float) {
+                bridge.setMusicFadeVolume(multiplier.coerceIn(0f, 1f))
             }
 
             override fun setMuted(muted: Boolean) {
@@ -351,6 +365,7 @@ actual fun PlatformPlayerSurface(
                     getSubtitleHeaders = subtitleHeaders,
                 )
             },
+            canUseAudioFallback = { AudioSyncNativeRegistry.bridge != null },
         )
     }
     DisposableEffect(autoSyncCoordinator) {

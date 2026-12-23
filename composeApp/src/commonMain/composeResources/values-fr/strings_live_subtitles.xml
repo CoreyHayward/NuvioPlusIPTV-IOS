@@ -8,4 +8,5 @@
     <string name="livetv_subtitle_player_default">Par défaut du lecteur</string>
     <string name="livetv_captions_by_default">Activer les sous-titres automatiquement</string>
     <string name="livetv_captions_by_default_description">Activer les sous-titres quand la chaîne en propose</string>
+    <string name="livetv_subtitle_percent">%1$d %</string>
 </resources>

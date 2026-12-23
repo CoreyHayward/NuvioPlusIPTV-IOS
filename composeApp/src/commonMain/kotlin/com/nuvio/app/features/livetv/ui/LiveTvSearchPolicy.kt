@@ -38,5 +38,19 @@ internal fun liveTvSearchSources(settings: LiveTvSettings, origin: LiveTvSearchO
             LiveTvSearchSource.CATALOG -> true
         }
     }.toSet().ifEmpty { setOf(LiveTvSearchSource.CATALOG) }
-    return parseLiveTvSearchOrder(settings.searchOrder).filter { it in enabled }
+    val order = parseLiveTvSearchOrder(settings.searchOrder)
+    val first = when (origin) {
+        LiveTvSearchOrigin.GUIDE -> settings.searchStartGuide
+        LiveTvSearchOrigin.ON_DEMAND -> settings.searchStartOnDemand
+        LiveTvSearchOrigin.GLOBAL -> ""
+    }
+    val available = order.filter {
+        when (it) {
+            LiveTvSearchSource.LIVE -> settings.showInSidebar
+            LiveTvSearchSource.ON_DEMAND -> settings.onDemandEnabled
+            LiveTvSearchSource.CATALOG -> true
+        }
+    }
+    if (first == "everything") return available
+    return available.firstOrNull { it.wire == first }?.let { listOf(it) } ?: order.filter { it in enabled }
 }

@@ -69,6 +69,7 @@ private val genericGuideTitles = setOf(
     "no programme information", "no program available", "no programme available",
     "program information unavailable", "programme information unavailable", "no listings",
     "schedule unavailable", "schedule not available", "no schedule", "no event", "no event scheduled",
+    "no scheduled event", "no scheduled events", "no events scheduled", "check back later",
     "no event streaming", "event not available", "channel off air", "off air", "tba", "to be announced",
 )
 private val notTitleChar = Regex("""[^\p{L}\p{N}]+""")

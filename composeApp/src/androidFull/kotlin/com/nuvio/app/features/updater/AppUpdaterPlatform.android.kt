@@ -1,6 +1,9 @@
 package com.nuvio.app.features.updater
 
 actual object AppUpdaterPlatform {
+    internal actual val installedCode: Int
+        get() = AndroidAppUpdaterPlatform.installedCode()
+
     actual val isSupported: Boolean = true
     actual val isDebugBuild: Boolean
         get() = AndroidAppUpdaterPlatform.isDebugBuild()

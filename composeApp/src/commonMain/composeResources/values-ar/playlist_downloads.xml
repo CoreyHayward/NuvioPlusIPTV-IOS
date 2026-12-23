@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">هذا العنوان محمي بالرقابة الأبوية.</string>
     <string name="playlist_download_reconnect">تعذّر فتح الملف المحفوظ. أعد توصيل %1$s وحاول مرة أخرى.</string>
     <string name="downloads_playlist_already_saved">هذا العنوان موجود بالفعل في التنزيلات.</string>
+    <string name="playlist_download_folder_unavailable">مجلد التنزيل غير متاح. أعد توصيل القرص وامنح الوصول إلى المجلد نفسه.</string>
+    <string name="playlist_download_name_conflict">يوجد ملف بهذا الاسم بالفعل في مجلد التنزيل.</string>
+    <string name="playlist_download_no_video">لم يُرجع عنصر قائمة التشغيل هذا ملف فيديو قابلًا للتنزيل.</string>
+    <string name="playlist_download_could_not_start">تعذّر على Android بدء التنزيل. افتح التطبيق وحاول مجددًا.</string>
 </resources>
