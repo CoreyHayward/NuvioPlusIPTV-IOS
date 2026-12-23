@@ -128,7 +128,7 @@ internal object SportsRepository {
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    private class LeagueData(val events: List<SportsEvent>, val fetchedAt: Long, val error: String?)
+    private class LeagueData(val events: List<SportsEvent>, val fetchedAt: Long, val error: String?, val retryAfter: Long = 0L)
 
     private val leagueData = MutableStateFlow<Map<String, LeagueData>>(emptyMap())
     /** ESPN games from the day after tomorrow to a week ahead (updated a few times a day). */
@@ -950,6 +950,7 @@ internal object SportsRepository {
         val due = allEspnLeagues().filter { l ->
             if (onlyRequested && l.id !in requested) return@filter false
             val d = data[l.id]
+            if (!force && d != null && now < d.retryAfter) return@filter false
             val age = now - (d?.fetchedAt ?: 0L)
             val live = d?.events?.any { it.state == GameState.LIVE || (it.state == GameState.PRE && it.startMs in (now - 15 * MINUTE)..(now + 10 * MINUTE)) } == true
             // A game within a few hours of now: kept as fresh as the hub's own leagues while you're looking.
@@ -992,15 +993,28 @@ internal object SportsRepository {
             suspend fun count(i: Int) { failLock.lock(); try { counts[i]++ } finally { failLock.unlock() } }
             coroutineScopeFetch(due) { l ->
                 gate.withPermit {
-                    val nearNow = data[l.id]?.events?.any { it.startMs in (now - 6 * HOUR)..(now + 6 * HOUR) } == true
-                    val useDirect = l.id in requested || isMine(l, f) || l.id in playingLeagues ||
-                        (viewing && (SportsCatalog.shown(l, s) || nearNow))
+                    val known = data[l.id]
+                    val nearNow = known?.events?.any { it.startMs in (now - 6 * HOUR)..(now + 6 * HOUR) } == true
+                    val priority = l.id in requested || isMine(l, f) || l.id in playingLeagues
+                    val shown = SportsCatalog.shown(l, s)
+                    val useDirect = priority || (viewing && (shown || nearNow))
+                    // Quiet, already-loaded leagues may reuse a fresh compact snapshot rather than
+                    // three serial scoreboard requests. Keep live, followed and manual refreshes direct.
+                    val quietCompact = sportsMayReuseQuietCompact(
+                        force, viewing, shown, known != null && known.error == null,
+                        nearNow || known?.events?.any { it.state == GameState.LIVE } == true, priority,
+                    )
                     // Leagues nobody is looking at: nuvio-data's ready-made file when it's fresh
                     // (already read, and only downloaded when it changed); otherwise as before.
                     // ESPN turning this phone away (e.g. behind some VPNs): the shared copy for every league.
                     val espnRefused = feeds.espnRefused(now)
-                    val compact = if (useDirect && !espnRefused) null else runCatching {
-                        fromCompact(l, "d", days, now, leagueData.value[l.id] != null) { i -> if (i == 1) 20 * MINUTE else 90 * MINUTE }
+                    val compact = if (useDirect && !espnRefused && !quietCompact) null else runCatching {
+                        fromCompact(l, "d", days, now, leagueData.value[l.id] != null) { i ->
+                            // All three days need to be fresh for quiet visible leagues (midnight
+                            // can turn tomorrow/yesterday's fixture into a live game).
+                            if (quietCompact && !espnRefused) 5 * MINUTE
+                            else if (i == 1) 20 * MINUTE else 90 * MINUTE
+                        }
                     }.getOrNull()
                     if (compact != null) {
                         val at = LiveTvClock.nowMs()
@@ -1042,11 +1056,14 @@ internal object SportsRepository {
                         // With Score Delay on, alerts come from the delayed scores instead (see watchDelayedScores).
                         if (before != null && scoreDelayMs.value <= 0) noticeScoring(l, before, parsed)
                     }.onFailure { e ->
+                        if (e is kotlin.coroutines.cancellation.CancellationException) throw e
+                        val at = LiveTvClock.nowMs()
+                        val reason = describe(e)
                         failLock.lock()
-                        try { failed += l.name; reasons += describe(e) } finally { failLock.unlock() }
+                        try { failed += l.name; reasons += reason } finally { failLock.unlock() }
                         leagueData.update { m ->
                             val old = m[l.id]
-                            m + (l.id to LeagueData(old?.events.orEmpty(), old?.fetchedAt ?: (LiveTvClock.nowMs() - 4 * MINUTE), e.message))
+                            m + (l.id to LeagueData(old?.events.orEmpty(), old?.fetchedAt ?: (at - 4 * MINUTE), reason, at + sportsScoreRetryDelayMs(reason)))
                         }
                     }
                 }
@@ -1061,7 +1078,13 @@ internal object SportsRepository {
                 firstScoresReported = true
                 LiveTvLoadReport.add("Sports scores: ${due.size} leagues checked in ${LiveTvLoadReport.seconds(took)} s (${counts[0]} unchanged, ${counts[1] + counts[2]} read, ${counts[1]} of them ready-made, ${failed.size} failed)")
             }
-            _problem.value = if (failed.size >= due.size && due.isNotEmpty()) getString(Res.string.iptv_sports_scores_unreachable, why) else null
+            val relevantIds = activeLeagues(s, f).mapTo(HashSet()) { it.id } + requested + playingLeagues
+            val finishedAt = LiveTvClock.nowMs()
+            val hasRecentSuccessfulScores = leagueData.value.any { (id, score) ->
+                id in relevantIds && score.error == null && finishedAt - score.fetchedAt <= 45 * MINUTE
+            }
+            _problem.value = if (sportsScoresUnavailable(due.size, failed.size, hasRecentSuccessfulScores))
+                getString(Res.string.iptv_sports_scores_unreachable, why) else null
             _updatedAt.value = LiveTvClock.nowMs()
             saveCompactSeen()
             rebuildLiveScores()

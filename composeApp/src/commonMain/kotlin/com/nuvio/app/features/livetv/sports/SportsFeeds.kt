@@ -201,6 +201,7 @@ internal class SportsFeeds {
     private val compactLock = Mutex()
     @Volatile private var compactIndexKept: CompactIndex? = null
     @Volatile private var compactIndexAt = 0L
+    private var compactIndexAttemptAt: Long? = null // guarded by compactLock
 
     /**
      * The index, asked again at most every [maxAgeMs] (one small request for every league in a
@@ -213,7 +214,14 @@ internal class SportsFeeds {
         return compactLock.withLock {
             val again = compactIndexKept
             if (again != null && now - compactIndexAt < maxAgeMs) return@withLock again
-            val fresh = runCatching { parseCompactIndex(get(DATA_URL + "espn/compact/index.json")) }.getOrNull()
+            // On failure, queued leagues must not each repeat the same index request.
+            val attemptAt = LiveTvClock.nowMs()
+            if (compactIndexAttemptAt?.let { attemptAt - it < 60_000L } == true)
+                return@withLock again?.takeIf { now - compactIndexAt < 20 * 60_000L }
+            val fresh = runCatching { parseCompactIndex(get(DATA_URL + "espn/compact/index.json")) }
+                .onFailure { if (it is kotlin.coroutines.cancellation.CancellationException) throw it }
+                .getOrNull()
+            compactIndexAttemptAt = LiveTvClock.nowMs()
             if (fresh != null) {
                 compactIndexKept = fresh
                 compactIndexAt = now

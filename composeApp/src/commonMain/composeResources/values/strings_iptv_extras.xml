@@ -75,7 +75,7 @@
 </plurals>
 <string name="iptv_sports_guess_reason">Guess: %1$s</string>
 <string name="iptv_search_tag_playing">PLAYING</string>
-<string name="iptv_sports_scores_unreachable">Couldn\'t reach the scores service (%1$s). Showing what was saved.</string>
+<string name="iptv_sports_scores_unreachable">Could not reach the scores service (%1$s). Showing what was saved.</string>
 <string name="iptv_sports_no_answer">no answer</string>
 <string name="iptv_sports_shared_copy_not_yet">the shared copy didn\'t have it yet</string>
 <string name="iptv_sports_shared_copy_out_of_date">the shared copy is out of date</string>
