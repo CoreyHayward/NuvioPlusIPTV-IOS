@@ -17,6 +17,36 @@ on:
         required: true
         type: boolean
         default: false
+      tested_build_run_id:
+        description: Optional successful Build IPA Artifact run ID for reusing its Release IPA
+        required: false
+        type: string
+        default: ''
+      tested_artifact_id:
+        description: Artifact ID from the selected successful Release build run
+        required: false
+        type: string
+        default: ''
+      tested_artifact_name:
+        description: Exact artifact name from the selected successful Release build run
+        required: false
+        type: string
+        default: ''
+      tested_source_sha:
+        description: Exact source commit built by the selected Release run
+        required: false
+        type: string
+        default: ''
+      tested_app_version:
+        description: Marketing version recorded by the selected Release build
+        required: false
+        type: string
+        default: ''
+      tested_build_number:
+        description: Build number recorded by the selected Release build
+        required: false
+        type: string
+        default: ''
 
 permissions:
   contents: read
@@ -28,11 +58,64 @@ concurrency:
 jobs:
   gate:
     runs-on: ubuntu-latest
+    outputs:
+      reuse_existing_artifact: ${{ steps.release_mode.outputs.reuse_existing_artifact }}
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
           persist-credentials: false
+
+      - name: Select existing-artifact reuse or the original build path
+        id: release_mode
+        shell: bash
+        env:
+          TESTED_BUILD_RUN_ID: ${{ inputs.tested_build_run_id }}
+          TESTED_ARTIFACT_ID: ${{ inputs.tested_artifact_id }}
+          TESTED_ARTIFACT_NAME: ${{ inputs.tested_artifact_name }}
+          TESTED_SOURCE_SHA: ${{ inputs.tested_source_sha }}
+          TESTED_APP_VERSION: ${{ inputs.tested_app_version }}
+          TESTED_BUILD_NUMBER: ${{ inputs.tested_build_number }}
+          PRERELEASE: ${{ inputs.prerelease }}
+        run: |
+          set -euo pipefail
+          values=(
+            "$TESTED_BUILD_RUN_ID"
+            "$TESTED_ARTIFACT_ID"
+            "$TESTED_ARTIFACT_NAME"
+            "$TESTED_SOURCE_SHA"
+            "$TESTED_APP_VERSION"
+            "$TESTED_BUILD_NUMBER"
+          )
+          supplied=0
+          for value in "${values[@]}"; do
+            if [[ -n "$value" ]]; then
+              supplied=$((supplied + 1))
+            fi
+          done
+          if [[ "$supplied" == "0" ]]; then
+            echo "reuse_existing_artifact=false" >> "$GITHUB_OUTPUT"
+            exit 0
+          fi
+          if [[ "$supplied" != "${#values[@]}" ]]; then
+            echo "::error::All six tested-artifact inputs are required together."
+            exit 1
+          fi
+          [[ "$TESTED_BUILD_RUN_ID" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Invalid build run ID."; exit 1; }
+          [[ "$TESTED_ARTIFACT_ID" =~ ^[1-9][0-9]*$ ]] || { echo "::error::Invalid artifact ID."; exit 1; }
+          [[ "$TESTED_SOURCE_SHA" =~ ^[0-9a-f]{40}$ ]] || { echo "::error::Source SHA must be a full lowercase commit SHA."; exit 1; }
+          [[ "$TESTED_APP_VERSION" =~ ^[A-Za-z0-9._-]+$ ]] || { echo "::error::Invalid app version."; exit 1; }
+          [[ "$TESTED_BUILD_NUMBER" =~ ^[0-9]+$ ]] || { echo "::error::Build number must be numeric."; exit 1; }
+          expected_name="NuvioPlusIptv-${TESTED_APP_VERSION}-b${TESTED_BUILD_NUMBER}-release-ios-arm64-unsigned"
+          if [[ "$TESTED_ARTIFACT_NAME" != "$expected_name" ]]; then
+            echo "::error::Artifact name does not match the requested version and build."
+            exit 1
+          fi
+          if [[ "$PRERELEASE" != "true" ]]; then
+            echo "::error::Reusing a tested beta IPA requires prerelease=true."
+            exit 1
+          fi
+          echo "reuse_existing_artifact=true" >> "$GITHUB_OUTPUT"
 
       - name: Require main, user-confirmed license approval, and recorded out-of-scope dispositions
         shell: bash
@@ -91,6 +174,7 @@ jobs:
 
   build:
     needs: gate
+    if: needs.gate.outputs.reuse_existing_artifact != 'true'
     uses: ./.github/workflows/ios-build-ipa.yml
     with:
       ref: ${{ github.sha }}
@@ -108,23 +192,108 @@ jobs:
 
   publish:
     needs: [gate, build]
+    if: >-
+      always() &&
+      needs.gate.result == 'success' &&
+      (
+        (needs.gate.outputs.reuse_existing_artifact == 'true' && needs.build.result == 'skipped') ||
+        (needs.gate.outputs.reuse_existing_artifact != 'true' && needs.build.result == 'success')
+      )
     runs-on: ubuntu-latest
     timeout-minutes: 15
     environment: ios-release
     outputs:
       release_tag: ${{ steps.create_release.outputs.release_tag }}
     permissions:
+      actions: read
       contents: write
     steps:
       - uses: actions/checkout@v4
         with:
           ref: ${{ github.sha }}
+          fetch-depth: 0
           persist-credentials: false
 
       - uses: actions/download-artifact@v4
+        if: needs.gate.outputs.reuse_existing_artifact != 'true'
         with:
           name: ios-release-ipa-${{ github.run_number }}
           path: release-assets
+
+      - name: Verify tested build provenance and artifact metadata
+        id: tested_artifact
+        if: needs.gate.outputs.reuse_existing_artifact == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_BUILD_RUN_ID: ${{ inputs.tested_build_run_id }}
+          TESTED_ARTIFACT_ID: ${{ inputs.tested_artifact_id }}
+          TESTED_ARTIFACT_NAME: ${{ inputs.tested_artifact_name }}
+          TESTED_SOURCE_SHA: ${{ inputs.tested_source_sha }}
+          TESTED_APP_VERSION: ${{ inputs.tested_app_version }}
+          TESTED_BUILD_NUMBER: ${{ inputs.tested_build_number }}
+        run: |
+          set -euo pipefail
+          if ! git merge-base --is-ancestor "$TESTED_SOURCE_SHA" "$GITHUB_SHA"; then
+            echo "::error::The tested source SHA is not an ancestor of the main commit being released."
+            exit 1
+          fi
+          workflow_id=$(gh api "repos/$GITHUB_REPOSITORY/actions/workflows/build-ios-ipa.yml" --jq '.id')
+          gh api "repos/$GITHUB_REPOSITORY/actions/runs/$TESTED_BUILD_RUN_ID" > "$RUNNER_TEMP/tested-build-run.json"
+          gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/$TESTED_ARTIFACT_ID" > "$RUNNER_TEMP/tested-build-artifact.json"
+          git show "$TESTED_SOURCE_SHA:iosApp/Configuration/Version.xcconfig" > "$RUNNER_TEMP/tested-Version.xcconfig"
+          python3 scripts/validate_ios_release_artifact.py version-config \
+            --path "$RUNNER_TEMP/tested-Version.xcconfig" \
+            --app-version "$TESTED_APP_VERSION" \
+            --build-number "$TESTED_BUILD_NUMBER"
+          python3 scripts/validate_ios_release_artifact.py provenance \
+            --run-json "$RUNNER_TEMP/tested-build-run.json" \
+            --artifact-json "$RUNNER_TEMP/tested-build-artifact.json" \
+            --workflow-id "$workflow_id" \
+            --repository "$GITHUB_REPOSITORY" \
+            --run-id "$TESTED_BUILD_RUN_ID" \
+            --artifact-id "$TESTED_ARTIFACT_ID" \
+            --artifact-name "$TESTED_ARTIFACT_NAME" \
+            --source-sha "$TESTED_SOURCE_SHA" \
+            --app-version "$TESTED_APP_VERSION" \
+            --build-number "$TESTED_BUILD_NUMBER" >> "$GITHUB_OUTPUT"
+
+      - name: Download and validate the exact tested IPA artifact
+        if: needs.gate.outputs.reuse_existing_artifact == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TESTED_ARTIFACT_ID: ${{ inputs.tested_artifact_id }}
+          TESTED_ARTIFACT_NAME: ${{ inputs.tested_artifact_name }}
+          TESTED_APP_VERSION: ${{ inputs.tested_app_version }}
+          TESTED_BUILD_NUMBER: ${{ inputs.tested_build_number }}
+          ARTIFACT_DIGEST: ${{ steps.tested_artifact.outputs.artifact_digest }}
+          ARTIFACT_SIZE: ${{ steps.tested_artifact.outputs.artifact_size }}
+        run: |
+          set -euo pipefail
+          api_url="https://api.github.com/repos/$GITHUB_REPOSITORY/actions/artifacts/$TESTED_ARTIFACT_ID/zip"
+          response=$(curl -sS --max-time 60 \
+            -H "Accept: application/vnd.github+json" \
+            -H "Authorization: Bearer $GH_TOKEN" \
+            -o /dev/null \
+            -w '%{http_code}\n%{redirect_url}' \
+            "$api_url")
+          http_code=${response%%$'\n'*}
+          download_url=${response#*$'\n'}
+          if [[ "$http_code" != "302" || "$download_url" != https://* ]]; then
+            echo "::error::GitHub did not provide a secure artifact download redirect."
+            exit 1
+          fi
+          curl -fsSL --retry 2 --max-time 240 "$download_url" -o "$RUNNER_TEMP/tested-release-artifact.zip"
+          mkdir -p release-assets
+          python3 scripts/validate_ios_release_artifact.py archive \
+            --archive "$RUNNER_TEMP/tested-release-artifact.zip" \
+            --output release-assets/Nuvio-full-unsigned-arm64.ipa \
+            --expected-digest "$ARTIFACT_DIGEST" \
+            --expected-size "$ARTIFACT_SIZE" \
+            --artifact-name "$TESTED_ARTIFACT_NAME" \
+            --app-version "$TESTED_APP_VERSION" \
+            --build-number "$TESTED_BUILD_NUMBER"
 
       - name: Validate release IPA
         shell: bash
@@ -143,14 +312,41 @@ jobs:
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
-          APP_VERSION: ${{ needs.build.outputs.app_version }}
-          BUILD_VERSION: ${{ needs.build.outputs.build_version }}
-          SOURCE_SHA: ${{ github.sha }}
+          REUSE_EXISTING_ARTIFACT: ${{ needs.gate.outputs.reuse_existing_artifact }}
+          TESTED_APP_VERSION: ${{ inputs.tested_app_version }}
+          TESTED_BUILD_NUMBER: ${{ inputs.tested_build_number }}
+          TESTED_SOURCE_SHA: ${{ inputs.tested_source_sha }}
+          BUILT_APP_VERSION: ${{ needs.build.outputs.app_version }}
+          BUILT_BUILD_NUMBER: ${{ needs.build.outputs.build_version }}
+          MAIN_SHA: ${{ github.sha }}
           TYPED_NOTES: ${{ inputs.notes }}
           PRERELEASE: ${{ inputs.prerelease }}
         run: |
           set -euo pipefail
+          if [[ "$REUSE_EXISTING_ARTIFACT" == "true" ]]; then
+            APP_VERSION="$TESTED_APP_VERSION"
+            BUILD_VERSION="$TESTED_BUILD_NUMBER"
+            SOURCE_SHA="$TESTED_SOURCE_SHA"
+          else
+            APP_VERSION="$BUILT_APP_VERSION"
+            BUILD_VERSION="$BUILT_BUILD_NUMBER"
+            SOURCE_SHA="$MAIN_SHA"
+          fi
           release_tag="ios-v${APP_VERSION}-build${BUILD_VERSION}"
+          tag_check_error="$RUNNER_TEMP/release-tag-check-error.txt"
+          set +e
+          gh api "repos/$GITHUB_REPOSITORY/git/ref/tags/$release_tag" >/dev/null 2>"$tag_check_error"
+          tag_check_status=$?
+          set -e
+          if [[ "$tag_check_status" == "0" ]]; then
+            echo "::error::The release tag already exists; refusing to move or reuse it."
+            exit 1
+          fi
+          if ! grep -q 'HTTP 404' "$tag_check_error"; then
+            echo "::error::Could not confirm the release tag is absent."
+            cat "$tag_check_error"
+            exit 1
+          fi
           notes_file="$RUNNER_TEMP/ios-release-notes.md"
           if [ -n "$(printf '%s' "$TYPED_NOTES" | tr -d '[:space:]')" ]; then
             printf '%s\n' "$TYPED_NOTES" > "$notes_file"
@@ -158,7 +354,15 @@ jobs:
             cat > "$notes_file" <<EOF
           # Nuvio + IPTV iOS ${APP_VERSION}
 
-          Unsigned iOS IPA built from main commit ${SOURCE_SHA}.
+          Unsigned iOS IPA from source commit ${SOURCE_SHA}.
+
+          ## What's changed
+
+          - Smoother Live TV guide and EPG scrolling.
+          - Eligible direct HTTP(S) background downloads. Force-quitting cancels active downloads, and some sources remain foreground-only.
+          - App-scoped WireGuard and OpenVPN for Live TV and playback. This is not device-wide routing and does not cover background downloads.
+          - Upstream library and Simkl rewatch/status updates.
+          - NuTube and Music pages are disabled in this release.
 
           This IPA requires signing with a compatible Apple identity and provisioning profile before installation.
           EOF
