@@ -41,14 +41,14 @@ internal object DownloadRules {
         context.getSharedPreferences(FILE, Context.MODE_PRIVATE).edit().putBoolean("keep_going", on).apply()
     }
 
-    /** Music's song downloads (mobile-media) follow "Only on Wi-Fi" and stop while the app is away. */
+    /** Optional platform media download hooks; the iOS fork has no Android media download backend. */
     var onWifiChanged: (Boolean) -> Unit = {}
     var onHold: (Boolean) -> Unit = {}
     private var watching = false
 
     /**
-     * "Keep going with the app closed" off: NuTube and song downloads stop when the app leaves the screen and
-     * carry on when it comes back. Films and shows always keep going (Android runs them as their own job).
+     * Notify an installed platform media backend when the app leaves/returns to the screen.
+     * Films and shows always keep going (Android runs them as their own job).
      */
     fun watchApp(app: Context) {
         if (watching) return
@@ -57,11 +57,9 @@ internal object DownloadRules {
         androidx.lifecycle.ProcessLifecycleOwner.get().lifecycle.addObserver(object : androidx.lifecycle.DefaultLifecycleObserver {
             override fun onStop(owner: androidx.lifecycle.LifecycleOwner) {
                 if (_keepGoing.value) return
-                com.nuvio.app.features.livetv.media.NuTubeDownloads.hold(app)
                 onHold(true)
             }
             override fun onStart(owner: androidx.lifecycle.LifecycleOwner) {
-                com.nuvio.app.features.livetv.media.NuTubeDownloads.release(app)
                 onHold(false)
             }
         })
