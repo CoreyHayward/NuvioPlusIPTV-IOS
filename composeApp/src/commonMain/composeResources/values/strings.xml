@@ -3137,6 +3137,8 @@
     <string name="livetv_sports_score_delay_minutes">%1$d minutes</string>
     <string name="livetv_sports_only_my_channels">Only games on my channels</string>
     <string name="livetv_sports_only_my_channels_description">Leave out games none of your channels show (your teams' games always show)</string>
+    <string name="livetv_sports_include_hidden_groups">Include hidden groups</string>
+    <string name="livetv_sports_include_hidden_groups_description">Channels in groups hidden from Live TV also count for games. Hidden channels and playlists remain excluded</string>
     <string name="livetv_sports_region">Region</string>
     <string name="livetv_sports_channels_from">Channels from</string>
     <string name="livetv_sports_remind_my_teams">Remind me about my teams</string>
