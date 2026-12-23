@@ -124,7 +124,7 @@ class ProvenanceTests(unittest.TestCase):
             },
         }
 
-    def validate(self, run: dict | None = None, artifact: dict | None = None) -> tuple[str, int]:
+    def validate(self, run: dict | None = None, artifact: dict | None = None, checkout_log: str | None = None) -> tuple[str, int]:
         return validator.validate_provenance(
             run or self.run,
             artifact or self.artifact,
@@ -137,12 +137,25 @@ class ProvenanceTests(unittest.TestCase):
             app_version=APP_VERSION,
             build_number=BUILD_NUMBER,
             now=self.now,
+            checkout_log=checkout_log,
         )
 
     def test_accepts_exact_successful_release_run_and_unexpired_artifact(self) -> None:
         digest, size = self.validate()
         self.assertEqual(digest, self.artifact["digest"])
         self.assertEqual(size, 1234)
+
+    def test_branch_release_requires_verified_checkout_sha(self) -> None:
+        branch = "fix/ios-livetv-sports-refresh"
+        run = dict(self.run, head_branch=branch, name=f"Build unsigned iOS IPA from {branch} (Release)")
+        log = "2026-12-23T17:35:06.5242650Z [command]/opt/homebrew/bin/git log -1 --format=%H\n"
+        log += f"2026-12-23T17:35:06.5323970Z {SOURCE_SHA}\n"
+        self.assertEqual(self.validate(run=run, checkout_log=log)[1], 1234)
+        for bad in (None, log.replace(SOURCE_SHA, "a" * 40), log + log):
+            with self.assertRaises(validator.ValidationError):
+                self.validate(run=run, checkout_log=bad)
+        with self.assertRaises(validator.ValidationError):
+            self.validate(run=dict(run, name=f"Build unsigned iOS IPA from {branch} (Debug)"), checkout_log=log)
 
     def test_rejects_non_release_or_failed_run(self) -> None:
         run = dict(self.run, name=f"Build unsigned iOS IPA from {SOURCE_SHA} (Debug)")

@@ -95,6 +95,7 @@ def validate_provenance(
     app_version: str,
     build_number: str,
     now: datetime | None = None,
+    checkout_log: str | None = None,
 ) -> tuple[str, int]:
     """Validate GitHub run and artifact API metadata, returning digest and size."""
     _require(re.fullmatch(r"[0-9a-f]{40}", source_sha) is not None, "Source SHA must be a full lowercase commit SHA.")
@@ -108,7 +109,22 @@ def validate_provenance(
     _require(run.get("event") == "workflow_dispatch", "Trusted build run was not manually dispatched.")
     _require(run.get("status") == "completed" and run.get("conclusion") == "success", "Trusted build run did not complete successfully.")
     _require(run.get("head_sha") == source_sha, "Trusted build run source SHA does not match.")
-    _require(run.get("name") == f"Build unsigned iOS IPA from {source_sha} (Release)", "Trusted build run was not configured for Release.")
+    if run.get("name") != f"Build unsigned iOS IPA from {source_sha} (Release)":
+        # A branch can move between dispatch and checkout. Require the actual
+        # actions/checkout revision from the successful build job's logs.
+        branch = run.get("head_branch")
+        _require(isinstance(branch, str) and bool(branch) and
+                 run.get("name") == f"Build unsigned iOS IPA from {branch} (Release)",
+                 "Trusted build run was not configured for Release.")
+        _require(isinstance(checkout_log, str), "Branch build requires checkout log evidence.")
+        lines = checkout_log.splitlines()
+        matches = [
+            i for i, line in enumerate(lines)
+            if re.fullmatch(r"\S+Z \[command\]\S*/git log -1 --format=%H", line)
+        ]
+        _require(len(matches) == 1 and matches[0] + 1 < len(lines) and
+                 re.fullmatch(r"\S+Z " + re.escape(source_sha), lines[matches[0] + 1]) is not None,
+                 "Branch build checkout revision does not match the tested source SHA.")
     _require(run.get("repository", {}).get("full_name", "").lower() == repository.lower(), "Build run belongs to another repository.")
     _require(run.get("head_repository", {}).get("full_name", "").lower() == repository.lower(), "Build source belongs to another repository.")
 
@@ -436,6 +452,7 @@ def main() -> int:
     provenance.add_argument("--source-sha", required=True)
     provenance.add_argument("--app-version", required=True)
     provenance.add_argument("--build-number", required=True)
+    provenance.add_argument("--checkout-log", type=Path)
 
     version = subparsers.add_parser("version-config")
     version.add_argument("--path", type=Path, required=True)
@@ -465,6 +482,7 @@ def main() -> int:
                 source_sha=args.source_sha,
                 app_version=args.app_version,
                 build_number=args.build_number,
+                checkout_log=args.checkout_log.read_text(encoding="utf-8", errors="replace") if args.checkout_log else None,
             )
             print(f"artifact_digest={digest}")
             print(f"artifact_size={size}")
