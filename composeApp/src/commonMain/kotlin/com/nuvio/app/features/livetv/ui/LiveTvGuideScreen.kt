@@ -17,6 +17,7 @@ import androidx.compose.material.icons.filled.Search
 import androidx.compose.ui.graphics.compositeOver
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.text.style.TextAlign
 import coil3.compose.AsyncImage
 import com.nuvio.app.core.ui.NuvioInputField
@@ -56,6 +57,9 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.key
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.produceState
@@ -64,6 +68,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
+import androidx.compose.runtime.structuralEqualityPolicy
 import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -242,6 +247,16 @@ fun LiveTvGuideScreen(
     val hScroll = rememberScrollState()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
+    val hourWidthPx = with(density) { HourWidth.toPx() }
+    val pxPerMs = hourWidthPx / HOUR_MS
+    var viewportWidthPx by remember { mutableStateOf(0) }
+    // Keep the scrollable content at its full width, but compose only a buffered time
+    // window. Reading the bucket in each row means pixel scrolls don't recompose the grid.
+    val timeWindow = remember(hScroll, gridStart, gridEnd, hourWidthPx) {
+        derivedStateOf(structuralEqualityPolicy()) {
+            guideTimeWindow(gridStart, gridEnd, hScroll.value, viewportWidthPx, hourWidthPx)
+        }
+    }
 
     // Coverage only needs a classification per channel. Read a bounded batch at a time
     // instead of retaining a day of programmes for every channel in a large playlist.
@@ -308,8 +323,16 @@ fun LiveTvGuideScreen(
         }.distinctUntilChanged().collectLatest { range ->
             val keys = range.map { channels[it].key }
             if (keys.isEmpty()) return@collectLatest
-            val rows = LiveTvRepository.programsIn(keys, gridStart, gridEnd)
+            // Adjacent row windows overlap. Keep their already-read listings (including
+            // known-empty schedules) instead of querying and rebuilding those rows again.
+            val retained = cachedPrograms
+            val missing = keys.filterNot(retained::containsKey)
+            val fetched = if (missing.isEmpty()) emptyMap() else
+                LiveTvRepository.programsIn(missing, gridStart, gridEnd)
             kotlinx.coroutines.currentCoroutineContext().ensureActive()
+            val rows = buildMap {
+                for (key in keys) (retained[key] ?: fetched[key])?.let { put(key, it) }
+            }
             nearby = range.map { channels[it] }
             cachedPrograms = rows
             archivePrograms = archivePrograms.filterKeys { it in rows }
@@ -370,10 +393,9 @@ fun LiveTvGuideScreen(
         ) detail = null
     }
 
-    fun pxPerMs(): Float = with(density) { HourWidth.toPx() } / HOUR_MS
     fun jumpToNow() {
         scope.launch {
-            val target = ((now - gridStart - 15 * 60_000L).coerceAtLeast(0) * pxPerMs()).toInt()
+            val target = ((now - gridStart - 15 * 60_000L).coerceAtLeast(0) * pxPerMs).toInt()
             hScroll.animateScrollTo(target)
         }
     }
@@ -381,17 +403,20 @@ fun LiveTvGuideScreen(
     var jumpedToNow by rememberSaveable { mutableStateOf(false) }
     LaunchedEffect(Unit) { if (!jumpedToNow) { jumpedToNow = true; jumpToNow() } }
 
-    LaunchedEffect(channels, gridStart, gridEnd, generation, now / HOUR_MS) {
+    LaunchedEffect(channels, gridStart, gridEnd, generation, now / HOUR_MS, density) {
         snapshotFlow {
+            // A moving viewport is not eligible for portal archive requests. Avoid
+            // mapping visible rows and reading horizontal offsets on every scroll frame.
+            if (hScroll.isScrollInProgress || listState.isScrollInProgress || !jumpedToNow) return@snapshotFlow null
             val rows = listState.layoutInfo.visibleItemsInfo.mapNotNull { info ->
                 channels.getOrNull(info.index)?.takeIf { it.key == info.key }
             }
-            val offset = (hScroll.value / pxPerMs()).toLong()
+            val offset = (hScroll.value / pxPerMs).toLong()
             val width = (listState.layoutInfo.viewportSize.width - with(density) { ChannelColumnWidth.toPx() }).coerceAtLeast(0f)
-            Triple(rows, (gridStart + offset) to minOf(gridEnd, gridStart + offset + (width / pxPerMs()).toLong()),
-                hScroll.isScrollInProgress || listState.isScrollInProgress || !jumpedToNow)
-        }.distinctUntilChanged().collectLatest { (visible, window, moving) ->
-            if (moving || window.first >= minOf(window.second, LiveTvClock.nowMs())) return@collectLatest
+            rows to ((gridStart + offset) to minOf(gridEnd, gridStart + offset + (width / pxPerMs).toLong()))
+        }.distinctUntilChanged().collectLatest { viewport ->
+            val (visible, window) = viewport ?: return@collectLatest
+            if (window.first >= minOf(window.second, LiveTvClock.nowMs())) return@collectLatest
             val keys = visible.filter { it.stalker != null }.map { it.key }
             if (keys.isEmpty()) return@collectLatest
             // Render the existing cache first. Only missing historical data of on-screen rows uses the portal API.
@@ -500,24 +525,10 @@ fun LiveTvGuideScreen(
                     },
                 )
             }
-            Box(modifier = Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll, enabled = false)) {
-                Row(modifier = Modifier.fillMaxHeight(), verticalAlignment = Alignment.CenterVertically) {
-                    var t = gridStart
-                    while (t < gridEnd) {
-                        val current = now >= t && now < t + SLOT_MS
-                        Text(
-                            text = formatClock(t),
-                            style = MaterialTheme.typography.labelMedium,
-                            color = if (current) tokens.colors.textPrimary else tokens.colors.textMuted,
-                            fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
-                            maxLines = 1,
-                            modifier = Modifier.width(HourWidth / 2).padding(start = NuvioTokens.Space.s6),
-                        )
-                        t += SLOT_MS
-                    }
-                }
-                NowLine(gridStart, now, ::pxPerMs, height = 34.dp)
-            }
+            GuideTimeRuler(
+                gridStart, gridEnd, now, hScroll, timeWindow, settings.showNowLine,
+                modifier = Modifier.weight(1f).fillMaxHeight().onSizeChanged { viewportWidthPx = it.width },
+            )
         }
         LazyColumn(
             state = listState,
@@ -553,12 +564,13 @@ fun LiveTvGuideScreen(
                     quality = quality,
                     isFavorite = channel.key in state.favoriteKeys,
                     programs = display,
-                loaded = channel.key in cachedPrograms,
+                    loaded = channel.key in cachedPrograms,
                     gridStart = gridStart,
                     gridEnd = gridEnd,
                     now = now,
                     hScroll = hScroll,
-                    pxPerMs = ::pxPerMs,
+                    timeWindow = timeWindow,
+                    settings = settings,
                     onPlay = { onPlayChannel(channel, programs[channel.key]?.firstOrNull { it.isLive(now) }?.title) },
                     onProgram = { detail = channel to it },
                 )
@@ -593,13 +605,50 @@ fun LiveTvGuideScreen(
     }
 }
 
+private fun timeAxisWidth(durationMs: Long): Dp = HourWidth * (durationMs.toDouble() / HOUR_MS).toFloat()
+
 @Composable
-private fun NowLine(gridStart: Long, now: Long, pxPerMs: () -> Float, height: Dp) {
-    // Settings > Live TV > Channel Display > Now line (shared with the TV app).
-    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
-    if (!settings.showNowLine) return
-    val density = LocalDensity.current
-    val x = with(density) { ((now - gridStart) * pxPerMs()).toDp() }
+private fun GuideTimeRuler(
+    gridStart: Long,
+    gridEnd: Long,
+    now: Long,
+    hScroll: androidx.compose.foundation.ScrollState,
+    timeWindow: State<GuideTimeWindow>,
+    showNowLine: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    val tokens = MaterialTheme.nuvio
+    val window = timeWindow.value
+    Box(modifier = modifier.horizontalScroll(hScroll, enabled = false)) {
+        Box(modifier = Modifier.width(timeAxisWidth(gridEnd - gridStart)).fillMaxHeight()) {
+            // The window is aligned to whole hours relative to gridStart, hence to
+            // the same half-hour ticks as the full-width ruler.
+            var t = window.startMs
+            while (t < window.endMs) {
+                key(t) {
+                    val current = now >= t && now < t + SLOT_MS
+                    Text(
+                        text = formatClock(t),
+                        style = MaterialTheme.typography.labelMedium,
+                        color = if (current) tokens.colors.textPrimary else tokens.colors.textMuted,
+                        fontWeight = if (current) FontWeight.SemiBold else FontWeight.Normal,
+                        maxLines = 1,
+                        modifier = Modifier.align(Alignment.CenterStart)
+                            .offset(x = timeAxisWidth(t - gridStart))
+                            .width(HourWidth / 2).padding(start = NuvioTokens.Space.s6),
+                    )
+                }
+                t += SLOT_MS
+            }
+            NowLine(gridStart, now, showNowLine, height = 34.dp)
+        }
+    }
+}
+
+@Composable
+private fun NowLine(gridStart: Long, now: Long, showNowLine: Boolean, height: Dp) {
+    if (!showNowLine) return
+    val x = timeAxisWidth(now - gridStart)
     if (x > 0.dp) {
         Box(modifier = Modifier.offset(x = x).width(2.dp).height(height).background(MaterialTheme.nuvio.colors.accent))
     }
@@ -616,13 +665,12 @@ private fun GuideRow(
     gridEnd: Long,
     now: Long,
     hScroll: androidx.compose.foundation.ScrollState,
-    pxPerMs: () -> Float,
+    timeWindow: State<GuideTimeWindow>,
+    settings: LiveTvSettings,
     onPlay: () -> Unit,
     onProgram: (EpgProgram) -> Unit,
 ) {
     val tokens = MaterialTheme.nuvio
-    val density = LocalDensity.current
-    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val rowHeight = when {
         settings.detailedGuideRows -> 88.dp
         settings.compactRows && !settings.twoLineChannelNames -> 52.dp
@@ -638,7 +686,8 @@ private fun GuideRow(
             modifier = Modifier.width(ChannelColumnWidth).fillMaxHeight().padding(start = NuvioTokens.Space.s8, end = NuvioTokens.Space.s6),
         )
         Box(modifier = Modifier.weight(1f).fillMaxHeight().horizontalScroll(hScroll)) {
-            val totalWidth = with(density) { ((gridEnd - gridStart) * pxPerMs()).toDp() }
+            val totalWidth = timeAxisWidth(gridEnd - gridStart)
+            val window = timeWindow.value
             Box(modifier = Modifier.width(totalWidth).fillMaxHeight()) {
                 if (loaded && programs.isEmpty()) {
                     Box(
@@ -651,11 +700,48 @@ private fun GuideRow(
                 // Already aired on a catch-up channel with nothing listed: an hour at a time, each
                 // replayable by the clock (named after the channel). Portals replay listed shows only.
                 if (loaded && channel.catchup != null && channel.stalker == null) {
-                    pastGaps(programs, gridStart, minOf(now, gridEnd)).forEach { gap ->
+                    val gaps = remember(programs, gridStart, gridEnd, now) {
+                        pastGaps(programs, gridStart, minOf(now, gridEnd))
+                    }
+                    gaps.forEach { gap ->
+                        if (!window.overlaps(gap.startMs, gap.stopMs)) return@forEach
                         if (!CatchupUrlBuilder.isAvailable(channel.catchup, gap.startMs, now)) return@forEach
-                        val x = with(density) { ((gap.startMs - gridStart) * pxPerMs()).toDp() }
-                        val w = with(density) { ((gap.stopMs - gap.startMs) * pxPerMs()).toDp() } - NuvioTokens.Space.s4
+                        val x = timeAxisWidth(gap.startMs - gridStart)
+                        val w = timeAxisWidth(gap.stopMs - gap.startMs) - NuvioTokens.Space.s4
                         if (w <= 0.dp) return@forEach
+                        key(gap.startMs) {
+                            val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
+                            Box(
+                                modifier = Modifier
+                                    .offset(x = x)
+                                    .width(w)
+                                    .fillMaxHeight()
+                                    .clip(shape)
+                                    .background(tokens.colors.surface)
+                                    .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
+                                    .clickable { onProgram(EpgProgram(startMs = gap.startMs, stopMs = gap.stopMs, title = channel.name)) },
+                                contentAlignment = Alignment.CenterStart,
+                            ) {
+                                Row(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
+                                    Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
+                                    Text(formatClock(gap.startMs), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
+                                }
+                            }
+                        }
+                    }
+                }
+                programs.forEachIndexed { index, p ->
+                    if (!window.overlaps(p.startMs, p.stopMs)) return@forEachIndexed
+                    val start = p.startMs.coerceAtLeast(gridStart)
+                    val stop = p.stopMs.coerceAtMost(gridEnd)
+                    if (stop <= start) return@forEachIndexed
+                    val x = timeAxisWidth(start - gridStart)
+                    val w = timeAxisWidth(stop - start) - NuvioTokens.Space.s4
+                    if (w <= 0.dp) return@forEachIndexed
+                    key(index) {
+                        val fromSchedule = p.eventScheduleEstimatedEnd != null
+                        val live = !fromSchedule && p.isLive(now)
+                        val replayable = !live && LiveTvCatchup.isReplayable(channel, p, now)
                         val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
                         Box(
                             modifier = Modifier
@@ -663,84 +749,56 @@ private fun GuideRow(
                                 .width(w)
                                 .fillMaxHeight()
                                 .clip(shape)
-                                .background(tokens.colors.surface)
-                                .border(1.dp, tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
-                                .clickable { onProgram(EpgProgram(startMs = gap.startMs, stopMs = gap.stopMs, title = channel.name)) },
-                            contentAlignment = Alignment.CenterStart,
+                                .background(if (live) tokens.colors.accent.copy(alpha = 0.22f).compositeOver(tokens.colors.surfaceCard) else tokens.colors.surface)
+                                .border(1.dp, if (live) tokens.colors.accent.copy(alpha = 0.4f) else tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
+                                .clickable { onProgram(p) },
                         ) {
-                            Row(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
-                                Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
-                                Text(formatClock(gap.startMs), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
+                            Column(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s6)) {
+                                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
+                                    if (replayable) {
+                                        Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
+                                    }
+                                    Text(
+                                        text = localizedGuideTitle(p.title) +
+                                            (p.episode?.takeIf { settings.showEpisodeNumbers }?.let { "  ·  $it" } ?: ""),
+                                        style = MaterialTheme.typography.bodyMedium,
+                                        color = tokens.colors.textPrimary,
+                                        fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium,
+                                        maxLines = 1,
+                                        overflow = TextOverflow.Ellipsis,
+                                    )
+                                }
+                                if (settings.detailedGuideRows && w > 90.dp) {
+                                    (p.category ?: p.description)?.let {
+                                        Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary,
+                                            maxLines = 1, overflow = TextOverflow.Ellipsis)
+                                    }
+                                }
+                                if (w > 50.dp && (!settings.compactRows || fromSchedule)) {
+                                    Text(
+                                        text = when {
+                                            fromSchedule -> stringResource(Res.string.livetv_guide_event_schedule)
+                                            w > 120.dp -> formatClock(p.startMs) + " – " + formatClock(p.stopMs)
+                                            else -> formatClock(p.startMs)
+                                        },
+                                        style = MaterialTheme.typography.labelSmall,
+                                        color = tokens.colors.textMuted,
+                                        maxLines = 1,
+                                    )
+                                }
+                            }
+                            if (live && w > 70.dp) {
+                                NuvioProgressBar(
+                                    progress = p.progress(now),
+                                    height = NuvioTokens.Space.s3,
+                                    fillColor = tokens.colors.accent,
+                                    modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = NuvioTokens.Space.s10, end = NuvioTokens.Space.s10, bottom = NuvioTokens.Space.s6),
+                                )
                             }
                         }
                     }
                 }
-                programs.forEach { p ->
-                    val start = p.startMs.coerceAtLeast(gridStart)
-                    val stop = p.stopMs.coerceAtMost(gridEnd)
-                    if (stop <= start) return@forEach
-                    val x = with(density) { ((start - gridStart) * pxPerMs()).toDp() }
-                    val w = with(density) { ((stop - start) * pxPerMs()).toDp() } - NuvioTokens.Space.s4
-                    if (w <= 0.dp) return@forEach
-                    val fromSchedule = p.eventScheduleEstimatedEnd != null
-                    val live = !fromSchedule && p.isLive(now)
-                    val replayable = !live && LiveTvCatchup.isReplayable(channel, p, now)
-                    val shape = RoundedCornerShape(NuvioTokens.Radius.lg)
-                    Box(
-                        modifier = Modifier
-                            .offset(x = x)
-                            .width(w)
-                            .fillMaxHeight()
-                            .clip(shape)
-                            .background(if (live) tokens.colors.accent.copy(alpha = 0.22f).compositeOver(tokens.colors.surfaceCard) else tokens.colors.surface)
-                            .border(1.dp, if (live) tokens.colors.accent.copy(alpha = 0.4f) else tokens.colors.textPrimary.copy(alpha = 0.06f), shape)
-                            .clickable { onProgram(p) },
-                    ) {
-                        Column(modifier = Modifier.padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s6)) {
-                            Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
-                                if (replayable) {
-                                    Icon(Icons.Filled.Replay, contentDescription = null, tint = tokens.colors.textMuted, modifier = Modifier.width(12.dp).height(12.dp))
-                                }
-                                Text(
-                                    text = localizedGuideTitle(p.title) +
-                                        (p.episode?.takeIf { settings.showEpisodeNumbers }?.let { "  ·  $it" } ?: ""),
-                                    style = MaterialTheme.typography.bodyMedium,
-                                    color = tokens.colors.textPrimary,
-                                    fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium,
-                                    maxLines = 1,
-                                    overflow = TextOverflow.Ellipsis,
-                                )
-                            }
-                            if (settings.detailedGuideRows && w > 90.dp) {
-                                (p.category ?: p.description)?.let {
-                                    Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary,
-                                        maxLines = 1, overflow = TextOverflow.Ellipsis)
-                                }
-                            }
-                            if (w > 50.dp && (!settings.compactRows || fromSchedule)) {
-                                Text(
-                                    text = when {
-                                        fromSchedule -> stringResource(Res.string.livetv_guide_event_schedule)
-                                        w > 120.dp -> formatClock(p.startMs) + " – " + formatClock(p.stopMs)
-                                        else -> formatClock(p.startMs)
-                                    },
-                                    style = MaterialTheme.typography.labelSmall,
-                                    color = tokens.colors.textMuted,
-                                    maxLines = 1,
-                                )
-                            }
-                        }
-                        if (live && w > 70.dp) {
-                            NuvioProgressBar(
-                                progress = p.progress(now),
-                                height = NuvioTokens.Space.s3,
-                                fillColor = tokens.colors.accent,
-                                modifier = Modifier.align(Alignment.BottomStart).fillMaxWidth().padding(start = NuvioTokens.Space.s10, end = NuvioTokens.Space.s10, bottom = NuvioTokens.Space.s6),
-                            )
-                        }
-                    }
-                }
-                NowLine(gridStart, now, pxPerMs, height = rowHeight)
+                NowLine(gridStart, now, settings.showNowLine, height = rowHeight)
             }
         }
     }
