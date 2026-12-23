@@ -1,6 +1,29 @@
 package com.nuvio.app.features.livetv.sports
 
 import com.nuvio.app.features.livetv.model.LiveChannel
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.iptv_sports_region_all
+import nuvio.composeapp.generated.resources.lang_arabic
+import nuvio.composeapp.generated.resources.lang_dutch
+import nuvio.composeapp.generated.resources.lang_english
+import nuvio.composeapp.generated.resources.lang_french
+import nuvio.composeapp.generated.resources.lang_german
+import nuvio.composeapp.generated.resources.lang_italian
+import nuvio.composeapp.generated.resources.lang_polish
+import nuvio.composeapp.generated.resources.lang_russian
+import nuvio.composeapp.generated.resources.lang_spanish
+import nuvio.composeapp.generated.resources.lang_turkish
+import nuvio.composeapp.generated.resources.livetv_country_au
+import nuvio.composeapp.generated.resources.livetv_country_ca
+import nuvio.composeapp.generated.resources.livetv_country_gb
+import nuvio.composeapp.generated.resources.livetv_country_ie
+import nuvio.composeapp.generated.resources.livetv_country_us
+import nuvio.composeapp.generated.resources.livetv_sports_language_portuguese
+import nuvio.composeapp.generated.resources.livetv_sports_region_australia_nz
+import nuvio.composeapp.generated.resources.livetv_sports_region_english_all
+import nuvio.composeapp.generated.resources.livetv_sports_region_uk_short
+import nuvio.composeapp.generated.resources.livetv_sports_region_usa_short
+import org.jetbrains.compose.resources.StringResource
 
 /**
  * "Channels from": which region's (or language's) channels a game's list shows.
@@ -15,30 +38,32 @@ internal object ChannelRegions {
     private val ENGLISH_REGIONS = setOf("UK", "US", "IE", "CA", "AU")
 
     private val LANGUAGES = listOf(
-        "es" to "Spanish", "fr" to "French", "de" to "German", "it" to "Italian", "pt" to "Portuguese",
-        "nl" to "Dutch", "pl" to "Polish", "tr" to "Turkish", "ar" to "Arabic", "ru" to "Russian"
+        "es" to Res.string.lang_spanish, "fr" to Res.string.lang_french, "de" to Res.string.lang_german,
+        "it" to Res.string.lang_italian, "pt" to Res.string.livetv_sports_language_portuguese,
+        "nl" to Res.string.lang_dutch, "pl" to Res.string.lang_polish, "tr" to Res.string.lang_turkish,
+        "ar" to Res.string.lang_arabic, "ru" to Res.string.lang_russian
     )
 
     /** Every choice, for Sports settings (the game page offers only the ones its channels have). */
-    val all: List<Pair<String, String>> = listOf(
-        "" to "All regions",
-        ENGLISH to "English (UK, US, Ireland, Canada, Australia)",
-        "UK" to "United Kingdom",
-        "US" to "United States",
-        "IE" to "Ireland",
-        "CA" to "Canada",
-        "AU" to "Australia & New Zealand"
+    val all: List<Pair<String, StringResource>> = listOf(
+        "" to Res.string.iptv_sports_region_all,
+        ENGLISH to Res.string.livetv_sports_region_english_all,
+        "UK" to Res.string.livetv_country_gb,
+        "US" to Res.string.livetv_country_us,
+        "IE" to Res.string.livetv_country_ie,
+        "CA" to Res.string.livetv_country_ca,
+        "AU" to Res.string.livetv_sports_region_australia_nz
     ) + LANGUAGES.map { (code, name) -> "lang:$code" to name }
 
-    fun name(code: String): String = all.firstOrNull { it.first == code }?.second ?: code
+    fun name(code: String): StringResource = all.firstOrNull { it.first == code }?.second ?: Res.string.iptv_sports_region_all
 
     /** The short form, for the button on the game page. */
-    fun shortName(code: String): String = when (code) {
-        "" -> "All regions"
-        ENGLISH -> "English"
-        "UK" -> "UK"
-        "US" -> "USA"
-        "AU" -> "Australia"
+    fun shortName(code: String): StringResource = when (code) {
+        "" -> Res.string.iptv_sports_region_all
+        ENGLISH -> Res.string.lang_english
+        "UK" -> Res.string.livetv_sports_region_uk_short
+        "US" -> Res.string.livetv_sports_region_usa_short
+        "AU" -> Res.string.livetv_country_au
         else -> name(code)
     }
 

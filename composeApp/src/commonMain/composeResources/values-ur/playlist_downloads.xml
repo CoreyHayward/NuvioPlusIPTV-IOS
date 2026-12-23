@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">یہ عنوان والدین کے کنٹرول سے محفوظ ہے۔</string>
     <string name="playlist_download_reconnect">محفوظ فائل نہیں کھل رہی۔ %1$s دوبارہ جوڑیں اور پھر کوشش کریں۔</string>
     <string name="downloads_playlist_already_saved">یہ عنوان پہلے سے ڈاؤن لوڈز میں ہے۔</string>
+    <string name="playlist_download_folder_unavailable">ڈاؤن لوڈ فولڈر دستیاب نہیں۔ ڈرائیو دوبارہ جوڑیں اور اسی فولڈر تک رسائی دیں۔</string>
+    <string name="playlist_download_name_conflict">اس نام کی فائل ڈاؤن لوڈ فولڈر میں پہلے سے موجود ہے۔</string>
+    <string name="playlist_download_no_video">پلے لسٹ کی اس انٹری نے ڈاؤن لوڈ کے قابل ویڈیو فائل نہیں دی۔</string>
+    <string name="playlist_download_could_not_start">Android ڈاؤن لوڈ شروع نہیں کر سکا۔ ایپ کھولیں اور دوبارہ کوشش کریں۔</string>
 </resources>

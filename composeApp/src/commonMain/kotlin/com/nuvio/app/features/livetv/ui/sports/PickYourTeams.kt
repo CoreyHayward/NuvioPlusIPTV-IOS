@@ -204,11 +204,12 @@ internal fun PickYourTeamsSheet(
                         if (sport != null && onSetLeagues != null && sportLeagues.size > 1) {
                             val all = sportLeagues.size
                             val k = sportLeagues.count { it.id in follows.pins }
+                            val sportName = stringResource(sport.labelRes)
                             Chip(
                                 when {
-                                    k == all -> "★  " + stringResource(Res.string.livetv_sports_following_all_sport, all, sport.label)
-                                    k == 0 -> "☆  " + stringResource(Res.string.livetv_sports_follow_all_sport, all, sport.label)
-                                    else -> "◐  " + stringResource(Res.string.livetv_sports_following_some_sport, k, all, sport.label)
+                                    k == all -> "★  " + stringResource(Res.string.livetv_sports_following_all_sport, all, sportName)
+                                    k == 0 -> "☆  " + stringResource(Res.string.livetv_sports_follow_all_sport, all, sportName)
+                                    else -> "◐  " + stringResource(Res.string.livetv_sports_following_some_sport, k, all, sportName)
                                 },
                                 selected = k == all,
                                 onClick = { onSetLeagues(sportLeagues, k != all) },
@@ -246,7 +247,7 @@ internal fun PickYourTeamsSheet(
 
 @Composable
 private fun SportChip(sport: Sport, selected: Sport?, modifier: Modifier = Modifier, onClick: () -> Unit) {
-    Chip("${sport.icon}  ${sport.label}", selected = sport == selected, modifier = modifier, onClick = onClick)
+    Chip("${sport.icon}  ${stringResource(sport.labelRes)}", selected = sport == selected, modifier = modifier, onClick = onClick)
 }
 
 @Composable

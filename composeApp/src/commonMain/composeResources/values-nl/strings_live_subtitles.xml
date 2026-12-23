@@ -8,4 +8,5 @@
     <string name="livetv_subtitle_player_default">Standaard van de speler</string>
     <string name="livetv_captions_by_default">Ondertiteling automatisch aanzetten</string>
     <string name="livetv_captions_by_default_description">Ondertiteling aanzetten als de zender die heeft</string>
+    <string name="livetv_subtitle_percent">%1$d%</string>
 </resources>

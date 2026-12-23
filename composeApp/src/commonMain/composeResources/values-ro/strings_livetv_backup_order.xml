@@ -15,4 +15,13 @@
     <string name="livetv_backup_order_quality_unknown">Calitatea nu apare în nume</string>
     <string name="livetv_backup_order_reset">Înapoi la ordinea implicită</string>
     <string name="livetv_backup_order_no_sources">Încă nu există liste sau suplimente</string>
+    <string name="livetv_backup_order_row_subtitle">Grupează canalele de rezervă și stabilește ordinea playlisturilor și add-on-urilor pentru canalele de meciuri din Sports Hub</string>
+    <string name="livetv_backup_order_group_by_hint">În fiecare titlu, canalele urmează cealaltă ordine de mai jos</string>
+    <string name="livetv_backup_order_qualities_hint">pune FHD deasupra 4K dacă 4K are probleme pe acest dispozitiv</string>
+    <string name="livetv_game_sort_sources">Sortează sursele</string>
+    <string name="livetv_game_sort_sources_hint">Mutați sursa dorită prima în partea de sus. Salvarea acestei ordini grupează canalele de meciuri și canalele de rezervă ale playerului după playlist sau add-on.</string>
+    <string name="livetv_game_sort_apply">Folosește această ordine</string>
+    <string name="livetv_game_sort_reset">Resetează ordinea surselor</string>
+    <string name="livetv_source_move_up">Mută %1$s în sus</string>
+    <string name="livetv_source_move_down">Mută %1$s în jos</string>
 </resources>

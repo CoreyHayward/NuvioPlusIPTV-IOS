@@ -24,6 +24,13 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonObject
+import kotlinx.coroutines.runBlocking
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_addon_details_damaged
+import nuvio.composeapp.generated.resources.livetv_addon_no_link
+import nuvio.composeapp.generated.resources.livetv_addon_no_longer_offers
+import nuvio.composeapp.generated.resources.livetv_addon_unreachable
+import org.jetbrains.compose.resources.getString
 
 /**
  * Channel lists from installed add-ons (CNCVerse Bridge's "Clown IPTV", "EasyPlay Live TV"…),
@@ -191,7 +198,7 @@ object AddonChannels {
         }
         val catalog = (manifest["catalogs"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
             .firstOrNull { it.str("id") == pl.addonCatalog && it.str("type").equals(pl.addonType, true) }
-            ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
+            ?: throw AddonLinkException(getString(Res.string.livetv_addon_no_longer_offers, pl.name))
         val genres = genreOptions(catalog)
         val limit = pageLimit(catalog)
         val totalLock = Mutex()
@@ -364,7 +371,7 @@ object AddonChannels {
         val manifest = try { fetch(manifestUrl(pl.url)) } catch (e: kotlinx.coroutines.CancellationException) { throw e } catch (e: Throwable) { throw unreachable(pl.name, e) }
         val catalog = (manifest["catalogs"] as? JsonArray).orEmpty().mapNotNull { it as? JsonObject }
             .firstOrNull { it.str("id") == pl.addonCatalog && it.str("type").equals(pl.addonType, true) }
-            ?: throw AddonLinkException("The add-on no longer offers \"${pl.name}\". It may have been changed or removed.")
+            ?: throw AddonLinkException(getString(Res.string.livetv_addon_no_longer_offers, pl.name))
         val limit = pageLimit(catalog)?.let { GUIDE_PAGE_LIMIT }
         // Add-on guides hold today and the days ahead, not weeks back: start no earlier than yesterday,
         // so a long "past hours" setting doesn't use up the days asked for on days that are empty.
@@ -526,7 +533,7 @@ object AddonChannels {
      * the answer is a few minutes old. Throws [AddonLinkException] with a message to show.
      */
     suspend fun pick(channel: LiveChannel, attempt: Int = 0): Link {
-        val r = decode(channel.url) ?: throw AddonLinkException("This channel's add-on details are damaged. Update the playlist.")
+        val r = decode(channel.url) ?: throw AddonLinkException(getString(Res.string.livetv_addon_details_damaged))
         val now = LiveTvClock.nowMs()
         val cached = cacheLock.withLock { cache[channel.url] }?.takeIf { now - it.at < LINKS_TTL_MS && attempt < it.links.size }
         val links = cached?.links ?: fetchLinks(r, channel.sourceName.ifBlank { "this add-on" }).also { found ->
@@ -535,7 +542,7 @@ object AddonChannels {
                 cache[channel.url] = Cached(now, found)
             }
         }
-        if (links.isEmpty()) throw AddonLinkException("${channel.name} has no link at the moment. Try again later or pick another channel.")
+        if (links.isEmpty()) throw AddonLinkException(getString(Res.string.livetv_addon_no_link, channel.name))
         return links[attempt.coerceAtLeast(0) % links.size]
     }
 
@@ -560,9 +567,16 @@ object AddonChannels {
         }.distinctBy { it.url }
     }
 
+    /** Resolve a string where there is no coroutine (failureMessage runs on the calling thread). */
+    internal fun text(fallback: String, provider: suspend () -> String): String =
+        runCatching { runBlocking { provider() } }.getOrDefault(fallback)
+
     /** The message for a link that couldn't be got (the player and Multiview show it). */
-    fun failureMessage(e: Throwable, channel: LiveChannel): String =
-        (e as? AddonLinkException)?.message ?: unreachable(channel.sourceName.ifBlank { "this add-on" }, e).message.orEmpty()
+    fun failureMessage(e: Throwable, channel: LiveChannel): String {
+        val listName = channel.sourceName.ifBlank { "this add-on" }
+        return (e as? AddonLinkException)?.message
+            ?: text("Couldn't reach the add-on for $listName. If it's an app on this device (like CNCVerse Bridge), make sure it's running, then try again.") { unreachable(listName, e).message.orEmpty() }
+    }
 
     /** Why a request to an add-on failed, in a few words for the report. */
     private fun reason(e: Throwable): String {
@@ -577,9 +591,9 @@ object AddonChannels {
         }
     }
 
-    private fun unreachable(listName: String, cause: Throwable?): AddonLinkException {
+    private suspend fun unreachable(listName: String, cause: Throwable?): AddonLinkException {
         if (cause is AddonLinkException) return cause
-        return AddonLinkException("Couldn't reach the add-on for $listName. If it's an app on this device (like CNCVerse Bridge), make sure it's running, then try again.")
+        return AddonLinkException(getString(Res.string.livetv_addon_unreachable, listName))
     }
 
     // ------------------------------------------------------------------ addresses

@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Ez a telefon nem tudta lejátszani a csatorna képét vagy hangját</string>
     <string name="livetv_error_drm">Ez a csatorna védett, és nem sikerült feloldani</string>
     <string name="livetv_error_not_playing">Ez a csatorna most nem sugároz</string>
+    <string name="livetv_playback_zone_unknown">A(z) \"%1$s\" nem adta meg az időzónáját, ezért a visszajátszások rossz időben kezdődhetnek. Válaszd ki a Visszanézési időzóna alatt a lejátszási lista menüjében a Live TV beállításaiban</string>
 </resources>

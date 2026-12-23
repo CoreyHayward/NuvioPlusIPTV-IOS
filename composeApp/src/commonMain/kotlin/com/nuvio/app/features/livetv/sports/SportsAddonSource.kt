@@ -24,6 +24,9 @@ import kotlinx.serialization.json.contentOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_from_addon
+import org.jetbrains.compose.resources.getString
 
 /**
  * Games from the sports addons you already have installed (HighFly, StremVerse, MediaFusion…).
@@ -156,7 +159,7 @@ internal object SportsAddonSource {
                 out += ChannelMatch(
                     channel = channelFor(g, s, i, s.label),
                     score = ADDON_SCORE,
-                    how = "From ${a.displayTitle}",
+                    how = MatchReason.FromAddon(a.displayTitle),
                     program = null,
                     quality = reportedSportsQuality(s.info)?.label,
                     catchup = false
@@ -216,7 +219,7 @@ internal object SportsAddonSource {
             out += ChannelMatch(
                 channel = channelFor(v.g, v.s, v.i, title),
                 score = ADDON_SCORE,
-                how = "${v.kind.label} · ${v.g.addon.displayTitle}",
+                how = MatchReason.Video(v.kind.toVideoKind(), v.g.addon.displayTitle, null),
                 program = null,
                 quality = SportsMatcher.nameQuality(v.s.info),
                 catchup = false
@@ -268,6 +271,14 @@ internal object SportsAddonSource {
 
     /** What a replay stream is, in the order they're listed. */
     private enum class VodKind(val label: String) { FULL("Full game"), REPLAY("Replay"), CONDENSED("Condensed"), HIGHLIGHTS("Highlights") }
+
+    /** VodKind as a match reason, so its wording can be translated where shown. */
+    private fun VodKind.toVideoKind(): VideoKind = when (this) {
+        VodKind.FULL -> VideoKind.FULL_GAME
+        VodKind.REPLAY -> VideoKind.REPLAY
+        VodKind.CONDENSED -> VideoKind.CONDENSED
+        VodKind.HIGHLIGHTS -> VideoKind.HIGHLIGHTS
+    }
 
     /** The stream's own words win ("Condensed Game" in a replays list); else the list it came from. */
     private fun vodKind(info: String, listKind: VodKind): VodKind = when {

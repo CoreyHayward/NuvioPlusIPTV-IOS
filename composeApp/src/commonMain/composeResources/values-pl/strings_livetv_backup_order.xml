@@ -15,4 +15,13 @@
     <string name="livetv_backup_order_quality_unknown">Jakość nie w nazwie</string>
     <string name="livetv_backup_order_reset">Przywróć domyślną kolejność</string>
     <string name="livetv_backup_order_no_sources">Brak playlist i dodatków</string>
+    <string name="livetv_backup_order_row_subtitle">Grupuj kopie zapasowe i ustaw kolejność playlist i dodatków dla kanałów meczów Sports Hub</string>
+    <string name="livetv_backup_order_group_by_hint">W obrębie każdego nagłówka kanały stosują drugą kolejność poniżej</string>
+    <string name="livetv_backup_order_qualities_hint">umieść FHD powyżej 4K, jeśli 4K działa słabo na tym urządzeniu</string>
+    <string name="livetv_game_sort_sources">\"Sortuj źródła\"</string>
+    <string name="livetv_game_sort_sources_hint">Przesuń źródło, które chcesz mieć pierwsze, na górę. Zapisanie tej kolejności grupuje kanały meczów i kopie zapasowe odtwarzacza według playlisty lub dodatku.</string>
+    <string name="livetv_game_sort_apply">Użyj tej kolejności</string>
+    <string name="livetv_game_sort_reset">Zresetuj kolejność źródeł</string>
+    <string name="livetv_source_move_up">Przesuń %1$s w górę</string>
+    <string name="livetv_source_move_down">Przesuń %1$s w dół</string>
 </resources>

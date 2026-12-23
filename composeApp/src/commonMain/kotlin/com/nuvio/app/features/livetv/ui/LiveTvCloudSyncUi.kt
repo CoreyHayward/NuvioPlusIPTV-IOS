@@ -1,5 +1,9 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.isIos
+import com.nuvio.app.features.sharing.SharingController
+import com.nuvio.app.features.sharing.SharingPolicy
+import com.nuvio.app.features.livetv.sync.WireGuardAccountSync
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material3.MaterialTheme
@@ -150,7 +154,8 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
     val state by remember { LiveTvCloudSync.start(); LiveTvCloudSync.state }.collectAsStateWithLifecycle()
     var confirm by remember { mutableStateOf<CloudConfirm?>(null) }
     val partsRevision by SyncParts.revision.collectAsStateWithLifecycle()
-    val partOn = remember(partsRevision) { SyncPart.entries.associateWith { SyncParts.isOn(it) } }
+    val rules by com.nuvio.app.features.sharing.SharingPolicy.state.collectAsStateWithLifecycle()
+    val partOn = remember(partsRevision, rules.revision) { SyncPart.entries.associateWith { SyncParts.isOn(it) } }
 
     // On Profiles & Sync the card above already names it.
     if (!inSharing) NuvioSectionLabel(
@@ -219,12 +224,12 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
                     )
                 } else SyncPart.entries.forEach { part ->
                     SettingsGroupDivider(isTablet = isTablet)
-                    SettingsSwitchRow(
+                    if (isIos && part == SyncPart.VPN) VpnAccountSyncRow(isTablet) else SettingsSwitchRow(
                         title = syncPartLabel(part),
                         description = syncPartDescription(part),
                         checked = partOn[part] == true,
                         isTablet = isTablet,
-                        onCheckedChange = { on -> SyncParts.set(part, on); LiveTvCloudSync.partsChanged() },
+                        onCheckedChange = { on -> SyncParts.choose(part, on); LiveTvCloudSync.partsChanged() },
                     )
                 }
                 SettingsGroupDivider(isTablet = isTablet)
@@ -284,4 +289,29 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
             }
         }
     }
+}
+
+/** The same account-bound consent is shown from VPN, Setup Sync and sharing settings. */
+@Composable
+internal fun VpnAccountSyncRow(isTablet: Boolean) {
+    val state by LiveTvCloudSync.state.collectAsStateWithLifecycle()
+    val busy by SharingController.busy.collectAsStateWithLifecycle()
+    val rules by SharingPolicy.state.collectAsStateWithLifecycle()
+    val revision by SyncParts.revision.collectAsStateWithLifecycle()
+    var failed by remember { mutableStateOf(false) }
+    val checked = remember(state, rules, revision) {
+        LiveTvCloudSync.vpnSyncEnabled() && WireGuardAccountSync.allowed()
+    }
+    SettingsSwitchRow(
+        title = "VPN profiles and protection",
+        description = when {
+            failed -> "Could not save this setting. Try again."
+            !state.enabled -> "Enable Live TV Setup Sync to share VPN settings."
+            else -> "Share both VPN types, private keys, passwords and automatic protection settings with your account. Turning off keeps saved copies."
+        },
+        checked = checked, enabled = !busy && (state.enabled || checked), isTablet = isTablet,
+        onCheckedChange = { enabled ->
+            failed = runCatching { LiveTvCloudSync.setVpnSync(enabled) }.isFailure
+        },
+    )
 }

@@ -1,9 +1,7 @@
 package com.nuvio.app.features.livetv.data
 
-import com.nuvio.app.core.network.createApiHttpClient
 import com.nuvio.app.features.livetv.model.LiveChannel
-import io.ktor.client.HttpClient
-import io.ktor.client.plugins.HttpRedirect
+import com.nuvio.app.features.settings.createIosVpnDarwinClient
 
 internal actual object LiveTvDns {
     actual val supported: Boolean = false
@@ -12,12 +10,17 @@ internal actual object LiveTvDns {
     actual fun noteChannels(channels: List<LiveChannel>) = Unit
 }
 
-private val xtreamHttpClient by lazy {
-    createApiHttpClient().config {
-        followRedirects = true
-        install(HttpRedirect) { allowHttpsDowngrade = true }
+internal actual suspend fun <T> withXtreamHttpClient(request: suspend (io.ktor.client.HttpClient) -> T): T {
+    val routed = createIosVpnDarwinClient(
+        followRedirects = true,
+        connectTimeoutMillis = 15_000,
+        socketTimeoutMillis = 30_000,
+        requestTimeoutMillis = 30_000,
+        allowHttpsDowngrade = true,
+    )
+    return try {
+        request(routed.client)
+    } finally {
+        routed.client.close()
     }
 }
-
-internal actual suspend fun <T> withXtreamHttpClient(request: suspend (HttpClient) -> T): T =
-    request(xtreamHttpClient)

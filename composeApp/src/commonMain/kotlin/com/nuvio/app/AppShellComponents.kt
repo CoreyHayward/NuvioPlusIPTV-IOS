@@ -90,6 +90,7 @@ internal data class AppTabActions(
     val onSwitchProfile: (() -> Unit)? = null,
     val onSettingsPageClick: ((pageName: String, title: String, settingTitle: String?) -> Unit)? = null,
     val onHomescreenSettingsClick: () -> Unit = {},
+    val onCatalogsSettingsClick: () -> Unit = {},
     val onMetaScreenSettingsClick: () -> Unit = {},
     val onContinueWatchingSettingsClick: () -> Unit = {},
     val onAddonsSettingsClick: () -> Unit = {},
@@ -118,6 +119,10 @@ internal data class AppTabActions(
         onPlay = { _, _ -> }, onPlayCatchup = { _, _ -> }, onOpenGame = {}, onOpenLeague = {},
     ),
     val onLiveTvMultiviewClick: () -> Unit = {},
+    /** Opens a page from the menu bar or the More tab (Settings › Menu & Features). */
+    val onOpenMenuPage: (MenuPage) -> Unit = {},
+    /** Opens Settings › Menu & Features. */
+    val onEditMenuClick: () -> Unit = {},
 )
 
 @Composable
@@ -137,20 +142,26 @@ internal fun AppTabHost(
     ) { tab ->
         when (tab.toRootContent()) {
             AppRootContent.Home -> {
-                key(state.homeContentGeneration) {
-                    HomeScreen(
-                        modifier = Modifier.fillMaxSize(),
-                        animateCollectionGifs = state.animateHomeCollectionGifs,
-                        scrollToTopRequests = requests.homeScrollToTopRequests,
-                        onCatalogClick = actions.onCatalogClick,
-                        onPosterClick = actions.onPosterClick,
-                        onPosterLongClick = actions.onPosterLongClick,
-                        onContinueWatchingClick = actions.onContinueWatchingClick,
-                        onContinueWatchingLongPress = actions.onContinueWatchingLongPress,
-                        continueWatchingDisintegrationRequest = state.continueWatchingDisintegrationRequest,
-                        onFolderClick = actions.onFolderClick,
-                        onFirstCatalogRendered = actions.onInitialHomeContentRendered,
-                    )
+                when {
+                    showsNativeProfileControl && tab == AppScreenTab.NuTube ->
+                        com.nuvio.app.features.livetv.ui.MediaPagesDestination(com.nuvio.app.features.livetv.ui.MediaPages.VIDEOS)
+                    showsNativeProfileControl && tab == AppScreenTab.Music ->
+                        com.nuvio.app.features.livetv.ui.MediaPagesDestination(com.nuvio.app.features.livetv.ui.MediaPages.MUSIC)
+                    else -> key(state.homeContentGeneration) {
+                        HomeScreen(
+                            modifier = Modifier.fillMaxSize(),
+                            animateCollectionGifs = state.animateHomeCollectionGifs,
+                            scrollToTopRequests = requests.homeScrollToTopRequests,
+                            onCatalogClick = actions.onCatalogClick,
+                            onPosterClick = actions.onPosterClick,
+                            onPosterLongClick = actions.onPosterLongClick,
+                            onContinueWatchingClick = actions.onContinueWatchingClick,
+                            onContinueWatchingLongPress = actions.onContinueWatchingLongPress,
+                            continueWatchingDisintegrationRequest = state.continueWatchingDisintegrationRequest,
+                            onFolderClick = actions.onFolderClick,
+                            onInitialContentRendered = actions.onInitialHomeContentRendered,
+                        )
+                    }
                 }
             }
 
@@ -209,6 +220,15 @@ internal fun AppTabHost(
                 )
             }
 
+            AppRootContent.More -> {
+                MoreScreen(
+                    onOpenPage = actions.onOpenMenuPage,
+                    onEditMenu = actions.onEditMenuClick,
+                    onSwitchProfile = actions.onSwitchProfile,
+                    modifier = Modifier.fillMaxSize(),
+                )
+            }
+
             AppRootContent.Settings -> {
                 SettingsScreen(
                     modifier = Modifier.fillMaxSize(),
@@ -220,6 +240,7 @@ internal fun AppTabHost(
                     onNavigatePage = actions.onSettingsPageClick,
                     onSwitchProfile = actions.onSwitchProfile,
                     onHomescreenClick = actions.onHomescreenSettingsClick,
+                    onCatalogsClick = actions.onCatalogsSettingsClick,
                     onMetaScreenClick = actions.onMetaScreenSettingsClick,
                     onContinueWatchingClick = actions.onContinueWatchingSettingsClick,
                     onAddonsClick = actions.onAddonsSettingsClick,

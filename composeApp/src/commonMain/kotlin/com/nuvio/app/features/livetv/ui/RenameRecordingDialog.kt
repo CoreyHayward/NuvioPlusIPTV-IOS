@@ -23,7 +23,10 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.action_save
 import nuvio.composeapp.generated.resources.action_saving
+import nuvio.composeapp.generated.resources.livetv_rec_rename_changed
+import nuvio.composeapp.generated.resources.livetv_rec_rename_copying
 import nuvio.composeapp.generated.resources.livetv_rec_rename_error
+import nuvio.composeapp.generated.resources.livetv_rec_rename_folder_changed
 import nuvio.composeapp.generated.resources.livetv_rec_rename_hint
 import nuvio.composeapp.generated.resources.livetv_rec_rename_invalid
 import nuvio.composeapp.generated.resources.livetv_rec_rename_shared
@@ -39,13 +42,17 @@ internal fun RenameRecordingDialog(recording: LiveTvRecording, onDismiss: () -> 
     val scope = rememberCoroutineScope()
     val valid = RecordingRename.title(title) != null
     val failureText = stringResource(Res.string.livetv_rec_rename_error)
+    val renameChanged = stringResource(Res.string.livetv_rec_rename_changed)
+    val renameCopying = stringResource(Res.string.livetv_rec_rename_copying)
+    val renameFolderChanged = stringResource(Res.string.livetv_rec_rename_folder_changed)
     DialogSurface(onDismissRequest = { if (!saving) onDismiss() }, title = stringResource(Res.string.livetv_rec_rename_title)) {
         NuvioInputField(value = title, onValueChange = { if (!saving) { title = it; problem = null } }, placeholder = stringResource(Res.string.livetv_rec_manual_title))
         Text(stringResource(Res.string.livetv_rec_rename_hint), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textSecondary)
         if (NetworkLibrary.isNetwork(recording)) {
             Text(stringResource(Res.string.livetv_rec_rename_shared), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textSecondary)
         }
-        val error = problem ?: stringResource(Res.string.livetv_rec_rename_invalid).takeIf { !valid }
+        val error = problem?.let { RecordingRename.displayProblem(it, renameChanged, renameCopying, renameFolderChanged) }
+            ?: stringResource(Res.string.livetv_rec_rename_invalid).takeIf { !valid }
         error?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.danger) }
         DialogButtons {
             DialogButton(text = stringResource(Res.string.action_cancel), enabled = !saving, onClick = onDismiss)

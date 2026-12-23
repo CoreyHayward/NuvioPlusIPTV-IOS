@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Điện thoại này không thể phát hình ảnh hoặc âm thanh của kênh này</string>
     <string name="livetv_error_drm">Kênh này được bảo vệ và không thể mở khóa</string>
     <string name="livetv_error_not_playing">Kênh này hiện không phát sóng</string>
+    <string name="livetv_playback_zone_unknown">“%1$s” không cho biết múi giờ của nó, nên bản phát lại có thể bắt đầu sai giờ. Chọn múi giờ trong mục Múi giờ xem lại ở menu của danh sách phát trong cài đặt Live TV</string>
 </resources>

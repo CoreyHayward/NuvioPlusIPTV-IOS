@@ -31,8 +31,6 @@ import nuvio.composeapp.generated.resources.ios_availability_sports_checks_title
 import nuvio.composeapp.generated.resources.ios_availability_sports_updates_body
 import nuvio.composeapp.generated.resources.ios_availability_sports_updates_title
 import nuvio.composeapp.generated.resources.ios_availability_unavailable_section
-import nuvio.composeapp.generated.resources.ios_availability_vpn_body
-import nuvio.composeapp.generated.resources.ios_availability_vpn_title
 import org.jetbrains.compose.resources.StringResource
 import org.jetbrains.compose.resources.stringResource
 
@@ -58,10 +56,6 @@ internal object IosAvailabilityCopy {
         Res.string.ios_availability_recording_storage_title,
         Res.string.ios_availability_recording_storage_body,
     )
-    val vpn = IosAvailabilityTopic(
-        Res.string.ios_availability_vpn_title,
-        Res.string.ios_availability_vpn_body,
-    )
     val audioDelay = IosAvailabilityTopic(
         Res.string.ios_availability_audio_delay_title,
         Res.string.ios_availability_audio_delay_body,
@@ -81,7 +75,7 @@ internal object IosAvailabilityCopy {
 
     val backgroundLimited = listOf(sportsUpdates, downloads, scheduledRecordings)
     val recordingDifferences = listOf(recordingStorage)
-    val unavailable = listOf(vpn, audioDelay, sportsChecks, recordingTools, networkRecovery)
+    val unavailable = listOf(audioDelay, sportsChecks, recordingTools, networkRecovery)
 }
 
 internal fun LazyListScope.iosAvailabilityContent(isTablet: Boolean) {

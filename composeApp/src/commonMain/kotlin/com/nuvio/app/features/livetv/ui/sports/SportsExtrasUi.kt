@@ -34,6 +34,27 @@ import com.nuvio.app.features.livetv.sports.Side
 import com.nuvio.app.features.livetv.sports.SportsDates
 import com.nuvio.app.features.livetv.sports.SportsEvent
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_network_location_away
+import nuvio.composeapp.generated.resources.livetv_network_location_home
+import nuvio.composeapp.generated.resources.livetv_sports_match_attendance
+import nuvio.composeapp.generated.resources.livetv_sports_match_chances
+import nuvio.composeapp.generated.resources.livetv_sports_match_draw
+import nuvio.composeapp.generated.resources.livetv_sports_match_earlier_meetings
+import nuvio.composeapp.generated.resources.livetv_sports_match_form
+import nuvio.composeapp.generated.resources.livetv_sports_match_info
+import nuvio.composeapp.generated.resources.livetv_sports_match_lineups
+import nuvio.composeapp.generated.resources.livetv_sports_match_referee
+import nuvio.composeapp.generated.resources.livetv_sports_match_table
+import nuvio.composeapp.generated.resources.livetv_sports_match_team_stats
+import nuvio.composeapp.generated.resources.livetv_sports_match_venue
+import nuvio.composeapp.generated.resources.livetv_sports_match_weather
+import nuvio.composeapp.generated.resources.livetv_sports_match_win_probability
+import nuvio.composeapp.generated.resources.livetv_sports_table_gd
+import nuvio.composeapp.generated.resources.livetv_sports_table_l
+import nuvio.composeapp.generated.resources.livetv_sports_table_p
+import nuvio.composeapp.generated.resources.livetv_sports_table_pct
+import nuvio.composeapp.generated.resources.livetv_sports_table_pts
+import nuvio.composeapp.generated.resources.livetv_sports_table_w
 import nuvio.composeapp.generated.resources.sports_roster_top_players
 import org.jetbrains.compose.resources.stringResource
 import kotlin.math.roundToInt
@@ -48,16 +69,16 @@ internal fun LazyListScope.gameExtrasItems(ev: SportsEvent, x: GameExtras, sides
     val pre = ev.state == GameState.PRE
     val away = sides.firstOrNull { !it.home }
     val home = sides.firstOrNull { it.home }
-    if (!pre && x.stats.isNotEmpty() && !hideScores) item(key = "x:stats") { Panel("Team stats") { StatsPanel(x, away, home) } }
+    if (!pre && x.stats.isNotEmpty() && !hideScores) item(key = "x:stats") { Panel(stringResource(Res.string.livetv_sports_match_team_stats)) { StatsPanel(x, away, home) } }
     if (!pre && (x.performers.isNotEmpty() || x.standouts.isNotEmpty()) && !hideScores) item(key = "x:lead") {
         Panel(stringResource(Res.string.sports_roster_top_players)) { SportsTopPlayers(x, sides) }
     }
-    if (x.lineups.isNotEmpty()) item(key = "x:lineups") { Panel("Line-ups") { LineupsPanel(x) } }
-    if (!hideScores && x.form.isNotEmpty()) item(key = "x:form") { Panel("Form") { FormPanel(x) } }
-    if (!hideScores && x.meetings.isNotEmpty()) item(key = "x:meet") { Panel("Earlier meetings") { MeetingsPanel(x) } }
-    if (x.hasOdds && !hideScores) item(key = "x:odds") { Panel(if (pre) "Chances" else "Win probability") { ChancePanel(x, away, home) } }
-    if (!hideScores && x.table.isNotEmpty()) item(key = "x:table") { Panel(x.tableTitle ?: "Table") { TablePanel(x) } }
-    if (x.hasMatchInfo) item(key = "x:info") { Panel("Match info") { InfoPanel(x) } }
+    if (x.lineups.isNotEmpty()) item(key = "x:lineups") { Panel(stringResource(Res.string.livetv_sports_match_lineups)) { LineupsPanel(x) } }
+    if (!hideScores && x.form.isNotEmpty()) item(key = "x:form") { Panel(stringResource(Res.string.livetv_sports_match_form)) { FormPanel(x) } }
+    if (!hideScores && x.meetings.isNotEmpty()) item(key = "x:meet") { Panel(stringResource(Res.string.livetv_sports_match_earlier_meetings)) { MeetingsPanel(x) } }
+    if (x.hasOdds && !hideScores) item(key = "x:odds") { Panel(if (pre) stringResource(Res.string.livetv_sports_match_chances) else stringResource(Res.string.livetv_sports_match_win_probability)) { ChancePanel(x, away, home) } }
+    if (!hideScores && x.table.isNotEmpty()) item(key = "x:table") { Panel(x.tableTitle ?: stringResource(Res.string.livetv_sports_match_table)) { TablePanel(x) } }
+    if (x.hasMatchInfo) item(key = "x:info") { Panel(stringResource(Res.string.livetv_sports_match_info)) { InfoPanel(x) } }
 }
 
 /** One tab on a game's page: its name and what it shows. */
@@ -68,26 +89,39 @@ internal class GameTab(val title: String, val content: @Composable () -> Unit)
  * head to head and form, the table, chances, match info, line-ups. Once it's on: stats (with the
  * top performers), line-ups, the table, win chance, match info, head to head.
  */
-internal fun gameExtrasTabs(ev: SportsEvent, x: GameExtras, sides: List<Side>, hideScores: Boolean): List<GameTab> {
+internal fun gameExtrasTabs(
+    ev: SportsEvent,
+    x: GameExtras,
+    sides: List<Side>,
+    hideScores: Boolean,
+    statsTabTitle: String = "Stats",
+    lineupsTabTitle: String = "Line-ups",
+    headToHeadTabTitle: String = "Head to Head",
+    formTabTitle: String = "Form",
+    chancesTabTitle: String = "Chances",
+    winChanceTabTitle: String = "Win Chance",
+    tableTabTitle: String = "Table",
+    matchInfoTabTitle: String = "Match Info",
+): List<GameTab> {
     val pre = ev.state == GameState.PRE
     val away = sides.firstOrNull { !it.home }
     val home = sides.firstOrNull { it.home }
-    val stats = if (!pre && !hideScores && (x.stats.isNotEmpty() || x.performers.isNotEmpty() || x.standouts.isNotEmpty())) GameTab("Stats") {
+    val stats = if (!pre && !hideScores && (x.stats.isNotEmpty() || x.performers.isNotEmpty() || x.standouts.isNotEmpty())) GameTab(statsTabTitle) {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
-            if (x.stats.isNotEmpty()) Panel("Team stats") { StatsPanel(x, away, home) }
+            if (x.stats.isNotEmpty()) Panel(stringResource(Res.string.livetv_sports_match_team_stats)) { StatsPanel(x, away, home) }
             if (x.performers.isNotEmpty() || x.standouts.isNotEmpty()) Panel(stringResource(Res.string.sports_roster_top_players)) { SportsTopPlayers(x, sides) }
         }
     } else null
-    val lineups = if (x.lineups.isNotEmpty()) GameTab("Line-ups") { Panel("Line-ups") { LineupsPanel(x) } } else null
-    val h2h = if (!hideScores && (x.form.isNotEmpty() || x.meetings.isNotEmpty())) GameTab(if (x.meetings.isNotEmpty()) "Head to Head" else "Form") {
+    val lineups = if (x.lineups.isNotEmpty()) GameTab(lineupsTabTitle) { Panel(stringResource(Res.string.livetv_sports_match_lineups)) { LineupsPanel(x) } } else null
+    val h2h = if (!hideScores && (x.form.isNotEmpty() || x.meetings.isNotEmpty())) GameTab(if (x.meetings.isNotEmpty()) headToHeadTabTitle else formTabTitle) {
         Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10)) {
-            if (x.form.isNotEmpty()) Panel("Form") { FormPanel(x) }
-            if (x.meetings.isNotEmpty()) Panel("Earlier meetings") { MeetingsPanel(x) }
+            if (x.form.isNotEmpty()) Panel(stringResource(Res.string.livetv_sports_match_form)) { FormPanel(x) }
+            if (x.meetings.isNotEmpty()) Panel(stringResource(Res.string.livetv_sports_match_earlier_meetings)) { MeetingsPanel(x) }
         }
     } else null
-    val chance = if (x.hasOdds && !hideScores) GameTab(if (pre) "Chances" else "Win Chance") { Panel(if (pre) "Chances" else "Win probability") { ChancePanel(x, away, home) } } else null
-    val table = if (!hideScores && x.table.isNotEmpty()) GameTab("Table") { Panel(x.tableTitle ?: "Table") { TablePanel(x) } } else null
-    val info = if (x.hasMatchInfo) GameTab("Match Info") { Panel("Match info") { InfoPanel(x) } } else null
+    val chance = if (x.hasOdds && !hideScores) GameTab(if (pre) chancesTabTitle else winChanceTabTitle) { Panel(if (pre) stringResource(Res.string.livetv_sports_match_chances) else stringResource(Res.string.livetv_sports_match_win_probability)) { ChancePanel(x, away, home) } } else null
+    val table = if (!hideScores && x.table.isNotEmpty()) GameTab(tableTabTitle) { Panel(x.tableTitle ?: stringResource(Res.string.livetv_sports_match_table)) { TablePanel(x) } } else null
+    val info = if (x.hasMatchInfo) GameTab(matchInfoTabTitle) { Panel(stringResource(Res.string.livetv_sports_match_info)) { InfoPanel(x) } } else null
     return if (pre) listOfNotNull(h2h, table, chance, info, lineups)
     else listOfNotNull(stats, lineups, table, chance, info, h2h)
 }
@@ -190,9 +224,9 @@ private fun ChancePanel(x: GameExtras, away: Side?, home: Side?) {
     val d = x.draw ?: 0.0
     val total = (a + h + d).takeIf { it > 0 } ?: 100.0
     Row {
-        Text("${away?.team?.abbr ?: "Away"} ${a.roundToInt()}%", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
-        if (d > 0.5) Text("Draw ${d.roundToInt()}%", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
-        Text("${home?.team?.abbr ?: "Home"} ${h.roundToInt()}%", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
+        Text("${away?.team?.abbr ?: stringResource(Res.string.livetv_network_location_away)} ${a.roundToInt()}%", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+        if (d > 0.5) Text("${stringResource(Res.string.livetv_sports_match_draw)} ${d.roundToInt()}%", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, textAlign = TextAlign.Center, modifier = Modifier.weight(1f))
+        Text("${home?.team?.abbr ?: stringResource(Res.string.livetv_network_location_home)} ${h.roundToInt()}%", style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary, fontWeight = FontWeight.Bold, textAlign = TextAlign.End, modifier = Modifier.weight(1f))
     }
     Row(modifier = Modifier.fillMaxWidth().height(8.dp).clip(RoundedCornerShape(4.dp))) {
         Box(Modifier.weight((a / total).toFloat().coerceAtLeast(0.02f)).fillMaxHeight().background(teamColor(away?.team)))
@@ -212,10 +246,16 @@ private fun ChancePanel(x: GameExtras, away: Side?, home: Side?) {
 @Composable
 private fun TablePanel(x: GameExtras) {
     val tokens = MaterialTheme.nuvio
+    // The heads behind the code, in the phone's language; without a code the stored list shows.
+    val heads = when (x.tableHeadCode) {
+        "soccer" -> listOf(stringResource(Res.string.livetv_sports_table_p), stringResource(Res.string.livetv_sports_table_gd), stringResource(Res.string.livetv_sports_table_pts))
+        "us" -> listOf(stringResource(Res.string.livetv_sports_table_w), stringResource(Res.string.livetv_sports_table_l), stringResource(Res.string.livetv_sports_table_pct))
+        else -> x.tableHead
+    }
     Row {
         Text("", modifier = Modifier.width(28.dp))
         Text("", modifier = Modifier.weight(1f))
-        x.tableHead.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(44.dp), textAlign = TextAlign.End) }
+        heads.forEach { Text(it, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, modifier = Modifier.width(44.dp), textAlign = TextAlign.End) }
     }
     x.table.forEach { r ->
         r.group?.let { g ->
@@ -234,10 +274,10 @@ private fun TablePanel(x: GameExtras) {
 private fun InfoPanel(x: GameExtras) {
     val tokens = MaterialTheme.nuvio
     listOfNotNull(
-        x.venue?.let { "Venue" to listOfNotNull(it, x.city).joinToString(", ") },
-        x.tempF?.let { "Weather" to "$it°F" + (x.conditions?.let { c -> " · $c" } ?: "") },
-        x.referee?.let { "Referee" to it },
-        x.attendance?.let { "Attendance" to it.toString() },
+        x.venue?.let { stringResource(Res.string.livetv_sports_match_venue) to listOfNotNull(it, x.city).joinToString(", ") },
+        x.tempF?.let { stringResource(Res.string.livetv_sports_match_weather) to "$it°F" + (x.conditions?.let { c -> " · $c" } ?: "") },
+        x.referee?.let { stringResource(Res.string.livetv_sports_match_referee) to it },
+        x.attendance?.let { stringResource(Res.string.livetv_sports_match_attendance) to it.toString() },
     ).forEach { (k, v) ->
         Row {
             Text(k, style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted, modifier = Modifier.width(96.dp))

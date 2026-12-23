@@ -2,20 +2,34 @@ package com.nuvio.app.features.livetv.calendar
 
 import com.nuvio.app.features.livetv.data.CivilTime
 import com.nuvio.app.features.livetv.data.LiveTvTimeZones
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.library_status_watching
+import nuvio.composeapp.generated.resources.library_title
+import nuvio.composeapp.generated.resources.livetv_calendar_follow_your_lists
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_at_home
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_in_theaters
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_new
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_on_disc
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_on_tv
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_season_finale
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_season_premiere
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_series_finale
+import nuvio.composeapp.generated.resources.livetv_calendar_tag_series_premiere
+import org.jetbrains.compose.resources.StringResource
 
 enum class CalendarKind { EPISODE, MOVIE, GAME }
 
-/** Tags beside an entry. */
-enum class CalendarTag(val label: String) {
-    NEW("New"),
-    SERIES_PREMIERE("Series premiere"),
-    SEASON_PREMIERE("Season premiere"),
-    SEASON_FINALE("Season finale"),
-    SERIES_FINALE("Series finale"),
-    IN_THEATERS("In theaters"),
-    AT_HOME("At home"),
-    ON_DISC("On disc"),
-    ON_TV("On TV"),
+/** Tags beside an entry. The label stays English as a fallback; screens show labelRes. */
+enum class CalendarTag(val label: String, val labelRes: StringResource) {
+    NEW("New", Res.string.livetv_calendar_tag_new),
+    SERIES_PREMIERE("Series premiere", Res.string.livetv_calendar_tag_series_premiere),
+    SEASON_PREMIERE("Season premiere", Res.string.livetv_calendar_tag_season_premiere),
+    SEASON_FINALE("Season finale", Res.string.livetv_calendar_tag_season_finale),
+    SERIES_FINALE("Series finale", Res.string.livetv_calendar_tag_series_finale),
+    IN_THEATERS("In theaters", Res.string.livetv_calendar_tag_in_theaters),
+    AT_HOME("At home", Res.string.livetv_calendar_tag_at_home),
+    ON_DISC("On disc", Res.string.livetv_calendar_tag_on_disc),
+    ON_TV("On TV", Res.string.livetv_calendar_tag_on_tv),
 }
 
 /** Why an entry is on your Calendar. */
@@ -30,13 +44,23 @@ enum class CalendarReason { LIBRARY, WATCHING, BELL, AIRING_TODAY,
 data class CalendarFollowing(val follow: CalendarFollow, val reasons: Set<CalendarReason>) {
     val bell: Boolean get() = CalendarReason.BELL in reasons
 
-    /** Why it's followed, for its tile; null for a bell. */
+    /** Why it's followed, for its tile; null for a bell. The string stays English as a fallback; screens show whyRes. */
     val why: String?
         get() = when {
             bell -> null
             CalendarReason.WATCHING in reasons -> "Watching"
             CalendarReason.LIBRARY in reasons -> "Library"
             CalendarReason.LISTS in reasons -> "Your lists"
+            else -> null
+        }
+
+    /** Why it's followed, as a resource; null for a bell. */
+    val whyRes: StringResource?
+        get() = when {
+            bell -> null
+            CalendarReason.WATCHING in reasons -> Res.string.library_status_watching
+            CalendarReason.LIBRARY in reasons -> Res.string.library_title
+            CalendarReason.LISTS in reasons -> Res.string.livetv_calendar_follow_your_lists
             else -> null
         }
 }

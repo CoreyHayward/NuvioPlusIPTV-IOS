@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Ovaj telefon nije mogao reproducirati sliku ili zvuk ovog kanala</string>
     <string name="livetv_error_drm">Ovaj kanal je zaštićen i nije ga bilo moguće otključati</string>
     <string name="livetv_error_not_playing">Ovaj kanal trenutno se ne emitira</string>
+    <string name="livetv_playback_zone_unknown">„%1$s” nije naveo svoju vremensku zonu, pa ponavljanja mogu početi u krivo vrijeme. Odaberite je pod Vremenska zona catch-upa u izborniku popisa u postavkama za Live TV</string>
 </resources>

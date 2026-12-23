@@ -11,7 +11,7 @@ import kotlin.test.assertNull
 class SportsChannelRowsTest {
     private fun match(key: String, name: String, guideQuality: String? = null, catchup: Boolean = false) = ChannelMatch(
         LiveChannel(key, "provider", "Playlist", name, null, null, null, "group", "Sports", 1, ""),
-        80, "Guide", null, guideQuality, catchup,
+        80, MatchReason.Legacy("Guide"), null, guideQuality, catchup,
     )
 
     private fun sourceMatch(key: String, name: String, id: String, provider: String): ChannelMatch {

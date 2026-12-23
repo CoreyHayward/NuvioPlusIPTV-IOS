@@ -17,7 +17,7 @@ internal data class ChannelDisplayOverrides(
 )
 
 /** Channel Name Cleanup as the display transform uses it: the words to remove, and whether group names get it too. */
-internal data class ChannelNameCleanup(val removals: String, val cleanGroups: Boolean = false)
+internal data class ChannelNameCleanup(val removals: String, val cleanGroups: Boolean = false, val automatic: Boolean = false)
 
 /** Only saved overrides used by the display transform should rebuild the channel list. */
 internal fun displayChannelChanges(
@@ -37,7 +37,7 @@ internal fun displayChannelChanges(
                 sameOrderedEntries(a.channelNumbers, b.channelNumbers) &&
                 a.groupNames == b.groupNames && sameOrderedEntries(a.channelLogos, b.channelLogos)
         },
-    settings.map { ChannelNameCleanup(it.nameRemovals, it.cleanGroupNames) }.distinctUntilChanged(),
+    settings.map { ChannelNameCleanup(it.nameRemovals, it.cleanGroupNames, it.cleanChannelNames) }.distinctUntilChanged(),
     logos,
     preferEpg,
     transform,

@@ -8,4 +8,5 @@
     <string name="livetv_subtitle_player_default">Výchozí přehrávače</string>
     <string name="livetv_captions_by_default">Zapínat titulky automaticky</string>
     <string name="livetv_captions_by_default_description">Zapnout titulky, když je kanál nabízí</string>
+    <string name="livetv_subtitle_percent">%1$d%</string>
 </resources>

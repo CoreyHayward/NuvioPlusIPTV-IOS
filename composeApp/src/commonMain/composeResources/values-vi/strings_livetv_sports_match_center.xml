@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">Thẻ</string>
     <string name="livetv_sports_match_incident_injury">Chấn thương</string>
     <string name="livetv_sports_match_incident_tactical_change">Thay đổi chiến thuật</string>
+    <string name="livetv_sports_match_team_stats">Thống kê đội</string>
+    <string name="livetv_sports_match_form">Phong độ</string>
+    <string name="livetv_sports_match_earlier_meetings">Các lần gặp trước</string>
+    <string name="livetv_sports_match_chances">Cơ hội</string>
+    <string name="livetv_sports_match_win_probability">Xác suất thắng</string>
+    <string name="livetv_sports_match_info">Thông tin trận đấu</string>
+    <string name="livetv_sports_match_venue">Sân vận động</string>
+    <string name="livetv_sports_match_weather">Thời tiết</string>
+    <string name="livetv_sports_match_referee">Trọng tài</string>
+    <string name="livetv_sports_match_attendance">Số khán giả</string>
+    <string name="livetv_sports_match_draw">Hòa</string>
 </resources>

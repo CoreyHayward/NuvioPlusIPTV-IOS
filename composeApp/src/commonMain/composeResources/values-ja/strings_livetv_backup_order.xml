@@ -15,4 +15,13 @@
     <string name="livetv_backup_order_quality_unknown">名前に画質なし</string>
     <string name="livetv_backup_order_reset">既定の順番に戻す</string>
     <string name="livetv_backup_order_no_sources">プレイリストもアドオンもまだありません</string>
+    <string name="livetv_backup_order_row_subtitle">バックアップをグループ化し、Sports Hubのゲームチャンネルのプレイリストとアドオンの順序を設定します</string>
+    <string name="livetv_backup_order_group_by_hint">各見出し内では、チャンネルは下のもう一方の順序に従います</string>
+    <string name="livetv_backup_order_qualities_hint">この端末で4Kの再生が不安定な場合は、FHDを4Kより上に配置してください</string>
+    <string name="livetv_game_sort_sources">\"ソースの並べ替え\"</string>
+    <string name="livetv_game_sort_sources_hint">最初にしたいソースを一番上に移動してください。この順序を保存すると、ゲームチャンネルとプレーヤーのバックアップがプレイリストまたはアドオンごとにグループ化されます。</string>
+    <string name="livetv_game_sort_apply">この順序を使用</string>
+    <string name="livetv_game_sort_reset">ソースの順序をリセット</string>
+    <string name="livetv_source_move_up">%1$s を上へ移動</string>
+    <string name="livetv_source_move_down">%1$s を下へ移動</string>
 </resources>

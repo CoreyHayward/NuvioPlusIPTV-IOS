@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Tựa này được bảo vệ bằng kiểm soát của phụ huynh.</string>
     <string name="playlist_download_reconnect">Không mở được tệp đã lưu. Kết nối lại %1$s rồi thử lại.</string>
     <string name="downloads_playlist_already_saved">Tựa này đã có trong Tải xuống.</string>
+    <string name="playlist_download_folder_unavailable">Thư mục tải xuống không khả dụng. Kết nối lại ổ đĩa và cấp quyền truy cập vào cùng thư mục đó.</string>
+    <string name="playlist_download_name_conflict">Đã có tệp trùng tên trong thư mục tải xuống.</string>
+    <string name="playlist_download_no_video">Mục danh sách phát này không trả về tệp video có thể tải xuống.</string>
+    <string name="playlist_download_could_not_start">Android không thể bắt đầu tải xuống. Mở ứng dụng và thử lại.</string>
 </resources>

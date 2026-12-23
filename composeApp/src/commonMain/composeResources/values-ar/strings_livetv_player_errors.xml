@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">لم يتمكن هذا الهاتف من تشغيل صورة هذه القناة أو صوتها</string>
     <string name="livetv_error_drm">هذه القناة محمية وتعذر فتحها</string>
     <string name="livetv_error_not_playing">هذه القناة لا تبث الآن</string>
+    <string name="livetv_playback_zone_unknown">\"%1$s\" لم يذكر منطقته الزمنية، فقد تبدأ الإعادات في وقت خاطئ. اخترها ضمن \"المنطقة الزمنية للمشاهدة اللاحقة\" في قائمة قائمة التشغيل في إعدادات Live TV</string>
 </resources>

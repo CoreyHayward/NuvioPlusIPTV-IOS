@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
@@ -62,13 +63,13 @@ internal fun LiveTvSearchOptionsDialog(onDismiss: () -> Unit) {
                 modifier = Modifier.padding(NuvioTokens.Space.s16))
             SettingsGroup(isTablet = false) {
                 SettingsSwitchRow(title = stringResource(Res.string.livetv_vod_search_live), checked = settings.guideSearchLive,
-                    isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(guideSearchLive = on) } })
+                    isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(searchStartGuide = "", guideSearchLive = on) } })
                 SettingsGroupDivider(isTablet = false)
                 SettingsSwitchRow(title = stringResource(Res.string.livetv_vod_search_providers), checked = settings.guideSearchOnDemand,
-                    isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(guideSearchOnDemand = on) } })
+                    isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(searchStartGuide = "", guideSearchOnDemand = on) } })
                 SettingsGroupDivider(isTablet = false)
                 SettingsSwitchRow(title = stringResource(Res.string.livetv_vod_search_catalog), checked = settings.guideSearchCatalog,
-                    isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(guideSearchCatalog = on) } })
+                    isTablet = false, onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(searchStartGuide = "", guideSearchCatalog = on) } })
             }
             Text(stringResource(Res.string.livetv_search_result_order), style = MaterialTheme.typography.titleSmall,
                 modifier = Modifier.padding(NuvioTokens.Space.s16))
@@ -94,7 +95,34 @@ internal fun LiveTvSearchOptionsDialog(onDismiss: () -> Unit) {
                     }
                 }
             }
+            val choices = listOf("" to "Use switches", "everything" to "Everything") +
+                buildList {
+                    if (settings.showInSidebar) add("live" to "Live TV")
+                    if (settings.onDemandEnabled) add("ondemand" to "On demand")
+                    add("catalog" to "Catalog")
+                }
+            SearchChoices("Start from guide", choices, settings.searchStartGuide) { value ->
+                LiveTvPreferences.updateSettings { it.copy(searchStartGuide = value) }
+            }
+            SearchChoices("Start from on demand", choices, settings.searchStartOnDemand) { value ->
+                LiveTvPreferences.updateSettings { it.copy(searchStartOnDemand = value) }
+            }
+            SearchChoices("IPTV results", listOf("cards" to "Cards", "posters" to "Posters", "list" to "List"),
+                settings.searchResultsView) { value ->
+                LiveTvPreferences.updateSettings { it.copy(searchResultsView = value) }
+            }
         }
         DialogButtons { DialogButton(text = stringResource(Res.string.action_done), onClick = onDismiss) }
+    }
+}
+
+
+@Composable
+private fun SearchChoices(title: String, choices: List<Pair<String, String>>, value: String, set: (String) -> Unit) {
+    Text(title, style = MaterialTheme.typography.titleSmall, modifier = Modifier.padding(horizontal = 16.dp))
+    Row(Modifier.horizontalScroll(rememberScrollState()).padding(horizontal = 12.dp)) {
+        choices.forEach { (wire, label) ->
+            androidx.compose.material3.FilterChip(value == wire, { set(wire) }, { Text(label) }, Modifier.padding(end = 6.dp))
+        }
     }
 }

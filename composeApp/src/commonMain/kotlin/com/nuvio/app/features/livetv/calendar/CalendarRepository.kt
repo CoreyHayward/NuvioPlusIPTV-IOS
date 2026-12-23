@@ -46,6 +46,15 @@ import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
 import kotlinx.serialization.json.longOrNull
 import kotlinx.serialization.json.put
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_calendar_airing_failed
+import nuvio.composeapp.generated.resources.livetv_calendar_a_channel_gone
+import nuvio.composeapp.generated.resources.livetv_calendar_movie_at_home
+import nuvio.composeapp.generated.resources.livetv_calendar_movie_home_unknown
+import nuvio.composeapp.generated.resources.livetv_calendar_movie_in_theaters
+import nuvio.composeapp.generated.resources.livetv_ui_cal_always_using
+import nuvio.composeapp.generated.resources.livetv_ui_cal_saved_using
+import org.jetbrains.compose.resources.getString
 
 /**
  * The Calendar: upcoming episodes of the shows in your Library and watch history, and release
@@ -315,11 +324,19 @@ internal object CalendarRepository {
     /** What's saved for [e], in words, and where it's kept (to forget it). Null: nothing saved. */
     fun savedChoice(e: CalendarEntry): Pair<String, String>? {
         val chans = LiveTvRepository.channels.value
-        fun name(key: String) = chans.firstOrNull { it.key == key }?.name ?: "a channel no longer in your playlist"
-        channelPicks.value[showPickKey(e.contentId)]?.let { return "Using ${name(it)} for ${e.title}" to showPickKey(e.contentId) }
-        val k = pickKey(e.network) ?: return null
+        fun name(key: String) = chans.firstOrNull { it.key == key }?.name
+            ?: com.nuvio.app.features.livetv.record.LiveTvRecorder.text("a channel no longer in your playlist") { getString(Res.string.livetv_calendar_a_channel_gone) }
+        channelPicks.value[showPickKey(e.contentId)]?.let {
+            return com.nuvio.app.features.livetv.record.LiveTvRecorder.text("Using ${name(it)} for ${e.title}") {
+                getString(Res.string.livetv_ui_cal_saved_using, name(it), e.title)
+            } to showPickKey(e.contentId)
+        }
+        val network = e.network ?: return null
+        val k = pickKey(network) ?: return null
         val v = channelPicks.value[k] ?: return null
-        return "Always using ${name(v)} for ${e.network}" to k
+        return com.nuvio.app.features.livetv.record.LiveTvRecorder.text("Always using ${name(v)} for $network") {
+            getString(Res.string.livetv_ui_cal_always_using, name(v), network)
+        } to k
     }
 
     data class SavedChannel(val pickKey: String, val label: String, val forShow: Boolean, val channel: String)
@@ -330,7 +347,7 @@ internal object CalendarRepository {
         val names = (_state.value.entries + _airing.value.entries).associate { it.contentId to it.title } +
             _follows.value.associate { (it.imdbId ?: it.id) to it.name }
         return channelPicks.value.map { (k, v) ->
-            val chText = chans[v]?.name ?: "a channel no longer in your playlist"
+            val chText = chans[v]?.name ?: com.nuvio.app.features.livetv.record.LiveTvRecorder.text("a channel no longer in your playlist") { getString(Res.string.livetv_calendar_a_channel_gone) }
             if (k.startsWith("show|")) SavedChannel(k, names[k.removePrefix("show|")] ?: k.removePrefix("show|"), true, chText)
             else SavedChannel(k, k, false, chText)
         }.sortedWith(compareBy<SavedChannel> { it.forShow }.thenBy { it.label.lowercase() })
@@ -372,7 +389,7 @@ internal object CalendarRepository {
             if (list == null) {
                 currentCoroutineContext().ensureActive()
                 com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Calendar: couldn't get the shows airing that day")
-                finishAiring(ticket, AiringToday(dayMs, emptyList(), false, "Couldn't get today's shows. Check your connection."))
+                finishAiring(ticket, AiringToday(dayMs, emptyList(), false, getString(Res.string.livetv_calendar_airing_failed)))
                 return@launch
             }
             val followed = _follows.value.flatMap { listOfNotNull(it.id, it.imdbId) }.toSet()
@@ -450,7 +467,23 @@ internal object CalendarRepository {
         val year: Int?,
         /** When you last watched it (for which shows come first). */
         val lastWatched: Long = 0L,
+        /** Every id this show came in under (e.g. "tt…" and "tmdb:…"), for what you've watched. */
+        val ids: MutableSet<String> = mutableSetOf(id),
     )
+
+    /** What you've watched of [c], under any of its ids. */
+    private fun seenOf(c: Candidate, seen: Map<String, Seen>): Seen? {
+        val all = (c.ids + listOfNotNull(c.id, c.imdb)).mapNotNull { seen[it] }
+        if (all.size <= 1) return all.firstOrNull()
+        val furthest = all.mapNotNull { it.furthest }.maxWithOrNull { a, b -> compare(a, b) }
+        return Seen(furthest, all.flatMap { it.watched }.toSet())
+    }
+
+    /** A "name" that is really an id ("tmdb:259909", "tt1234567") or blank: not something to show. */
+    private fun idLike(name: String?, id: String? = null): Boolean {
+        val n = name?.trim().orEmpty()
+        return n.isEmpty() || n == id || n.startsWith("tmdb:") || n.startsWith("tvmaze:") || Regex("tt\\d+").matches(n)
+    }
 
     /** Episodes you've seen of each show: the furthest one, and every one marked watched. */
     private class Seen(val furthest: Pair<Int, Int>?, val watched: Set<Pair<Int, Int>>)
@@ -481,15 +514,25 @@ internal object CalendarRepository {
         loadLists()
         val out = LinkedHashMap<String, Candidate>()
         fun keyOf(id: String, imdb: String?) = imdb?.takeIf { it.startsWith("tt") } ?: id
-        fun add(c: Candidate) {
+        suspend fun add(c0: Candidate) {
+            // A show known only by its TMDB id (watch history, list sync) joins its IMDb copy once
+            // TMDB has told us the IMDb id, so it isn't on the Calendar twice.
+            val known = if (c0.imdb == null && c0.tmdb != null) CalendarSources.knownImdbForTmdb(c0.tmdb) else null
+            val c = if (known == null) c0 else Candidate(c0.id, c0.type, c0.name, c0.poster, c0.background, known, c0.tmdb, c0.addonBaseUrl,
+                c0.reasons, c0.year, c0.lastWatched, c0.ids)
             val k = keyOf(c.id, c.imdb)
             val old = out[k]
             if (old == null) out[k] = c
             else {
                 old.reasons += c.reasons
-                if (old.poster == null && c.poster != null) {
-                    out[k] = Candidate(old.id, old.type, old.name, c.poster, old.background, old.imdb, old.tmdb, old.addonBaseUrl,
-                        old.reasons, old.year, old.lastWatched)
+                old.ids += c.ids
+                val poster = old.poster ?: c.poster
+                val name = if (idLike(old.name, old.id) && !idLike(c.name, c.id)) c.name else old.name
+                val tmdb = old.tmdb ?: c.tmdb
+                val last = maxOf(old.lastWatched, c.lastWatched)
+                if (poster != old.poster || name != old.name || tmdb != old.tmdb || last != old.lastWatched) {
+                    out[k] = Candidate(old.id, old.type, name, poster, old.background, old.imdb, tmdb, old.addonBaseUrl,
+                        old.reasons, old.year, last, old.ids)
                 }
             }
         }
@@ -529,7 +572,7 @@ internal object CalendarRepository {
                 null, mutableSetOf(CalendarReason.LISTS), null))
         }
         val hiddenIds = _hidden.value.map { it.id }.toSet()
-        return out.values.filter { it.id !in hiddenIds && (it.imdb == null || it.imdb !in hiddenIds) }
+        return out.values.filter { it.id !in hiddenIds && (it.imdb == null || it.imdb !in hiddenIds) && it.ids.none { id -> id in hiddenIds } }
     }
 
     private fun seenEpisodes(): Map<String, Seen> {
@@ -581,7 +624,21 @@ internal object CalendarRepository {
     private suspend fun buildLocked(fetch: Boolean, force: Boolean) {
         val profile = LiveTvPreferences.activeProfile.value
         val s = LiveTvPreferences.settings.value
-        val all = candidates()
+        var all = candidates()
+        // Shows known only by their TMDB id: ask TMDB for the IMDb id (once, kept), then gather
+        // again so they join their IMDb copy.
+        if (fetch) {
+            val due = all.filter { it.type == "series" && it.imdb == null && it.tmdb != null }
+                .mapNotNull { it.tmdb }.distinct().filter { CalendarSources.imdbForTmdbDue(it) }.take(40)
+            if (due.isNotEmpty()) {
+                var found = false
+                for (id in due) {
+                    try { if (CalendarSources.imdbForTmdb(id) != null) found = true } catch (cancelled: CancellationException) { throw cancelled } catch (_: Exception) { }
+                }
+                CalendarSources.saveImdbForTmdb()
+                if (found) all = candidates()
+            }
+        }
         // What you're watching first, then your Library (newest first): a Library of hundreds of
         // titles doesn't mean hundreds of look-ups every time.
         val shows = all.filter { it.type == "series" }
@@ -619,7 +676,7 @@ internal object CalendarRepository {
             if (data == null) continue
             covered += c.id
             c.imdb?.let { covered += it }
-            entries += episodesOf(c, data, seen[c.id] ?: c.imdb?.let { seen[it] }, s, fromMs, toMs)
+            entries += episodesOf(c, data, seenOf(c, seen), s, fromMs, toMs)
         }
         // Shows TVmaze doesn't know (anime, many shows from outside the US, add-on-only ids): the
         // episode dates Nuvio's Calendar got from your add-ons (synced with your Nuvio account).
@@ -630,7 +687,7 @@ internal object CalendarRepository {
             for (c in uncovered) {
                 val series = nuvioSeries[c.id] ?: c.imdb?.let { nuvioSeries[it] }
                 if (series == null) { asked += c.id; continue }
-                entries += nuvioEpisodesOf(c, series, seen[c.id] ?: c.imdb?.let { seen[it] }, s, fromMs, toMs)
+                entries += nuvioEpisodesOf(c, series, seenOf(c, seen), s, fromMs, toMs)
             }
             // Nuvio looks those up itself (only ones due again; it keeps its own schedule).
             if (fetch && asked.isNotEmpty()) NuvioCalendar.refresh(asked)
@@ -655,7 +712,7 @@ internal object CalendarRepository {
             }.getOrNull()
             done++
             if (dates == null) continue
-            entries += moviesOf(m, dates, seen[m.id] ?: m.imdb?.let { seen[it] }, fromMs, toMs)
+            entries += moviesOf(m, dates, seenOf(m, seen), fromMs, toMs)
         }
         CalendarSources.saveMovies()
         entries += savedAirings()
@@ -725,7 +782,7 @@ internal object CalendarRepository {
                 kind = CalendarKind.EPISODE,
                 contentId = contentId,
                 type = "series",
-                title = c.name.ifBlank { d.show.name },
+                title = c.name.takeUnless { idLike(it, c.id) } ?: d.show.name,
                 poster = c.poster ?: d.show.image,
                 background = c.background ?: d.show.backdrop,
                 addonBaseUrl = c.addonBaseUrl,
@@ -779,7 +836,7 @@ internal object CalendarRepository {
                 kind = CalendarKind.EPISODE,
                 contentId = contentId,
                 type = "series",
-                title = c.name.ifBlank { series.name },
+                title = c.name.takeUnless { idLike(it, c.id) } ?: series.name.takeUnless { idLike(it, series.contentId) } ?: c.name,
                 poster = c.poster ?: series.poster,
                 background = c.background ?: series.background,
                 addonBaseUrl = c.addonBaseUrl,
@@ -811,7 +868,7 @@ internal object CalendarRepository {
         return SportsDates.localDateOf(local)?.let { it to ms }
     }
 
-    private fun moviesOf(
+    private suspend fun moviesOf(
         m: Candidate,
         dates: CalendarSources.MovieDates,
         seen: Seen?,
@@ -831,13 +888,13 @@ internal object CalendarRepository {
         )
         val home = dates.digitalMs
         if (inWindow(dates.theaterMs)) {
-            out += entry(dates.theaterMs!!, CalendarTag.IN_THEATERS, home?.let { "At home ${fmt(it)}" } ?: "Not out to watch at home yet")
+            out += entry(dates.theaterMs!!, CalendarTag.IN_THEATERS, home?.let { getString(Res.string.livetv_calendar_movie_at_home, fmt(it)) } ?: getString(Res.string.livetv_calendar_movie_home_unknown))
         }
         if (inWindow(home)) {
-            out += entry(home!!, CalendarTag.AT_HOME, dates.theaterMs?.let { "In theaters ${fmt(it)}" })
+            out += entry(home!!, CalendarTag.AT_HOME, dates.theaterMs?.let { getString(Res.string.livetv_calendar_movie_in_theaters, fmt(it)) })
         }
         if (home == null && inWindow(dates.discMs)) {
-            out += entry(dates.discMs!!, CalendarTag.ON_DISC, dates.theaterMs?.let { "In theaters ${fmt(it)}" })
+            out += entry(dates.discMs!!, CalendarTag.ON_DISC, dates.theaterMs?.let { getString(Res.string.livetv_calendar_movie_in_theaters, fmt(it)) })
         }
         return out
     }

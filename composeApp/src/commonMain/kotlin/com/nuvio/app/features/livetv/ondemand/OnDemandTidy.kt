@@ -49,6 +49,8 @@ internal object OnDemandTidyParts {
 internal data class OnDemandTidyPick(
     val tmdbId: String?, val title: String, val year: Int? = null,
     val poster: String? = null, val genres: Int = 0,
+    /** TMDB's vote count: how well known the title is (0 in older saved copies). */
+    val votes: Int = 0,
 )
 
 /** An immutable admission snapshot. Never persisted: it includes current provider configuration. */
@@ -61,7 +63,8 @@ internal data class OnDemandTidyScope(
 internal data class OnDemandTidyCard(val item: VodItem, val pick: OnDemandTidyPick? = null)
 /** Cursor counts SQL rows before policy filtering; rejected rows cannot truncate later pages. */
 internal data class OnDemandTidySlice(val items: List<OnDemandTidyCard> = emptyList(), val nextOffset: Int = 0, val exhausted: Boolean = true)
-internal data class OnDemandTidyDirector(val id: Int, val name: String, val photo: String?, val items: List<OnDemandTidyCard>)
+/** [items] are the director's films you have (not all they made); [fame] ranks them by how well known those films are. */
+internal data class OnDemandTidyDirector(val id: Int, val name: String, val photo: String?, val items: List<OnDemandTidyCard>, val fame: Long = 0L)
 internal data class OnDemandTidyPage(
     val rows: Map<OnDemandTidyList, List<OnDemandTidyCard>> = emptyMap(),
     val genres: List<String> = emptyList(), val directors: List<OnDemandTidyDirector> = emptyList(),
@@ -223,10 +226,17 @@ internal class OnDemandTidySource(
         for (person in people) {
             if (!catalog.isCurrent(scope)) return emptyList()
             val films = saved.films["${person.id}"]?.films.orEmpty()
-            val owned = catalog.inOrder(scope, films, ROW_LIMIT)
-            if (owned.size >= 2) found += OnDemandTidyDirector(person.id, person.name, person.photo, owned)
+            // Every film of theirs you have, so the folder and its count are complete.
+            val owned = catalog.inOrder(scope, films, maxOf(films.size, ROW_LIMIT))
+            if (owned.size >= 2) {
+                val votes = films.associate { it.tmdbId to it.votes }
+                val fame = owned.mapNotNull { it.item.tmdbId }.distinct().sumOf { (votes[it] ?: 0).toLong() }
+                found += OnDemandTidyDirector(person.id, person.name, person.photo, owned, fame)
+            }
         }
-        return found.sortedWith(compareByDescending<OnDemandTidyDirector> { it.items.size }.thenBy { it.name }).take(12)
+        // The best known first (TMDB vote counts of the films you have), not the ones with the most films.
+        return found.sortedWith(compareByDescending<OnDemandTidyDirector> { it.fame }
+            .thenByDescending { it.items.size }.thenBy { it.name }).take(12)
     }
 
     private suspend fun fetch(path: String, params: Map<String, String> = emptyMap()): JsonObject? = gate.withPermit {
@@ -245,7 +255,8 @@ internal class OnDemandTidySource(
         val title = value.optString("title").ifBlank { value.optString("name") }.takeIf { it.isNotBlank() } ?: return null
         val year = value.optString("release_date").ifBlank { value.optString("first_air_date") }.take(4).toIntOrNull()
         val genres = value.optJSONArray("genre_ids").orEmpty().mapNotNull { it.toString().toIntOrNull() }
-        return OnDemandTidyPick("$id", title.take(500), year, image(value.optString("poster_path")), OnDemandTidyGenres.fromTmdb(genres))
+        return OnDemandTidyPick("$id", title.take(500), year, image(value.optString("poster_path")), OnDemandTidyGenres.fromTmdb(genres),
+            votes = value.optInt("vote_count").coerceAtLeast(0))
     }
 
     private fun due(key: String, at: Long?, ttl: Long): Boolean {

@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Цей запис захищено батьківським контролем.</string>
     <string name="playlist_download_reconnect">Не вдається відкрити збережений файл. Підключіть %1$s знову й повторіть.</string>
     <string name="downloads_playlist_already_saved">Це вже є в завантаженнях.</string>
+    <string name="playlist_download_folder_unavailable">Тека завантажень недоступна. Підключіть диск знову та надайте доступ до тієї самої теки.</string>
+    <string name="playlist_download_name_conflict">Файл із такою назвою вже є в теці завантажень.</string>
+    <string name="playlist_download_no_video">Цей запис плейлиста не повернув відеофайл, який можна завантажити.</string>
+    <string name="playlist_download_could_not_start">Android не зміг розпочати завантаження. Відкрийте застосунок і спробуйте знову.</string>
 </resources>

@@ -9,6 +9,7 @@ import platform.UIKit.UIViewController
 interface NuvioPlayerBridge {
     fun createPlayerViewController(): UIViewController
     fun loadFile(url: String)
+    fun setPlaybackProxy(proxyUrl: String?, protectionRequired: Boolean)
     fun loadFileWithAudio(
         videoUrl: String,
         audioUrl: String?,
@@ -47,6 +48,9 @@ interface NuvioPlayerBridge {
     )
     fun configureAudioOutput(audioOutput: String)
     fun setPlaybackSpeed(speed: Float)
+    fun setOutputVolumeMultiplier(multiplier: Float)
+    fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String)
+    fun setMusicFadeVolume(multiplier: Float)
     fun setMuted(muted: Boolean)
     fun setResizeMode(mode: Int) // 0=Fit, 1=Fill, 2=Zoom
     fun syncVideoSurfaceLayout(width: Double, height: Double)

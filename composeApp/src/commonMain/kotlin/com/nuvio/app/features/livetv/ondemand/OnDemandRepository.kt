@@ -43,6 +43,24 @@ import kotlinx.coroutines.sync.withPermit
 import kotlinx.coroutines.withContext
 import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_od_episode_number
+import nuvio.composeapp.generated.resources.livetv_od_import_movies_failed
+import nuvio.composeapp.generated.resources.livetv_od_import_series_failed
+import nuvio.composeapp.generated.resources.livetv_od_importing_movies
+import nuvio.composeapp.generated.resources.livetv_od_importing_movies_series
+import nuvio.composeapp.generated.resources.livetv_od_importing_series
+import nuvio.composeapp.generated.resources.livetv_od_quality_standard
+import nuvio.composeapp.generated.resources.livetv_od_read_movies_failed
+import nuvio.composeapp.generated.resources.livetv_od_read_series_failed
+import nuvio.composeapp.generated.resources.livetv_od_read_unsupported
+import nuvio.composeapp.generated.resources.livetv_od_storing_movies
+import nuvio.composeapp.generated.resources.livetv_od_storing_series
+import nuvio.composeapp.generated.resources.livetv_od_uncategorized
+import nuvio.composeapp.generated.resources.livetv_rec_problem_unknown_error
+import nuvio.composeapp.generated.resources.livetv_ui_minutes_short
+import org.jetbrains.compose.resources.getPluralString
+import org.jetbrains.compose.resources.getString
 
 /**
  * Imports movies and series from playlists that have "Import movies & series" on (Xtream logins
@@ -174,7 +192,7 @@ internal object OnDemandRepository {
             // The daily re-import of a catalog that's already there happens without a progress line
             // (people took it for the app reloading everything); a first import still shows it.
             quietImport = !force && last > 0L
-            _status.value = OnDemandStatus(true, "Importing movies and series from ${pl.name}…", silent = quietImport)
+            _status.value = OnDemandStatus(true, getString(Res.string.livetv_od_importing_movies_series, pl.name), silent = quietImport)
             val problems = mutableListOf<String>()
             val failureDetails = mutableListOf<String>()
             val t0 = LiveTvClock.nowMs()
@@ -182,15 +200,13 @@ internal object OnDemandRepository {
                 runCatching { importStalker(pl, VodKind.MOVIE) }
                     .onFailure {
                         if (it is kotlinx.coroutines.CancellationException) throw it
-                        val message = "Couldn't import movies from ${pl.name}: ${com.nuvio.app.features.livetv.stalker.StalkerGateway.safeUpdateError(it)}"
-                        problems += message
+                        problems += getString(Res.string.livetv_od_import_movies_failed, pl.name, com.nuvio.app.features.livetv.stalker.StalkerGateway.safeUpdateErrorText(it))
                         failureDetails += importFailureDetails(pl.name, "movies", it)
                     }
                 runCatching { importStalker(pl, VodKind.SERIES) }
                     .onFailure {
                         if (it is kotlinx.coroutines.CancellationException) throw it
-                        val message = "Couldn't import series from ${pl.name}: ${com.nuvio.app.features.livetv.stalker.StalkerGateway.safeUpdateError(it)}"
-                        problems += message
+                        problems += getString(Res.string.livetv_od_import_series_failed, pl.name, com.nuvio.app.features.livetv.stalker.StalkerGateway.safeUpdateErrorText(it))
                         failureDetails += importFailureDetails(pl.name, "series", it)
                     }
             } else if (pl.isXtream) {
@@ -198,33 +214,34 @@ internal object OnDemandRepository {
                 runCatching { importXtream(pl, VodKind.MOVIE) }
                     .onFailure {
                         if (it is kotlinx.coroutines.CancellationException) throw it
-                        val message = "Couldn't import movies from ${pl.name}: ${redactDiagnosticText(it.message ?: "unknown error")}"
-                        problems += message
+                        val errorText = redactDiagnosticText(it.message ?: getString(Res.string.livetv_rec_problem_unknown_error))
+                        problems += getString(Res.string.livetv_od_import_movies_failed, pl.name, errorText)
                         failureDetails += importFailureDetails(pl.name, "movies", it)
                     }
                 runCatching { importXtream(pl, VodKind.SERIES) }
                     .onFailure {
                         if (it is kotlinx.coroutines.CancellationException) throw it
-                        val message = "Couldn't import series from ${pl.name}: ${redactDiagnosticText(it.message ?: "unknown error")}"
-                        problems += message
+                        val errorText = redactDiagnosticText(it.message ?: getString(Res.string.livetv_rec_problem_unknown_error))
+                        problems += getString(Res.string.livetv_od_import_series_failed, pl.name, errorText)
                         failureDetails += importFailureDetails(pl.name, "series", it)
                     }
             } else {
-                if (!pl.isM3u) problems += "Couldn't read movies and series from ${pl.name}: unsupported source"
-                else {
+                if (!pl.isM3u) {
+                    problems += getString(Res.string.livetv_od_read_unsupported, pl.name)
+                } else {
                     // Movies and series import separately, so a problem with one keeps the other.
                     runCatching { importM3uSource(pl, VodKind.MOVIE) }
                         .onFailure {
                             if (it is kotlinx.coroutines.CancellationException) throw it
-                            val message = "Couldn't read movies from ${pl.name}: ${redactDiagnosticText(it.message ?: "unknown error")}"
-                            problems += message
+                            val errorText = redactDiagnosticText(it.message ?: getString(Res.string.livetv_rec_problem_unknown_error))
+                            problems += getString(Res.string.livetv_od_read_movies_failed, pl.name, errorText)
                             failureDetails += importFailureDetails(pl.name, "movies", it)
                         }
                     runCatching { importM3uSource(pl, VodKind.SERIES) }
                         .onFailure {
                             if (it is kotlinx.coroutines.CancellationException) throw it
-                            val message = "Couldn't read series from ${pl.name}: ${redactDiagnosticText(it.message ?: "unknown error")}"
-                            problems += message
+                            val errorText = redactDiagnosticText(it.message ?: getString(Res.string.livetv_rec_problem_unknown_error))
+                            problems += getString(Res.string.livetv_od_read_series_failed, pl.name, errorText)
                             failureDetails += importFailureDetails(pl.name, "series", it)
                         }
                 }
@@ -291,7 +308,8 @@ internal object OnDemandRepository {
                 emptyList()
             }.associateTo(LinkedHashMap()) { it.id to it.name }
             val raw = client.movies().filterNot { it.isSeries }
-            raw.forEach { categoryNames.getOrPut(it.categoryId.orEmpty()) { "Uncategorized" } }
+            val uncategorized = getString(Res.string.livetv_od_uncategorized)
+            raw.forEach { categoryNames.getOrPut(it.categoryId.orEmpty()) { uncategorized } }
             val categories = categoryNames.toList()
             val items = raw.asSequence().map { movie ->
                 VodItem(pl.id, kind, movie.id, movie.title, movie.poster, movie.categoryId.orEmpty(),
@@ -311,7 +329,8 @@ internal object OnDemandRepository {
                 if (error.error != StalkerError.UNSUPPORTED) throw error
             }
             val raw = client.series()
-            raw.forEach { categoryNames.getOrPut("${it.variant.name}:${it.categoryId.orEmpty()}") { "Uncategorized" } }
+            val uncategorized = getString(Res.string.livetv_od_uncategorized)
+            raw.forEach { categoryNames.getOrPut("${it.variant.name}:${it.categoryId.orEmpty()}") { uncategorized } }
             val categories = categoryNames.toList()
             val items = raw.asSequence().map { series ->
                 // Classic-series and VOD-series namespaces can reuse the same portal ID.
@@ -331,10 +350,10 @@ internal object OnDemandRepository {
         val series = kind == VodKind.SERIES
         val what = if (series) "series" else "movies"
         val categories = xtream.vodCategories(pl, series)
-        _status.value = OnDemandStatus(true, "Importing $what from ${pl.name}…", silent = quietImport)
+        _status.value = OnDemandStatus(true, getString(if (series) Res.string.livetv_od_importing_series else Res.string.livetv_od_importing_movies, pl.name), silent = quietImport)
         val latest = VodTitles.latestYear()
         val raw = xtream.vodItems(pl, series)
-        _status.value = OnDemandStatus(true, "Storing ${raw.size} $what from ${pl.name}…", silent = quietImport)
+        _status.value = OnDemandStatus(true, getString(if (series) Res.string.livetv_od_storing_series else Res.string.livetv_od_storing_movies, raw.size, pl.name), silent = quietImport)
         val items = raw.asSequence().map { x ->
             VodItem(
                 playlistId = pl.id,
@@ -422,9 +441,10 @@ internal object OnDemandRepository {
             M3uParser.parse(LiveTvRepository.linesOf(chunks)) { url -> !LiveTvRepository.isVodEntry(url) }
         } ?: error("the playlist couldn't be read")
         val latest = VodTitles.latestYear()
-        _status.value = OnDemandStatus(true, "Importing $what from ${pl.name}…", silent = quietImport)
+        val uncategorized = getString(Res.string.livetv_od_uncategorized)
+        _status.value = OnDemandStatus(true, getString(if (kind == VodKind.MOVIE) Res.string.livetv_od_importing_movies else Res.string.livetv_od_importing_series, pl.name), silent = quietImport)
         fun extOf(url: String) = url.substringBefore('?').substringAfterLast('.', "").takeIf { it.length in 2..5 && it.all { c -> c.isLetterOrDigit() } }?.lowercase()
-        fun groupOf(e: com.nuvio.app.features.livetv.data.M3uEntry) = e.group?.trim()?.ifBlank { null } ?: "Uncategorized"
+        fun groupOf(e: com.nuvio.app.features.livetv.data.M3uEntry) = e.group?.trim()?.ifBlank { null } ?: uncategorized
         val categories = LinkedHashMap<String, String>()
         if (kind == VodKind.MOVIE) {
             val items = ArrayList<VodItem>()
@@ -442,7 +462,7 @@ internal object OnDemandRepository {
                     addedSec = (count++).toLong(), url = e.url,
                 )
             }
-            _status.value = OnDemandStatus(true, "Storing ${items.size} movies from ${pl.name}…", silent = quietImport)
+            _status.value = OnDemandStatus(true, getString(Res.string.livetv_od_storing_movies, items.size, pl.name), silent = quietImport)
             OnDemandStore.replace(pl.id, VodKind.MOVIE, categories.entries.map { it.key to it.value }, items.asSequence())
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("On Demand \"${pl.name}\": ${items.size} movies from the playlist, ${categories.size} categories")
             return@withContext
@@ -473,7 +493,7 @@ internal object OnDemandRepository {
             lines += listOf(id, ep.season, number, clean(e.name), clean(e.url), clean(e.logo?.takeIf { it.startsWith("http") }.orEmpty())).joinToString("\t")
         }
         LiveTvFiles.writeText(LiveTvDirs.PLAYLISTS, episodesFile(pl.id), lines.joinToString("\n"))
-        _status.value = OnDemandStatus(true, "Storing ${shows.size} series from ${pl.name}…", silent = quietImport)
+        _status.value = OnDemandStatus(true, getString(Res.string.livetv_od_storing_series, shows.size, pl.name), silent = quietImport)
         OnDemandStore.replace(pl.id, VodKind.SERIES, categories.entries.map { it.key to it.value }, shows.values.asSequence())
         com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("On Demand \"${pl.name}\": ${shows.size} series (${lines.size} episodes) from the playlist, ${categories.size} categories")
         infoCache.keys.removeAll { it.substringAfter(':').substringBefore(':') == pl.id }
@@ -667,10 +687,11 @@ internal object OnDemandRepository {
         val all = runCatching { OnDemandStore.versions(item) }.getOrDefault(listOf(item)).ifEmpty { listOf(item) }
         val playlists = prefs.currentPlaylists().associateBy { it.id }
         val catNames = HashMap<String, Map<String, String>>()
+        val standard = getString(Res.string.livetv_od_quality_standard)
         all.map { v ->
             val cats = catNames.getOrPut(v.playlistId) { runCatching { OnDemandStore.categoryNames(v.playlistId, v.kind) }.getOrDefault(emptyMap()) }
             val quality = VodTitles.qualityOf(v.name)
-            val label = listOfNotNull(quality, v.ext?.uppercase()).joinToString(" · ").ifBlank { "Standard" }
+            val label = listOfNotNull(quality, v.ext?.uppercase()).joinToString(" · ").ifBlank { standard }
             val detail = listOfNotNull(
                 playlists[v.playlistId]?.name.takeIf { playlists.size > 1 },
                 cats[v.categoryId],
@@ -850,9 +871,9 @@ internal object OnDemandRepository {
         json.optJSONObject("episodes")?.let { bySeason ->
             bySeason.keys.forEach { seasonKey ->
                 val arr = bySeason[seasonKey] as? JsonArray ?: return@forEach
-                arr.forEachIndexed { i, el ->
-                    val e = el as? JsonObject ?: return@forEachIndexed
-                    val id = e.optString("id").ifBlank { return@forEachIndexed }
+                for ((i, el) in arr.withIndex()) {
+                    val e = el as? JsonObject ?: continue
+                    val id = e.optString("id").ifBlank { continue }
                     val ext = e.optString("container_extension").ifBlank { "mp4" }
                     val season = e.optString("season").toIntOrNull() ?: seasonKey.toIntOrNull() ?: 1
                     val num = e.optString("episode_num").toIntOrNull() ?: (i + 1)
@@ -862,7 +883,7 @@ internal object OnDemandRepository {
                         episode = num,
                         id = id,
                         ext = ext,
-                        title = e.optString("title").ifBlank { "Episode $num" },
+                        title = e.optString("title").ifBlank { getString(Res.string.livetv_od_episode_number, num) },
                         plot = einfo?.optString("plot")?.takeIf { it.isNotBlank() },
                         image = einfo?.optString("movie_image")?.takeIf { it.startsWith("http") },
                         url = "${pl.xtreamBase()}/series/${enc(pl.xtreamUsername)}/${enc(pl.xtreamPassword)}/$id.$ext",
@@ -914,8 +935,15 @@ internal object OnDemandRepository {
                 }
             }
         }
+        val durationMinutes = item.durationSecs
+            ?.div(60)
+            ?.coerceIn(0L, Int.MAX_VALUE.toLong())
+            ?.toInt()
+        val durationText = durationMinutes?.let {
+            getPluralString(Res.plurals.livetv_ui_minutes_short, it, it)
+        }
         return VodInfo(item.plot, item.icon, null, item.genre, item.year?.toString(),
-            item.durationSecs?.let { "${it / 60} min" }, episodes = episodes.sortedWith(compareBy({ it.season }, { it.episode })))
+            durationText, episodes = episodes.sortedWith(compareBy({ it.season }, { it.episode })))
     }
 
     // ------------------------------------------------------------------ posters (TMDB)

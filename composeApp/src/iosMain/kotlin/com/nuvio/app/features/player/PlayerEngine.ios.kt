@@ -28,8 +28,10 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import co.touchlab.kermit.Logger
 import com.nuvio.app.features.autosync.AutoSyncMpvCoordinator
 import com.nuvio.app.features.autosync.AutoSyncMpvEngineController
+import com.nuvio.app.features.audiosync.AudioSyncNativeRegistry
 import com.nuvio.app.features.audiosync.createIosAudioSyncFallback
 import com.nuvio.app.features.autosync.IosAutoSyncMpvPlatform
+import com.nuvio.app.features.settings.currentIosPlaybackRoute
 import kotlinx.cinterop.ExperimentalForeignApi
 import kotlinx.cinterop.useContents
 import kotlinx.coroutines.delay
@@ -62,6 +64,7 @@ actual fun PlatformPlayerSurface(
     modifier: Modifier,
     playWhenReady: Boolean,
     initialPositionMs: Long?,
+    initialProgressFraction: Float?,
     initialPositionRequestKey: String?,
     resizeMode: PlayerResizeMode,
     playbackEngine: AndroidPlaybackEngine?,
@@ -79,6 +82,7 @@ actual fun PlatformPlayerSurface(
     PlayerSettingsRepository.ensureLoaded()
     val playerSettings by PlayerSettingsRepository.uiState.collectAsStateWithLifecycle()
     val latestPlayerSettings = rememberUpdatedState(playerSettings)
+    var playbackRoute by remember { mutableStateOf(currentIosPlaybackRoute()) }
     var subtitleText by remember(sourceUrl) { mutableStateOf("") }
     var subtitleStyle by remember { mutableStateOf(SubtitleStyleState.DEFAULT) }
 
@@ -91,6 +95,14 @@ actual fun PlatformPlayerSurface(
             latestOnError.value(getString(Res.string.player_error_mpv_unavailable))
         }
         return
+    }
+
+    LaunchedEffect(bridge) {
+        while (isActive) {
+            val current = currentIosPlaybackRoute()
+            if (playbackRoute != current) playbackRoute = current
+            delay(1_000)
+        }
     }
 
     val controller = remember(bridge) {
@@ -148,6 +160,18 @@ actual fun PlatformPlayerSurface(
 
             override fun setPlaybackSpeed(speed: Float) {
                 bridge.setPlaybackSpeed(speed)
+            }
+
+            override fun setOutputVolumeMultiplier(multiplier: Float) {
+                bridge.setOutputVolumeMultiplier(multiplier.coerceIn(0f, 2f))
+            }
+
+            override fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String) {
+                bridge.configureMusicAudioEffects(skipSilence, equalizerPreset)
+            }
+
+            override fun setMusicFadeVolume(multiplier: Float) {
+                bridge.setMusicFadeVolume(multiplier.coerceIn(0f, 1f))
             }
 
             override fun setMuted(muted: Boolean) {
@@ -341,6 +365,7 @@ actual fun PlatformPlayerSurface(
                     getSubtitleHeaders = subtitleHeaders,
                 )
             },
+            canUseAudioFallback = { AudioSyncNativeRegistry.bridge != null },
         )
     }
     DisposableEffect(autoSyncCoordinator) {
@@ -357,8 +382,9 @@ actual fun PlatformPlayerSurface(
     }
 
     // Load file and set initial state
-    LaunchedEffect(bridge, sourceUrl, sourceAudioUrl, sourceHeaders, clearKeys, externalSubtitles) {
+    LaunchedEffect(bridge, sourceUrl, sourceAudioUrl, sourceHeaders, clearKeys, externalSubtitles, playbackRoute) {
         bridge.applyIosVideoOutputSettings(latestPlayerSettings.value)
+        bridge.setPlaybackProxy(playbackRoute.proxyUrl, playbackRoute.protectionRequired)
         bridge.loadFileWithAudio(
             videoUrl = sourceUrl,
             audioUrl = sourceAudioUrl,

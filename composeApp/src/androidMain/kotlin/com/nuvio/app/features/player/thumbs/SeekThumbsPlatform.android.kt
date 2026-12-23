@@ -248,6 +248,8 @@ actual object SeekThumbsPlatform {
         private var nativeMade = 0
         private var nativeMisses = 0
         private var hls: SeekThumbsHls? = null
+        /** A download in a folder you picked (a content:// link), kept open while its pictures are made. */
+        private var localFd: android.os.ParcelFileDescriptor? = null
         private var made = 0
         private var misses = 0
         private var failures = 0
@@ -297,10 +299,19 @@ actual object SeekThumbsPlatform {
             if (!loading.add(i)) return
             loader.execute {
                 try {
+                    val f = File(dir, "$i.jpg")
                     val opts = BitmapFactory.Options().apply { inPreferredConfig = Bitmap.Config.RGB_565 }
-                    BitmapFactory.decodeFile(File(dir, "$i.jpg").path, opts)?.let {
-                        memory.put(memKey(i), it)
+                    val decoded = BitmapFactory.decodeFile(f.path, opts)
+                    val remote = source is SeekThumbSource.Remote
+                    val cached = if (remote) decoded?.usableThumbnail() else decoded
+                    if (cached != null) {
+                        memory.put(memKey(i), cached)
                         _version.value++
+                    } else if (remote && alive && state[i] == 1.toByte()) {
+                        // Older versions saved black keyframes as finished pictures: make that one again.
+                        f.delete()
+                        state[i] = 0
+                        synchronized(waiter) { waiter.notifyAll() }
                     }
                 } catch (_: Throwable) {
                 } finally {
@@ -347,6 +358,9 @@ actual object SeekThumbsPlatform {
                 val n = native
                 native = null
                 runCatching { n?.close() }
+                val fd = localFd
+                localFd = null
+                runCatching { fd?.close() }
                 if (made > 0) runCatching { trim(context, dir) }
             }
         }
@@ -417,10 +431,11 @@ actual object SeekThumbsPlatform {
 
         private fun make(i: Int): Boolean {
             val atMs = (i * intervalMs).coerceAtMost((durationMs - 1_000L).coerceAtLeast(0L)).coerceAtLeast(if (i == 0) 1_000L else 0L)
+            val s = source
             val bmp = try {
-                when (val s = source) {
+                when (s) {
                     is SeekThumbSource.Remote -> nativeFrame(s.url, s.headers, atMs) ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(s.url, s.headers) } else null
-                    is SeekThumbSource.Local -> nativeFrame(s.path, emptyMap(), atMs) ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(s.path) } else null
+                    is SeekThumbSource.Local -> localFrame(s.path, atMs)
                     is SeekThumbSource.Hls -> hlsFrame(s, atMs)
                 }
             } catch (e: RuntimeException) {
@@ -436,7 +451,24 @@ actual object SeekThumbsPlatform {
                 return true
             }
             failures = 0
-            val small = fit(bmp)
+            val small = if (s is SeekThumbSource.Remote) {
+                fit(bmp).usableThumbnail {
+                    // Another keyframe seek can land on the same black frame: try a nearby picture
+                    // between keyframes instead, stepping back at the end of the file.
+                    val offset = if (atMs + 1_000L < durationMs) 1_000L else -1_000L
+                    try {
+                        if (alive) nativeFrame(s.url, s.headers, (atMs + offset).coerceAtLeast(0L), precise = true)?.let(::fit) else null
+                    } catch (_: RuntimeException) {
+                        null
+                    }
+                }
+            } else fit(bmp)
+            if (!alive) { small?.recycle(); return false }
+            if (small == null) {
+                // A fade to black isn't a failure: leave the spot to a neighbouring picture.
+                state[i] = 2
+                return true
+            }
             try {
                 File(dir, "$i.jpg.tmp").let { tmp ->
                     tmp.outputStream().use { small.compress(Bitmap.CompressFormat.JPEG, 78, it) }
@@ -479,7 +511,7 @@ actual object SeekThumbsPlatform {
          * Null with [nativeOff] set when it can't open this video or got nothing from its first tries:
          * Android's reader takes over then.
          */
-        private fun nativeFrame(url: String, headers: Map<String, String>, atMs: Long): Bitmap? {
+        private fun nativeFrame(url: String, headers: Map<String, String>, atMs: Long, precise: Boolean = false): Bitmap? {
             if (nativeOff) return null
             val reader = native ?: NativeThumbs.Reader.open(url, headers)?.also { r ->
                 native = r
@@ -492,7 +524,8 @@ actual object SeekThumbsPlatform {
                 if (alive) { nativeOff = true; Log.i(TAG, "fast reader couldn't open this video, using Android's") }
                 return null
             }
-            val bmp = reader.frameAt(atMs, THUMB_W, THUMB_H)
+            val bmp = reader.frameAt(atMs, THUMB_W, THUMB_H, precise)
+            if (precise) return bmp
             if (bmp != null) { nativeMade++; return bmp }
             if (!alive) return null
             nativeMisses++
@@ -526,6 +559,24 @@ actual object SeekThumbsPlatform {
             } finally {
                 runCatching { r.release() }
             }
+        }
+
+        /**
+         * A file on this phone. A content:// link (a download in a folder you picked) is opened
+         * once and read through its file descriptor by both readers.
+         */
+        private fun localFrame(path: String, atMs: Long): Bitmap? {
+            if (!path.startsWith("content:", ignoreCase = true)) {
+                return nativeFrame(path, emptyMap(), atMs) ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(path) } else null
+            }
+            val fd = localFd ?: runCatching { context.contentResolver.openFileDescriptor(android.net.Uri.parse(path), "r") }.getOrNull()
+            if (fd == null) {
+                fail("This video couldn't be opened for thumbnails")
+                return null
+            }
+            localFd = fd
+            return nativeFrame("/proc/self/fd/${fd.fd}", emptyMap(), atMs)
+                ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(fd.fileDescriptor) } else null
         }
 
         private fun fileFrame(atMs: Long, open: (MediaMetadataRetriever) -> Unit): Bitmap? {
@@ -570,4 +621,25 @@ actual object SeekThumbsPlatform {
             }
         }
     }
+}
+
+/** Checks the small software bitmap, off the UI thread. Very dark pictures with any detail are kept. */
+private fun Bitmap.isBlackThumbnail(): Boolean {
+    if (getPixel(width / 2, height / 2) and 0xffffff != 0) return false
+    val row = IntArray(width)
+    for (y in 0 until height) {
+        getPixels(row, 0, width, 0, y, width, 1)
+        if (row.any { it and 0xffffff != 0 }) return false
+    }
+    return true
+}
+
+/** Takes ownership of a newly decoded thumbnail; a black one gets one [retry], then null. */
+internal fun Bitmap.usableThumbnail(retry: (() -> Bitmap?)? = null): Bitmap? {
+    if (!isBlackThumbnail()) return this
+    recycle()
+    val next = retry?.invoke() ?: return null
+    if (!next.isBlackThumbnail()) return next
+    next.recycle()
+    return null
 }

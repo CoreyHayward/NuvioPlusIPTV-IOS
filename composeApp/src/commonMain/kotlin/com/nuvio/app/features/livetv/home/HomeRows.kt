@@ -261,7 +261,7 @@ internal object HomeLiveRows {
 
     suspend fun sportsTitle(source: String): String = when {
         source.startsWith("sport:") -> Sport.entries.firstOrNull { it.name == source.removePrefix("sport:") }
-            ?.let { getString(Res.string.home_rows_sports_one_title, it.label) } ?: getString(Res.string.home_rows_sports_title)
+            ?.let { getString(Res.string.home_rows_sports_one_title, getString(it.labelRes)) } ?: getString(Res.string.home_rows_sports_title)
         source.startsWith("league:") -> SportsCatalog.league(source.removePrefix("league:"))
             ?.let { getString(Res.string.home_rows_sports_one_title, it.name) } ?: getString(Res.string.home_rows_sports_title)
         else -> getString(Res.string.home_rows_sports_title)

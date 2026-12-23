@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">Kartka</string>
     <string name="livetv_sports_match_incident_injury">Kontuzja</string>
     <string name="livetv_sports_match_incident_tactical_change">Zmiana taktyki</string>
+    <string name="livetv_sports_match_team_stats">Statystyki drużyny</string>
+    <string name="livetv_sports_match_form">Forma</string>
+    <string name="livetv_sports_match_earlier_meetings">Wcześniejsze spotkania</string>
+    <string name="livetv_sports_match_chances">Szanse</string>
+    <string name="livetv_sports_match_win_probability">Prawdopodobieństwo wygranej</string>
+    <string name="livetv_sports_match_info">Informacje o meczu</string>
+    <string name="livetv_sports_match_venue">Stadion</string>
+    <string name="livetv_sports_match_weather">Pogoda</string>
+    <string name="livetv_sports_match_referee">Sędzia</string>
+    <string name="livetv_sports_match_attendance">Frekwencja</string>
+    <string name="livetv_sports_match_draw">Remis</string>
 </resources>

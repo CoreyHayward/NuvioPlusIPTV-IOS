@@ -136,8 +136,12 @@ import nuvio.composeapp.generated.resources.livetv_ui_groups_label
 import nuvio.composeapp.generated.resources.livetv_ui_layout
 import nuvio.composeapp.generated.resources.livetv_ui_multiview
 import nuvio.composeapp.generated.resources.livetv_ui_mv_add_channel
+import nuvio.composeapp.generated.resources.livetv_ui_mv_audio_selected
 import nuvio.composeapp.generated.resources.livetv_ui_mv_broadcast_gone
 import nuvio.composeapp.generated.resources.livetv_ui_mv_cant_play
+import nuvio.composeapp.generated.resources.livetv_ui_mv_change_pane
+import nuvio.composeapp.generated.resources.livetv_ui_mv_clear_pane
+import nuvio.composeapp.generated.resources.livetv_ui_mv_close_controls
 import nuvio.composeapp.generated.resources.livetv_ui_mv_edit
 import nuvio.composeapp.generated.resources.livetv_ui_mv_empty_pane
 import nuvio.composeapp.generated.resources.livetv_ui_mv_next
@@ -160,9 +164,17 @@ import nuvio.composeapp.generated.resources.livetv_mv_two_stacked
 import nuvio.composeapp.generated.resources.livetv_mv_three_top
 import nuvio.composeapp.generated.resources.livetv_mv_three_left
 import nuvio.composeapp.generated.resources.livetv_mv_four_top
+import nuvio.composeapp.generated.resources.livetv_mv_single
+import nuvio.composeapp.generated.resources.livetv_mv_dual
+import nuvio.composeapp.generated.resources.livetv_mv_triple
+import nuvio.composeapp.generated.resources.livetv_mv_quad
 import nuvio.composeapp.generated.resources.livetv_ui_sports
 import nuvio.composeapp.generated.resources.Res
 import org.jetbrains.compose.resources.stringResource
+import nuvio.composeapp.generated.resources.livetv_mv_dual
+import nuvio.composeapp.generated.resources.livetv_mv_quad
+import nuvio.composeapp.generated.resources.livetv_mv_single
+import nuvio.composeapp.generated.resources.livetv_mv_triple
 
 /**
  * One Multiview for everything: the channel picker (with your groups) and the Sports games are
@@ -181,7 +193,7 @@ fun MultiviewScreen(
     val tokens = MaterialTheme.nuvio
     if (!isMultiviewSupported) {
         Column(modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding()) {
-            NuvioScreenHeader(title = stringResource(Res.string.livetv_ui_multiview), onBack = onBack, includeStatusBarPadding = false)
+            NuvioScreenHeader(title = stringResource(Res.string.livetv_ui_multiview), onBack = onBack, topPadding = MaterialTheme.nuvio.spacing.screenTop)
             Text(stringResource(Res.string.livetv_ui_mv_unavailable), color = tokens.colors.textPrimary, modifier = Modifier.padding(NuvioTokens.Space.s16))
         }
         return
@@ -276,7 +288,7 @@ fun MultiviewScreen(
     val paneKeys = permittedSelection.channels.take(permittedSelection.layout.paneCount).mapNotNull { it?.key }
     val nowShowing by produceState(emptyMap<String, String>(), paneKeys) {
         while (true) {
-            value = LiveTvRepository.nowNext(paneKeys).mapNotNull { (key, nn) -> nn.now?.title?.let { key to it } }.toMap()
+            value = LiveTvRepository.displayedNowNext(paneKeys).mapNotNull { (key, nn) -> nn.now?.title?.let { key to it } }.toMap()
             kotlinx.coroutines.delay(60_000L)
         }
     }
@@ -667,13 +679,24 @@ private fun MultiviewPane(
                 }
             }
         }
+        val paneNumberDescription = stringResource(Res.string.livetv_ui_mv_pane_n, pane + 1)
+        val paneContentDescription = channel?.name
+            ?: stringResource(Res.string.livetv_ui_mv_add_channel)
+        val audioSelectionDescription = if (focused) {
+            ", " + stringResource(Res.string.livetv_ui_mv_audio_selected)
+        } else {
+            ""
+        }
         // The shared touch layer also keeps native video views from consuming selection gestures.
+        val paneLabel = stringResource(Res.string.livetv_ui_mv_pane_n, pane + 1)
+        val addChannelLabel = stringResource(Res.string.livetv_ui_mv_add_channel)
+        val audioSelectedLabel = stringResource(Res.string.livetv_ui_mv_audio_selected)
         Box(
             Modifier.fillMaxSize().combinedClickable(
                 onClick = { if (channel == null) onEdit() else onFocus() },
                 onLongClick = onEdit,
             ).semantics {
-                contentDescription = "Pane ${pane + 1}, ${channel?.name ?: "add channel"}${if (focused) ", audio selected" else ""}"
+                contentDescription = "$paneNumberDescription, $paneContentDescription$audioSelectionDescription"
                 selected = focused
             },
             contentAlignment = Alignment.Center,
@@ -708,7 +731,7 @@ private fun MultiviewPane(
         ) {
             if (focused) Icon(
                 Icons.Filled.VolumeUp,
-                contentDescription = "Audio selected",
+                contentDescription = stringResource(Res.string.livetv_ui_mv_audio_selected),
                 tint = tokens.colors.textPrimary,
                 modifier = Modifier.padding(bottom = NuvioTokens.Space.s8).size(14.dp),
             )
@@ -732,7 +755,7 @@ private fun MultiviewPane(
             IconButton(onClick = onEdit, modifier = Modifier.size(36.dp)) {
                 Icon(
                     Icons.Filled.MoreVert,
-                    contentDescription = "Change pane ${pane + 1}",
+                    contentDescription = stringResource(Res.string.livetv_ui_mv_change_pane, pane + 1),
                     tint = tokens.colors.textSecondary,
                     modifier = Modifier.size(18.dp),
                 )
@@ -799,10 +822,10 @@ internal fun MultiviewControlsSheet(
             val mergedToolbar = maxHeight < 240.dp
             val actions: @Composable () -> Unit = {
                 IconButton(onClick = { onClear(target) }, enabled = selection.channels[target] != null, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Filled.DeleteOutline, contentDescription = "Clear pane ${target + 1}", tint = if (selection.channels[target] == null) tokens.colors.textDisabled else tokens.colors.textPrimary)
+                    Icon(Icons.Filled.DeleteOutline, contentDescription = stringResource(Res.string.livetv_ui_mv_clear_pane, target + 1), tint = if (selection.channels[target] == null) tokens.colors.textDisabled else tokens.colors.textPrimary)
                 }
                 IconButton(onClick = onDismiss, modifier = Modifier.size(40.dp)) {
-                    Icon(Icons.Filled.Close, contentDescription = "Close Multiview controls", tint = tokens.colors.textPrimary)
+                    Icon(Icons.Filled.Close, contentDescription = stringResource(Res.string.livetv_ui_mv_close_controls), tint = tokens.colors.textPrimary)
                 }
             }
             Column(Modifier.fillMaxSize()) {
@@ -834,6 +857,7 @@ internal fun MultiviewControlsSheet(
                         groups = groups, group = group, onGroup = onGroup, onSports = onSports?.let { open -> { open(target) } })
                 }
                 Box(Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s12, vertical = if (mergedToolbar) 0.dp else NuvioTokens.Space.s4)) {
+                    val searchDescription = stringResource(Res.string.livetv_ui_mv_search, target + 1)
                     BasicTextField(
                         value = query,
                         onValueChange = { query = it },
@@ -844,7 +868,7 @@ internal fun MultiviewControlsSheet(
                             .background(tokens.colors.surfaceCard)
                             .border(tokens.borders.thin, tokens.colors.borderDefault, tokens.shapes.compactCard)
                             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8)
-                            .semantics { contentDescription = "Search channels for pane ${target + 1}" },
+                            .semantics { contentDescription = searchDescription },
                         decorationBox = { field ->
                             Box(contentAlignment = Alignment.CenterStart) {
                                 if (query.isEmpty()) Text(groupTitle?.let { stringResource(Res.string.livetv_ui_mv_search_group, it, target + 1) } ?: stringResource(Res.string.livetv_ui_mv_search, target + 1), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -986,11 +1010,14 @@ private fun LayoutChip(layout: MultiviewLayout, selected: Boolean, onClick: () -
 
 @Composable
 private fun multiviewLayoutLabel(layout: MultiviewLayout): String = when (layout) {
+    MultiviewLayout.SINGLE -> stringResource(Res.string.livetv_mv_single)
+    MultiviewLayout.DUAL -> stringResource(Res.string.livetv_mv_dual)
+    MultiviewLayout.TRIPLE -> stringResource(Res.string.livetv_mv_triple)
+    MultiviewLayout.QUAD -> stringResource(Res.string.livetv_mv_quad)
     MultiviewLayout.DUAL_STACKED -> stringResource(Res.string.livetv_mv_two_stacked)
     MultiviewLayout.TRIPLE_WIDE_TOP -> stringResource(Res.string.livetv_mv_three_top)
     MultiviewLayout.TRIPLE_BIG_LEFT -> stringResource(Res.string.livetv_mv_three_left)
     MultiviewLayout.QUAD_WIDE_TOP -> stringResource(Res.string.livetv_mv_four_top)
-    else -> layout.title
 }
 
 private const val RECONNECT_MARK_AFTER_MS = 4_000L
