@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">Kartu</string>
     <string name="livetv_sports_match_incident_injury">Cedera</string>
     <string name="livetv_sports_match_incident_tactical_change">Perubahan taktik</string>
+    <string name="livetv_sports_match_team_stats">Statistik tim</string>
+    <string name="livetv_sports_match_form">Performa</string>
+    <string name="livetv_sports_match_earlier_meetings">Pertemuan sebelumnya</string>
+    <string name="livetv_sports_match_chances">Peluang</string>
+    <string name="livetv_sports_match_win_probability">Probabilitas menang</string>
+    <string name="livetv_sports_match_info">Info pertandingan</string>
+    <string name="livetv_sports_match_venue">Tempat</string>
+    <string name="livetv_sports_match_weather">Cuaca</string>
+    <string name="livetv_sports_match_referee">Wasit</string>
+    <string name="livetv_sports_match_attendance">Jumlah penonton</string>
+    <string name="livetv_sports_match_draw">Seri</string>
 </resources>

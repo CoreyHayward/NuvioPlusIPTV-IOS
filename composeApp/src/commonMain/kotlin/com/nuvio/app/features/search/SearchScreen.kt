@@ -252,6 +252,7 @@ fun SearchScreen(
         }
 
         NuvioScreen(
+            titleAddsStatusBar = true,
             horizontalPadding = 0.dp,
             listState = listState,
             modifier = Modifier.fillMaxSize(),

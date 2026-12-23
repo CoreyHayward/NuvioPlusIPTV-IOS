@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.player
 
+import com.nuvio.app.features.livetv.data.VideoPlaying
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.CoroutineStart
@@ -18,6 +19,7 @@ internal class PendingLiveTvLaunch(private val scope: CoroutineScope) {
 
     fun start(prepare: suspend () -> Long?, onPrepared: (Result<Long?>) -> Unit) {
         cancel()
+        VideoPlaying.protectLiveTune()
         // Store ownership before preparation can complete synchronously for an ordinary channel.
         val next = scope.launch(start = CoroutineStart.LAZY) {
             try {

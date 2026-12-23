@@ -1,5 +1,6 @@
 package com.nuvio.app.features.updater
 
+import com.nuvio.app.core.build.AppVersionConfig
 import com.nuvio.app.features.addons.httpRequestRaw
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.ensureActive
@@ -54,8 +55,8 @@ internal object AppUpdaterRepository {
         isLenient = true
     }
 
-    suspend fun getLatestChannelUpdate(channel: UpdateChannel): Result<AppUpdate> =
-        if (UpdateConfig.IS_TEST_BUILD) getLatestTestUpdate() else getLatestGitHubUpdate(channel)
+    suspend fun getLatestChannelUpdate(channel: UpdateChannel, manual: Boolean): Result<AppUpdate> =
+        if (UpdateConfig.IS_TEST_BUILD) getLatestTestUpdate() else getLatestGitHubUpdate(channel, manual)
 
     /** The test app asks the private test service (tester key) instead of GitHub. */
     private suspend fun getLatestTestUpdate(): Result<AppUpdate> = runCatching {
@@ -97,10 +98,10 @@ internal object AppUpdaterRepository {
         )
     }
 
-    private suspend fun getLatestGitHubUpdate(channel: UpdateChannel): Result<AppUpdate> = runCatching {
+    private suspend fun requestRelease(path: String): String {
         val response = httpRequestRaw(
             method = "GET",
-            url = "https://api.github.com/repos/homelessbrian/NuvioPlusIPTV-Mobile/${releasePath(channel)}",
+            url = "https://api.github.com/repos/homelessbrian/NuvioPlusIPTV-Mobile/$path",
             headers = mapOf(
                 "Accept" to "application/vnd.github+json",
                 "User-Agent" to "NuvioMobile",
@@ -112,8 +113,27 @@ internal object AppUpdaterRepository {
         if (response.status !in 200..299) {
             error(getString(Res.string.updates_github_api_error, response.status))
         }
-        selectUpdate(response.body, channel, AppUpdaterPlatform.getSupportedAbis())
+        return response.body
+    }
+
+    private suspend fun getLatestGitHubUpdate(channel: UpdateChannel, manual: Boolean): Result<AppUpdate> = runCatching {
+        val abis = AppUpdaterPlatform.getSupportedAbis()
+        val update = selectUpdate(requestRelease(releasePath(channel)), channel, abis)
             ?: throw NoChannelReleaseException()
+        if (!manual || channel != UpdateChannel.STABLE) return@runCatching update
+        val installed = AppVersionConfig.VERSION_NAME
+        val tag = ReleaseSelector.returnTag(installed, update.tag) ?: return@runCatching update
+        val beta = json.decodeFromString<GitHubReleaseDto>(requestRelease("releases/tags/$tag"))
+        val suffix = update.assetName.removePrefix("NuvioMobilePlusIPTV-${update.tag}-")
+        val asset = ReleaseSelector.returnAssets(installed, update.tag, beta)
+            .firstOrNull { it.name.endsWith("-$suffix") } ?: return@runCatching update
+        update.copy(
+            assetName = asset.name,
+            assetUrl = asset.browserDownloadUrl,
+            assetSizeBytes = asset.size,
+            sha256 = UpdateChecksum.fromDigest(asset.digest),
+            returnsToStable = true,
+        )
     }
 
     internal fun releasePath(channel: UpdateChannel): String = when (channel) {

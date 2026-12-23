@@ -2,6 +2,7 @@ package com.nuvio.app.features.livetv.sports
 
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.ui.sports.displayStatusText
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
@@ -10,6 +11,11 @@ import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.launch
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_reminder_starting_now
+import nuvio.composeapp.generated.resources.livetv_sports_starting_soon
+import nuvio.composeapp.generated.resources.livetv_sports_your_game
+import org.jetbrains.compose.resources.getString
 import kotlin.concurrent.Volatile
 
 /**
@@ -59,7 +65,7 @@ internal object SportsLiveWatch {
                 if (s.hideScores || !GameAlerts.notificationsAllowed()) return@launch
                 // Started inside the alarm's few seconds, when Android allows it from the background.
                 val ev = repo.eventById(eventId)
-                showing = SportsLivePlatform.show(ev?.title ?: "Your game", "Starting now", ev?.let { LiveTvDeepLinks.sportsGameUrl(it.id) })
+                showing = SportsLivePlatform.show(ev?.title ?: getString(Res.string.livetv_sports_your_game), getString(Res.string.livetv_reminder_starting_now), ev?.let { LiveTvDeepLinks.sportsGameUrl(it.id) })
                 repo.awaitSaved()
                 start()
                 refresh(repo.events.value, repo.storedFollows(), s)
@@ -95,7 +101,7 @@ internal object SportsLiveWatch {
     fun wanted(ev: SportsEvent, f: SportsFollows, s: SportsSettings): Boolean =
         f.alertGames.any { it.eventId == ev.id } || (s.scoringAlerts && isMine(ev, f))
 
-    private fun refresh(events: List<SportsEvent>, f: SportsFollows, s: SportsSettings) {
+    private suspend fun refresh(events: List<SportsEvent>, f: SportsFollows, s: SportsSettings) {
         val list = games(events, f, s)
         if (list.isEmpty() || !GameAlerts.notificationsAllowed()) {
             repo.setWatching(false)
@@ -123,8 +129,8 @@ internal object SportsLiveWatch {
     }
 
     /** "63'", "2nd Quarter 4:12", or "Starting soon". */
-    private fun detail(ev: SportsEvent): String? = when (ev.state) {
-        GameState.PRE -> "Starting soon"
-        else -> ev.status?.takeIf { it.isNotBlank() }
+    private suspend fun detail(ev: SportsEvent): String? = when (ev.state) {
+        GameState.PRE -> getString(Res.string.livetv_sports_starting_soon)
+        else -> ev.displayStatusText()?.takeIf { it.isNotBlank() }
     }
 }

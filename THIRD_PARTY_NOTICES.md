@@ -41,3 +41,11 @@ These files concern Android, shared native DVR or other non-iOS content and are 
 - `vpn-android/src/main/assets/vpn-licenses/`
 - `composeApp/src/androidMain/assets/licenses/react-native-jelly-tabs.txt`
 - Android AARs in `composeApp/libs/`
+
+## Adapted iOS runtime assets
+
+- `composeApp/src/commonMain/composeResources/files/ios_music_party.html` adapts
+  `mobile-media/src/main/assets/party/index.html` from the NuvioPlusIPTV-Mobile repository,
+  introduced at upstream commit `2387f2aca`. The upstream asset credits Nuvio One by zoga2o3-ops
+  and contributors and identifies the source as GPL-3.0-only. The iOS version preserves that
+  attribution and adapts the browser client to the foreground-only iOS Music Party server.

@@ -1,5 +1,8 @@
 package com.nuvio.app.features.livetv.sync
 
+import com.nuvio.app.features.sharing.AccountSwitches
+import com.nuvio.app.isIos
+import com.nuvio.app.features.sharing.SharingPolicy
 import com.nuvio.app.features.livetv.ForkService
 import com.nuvio.app.core.auth.AuthRepository
 import com.nuvio.app.core.auth.AuthState
@@ -18,6 +21,25 @@ import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.livetv.data.parseObject
 import com.nuvio.app.features.livetv.data.syncHasSources
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_status_sync_combined
+import nuvio.composeapp.generated.resources.livetv_status_sync_conflict
+import nuvio.composeapp.generated.resources.livetv_status_sync_deleted
+import nuvio.composeapp.generated.resources.livetv_status_sync_incomplete
+import nuvio.composeapp.generated.resources.livetv_status_sync_limit
+import nuvio.composeapp.generated.resources.livetv_status_sync_local_settings
+import nuvio.composeapp.generated.resources.livetv_status_sync_no_earlier_copy
+import nuvio.composeapp.generated.resources.livetv_status_sync_off
+import nuvio.composeapp.generated.resources.livetv_status_sync_restored
+import nuvio.composeapp.generated.resources.livetv_status_sync_restored_earlier_copy
+import nuvio.composeapp.generated.resources.livetv_status_sync_saved
+import nuvio.composeapp.generated.resources.livetv_status_sync_saved_unreachable
+import nuvio.composeapp.generated.resources.livetv_status_sync_sign_in_again
+import nuvio.composeapp.generated.resources.livetv_status_sync_too_big
+import nuvio.composeapp.generated.resources.livetv_status_sync_unreachable
+import nuvio.composeapp.generated.resources.livetv_status_sync_up_to_date
+import nuvio.composeapp.generated.resources.livetv_status_sync_using_saved
+import nuvio.composeapp.generated.resources.livetv_status_updated_other_device
 import io.github.jan.supabase.auth.auth
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -38,6 +60,7 @@ import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
+import org.jetbrains.compose.resources.getString
 
 /** What the settings card and the first-time questions show for Setup Sync. */
 data class CloudSyncState(
@@ -175,6 +198,11 @@ internal object LiveTvCloudSync {
                 delay(5_000)
                 if (tokenFor(authState.userId) == null) return
                 val switched = userId != authState.userId
+                // The Keychain profile list is shared by this installation. Require fresh
+                // consent after another account has used it, even across app restarts.
+                if (isIos && store.getString("vpn_sync_owner_v2") != authState.userId) {
+                    store.putString("vpn_sync_owner_v2", null)
+                }
                 userId = authState.userId
                 val on = isEnabled(authState.userId)
                 if (switched) _state.value = _state.value.copy(busy = false, prompt = null, message = null)
@@ -199,7 +227,7 @@ internal object LiveTvCloudSync {
         scope.launch {
             mutex.withLock {
                 if (tokenFor(uid) == null) return@withLock
-                if (isEnabled(uid)) reconcileAndReport(uid, doneMessage = "Up to date.")
+                if (isEnabled(uid)) reconcileAndReport(uid, doneMessage = drive.text("Up to date.") { getString(Res.string.livetv_status_sync_up_to_date) })
             }
         }
     }
@@ -225,7 +253,7 @@ internal object LiveTvCloudSync {
         if (tokenFor(uid) == null) return
         setEnabled(uid, false)
         store.putBoolean(KEY_DECLINED + uid, true)
-        _state.value = _state.value.copy(enabled = false, prompt = null, message = "Off. Your saved copy stays saved.")
+        _state.value = _state.value.copy(enabled = false, prompt = null, message = drive.text("Off. Your saved copy stays saved.") { getString(Res.string.livetv_status_sync_off) })
     }
 
     /** Removes the saved copy from the cloud and stops syncing here. This device keeps its setup. */
@@ -241,7 +269,7 @@ internal object LiveTvCloudSync {
                         setEnabled(uid, false)
                         store.putBoolean(KEY_DECLINED + uid, true)
                         LiveTvFiles.delete(LiveTvDirs.STATE, BASE_FILE)
-                        "Deleted your saved Live TV setup from the cloud. This device keeps its own setup."
+                        getString(Res.string.livetv_status_sync_deleted)
                     } else failText(reply.code)
                 }.getOrElse(::failureText)
                 if (tokenFor(uid) == null) return@withLock
@@ -259,9 +287,9 @@ internal object LiveTvCloudSync {
                 _state.value = _state.value.copy(busy = true, message = null)
                 val message = runCatching {
                     val reply = call(uid, "GET", "/v1/setup/previous")
-                    val data = reply.json?.optJSONObject("data")?.let(CloudSpotTags::toLocal)
+                    val data = reply.json?.optJSONObject("data")?.let(CloudSpotTags::toLocal)?.let(::ordinary)
                     when {
-                        reply.code == 404 -> "There is no earlier copy yet."
+                        reply.code == 404 -> getString(Res.string.livetv_status_sync_no_earlier_copy)
                         reply.code != 200 || data == null -> failText(reply.code)
                         else -> {
                             val revision = reply.json?.optInt("currentRevision") ?: 0
@@ -275,7 +303,7 @@ internal object LiveTvCloudSync {
                                     safetyBackup("restoring the earlier copy")
                                     applyShared(uid, data)
                                     saved(uid, restored, emptySet())
-                                    "Restored the earlier copy."
+                                    getString(Res.string.livetv_status_sync_restored_earlier_copy)
                                 }
                                 else -> putText(outcome)
                             }
@@ -320,18 +348,19 @@ internal object LiveTvCloudSync {
                 }
                 _state.value = _state.value.copy(busy = true, message = null)
                 val message = runCatching {
-                    val remote = fetch(uid) as? Remote.Found ?: return@runCatching "Couldn't reach your saved setup. Try again."
+                    val remote = fetch(uid) as? Remote.Found ?: return@runCatching getString(Res.string.livetv_status_sync_saved_unreachable)
                     val removedHere = prefs.removedSourceIds()
+                    receiveSwitches(uid, remote.data)
                     if (choice == CloudChoice.UseSaved) {
                         safetyBackup("using the saved setup")
                         applyShared(uid, remote.data)
                         saved(uid, remote.data, emptySet())
                         setEnabled(uid, true)
-                        "Using your saved Live TV setup."
+                        getString(Res.string.livetv_status_sync_using_saved)
                     } else {
                         val local = localView()
                         val remoteView = initialUpload(SyncParts.strip(remote.data))
-                        val merged = mergeSetups(null, local, remoteView, removedHere)
+                        val merged = withEnabledValues(mergeSetups(null, local, remoteView, removedHere), local, remoteView)
                         if (merged.toString() != local.toString()) {
                             safetyBackup("combining with the saved setup")
                             applyShared(uid, merged)
@@ -339,12 +368,12 @@ internal object LiveTvCloudSync {
                         if (merged.toString() == remoteView.toString()) {
                             saved(uid, remote.data, emptySet())
                             setEnabled(uid, true)
-                            "Combined with your saved setup."
+                            getString(Res.string.livetv_status_sync_combined)
                         } else when (val result = putSetup(uid, remote.revision, SyncParts.keep(merged, remote.data))) {
                             is Put.Saved -> {
                                 saved(uid, merged, removedHere)
                                 setEnabled(uid, true)
-                                "Combined with your saved setup."
+                                getString(Res.string.livetv_status_sync_combined)
                             }
                             else -> putText(result)
                         }
@@ -365,6 +394,32 @@ internal object LiveTvCloudSync {
 
     private fun isEnabled(uid: String) = store.getBoolean(KEY_ENABLED + uid, false)
 
+    // Earlier consent covered individual configs only, without automatic routing policy.
+    fun vpnSyncEnabled() = userId?.let { store.getString("vpn_sync_owner_v2") == it } == true
+
+    fun wireGuardRemoved(id: String) {
+        val uid = userId ?: return
+        if (isEnabled(uid) && vpnSyncEnabled() && WireGuardAccountSync.allowed()) {
+            WireGuardAccountSync.removed(uid, id)
+        }
+    }
+
+    fun setVpnSync(enabled: Boolean) {
+        val uid = userId ?: return
+        check(tokenFor(uid) != null && (!enabled || isEnabled(uid)))
+        if (!enabled) store.putString("vpn_sync_owner_v2", null)
+        if (SharingPolicy.initialized) {
+            val field = checkNotNull(SharingPolicy.field("live", WireGuardAccountSync.KEY))
+            val before = SharingPolicy.current
+            SharingPolicy.saveNow(before.withSync(field, 1, enabled).manage(field, 1), before.revision)
+        }
+        SyncParts.set(SyncPart.VPN, enabled)
+        check(!enabled || (uid == userId && WireGuardAccountSync.allowed()))
+        store.putString("wg_base_$uid", null)
+        store.putString("vpn_sync_owner_v2", uid.takeIf { enabled })
+        if (enabled) syncNow()
+    }
+
     private fun isOn(): Boolean = userId?.let { isEnabled(it) } == true
 
     private fun setEnabled(uid: String, on: Boolean) {
@@ -382,7 +437,7 @@ internal object LiveTvCloudSync {
     private suspend fun decideFirstTime(uid: String, explicit: Boolean) {
         if (tokenFor(uid) == null || (!explicit && store.getBoolean(KEY_DECLINED + uid, false))) return
         runCatching {
-            val local = prefs.exportForSync()
+            val local = accountSetup()
             val hasLocal = prefs.syncHasSources(local) || CloudPreferencePatch.hasChoices(SyncParts.strip(local), explicit)
             val remote = fetch(uid)
             when {
@@ -392,12 +447,13 @@ internal object LiveTvCloudSync {
                 remote is Remote.Found && usable(remote.data) -> {
                     if (!prefs.syncHasSources(local) && !CloudPreferencePatch.hasChoices(SyncParts.strip(local), false)) {
                         // A device with nothing set up, signing in to an account that has a setup.
+                        receiveSwitches(uid, remote.data)
                         applyShared(uid, remote.data)
                         saved(uid, remote.data, emptySet())
                         setEnabled(uid, true)
                         _state.value = _state.value.copy(
                             lastSyncMs = store.getLong(KEY_LAST_SYNC),
-                            message = "Restored your Live TV setup.",
+                            message = getString(Res.string.livetv_status_sync_restored),
                         )
                     } else {
                         _state.value = _state.value.copy(prompt = CloudPrompt.Choose)
@@ -408,7 +464,7 @@ internal object LiveTvCloudSync {
                     val savedRevision = (remote as? Remote.Found)?.revision ?: 0
                     when {
                         !hasLocal -> if (explicit) setEnabled(uid, true)
-                        explicit -> backUpFirst(uid, savedRevision, initialUpload(SyncParts.strip(local)))
+                        explicit -> backUpFirst(uid, savedRevision, withSwitches(initialUpload(SyncParts.strip(local))))
                         else -> _state.value = _state.value.copy(prompt = CloudPrompt.BackUp)
                     }
                 }
@@ -427,7 +483,7 @@ internal object LiveTvCloudSync {
                 setEnabled(uid, true)
                 _state.value = _state.value.copy(
                     lastSyncMs = store.getLong(KEY_LAST_SYNC),
-                    message = "Your Live TV setup is saved.",
+                    message = getString(Res.string.livetv_status_sync_saved),
                 )
             }
             else -> _state.value = _state.value.copy(message = putText(result))
@@ -436,10 +492,10 @@ internal object LiveTvCloudSync {
 
     private suspend fun syncIfChanged() {
         val hash = runCatching { localHash() }.getOrElse {
-            _state.value = _state.value.copy(message = LOCAL_SETTINGS_TEXT)
+            _state.value = _state.value.copy(message = getString(Res.string.livetv_status_sync_local_settings))
             return
         }
-        if (hash == store.getString(KEY_LOCAL_HASH)) return
+        if (hash == store.getString(KEY_LOCAL_HASH) && SharingPolicy.current.switches.values.none { it.startsWith("L") }) return
         mutex.withLock {
             val uid = userId ?: return@withLock
             if (isEnabled(uid)) reconcileAndReport(uid)
@@ -449,7 +505,12 @@ internal object LiveTvCloudSync {
     private suspend fun reconcileAndReport(uid: String, doneMessage: String? = null) {
         if (tokenFor(uid) == null) return
         _state.value = _state.value.copy(busy = true)
-        val result = runCatching { reconcile(uid) }
+        val result = runCatching {
+            val message = reconcile(uid)
+            if (isIos && isEnabled(uid) && vpnSyncEnabled() && WireGuardAccountSync.allowed()) {
+                syncVpnProfiles(uid) ?: message
+            } else message
+        }
         if (tokenFor(uid) == null) return
         result.exceptionOrNull()?.let { com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Sync failed: ${it.message?.take(120) ?: it::class.simpleName}") }
         _state.value = _state.value.copy(
@@ -467,9 +528,14 @@ internal object LiveTvCloudSync {
     private suspend fun reconcile(uid: String): String? {
         repeat(3) {
             val remote = fetch(uid)
-            val localFull = prefs.exportForSync()
-            val local = initialUpload(SyncParts.strip(localFull))
+            if (remote is Remote.Found) receiveSwitches(uid, remote.data)
+            // A setting can change while the export or safety backup is running.
+            // Never pair a new switch with the previous snapshot's values.
+            val switches = SharingPolicy.current.switches
+            val localFull = accountSetup()
+            val local = withSwitches(initialUpload(SyncParts.strip(localFull)))
             val removedHere = prefs.removedSourceIds()
+            if (switches != SharingPolicy.current.switches) return@repeat
             when {
                 remote is Remote.Failed -> {
                     com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Sync: couldn't read the saved setup (HTTP ${remote.code})")
@@ -477,12 +543,15 @@ internal object LiveTvCloudSync {
                 }
                 remote is Remote.Found && usable(remote.data) -> {
                     val remoteView = initialUpload(SyncParts.strip(remote.data))
-                    val merged = mergeCloudSetup(
-                        base = readBase(uid),
-                        local = SyncParts.freshen(local, remoteView),
-                        remote = remoteView,
-                        removedHere = removedHere,
-                        localWinsWithoutBase = sourceFreeLocalHasPreferenceEdits(local),
+                    val merged = withEnabledValues(
+                        mergeCloudSetup(
+                            base = readBase(uid),
+                            local = SyncParts.freshen(local, remoteView),
+                            remote = remoteView,
+                            removedHere = removedHere,
+                            localWinsWithoutBase = sourceFreeLocalHasPreferenceEdits(local),
+                        ),
+                        local, remoteView
                     )
                     val changedHere = merged.toString() != local.toString()
                     if (changedHere) {
@@ -493,10 +562,12 @@ internal object LiveTvCloudSync {
                             store.getString(KEY_BACKUP_VERSION) != AppVersionConfig.VERSION_NAME ->
                                 safetyBackup("the first sync after an update")
                         }
+                        if (switches != SharingPolicy.current.switches) return@repeat
                         applyShared(uid, merged, localFull)
                     }
-                    val news = if (changedHere) UPDATED_TEXT else null
+                    val news = if (changedHere) getString(Res.string.livetv_status_updated_other_device) else null
                     val mergedFull = SyncParts.keep(merged, remote.data)
+                    if (switches != SharingPolicy.current.switches) return@repeat
                     if (merged.toString() == remoteView.toString() || !usable(mergedFull)) {
                         saved(uid, remote.data, emptySet())
                         return news
@@ -511,6 +582,7 @@ internal object LiveTvCloudSync {
                     // Nothing usable saved: never let that empty this device; save its setup if it has one.
                     if (!prefs.syncHasSources(localFull) && !CloudPreferencePatch.hasChoices(local)) return null
                     val savedRevision = (remote as? Remote.Found)?.revision ?: 0
+                    if (switches != SharingPolicy.current.switches) return@repeat
                     val upload = initialUpload(local)
                     when (val result = putSetup(uid, savedRevision, upload)) {
                         is Put.Saved -> { saved(uid, upload, removedHere); return null }
@@ -520,7 +592,35 @@ internal object LiveTvCloudSync {
                 }
             }
         }
-        return "Couldn't finish syncing. Will try again."
+        return getString(Res.string.livetv_status_sync_incomplete)
+    }
+
+    // Process the control record before filtering either device's values. It is never a user setting.
+    private fun receiveSwitches(uid: String, data: JsonObject) {
+        requireAccount(uid)
+        val before = SharingPolicy.current
+        val next = AccountSwitches.receive(before, readSwitches(data))
+        if (next !== before) SharingPolicy.saveNow(next, before.revision)
+    }
+
+    private fun withSwitches(data: JsonObject): JsonObject {
+        val rules = SharingPolicy.current
+        if (rules.switches.isEmpty()) return data
+        val raw = AccountSwitches.encode(rules)
+        return JsonObject(data + (AccountSwitches.KEY to buildJsonObject {
+            put("t", JsonPrimitive("str"))
+            put("v", JsonPrimitive(raw))
+        }))
+    }
+
+    private fun readSwitches(data: JsonObject) = AccountSwitches.read(
+        ((data[AccountSwitches.KEY] as? JsonObject)?.get("v") as? JsonPrimitive)?.content
+    )
+
+    private fun withEnabledValues(merged: JsonObject, local: JsonObject, remote: JsonObject): JsonObject {
+        val rules = SharingPolicy.current
+        if (rules.switches.values.none { it.startsWith("L1") || it.startsWith("R1") }) return withSwitches(merged)
+        return withSwitches(AccountSwitches.enabledValues(rules, merged, local, remote) { SyncParts.partOf(it)?.name })
     }
 
     private fun initialUpload(local: JsonObject): JsonObject =
@@ -531,7 +631,13 @@ internal object LiveTvCloudSync {
     }
 
     /** This device's setup without the parts Setup Sync is switched off for. */
-    private fun localView(): JsonObject = initialUpload(SyncParts.strip(prefs.exportForSync()))
+    // Keep native private keys out of file backups, safety snapshots and cloud_base.json.
+    private fun ordinary(data: JsonObject) =
+        if (isIos) JsonObject(data - WireGuardAccountSync.KEY) else data
+
+    private fun accountSetup() = ordinary(prefs.exportForSync())
+
+    private fun localView(): JsonObject = withSwitches(initialUpload(SyncParts.strip(accountSetup())))
 
     /** Local preparation failures can happen before a request or while recording its success. */
     private fun localHash(): String = try {
@@ -544,7 +650,7 @@ internal object LiveTvCloudSync {
     private class LocalSettingsFailure : IllegalStateException(LOCAL_SETTINGS_TEXT)
 
     private fun failureText(failure: Throwable): String =
-        if (failure is LocalSettingsFailure) LOCAL_SETTINGS_TEXT else NETWORK_TEXT
+        if (failure is LocalSettingsFailure) drive.text(LOCAL_SETTINGS_TEXT) { getString(Res.string.livetv_status_sync_local_settings) } else drive.text(NETWORK_TEXT) { getString(Res.string.livetv_status_sync_unreachable) }
 
     /**
      * A saved setup counts when it has a playlist or guide. When this device leaves playlists out,
@@ -555,7 +661,7 @@ internal object LiveTvCloudSync {
             (SyncParts.isOff(SyncPart.LOGINS) && data.isNotEmpty())
 
     /** Writes a saved setup into this device, leaving the parts switched off as they are here. */
-    private suspend fun applyShared(uid: String, data: JsonObject) = applyShared(uid, data, prefs.exportForSync())
+    private suspend fun applyShared(uid: String, data: JsonObject) = applyShared(uid, data, accountSetup())
 
     /**
      * Saves an automatic backup of this phone's Live TV setup before sync changes it in a way that
@@ -589,7 +695,7 @@ internal object LiveTvCloudSync {
         apply(uid, SyncParts.keep(SyncParts.strip(incoming), current))
     }
 
-    /** A part of the setup was switched on or off: sync soon so the saved copy catches up. */
+    /** Send changed account switches promptly. */
     fun partsChanged() {
         scope.launch { if (isOn()) syncIfChanged() }
     }
@@ -599,7 +705,7 @@ internal object LiveTvCloudSync {
         requireAccount(uid)
         applying = true
         try {
-            drive.applyLocally(data)
+            drive.applyLocally(JsonObject(data - AccountSwitches.KEY))
         } finally {
             applying = false
         }
@@ -608,6 +714,9 @@ internal object LiveTvCloudSync {
     /** Remembers what both sides now agree on: the starting point for the next combine. */
     private fun saved(uid: String, data: JsonObject, removedHere: Set<String>) {
         requireAccount(uid)
+        val before = SharingPolicy.current
+        val acknowledged = AccountSwitches.acknowledge(before, readSwitches(data))
+        if (acknowledged !== before) SharingPolicy.saveNow(acknowledged, before.revision)
         // Invalidate the old account/cache before writing: failed encryption can leave its
         // file untouched. Cache persistence is optional after a successful reconciliation.
         store.putString(KEY_BASE_USER, null)
@@ -627,7 +736,7 @@ internal object LiveTvCloudSync {
     private fun readBase(uid: String): JsonObject? {
         if (store.getString(KEY_BASE_USER) != uid) return null
         return runCatching {
-            LiveTvFiles.readSmall(LiveTvDirs.STATE, BASE_FILE)?.let { parseObject(it) }
+            LiveTvFiles.readSmall(LiveTvDirs.STATE, BASE_FILE)?.let { ordinary(parseObject(it)) }
         }.getOrNull()
     }
 
@@ -649,7 +758,12 @@ internal object LiveTvCloudSync {
 
     private class Reply(val code: Int, val json: JsonObject?)
 
-    private suspend fun fetch(uid: String): Remote {
+    private suspend fun fetch(uid: String): Remote = when (val result = fetchComplete(uid)) {
+        is Remote.Found -> Remote.Found(result.revision, ordinary(result.data))
+        else -> result
+    }
+
+    private suspend fun fetchComplete(uid: String): Remote {
         val reply = call(uid, "GET", "/v1/setup")
         // Read with this device's spot tags (the cloud copy keeps plain ones, see CloudSpotTags).
         val data = reply.json?.optJSONObject("data")?.let(CloudSpotTags::toLocal)
@@ -661,6 +775,57 @@ internal object LiveTvCloudSync {
     }
 
     private suspend fun putSetup(uid: String, baseRevision: Int, data: JsonObject): Put {
+        if (!isIos) return putComplete(uid, baseRevision, data)
+        // Even with VPN sync disabled, an ordinary setup save must carry the server's
+        // exact opaque entry. Never replace it with an old file-import preference.
+        val latest = fetchComplete(uid)
+        if (latest is Remote.Failed) return Put.Failed(latest.code)
+        val found = latest as? Remote.Found
+        if ((found?.revision ?: 0) != baseRevision) return Put.Conflict
+        val vpn = found?.data?.get(WireGuardAccountSync.KEY)
+        val clean = ordinary(data)
+        return putComplete(uid, baseRevision, if (vpn == null) clean else JsonObject(clean + (WireGuardAccountSync.KEY to vpn)))
+    }
+
+    private suspend fun syncVpnProfiles(uid: String): String? {
+        fun permitted() = uid == userId && tokenFor(uid) != null && isEnabled(uid) &&
+            vpnSyncEnabled() && WireGuardAccountSync.allowed()
+        val vpn = WireGuardAccountSync
+        return try {
+            repeat(3) {
+                if (!permitted()) return null
+                val result = fetchComplete(uid)
+                if (result is Remote.Failed) return failText(result.code)
+                val found = result as? Remote.Found
+                val data = found?.data ?: JsonObject(emptyMap())
+                val plan = vpn.plan(uid, data[vpn.KEY])
+                if (!permitted()) return null
+                val entry = plan.entry
+                if (entry != null && entry != data[vpn.KEY]) {
+                    val updated = JsonObject(data + (vpn.KEY to entry))
+                    when (val put = putComplete(uid, found?.revision ?: 0, updated)) {
+                        Put.Conflict -> return@repeat
+                        is Put.Saved -> Unit
+                        else -> return putText(put)
+                    }
+                }
+                if (!permitted()) return null
+                if (vpn.applyProfiles?.invoke(plan.native, plan.expected) != true) {
+                    return "VPN sync paused. Disconnect before applying profile changes and check profile compatibility."
+                }
+                vpn.saved(uid, plan.base)
+                return null
+            }
+            "VPN profiles changed during sync. Try again."
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            // Parsing errors can include profile material. Never log their messages.
+            "VPN sync failed. Check the saved profiles and unlock this device."
+        }
+    }
+
+    private suspend fun putComplete(uid: String, baseRevision: Int, data: JsonObject): Put {
         val body = buildJsonObject {
             put("baseRevision", baseRevision)
             put("device", LiveTvFiles.deviceName)
@@ -721,21 +886,20 @@ internal object LiveTvCloudSync {
     }
 
     private fun failText(code: Int) = when (code) {
-        401 -> "Sign in to Nuvio again to sync."
-        else -> NETWORK_TEXT
+        401 -> drive.text("Sign in to Nuvio again to sync.") { getString(Res.string.livetv_status_sync_sign_in_again) }
+        else -> drive.text(NETWORK_TEXT) { getString(Res.string.livetv_status_sync_unreachable) }
     }
 
     private fun putText(result: Put) = when (result) {
-        Put.Conflict -> "Your saved setup changed on another device. Try again."
-        Put.TooBig -> "Your Live TV setup is too big to save to the cloud."
-        Put.Limit -> "Too many saves today. Syncing continues tomorrow."
+        Put.Conflict -> drive.text("Your saved setup changed on another device. Try again.") { getString(Res.string.livetv_status_sync_conflict) }
+        Put.TooBig -> drive.text("Your Live TV setup is too big to save to the cloud.") { getString(Res.string.livetv_status_sync_too_big) }
+        Put.Limit -> drive.text("Too many saves today. Syncing continues tomorrow.") { getString(Res.string.livetv_status_sync_limit) }
         is Put.Failed -> failText(result.code)
         is Put.Saved -> ""
     }
 
     /** Our own small service (the livetv-cloud Worker), the same one the TV app uses. */
     const val CLOUD_URL = "https://livetv-cloud.nuvioplusiptv.workers.dev"
-    private const val UPDATED_TEXT = "Updated from your other device."
     private const val LOCAL_SETTINGS_TEXT = "Couldn't prepare this phone's Live TV settings for sync. Try again."
     private const val NETWORK_TEXT = "Couldn't reach sync. Will try again."
     private const val BASE_FILE = "cloud_base.json"

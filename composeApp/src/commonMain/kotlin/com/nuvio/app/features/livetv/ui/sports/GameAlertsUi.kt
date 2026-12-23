@@ -55,16 +55,20 @@ import nuvio.composeapp.generated.resources.livetv_game_alerts_off
 import nuvio.composeapp.generated.resources.livetv_game_alerts_scores
 import nuvio.composeapp.generated.resources.livetv_game_alerts_scores_description
 import nuvio.composeapp.generated.resources.livetv_game_alerts_scores_hidden
+import nuvio.composeapp.generated.resources.livetv_game_alerts_scores_word
 import nuvio.composeapp.generated.resources.livetv_game_alerts_starting
 import nuvio.composeapp.generated.resources.livetv_game_alerts_starting_description
 import nuvio.composeapp.generated.resources.livetv_game_alerts_turn_on
+import nuvio.composeapp.generated.resources.livetv_reminder_lead_at_start
+import nuvio.composeapp.generated.resources.livetv_reminder_lead_minutes
 import nuvio.composeapp.generated.resources.livetv_sports_switch_auto
 import nuvio.composeapp.generated.resources.livetv_sports_switch_auto_description
 import org.jetbrains.compose.resources.stringResource
 
 private val ALERT_MINUTES = listOf(0, 5, 10, 15, 30, 60)
 
-private fun leadText(minutes: Int) = if (minutes == 0) "At the start" else "$minutes minutes before"
+@Composable
+private fun leadText(minutes: Int) = if (minutes == 0) stringResource(Res.string.livetv_reminder_lead_at_start) else stringResource(Res.string.livetv_reminder_lead_minutes, minutes)
 
 /** Whether notifications are on, checked again every couple of seconds (they can be changed in the phone's settings). */
 @Composable
@@ -87,7 +91,7 @@ private fun alertsSummary(s: SportsSettings, notificationsOn: Boolean): String {
     if (!notificationsOn) return off
     val parts = buildList {
         if (s.remindMyTeams) add(starting)
-        if (s.scoringAlerts && !s.hideScores) add("Scores")
+        if (s.scoringAlerts && !s.hideScores) add(stringResource(Res.string.livetv_game_alerts_scores_word))
     }
     return if (parts.isEmpty()) off else parts.joinToString(" · ")
 }

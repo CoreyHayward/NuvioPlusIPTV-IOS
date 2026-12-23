@@ -8,6 +8,13 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_afcon_cant_qualify
+import nuvio.composeapp.generated.resources.livetv_sports_afcon_in_place
+import nuvio.composeapp.generated.resources.livetv_sports_afcon_qualified_finals
+import nuvio.composeapp.generated.resources.livetv_sports_afcon_qualified_hosts
+import nuvio.composeapp.generated.resources.livetv_sports_standings_group
+import org.jetbrains.compose.resources.getString
 
 internal data class MatchCenterStandings(val table: Standings, val projected: Boolean)
 
@@ -54,12 +61,19 @@ internal class SportsMatchCenterTables(private val feeds: SportsFeeds) {
             official[league.id] = old
             if (LiveTvClock.nowMs() - old.checkedAt < REFRESH_MS) return old.snapshots
         }
+        val labels = StandingsLabels(
+            afconQualified = getString(Res.string.livetv_sports_afcon_qualified_finals),
+            afconHosts = getString(Res.string.livetv_sports_afcon_qualified_hosts),
+            afconInPlace = getString(Res.string.livetv_sports_afcon_in_place),
+            afconOut = getString(Res.string.livetv_sports_afcon_cant_qualify),
+            groupTemplate = getString(Res.string.livetv_sports_standings_group),
+        )
         val table = providerResult {
             if (league.id.startsWith("tsdb/")) {
-                Standings.parseTsdb(league, feeds.footballLeagueRaw(league.id.removePrefix("tsdb/")))
+                Standings.parseTsdb(league, feeds.footballLeagueRaw(league.id.removePrefix("tsdb/")), labels = labels)
             } else {
                 val url = Standings.espnUrl(league) ?: return@providerResult null
-                Standings.parseEspn(league, feeds.standingsRaw(url))
+                Standings.parseEspn(league, feeds.standingsRaw(url), labels = labels)
             }
         }?.takeIf { it.groups.any { group -> group.rows.isNotEmpty() } }
         val snapshots = (old?.snapshots.orEmpty() + listOfNotNull(table)).takeLast(8)

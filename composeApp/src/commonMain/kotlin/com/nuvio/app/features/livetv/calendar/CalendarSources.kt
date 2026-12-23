@@ -198,6 +198,47 @@ internal object CalendarSources {
         return found
     }
 
+    // ---- TMDB id -> IMDb id: a show that came in by its TMDB id only (watch history, list sync)
+    // is recognised as the same show as its IMDb copy. "" means TMDB had none (asked again after a week).
+
+    private var tmdbImdb: MutableMap<String, Pair<String, Long>>? = null
+
+    private suspend fun tmdbImdbMap(): MutableMap<String, Pair<String, Long>> {
+        tmdbImdb?.let { return it }
+        val m = HashMap<String, Pair<String, Long>>()
+        readJson("tmdb_imdb.json")?.forEach { (k, v) ->
+            val o = v as? JsonObject ?: return@forEach
+            m[k] = o.str("imdb") to (o["at"]?.jsonPrimitive?.longOrNull ?: 0L)
+        }
+        tmdbImdb = m
+        return m
+    }
+
+    /** The IMDb id already looked up for TMDB show [tmdbId] (no network). */
+    suspend fun knownImdbForTmdb(tmdbId: Int): String? = tmdbImdbMap()[tmdbId.toString()]?.first?.takeIf { it.startsWith("tt") }
+
+    /** Whether TMDB show [tmdbId] needs looking up (never asked, or asked over a week ago with no answer). */
+    suspend fun imdbForTmdbDue(tmdbId: Int): Boolean {
+        val v = tmdbImdbMap()[tmdbId.toString()] ?: return true
+        return !v.first.startsWith("tt") && LiveTvClock.nowMs() - v.second > 7 * DAY
+    }
+
+    /** Looks up TMDB show [tmdbId]'s IMDb id and keeps it ([saveImdbForTmdb] writes the file). */
+    suspend fun imdbForTmdb(tmdbId: Int): String? {
+        knownImdbForTmdb(tmdbId)?.let { return it }
+        val ext = tmdb("/tv/$tmdbId/external_ids") ?: return null
+        val imdb = ext.str("imdb_id").takeIf { it.startsWith("tt") }
+        tmdbImdbMap()[tmdbId.toString()] = (imdb ?: "") to LiveTvClock.nowMs()
+        return imdb
+    }
+
+    suspend fun saveImdbForTmdb() {
+        val m = tmdbImdb ?: return
+        writeJson("tmdb_imdb.json", buildJsonObject {
+            for ((k, v) in m) put(k, buildJsonObject { put("imdb", v.first); put("at", v.second) })
+        })
+    }
+
     private suspend fun lookup(query: String): Int? {
         val raw = tvm("/lookup/shows?$query") ?: return null
         return runCatching { json.parseToJsonElement(raw).jsonObject.int("id") }.getOrNull()?.takeIf { it > 0 }

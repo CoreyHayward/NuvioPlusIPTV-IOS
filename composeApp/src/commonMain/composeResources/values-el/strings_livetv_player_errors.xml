@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Αυτό το τηλέφωνο δεν μπόρεσε να αναπαράγει την εικόνα ή τον ήχο αυτού του καναλιού</string>
     <string name="livetv_error_drm">Αυτό το κανάλι είναι προστατευμένο και δεν ήταν δυνατό να ξεκλειδωθεί</string>
     <string name="livetv_error_not_playing">Αυτό το κανάλι δεν μεταδίδει αυτή τη στιγμή</string>
+    <string name="livetv_playback_zone_unknown">Το «%1$s» δεν ανέφερε τη ζώνη ώρας του, οπότε οι επαναλήψεις μπορεί να ξεκινούν σε λάθος ώρα. Επιλέξτε την στην ενότητα «Ζώνη ώρας catch-up» στο μενού της λίστας στις ρυθμίσεις Live TV</string>
 </resources>

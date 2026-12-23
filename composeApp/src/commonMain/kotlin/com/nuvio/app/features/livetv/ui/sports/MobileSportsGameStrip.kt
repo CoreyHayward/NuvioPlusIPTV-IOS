@@ -58,11 +58,32 @@ import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.text
 import com.nuvio.app.features.livetv.sports.Sport
 import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsWatchFilter
 import com.nuvio.app.features.livetv.sports.SportsWatchGame
 import com.nuvio.app.features.livetv.sports.SportsWatchRow
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.iptv_search_tag_playing
+import nuvio.composeapp.generated.resources.iptv_sports_guess_reason
+import nuvio.composeapp.generated.resources.livetv_sports_add_pane
+import nuvio.composeapp.generated.resources.livetv_sports_check_broadcasts
+import nuvio.composeapp.generated.resources.livetv_sports_close_controls
+import nuvio.composeapp.generated.resources.livetv_sports_extra_streams
+import nuvio.composeapp.generated.resources.livetv_sports_games
+import nuvio.composeapp.generated.resources.livetv_sports_no_broadcast_toast
+import nuvio.composeapp.generated.resources.livetv_sports_no_live_games_detail
+import nuvio.composeapp.generated.resources.livetv_sports_no_live_games_title
+import nuvio.composeapp.generated.resources.livetv_sports_no_stream_toast
+import nuvio.composeapp.generated.resources.livetv_sports_no_streams_detail
+import nuvio.composeapp.generated.resources.livetv_sports_no_streams_title
+import nuvio.composeapp.generated.resources.livetv_sports_remove_selected_pane
+import nuvio.composeapp.generated.resources.livetv_sports_tap_game_hint
+import nuvio.composeapp.generated.resources.livetv_ui_pane
+import nuvio.composeapp.generated.resources.media_channels
+import org.jetbrains.compose.resources.pluralStringResource
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Touch controls over the video: select a pane, tap a game to play its best stream there, or
@@ -113,6 +134,8 @@ internal fun MobileSportsGameStrip(
     val streams = streamGame?.channels.orEmpty().distinctBy { it.channel.key }
     val use24h = use24h()
     val now = LiveTvClock.nowMs()
+    val noStreamToast = stringResource(Res.string.livetv_sports_no_stream_toast)
+    val noBroadcastToast = stringResource(Res.string.livetv_sports_no_broadcast_toast)
 
     LaunchedEffect(target) {
         if (previousPane != target) { previousPane = target; streamsOpen = false }
@@ -150,13 +173,13 @@ internal fun MobileSportsGameStrip(
                     horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
                     verticalAlignment = Alignment.CenterVertically,
                 ) {
-                    Text("Pane", style = MaterialTheme.typography.labelLarge, color = tokens.colors.textPrimary)
+                    Text(stringResource(Res.string.livetv_ui_pane), style = MaterialTheme.typography.labelLarge, color = tokens.colors.textPrimary)
                     for (pane in 0 until visiblePanes) {
                         Chip("${pane + 1}", selected = pane == target, onClick = { onPane(pane); streamsOpen = false })
                     }
                 }
                 IconButton(onClick = onAdd, enabled = paneCount < 4) {
-                    Icon(Icons.Filled.Add, "Add pane", tint = if (paneCount < 4) tokens.colors.textPrimary else tokens.colors.textDisabled)
+                    Icon(Icons.Filled.Add, stringResource(Res.string.livetv_sports_add_pane), tint = if (paneCount < 4) tokens.colors.textPrimary else tokens.colors.textDisabled)
                 }
                 IconButton(
                     enabled = paneCount > 1,
@@ -170,18 +193,18 @@ internal fun MobileSportsGameStrip(
                         onRemove()
                     },
                 ) {
-                    Icon(Icons.Filled.DeleteOutline, "Remove selected pane", tint = if (paneCount > 1) tokens.colors.textPrimary else tokens.colors.textDisabled)
+                    Icon(Icons.Filled.DeleteOutline, stringResource(Res.string.livetv_sports_remove_selected_pane), tint = if (paneCount > 1) tokens.colors.textPrimary else tokens.colors.textDisabled)
                 }
-                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, "Close Sports controls", tint = tokens.colors.textPrimary) }
+                IconButton(onClick = onClose) { Icon(Icons.Filled.Close, stringResource(Res.string.livetv_sports_close_controls), tint = tokens.colors.textPrimary) }
             }
             Row(
                 Modifier.fillMaxWidth().height(44.dp).padding(horizontal = NuvioTokens.Space.s12),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
                 verticalAlignment = Alignment.CenterVertically,
             ) {
-                if (streamsOpen) Chip("Games", false, onClick = { streamsOpen = false })
+                if (streamsOpen) Chip(stringResource(Res.string.livetv_sports_games), false, onClick = { streamsOpen = false })
                 Text(
-                    if (streamsOpen) streamGame?.event?.title.orEmpty() else "Tap a game to play it · hold for its other streams",
+                    if (streamsOpen) streamGame?.event?.title.orEmpty() else stringResource(Res.string.livetv_sports_tap_game_hint),
                     modifier = Modifier.weight(1f),
                     style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
                     maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -193,7 +216,7 @@ internal fun MobileSportsGameStrip(
                         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),
                     ) {
                         Icon(Icons.Filled.LiveTv, contentDescription = null, tint = tokens.colors.textPrimary, modifier = Modifier.size(16.dp))
-                        Text("Channels", style = MaterialTheme.typography.labelMedium, color = tokens.colors.textPrimary)
+                        Text(stringResource(Res.string.media_channels), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textPrimary)
                     }
                 }
             }
@@ -222,7 +245,7 @@ internal fun MobileSportsGameStrip(
             }
             if (streamsOpen && streamGame != null) {
                 if (streams.isEmpty()) {
-                    EmptySportsPicker("No streams available yet", "Choose another game or check its broadcasts on the Sports page.", Modifier.weight(1f))
+                    EmptySportsPicker(stringResource(Res.string.livetv_sports_no_streams_title), stringResource(Res.string.livetv_sports_no_streams_detail), Modifier.weight(1f))
                 } else LazyRow(
                     Modifier.fillMaxWidth().weight(1f),
                     state = streamListState,
@@ -236,7 +259,7 @@ internal fun MobileSportsGameStrip(
                     }
                 }
             } else if (rows.isEmpty()) {
-                EmptySportsPicker("No live games available", "Your Sports rows appear here when games are live or about to start.", Modifier.weight(1f))
+                EmptySportsPicker(stringResource(Res.string.livetv_sports_no_live_games_title), stringResource(Res.string.livetv_sports_no_live_games_detail), Modifier.weight(1f))
             } else LazyColumn(
                 Modifier.fillMaxWidth().weight(1f),
                 state = rowListState,
@@ -258,14 +281,14 @@ internal fun MobileSportsGameStrip(
                                     onClick = {
                                         val selectedPane = target
                                         if (onPlayGame(game)) chosenGames[selectedPane] = game.event.id
-                                        else NuvioToastController.show("No stream for this game right now. Hold it to see its broadcasts.")
+                                        else NuvioToastController.show(noStreamToast)
                                     },
                                     onLongClick = {
                                         val selectedPane = target
                                         if (onGame(game)) {
                                             chosenGames[selectedPane] = game.event.id
                                             streamsOpen = true
-                                        } else NuvioToastController.show("No available broadcast for this game right now.")
+                                        } else NuvioToastController.show(noBroadcastToast)
                                     },
                                 )
                             }
@@ -331,11 +354,11 @@ private fun MobileSportsGameCard(
         val streamCount = game.channels.distinctBy { it.channel.key }.size
         Row(Modifier.fillMaxWidth().padding(NuvioTokens.Space.s8), verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
-            Text(game.channels.firstOrNull()?.channel?.name ?: "Check broadcasts", Modifier.weight(1f),
+            Text(game.channels.firstOrNull()?.channel?.name ?: stringResource(Res.string.livetv_sports_check_broadcasts), Modifier.weight(1f),
                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Other streams to choose from by holding the card.
-            if (streamCount > 1) SportsBadge("+${streamCount - 1} streams", tokens.colors.surface)
+            if (streamCount > 1) SportsBadge(pluralStringResource(Res.plurals.livetv_sports_extra_streams, streamCount - 1, streamCount - 1), tokens.colors.surface)
         }
     }
 }
@@ -359,7 +382,7 @@ private fun MobileSportsStreamCard(match: ChannelMatch, playing: Boolean, compac
         ) {
             if (playing || !match.quality.isNullOrBlank()) {
                 Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6), verticalAlignment = Alignment.CenterVertically) {
-                    if (playing) SportsBadge("PLAYING", tokens.colors.accent)
+                    if (playing) SportsBadge(stringResource(Res.string.iptv_search_tag_playing), tokens.colors.accent)
                     match.quality?.takeIf { it.isNotBlank() }?.let { SportsBadge(it, tokens.colors.surface) }
                 }
             }
@@ -369,7 +392,8 @@ private fun MobileSportsStreamCard(match: ChannelMatch, playing: Boolean, compac
             if (match.channel.sourceName.isNotBlank()) Text(match.channel.sourceName,
                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
-            if (match.how.isNotBlank()) Text(if (match.sure) match.how else "Guess: ${match.how}",
+            val reason = match.how.text().takeIf { it.isNotBlank() }
+            if (reason != null) Text(if (match.sure) reason else stringResource(Res.string.iptv_sports_guess_reason, reason),
                 style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
                 maxLines = if (compact) 1 else 2, overflow = TextOverflow.Ellipsis)
         }

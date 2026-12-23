@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">இந்த ஃபோனால் இந்த சேனலின் படம் அல்லது ஒலியை இயக்க முடியவில்லை</string>
     <string name="livetv_error_drm">இந்த சேனல் பாதுகாக்கப்பட்டுள்ளது, திறக்க முடியவில்லை</string>
     <string name="livetv_error_not_playing">இந்த சேனல் இப்போது ஒளிபரப்பாகவில்லை</string>
+    <string name="livetv_playback_zone_unknown">\"%1$s\" தன் நேர மண்டலத்தைக் கூறவில்லை, எனவே மறு ஒளிபரப்புகள் தவறான நேரத்தில் தொடங்கலாம். Live TV அமைப்புகளில் பிளேலிஸ்ட்டின் மெனுவில் \"Catch-up time zone\" என்பதன் கீழ் அதைத் தேர்ந்தெடுக்கவும்</string>
 </resources>

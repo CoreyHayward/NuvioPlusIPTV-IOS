@@ -7,6 +7,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.coroutines.runBlocking
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.downloads_enqueue_missing_url
+import nuvio.composeapp.generated.resources.downloads_enqueue_p2p_disabled
 import nuvio.composeapp.generated.resources.downloads_enqueue_replaced
 import nuvio.composeapp.generated.resources.downloads_enqueue_started
 import nuvio.composeapp.generated.resources.downloads_enqueue_unsupported_format
@@ -46,6 +47,7 @@ data class DownloadItem(
     val sourceUrl: String,
     val sourceHeaders: Map<String, String> = emptyMap(),
     val sourceResponseHeaders: Map<String, String> = emptyMap(),
+    val torrentSource: DownloadTorrentSource? = null,
     val subtitleRequests: List<SubtitleAddonRequest> = emptyList(),
     val sourceSubtitles: List<StreamSubtitle> = emptyList(),
     val localFileUri: String? = null,
@@ -60,6 +62,14 @@ data class DownloadItem(
     val playlistSource: PlaylistDownloadSource? = null,
     /** On Demand downloads: the title's group ("movie:<playlist>:<group>"), so profiles that hide it don't see it. */
     val vodCategory: String? = null,
+    /** YouTube Music client used for this direct audio URL, when source retry is supported. */
+    val sourceClient: String? = null,
+    /** YouTube Music clients that returned an expired or refused download URL. */
+    val refusedSourceClients: List<String> = emptyList(),
+    /** Bitrate ceiling selected when this YouTube Music download was queued. */
+    val musicMaxAudioBitrateKbps: Int? = null,
+    /** iOS folder name for a named offline Music collection; Android uses its media-store tree. */
+    val musicCollectionDirectory: String? = null,
 ) {
     val isEpisode: Boolean
         get() = seasonNumber != null && episodeNumber != null
@@ -84,6 +94,15 @@ data class DownloadItem(
         } else {
             "${parentMetaId.trim()}|movie"
         }
+
+    /** Relative iOS downloads path for a named offline Music collection. */
+    val musicRelativePath: String
+        get() {
+            val directory = musicCollectionDirectory?.takeIf { contentType.equals("music", ignoreCase = true) }
+                ?.let(::safeMusicCollectionDirectory)
+                ?: return fileName
+            return "Music/$directory/$fileName"
+        }
 }
 
 data class DownloadsUiState(
@@ -96,12 +115,21 @@ data class DownloadsUiState(
         get() = items.filter { it.status == DownloadStatus.Completed }
 }
 
+@Serializable
+data class DownloadTorrentSource(
+    val infoHash: String,
+    val fileIdx: Int? = null,
+    val filename: String? = null,
+    val trackers: List<String> = emptyList(),
+)
+
 enum class DownloadEnqueueResult {
     Started,
     Replaced,
     MissingUrl,
     AlreadySaved,
-    UnsupportedFormat;
+    UnsupportedFormat,
+    P2pDisabled;
 
     fun toastMessage(): String = runBlocking {
         when (this@DownloadEnqueueResult) {
@@ -110,8 +138,20 @@ enum class DownloadEnqueueResult {
             MissingUrl -> getString(Res.string.downloads_enqueue_missing_url)
             AlreadySaved -> getString(Res.string.downloads_playlist_already_saved)
             UnsupportedFormat -> getString(Res.string.downloads_enqueue_unsupported_format)
+            P2pDisabled -> getString(Res.string.downloads_enqueue_p2p_disabled)
         }
     }
+
+}
+
+private fun safeMusicCollectionDirectory(raw: String): String {
+    val cleaned = raw
+        .replace(Regex("""[\\/:*?"<>|\p{Cc}]"""), " ")
+        .trim { it.isWhitespace() || it == '.' }
+        .take(72)
+        .trimEnd { it.isWhitespace() || it == '.' || it.isHighSurrogate() }
+    if (cleaned.isBlank()) return "Music"
+    return if (cleaned.substringBefore('.').matches(Regex("(?i)CON|PRN|AUX|NUL|COM[1-9]|LPT[1-9]"))) "_$cleaned" else cleaned
 }
 
 internal fun List<DownloadItem>.sortedForSeriesDownloads(): List<DownloadItem> =

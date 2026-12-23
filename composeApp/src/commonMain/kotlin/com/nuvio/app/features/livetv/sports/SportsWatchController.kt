@@ -19,6 +19,12 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.flow
 import kotlinx.coroutines.flow.stateIn
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_sports_row_coming_up
+import nuvio.composeapp.generated.resources.livetv_sports_row_live_now
+import nuvio.composeapp.generated.resources.livetv_sports_row_schedule
+import nuvio.composeapp.generated.resources.livetv_sports_row_this_week
+import org.jetbrains.compose.resources.getString
 import kotlin.concurrent.Volatile
 
 internal data class SportsWatchPageSelection(val profileId: Int, val mine: Boolean, val day: Int = 0, val sport: String? = null,
@@ -75,7 +81,7 @@ internal class SportsWatchController(
         }, unlocked)
     }
 
-    private val allowed = combine(LiveTvRepository.displayChannels, repo.matches, permissionRules,
+    private val allowed = combine(LiveTvRepository.allDisplayChannels, repo.matches, permissionRules,
         LiveTvPreferences.activeProfile, ProfileRepository.state) { channels, matches, rules, _, _ ->
         if (!profileIsCurrent()) emptyMap() else SportsWatchPolicy.allowedChannels(channels, matches, rules)
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
@@ -116,7 +122,7 @@ internal class SportsWatchController(
                 val query = SportsDayQuery(0, null, repo.dayStart(0), repo.dayStart(1), active,
                     input.settings.onlyOnMyChannels && LiveTvRepository.channels.value.isNotEmpty() && matches.isNotEmpty(), input.follows)
                 val page = buildSportsDayPage(SportsDayInputs(query, input.events, input.settings, matches, now, input.known), ::isMine)
-                SportsWatchPolicy.projectRows(listOf(Triple("live", "Live Now", page.sections.live)), current)
+                SportsWatchPolicy.projectRows(listOf(Triple("live", getString(Res.string.livetv_sports_row_live_now), page.sections.live)), current)
             } else if (mine) {
                 val page = buildMySportsPage(MySportsInputs(input.known, input.follows, now), ::isMine)
                 SportsWatchPolicy.projectRows(page.rows.map { Triple(it.key, it.title, it.events) }, current)
@@ -127,9 +133,9 @@ internal class SportsWatchController(
                     input.settings.onlyOnMyChannels && LiveTvRepository.channels.value.isNotEmpty() && matches.isNotEmpty(), input.follows)
                 val page = buildSportsDayPage(SportsDayInputs(query, input.events, input.settings, matches, now, input.known), ::isMine)
                 SportsWatchPolicy.projectRows(listOf(
-                    Triple("live", "Live Now", page.sections.live),
-                    Triple("upcoming", if (day > 0) "Schedule" else "Coming Up", page.sections.upcoming),
-                    Triple("week", "This Week", page.sections.weekLong),
+                    Triple("live", getString(Res.string.livetv_sports_row_live_now), page.sections.live),
+                    Triple("upcoming", if (day > 0) getString(Res.string.livetv_sports_row_schedule) else getString(Res.string.livetv_sports_row_coming_up), page.sections.upcoming),
+                    Triple("week", getString(Res.string.livetv_sports_row_this_week), page.sections.weekLong),
                 ), current)
             }
         }
@@ -173,7 +179,11 @@ internal class SportsWatchController(
     fun resolve(eventId: String, channelKey: String? = null): ChannelMatch? {
         currentEvent(eventId) ?: return null
         val currentRules = rules()
-        val match = SportsWatchPolicy.resolveMatch(repo.matches.value[eventId].orEmpty(), channelKey) {
+        val matches = repo.matches.value[eventId].orEmpty()
+        // No channel asked for: the one this game last played on, when it's still one of its channels.
+        val saved = if (channelKey == null) SportsGameChannels.lastLoaded(LiveTvPreferences.activeProfile.value, eventId) else null
+        val ordered = if (saved == null) matches else matches.sortedByDescending { it.channel.key == saved }
+        val match = SportsWatchPolicy.resolveMatch(ordered, channelKey) {
             freshSource(it, currentRules)
         } ?: return null
         return match.takeIf { currentEvent(eventId) != null && mayPlay(it.channel) &&
@@ -187,13 +197,13 @@ internal class SportsWatchController(
     fun overtimeChannel(event: SportsEvent, candidate: LiveChannel, matched: Boolean): LiveChannel? {
         if (!profileIsCurrent()) return null
         val channel = if (candidate.sourceId == SportsAddonSource.SOURCE_ID) candidate
-            else LiveTvRepository.displayChannels.value.firstOrNull { it.key == candidate.key }
+            else LiveTvRepository.allDisplayChannels.value.firstOrNull { it.key == candidate.key }
         return channel?.takeIf { rules().permitsOvertime(event, it, matched) && profileIsCurrent() }
     }
 
     fun seedChannel(key: String?): LiveChannel? {
         if (key == null || !profileIsCurrent()) return null
-        val source = LiveTvRepository.displayChannels.value.firstOrNull { it.key == key }
+        val source = LiveTvRepository.allDisplayChannels.value.firstOrNull { it.key == key }
             ?: repo.matches.value.values.asSequence().flatten().firstOrNull { it.channel.key == key }?.channel
         return source?.let { freshSource(it, rules()) }?.takeIf { profileIsCurrent() }
     }
@@ -212,7 +222,7 @@ internal class SportsWatchController(
                 .firstOrNull { it.channel.key == candidate.key }?.channel ?: return null
             return current.takeIf(rules::permitsAddon)
         }
-        return LiveTvRepository.displayChannels.value.firstOrNull { it.key == candidate.key }?.takeIf(rules::permits)
+        return LiveTvRepository.allDisplayChannels.value.firstOrNull { it.key == candidate.key }?.takeIf(rules::permits)
     }
 
     fun close() {

@@ -6,6 +6,7 @@ import nuvio.composeapp.generated.resources.updates_not_available
 import org.jetbrains.compose.resources.getString
 
 actual object AppUpdaterPlatform {
+    internal actual val installedCode: Int = 0
     actual val isSupported: Boolean = false
     actual val isDebugBuild: Boolean = false
 

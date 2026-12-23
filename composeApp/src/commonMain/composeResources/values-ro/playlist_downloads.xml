@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Acest titlu este protejat de controlul parental.</string>
     <string name="playlist_download_reconnect">Fișierul salvat nu se poate deschide. Reconectează %1$s și încearcă din nou.</string>
     <string name="downloads_playlist_already_saved">Acest titlu este deja în Descărcări.</string>
+    <string name="playlist_download_folder_unavailable">Dosarul de descărcări nu este disponibil. Reconectați unitatea și acordați acces la același dosar.</string>
+    <string name="playlist_download_name_conflict">Un fișier cu acest nume există deja în dosarul de descărcări.</string>
+    <string name="playlist_download_no_video">Această intrare din playlist nu a returnat un fișier video descărcabil.</string>
+    <string name="playlist_download_could_not_start">Android nu a putut porni descărcarea. Deschideți aplicația și încercați din nou.</string>
 </resources>

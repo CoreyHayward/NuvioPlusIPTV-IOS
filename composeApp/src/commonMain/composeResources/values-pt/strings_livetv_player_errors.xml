@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Este telemóvel não conseguiu reproduzir a imagem ou o som deste canal</string>
     <string name="livetv_error_drm">Este canal está protegido e não foi possível desbloqueá-lo</string>
     <string name="livetv_error_not_playing">Este canal não está a ser transmitido neste momento</string>
+    <string name="livetv_playback_zone_unknown">\"%1$s\" não informou seu fuso horário, então os replays podem começar no horário errado. Escolha-o em Fuso horário de catch-up no menu da playlist nas configurações de Live TV</string>
 </resources>

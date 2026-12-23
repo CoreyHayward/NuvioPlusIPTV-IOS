@@ -116,7 +116,7 @@ class SportsEventListingsTest {
             val found = result.matches.getValue(scheduled.id).single()
             assertEquals(channel.key, found.channel.key)
             assertEquals(programme, found.program)
-            assertTrue(found.how.startsWith("Guide:"))
+            assertTrue(found.how is MatchReason.Guide)
             assertEquals(listOf(scheduled.id), SportsEventListings.forPage(listOf(guide), listOf(guide, scheduled), f,
                 now - hour, now + hour, now).map { it.id })
         }

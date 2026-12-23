@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">牌</string>
     <string name="livetv_sports_match_incident_injury">受傷</string>
     <string name="livetv_sports_match_incident_tactical_change">戰術調整</string>
+    <string name="livetv_sports_match_team_stats">球隊資料</string>
+    <string name="livetv_sports_match_form">近況</string>
+    <string name="livetv_sports_match_earlier_meetings">往期交鋒</string>
+    <string name="livetv_sports_match_chances">機會</string>
+    <string name="livetv_sports_match_win_probability">獲勝機率</string>
+    <string name="livetv_sports_match_info">比賽資訊</string>
+    <string name="livetv_sports_match_venue">場地</string>
+    <string name="livetv_sports_match_weather">天氣</string>
+    <string name="livetv_sports_match_referee">裁判</string>
+    <string name="livetv_sports_match_attendance">觀眾人數</string>
+    <string name="livetv_sports_match_draw">平局</string>
 </resources>

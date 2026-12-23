@@ -1,15 +1,14 @@
 package com.nuvio.app.features.updater
 
-import com.nuvio.app.core.build.AppVersionConfig
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.MobileSetupSettings
 import com.nuvio.app.features.livetv.data.PrefValue
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.asStateFlow
 
-internal class UpdatePreferences(versionName: String = AppVersionConfig.VERSION_NAME) {
+internal class UpdatePreferences {
     private val storedChannel = UpdateChannel.fromStoredValue(AppUpdaterPlatform.getUpdateChannel())
-    private val _channel = MutableStateFlow(storedChannel ?: UpdateChannel.defaultForVersion(versionName))
+    private val _channel = MutableStateFlow(storedChannel ?: UpdateChannel.STABLE)
     val channel = _channel.asStateFlow()
 
     init {
@@ -29,7 +28,7 @@ internal class UpdatePreferences(versionName: String = AppVersionConfig.VERSION_
     }
 
     fun reloadAfterRestore() {
-        val restored = UpdateChannel.fromStoredValue(AppUpdaterPlatform.getUpdateChannel()) ?: return
+        val restored = UpdateChannel.fromStoredValue(AppUpdaterPlatform.getUpdateChannel()) ?: UpdateChannel.STABLE
         if (_channel.value != restored) {
             AppUpdaterPlatform.setIgnoredTag(null)
             _channel.value = restored

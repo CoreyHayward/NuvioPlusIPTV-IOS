@@ -283,7 +283,11 @@ class LiveTvBackupFileTest {
 
         // Legacy global offsets migrate onto sources and reset to zero. Every other key and
         // type tag must round-trip unchanged; source records are checked in full below.
+        val sharing = com.nuvio.app.features.sharing.SharingBackup
+        assertNotNull(sharing.decode(exported))
         val canonical = buildJsonObject {
+            put(sharing.KEY, sharing.encode(JsonObject(emptyMap())))
+            put(LiveTvKeys.onDemandArtworkSource, str("TMDB"))
             original.forEach { (key, value) -> put(key, value) }
             put(LiveTvKeys.epgOffset, int(0))
             put(LiveTvKeys.catchupShift, int(0))
@@ -347,7 +351,9 @@ class LiveTvBackupFileTest {
         // The same file into another device gives the same export.
         val other = TestStore()
         importBackupFile(exportedText, other) {}.getOrThrow()
-        assertEquals(exported.toString(), parseObject(exportBackupFileText(other, deviceId = "x", deviceName = "y", nowMs = 1L)).optJSONObject("data").toString())
+        // The order of independently exported owner keys is immaterial. Compare every typed
+        // value, including the full serialized settings documents and ordered playlist arrays.
+        assertEquals(exported, parseObject(exportBackupFileText(other, deviceId = "x", deviceName = "y", nowMs = 1L)).optJSONObject("data"))
     }
 
     @Test

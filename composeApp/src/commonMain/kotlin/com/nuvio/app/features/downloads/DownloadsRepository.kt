@@ -1,5 +1,7 @@
 package com.nuvio.app.features.downloads
 
+import com.nuvio.app.features.p2p.P2pSettingsRepository
+import com.nuvio.app.features.p2p.buildP2pMagnetUri
 import com.nuvio.app.features.player.SubtitleRequestExtras
 import com.nuvio.app.features.player.addonSubtitleRequests
 import com.nuvio.app.features.streams.StreamItem
@@ -8,6 +10,9 @@ import com.nuvio.app.features.livetv.ondemand.playlistDownloadSourceAllowed
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.ondemand.downloadShownTo
 import com.nuvio.app.features.livetv.parental.ParentalControls
+import com.nuvio.app.features.trailer.TrailerPlaybackResolver
+import co.touchlab.kermit.Logger
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -34,6 +39,8 @@ object DownloadsRepository {
     val hasUnseenCompleted: StateFlow<Boolean> = _hasUnseenCompleted.asStateFlow()
 
     private val activeHandles = mutableMapOf<String, DownloadsTaskHandle>()
+    private val musicRetryScope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val retryingMusicDownloads = mutableSetOf<String>()
     private var hasLoaded = false
     private var nextDownloadOrdinal = 0L
 
@@ -66,6 +73,7 @@ object DownloadsRepository {
     fun clearLocalState() {
         activeHandles.values.forEach(DownloadsTaskHandle::cancel)
         activeHandles.clear()
+        retryingMusicDownloads.clear()
         hasLoaded = false
         _hasUnseenCompleted.value = false
         _uiState.value = DownloadsUiState()
@@ -77,7 +85,18 @@ object DownloadsRepository {
         val normalizedVideoId = videoId?.trim().orEmpty()
         if (normalizedVideoId.isBlank()) return null
         return _uiState.value.items.firstOrNull { item ->
-            item.videoId == normalizedVideoId && item.hasPlayableLocalFile()
+            !item.contentType.equals("music", ignoreCase = true) &&
+                item.videoId == normalizedVideoId && item.hasPlayableLocalFile()
+        }
+    }
+
+    fun findPlayableMusicDownloadByVideoId(videoId: String?): DownloadItem? {
+        ensureLoaded()
+        val normalizedVideoId = videoId?.trim().orEmpty()
+        if (normalizedVideoId.isBlank()) return null
+        return _uiState.value.items.firstOrNull { item ->
+            item.contentType.equals("music", ignoreCase = true) &&
+                item.videoId == normalizedVideoId && item.hasPlayableLocalFile()
         }
     }
 
@@ -115,7 +134,7 @@ object DownloadsRepository {
         if (item.status != DownloadStatus.Completed) return null
         val resolvedUri = DownloadsPlatformDownloader.resolveLocalFileUri(
             localFileUri = item.localFileUri,
-            destinationFileName = item.fileName,
+            item = item,
         ) ?: return null
 
         if (resolvedUri != item.localFileUri) {
@@ -151,18 +170,41 @@ object DownloadsRepository {
         folder: DownloadFolder? = null,
         playlistSource: PlaylistDownloadSource? = null,
         vodCategory: String? = null,
+        sourceClient: String? = null,
+        musicMaxAudioBitrateKbps: Int? = null,
+        musicCollectionDirectory: String? = null,
     ): DownloadEnqueueResult {
         ensureLoaded()
 
         if (playlistSource != null && (folder == null || !playlistDownloadSourceAllowed(playlistSource)))
             return DownloadEnqueueResult.UnsupportedFormat
-        val sourceUrl = (playlistSource?.placeholderUrl ?: stream.playableDirectUrl)
+        val directUrl = (playlistSource?.placeholderUrl ?: stream.playableDirectUrl)
             ?.trim()
             ?.takeIf { it.isNotBlank() }
+        val torrentSource = if (directUrl == null) {
+            val infoHash = stream.p2pInfoHash ?: return DownloadEnqueueResult.MissingUrl
+            if (!P2pSettingsRepository.isVisible) {
+                return DownloadEnqueueResult.UnsupportedFormat
+            }
+            P2pSettingsRepository.ensureLoaded()
+            if (!P2pSettingsRepository.uiState.value.p2pEnabled) {
+                return DownloadEnqueueResult.P2pDisabled
+            }
+            DownloadTorrentSource(
+                infoHash = infoHash,
+                fileIdx = stream.p2pFileIdx,
+                filename = stream.behaviorHints.filename,
+                trackers = stream.p2pTrackers,
+            )
+        } else {
+            null
+        }
+        val sourceUrl = directUrl
+            ?: torrentSource?.let { buildP2pMagnetUri(it.infoHash, it.trackers) }
             ?: return DownloadEnqueueResult.MissingUrl
 
         // A ClearKey file would be stored encrypted, with no keys to play it back.
-        if ((playlistSource == null && !sourceUrl.isSupportedDownloadUrl()) || stream.behaviorHints.clearKeys != null) {
+        if ((playlistSource == null && torrentSource == null && !sourceUrl.isSupportedDownloadUrl()) || stream.behaviorHints.clearKeys != null) {
             return DownloadEnqueueResult.UnsupportedFormat
         }
 
@@ -181,7 +223,7 @@ object DownloadsRepository {
             replacedExisting = true
             activeHandles.remove(existing.id)?.cancel()
             DownloadsPlatformDownloader.removeFile(playableLocalFileUri(existing) ?: existing.localFileUri)
-            DownloadsPlatformDownloader.removePartialFile(existing.fileName)
+            DownloadsPlatformDownloader.removePartialFile(existing)
             currentItems.removeAll { it.id == existing.id }
         }
 
@@ -193,6 +235,7 @@ object DownloadsRepository {
             episodeTitle = episodeTitle,
             fallbackTitle = if (folder == null) stream.streamLabel else "download",
             sourceUrl = sourceUrl,
+            sourceFileName = stream.behaviorHints.filename,
             downloadId = downloadId,
         )
 
@@ -215,8 +258,11 @@ object DownloadsRepository {
             providerName = stream.addonName,
             providerAddonId = stream.addonId,
             sourceUrl = sourceUrl,
+            sourceClient = sourceClient,
+            musicMaxAudioBitrateKbps = musicMaxAudioBitrateKbps?.takeIf { contentType.equals("music", ignoreCase = true) }?.coerceIn(96, 320),
             sourceHeaders = if (playlistSource == null) sanitizeRequestHeaders(stream.behaviorHints.proxyHeaders?.request) else emptyMap(),
             sourceResponseHeaders = if (playlistSource == null) sanitizeResponseHeaders(stream.behaviorHints.proxyHeaders?.response) else emptyMap(),
+            torrentSource = torrentSource,
             subtitleRequests = if (folder != null) emptyList() else addonSubtitleRequests(
                 type = contentType,
                 videoId = videoId,
@@ -234,6 +280,7 @@ object DownloadsRepository {
             folder = folder,
             playlistSource = playlistSource,
             vodCategory = vodCategory ?: playlistSource?.categoryUid,
+            musicCollectionDirectory = musicCollectionDirectory,
         )
 
         currentItems.add(0, item)
@@ -253,7 +300,12 @@ object DownloadsRepository {
         val item = _uiState.value.items.firstOrNull { it.id == downloadId } ?: return
         if (item.status != DownloadStatus.Downloading) return
 
-        activeHandles.remove(downloadId)?.cancel()
+        val handle = activeHandles[downloadId]
+        if (handle?.continuesInBackground == true) {
+            handle.pause()
+        } else {
+            activeHandles.remove(downloadId)?.pause()
+        }
         mutateItem(downloadId) { current ->
             current.copy(
                 status = DownloadStatus.Paused,
@@ -267,6 +319,18 @@ object DownloadsRepository {
         ensureLoaded()
         _uiState.value.items
             .filter { it.status == DownloadStatus.Downloading }
+            .map { it.id }
+            .forEach(::pauseDownload)
+    }
+
+    /** Keep platform background transfers alive when iOS moves the app to the background. */
+    internal fun pauseDownloadsWithoutBackgroundSupport() {
+        ensureLoaded()
+        _uiState.value.items
+            .filter { item ->
+                item.status == DownloadStatus.Downloading &&
+                    activeHandles[item.id]?.continuesInBackground != true
+            }
             .map { it.id }
             .forEach(::pauseDownload)
     }
@@ -310,6 +374,22 @@ object DownloadsRepository {
         if (restored.status == DownloadStatus.Downloading) startDownload(restored)
     }
 
+    /** Reattach only after iOS has matched a persisted background URLSession task to this item. */
+    internal fun reattachIosBackgroundDownload(downloadId: String) {
+        ensureLoaded()
+        val item = _uiState.value.items.firstOrNull { it.id == downloadId } ?: return
+        if (item.status == DownloadStatus.Completed || downloadId in activeHandles) return
+        val restored = item.copy(
+            status = DownloadStatus.Downloading,
+            errorMessage = null,
+            localFileUri = null,
+            updatedAtEpochMs = DownloadsClock.nowEpochMs(),
+        )
+        replaceItem(restored)
+        persist()
+        startDownload(restored)
+    }
+
     fun cancelDownload(downloadId: String): Boolean {
         ensureLoaded()
         val item = _uiState.value.items.firstOrNull { it.id == downloadId } ?: return true
@@ -321,7 +401,7 @@ object DownloadsRepository {
         }
         activeHandles.remove(downloadId)?.cancel()
         if (!completedInFolder) DownloadsPlatformDownloader.removeFile(playableLocalFileUri(item) ?: item.localFileUri)
-        DownloadsPlatformDownloader.removePartialFile(item.fileName)
+        DownloadsPlatformDownloader.removePartialFile(item)
 
         publish(_uiState.value.items.filterNot { it.id == downloadId })
         persist()
@@ -385,7 +465,7 @@ object DownloadsRepository {
             runCatching {
                 DownloadsPlatformDownloader.removeFile(
                     if (row.folder != null) row.localFileUri else playableLocalFileUri(row) ?: row.localFileUri)
-                DownloadsPlatformDownloader.removePartialFile(row.fileName)
+                DownloadsPlatformDownloader.removePartialFile(row)
             }
         }
         return merged
@@ -424,7 +504,11 @@ object DownloadsRepository {
             onSuccess = { localFileUri, totalBytes ->
                 activeHandles.remove(item.id)
                 mutateItem(item.id) { current ->
-                    if (current.status != DownloadStatus.Downloading) return@mutateItem current
+                    // An iOS background task may finish just as it is being suspended. In that
+                    // case completion is authoritative even if the user has just paused it.
+                    if (current.status != DownloadStatus.Downloading && current.status != DownloadStatus.Paused) {
+                        return@mutateItem current
+                    }
                     current.copy(
                         status = DownloadStatus.Completed,
                         localFileUri = localFileUri,
@@ -439,8 +523,11 @@ object DownloadsRepository {
                     )
                 }
             },
-            onFailure = { message ->
+            onFailure = { message, httpStatusCode ->
                 activeHandles.remove(item.id)
+                if ((httpStatusCode == 403 || httpStatusCode == 410) && scheduleMusicSourceRetry(item.id, httpStatusCode)) {
+                    return@start
+                }
                 mutateItem(item.id) { current ->
                     if (current.status != DownloadStatus.Downloading) {
                         current
@@ -465,6 +552,67 @@ object DownloadsRepository {
         activeHandles[item.id] = handle
     }
 
+    /** Refreshes a refused YouTube Music URL through a client that has not failed for this song. */
+    private fun scheduleMusicSourceRetry(downloadId: String, httpStatusCode: Int): Boolean {
+        ensureLoaded()
+        val item = _uiState.value.items.firstOrNull { it.id == downloadId } ?: return false
+        if (!item.contentType.equals("music", ignoreCase = true) || !MUSIC_YOUTUBE_ID.matches(item.videoId)) return false
+        val currentClient = item.sourceClient?.takeIf(String::isNotBlank) ?: return false
+        if (!retryingMusicDownloads.add(downloadId)) return true
+        val refused = (item.refusedSourceClients + currentClient).distinct()
+        if (refused.size >= MAX_MUSIC_YOUTUBE_CLIENTS) {
+            retryingMusicDownloads.remove(downloadId)
+            return false
+        }
+        Logger.withTag("MusicDownload").w {
+            "YouTube Music download HTTP $httpStatusCode from client $currentClient; trying another client."
+        }
+        musicRetryScope.launch {
+            try {
+                val alternative = TrailerPlaybackResolver.resolveAudioDownloadOptionFromYouTubeUrl(
+                    "https://www.youtube.com/watch?v=${item.videoId}",
+                    refused.toSet(),
+                    item.musicMaxAudioBitrateKbps,
+                ) ?: error("YouTube refused the audio link from every available client.")
+                if (alternative.client.isBlank() || alternative.client in refused) {
+                    error("YouTube did not provide a fresh audio link from another client.")
+                }
+                if (alternative.fileExtension != item.fileName.substringAfterLast('.', "").lowercase()) {
+                    error("The alternate YouTube client returned a different audio file type.")
+                }
+                val current = _uiState.value.items.firstOrNull { it.id == downloadId } ?: return@launch
+                if (current.status != DownloadStatus.Downloading || current.sourceClient != currentClient) return@launch
+                val refreshed = current.copy(
+                    sourceUrl = alternative.url,
+                    sourceClient = alternative.client,
+                    refusedSourceClients = refused,
+                    downloadedBytes = 0L,
+                    totalBytes = null,
+                    errorMessage = null,
+                    updatedAtEpochMs = DownloadsClock.nowEpochMs(),
+                )
+                mutateItem(downloadId) { old -> if (old.status == DownloadStatus.Downloading) refreshed else old }
+                DownloadsPlatformDownloader.removePartialFile(refreshed)
+                startDownload(refreshed)
+            } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                throw cancelled
+            } catch (failure: Exception) {
+                Logger.withTag("MusicDownload").w(failure) { "YouTube Music download retry failed for ${item.videoId}." }
+                mutateItem(downloadId) { current ->
+                    if (current.status != DownloadStatus.Downloading) current
+                    else current.copy(
+                        status = DownloadStatus.Failed,
+                        errorMessage = failure.message ?: "The YouTube Music download link stopped working.",
+                        updatedAtEpochMs = DownloadsClock.nowEpochMs(),
+                    )
+                }
+            } finally {
+                retryingMusicDownloads.remove(downloadId)
+            }
+        }
+        return true
+    }
+
     private fun mutateItem(downloadId: String, transform: (DownloadItem) -> DownloadItem) {
         var changed = false
         val updated = _uiState.value.items.map { item ->
@@ -481,6 +629,9 @@ object DownloadsRepository {
             persist()
         }
     }
+
+    private const val MAX_MUSIC_YOUTUBE_CLIENTS = 3
+    private val MUSIC_YOUTUBE_ID = Regex("^[A-Za-z0-9_-]{11}$")
 
     private fun replaceItem(item: DownloadItem) {
         val updated = _uiState.value.items.map { existing ->
@@ -525,7 +676,7 @@ object DownloadsRepository {
         if (item.status != DownloadStatus.Completed || item.folder != null) return item
         val resolvedUri = DownloadsPlatformDownloader.resolveLocalFileUri(
             localFileUri = item.localFileUri,
-            destinationFileName = item.fileName,
+            item = item,
         ) ?: return item
         return if (resolvedUri != item.localFileUri) {
             item.copy(localFileUri = resolvedUri)
@@ -538,7 +689,7 @@ object DownloadsRepository {
         status == DownloadStatus.Completed &&
             DownloadsPlatformDownloader.resolveLocalFileUri(
                 localFileUri = localFileUri,
-                destinationFileName = fileName,
+                item = this,
             ) != null
 }
 
@@ -616,6 +767,7 @@ private fun buildFileName(
     episodeTitle: String?,
     fallbackTitle: String,
     sourceUrl: String,
+    sourceFileName: String?,
     downloadId: String,
 ): String {
     val baseTitle = if (seasonNumber != null && episodeNumber != null) {
@@ -635,6 +787,8 @@ private fun buildFileName(
     }
 
     val extension = sourceUrl.fileExtensionFromUrl()
+        ?: sourceFileName?.fileExtensionFromUrl()
+        ?: "mp4"
     return buildString {
         append(baseTitle.sanitizeFileName().ifBlank { "download" }.take(92))
         append('_')
@@ -647,17 +801,13 @@ private fun buildFileName(
 private fun String.sanitizeFileName(): String =
     trim().replace(Regex("[^A-Za-z0-9._ -]"), "_")
 
-private fun String.fileExtensionFromUrl(): String {
+private fun String.fileExtensionFromUrl(): String? {
     val withoutQuery = substringBefore('?').substringBefore('#')
     val suffix = withoutQuery.substringAfterLast('.', missingDelimiterValue = "")
         .lowercase()
         .trim()
 
-    return if (suffix.length in 2..5 && suffix.all { it.isLetterOrDigit() }) {
-        suffix
-    } else {
-        "mp4"
-    }
+    return suffix.takeIf { it.length in 2..5 && it.all(Char::isLetterOrDigit) }
 }
 
 internal fun String.isSupportedDownloadUrl(): Boolean {

@@ -19,6 +19,34 @@ import com.nuvio.app.features.player.thumbs.SeekThumbsPlatform
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.IO
 import kotlinx.coroutines.withContext
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_guide_check_checking
+import nuvio.composeapp.generated.resources.livetv_thumbs_clear_title
+import nuvio.composeapp.generated.resources.livetv_thumbs_clear_uses
+import nuvio.composeapp.generated.resources.livetv_thumbs_days_ago
+import nuvio.composeapp.generated.resources.livetv_thumbs_desc
+import nuvio.composeapp.generated.resources.livetv_thumbs_hours_ago
+import nuvio.composeapp.generated.resources.livetv_thumbs_include_4k_desc
+import nuvio.composeapp.generated.resources.livetv_thumbs_include_4k_title
+import nuvio.composeapp.generated.resources.livetv_thumbs_just_now
+import nuvio.composeapp.generated.resources.livetv_thumbs_last_paused
+import nuvio.composeapp.generated.resources.livetv_thumbs_less_than_1mb
+import nuvio.composeapp.generated.resources.livetv_thumbs_low_memory
+import nuvio.composeapp.generated.resources.livetv_thumbs_min_ago
+import nuvio.composeapp.generated.resources.livetv_thumbs_size_mb
+import nuvio.composeapp.generated.resources.livetv_thumbs_storage_desc
+import nuvio.composeapp.generated.resources.livetv_thumbs_storage_title
+import nuvio.composeapp.generated.resources.livetv_thumbs_title
+import nuvio.composeapp.generated.resources.livetv_thumbs_when_detail
+import nuvio.composeapp.generated.resources.livetv_thumbs_when_right_away_detail
+import nuvio.composeapp.generated.resources.livetv_thumbs_when_right_away_label
+import nuvio.composeapp.generated.resources.livetv_thumbs_when_seeking_detail
+import nuvio.composeapp.generated.resources.livetv_thumbs_when_seeking_label
+import nuvio.composeapp.generated.resources.livetv_thumbs_when_title
+import nuvio.composeapp.generated.resources.livetv_thumbs_when_watching_detail
+import nuvio.composeapp.generated.resources.livetv_thumbs_when_watching_label
+import nuvio.composeapp.generated.resources.livetv_thumbs_works
+import org.jetbrains.compose.resources.stringResource
 
 /**
  * Settings > Playback > Video: Seek Thumbnails (Android only). Every limit is a choice the user
@@ -36,25 +64,24 @@ internal fun PlaybackSeekThumbnailSettings(isTablet: Boolean) {
     }
     val padding = Modifier.padding(horizontal = if (isTablet) 20.dp else 16.dp, vertical = 6.dp)
 
-    SettingsSection(title = "Seek Thumbnails", isTablet = isTablet) {
+    SettingsSection(title = stringResource(Res.string.livetv_thumbs_title), isTablet = isTablet) {
         SettingsGroup(isTablet = isTablet) {
             SettingsSwitchRow(
-                title = "Seek Thumbnails",
-                description = "Shows a preview picture above the seek bar while you drag it. Pictures are made on this phone from the video itself",
+                title = stringResource(Res.string.livetv_thumbs_title),
+                description = stringResource(Res.string.livetv_thumbs_desc),
                 checked = s.enabled,
                 isTablet = isTablet,
                 onCheckedChange = { on -> SeekThumbsPlatform.updateSettings { it.copy(enabled = on) } },
             )
             Text(
-                "Works on: movies and shows (including streamed HLS links), recordings, sports replays and highlights, and streamed (HLS) catch-up.\n" +
-                    "Doesn't work on: live channels, torrents, DASH links, protected streams, or catch-up that plays straight from the provider as one file (it would need a second connection on your provider account).",
+                stringResource(Res.string.livetv_thumbs_works),
                 style = MaterialTheme.typography.bodySmall,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = padding,
             )
             if (lowMemory) {
                 Text(
-                    "This device has limited memory. Thumbnails may cause stutter. If they do, they pause by themselves and the preview says so.",
+                    stringResource(Res.string.livetv_thumbs_low_memory),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.error,
                     modifier = padding,
@@ -62,8 +89,8 @@ internal fun PlaybackSeekThumbnailSettings(isTablet: Boolean) {
             }
             SettingsGroupDivider(isTablet = isTablet)
             SettingsSwitchRow(
-                title = "Include 4K and HDR",
-                description = "Also makes thumbnails for 4K and HDR videos. Starts on for devices with plenty of memory and off for lower-end ones, but you can turn it on anywhere and try it. 4K thumbnails may stutter or not work on lower-end devices, and use more data. Pictures of HDR videos can look washed out. Streamed links use their smallest version, so this rarely matters for them",
+                title = stringResource(Res.string.livetv_thumbs_include_4k_title),
+                description = stringResource(Res.string.livetv_thumbs_include_4k_desc),
                 checked = s.include4k,
                 enabled = s.enabled,
                 isTablet = isTablet,
@@ -71,8 +98,8 @@ internal fun PlaybackSeekThumbnailSettings(isTablet: Boolean) {
             )
             SettingsGroupDivider(isTablet = isTablet)
             SettingsNavigationRow(
-                title = "When to Make Thumbnails: " + s.whenToMake.label,
-                description = s.whenToMake.detail + ". Tap to change",
+                title = stringResource(Res.string.livetv_thumbs_when_title, whenLabel(s.whenToMake)),
+                description = stringResource(Res.string.livetv_thumbs_when_detail, whenDetail(s.whenToMake)),
                 enabled = s.enabled,
                 isTablet = isTablet,
                 onClick = {
@@ -82,8 +109,8 @@ internal fun PlaybackSeekThumbnailSettings(isTablet: Boolean) {
             )
             SettingsGroupDivider(isTablet = isTablet)
             SettingsNavigationRow(
-                title = "Storage Limit: ${s.storageMb} MB",
-                description = "The most space saved thumbnails can use. The oldest are removed first. Tap to change",
+                title = stringResource(Res.string.livetv_thumbs_storage_title, s.storageMb),
+                description = stringResource(Res.string.livetv_thumbs_storage_desc),
                 enabled = s.enabled,
                 isTablet = isTablet,
                 onClick = {
@@ -93,8 +120,8 @@ internal fun PlaybackSeekThumbnailSettings(isTablet: Boolean) {
             )
             SettingsGroupDivider(isTablet = isTablet)
             SettingsNavigationRow(
-                title = "Clear Saved Thumbnails",
-                description = savedBytes?.let { "Uses ${formatThumbBytes(it)}" } ?: "Checking…",
+                title = stringResource(Res.string.livetv_thumbs_clear_title),
+                description = savedBytes?.let { stringResource(Res.string.livetv_thumbs_clear_uses, formatThumbBytes(it)) } ?: stringResource(Res.string.livetv_guide_check_checking),
                 isTablet = isTablet,
                 onClick = {
                     SeekThumbsPlatform.clearAll()
@@ -103,7 +130,7 @@ internal fun PlaybackSeekThumbnailSettings(isTablet: Boolean) {
             )
             if (s.lastLowMemoryAt > 0L) {
                 Text(
-                    "Thumbnails last paused for low memory: " + agoLabel(com.nuvio.app.features.livetv.model.LiveTvClock.nowMs() - s.lastLowMemoryAt),
+                    stringResource(Res.string.livetv_thumbs_last_paused, agoLabel(com.nuvio.app.features.livetv.model.LiveTvClock.nowMs() - s.lastLowMemoryAt)),
                     style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = padding,
@@ -113,17 +140,38 @@ internal fun PlaybackSeekThumbnailSettings(isTablet: Boolean) {
     }
 }
 
+@Composable
+private fun whenLabel(whenToMake: SeekThumbWhen): String = stringResource(
+    when (whenToMake) {
+        SeekThumbWhen.SEEKING -> Res.string.livetv_thumbs_when_seeking_label
+        SeekThumbWhen.WATCHING -> Res.string.livetv_thumbs_when_watching_label
+        SeekThumbWhen.RIGHT_AWAY -> Res.string.livetv_thumbs_when_right_away_label
+    },
+)
+
+@Composable
+private fun whenDetail(whenToMake: SeekThumbWhen): String = stringResource(
+    when (whenToMake) {
+        SeekThumbWhen.SEEKING -> Res.string.livetv_thumbs_when_seeking_detail
+        SeekThumbWhen.WATCHING -> Res.string.livetv_thumbs_when_watching_detail
+        SeekThumbWhen.RIGHT_AWAY -> Res.string.livetv_thumbs_when_right_away_detail
+    },
+)
+
+@Composable
 private fun formatThumbBytes(bytes: Long): String {
     val mb = bytes / (1024.0 * 1024.0)
-    return if (mb < 1.0) "less than 1 MB" else "${(mb * 10).toLong() / 10.0} MB"
+    return if (mb < 1.0) stringResource(Res.string.livetv_thumbs_less_than_1mb)
+    else stringResource(Res.string.livetv_thumbs_size_mb, (mb * 10).toLong() / 10.0)
 }
 
+@Composable
 private fun agoLabel(ms: Long): String {
     val min = (ms / 60_000L).coerceAtLeast(0L)
     return when {
-        min < 1 -> "just now"
-        min < 60 -> "$min min ago"
-        min < 48 * 60 -> "${min / 60} h ago"
-        else -> "${min / (24 * 60)} days ago"
+        min < 1 -> stringResource(Res.string.livetv_thumbs_just_now)
+        min < 60 -> stringResource(Res.string.livetv_thumbs_min_ago, min)
+        min < 48 * 60 -> stringResource(Res.string.livetv_thumbs_hours_ago, min / 60)
+        else -> stringResource(Res.string.livetv_thumbs_days_ago, min / (24 * 60))
     }
 }

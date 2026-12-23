@@ -1,5 +1,8 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.features.livetv.ui.musicSettingsContent
+import com.nuvio.app.features.livetv.ui.nuTubeSettingsContent
+import com.nuvio.app.phoneMenuSettingsContent
 import com.nuvio.app.core.build.AppFeaturePolicy
 
 import androidx.compose.foundation.layout.Arrangement
@@ -96,6 +99,7 @@ import com.nuvio.app.navigation.LocalUseNativeNavigation
 import com.nuvio.app.features.party.PartyRepository
 import com.nuvio.app.features.p2p.P2pSettingsRepository
 import com.nuvio.app.isIos
+import com.nuvio.app.features.downloads.downloadsSettingsContent
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.compose_settings_page_root
 import kotlinx.coroutines.delay
@@ -122,6 +126,14 @@ private fun SettingsPage.isEnabledByPolicy(): Boolean =
         SettingsPage.Usenet, SettingsPage.UsenetSorting, SettingsPage.UsenetDiagnostics, SettingsPage.UsenetStats ->
             UsenetRepository.isSupported
         SettingsPage.PlaybackBuffer -> !isIos
+        SettingsPage.NuTube -> com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable
+        SettingsPage.Music -> com.nuvio.app.features.livetv.ui.MediaPages.available
+        SettingsPage.Downloads -> if (isIos) {
+            com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions != null
+        } else {
+            true
+        }
+        SettingsPage.PhoneMenu -> com.nuvio.app.PhoneMenu.supported
         else -> true
     }
 
@@ -149,6 +161,7 @@ fun SettingsScreen(
     showInternalHeader: Boolean = true,
     onSwitchProfile: (() -> Unit)? = null,
     onHomescreenClick: () -> Unit = {},
+    onCatalogsClick: () -> Unit = {},
     onMetaScreenClick: () -> Unit = {},
     onContinueWatchingClick: () -> Unit = {},
     onAddonsClick: () -> Unit = {},
@@ -326,6 +339,11 @@ fun SettingsScreen(
         } else {
             onHomescreenClick
         }
+        val openCatalogs = if (onNavigatePage != null) {
+            { openPage(SettingsPage.Catalogs) }
+        } else {
+            onCatalogsClick
+        }
         val openMetaScreen = if (onNavigatePage != null) {
             { openPage(SettingsPage.MetaScreen) }
         } else {
@@ -489,6 +507,7 @@ fun SettingsScreen(
                         posterCardStyleUiState = posterCardStyleUiState,
                         onSwitchProfile = onSwitchProfile,
                         onHomescreenClick = openHomescreen,
+                        onCatalogsClick = openCatalogs,
                         onMetaScreenClick = openMetaScreen,
                         onContinueWatchingClick = openContinueWatching,
                         onAddonsClick = openAddons,
@@ -549,6 +568,7 @@ private fun MobileSettingsScreen(
     posterCardStyleUiState: PosterCardStyleUiState,
     onSwitchProfile: (() -> Unit)? = null,
     onHomescreenClick: () -> Unit = {},
+    onCatalogsClick: () -> Unit = {},
     onMetaScreenClick: () -> Unit = {},
     onContinueWatchingClick: () -> Unit = {},
     onAddonsClick: () -> Unit = {},
@@ -606,6 +626,7 @@ private fun MobileSettingsScreen(
                         }
                     }
                     SettingsPage.Homescreen -> onHomescreenClick()
+                    SettingsPage.Catalogs -> onCatalogsClick()
                     SettingsPage.MetaScreen -> onMetaScreenClick()
                     else -> onPageChange(target.page)
                 }
@@ -631,6 +652,7 @@ private fun MobileSettingsScreen(
         val watchPartyRowClick = watchPartyRow(onWatchPartyClick)
         SettingsSearchLanding(settingTitle, listState, headerPadding = if (showInternalHeader) 68.dp else 0.dp) {
         NuvioScreen(
+            titleAddsStatusBar = showInternalHeader,
             modifier = Modifier.nestedScroll(rootSearchRevealConnection),
             listState = listState,
             onReorder = ::moveSettingsListRow,
@@ -726,7 +748,6 @@ private fun MobileSettingsScreen(
                     onHomescreenClick = onHomescreenClick,
                     onMetaScreenClick = onMetaScreenClick,
                     onStreamsClick = { onPageChange(SettingsPage.Streams) },
-                    onCollectionsClick = onCollectionsClick,
                     onContinueWatchingClick = onContinueWatchingClick,
                     onPosterCustomizationClick = { onPageChange(SettingsPage.PosterCustomization) },
                 )
@@ -771,6 +792,8 @@ private fun MobileSettingsScreen(
                     onAddonsClick = onAddonsClick,
                     onPluginsClick = onPluginsClick,
                     onMediaServersClick = { onPageChange(SettingsPage.MediaServers) },
+                    onCatalogsClick = onCatalogsClick,
+                    onCollectionsClick = onCollectionsClick,
                 )
                 SettingsPage.Usenet -> usenetSettingsContent(
                     isTablet = false,
@@ -796,6 +819,10 @@ private fun MobileSettingsScreen(
                     heroEnabled = homescreenHeroEnabled,
                     showCatalogType = homescreenShowCatalogType,
                     hideUnreleasedContent = homescreenHideUnreleasedContent,
+                    items = homescreenItems,
+                )
+                SettingsPage.Catalogs -> catalogsSettingsContent(
+                    isTablet = false,
                     followAddonsOrder = homescreenFollowAddonsOrder,
                     items = homescreenItems,
                     isCatalogLoading = homescreenCatalogLoading,
@@ -838,6 +865,14 @@ private fun MobileSettingsScreen(
                     onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true },
                     onIosAvailabilityClick = { onPageChange(SettingsPage.IosAvailability) },
                 )
+                SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = false)
+                SettingsPage.Music -> musicSettingsContent(isTablet = false)
+                SettingsPage.Downloads -> if (isIos) {
+                    item { com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(false) }
+                } else {
+                    downloadsSettingsContent(isTablet = false)
+                }
+                SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = false)
             }
         }
         }
@@ -1166,7 +1201,6 @@ private fun TabletSettingsScreen(
                         onHomescreenClick = { openInlinePage(SettingsPage.Homescreen) },
                         onMetaScreenClick = { openInlinePage(SettingsPage.MetaScreen) },
                         onStreamsClick = { openInlinePage(SettingsPage.Streams) },
-                        onCollectionsClick = onCollectionsClick,
                         onContinueWatchingClick = { openInlinePage(SettingsPage.ContinueWatching) },
                         onPosterCustomizationClick = { openInlinePage(SettingsPage.PosterCustomization) },
                     )
@@ -1211,6 +1245,8 @@ private fun TabletSettingsScreen(
                         onAddonsClick = { openInlinePage(SettingsPage.Addons) },
                         onPluginsClick = { openInlinePage(SettingsPage.Plugins) },
                         onMediaServersClick = { openInlinePage(SettingsPage.MediaServers) },
+                        onCatalogsClick = { openInlinePage(SettingsPage.Catalogs) },
+                        onCollectionsClick = onCollectionsClick,
                     )
                     SettingsPage.Usenet -> usenetSettingsContent(
                         isTablet = true,
@@ -1236,6 +1272,10 @@ private fun TabletSettingsScreen(
                         heroEnabled = homescreenHeroEnabled,
                         showCatalogType = homescreenShowCatalogType,
                         hideUnreleasedContent = homescreenHideUnreleasedContent,
+                        items = homescreenItems,
+                    )
+                    SettingsPage.Catalogs -> catalogsSettingsContent(
+                        isTablet = true,
                         followAddonsOrder = homescreenFollowAddonsOrder,
                         items = homescreenItems,
                         isCatalogLoading = homescreenCatalogLoading,
@@ -1278,6 +1318,14 @@ private fun TabletSettingsScreen(
                         onOpenSync = { com.nuvio.app.features.sharing.SharingLaunch.openSection.value = SHARING_SYNC; com.nuvio.app.features.sharing.SharingLaunch.pending.value = true },
                         onIosAvailabilityClick = { openInlinePage(SettingsPage.IosAvailability) },
                     )
+                    SettingsPage.NuTube -> nuTubeSettingsContent(isTablet = true)
+                    SettingsPage.Music -> musicSettingsContent(isTablet = true)
+                    SettingsPage.Downloads -> if (isIos) {
+                        item { com.nuvio.app.features.livetv.ui.MediaPages.downloadsOptions?.invoke(true) }
+                    } else {
+                        downloadsSettingsContent(isTablet = true)
+                    }
+                    SettingsPage.PhoneMenu -> phoneMenuSettingsContent(isTablet = true)
                 }
             }
             }

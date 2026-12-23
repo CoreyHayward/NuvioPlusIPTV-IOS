@@ -19,6 +19,10 @@ import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.stateIn
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.home_rows_pick_favorites
+import nuvio.composeapp.generated.resources.home_rows_pick_recent
+import org.jetbrains.compose.resources.getString
 
 /** One group in the channel list, with its channels in display order. */
 data class LiveGroupSection(
@@ -61,18 +65,24 @@ internal data class LiveTvListState(
  * "Reorder channels" order shows with Playlist order).
  */
 internal object LiveTvViewState {
-    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    // Building a snapshot for channel management must not start the app-wide collector
+    // or read localized resources. Once first requested, keep the live list up to date.
+    val list: StateFlow<LiveTvListState> by lazy { observeList() }
 
-    val list: StateFlow<LiveTvListState> = combine(
+    private fun observeList(): StateFlow<LiveTvListState> = combine(
         combine(LiveTvRepository.displayChannels, LiveTvRepository.channels) { display, raw -> display to raw },
         LiveTvPreferences.userState,
         LiveTvPreferences.settings,
         LiveTvPreferences.playlists,
         ParentalControls.unlocked,
     ) { (display, raw), user, s, playlists, unlocked ->
-        val built = build(display, user, s, playlists.any { it.liveEnabled }, unlocked)
+        val built = build(
+            display, user, s, playlists.any { it.liveEnabled && !it.sportsOnly }, unlocked,
+            favoritesTitle = getString(Res.string.home_rows_pick_favorites),
+            recentTitle = getString(Res.string.home_rows_pick_recent),
+        )
         if (!s.groupDuplicateChannels) built else groupedStations(built, display, raw, s, playlists.associate { it.id to it.name }, unlocked)
-    }.stateIn(scope, SharingStarted.Eagerly, LiveTvListState())
+    }.stateIn(CoroutineScope(SupervisorJob() + Dispatchers.Default), SharingStarted.Eagerly, LiveTvListState())
 
     private data class StationInputs(
         val display: List<LiveChannel>,
@@ -118,9 +128,10 @@ internal object LiveTvViewState {
         )
     }
 
-    fun build(channels: List<LiveChannel>, user: LiveUserState, s: LiveTvSettings, hasSources: Boolean, unlocked: Set<String> = emptySet()): LiveTvListState {
+    fun build(channels: List<LiveChannel>, user: LiveUserState, s: LiveTvSettings, hasSources: Boolean, unlocked: Set<String> = emptySet(), favoritesTitle: String = "Favorites", recentTitle: String = "Recently watched"): LiveTvListState {
         // A playlist this profile doesn't show ("Show on Profiles") supplies nothing, your own groups included.
         val ownChannels = if (user.hiddenPlaylists.isEmpty()) channels else channels.filterOrSame { !user.hidesPlaylistOf(it) }
+        // Nothing hidden: reuse the list. Otherwise preserve the fork's no-copy filter path.
         val shown = ownChannels.filterOrSame { it.key !in user.hiddenChannels && it.groupId !in user.hiddenGroups }
         // Parental controls: channels in locked groups stay out of every list until unlocked.
         val parental = ParentalControls.enabled(s)
@@ -142,6 +153,7 @@ internal object LiveTvViewState {
         val byKey = visible.associateBy { it.key }
         // Every channel from a playlist this profile shows, for building copy spots: a spot can
         // show even when the channel's own group (or its home spot) is hidden.
+        // Only build a lookup when needed; reuse it when visible and source channels are the same list.
         val pool by lazy(LazyThreadSafetyMode.NONE) {
             if (ownChannels === visible) byKey else ownChannels.associateBy { it.key }
         }
@@ -186,26 +198,29 @@ internal object LiveTvViewState {
             return placed + sorted(list.filter { it.key !in placedKeys })
         }
 
+        // Favorites follow Name / Number sort, until you arrange them by hand (then your order stays).
+        // The Home row's Favorites use the same order.
+        val shownFavorites = if (ChannelGroup.FAVORITES in user.ownOrderLists) favorites else sorted(favorites)
+
         val sections = ArrayList<LiveGroupSection>()
         if (s.showFavoritesGroup && favorites.isNotEmpty()) {
-            // Favorites always show in your own order — if you move a channel, it moves.
-            sections += LiveGroupSection(ChannelGroup(ChannelGroup.FAVORITES, "Favorites", favorites.size, special = true), favorites)
+            sections += LiveGroupSection(ChannelGroup(ChannelGroup.FAVORITES, favoritesTitle, favorites.size, special = true), shownFavorites)
         }
         if (s.showRecentGroup && recent.isNotEmpty()) {
-            sections += LiveGroupSection(ChannelGroup(ChannelGroup.RECENT, "Recently watched", recent.size, special = true), recent)
+            sections += LiveGroupSection(ChannelGroup(ChannelGroup.RECENT, recentTitle, recent.size, special = true), recent)
         }
 
         val regular = ArrayList<LiveGroupSection>()
         val custom = user.customGroups.filter { it.id !in user.hiddenGroups }
         custom.forEach { g ->
             if (g.id in lockedIds) { regular += LiveGroupSection(ChannelGroup(g.id, g.name, 0, locked = true), emptyList()); return@forEach }
-            // Your own groups keep your order too, so Move up/down always shows.
+            // Your own groups work like Favorites: sorted, or your order once you've arranged them.
             val list = g.channelKeys.mapNotNull { spot ->
                 pool[ChannelPlacement.baseKeyOf(spot)]
                     ?.takeIf { it.groupId !in lockedIds && it.groupId !in hiddenLocked }
                     ?.let { placedChannel(it, spot, user) }
             }.filter { it.key !in user.hiddenChannels }
-
+                .let { if (g.id in user.ownOrderLists) it else sorted(it) }
             regular += LiveGroupSection(ChannelGroup(g.id, g.name, list.size), list)
         }
         // Locked playlist groups keep their place in the list, with nothing inside until unlocked.
@@ -278,7 +293,7 @@ internal object LiveTvViewState {
             // Adult channels stay out of search while adult content is locked.
             visible = sorted(if (parental && s.lockAdultContent) visible.filterNot { ParentalControls.isAdultChannel(it) } else visible),
             favoriteKeys = user.favorites.toHashSet(),
-            favorites = favorites,
+            favorites = shownFavorites,
             customGroups = custom,
             hasSources = hasSources,
             lockedGroupIds = lockedIds,
@@ -342,4 +357,14 @@ internal object LiveTvViewState {
             else -> 3
         }
     }
+}
+
+/** [filter], but the list itself when every item passes (no copy of a huge channel list). */
+internal inline fun <T> List<T>.filterOrSame(keep: (T) -> Boolean): List<T> {
+    val firstOut = indexOfFirst { !keep(it) }
+    if (firstOut < 0) return this
+    val out = ArrayList<T>(size - 1)
+    for (i in 0 until firstOut) out += this[i]
+    for (i in firstOut + 1 until size) this[i].let { if (keep(it)) out += it }
+    return out
 }

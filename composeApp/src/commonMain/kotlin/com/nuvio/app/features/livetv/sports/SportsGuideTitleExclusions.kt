@@ -15,7 +15,7 @@ internal class SportsGuideTitleExclusions(titles: List<String>) {
         match.guideEvidenceTitle?.let { return matches(it) }
         // Older match caches omit the title that established a network match. Keep unverified
         // network hints, but wait for fresh guide evidence before showing those stronger results.
-        return match.how.endsWith(" listed by ESPN") && match.score > 45
+        return match.how is MatchReason.ListedByEspn && match.score > 45
     }
 
     fun visibleMatches(byEvent: Map<String, List<ChannelMatch>>): Map<String, List<ChannelMatch>> {

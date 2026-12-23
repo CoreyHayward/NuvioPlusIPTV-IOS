@@ -13,6 +13,10 @@ import kotlinx.coroutines.ensureActive
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.withContext
+import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_converted
+import nuvio.composeapp.generated.resources.livetv_rec_optimization_saved
+import org.jetbrains.compose.resources.getString
 import java.io.File
 import java.util.UUID
 import kotlin.coroutines.coroutineContext
@@ -39,21 +43,21 @@ internal actual object RecordingOptimizationPlatform {
     }
 
     actual fun unavailableReason(): String? {
-        val context = RecordingPlatform.context() ?: return "Recording conversion is not ready on this device"
+        val context = RecordingPlatform.context() ?: return HevcSkipReason.NOT_READY.name
         return AndroidHevcOptimizer(context).unavailableReason()
     }
 
     actual suspend fun convert(recording: LiveTvRecording, progress: (Int) -> Unit): RecordingOptimizationState = withContext(Dispatchers.IO) {
-        val context = RecordingPlatform.context() ?: return@withContext skipped("Recording conversion is not ready on this device")
+        val context = RecordingPlatform.context() ?: return@withContext skipped(HevcSkipReason.NOT_READY.name)
         com.nuvio.app.features.livetv.record.documents.RecordingDocumentOptimization.convertIfDocument(recording, progress)?.let { return@withContext it }
         val dir = File(recording.dir).canonicalFile
         check(RecordingPlatform.ownsRecordingDirectory(recording.dir, recording.id)) { "Recording folder changed" }
         val transaction = RecordingOptimizationCommit()
-        if (transaction.recover(recording)) return@withContext RecordingOptimizationState("DONE", 100, "Converted to HEVC")
+        if (transaction.recover(recording)) return@withContext RecordingOptimizationState("DONE", 100, getString(Res.string.livetv_rec_optimization_converted))
         val source = File(dir, recording.fileName).canonicalFile
         check(source.parentFile == dir && source.isFile) { "Recording file changed" }
         val bytes = source.length()
-        if (dir.usableSpace < bytes + (256L shl 20)) return@withContext skipped("Not enough temporary space; the original recording was kept")
+        if (dir.usableSpace < bytes + (256L shl 20)) return@withContext skipped(HevcSkipReason.NOT_ENOUGH_SPACE.name)
         val optimizer = AndroidHevcOptimizer(context)
         optimizer.unavailableReason()?.let { return@withContext skipped(it) }
         val before = transaction.readInfo(dir)
@@ -78,7 +82,7 @@ internal actual object RecordingOptimizationPlatform {
                         // Cancellation waits for this commit/cleanup boundary, never halfway through it.
                         transaction.recover(recording)
                     }
-                    RecordingOptimizationState("DONE", 100, "Converted to HEVC · saved ${((bytes - ready.bytes).coerceAtLeast(0) / (1024 * 1024))} MB")
+                    RecordingOptimizationState("DONE", 100, getString(Res.string.livetv_rec_optimization_saved, ((bytes - ready.bytes).coerceAtLeast(0) / (1024 * 1024)).toInt()))
                 }
             }
         } finally {
@@ -87,5 +91,10 @@ internal actual object RecordingOptimizationPlatform {
         }
     }
 
-    private fun skipped(reason: String) = RecordingOptimizationState("SKIPPED", message = reason)
+    /** Stores only the reason code so the screen resolves it in the current language; unknown codes keep their raw text as the message. */
+    private fun skipped(reason: String): RecordingOptimizationState {
+        val known = HevcSkipReason.fromCode(reason)
+        return if (known != null) RecordingOptimizationState("SKIPPED", reasonCode = known.name)
+        else RecordingOptimizationState("SKIPPED", message = reason)
+    }
 }

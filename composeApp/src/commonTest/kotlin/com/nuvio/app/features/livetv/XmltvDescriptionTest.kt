@@ -7,6 +7,7 @@ import com.nuvio.app.features.livetv.model.descriptionText
 import com.nuvio.app.features.livetv.model.subTitle
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertSame
 
 class XmltvDescriptionTest {
     @Test
@@ -64,6 +65,29 @@ class XmltvDescriptionTest {
             assertEquals(listOf("One", "Two"), programs.map { it.title })
             assertEquals(listOf("${SUB_TITLE_MARK}Part\nunfinished & café", "Second"), programs.map { it.description })
         }
+    }
+
+    @Test
+    fun sharesRepeatedTextAcrossChannelsInAStreamingParse() {
+        val fields = "<title>Evening news</title><desc>Today's headlines and weather</desc>" +
+            "<category>News</category><episode-num system=\"onscreen\">S2 E3</episode-num>" +
+            "<icon src=\"https://example.invalid/news.png\"/>"
+        fun programme(channel: String) = "<programme channel=\"$channel\" start=\"20261108010000 +0200\" stop=\"20261108020000 +0200\">" +
+            fields + "</programme>"
+        val rows = ArrayList<EpgProgram>()
+        val result = XmltvParser.parse(
+            ("<tv>" + programme("one") + programme("two") + "</tv>").chunked(7).asSequence(),
+            Long.MIN_VALUE, Long.MAX_VALUE, onPrograms = { _, programs -> rows.addAll(programs) },
+        ) { null }
+        assertEquals(emptyMap(), result.programs)
+        val (one, two) = rows
+        assertEquals("Evening news", one.title)
+        assertEquals("Today's headlines and weather", one.description)
+        assertSame(one.title, two.title)
+        assertSame(one.description, two.description)
+        assertSame(one.category, two.category)
+        assertSame(one.episode, two.episode)
+        assertSame(one.icon, two.icon)
     }
 
     private fun parse(xml: String, chunk: Int): List<EpgProgram> =

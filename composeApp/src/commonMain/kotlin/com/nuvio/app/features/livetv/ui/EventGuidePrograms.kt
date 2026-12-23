@@ -5,6 +5,7 @@ import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.model.isGuidePlaceholder
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.MatchReason
 import com.nuvio.app.features.livetv.sports.EventSource
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.Sport
@@ -67,7 +68,7 @@ internal object EventGuidePrograms {
                 event.state == GameState.POST || event.startMs !in (now - 6 * HOUR)..(now + 48 * HOUR)
             ) continue
             for (match in matches[event.id].orEmpty()) {
-                if (match.how != "Channel name" || match.score < 95 || match.program != null) continue
+                if (match.how != MatchReason.ChannelName || match.score < 95 || match.program != null) continue
                 val slot = slots[match.channel.key] ?: continue
                 if (slot.channel.name != match.channel.name || slot.channel.sourceId != match.channel.sourceId) continue
                 if (slot.start != null && abs(slot.start - event.startMs) > 15 * MINUTE) continue

@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.sports.ChannelMatch
+import com.nuvio.app.features.livetv.sports.MatchReason
 import com.nuvio.app.features.livetv.sports.restoreUnsearchedMatches
 import com.nuvio.app.features.livetv.sports.EventSource
 import com.nuvio.app.features.livetv.sports.GameState
@@ -67,7 +68,7 @@ class SportsMatcherTest {
         val best = list!!.first()
         assertEquals("espn", best.channel.key)
         assertTrue(best.sure)
-        assertTrue(best.how.startsWith("Guide:"))
+        assertTrue(best.how is MatchReason.Guide)
         // The other game's channel isn't listed for this one.
         assertFalse(list.any { it.channel.key == "fox" })
     }
@@ -78,7 +79,7 @@ class SportsMatcherTest {
         val list = match(g)[g.id].orEmpty()
         val byName = list.firstOrNull { it.channel.key == "nfl03" }
         assertTrue(byName != null && byName.sure)
-        assertEquals("Channel name", byName!!.how)
+        assertEquals(MatchReason.ChannelName, byName!!.how)
     }
 
     @Test
@@ -179,8 +180,8 @@ class SportsMatcherTest {
 
     @Test
     fun diskRestoreKeepsOtherGamesAndHonorsCompletedEmptyAndNonemptySearches() {
-        val saved = listOf(ChannelMatch(espn, 100, "Guide", null, null, false))
-        val fresh = listOf(ChannelMatch(fox, 100, "Guide", null, null, false))
+        val saved = listOf(ChannelMatch(espn, 100, MatchReason.Legacy("Guide"), null, null, false))
+        val fresh = listOf(ChannelMatch(fox, 100, MatchReason.Legacy("Guide"), null, null, false))
         val previousRun = mapOf("untouched" to saved, "new" to saved, "now-empty" to saved)
         assertEquals(mapOf("untouched" to saved, "new" to fresh),
             restoreUnsearchedMatches(previousRun, mapOf("new" to fresh), setOf("new", "now-empty")))

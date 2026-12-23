@@ -16,4 +16,8 @@
     <string name="playlist_download_protected">Bu başlık ebeveyn denetimiyle korunuyor.</string>
     <string name="playlist_download_reconnect">Kaydedilen dosya açılamıyor. %1$s bağlantısını yeniden kurup tekrar deneyin.</string>
     <string name="downloads_playlist_already_saved">Bu başlık zaten İndirilenler'de.</string>
+    <string name="playlist_download_folder_unavailable">İndirme klasörü kullanılamıyor. Sürücüyü yeniden bağla ve aynı klasöre erişim ver.</string>
+    <string name="playlist_download_name_conflict">Bu adda bir dosya indirme klasöründe zaten var.</string>
+    <string name="playlist_download_no_video">Bu oynatma listesi öğesi indirilebilir bir video dosyası vermedi.</string>
+    <string name="playlist_download_could_not_start">Android indirmeyi başlatamadı. Uygulamayı aç ve yeniden dene.</string>
 </resources>

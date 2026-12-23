@@ -22,4 +22,15 @@
     <string name="livetv_sports_match_incident_card">Kaart</string>
     <string name="livetv_sports_match_incident_injury">Blessure</string>
     <string name="livetv_sports_match_incident_tactical_change">Tactische wijziging</string>
+    <string name="livetv_sports_match_team_stats">Teamstatistieken</string>
+    <string name="livetv_sports_match_form">Vorm</string>
+    <string name="livetv_sports_match_earlier_meetings">Eerdere ontmoetingen</string>
+    <string name="livetv_sports_match_chances">Kansen</string>
+    <string name="livetv_sports_match_win_probability">Winkans</string>
+    <string name="livetv_sports_match_info">Wedstrijdinfo</string>
+    <string name="livetv_sports_match_venue">Stadion</string>
+    <string name="livetv_sports_match_weather">Weer</string>
+    <string name="livetv_sports_match_referee">Scheidsrechter</string>
+    <string name="livetv_sports_match_attendance">Toeschouwers</string>
+    <string name="livetv_sports_match_draw">Gelijkspel</string>
 </resources>

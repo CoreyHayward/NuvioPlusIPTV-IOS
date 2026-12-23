@@ -15,4 +15,5 @@
     <string name="livetv_error_decoder">Este teléfono no pudo reproducir la imagen o el sonido de este canal</string>
     <string name="livetv_error_drm">Este canal está protegido y no se pudo desbloquear</string>
     <string name="livetv_error_not_playing">Este canal no se está emitiendo ahora mismo</string>
+    <string name="livetv_playback_zone_unknown">«%1$s» no indicó su zona horaria, así que las repeticiones pueden empezar a la hora equivocada. Elígela en «Zona horaria de catch-up» en el menú de la lista en los ajustes de Live TV</string>
 </resources>

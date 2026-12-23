@@ -1,4 +1,4 @@
-//go:build android || linux
+//go:build android || linux || ios
 
 package main
 
@@ -44,10 +44,12 @@ func (t *httpTunnel) attachOpenVPN(encoded string) (int, error) {
 	if err != nil {
 		return -1, err
 	}
-	pair, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_DGRAM|unix.SOCK_CLOEXEC, 0)
+	pair, err := unix.Socketpair(unix.AF_UNIX, unix.SOCK_DGRAM|socketCloseFlag, 0)
 	if err != nil {
 		return -1, err
 	}
+	unix.CloseOnExec(pair[0])
+	unix.CloseOnExec(pair[1])
 	file := os.NewFile(uintptr(pair[0]), "openvpn-netstack")
 	socket, err := net.FileConn(file)
 	file.Close()

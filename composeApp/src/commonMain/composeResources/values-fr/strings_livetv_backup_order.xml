@@ -18,4 +18,10 @@
     <string name="livetv_backup_order_quality_unknown">Qualité absente du nom</string>
     <string name="livetv_backup_order_reset">Revenir à l'ordre par défaut</string>
     <string name="livetv_backup_order_no_sources">Aucune playlist ni extension pour l'instant</string>
+    <string name="livetv_game_sort_sources">\"Trier les sources\"</string>
+    <string name="livetv_game_sort_sources_hint">Placez la source à privilégier en haut. Enregistrer cet ordre regroupe les chaînes de matchs et les chaînes de secours du lecteur par playlist ou addon.</string>
+    <string name="livetv_game_sort_apply">Utiliser cet ordre</string>
+    <string name="livetv_game_sort_reset">Réinitialiser l’ordre des sources</string>
+    <string name="livetv_source_move_up">Monter %1$s</string>
+    <string name="livetv_source_move_down">Descendre %1$s</string>
 </resources>
