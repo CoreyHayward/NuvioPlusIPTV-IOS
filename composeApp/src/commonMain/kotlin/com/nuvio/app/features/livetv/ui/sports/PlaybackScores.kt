@@ -42,13 +42,16 @@ internal fun PlaybackScores() {
     }
 }
 
-@Composable
-internal fun ScoreBadge(game: SportsEvent, hideScores: Boolean, modifier: Modifier) {
+internal fun scoreBadgeText(game: SportsEvent, hideScores: Boolean): String {
     val sides = game.ordered(SportsCatalog.league(game.leagueId)?.sport ?: Sport.OTHER)
-    val text = if (sides.size == 2) sides.joinToString("    ") {
+    return if (sides.size == 2) sides.joinToString("    ") {
         it.team.abbr.ifBlank { it.team.name } + if (hideScores) "" else " " + it.score.orEmpty()
     } else game.title
-    Text(text, modifier.widthIn(max = 240.dp).background(Color.Black.copy(alpha = 0.82f), RoundedCornerShape(8.dp))
+}
+
+@Composable
+internal fun ScoreBadge(game: SportsEvent, hideScores: Boolean, modifier: Modifier) {
+    Text(scoreBadgeText(game, hideScores), modifier.widthIn(max = 240.dp).background(Color.Black.copy(alpha = 0.82f), RoundedCornerShape(8.dp))
         .padding(horizontal = 12.dp, vertical = 8.dp), color = Color.White,
         maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.labelLarge)
 }

@@ -1240,8 +1240,10 @@ private struct CalendarViewModeButton: View {
 private extension View {
     @ViewBuilder
     func verticalBarDisabled(_ disabled: Bool) -> some View {
-        if #available(iOS 27.1, *), disabled {
-            toolbarVerticalBehavior(.disabled)
+        if #available(iOS 27.1, *) {
+            // Vary the modifier value, not the enclosing SwiftUI branch: the
+            // hosted playback controller must retain its identity during PiP.
+            toolbarVerticalBehavior(disabled ? .disabled : .automatic)
         } else {
             self
         }
@@ -1712,17 +1714,22 @@ struct NativeNavContentView: View {
                         .ignoresSafeArea(.all)
                 }
             }
+            // The normal app covers the persistent player during manual PiP,
+            // including its transparent bars and safe-area margins.
+            .background(Color(uiColor: nuvioBackgroundColor).ignoresSafeArea(.all))
             .zIndex(0)
 
             if let player = appCoordinator.hostedPlayer {
                 HostedPlayerView(player: player, appCoordinator: appCoordinator)
                     .id(player.wrapper.id)
-                    // Keep the same controller and full-sized layer attached during PiP.
-                    .opacity(systemUI.isPlayerMinimized ? 0.001 : 1)
+                    // AVKit owns the floating PiP window. Keep the original
+                    // controller and source layer attached, at normal opacity.
+                    // Move the player behind navigation instead of fading its
+                    // entire rendering hierarchy or replacing the host.
                     .allowsHitTesting(!systemUI.isPlayerMinimized)
                     .accessibilityHidden(systemUI.isPlayerMinimized)
                     .verticalBarDisabled(!systemUI.isPlayerMinimized)
-                    .zIndex(1)
+                    .zIndex(systemUI.isPlayerMinimized ? -1 : 1)
             }
 
             AppGateComposeView(appCoordinator: appCoordinator)

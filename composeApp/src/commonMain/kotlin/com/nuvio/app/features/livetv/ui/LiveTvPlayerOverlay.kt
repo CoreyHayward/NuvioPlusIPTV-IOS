@@ -50,6 +50,7 @@ import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -310,7 +311,7 @@ internal fun LiveTvPlayerOverlay(
         val landscape = maxWidth > maxHeight
         val guide = showGuide ?: tablet
 
-        if (enabled && controlsVisible && !panelOpen && goalNote == null &&
+        val playingScore = if (enabled && controlsVisible && !panelOpen &&
             sportsSettings.showInSidebar && sportsSettings.scoreOnInfoBar && sportsSettings.cornerCard != false) {
             val picked by SportsLive.picked.collectAsStateWithLifecycle()
             // Backup candidates can include a likely network or a fixture about to start.
@@ -321,13 +322,11 @@ internal fun LiveTvPlayerOverlay(
                 )
                 if (id == null) null else sportsEvents.firstOrNull { it.id == id }
             }
-            playing?.let { game ->
-                com.nuvio.app.features.livetv.ui.sports.ScoreBadge(
-                    game, sportsSettings.hideScores,
-                    Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(12.dp),
-                )
-            }
-        }
+            playing
+        } else null
+        // Show the score in the Game action instead of overlaying the fullscreen toolbar.
+        // Only substitute its label when the button opens the same game.
+        val scoreInGameAction = playingScore?.takeIf { it.id == matchId }
 
         // A few seconds of "what's on" after a swipe.
         AnimatedVisibility(
@@ -338,7 +337,8 @@ internal fun LiveTvPlayerOverlay(
             banner?.let { c -> ChannelBanner(c, nowTitle(c)) }
         }
 
-        AnimatedVisibility(
+        // Goal cards are also top-right overlays. Never draw one above the toolbar.
+        if (!controlsVisible) AnimatedVisibility(
             visible = goalNote != null && !panelOpen && enabled,
             enter = fadeIn(), exit = fadeOut(),
             modifier = Modifier.align(Alignment.TopEnd).safeDrawingPadding().padding(NuvioTokens.Space.s16),
@@ -360,16 +360,32 @@ internal fun LiveTvPlayerOverlay(
         AnimatedVisibility(
             visible = controlsVisible && !panelOpen && enabled,
             enter = fadeIn(), exit = fadeOut(),
-            modifier = Modifier.align(Alignment.CenterEnd).safeDrawingPadding().padding(end = NuvioTokens.Space.s16),
+            // Reserve space for the fullscreen toolbar and timeline. On a short screen,
+            // the actions can scroll rather than growing over either set of controls.
+            modifier = Modifier.align(Alignment.CenterEnd).safeDrawingPadding()
+                .padding(top = 64.dp, bottom = 64.dp, end = NuvioTokens.Space.s16),
         ) {
-            Column(horizontalAlignment = Alignment.End, verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
+            Column(
+                modifier = Modifier.widthIn(max = 240.dp).verticalScroll(rememberScrollState()),
+                horizontalAlignment = Alignment.End,
+                verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
+            ) {
+                if (playingScore != null && scoreInGameAction == null) {
+                    com.nuvio.app.features.livetv.ui.sports.ScoreBadge(
+                        playingScore, sportsSettings.hideScores, Modifier,
+                    )
+                }
                 if (bufferStarting) {
                     Text(stringResource(Res.string.livetv_player_buffer_starting), style = MaterialTheme.typography.labelMedium,
                         color = Color.White, modifier = Modifier.background(Color.Black.copy(alpha = 0.6f), RoundedCornerShape(8.dp)).padding(8.dp))
                 }
-                if (onGoLive != null) OverlayAction(Icons.Filled.LiveTv, stringResource(Res.string.livetv_player_go_live), onGoLive)
+                if (onGoLive != null) OverlayAction(Icons.Filled.LiveTv, stringResource(Res.string.livetv_player_go_live), onClick = onGoLive)
                 if (matchId != null) {
-                    OverlayAction(Icons.Filled.Scoreboard, stringResource(Res.string.livetv_sports_match_center)) {
+                    val gameLabel = stringResource(Res.string.livetv_sports_match_center)
+                    val score = scoreInGameAction?.let {
+                        com.nuvio.app.features.livetv.ui.sports.scoreBadgeText(it, sportsSettings.hideScores)
+                    }
+                    OverlayAction(Icons.Filled.Scoreboard, score ?: gameLabel, onClickLabel = gameLabel) {
                         openedMatchId = matchId
                         openedMatchChannel = currentKey
                         panel = OverlayPanel.MATCH_CENTER
@@ -563,19 +579,19 @@ private fun GoalPopup(n: GoalNote, onClick: () -> Unit) {
 }
 
 @Composable
-private fun OverlayAction(icon: ImageVector, label: String, onClick: () -> Unit) {
+private fun OverlayAction(icon: ImageVector, label: String, onClickLabel: String? = null, onClick: () -> Unit) {
     val shape = RoundedCornerShape(NuvioTokens.Radius.full)
     Row(
         modifier = Modifier.clip(shape)
             .background(Color.Black.copy(alpha = 0.55f))
             .border(1.dp, Color.White.copy(alpha = 0.2f), shape)
-            .clickable(onClick = onClick)
+            .clickable(onClickLabel = onClickLabel, onClick = onClick)
             .padding(horizontal = NuvioTokens.Space.s14, vertical = NuvioTokens.Space.s10),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
     ) {
         Icon(icon, contentDescription = null, tint = Color.White, modifier = Modifier.size(NuvioTokens.Icon.md))
-        Text(label, style = MaterialTheme.typography.labelLarge, color = Color.White, maxLines = 1)
+        Text(label, style = MaterialTheme.typography.labelLarge, color = Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
     }
 }
 
