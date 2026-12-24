@@ -1,5 +1,6 @@
 import AVKit
 import CoreMedia
+import OSLog
 
 // SwiftUI's scene-phase callback may run before UIApplication's player notification.
 let playerPrepareForBackgroundNotification = Notification.Name("NuvioPlayerPrepareForBackground")
@@ -8,6 +9,8 @@ let playerSceneDidActivateNotification = Notification.Name("NuvioPlayerSceneDidA
 let playerPictureInPictureDidStartNotification = Notification.Name("NuvioPlayerPictureInPictureDidStart")
 let playerPictureInPictureDidStopNotification = Notification.Name("NuvioPlayerPictureInPictureDidStop")
 
+private let pipLogger = Logger(subsystem: "com.nuvio.iptv.app", category: "PictureInPicture")
+
 /// PiP presents MPV's existing VideoToolbox buffers; MPV remains the audio and playback clock owner.
 final class PlayerPictureInPictureController: NSObject,
     AVPictureInPictureControllerDelegate, AVPictureInPictureSampleBufferPlaybackDelegate {
@@ -15,6 +18,7 @@ final class PlayerPictureInPictureController: NSObject,
     private weak var owner: MPVPlayerViewController?
     private weak var metalLayer: MetalLayer?
     private var controller: AVPictureInPictureController?
+    private var presentationObservations: [NSKeyValueObservation] = []
     private var sceneActivationObserver: NSObjectProtocol?
     private let frameQueue: DispatchQueue
     private let prepareFrameRenderer: () -> Bool
@@ -98,6 +102,7 @@ final class PlayerPictureInPictureController: NSObject,
         updateVpnPlaybackLease()
         metalLayer?.nuvioPiPConsumesVideo = true
         updatePlaybackState()
+        pipLogger.info("Manual PiP requested")
         controller.startPictureInPicture()
         // Avoid keeping a VPN lease indefinitely if AVKit never calls a delegate.
         manualStartToken = UUID()
@@ -105,6 +110,7 @@ final class PlayerPictureInPictureController: NSObject,
         DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
             guard let self, self.manualStartToken == token,
                   self.manualSession, self.isStarting, !self.isActive else { return }
+            pipLogger.notice("Manual PiP start timed out")
             self.manualSession = false
             self.isStarting = false
             self.updateVpnPlaybackLease()
@@ -169,6 +175,20 @@ final class PlayerPictureInPictureController: NSObject,
             sampleBufferDisplayLayer: displayLayer, playbackDelegate: self))
         controller?.delegate = self
         controller?.canStartPictureInPictureAutomaticallyFromInline = true
+        if let controller {
+            // State transitions only. Do not log media URLs or per-frame data.
+            presentationObservations = [
+                controller.observe(\.isPictureInPictureActive, options: [.new]) { _, change in
+                    pipLogger.info("AVKit PiP active=\(change.newValue == true)")
+                },
+                controller.observe(\.isPictureInPictureSuspended, options: [.new]) { _, change in
+                    pipLogger.info("AVKit PiP suspended=\(change.newValue == true)")
+                },
+                controller.observe(\.isPictureInPicturePossible, options: [.new]) { _, change in
+                    pipLogger.info("AVKit PiP possible=\(change.newValue == true)")
+                },
+            ]
+        }
         sceneActivationObserver = NotificationCenter.default.addObserver(
             forName: playerSceneDidActivateNotification, object: nil, queue: .main
         ) { [weak self] _ in
@@ -272,6 +292,7 @@ final class PlayerPictureInPictureController: NSObject,
         isForegroundActive = false
         shouldReturnToInline = false
         stopRequested = false
+        if manualSession { pipLogger.info("Manual PiP entered background") }
         // Never submit Metal work in the background, including during the PiP handoff.
         metalLayer?.nuvioPiPConsumesVideo = true
         if !keepsPlaybackAlive, receivedFrame, owner?.isPlayerPlaying == true,
@@ -322,7 +343,10 @@ final class PlayerPictureInPictureController: NSObject,
         isBackground = false
         isForegroundActive = true
         if restoringInline { prepareInlinePresentation() }
-        if manualSession { return }
+        if manualSession {
+            pipLogger.info("Manual PiP foreground active")
+            return
+        }
         shouldReturnToInline = shouldReturnToInline || keepsPlaybackAlive || controller?.isPictureInPictureActive == true
         restoreInlineIfReady()
     }
@@ -345,6 +369,7 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     func invalidate() {
+        if keepsPlaybackAlive { pipLogger.notice("Invalidating active or starting PiP source") }
         isStarting = false
         isActive = false
         manualSession = false
@@ -361,6 +386,7 @@ final class PlayerPictureInPictureController: NSObject,
         acceptingFrames = false
         pendingFrame = nil
         frameLock.unlock()
+        presentationObservations.removeAll()
         controller?.delegate = nil
         controller?.stopPictureInPicture()
         controller = nil
@@ -399,6 +425,7 @@ final class PlayerPictureInPictureController: NSObject,
             if let owner { manualSession = MainActor.assumeIsolated { SystemUI.shared.minimizePlayer(owner) } }
             else { manualSession = false }
         }
+        pipLogger.info("PiP did start; manual host minimized=\(self.manualSession)")
         // Do not include inline artwork in the transition into PiP.
         owner?.setPictureInPicturePlaceholderVisible(true)
         NotificationCenter.default.post(name: playerPictureInPictureDidStartNotification, object: nil)
@@ -407,6 +434,8 @@ final class PlayerPictureInPictureController: NSObject,
 
     func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController,
                                    failedToStartPictureInPictureWithError error: Error) {
+        let nsError = error as NSError
+        pipLogger.error("PiP start failed: \(nsError.domain, privacy: .public) code \(nsError.code)")
         awaitingAutomaticStart = false
         manualSession = false
         manualRestoreRequested = false
@@ -436,6 +465,7 @@ final class PlayerPictureInPictureController: NSObject,
             }
             return
         }
+        pipLogger.info("PiP did stop; manual=\(self.manualSession), restoring=\(self.manualRestoreRequested)")
         let restoredManually = manualSession && manualRestoreRequested
         let shouldCloseMinimizedPlayer = manualSession && !manualRestoreRequested
         if !shouldCloseMinimizedPlayer { prepareInlinePresentation() }
