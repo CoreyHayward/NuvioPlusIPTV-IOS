@@ -116,8 +116,13 @@ final class PlayerPictureInPictureController: NSObject,
 
     // Terminal playback errors must be visible, rather than leaving a blank PiP window.
     func restoreManually() {
+        // Keep navigation on the main actor without isolating the VO frame queue.
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.restoreManually() }
+            return
+        }
         guard manualSession, isActive, let owner, let controller,
-              SystemUI.shared.restoreMinimizedPlayer(owner) else { return }
+              MainActor.assumeIsolated({ SystemUI.shared.restoreMinimizedPlayer(owner) }) else { return }
         manualRestoreRequested = true
         restoringInline = true
         prepareInlinePresentation()
@@ -378,6 +383,12 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     func pictureInPictureControllerDidStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.pictureInPictureControllerDidStartPictureInPicture(pictureInPictureController)
+            }
+            return
+        }
         handoffGeneration &+= 1
         isStarting = false
         isActive = true
@@ -385,7 +396,7 @@ final class PlayerPictureInPictureController: NSObject,
         hasPresentedPictureInPicture = true
         if manualSession {
             // Only hide the host after AVKit confirms PiP is actually active.
-            if let owner { manualSession = SystemUI.shared.minimizePlayer(owner) }
+            if let owner { manualSession = MainActor.assumeIsolated { SystemUI.shared.minimizePlayer(owner) } }
             else { manualSession = false }
         }
         // Do not include inline artwork in the transition into PiP.
@@ -419,6 +430,12 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     func pictureInPictureControllerDidStopPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.pictureInPictureControllerDidStopPictureInPicture(pictureInPictureController)
+            }
+            return
+        }
         let restoredManually = manualSession && manualRestoreRequested
         let shouldCloseMinimizedPlayer = manualSession && !manualRestoreRequested
         if !shouldCloseMinimizedPlayer { prepareInlinePresentation() }
@@ -441,15 +458,23 @@ final class PlayerPictureInPictureController: NSObject,
         NotificationCenter.default.post(name: playerPictureInPictureDidStopNotification, object: nil)
         if shouldCloseMinimizedPlayer, let owner {
             owner.pausePlayback()
-            SystemUI.shared.closeMinimizedPlayer(owner)
+            MainActor.assumeIsolated { SystemUI.shared.closeMinimizedPlayer(owner) }
         } else if isBackground && !restoredManually { owner?.pauseBackgroundPlayback() }
     }
 
     func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController,
                                    restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { completionHandler(false); return }
+                self.pictureInPictureController(pictureInPictureController,
+                    restoreUserInterfaceForPictureInPictureStopWithCompletionHandler: completionHandler)
+            }
+            return
+        }
         // Restore the original persistent host, not a new player or a new route.
         if manualSession, let owner {
-            manualRestoreRequested = manualRestoreRequested || SystemUI.shared.restoreMinimizedPlayer(owner)
+            manualRestoreRequested = manualRestoreRequested || MainActor.assumeIsolated { SystemUI.shared.restoreMinimizedPlayer(owner) }
             guard manualRestoreRequested else { completionHandler(false); return }
         }
         // Restore through AVKit's lifecycle while its video still covers the player.
