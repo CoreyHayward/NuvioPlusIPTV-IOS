@@ -318,6 +318,7 @@ internal fun PlayerScreenRuntime.RenderPlayerRuntimeUi(
                         }
                         errorMessage = message
                         if (message != null) {
+                            playerController?.restoreManualPictureInPicture()
                             scrubbingPositionMs = null
                             controlsVisible = !playerControlsLocked
                             removeFailedStreamFromCache()
@@ -416,6 +417,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
     val partyState by PartyRepository.state.collectAsStateWithLifecycle()
     val partyActive = partyState.party != null
     val playerBadges = rememberPlayerBadges()
+    val pipUnavailable = stringResource(Res.string.player_picture_in_picture_unavailable)
     LaunchedEffect(folded) {
         if (folded) {
             controlsVisible = true
@@ -453,6 +455,14 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             } else null,
             onInteraction = { controlsActivityTick += 1 },
             showPlaybackControls = controlsVisible,
+            onPictureInPictureClick = if (playerController?.supportsManualPictureInPicture == true &&
+                !playbackSnapshot.isOpening && !playbackSnapshot.isEnded) {
+                {
+                    if (playerController?.startManualPictureInPicture() != true) {
+                        com.nuvio.app.core.ui.NuvioToastController.show(pipUnavailable)
+                    }
+                }
+            } else null,
             onLockToggle = {
                 if (playerControlsLocked) unlockPlayerControls() else lockPlayerControls()
             },

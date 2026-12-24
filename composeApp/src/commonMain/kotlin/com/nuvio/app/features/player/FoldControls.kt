@@ -27,6 +27,7 @@ import androidx.compose.foundation.layout.windowInsetsPadding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.rounded.PictureInPictureAlt
 import androidx.compose.material.icons.automirrored.rounded.ArrowBack
 import androidx.compose.material.icons.automirrored.rounded.VolumeOff
 import androidx.compose.material.icons.automirrored.rounded.VolumeUp
@@ -135,6 +136,7 @@ internal fun FoldControls(
     onStreamInfoClick: () -> Unit,
     onSubmitIntroClick: (() -> Unit)?,
     onSwitchEngineClick: (() -> Unit)?,
+    onPictureInPictureClick: (() -> Unit)?,
     gestureController: PlayerGestureController?,
     dimmed: Boolean,
     onWake: () -> Unit,
@@ -217,6 +219,13 @@ internal fun FoldControls(
                 onNextEpisodeClick = onNextEpisodeClick?.let(interact),
                 modifier = Modifier.weight(1f),
             )
+            if (onPictureInPictureClick != null) {
+                IconTile(
+                    icon = Icons.Rounded.PictureInPictureAlt,
+                    description = stringResource(Res.string.player_start_picture_in_picture),
+                    onClick = interact(onPictureInPictureClick),
+                )
+            }
             IconTile(
                 icon = Icons.Rounded.Lock,
                 description = stringResource(Res.string.compose_player_lock_controls),

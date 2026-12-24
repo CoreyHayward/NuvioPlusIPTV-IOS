@@ -23,6 +23,9 @@ interface NuvioPlayerBridge {
     fun seekTo(positionMs: Long)
     fun seekBy(offsetMs: Long)
     fun setSystemControlHandler(handler: PlayerSystemControlHandler?)
+    fun supportsManualPictureInPicture(): Boolean
+    fun startManualPictureInPicture(): Boolean
+    fun restoreManualPictureInPicture()
     fun getKeepsPlaybackInBackground(): Boolean
     fun retry()
     fun updateNowPlayingMetadata(

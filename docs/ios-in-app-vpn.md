@@ -63,3 +63,21 @@ This first version uses the pinned OpenVPN 3 core, Asio, mbed TLS and LZ4 revisi
 The core exchanges raw IP packets over a private datagram socket pair with the Go network stack. No system tunnel is created. The existing authenticated loopback proxy, protected routes, PiP-scoped background lifetime and explicit disconnect policy apply to both protocols. A successful engine connection and tunneled HTTPS probe are required before protected traffic is marked ready.
 
 For device verification, use a controlled VPN endpoint. Check the tunnel IP, then match playlist, guide and playback run IDs against the HTTPS test origin. Interrupt the VPN server while leaving internet access available. Confirm protected requests stop without the direct address appearing at the origin. Check ordinary background and foreground behavior, active PiP (including pause/resume and closing the floating window), and an actual tunnel interruption during PiP. Confirm the protected origin never sees direct egress in HTTP + HTTPS mode. Repeat for WireGuard and OpenVPN. Verify the shared sync control on two devices with disposable profiles. Change the mode on one Nuvio user, confirm another user keeps its settings and remove the override. Verify the updated login connects. Check that LAN bypass and diagnostic endpoints stay local.
+
+
+### Manual Picture-in-Picture
+
+The iOS playback toolbar offers Picture-in-Picture when the native MPV player is ready.
+Tap it to continue watching while navigating Nuvio. The native player host remains
+mounted across tabs; expanding the system PiP window restores that exact host.
+Closing PiP ends the minimized playback session; opening another player or switching
+profile retires the previous session. If AVKit cannot start PiP, the inline player remains
+visible. Automatic PiP on background remains available.
+
+Before merging, test on a real iPhone with the VPN off, WireGuard, and OpenVPN:
+- Start from Live TV and a VOD title. Browse Home, Sports, Guide, and Search while PiP is playing.
+- Pause/play in PiP, expand back into the same stream and position, minimize again, and close using X.
+- Background the app while manually minimized, return to Nuvio, then expand. Automatic background PiP should still restore inline.
+- Start a different stream, enter multiview, or switch profile while minimized; the old audio, player, and PiP window must terminate.
+- Confirm portrait navigation is usable while minimized and landscape/brightness/controls restore on expansion.
+- Interrupt the VPN during PiP and confirm the original protected route never falls back to direct egress.

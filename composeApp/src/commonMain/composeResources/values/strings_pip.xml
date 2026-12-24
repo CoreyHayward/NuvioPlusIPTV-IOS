@@ -1,4 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="player_picture_in_picture">Nuvio is playing in Picture in Picture mode.</string>
+    <string name="player_start_picture_in_picture">Picture in Picture</string>
+    <string name="player_picture_in_picture_unavailable">Picture in Picture is not ready yet.</string>
 </resources>

@@ -659,6 +659,33 @@ final class AppNavigationCoordinator: ObservableObject {
     @Published private(set) var localizedAddProfileTitle = ""
     @Published var isProfileSwitcherPresented = false
 
+    // Keep the player in one native host outside the tab navigation stacks.
+    // Minimizing must not remove the Compose screen or its MPV session.
+    struct HostedPlayer {
+        let wrapper: RouteWrapper
+        let origin: TabNavigationCoordinator
+    }
+    @Published private(set) var hostedPlayer: HostedPlayer?
+
+    func closeHostedPlayer(expectedID: UUID? = nil) {
+        guard let player = hostedPlayer, expectedID == nil || player.wrapper.id == expectedID else { return }
+        // Stop the previous session before another playback surface can start.
+        (SystemUI.shared.activePlayer as? MPVPlayerViewController)?.pausePlayback()
+        hostedPlayer = nil
+        SystemUI.shared.setHostedPlayer(false)
+        AppKt.disposeRoute(route: player.wrapper.route)
+    }
+
+    private func showHostedPlayer(_ route: PlayerRoute, origin: TabNavigationCoordinator, launchSingleTop: Bool) {
+        if launchSingleTop, hostedPlayer?.wrapper.route.navigationIdentity == route.navigationIdentity {
+            // The same route is already playing; don't create a second engine.
+            return
+        }
+        closeHostedPlayer()
+        SystemUI.shared.setHostedPlayer(true)
+        hostedPlayer = HostedPlayer(wrapper: RouteWrapper(route: route), origin: origin)
+    }
+
     let homeCoordinator = TabNavigationCoordinator()
     let searchCoordinator = TabNavigationCoordinator()
     let libraryCoordinator = TabNavigationCoordinator()
@@ -757,6 +784,7 @@ final class AppNavigationCoordinator: ObservableObject {
     func updateAppReady(_ ready: Bool) {
         isAppReady = ready
         if !ready {
+            closeHostedPlayer()
             isProfileSwitcherPresented = false
             allCoordinators.forEach { $0.popToRoot() }
         }
@@ -765,6 +793,7 @@ final class AppNavigationCoordinator: ObservableObject {
     func setMainContentMounted(_ mounted: Bool) {
         isMainContentMounted = mounted
         if !mounted {
+            closeHostedPlayer()
             isMainContentVisible = false
             selectedTab = .home
         }
@@ -798,7 +827,12 @@ final class AppNavigationCoordinator: ObservableObject {
         let targetTab = preferredTab ?? originTab ?? selectedTab
         let target = coordinator(for: targetTab)
         selectedTab = targetTab
-        target.push(route, launchSingleTop: launchSingleTop)
+        if let playerRoute = route as? PlayerRoute {
+            showHostedPlayer(playerRoute, origin: target, launchSingleTop: launchSingleTop)
+        } else {
+            if route is LiveTvMultiviewRoute { closeHostedPlayer() }
+            target.push(route, launchSingleTop: launchSingleTop)
+        }
     }
 
     func replace(_ route: AppRoute, in target: TabNavigationCoordinator) {
@@ -809,7 +843,14 @@ final class AppNavigationCoordinator: ObservableObject {
         if let targetTab = tab(for: target) {
             selectedTab = targetTab
         }
-        target.replace(route)
+        if let playerRoute = route as? PlayerRoute {
+            // A resolved StreamRoute is replaced, just as in the old stack.
+            target.pop()
+            showHostedPlayer(playerRoute, origin: target, launchSingleTop: false)
+        } else {
+            if route is LiveTvMultiviewRoute { closeHostedPlayer() }
+            target.replace(route)
+        }
     }
 }
 
@@ -955,6 +996,7 @@ struct DetailComposeView: UIViewControllerRepresentable {
     let appCoordinator: AppNavigationCoordinator
     let sideInsets: EdgeInsets
     let libraryToolbarItem: LibraryToolbarItem
+    var hostedPlayerID: UUID? = nil
 
     func makeUIViewController(context: Context) -> RootComposeViewController {
         let verticalBar = VerticalBar()
@@ -962,6 +1004,9 @@ struct DetailComposeView: UIViewControllerRepresentable {
         let controller = MainViewControllerKt.ScreenViewController(
             route: route,
             onNavigate: { newRoute, launchSingleTop in
+                if let hostedPlayerID {
+                    appCoordinator.closeHostedPlayer(expectedID: hostedPlayerID)
+                }
                 appCoordinator.push(
                     newRoute,
                     from: coordinator,
@@ -969,10 +1014,19 @@ struct DetailComposeView: UIViewControllerRepresentable {
                 )
             },
             onGoBack: {
-                coordinator.pop()
+                if let hostedPlayerID {
+                    appCoordinator.closeHostedPlayer(expectedID: hostedPlayerID)
+                } else {
+                    coordinator.pop()
+                }
             },
             onReplace: { newRoute in
-                appCoordinator.replace(newRoute, in: coordinator)
+                if let hostedPlayerID {
+                    appCoordinator.closeHostedPlayer(expectedID: hostedPlayerID)
+                    appCoordinator.push(newRoute, from: coordinator, launchSingleTop: false)
+                } else {
+                    appCoordinator.replace(newRoute, in: coordinator)
+                }
             },
             onActivate: { tabName in
                 appCoordinator.activateTab(named: tabName)
@@ -1470,6 +1524,7 @@ private struct NativeProfileSwitcherView: View {
 @available(iOS 16.0, *)
 struct NativeNavContentView: View {
     @StateObject private var appCoordinator = AppNavigationCoordinator()
+    @ObservedObject private var systemUI = SystemUI.shared
     @StateObject private var iconStore = NativeTabIconStore()
     @State private var suppressProfileTabSelection = false
     @State private var lastSelectedNativeTab: NuvioAppTab = .home
@@ -1659,11 +1714,27 @@ struct NativeNavContentView: View {
             }
             .zIndex(0)
 
+            if let player = appCoordinator.hostedPlayer {
+                HostedPlayerView(player: player, appCoordinator: appCoordinator)
+                    .id(player.wrapper.id)
+                    // Keep the same controller and full-sized layer attached during PiP.
+                    .opacity(systemUI.isPlayerMinimized ? 0.001 : 1)
+                    .allowsHitTesting(!systemUI.isPlayerMinimized)
+                    .accessibilityHidden(systemUI.isPlayerMinimized)
+                    .verticalBarDisabled(!systemUI.isPlayerMinimized)
+                    .zIndex(1)
+            }
+
             AppGateComposeView(appCoordinator: appCoordinator)
                 .ignoresSafeArea(.all)
                 .allowsHitTesting(!appCoordinator.isAppReady)
                 .accessibilityHidden(appCoordinator.isAppReady)
                 .zIndex(2)
+        }
+        .onReceive(NotificationCenter.default.publisher(for: manualPictureInPictureClosedNotification)) { notification in
+            guard let owner = notification.object as? UIViewController,
+                  systemUI.activePlayer === owner else { return }
+            appCoordinator.closeHostedPlayer()
         }
         .animation(.easeInOut(duration: 0.18), value: appCoordinator.selectedTab)
         .onChange(of: appCoordinator.isProfileSwitcherPresented) { isPresented in
@@ -1680,6 +1751,26 @@ struct NativeNavContentView: View {
             if !nativeTabs.contains(lastSelectedNativeTab) {
                 lastSelectedNativeTab = nativeTabs.first ?? .home
             }
+        }
+    }
+}
+
+@available(iOS 16.0, *)
+private struct HostedPlayerView: View {
+    let player: AppNavigationCoordinator.HostedPlayer
+    let appCoordinator: AppNavigationCoordinator
+    @StateObject private var libraryToolbar = LibraryToolbarModel()
+
+    var body: some View {
+        FullWidthComposeHost(verticalEdges: [.top, .bottom]) { sideInsets in
+            DetailComposeView(
+                route: player.wrapper.route,
+                coordinator: player.origin,
+                appCoordinator: appCoordinator,
+                sideInsets: sideInsets,
+                libraryToolbarItem: libraryToolbar.item,
+                hostedPlayerID: player.wrapper.id
+            )
         }
     }
 }

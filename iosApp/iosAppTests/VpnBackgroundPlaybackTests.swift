@@ -1,5 +1,6 @@
 import Foundation
 import XCTest
+import ComposeApp
 @testable import Nuvio
 
 final class VpnBackgroundPlaybackTests: XCTestCase {
@@ -63,5 +64,46 @@ final class VpnBackgroundPlaybackTests: XCTestCase {
         XCTAssertFalse(state.enterBackground())
         XCTAssertFalse(state.setPictureInPicture(first, active: false))
         XCTAssertTrue(state.setPictureInPicture(second, active: false))
+    }
+}
+
+
+@MainActor
+final class HostedPlayerNavigationTests: XCTestCase {
+    func testPlayerHostRemainsAcrossTabNavigationAndClosesExplicitly() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.push(PlayerRoute(launchId: 987654321, title: "Test"), from: coordinator.homeCoordinator, launchSingleTop: false)
+        defer { coordinator.closeHostedPlayer() }
+        let initial = coordinator.hostedPlayer?.wrapper.id
+        XCTAssertNotNil(initial)
+        XCTAssertTrue(coordinator.homeCoordinator.path.isEmpty)
+
+        coordinator.selectTab(.library)
+        coordinator.push(SettingsPageRoute(pageName: "Account", title: "Account"), from: coordinator.libraryCoordinator, launchSingleTop: false)
+        XCTAssertEqual(coordinator.hostedPlayer?.wrapper.id, initial)
+        XCTAssertEqual(coordinator.libraryCoordinator.path.count, 1)
+        coordinator.closeHostedPlayer(expectedID: initial)
+        XCTAssertNil(coordinator.hostedPlayer)
+        XCTAssertEqual(coordinator.libraryCoordinator.path.count, 1)
+    }
+
+    func testReplacingStreamRouteRetiresOnlyThatRouteAndNewPlayerReplacesOldHost() {
+        let coordinator = AppNavigationCoordinator()
+        coordinator.updateAppReady(true)
+        coordinator.homeCoordinator.push(SettingsPageRoute(pageName: "Account", title: "Account"), launchSingleTop: false)
+        coordinator.homeCoordinator.push(StreamRoute(launchId: 987654321, title: "Test"), launchSingleTop: false)
+        coordinator.replace(PlayerRoute(launchId: 987654322, title: "Test"), in: coordinator.homeCoordinator)
+        defer { coordinator.closeHostedPlayer() }
+        let initial = coordinator.hostedPlayer?.wrapper.id
+        XCTAssertNotNil(initial)
+        XCTAssertEqual(coordinator.homeCoordinator.path.count, 1)
+
+        coordinator.push(PlayerRoute(launchId: 987654323, title: "Next"), from: coordinator.homeCoordinator, launchSingleTop: false)
+        XCTAssertNotEqual(coordinator.hostedPlayer?.wrapper.id, initial)
+        coordinator.closeHostedPlayer(expectedID: initial)
+        XCTAssertNotNil(coordinator.hostedPlayer, "An old player callback must not close the new player.")
+        coordinator.updateAppReady(false)
+        XCTAssertNil(coordinator.hostedPlayer)
     }
 }
