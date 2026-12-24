@@ -118,7 +118,8 @@ final class IosWireGuardRuntime {
     private let keychainService = "com.nuvio.iptv.app.wireguard-profile"
     private let profileIdsKey = "nuvio.wireguard.profile-ids"
     private var user = 1
-    private var foreground = false
+    private var playbackLifecycle = VpnBackgroundPlaybackState()
+    private var foreground: Bool { playbackLifecycle.foreground }
     private var overrides: [String] {
         get { defaults.stringArray(forKey: "vpn.overrides") ?? [] }
         set { defaults.set(newValue, forKey: "vpn.overrides") }
@@ -161,8 +162,9 @@ final class IosWireGuardRuntime {
         user = id
         guard old != suffix else { return }
         let resume = foreground
-        applicationDidEnterBackground()
-        foreground = resume
+        // Profile changes must invalidate the old route even if a PiP player owns a lease.
+        let oldHandle = suspendTunnelLocked()
+        if oldHandle != 0 { goNuvioStop(oldHandle) }
         protectionRequested = defaults.bool(forKey: protectionRequestedKey) || mode(suffix) != "OFF"
         detail = protectionRequested ? "Reconnect to continue protected requests." : ""
         if resume && mode(suffix) != "OFF" { connect() }
@@ -438,13 +440,36 @@ final class IosWireGuardRuntime {
     func applicationDidBecomeActive() {
         lock.lock()
         defer { lock.unlock() }
-        foreground = true
+        playbackLifecycle.enterForeground()
         if mode(suffix) != "OFF" { connect() }
+    }
+
+    func applicationWillEnterForeground() {
+        lock.lock()
+        playbackLifecycle.enterForeground()
+        lock.unlock()
     }
 
     func applicationDidEnterBackground() {
         lock.lock()
-        foreground = false
+        let oldHandle = playbackLifecycle.enterBackground() ? suspendTunnelLocked() : 0
+        lock.unlock()
+        if oldHandle != 0 { goNuvioStop(oldHandle) }
+    }
+
+    // A PiP lease covers AVKit's bounded handoff and its active playback, not
+    // ordinary background work. A real tunnel failure still fails closed.
+    func setPictureInPicturePlayback(_ owner: UUID, active: Bool) {
+        lock.lock()
+        let oldHandle = playbackLifecycle.setPictureInPicture(owner, active: active)
+            ? suspendTunnelLocked() : 0
+        lock.unlock()
+        if oldHandle != 0 { goNuvioStop(oldHandle) }
+    }
+
+    // Caller holds the runtime lock. Preserve the requested protection flag
+    // so subsequent protected requests cannot silently use the direct route.
+    private func suspendTunnelLocked() -> Int64 {
         generation += 1
         openSession = nil
         let oldHandle = handle
@@ -454,8 +479,7 @@ final class IosWireGuardRuntime {
         lastProbePassed = false
         status = "disconnected"
         detail = protectionRequested ? "Reconnect to continue protected requests." : ""
-        lock.unlock()
-        if oldHandle != 0 { goNuvioStop(oldHandle) }
+        return oldHandle
     }
 
     func verificationSettingsJson() -> String {

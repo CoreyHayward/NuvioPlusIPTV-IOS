@@ -7,6 +7,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.party.PartyMedia
 import com.nuvio.app.features.player.ExternalPlayerIntentResult
@@ -39,6 +40,11 @@ internal fun PlayerDestination(
         }
         Box(modifier = Modifier.fillMaxSize())
         return
+    }
+    val activeProfile = com.nuvio.app.features.profiles.ProfileRepository.state
+        .collectAsStateWithLifecycle().value.activeProfile?.profileIndex
+    LaunchedEffect(activeProfile, launch.profileId) {
+        if (isIos && activeProfile != null && activeProfile != launch.profileId) onBack()
     }
     LaunchedEffect(launch.videoId) {
         launch.videoId?.let { ResumePromptRepository.markPlayerEntered(it) }

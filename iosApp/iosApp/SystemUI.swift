@@ -2,6 +2,8 @@ import Combine
 import UIKit
 import ComposeApp
 
+let manualPictureInPictureClosedNotification = Notification.Name("NuvioManualPictureInPictureClosed")
+
 @MainActor
 final class SystemUI: ObservableObject {
     static let shared = SystemUI()
@@ -10,6 +12,42 @@ final class SystemUI: ObservableObject {
 
     private(set) weak var activePlayer: UIViewController?
     @Published private(set) var isPlayerImmersive = false
+    @Published private(set) var isPlayerMinimized = false
+    private(set) var hasHostedPlayer = false
+
+    func setHostedPlayer(_ hosted: Bool) {
+        hasHostedPlayer = hosted
+        if !hosted {
+            if let player = activePlayer { playerDidBecomeHidden(player) }
+            setMinimized(false)
+        }
+    }
+
+    func setMinimized(_ minimized: Bool) {
+        guard isPlayerMinimized != minimized else { return }
+        isPlayerMinimized = minimized
+        PlayerPlatformEffects_iosKt.setIosManualPictureInPicture(active: minimized)
+        isPlayerImmersive = !minimized && activePlayer != nil
+        if minimized { pictureInPictureMessage = nil }
+        refresh()
+    }
+
+    func minimizePlayer(_ player: UIViewController) -> Bool {
+        guard hasHostedPlayer, activePlayer === player else { return false }
+        setMinimized(true)
+        return true
+    }
+
+    func restoreMinimizedPlayer(_ player: UIViewController) -> Bool {
+        guard hasHostedPlayer, activePlayer === player, isPlayerMinimized else { return false }
+        setMinimized(false)
+        return true
+    }
+
+    func closeMinimizedPlayer(_ player: UIViewController) {
+        guard hasHostedPlayer, activePlayer === player, isPlayerMinimized else { return }
+        NotificationCenter.default.post(name: manualPictureInPictureClosedNotification, object: player)
+    }
     @Published private(set) var pictureInPictureMessage: String?
     private var localizedPictureInPictureMessage: String?
 
@@ -18,7 +56,7 @@ final class SystemUI: ObservableObject {
         activePlayer = player
         localizedPictureInPictureMessage = LocalizedUiTextKt.localizedPlayerPictureInPicture()
         pictureInPictureMessage = nil
-        isPlayerImmersive = true
+        isPlayerImmersive = !isPlayerMinimized
         refresh()
     }
 
@@ -28,12 +66,13 @@ final class SystemUI: ObservableObject {
         localizedPictureInPictureMessage = nil
         isPlayerImmersive = false
         pictureInPictureMessage = nil
+        setMinimized(false)
         refresh()
     }
 
     func setPictureInPicturePlaceholder(_ player: UIViewController, visible: Bool) {
         guard activePlayer === player else { return }
-        pictureInPictureMessage = visible ? localizedPictureInPictureMessage : nil
+        pictureInPictureMessage = visible && !isPlayerMinimized ? localizedPictureInPictureMessage : nil
     }
 
     private func refresh() {
