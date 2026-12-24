@@ -7,6 +7,7 @@
 	objects = {
 
 /* Begin PBXBuildFile section */
+		8CFE384D81E24A0F9ADD90A1 /* VpnBackgroundPlaybackTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 8CFE384D81E24A0F9ADD90A2 /* VpnBackgroundPlaybackTests.swift */; };
 		0A1B2C3D4E5F60718293A4BD /* DownloadsWidgetExtension.appex in Embed App Extensions */ = {isa = PBXBuildFile; fileRef = 0A1B2C3D4E5F60718293A4B5 /* DownloadsWidgetExtension.appex */; };
 		48F16EBC823E83EAAA09C0FE /* Foundation.framework in Frameworks */ = {isa = PBXBuildFile; fileRef = 85E7C6938899908633B6C313 /* Foundation.framework */; };
 		5204D0325E21B049498DAAAD /* video.mp4 in Resources */ = {isa = PBXBuildFile; fileRef = C03DCA453987565BAD7AB5BA /* video.mp4 */; };
@@ -49,6 +50,7 @@
 /* End PBXCopyFilesBuildPhase section */
 
 /* Begin PBXFileReference section */
+		8CFE384D81E24A0F9ADD90A2 /* VpnBackgroundPlaybackTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = VpnBackgroundPlaybackTests.swift; sourceTree = "<group>"; };
 		07921B4E8F8546BEE682C2FE /* Nuvio.app */ = {isa = PBXFileReference; explicitFileType = wrapper.application; includeInIndex = 0; path = Nuvio.app; sourceTree = BUILT_PRODUCTS_DIR; };
 		0A1B2C3D4E5F60718293A4B5 /* DownloadsWidgetExtension.appex */ = {isa = PBXFileReference; explicitFileType = "wrapper.app-extension"; includeInIndex = 0; path = DownloadsWidgetExtension.appex; sourceTree = BUILT_PRODUCTS_DIR; };
 		1C2673A436033CC351728D43 /* SubtitlePlaybackTests.swift */ = {isa = PBXFileReference; includeInIndex = 1; lastKnownFileType = sourcecode.swift; path = SubtitlePlaybackTests.swift; sourceTree = "<group>"; };
@@ -185,6 +187,7 @@
 			isa = PBXGroup;
 			children = (
 				1C2673A436033CC351728D43 /* SubtitlePlaybackTests.swift */,
+				8CFE384D81E24A0F9ADD90A2 /* VpnBackgroundPlaybackTests.swift */,
 			);
 			name = iosAppTests;
 			path = iosAppTests;
@@ -385,6 +388,7 @@
 			buildActionMask = 2147483647;
 			files = (
 				C775C0E7A7F486CE63FEB866 /* SubtitlePlaybackTests.swift in Sources */,
+				8CFE384D81E24A0F9ADD90A1 /* VpnBackgroundPlaybackTests.swift in Sources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};

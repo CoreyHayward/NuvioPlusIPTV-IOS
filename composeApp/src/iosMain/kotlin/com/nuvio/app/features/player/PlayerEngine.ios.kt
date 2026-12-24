@@ -107,6 +107,13 @@ actual fun PlatformPlayerSurface(
 
     val controller = remember(bridge) {
         object : PlayerEngineController, PlayerSystemControlSource {
+            override val supportsManualPictureInPicture: Boolean
+                get() = bridge.supportsManualPictureInPicture()
+
+            override fun startManualPictureInPicture(): Boolean = bridge.startManualPictureInPicture()
+
+            override fun restoreManualPictureInPicture() = bridge.restoreManualPictureInPicture()
+
             override val keepsPlaybackInBackground: Boolean
                 get() = bridge.getKeepsPlaybackInBackground()
 

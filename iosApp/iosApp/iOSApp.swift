@@ -83,6 +83,9 @@ struct iOSApp: App {
                     if phase == .active {
                         IosWireGuardRuntime.shared.applicationDidBecomeActive()
                     } else if phase == .background {
+                        // Resolve automatic PiP eligibility synchronously before deciding
+                        // whether to shut down the authenticated playback proxy.
+                        NotificationCenter.default.post(name: playerPrepareForBackgroundNotification, object: nil)
                         IosWireGuardRuntime.shared.applicationDidEnterBackground()
                     }
                 }

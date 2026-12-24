@@ -65,6 +65,13 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
             playerVC?.systemControlHandler = nil
         }
     }
+    func supportsManualPictureInPicture() -> Bool {
+        playerVC?.supportsManualPictureInPicture == true
+    }
+    func startManualPictureInPicture() -> Bool {
+        playerVC?.startManualPictureInPicture() == true
+    }
+    func restoreManualPictureInPicture() { playerVC?.restoreManualPictureInPicture() }
     func getKeepsPlaybackInBackground() -> Bool {
         playerVC?.keepsPlaybackInBackground ?? false
     }
@@ -316,6 +323,14 @@ final class MPVPlayerViewController: UIViewController {
     private var pictureInPictureController: PlayerPictureInPictureController?
     var systemControlHandler: PlayerSystemControlHandler?
     var keepsPlaybackInBackground: Bool { pictureInPictureController?.keepsPlaybackAlive == true }
+    func restoreManualPictureInPicture() { pictureInPictureController?.restoreManually() }
+    var supportsManualPictureInPicture: Bool {
+        SystemUI.shared.hasHostedPlayer && pictureInPictureController?.supportsManualStart == true
+    }
+    func startManualPictureInPicture() -> Bool {
+        guard SystemUI.shared.activePlayer === self, supportsManualPictureInPicture else { return false }
+        return pictureInPictureController?.startManually() == true
+    }
     private var lastAppliedDrawableSize: CGSize = .zero
     private var externallyManagedViewSize: CGSize?
     private var pendingSurfaceLayoutWorkItems: [DispatchWorkItem] = []
@@ -378,15 +393,15 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     override var prefersHomeIndicatorAutoHidden: Bool {
-        true
+        !SystemUI.shared.isPlayerMinimized
     }
 
     override var preferredScreenEdgesDeferringSystemGestures: UIRectEdge {
-        [.bottom, .left, .right]
+        SystemUI.shared.isPlayerMinimized ? [] : [.bottom, .left, .right]
     }
 
     override var prefersStatusBarHidden: Bool {
-        true
+        !SystemUI.shared.isPlayerMinimized
     }
 
     override var preferredStatusBarUpdateAnimation: UIStatusBarAnimation {
@@ -446,7 +461,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     override func viewWillDisappear(_ animated: Bool) {
-        SystemUI.shared.playerDidBecomeHidden(self)
+        if !SystemUI.shared.isPlayerMinimized { SystemUI.shared.playerDidBecomeHidden(self) }
         super.viewWillDisappear(animated)
     }
 
@@ -653,8 +668,15 @@ final class MPVPlayerViewController: UIViewController {
     private func setupNotifications() {
         NotificationCenter.default.addObserver(self, selector: #selector(enterBackground),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(prepareForBackground),
+                                               name: playerPrepareForBackgroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(enterForeground),
                                                name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    @objc private func prepareForBackground() {
+        guard mpv != nil else { return }
+        _ = pictureInPictureController?.enteredBackground()
     }
 
     @objc private func enterBackground() {
@@ -674,6 +696,8 @@ final class MPVPlayerViewController: UIViewController {
 
     @objc private func enterForeground() {
         guard mpv != nil else { return }
+        // AVKit can release the PiP lease before SwiftUI reports .active.
+        IosWireGuardRuntime.shared.applicationWillEnterForeground()
         let wasInPictureInPicture = pictureInPictureController?.enteredForeground() == true
         if wasInPictureInPicture { return }
         restoreBackgroundVideo()
@@ -1273,6 +1297,7 @@ final class MPVPlayerViewController: UIViewController {
         ProcessMemory.shared.record("player-close")
         pictureInPictureController?.invalidate()
         pictureInPictureController = nil
+        SystemUI.shared.playerDidBecomeHidden(self)
         NotificationCenter.default.removeObserver(self)
         UIApplication.shared.endReceivingRemoteControlEvents()
         resignFirstResponder()

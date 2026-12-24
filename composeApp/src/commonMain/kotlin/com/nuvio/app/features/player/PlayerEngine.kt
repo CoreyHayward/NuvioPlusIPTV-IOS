@@ -8,6 +8,9 @@ data class LiveTimeshiftState(val starting: Boolean, val canSeek: Boolean, val c
 
 interface PlayerEngineController {
     val playbackEngine: AndroidPlaybackEngine? get() = null
+    val supportsManualPictureInPicture: Boolean get() = false
+    fun startManualPictureInPicture(): Boolean = false
+    fun restoreManualPictureInPicture() {}
     fun play()
     fun pause()
     fun seekTo(positionMs: Long)

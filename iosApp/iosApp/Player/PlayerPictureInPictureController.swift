@@ -1,6 +1,8 @@
 import AVKit
 import CoreMedia
 
+// SwiftUI's scene-phase callback may run before UIApplication's player notification.
+let playerPrepareForBackgroundNotification = Notification.Name("NuvioPlayerPrepareForBackground")
 let playerSceneDidActivateNotification = Notification.Name("NuvioPlayerSceneDidActivate")
 // Consumed on the Kotlin side to keep the screen brightness scoped to the inline player.
 let playerPictureInPictureDidStartNotification = Notification.Name("NuvioPlayerPictureInPictureDidStart")
@@ -35,12 +37,16 @@ final class PlayerPictureInPictureController: NSObject,
     private(set) var isStarting = false
     private(set) var isActive = false
     private var isBackground = false
+    private let vpnPlaybackOwner = UUID()
     private var hasPresentedPictureInPicture = false
     private var handoffGeneration: UInt = 0
     private var isForegroundActive = true
     private var shouldReturnToInline = false
     private var stopRequested = false
     private var awaitingAutomaticStart = false
+    private var manualSession = false
+    private var manualRestoreRequested = false
+    private var manualStartToken = UUID()
     private var waitingForInlinePresentation = false
     private var restoringInline = false
     private var inlinePresentationPrepared = false
@@ -80,6 +86,52 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     var keepsPlaybackAlive: Bool { isStarting || isActive }
+    var supportsManualStart: Bool { controller != nil }
+
+    func startManually() -> Bool {
+        guard !isBackground, !keepsPlaybackAlive, receivedFrame,
+              let controller, controller.isPictureInPicturePossible else { return false }
+        manualSession = true
+        manualRestoreRequested = false
+        shouldReturnToInline = false
+        isStarting = true
+        updateVpnPlaybackLease()
+        metalLayer?.nuvioPiPConsumesVideo = true
+        updatePlaybackState()
+        controller.startPictureInPicture()
+        // Avoid keeping a VPN lease indefinitely if AVKit never calls a delegate.
+        manualStartToken = UUID()
+        let token = manualStartToken
+        DispatchQueue.main.asyncAfter(deadline: .now() + 3) { [weak self] in
+            guard let self, self.manualStartToken == token,
+                  self.manualSession, self.isStarting, !self.isActive else { return }
+            self.manualSession = false
+            self.isStarting = false
+            self.updateVpnPlaybackLease()
+            self.metalLayer?.nuvioPiPConsumesVideo = self.isBackground
+            if self.isBackground { self.owner?.pausePlayback() }
+        }
+        return true
+    }
+
+    // Terminal playback errors must be visible, rather than leaving a blank PiP window.
+    func restoreManually() {
+        // Keep navigation on the main actor without isolating the VO frame queue.
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in self?.restoreManually() }
+            return
+        }
+        guard manualSession, isActive, let owner, let controller,
+              MainActor.assumeIsolated({ SystemUI.shared.restoreMinimizedPlayer(owner) }) else { return }
+        manualRestoreRequested = true
+        restoringInline = true
+        prepareInlinePresentation()
+        controller.stopPictureInPicture()
+    }
+
+    private func updateVpnPlaybackLease() {
+        IosWireGuardRuntime.shared.setPictureInPicturePlayback(vpnPlaybackOwner, active: keepsPlaybackAlive)
+    }
 
     init(owner: MPVPlayerViewController, metalLayer: MetalLayer) {
         let layer = AVSampleBufferDisplayLayer()
@@ -126,6 +178,7 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     deinit {
+        IosWireGuardRuntime.shared.setPictureInPicturePlayback(vpnPlaybackOwner, active: false)
         if let sceneActivationObserver {
             NotificationCenter.default.removeObserver(sceneActivationObserver)
         }
@@ -209,6 +262,8 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     func enteredBackground() -> Bool {
+        // Both the scene preflight and UIKit notification can arrive, in either order.
+        guard !isBackground else { return keepsPlaybackAlive }
         if waitingForInlinePresentation { owner?.setPictureInPicturePlaceholderVisible(false) }
         cancelInlinePresentationWait()
         handoffGeneration &+= 1
@@ -229,9 +284,11 @@ final class PlayerPictureInPictureController: NSObject,
                 guard let self, self.handoffGeneration == generation,
                       self.isBackground, self.isStarting, !self.isActive else { return }
                 self.isStarting = false
+                self.updateVpnPlaybackLease()
                 self.owner?.pausePlayback()
             }
         }
+        updateVpnPlaybackLease()
         return keepsPlaybackAlive
     }
 
@@ -242,7 +299,7 @@ final class PlayerPictureInPictureController: NSObject,
         hasPresentedPictureInPicture = false
         isBackground = false
         isForegroundActive = false
-        shouldReturnToInline = preservePlaybackState
+        shouldReturnToInline = preservePlaybackState && !manualSession
         if awaitingAutomaticStart {
             // Back before the system began PiP: the handoff never happened, so inline video resumes.
             awaitingAutomaticStart = false
@@ -257,6 +314,7 @@ final class PlayerPictureInPictureController: NSObject,
         // A closed PiP session returns through the original background video lifecycle,
         // while preserving the user's paused playback state.
         if closedInBackground { owner?.restoreBackgroundVideo() }
+        updateVpnPlaybackLease()
         return preservePlaybackState
     }
 
@@ -264,6 +322,7 @@ final class PlayerPictureInPictureController: NSObject,
         isBackground = false
         isForegroundActive = true
         if restoringInline { prepareInlinePresentation() }
+        if manualSession { return }
         shouldReturnToInline = shouldReturnToInline || keepsPlaybackAlive || controller?.isPictureInPictureActive == true
         restoreInlineIfReady()
     }
@@ -278,6 +337,7 @@ final class PlayerPictureInPictureController: NSObject,
         } else if !isStarting {
             // AVKit may already have finished a user-initiated enlargement.
             isActive = false
+            updateVpnPlaybackLease()
             shouldReturnToInline = false
             metalLayer?.nuvioPiPConsumesVideo = false
         }
@@ -285,6 +345,11 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     func invalidate() {
+        isStarting = false
+        isActive = false
+        manualSession = false
+        manualRestoreRequested = false
+        updateVpnPlaybackLease()
         cancelInlinePresentationWait()
         owner?.setPictureInPicturePlaceholderVisible(false)
         handoffGeneration &+= 1
@@ -312,15 +377,28 @@ final class PlayerPictureInPictureController: NSObject,
         awaitingAutomaticStart = false
         cancelInlinePresentationWait()
         isStarting = true
+        updateVpnPlaybackLease()
         metalLayer?.nuvioPiPConsumesVideo = true
         updatePlaybackState()
     }
 
     func pictureInPictureControllerDidStartPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.pictureInPictureControllerDidStartPictureInPicture(pictureInPictureController)
+            }
+            return
+        }
         handoffGeneration &+= 1
         isStarting = false
         isActive = true
+        updateVpnPlaybackLease()
         hasPresentedPictureInPicture = true
+        if manualSession {
+            // Only hide the host after AVKit confirms PiP is actually active.
+            if let owner { manualSession = MainActor.assumeIsolated { SystemUI.shared.minimizePlayer(owner) } }
+            else { manualSession = false }
+        }
         // Do not include inline artwork in the transition into PiP.
         owner?.setPictureInPicturePlaceholderVisible(true)
         NotificationCenter.default.post(name: playerPictureInPictureDidStartNotification, object: nil)
@@ -330,11 +408,14 @@ final class PlayerPictureInPictureController: NSObject,
     func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController,
                                    failedToStartPictureInPictureWithError error: Error) {
         awaitingAutomaticStart = false
+        manualSession = false
+        manualRestoreRequested = false
         cancelInlinePresentationWait()
         owner?.setPictureInPicturePlaceholderVisible(false)
         handoffGeneration &+= 1
         isStarting = false
         isActive = false
+        updateVpnPlaybackLease()
         stopRequested = false
         shouldReturnToInline = false
         metalLayer?.nuvioPiPConsumesVideo = isBackground
@@ -342,12 +423,24 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     func pictureInPictureControllerWillStopPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
-        restoringInline = true
-        prepareInlinePresentation()
+        if !manualSession || manualRestoreRequested {
+            restoringInline = true
+            prepareInlinePresentation()
+        }
     }
 
     func pictureInPictureControllerDidStopPictureInPicture(_ pictureInPictureController: AVPictureInPictureController) {
-        prepareInlinePresentation()
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                self?.pictureInPictureControllerDidStopPictureInPicture(pictureInPictureController)
+            }
+            return
+        }
+        let restoredManually = manualSession && manualRestoreRequested
+        let shouldCloseMinimizedPlayer = manualSession && !manualRestoreRequested
+        if !shouldCloseMinimizedPlayer { prepareInlinePresentation() }
+        manualSession = false
+        manualRestoreRequested = false
         restoringInline = false
         frameLock.lock()
         feedingRestoreTransition = false
@@ -358,15 +451,32 @@ final class PlayerPictureInPictureController: NSObject,
         handoffGeneration &+= 1
         isStarting = false
         isActive = false
+        updateVpnPlaybackLease()
         stopRequested = false
         shouldReturnToInline = false
         metalLayer?.nuvioPiPConsumesVideo = isBackground
         NotificationCenter.default.post(name: playerPictureInPictureDidStopNotification, object: nil)
-        if isBackground { owner?.pauseBackgroundPlayback() }
+        if shouldCloseMinimizedPlayer, let owner {
+            owner.pausePlayback()
+            MainActor.assumeIsolated { SystemUI.shared.closeMinimizedPlayer(owner) }
+        } else if isBackground && !restoredManually { owner?.pauseBackgroundPlayback() }
     }
 
     func pictureInPictureController(_ pictureInPictureController: AVPictureInPictureController,
                                    restoreUserInterfaceForPictureInPictureStopWithCompletionHandler completionHandler: @escaping (Bool) -> Void) {
+        guard Thread.isMainThread else {
+            DispatchQueue.main.async { [weak self] in
+                guard let self else { completionHandler(false); return }
+                self.pictureInPictureController(pictureInPictureController,
+                    restoreUserInterfaceForPictureInPictureStopWithCompletionHandler: completionHandler)
+            }
+            return
+        }
+        // Restore the original persistent host, not a new player or a new route.
+        if manualSession, let owner {
+            manualRestoreRequested = manualRestoreRequested || MainActor.assumeIsolated { SystemUI.shared.restoreMinimizedPlayer(owner) }
+            guard manualRestoreRequested else { completionHandler(false); return }
+        }
         // Restore through AVKit's lifecycle while its video still covers the player.
         restoringInline = true
         prepareInlinePresentation()

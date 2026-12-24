@@ -4,6 +4,9 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.SideEffect
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.collectAsState
+import kotlinx.coroutines.flow.MutableStateFlow
 import androidx.compose.ui.unit.IntSize
 import androidx.compose.ui.window.Dialog
 import androidx.compose.ui.window.DialogProperties
@@ -27,9 +30,18 @@ private const val playerPictureInPictureDidStopNotification = "NuvioPlayerPictur
 private const val lockPlayerToLandscapeNotification = "NuvioPlayerLockLandscape"
 private const val unlockPlayerOrientationNotification = "NuvioPlayerUnlockOrientation"
 private var playerLandscapeLockCount = 0
+private val manualPictureInPicture = MutableStateFlow(false)
+
+// Swift's persistent playback host publishes only its manually minimized state.
+// Automatic background PiP retains the existing restoration behavior.
+fun setIosManualPictureInPicture(active: Boolean) {
+    manualPictureInPicture.value = active
+}
 
 @Composable
 actual fun LockPlayerToLandscape() {
+    val minimized by manualPictureInPicture.collectAsState()
+    if (minimized) return
     DisposableEffect(Unit) {
         playerLandscapeLockCount += 1
         if (playerLandscapeLockCount == 1) {
@@ -69,8 +81,9 @@ actual fun HidePlayerSystemBars() = Unit
 
 @Composable
 actual fun EnterImmersivePlayerMode(keepScreenAwake: Boolean) {
+    val minimized by manualPictureInPicture.collectAsState()
     SideEffect {
-        UIApplication.sharedApplication.setIdleTimerDisabled(keepScreenAwake)
+        UIApplication.sharedApplication.setIdleTimerDisabled(keepScreenAwake && !minimized)
     }
 
     DisposableEffect(Unit) {
@@ -87,7 +100,7 @@ actual fun ManagePlayerPictureInPicture(
 ) = Unit
 
 @Composable
-actual fun rememberIsInPictureInPicture(): Boolean = false
+actual fun rememberIsInPictureInPicture(): Boolean = manualPictureInPicture.collectAsState().value
 
 // The iOS player has no audio delay control yet.
 @Composable
@@ -113,7 +126,7 @@ internal actual fun rememberPlatformPlayerGestureController(): PlayerGestureCont
             `object` = null,
             queue = null,
         ) { _ ->
-            controller.reapplyBrightness()
+            if (!manualPictureInPicture.value) controller.reapplyBrightness()
         }
         // Su iPad il PiP può partire con l'app ancora attiva: nessun resign, quindi il
         // delegate del PiP è l'unico punto in cui restituire la luminosità.
