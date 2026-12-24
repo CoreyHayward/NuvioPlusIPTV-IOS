@@ -653,8 +653,15 @@ final class MPVPlayerViewController: UIViewController {
     private func setupNotifications() {
         NotificationCenter.default.addObserver(self, selector: #selector(enterBackground),
                                                name: UIApplication.didEnterBackgroundNotification, object: nil)
+        NotificationCenter.default.addObserver(self, selector: #selector(prepareForBackground),
+                                               name: playerPrepareForBackgroundNotification, object: nil)
         NotificationCenter.default.addObserver(self, selector: #selector(enterForeground),
                                                name: UIApplication.willEnterForegroundNotification, object: nil)
+    }
+
+    @objc private func prepareForBackground() {
+        guard mpv != nil else { return }
+        _ = pictureInPictureController?.enteredBackground()
     }
 
     @objc private func enterBackground() {
@@ -674,6 +681,8 @@ final class MPVPlayerViewController: UIViewController {
 
     @objc private func enterForeground() {
         guard mpv != nil else { return }
+        // AVKit can release the PiP lease before SwiftUI reports .active.
+        IosWireGuardRuntime.shared.applicationWillEnterForeground()
         let wasInPictureInPicture = pictureInPictureController?.enteredForeground() == true
         if wasInPictureInPicture { return }
         restoreBackgroundVideo()

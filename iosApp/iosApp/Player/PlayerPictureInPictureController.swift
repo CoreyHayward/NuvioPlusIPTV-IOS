@@ -1,6 +1,8 @@
 import AVKit
 import CoreMedia
 
+// SwiftUI's scene-phase callback may run before UIApplication's player notification.
+let playerPrepareForBackgroundNotification = Notification.Name("NuvioPlayerPrepareForBackground")
 let playerSceneDidActivateNotification = Notification.Name("NuvioPlayerSceneDidActivate")
 // Consumed on the Kotlin side to keep the screen brightness scoped to the inline player.
 let playerPictureInPictureDidStartNotification = Notification.Name("NuvioPlayerPictureInPictureDidStart")
@@ -35,6 +37,7 @@ final class PlayerPictureInPictureController: NSObject,
     private(set) var isStarting = false
     private(set) var isActive = false
     private var isBackground = false
+    private let vpnPlaybackOwner = UUID()
     private var hasPresentedPictureInPicture = false
     private var handoffGeneration: UInt = 0
     private var isForegroundActive = true
@@ -81,6 +84,10 @@ final class PlayerPictureInPictureController: NSObject,
 
     var keepsPlaybackAlive: Bool { isStarting || isActive }
 
+    private func updateVpnPlaybackLease() {
+        IosWireGuardRuntime.shared.setPictureInPicturePlayback(vpnPlaybackOwner, active: keepsPlaybackAlive)
+    }
+
     init(owner: MPVPlayerViewController, metalLayer: MetalLayer) {
         let layer = AVSampleBufferDisplayLayer()
         self.displayLayer = layer
@@ -126,6 +133,7 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     deinit {
+        IosWireGuardRuntime.shared.setPictureInPicturePlayback(vpnPlaybackOwner, active: false)
         if let sceneActivationObserver {
             NotificationCenter.default.removeObserver(sceneActivationObserver)
         }
@@ -209,6 +217,8 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     func enteredBackground() -> Bool {
+        // Both the scene preflight and UIKit notification can arrive, in either order.
+        guard !isBackground else { return keepsPlaybackAlive }
         if waitingForInlinePresentation { owner?.setPictureInPicturePlaceholderVisible(false) }
         cancelInlinePresentationWait()
         handoffGeneration &+= 1
@@ -229,9 +239,11 @@ final class PlayerPictureInPictureController: NSObject,
                 guard let self, self.handoffGeneration == generation,
                       self.isBackground, self.isStarting, !self.isActive else { return }
                 self.isStarting = false
+                self.updateVpnPlaybackLease()
                 self.owner?.pausePlayback()
             }
         }
+        updateVpnPlaybackLease()
         return keepsPlaybackAlive
     }
 
@@ -257,6 +269,7 @@ final class PlayerPictureInPictureController: NSObject,
         // A closed PiP session returns through the original background video lifecycle,
         // while preserving the user's paused playback state.
         if closedInBackground { owner?.restoreBackgroundVideo() }
+        updateVpnPlaybackLease()
         return preservePlaybackState
     }
 
@@ -278,6 +291,7 @@ final class PlayerPictureInPictureController: NSObject,
         } else if !isStarting {
             // AVKit may already have finished a user-initiated enlargement.
             isActive = false
+            updateVpnPlaybackLease()
             shouldReturnToInline = false
             metalLayer?.nuvioPiPConsumesVideo = false
         }
@@ -285,6 +299,9 @@ final class PlayerPictureInPictureController: NSObject,
     }
 
     func invalidate() {
+        isStarting = false
+        isActive = false
+        updateVpnPlaybackLease()
         cancelInlinePresentationWait()
         owner?.setPictureInPicturePlaceholderVisible(false)
         handoffGeneration &+= 1
@@ -312,6 +329,7 @@ final class PlayerPictureInPictureController: NSObject,
         awaitingAutomaticStart = false
         cancelInlinePresentationWait()
         isStarting = true
+        updateVpnPlaybackLease()
         metalLayer?.nuvioPiPConsumesVideo = true
         updatePlaybackState()
     }
@@ -320,6 +338,7 @@ final class PlayerPictureInPictureController: NSObject,
         handoffGeneration &+= 1
         isStarting = false
         isActive = true
+        updateVpnPlaybackLease()
         hasPresentedPictureInPicture = true
         // Do not include inline artwork in the transition into PiP.
         owner?.setPictureInPicturePlaceholderVisible(true)
@@ -335,6 +354,7 @@ final class PlayerPictureInPictureController: NSObject,
         handoffGeneration &+= 1
         isStarting = false
         isActive = false
+        updateVpnPlaybackLease()
         stopRequested = false
         shouldReturnToInline = false
         metalLayer?.nuvioPiPConsumesVideo = isBackground
@@ -358,6 +378,7 @@ final class PlayerPictureInPictureController: NSObject,
         handoffGeneration &+= 1
         isStarting = false
         isActive = false
+        updateVpnPlaybackLease()
         stopRequested = false
         shouldReturnToInline = false
         metalLayer?.nuvioPiPConsumesVideo = isBackground
