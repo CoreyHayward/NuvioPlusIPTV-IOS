@@ -131,7 +131,8 @@ private fun buildAddonHttpClient(cache: Cache? = null): OkHttpClient =
         }
         .addInterceptor(NetworkErrorInterceptor())
         .addInterceptor(SentryNetworkBreadcrumbInterceptor())
-        .proxy(Proxy.NO_PROXY)
+        // Direct, as before, but not past the Full app VPN's startup gate.
+        .proxySelector(com.nuvio.vpn.android.VpnStartupGate.withoutDeviceProxy())
         .apply {
             if (cache != null) {
                 cache(cache)

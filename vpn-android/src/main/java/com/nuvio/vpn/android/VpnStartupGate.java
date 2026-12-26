@@ -60,6 +60,25 @@ public final class VpnStartupGate extends ProxySelector {
         return current != null ? current : DIRECT;
     }
 
+    /**
+     * For a client that wants no device proxy. Naming {@code Proxy.NO_PROXY} on it would also pass
+     * the gate by, so it asks here: always direct, but held in Full app mode like everything else.
+     */
+    public static ProxySelector withoutDeviceProxy() {
+        return new ProxySelector() {
+            @Override public List<Proxy> select(URI uri) {
+                ProxySelector current = ProxySelector.getDefault();
+                if (current instanceof VpnStartupGate) {
+                    VpnStartupGate gate = (VpnStartupGate) current;
+                    if (gate.needsTunnel(uri) && !gate.waitForTunnel(uri)) return BLOCKED;
+                }
+                return DIRECT.select(uri);
+            }
+
+            @Override public void connectFailed(URI uri, SocketAddress address, IOException failure) {}
+        };
+    }
+
     private static final ProxySelector DIRECT = new ProxySelector() {
         @Override public List<Proxy> select(URI uri) { return Collections.singletonList(Proxy.NO_PROXY); }
         @Override public void connectFailed(URI uri, SocketAddress address, IOException failure) {}

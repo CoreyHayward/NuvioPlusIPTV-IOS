@@ -2,6 +2,7 @@ package com.nuvio.vpn.android
 
 import android.content.pm.ProviderInfo
 import com.nuvio.vpn.core.ProtectionMode
+import com.nuvio.app.features.addons.AddonHttpClientProvider
 import com.nuvio.app.features.livetv.sports.OutsideVpn
 import okhttp3.OkHttpClient
 import org.junit.After
@@ -68,6 +69,20 @@ class VpnFullAppStartupLeakTest {
 
         assertEquals(Proxy.NO_PROXY, routeFor(client.proxySelector, "https://scores.example/today"))
         assertEquals(blocked, routeFor(OkHttpClient().proxySelector, "https://addon.example/x"))
+    }
+
+    @Test
+    fun addOnListsAreHeldToo() {
+        useVpnModeForTest(ProtectionMode.APP_WIDE)
+        // The add-on client wants no device proxy; named outright, that skipped the gate at app start.
+        val client = AddonHttpClientProvider.get()
+
+        assertEquals(null, client.proxy)
+        assertEquals(blocked, routeFor(client.proxySelector, "https://addon.example/manifest.json"))
+        assertEquals(Proxy.NO_PROXY, routeFor(client.proxySelector, "http://127.0.0.1:7000/manifest.json"))
+
+        useVpnModeForTest(ProtectionMode.OFF)
+        assertEquals(Proxy.NO_PROXY, routeFor(client.proxySelector, "https://addon.example/manifest.json"))
     }
 
     @Test
