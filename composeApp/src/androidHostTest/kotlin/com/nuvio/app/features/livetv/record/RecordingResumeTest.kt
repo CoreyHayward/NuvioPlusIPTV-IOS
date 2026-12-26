@@ -62,6 +62,15 @@ class RecordingResumeTest {
         root.deleteRecursively()
     }
 
+    @Test fun aStopTimeChangedWhileRecordingIsTheOneCarriedOn() {
+        RecordingResumeNotes.started(recording("longer", now + 600_000), ChannelSnapshot.of(channel))
+        RecordingResumeNotes.changed(recording("longer", now + 900_000))
+        RecordingResumeNotes.changed(recording("never-started", now + 900_000))
+        restart()
+
+        assertEquals(listOf(now + 900_000), RecordingResumeNotes.takeInterrupted().map { it.recording.stopAtMs })
+    }
+
     @Test fun aCutOffRecordingWithTimeLeftIsStartedAgainOnce() = runBlocking {
         val snapshot = ChannelSnapshot.of(channel)
         RecordingResumeNotes.started(recording("left", now + 600_000), snapshot)

@@ -45,6 +45,14 @@ internal object RecordingResumeNotes {
         }
     }
 
+    /** A running recording's details changed (its stop time): carry on with the new ones. */
+    fun changed(recording: LiveTvRecording): Unit = kotlinx.atomicfu.locks.synchronized(lock) {
+        runCatching {
+            val notes = read()
+            notes[recording.id]?.let { write(notes + (recording.id to JsonObject(it + ("recording" to recording.toJson())))) }
+        }
+    }
+
     /** Keeps the schedule a running catch-up save came from. */
     fun noteSchedule(id: String, schedule: RecordingSchedule): Unit = kotlinx.atomicfu.locks.synchronized(lock) {
         runCatching {

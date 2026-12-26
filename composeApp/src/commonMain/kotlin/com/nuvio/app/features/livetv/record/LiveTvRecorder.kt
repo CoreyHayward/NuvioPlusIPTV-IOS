@@ -657,6 +657,7 @@ internal object LiveTvRecorder {
         val rec = _recordings.value.firstOrNull { it.id == id } ?: return
         val r = rec.copy(stopAtMs = stopAtMs)
         save(r); update(r)
+        RecordingResumeNotes.changed(r)
     }
 
     // ------------------------------------------------------------------ recording
