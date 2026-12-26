@@ -83,7 +83,7 @@
     <string name="collections_copy_json">Copiar JSON</string>
     <string name="collections_copy_json_error">Os dados da coleção são demasiado grandes para a área de transferência neste dispositivo.</string>
     <string name="collections_count_summary">%1$d coleção(ões), %2$d pasta(s)</string>
-    <string name="collections_delete_message">Eliminar \"%1$s\"? Esta ação não pode ser anulada.</string>
+    <string name="collections_delete_message">Eliminar "%1$s"? Esta ação não pode ser anulada.</string>
     <string name="collections_delete_title">Eliminar coleção</string>
     <string name="collections_editor_add_catalog">Adicionar catálogo</string>
     <string name="collections_editor_add_folder">Adicionar pasta</string>
@@ -128,7 +128,7 @@
     <string name="collections_editor_shape_square">Quadrado</string>
     <string name="collections_editor_shape_wide">Horizontal</string>
     <string name="collections_editor_show_all_tab_desc">Combinar todos os catálogos num único separador</string>
-    <string name="collections_editor_show_all_tab">Mostrar separador \"Todos\"</string>
+    <string name="collections_editor_show_all_tab">Mostrar separador "Todos"</string>
     <string name="collections_editor_show_gif_when_configured_desc">Reproduzir o GIF configurado em vez da capa estática quando disponível.</string>
     <string name="collections_editor_show_gif_when_configured">Mostrar GIF quando configurado</string>
     <string name="collections_editor_source_count">%1$d fonte(s) · %2$s</string>
@@ -1303,7 +1303,7 @@
     <string name="settings_playback_remember_audio_delay_description">Restaurar o atraso de áudio definido no leitor sempre que a mesma saída for reproduzida novamente, como o altifalante do telemóvel, auscultadores com fios ou cada dispositivo Bluetooth</string>
     <string name="settings_playback_downmix_section">Mistura descendente (Downmix)</string>
     <string name="settings_playback_downmix">Ativar mistura descendente</string>
-    <string name="settings_playback_downmix_description">Converte áudio multicanal (surround) para o número de canais abaixo utilizando o descodificador FFmpeg da aplicação. Requer a prioridade de descodificador de vídeo \"Preferir descodificadores da aplicação (FFmpeg)\". A saída Bluetooth recebe sempre uma mistura descendente 2.0.</string>
+    <string name="settings_playback_downmix_description">Converte áudio multicanal (surround) para o número de canais abaixo utilizando o descodificador FFmpeg da aplicação. Requer a prioridade de descodificador de vídeo "Preferir descodificadores da aplicação (FFmpeg)". A saída Bluetooth recebe sempre uma mistura descendente 2.0.</string>
     <string name="settings_playback_downmix_channels">Número de canais</string>
     <string name="settings_playback_downmix_maintain_volume">Manter áudio original na mistura descendente</string>
     <string name="settings_playback_downmix_maintain_volume_description">Quando desativado, a normalização da mistura descendente pode diminuir o volume geral.</string>
@@ -1439,9 +1439,9 @@
     <string name="trakt_watch_progress_source_nuvio">Nuvio Sync</string>
     <string name="trakt_watch_progress_trakt_selected">Fonte de progresso de visualização definida para Trakt</string>
     <string name="trakt_watch_progress_nuvio_selected">Fonte de progresso de visualização definida para Nuvio Sync</string>
-    <string name="trakt_more_like_this_source_title">Fonte de \"Mais semelhante a isto\"</string>
+    <string name="trakt_more_like_this_source_title">Fonte de "Mais semelhante a isto"</string>
     <string name="trakt_more_like_this_source_subtitle">Escolher de onde vêm as recomendações nas páginas de detalhes</string>
-    <string name="trakt_more_like_this_source_dialog_title">Fonte de \"Mais semelhante a isto\"</string>
+    <string name="trakt_more_like_this_source_dialog_title">Fonte de "Mais semelhante a isto"</string>
     <string name="trakt_more_like_this_source_dialog_subtitle">Seleciona a fonte para as recomendações mostradas nas páginas de detalhes.</string>
     <string name="trakt_more_like_this_source_trakt">Trakt</string>
     <string name="trakt_more_like_this_source_tmdb">TMDB</string>
@@ -1687,7 +1687,7 @@
     <string name="profile_custom_avatar_url">URL de avatar personalizado</string>
     <string name="profile_custom_avatar_url_description">Cola uma hiperligação de imagem ou deixa em branco para usar o catálogo de avatares incorporado.</string>
     <string name="profile_custom_avatar_url_placeholder">https://example.com/avatar.png</string>
-    <string name="profile_delete_confirm_message">Todos os dados de \"%1$s\" serão permanentemente eliminados.</string>
+    <string name="profile_delete_confirm_message">Todos os dados de "%1$s" serão permanentemente eliminados.</string>
     <string name="profile_delete_title">Eliminar perfil</string>
     <string name="profile_edit_add_title">Adicionar perfil</string>
     <string name="profile_edit_edit_title">Editar perfil</string>
@@ -1712,7 +1712,7 @@
     <string name="profile_use_primary_addons">Utilizar extensões principais</string>
     <string name="profile_use_primary_addons_description">Partilhar a configuração de extensões do perfil principal em vez de gerir uma lista separada.</string>
     <string name="profile_who_is_watching">Quem está a ver?</string>
-    <string name="profile_already_active">Já estás em \"%1$s\"</string>
+    <string name="profile_already_active">Já estás em "%1$s"</string>
     <string name="provider_downloaded">Transferido</string>
     <string name="resume_prompt_action">Retomar</string>
     <string name="streams_active_scrapers">Scrapers ativos</string>
@@ -1772,7 +1772,7 @@
     <string name="tracking_lists_update_failed">Falha ao atualizar as listas de rastreio</string>
     <string name="tracking_list_status_rewritten">%1$s colocou este título em %2$s em vez de %3$s</string>
     <string name="tracking_remove_confirmation_title">Remover de %1$s?</string>
-    <string name="tracking_remove_confirmation_message">Remover \"%1$s\" de %2$s também irá limpar o respetivo %3$s aí. Esta ação não pode ser anulada.</string>
+    <string name="tracking_remove_confirmation_message">Remover "%1$s" de %2$s também irá limpar o respetivo %3$s aí. Esta ação não pode ser anulada.</string>
     <string name="tracking_removal_impact_history">histórico de visualizações</string>
     <string name="tracking_removal_impact_rating">classificação</string>
     <string name="tracking_removal_impact_history_and_rating">histórico de visualizações e classificação</string>
@@ -1914,13 +1914,13 @@
     <string name="action_resume_episode">Retomar %1$s</string>
     <string name="collections_import_error_empty_json">O JSON está vazio.</string>
     <string name="collections_import_error_collection_blank_id">A coleção %1$d tem um ID em branco.</string>
-    <string name="collections_import_error_collection_duplicate_id">O ID de coleção \"%1$s\" é utilizado mais do que uma vez.</string>
-    <string name="collections_import_error_collection_blank_title">A coleção \"%1$s\" tem um título em branco.</string>
-    <string name="collections_import_error_folder_blank_id">A pasta %1$d em \"%2$s\" tem um ID em branco.</string>
-    <string name="collections_import_error_folder_duplicate_id">O ID de pasta \"%1$s\" é utilizado mais do que uma vez em \"%2$s\".</string>
-    <string name="collections_import_error_folder_blank_title">A pasta \"%1$s\" em \"%2$s\" tem um título em branco.</string>
-    <string name="collections_import_error_source_blank_fields">A fonte %1$d na pasta \"%2$s\" tem campos em branco.</string>
-    <string name="collections_import_error_trakt_list_id">A fonte %1$d na pasta \"%2$s\" não tem um ID de lista do Trakt.</string>
+    <string name="collections_import_error_collection_duplicate_id">O ID de coleção "%1$s" é utilizado mais do que uma vez.</string>
+    <string name="collections_import_error_collection_blank_title">A coleção "%1$s" tem um título em branco.</string>
+    <string name="collections_import_error_folder_blank_id">A pasta %1$d em "%2$s" tem um ID em branco.</string>
+    <string name="collections_import_error_folder_duplicate_id">O ID de pasta "%1$s" é utilizado mais do que uma vez em "%2$s".</string>
+    <string name="collections_import_error_folder_blank_title">A pasta "%1$s" em "%2$s" tem um título em branco.</string>
+    <string name="collections_import_error_source_blank_fields">A fonte %1$d na pasta "%2$s" tem campos em branco.</string>
+    <string name="collections_import_error_trakt_list_id">A fonte %1$d na pasta "%2$s" não tem um ID de lista do Trakt.</string>
     <string name="collections_import_error_invalid_json">JSON inválido: %1$s</string>
     <string name="collections_folder_addon_not_found">Extensão não encontrada: %1$s</string>
     <string name="collections_folder_trakt_movie_list">Lista de filmes do Trakt</string>
@@ -2251,7 +2251,7 @@
     <string name="cloud_library_playback_disabled">A biblioteca na nuvem está desativada.</string>
     <!-- IntroDB settings -->
     <string name="settings_playback_introdb_invalid_api_key">Chave de API inválida ou falha na ligação</string>
-    <string name="addons_manifest_missing_field">Falta \"%1$s\" no manifesto</string>
+    <string name="addons_manifest_missing_field">Falta "%1$s" no manifesto</string>
     <string name="collections_editor_tmdb_collection_title_format">Coleção TMDB %1$s</string>
     <string name="collections_editor_tmdb_director_title_format">Realizador TMDB %1$s</string>
     <string name="collections_editor_tmdb_discover_title">Descoberta TMDB</string>
@@ -2484,7 +2484,7 @@
     <string name="random_episode_unwatched">Episódios por ver</string>
     <string name="random_episode_include_watched">Todos os episódios</string>
     <string name="random_episode_empty_subtitle">Nenhuns episódios disponíveis para reprodução aleatória.</string>
-    <string name="random_episode_caught_up">Já viste todos os episódios. Escolhe \"Todos os episódios\" para veres novamente.</string>
+    <string name="random_episode_caught_up">Já viste todos os episódios. Escolhe "Todos os episódios" para veres novamente.</string>
     <string name="random_episode_loading">A carregar episódios…</string>
     <string name="shuffle_starting">A iniciar reprodução aleatória…</string>
     <string name="shuffle_choose_episodes">Escolher quais os episódios a misturar.</string>
@@ -2682,11 +2682,11 @@
     <string name="livetv_search_options">Opções de busca</string>
     <string name="livetv_search_options_description">Escolha as fontes de busca do guia e a ordem dos resultados. Se todas estiverem desligadas, a busca usa as disponíveis.</string>
     <string name="livetv_search_result_order">Ordem dos resultados na busca</string>
-    <string name="livetv_vod_options">Opções de On Demand</string>
+    <string name="livetv_vod_options">Opções de A pedido</string>
     <string name="livetv_vod_play_direct">Reproduzir direto do meu provedor</string>
     <string name="livetv_vod_play_direct_description">Desligado: escolha entre as fontes disponíveis ao tocar em Reproduzir.</string>
     <string name="livetv_vod_search_catalog">Add-ons instalados e servidores de mídia</string>
-    <string name="livetv_vod_search_disabled">Escolha onde buscar nas opções de On Demand.</string>
+    <string name="livetv_vod_search_disabled">Escolha onde buscar nas opções de A pedido.</string>
     <string name="livetv_vod_search_live">Canais de TV ao vivo e guia</string>
     <string name="livetv_vod_search_providers">Filmes e séries do meu provedor</string>
     <string name="livetv_vod_search_sources">Escolher onde buscar</string>
@@ -2790,8 +2790,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Aguardando o guia</string>
     <string name="livetv_calendar_phone_plans_write_failed">Não foi possível salvar a tarefa; plano mantido</string>
     <string name="livetv_playlist_rename_error">Não foi possível renomear esta playlist. Tente de novo.</string>
-    <string name="streams_notice_addons_retrying">Os add-ons não responderam, por isso só é mostrado On Demand. A tentar novamente…</string>
-    <string name="streams_notice_addons_failed">Os add-ons não responderam, por isso só é mostrado On Demand. Prima Atualizar para tentar novamente.</string>
+    <string name="streams_notice_addons_retrying">Os add-ons não responderam, por isso só é mostrado A pedido. A tentar novamente…</string>
+    <string name="streams_notice_addons_failed">Os add-ons não responderam, por isso só é mostrado A pedido. Prima Atualizar para tentar novamente.</string>
     <string name="livetv_xtream_backup_hosts">Servidores de reserva (opcional, separados por vírgulas)</string>
     <string name="livetv_xtream_backup_hosts_error">Introduza até cinco endereços de servidor HTTP ou HTTPS sem credenciais nem parâmetros de consulta.</string>
     <string name="livetv_xtream_lineup_title">Lista de canais</string>
@@ -2800,4 +2800,10 @@
     <string name="livetv_xtream_lineup_url">URL da playlist M3U (opcional)</string>
     <string name="livetv_xtream_lineup_description">Usa os nomes, grupos e ordem dos canais da M3U enquanto a reprodução passa por este início de sessão Xtream. Entradas sem correspondência são ignoradas. Deixe em branco para usar a lista Xtream. Adicione o link XMLTV separadamente em Guias.</string>
     <string name="livetv_xtream_lineup_invalid_url">Introduza um URL de playlist HTTP ou HTTPS válido.</string>
+    <string name="livetv_sports_follow_league">Seguir %1$s</string>
+    <string name="livetv_sports_following_league">A seguir %1$s</string>
+    <string name="livetv_rec_min_left">Faltam %1$d min</string>
+    <string name="livetv_rec_watched">Visto</string>
+    <string name="livetv_rec_mark_watched">Marcar como visto</string>
+    <string name="livetv_rec_mark_unwatched">Marcar como não visto</string>
 </resources>

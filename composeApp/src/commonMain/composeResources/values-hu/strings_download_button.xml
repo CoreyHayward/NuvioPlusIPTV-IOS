@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Letöltés gomb megjelenítése</string>
+    <string name="dlp_show_button_desc">A film vagy sorozat oldalának ⋮ menüjében</string>
+    <string name="settings_playback_still_watching_needs">A használatához kapcsold be ezt: „%1$s”.</string>
+</resources>

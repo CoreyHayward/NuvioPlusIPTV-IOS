@@ -44,6 +44,7 @@
     <string name="livetv_ui_calendar">Календар</string>
     <string name="livetv_ui_cal_saved_show">%1$s (ця передача) - торкніться, щоб забути</string>
     <string name="livetv_ui_cal_saved_network">%1$s (ця мережа) - торкніться, щоб забути</string>
+    <string name="livetv_ui_cal_hidden_unhide">Торкніться, щоб показати знову</string>
     <string name="livetv_ui_off">Вимк</string>
     <string name="livetv_ui_channel_count">%1$d каналів</string>
     <string name="livetv_ui_expired">Термін дії закінчився</string>
@@ -55,15 +56,15 @@
     <string name="livetv_ui_movies">Фільми</string>
     <string name="livetv_ui_series">Серіал</string>
     <string name="livetv_ui_netfolder_failed">Мережева тека не працювала</string>
-    <string name="livetv_ui_sync_save_title">Зберегти ваші налаштування Live TV?</string>
+    <string name="livetv_ui_sync_save_title">Зберегти ваші налаштування «Пряме ТБ»?</string>
     <string name="livetv_ui_sync_not_now">Не зараз</string>
     <string name="livetv_ui_sync_save_mine">Зберегти мої налаштування</string>
-    <string name="livetv_ui_sync_have_saved">У вас є збережені налаштування Live TV</string>
+    <string name="livetv_ui_sync_have_saved">У вас є збережені налаштування «Пряме ТБ»</string>
     <string name="livetv_ui_sync_use_saved">Використати збережені налаштування</string>
     <string name="livetv_ui_sync_combine">Об’єднати обидва</string>
     <string name="livetv_ui_sync_title">Синхронізація налаштувань</string>
     <string name="livetv_ui_sync_official_only">Синхронізація налаштувань працює з офіційним входом Nuvio.</string>
-    <string name="livetv_ui_sync_sign_in">Увійдіть за допомогою свого облікового запису Nuvio, щоб ваші налаштування Live TV були однаковими на всіх ваших пристроях.</string>
+    <string name="livetv_ui_sync_sign_in">Увійдіть за допомогою свого облікового запису Nuvio, щоб ваші налаштування «Пряме ТБ» були однаковими на всіх ваших пристроях.</string>
     <string name="livetv_ui_sync_keeps">Зберігає ваші плейлисти й налаштування однаковими на кожному пристрої, на якому ви входите.</string>
     <string name="livetv_ui_sync_turn_on">Увімкнути</string>
     <string name="livetv_ui_sync_what">Що синхронізувати</string>
@@ -83,7 +84,7 @@
     <string name="livetv_ui_sync_earlier_msg">Це замінить налаштування на цьому пристрої та збережену копію на ту, що була збережена перед останньою зміною.</string>
     <string name="livetv_ui_cancel">Скасувати</string>
     <string name="livetv_ui_continue">Продовжити</string>
-    <string name="livetv_ui_sync_save_msg">Збережіть свої плейлисти, телегіди, обране та налаштування для інших своїх пристроїв. Ваші дані входу IPTV зашифровано. Ваші мобільні пристрої можуть мати власне компонування. У налаштуваннях Live TV (Синхронізація налаштувань) ви можете вибрати, що синхронізувати, вимкнути її або видалити збережену копію.</string>
+    <string name="livetv_ui_sync_save_msg">Збережіть свої плейлисти, телегіди, обране та налаштування для інших своїх пристроїв. Ваші дані входу IPTV зашифровано. Ваші мобільні пристрої можуть мати власне компонування. У налаштуваннях «Пряме ТБ» (Синхронізація налаштувань) ви можете вибрати, що синхронізувати, вимкнути її або видалити збережену копію.</string>
     <string name="livetv_ui_sync_choose_msg">Цей пристрій має інші налаштування. Об’єднання зберігає плейлисти й телегіди з обох. Використання збережених налаштувань замінює налаштування цього пристрою на збережені.</string>
     <string name="livetv_ui_sync_on">Увімк</string>
     <string name="livetv_ui_sync_last">остання синхронізація %1$s</string>
@@ -94,7 +95,7 @@
     <string name="livetv_ui_syncpart_favorites">Обране та групи</string>
     <string name="livetv_ui_syncpart_favorites_desc">Обрані канали, приховані канали та порядок груп.</string>
     <string name="livetv_ui_syncpart_home_rows">Рядки головного екрана</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Рядки Live TV, Спорт і On Demand, які ви додали на головний екран. Також спільно використовуються з вашими телевізорами.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Рядки «Пряме ТБ», Спорт і «На замовлення», які ви додали на головний екран. Також спільно використовуються з вашими телевізорами.</string>
     <string name="livetv_ui_syncpart_sports">Спорт</string>
     <string name="livetv_ui_syncpart_sports_desc">Команди й ліги, за якими ви стежите, та ваш список ліг.</string>
     <string name="livetv_ui_syncpart_calendar">Календар</string>
@@ -115,7 +116,7 @@
         <item quantity="many">%1$d каналів</item>
         <item quantity="other">%1$d каналу</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Мультиперегляд</string>
     <string name="livetv_ui_pick_favorites">Виберіть обране</string>
     <string name="livetv_ui_n_picked">Вибрано: %1$d</string>
     <string name="livetv_ui_select_all">Вибрати все</string>
@@ -153,13 +154,13 @@
     <string name="livetv_ui_playlist_all_hidden">Усі групи приховано</string>
     <string name="livetv_ui_playlist_profile_hidden">Приховано в цьому профілі</string>
     <string name="livetv_ui_tap_to_manage">Торкніться, щоб керувати</string>
-    <string name="livetv_ui_add_multiview">Додати до Multiview</string>
+    <string name="livetv_ui_add_multiview">Додати до «Мультиперегляд»</string>
     <string name="livetv_ui_backups">Резервні копії</string>
-    <string name="livetv_ui_also_showing">\"Також показують: %1$s\"</string>
+    <string name="livetv_ui_also_showing">Також показують: %1$s</string>
     <string name="livetv_ui_this_game">ця гра</string>
     <string name="livetv_ui_addon_stream">Потік аддона · %1$s</string>
     <string name="livetv_ui_same_channel_other">Той самий канал, інші потоки</string>
-    <string name="livetv_ui_mv_unavailable">Multiview недоступний на цьому пристрої.</string>
+    <string name="livetv_ui_mv_unavailable">Мультиперегляд недоступний на цьому пристрої.</string>
     <string name="livetv_ui_mv_some_missing">Деякі канали, які ви додали, недоступні в цьому профілі.</string>
     <string name="livetv_ui_mv_no_other_stream">Зараз немає іншого потоку для цієї гри.</string>
     <string name="livetv_ui_mv_broadcast_gone">Ця трансляція більше недоступна.</string>
@@ -217,12 +218,12 @@
     <string name="livetv_offset_hours">%1$s%2$d год</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d год %3$d хв</string>
     <string name="livetv_delete_source_title">%1$s «%2$s»?</string>
-    <string name="livetv_stream_format_auto">\"Авто\"</string>
+    <string name="livetv_stream_format_auto">Авто</string>
     <string name="livetv_playlist_default_name">Плейлист</string>
     <string name="livetv_ui_mv_audio_selected">Аудіо вибрано</string>
     <string name="livetv_ui_mv_change_pane">Змінити панель %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Очистити панель %1$d</string>
-    <string name="livetv_ui_mv_close_controls">Закрити керування Multiview</string>
+    <string name="livetv_ui_mv_close_controls">Закрити керування «Мультиперегляд»</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d год</item>
         <item quantity="few">%1$d год</item>

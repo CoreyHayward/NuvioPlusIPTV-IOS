@@ -7,7 +7,7 @@
     <string name="dlp_when">Kada</string>
     <string name="dlp_backup">Sigurnosna kopija</string>
     <string name="dlp_movies">Filmovi i serije</string>
-    <string name="dlp_movies_desc">Preuzimanja On Demand spremaju se ovdje; dodaci i debrid ostaju u aplikaciji</string>
+    <string name="dlp_movies_desc">Preuzimanja Na zahtjev spremaju se ovdje; dodaci i debrid ostaju u aplikaciji</string>
     <string name="dlp_videos">Videozapisi</string>
     <string name="dlp_music">Glazba</string>
     <string name="dlp_open_music">Otvori u Glazbi</string>

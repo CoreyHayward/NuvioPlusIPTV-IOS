@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Apasă lung pentru a selecta mai multe și a le muta împreună.</string>
+    <string name="livetv_manage_drag_several">Trage oricare dintre ele pentru a le muta pe toate.</string>
+</resources>

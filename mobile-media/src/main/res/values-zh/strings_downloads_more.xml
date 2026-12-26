@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">正在下载歌曲（剩余 %1$d 首）</string>
+    <string name="music_dl_waiting_wifi">正在等待 Wi-Fi（%1$d 首歌曲）</string>
+    <string name="music_dl_collection_loading">正在查找歌曲…</string>
+    <string name="music_dl_collection_failed">无法加载歌曲，请重试。</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="other">正在下载 %1$d 首歌曲</item>
+    </plurals>
+</resources>

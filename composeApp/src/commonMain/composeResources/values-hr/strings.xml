@@ -2673,8 +2673,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Čeka se vodič</string>
     <string name="livetv_calendar_phone_plans_write_failed">Zadatak nije moguće spremiti; plan zadržan</string>
     <string name="livetv_playlist_rename_error">Ovaj popis za reprodukciju nije moguće preimenovati. Pokušajte ponovno.</string>
-    <string name="streams_notice_addons_retrying">Dodaci nisu odgovorili, pa je prikazan samo On Demand. Ponovni pokušaj…</string>
-    <string name="streams_notice_addons_failed">Dodaci nisu odgovorili, pa je prikazan samo On Demand. Pritisnite Osvježi za ponovni pokušaj.</string>
+    <string name="streams_notice_addons_retrying">Dodaci nisu odgovorili, pa je prikazan samo Na zahtjev. Ponovni pokušaj…</string>
+    <string name="streams_notice_addons_failed">Dodaci nisu odgovorili, pa je prikazan samo Na zahtjev. Pritisnite Osvježi za ponovni pokušaj.</string>
     <string name="livetv_xtream_backup_hosts">Pričuvni poslužitelji (neobavezno, odvojeni zarezom)</string>
     <string name="livetv_xtream_backup_hosts_error">Unesite do pet HTTP ili HTTPS adresa poslužitelja bez prijave i parametara upita.</string>
     <string name="livetv_xtream_lineup_title">Raspored kanala</string>
@@ -2683,4 +2683,10 @@
     <string name="livetv_xtream_lineup_url">URL M3U popisa (neobavezno)</string>
     <string name="livetv_xtream_lineup_description">Koristi nazive kanala, grupe i redoslijed iz M3U dok se reprodukcija odvija preko ove Xtream prijave. Neusklađeni unosi se preskaču. Ostavite prazno za Xtream raspored. XMLTV poveznicu dodajte zasebno pod Vodiči.</string>
     <string name="livetv_xtream_lineup_invalid_url">Unesite valjani HTTP ili HTTPS URL popisa.</string>
+    <string name="livetv_sports_follow_league">Prati %1$s</string>
+    <string name="livetv_sports_following_league">Pratiš %1$s</string>
+    <string name="livetv_rec_min_left">%1$d min preostalo</string>
+    <string name="livetv_rec_watched">Pogledano</string>
+    <string name="livetv_rec_mark_watched">Označi kao pogledano</string>
+    <string name="livetv_rec_mark_unwatched">Označi kao nepogledano</string>
 </resources>

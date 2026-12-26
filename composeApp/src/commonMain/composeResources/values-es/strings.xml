@@ -2168,7 +2168,7 @@
     <string name="collections_editor_media_series_suffix">Serie</string>
     <string name="cloud_library_playback_disabled">La biblioteca en la nube está deshabilitada.</string>
     <string name="settings_playback_introdb_invalid_api_key">Clave API no válida o error de conexión</string>
-    <string name="addons_manifest_missing_field">Falta el manifiesto \\"%1$s\\"</string>
+    <string name="addons_manifest_missing_field">Falta el manifiesto "%1$s"</string>
     <string name="collections_editor_tmdb_collection_title_format">Colección TMDB %1$s</string>
     <string name="collections_editor_tmdb_director_title_format">Director de TMDB %1$s</string>
     <string name="collections_editor_tmdb_discover_title">TMDB Descubrir</string>
@@ -2744,8 +2744,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Esperando la guía</string>
     <string name="livetv_calendar_phone_plans_write_failed">No se pudo guardar la tarea; plan conservado</string>
     <string name="livetv_playlist_rename_error">No se pudo cambiar el nombre de esta lista. Inténtalo de nuevo.</string>
-    <string name="streams_notice_addons_retrying">Los complementos no han respondido, así que solo se muestra On Demand. Reintentando…</string>
-    <string name="streams_notice_addons_failed">Los complementos no han respondido, así que solo se muestra On Demand. Pulsa Actualizar para volver a intentarlo.</string>
+    <string name="streams_notice_addons_retrying">Los complementos no han respondido, así que solo se muestra A la carta. Reintentando…</string>
+    <string name="streams_notice_addons_failed">Los complementos no han respondido, así que solo se muestra A la carta. Pulsa Actualizar para volver a intentarlo.</string>
 
     <string name="livetv_xtream_lineup_title">Lista de canales</string>
     <string name="livetv_xtream_lineup_provider">Lista de canales · Xtream</string>
@@ -2755,4 +2755,10 @@
     <string name="livetv_xtream_lineup_invalid_url">Introduce una URL HTTP o HTTPS válida para la lista.</string>
     <string name="livetv_xtream_backup_hosts">Servidores de respaldo (opcional, separados por comas)</string>
     <string name="livetv_xtream_backup_hosts_error">Introduce hasta cinco direcciones de servidor HTTP o HTTPS sin credenciales ni parámetros de consulta.</string>
+    <string name="livetv_sports_follow_league">Seguir a %1$s</string>
+    <string name="livetv_sports_following_league">Sigues a %1$s</string>
+    <string name="livetv_rec_min_left">Quedan %1$d min</string>
+    <string name="livetv_rec_watched">Visto</string>
+    <string name="livetv_rec_mark_watched">Marcar como visto</string>
+    <string name="livetv_rec_mark_unwatched">Marcar como no visto</string>
 </resources>

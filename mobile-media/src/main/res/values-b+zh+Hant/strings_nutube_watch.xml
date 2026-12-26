@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">全螢幕</string>
+    <string name="watch_exit_full_screen">離開全螢幕</string>
+    <string name="watch_captions">字幕</string>
+    <string name="watch_chapters">章節</string>
+    <string name="watch_replay">重播</string>
+    <string name="watch_live">直播</string>
+    <string name="watch_close_video">關閉影片</string>
+    <string name="watch_comments_hint">輕觸以閱讀留言</string>
+    <string name="watch_tap_to_open">輕觸以開啟</string>
+    <string name="watch_retry">%1$s · 重試</string>
+    <string name="watch_chat_on">即時聊天已開啟</string>
+    <string name="watch_chat_off">即時聊天已關閉</string>
+</resources>

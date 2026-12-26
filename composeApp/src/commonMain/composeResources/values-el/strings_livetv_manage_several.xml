@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Πατήστε παρατεταμένα για να επιλέξετε πολλά και να τα μετακινήσετε μαζί.</string>
+    <string name="livetv_manage_drag_several">Σύρετε οποιοδήποτε από αυτά για να μετακινηθούν όλα.</string>
+</resources>

@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Sťahovanie skladieb (zostáva %1$d)</string>
+    <string name="music_dl_waiting_wifi">Čaká sa na Wi-Fi (%1$d skladieb)</string>
+    <string name="music_dl_collection_loading">Hľadanie skladieb…</string>
+    <string name="music_dl_collection_failed">Skladby sa nepodarilo načítať. Skúste to znova.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d skladba pridaná do poradia</item>
+        <item quantity="few">%1$d skladby pridané do poradia</item>
+        <item quantity="many">%1$d skladby pridanej do poradia</item>
+        <item quantity="other">%1$d skladieb pridaných do poradia</item>
+    </plurals>
+</resources>

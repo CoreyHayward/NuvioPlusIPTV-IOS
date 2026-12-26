@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">إظهار القنوات في Live TV مرة أخرى</string>
+    <string name="mobile_sports_restore">إظهار القنوات في البث المباشر مرة أخرى</string>
     <string name="mobile_sports_only">استخدام القنوات المباشرة في Sports Hub فقط</string>
     <string name="mobile_sports_label">Sports Hub فقط</string>
     <string name="mobile_compact_rows">دليل مضغوط</string>

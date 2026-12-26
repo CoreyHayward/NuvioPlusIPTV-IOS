@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Não foi possível salvar um backup da configuração deste telefone, por isso nada foi restaurado. Entre novamente para tentar outra vez.</string>
+    <string name="livetv_rec_locked_show">Algumas gravações estão bloqueadas. Toque para inserir o PIN.</string>
+    <string name="livetv_notices_off">As notificações estão desativadas, então este telefone não pode avisar você.</string>
+    <string name="livetv_rec_delete_one_title">Excluir “%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">Isso não pode ser desfeito.</string>
+    <string name="livetv_backups_country_unknown">País desconhecido</string>
+    <string name="livetv_player_sleep_timer">Timer de desligamento</string>
+    <string name="livetv_player_sleep_off">Desligado</string>
+    <string name="livetv_player_sleep_minutes">%1$d minutos</string>
+</resources>

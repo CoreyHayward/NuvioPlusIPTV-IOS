@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Houd ingedrukt om er meerdere te selecteren en samen te verplaatsen.</string>
+    <string name="livetv_manage_drag_several">Sleep een ervan om ze allemaal te verplaatsen.</string>
+</resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Znova zobraziť kanály v Live TV</string>
+    <string name="mobile_sports_restore">Znova zobraziť kanály v Živá TV</string>
     <string name="mobile_sports_only">Používať živé kanály len v Sports Hub</string>
     <string name="mobile_sports_label">Len Sports Hub</string>
     <string name="mobile_compact_rows">Kompaktný sprievodca</string>

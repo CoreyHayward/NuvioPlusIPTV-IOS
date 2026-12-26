@@ -22,9 +22,9 @@
     <string name="sharing_sync_devices">Sincronizza con altri dispositivi</string>
     <string name="sharing_sync_performance_note">Disattivato a meno che tu non lo attivi: può influire su velocità, memoria, spazio di archiviazione o su cosa questo dispositivo può riprodurre.</string>
     <string name="sharing_sync_note">Invia questa impostazione allo stesso profilo sugli altri tuoi dispositivi.</string>
-    <string name="sharing_sync_follows_part">Segue l\'interruttore %1$s finché non lo cambi qui.</string>
+    <string name="sharing_sync_follows_part">Segue l'interruttore %1$s finché non lo cambi qui.</string>
     <string name="sharing_search">Cerca impostazioni</string>
-    <string name="sharing_search_summary">Trova un\'impostazione per nome.</string>
+    <string name="sharing_search_summary">Trova un'impostazione per nome.</string>
     <string name="sharing_search_hint">Nome impostazione</string>
     <string name="sharing_search_confirm">Cerca</string>
     <string name="sharing_device_only">Solo questo dispositivo</string>
@@ -54,7 +54,7 @@
     <string name="sharing_msg_copied">Impostazioni copiate. Le altre impostazioni e la cronologia di visione sono state conservate.</string>
     <string name="sharing_err_source_gone">Il profilo da cui copi non è più qui. Sceglilo di nuovo.</string>
     <string name="sharing_err_review_again">Qualcosa è cambiato da quando hai controllato. Rivedi di nuovo la copia.</string>
-    <string name="sharing_err_changed_during_copy">L\'account o il profilo è cambiato durante la copia.</string>
+    <string name="sharing_err_changed_during_copy">L'account o il profilo è cambiato durante la copia.</string>
     <string name="sharing_err_busy">Le impostazioni sono in fase di ripristino o copia. Riprova.</string>
     <string name="sharing_err_try_again">Nel frattempo le tue scelte sono cambiate. Riprova.</string>
     <string name="sharing_err_not_saved_device">Le tue scelte non sono state salvate su questo dispositivo.</string>
@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV e canali</string>
     <string name="sharing_cat_guide">Guida e catch-up</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Home, menu e Calendario</string>
     <string name="sharing_cat_playback">Riproduzione</string>
     <string name="sharing_cat_appearance">Aspetto e accessibilità</string>
@@ -80,19 +80,19 @@
     <string name="sharing_cat_advanced">Aggiornamenti, privacy e avanzate</string>
     <string name="sharing_cat_short_profiles">Profili</string>
     <string name="sharing_cat_short_channels">Canali</string>
-    <string name="sharing_cat_short_guide">\"Guida\"</string>
+    <string name="sharing_cat_short_guide">Guida</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Home e menu</string>
     <string name="sharing_cat_short_playback">Riproduzione</string>
     <string name="sharing_cat_short_appearance">Aspetto</string>
-    <string name="sharing_cat_short_recordings">\"Registrazioni\"</string>
+    <string name="sharing_cat_short_recordings">Registrazioni</string>
     <string name="sharing_cat_short_services">Servizi</string>
     <string name="sharing_cat_short_network">VPN e rete</string>
     <string name="sharing_cat_short_remote">Pulsanti telecomando</string>
     <string name="sharing_cat_short_advanced">Avanzate</string>
     <string name="sharing_sec_advanced_options">Opzioni avanzate</string>
-    <string name="sharing_sec_app_icon">Icona dell\'app</string>
+    <string name="sharing_sec_app_icon">Icona dell'app</string>
     <string name="sharing_sec_audio_subtitles">Audio e sottotitoli</string>
     <string name="sharing_sec_buffering_device_performance">Buffering e prestazioni dispositivo</string>
     <string name="sharing_sec_cards_presentation">Card e presentazione</string>
@@ -123,7 +123,7 @@
     <string name="sharing_sec_updates_privacy">Aggiornamenti e privacy</string>
     <string name="sharing_sec_vpn">VPN</string>
     <string name="sharing_dev_authorize_this_connection_in_its_account_setting">Autorizza questa connessione nelle impostazioni del suo account.</string>
-    <string name="sharing_dev_choose_a_folder_or_app_on_this_device">Scegli una cartella o un\'app su questo dispositivo.</string>
+    <string name="sharing_dev_choose_a_folder_or_app_on_this_device">Scegli una cartella o un'app su questo dispositivo.</string>
     <string name="sharing_dev_manage_the_pin_in_parental_controls_its_existing">Gestisci il PIN in Controlli parentali. La sua sincronizzazione protetta esistente resta attiva.</string>
     <string name="sharing_f_live_developer_tools">Strumenti per sviluppatori</string>
     <string name="sharing_f_native_nuvio_updater_update_channel">Canale di aggiornamento</string>
@@ -164,7 +164,7 @@
     <string name="sharing_f_native_nuvio_theme_settings_liquid_glass_native_tab_bar_enabled">Barra schede Liquid Glass</string>
     <string name="sharing_f_native_nuvio_theme_settings_nav_bar_glow_enabled">Bagliore barra di navigazione</string>
     <string name="sharing_f_live_auto_backup_channel">Passa automaticamente a un canale di riserva</string>
-    <string name="sharing_f_live_auto_play_last">Riproduci ultimo canale all\'avvio</string>
+    <string name="sharing_f_live_auto_play_last">Riproduci ultimo canale all'avvio</string>
     <string name="sharing_f_live_backup_group_by">Riserve raggruppate per</string>
     <string name="sharing_f_live_backup_group_order">Ordine titoli riserve</string>
     <string name="sharing_f_live_backup_quality_order">Ordine qualità riserve</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Contrassegna canale in riproduzione</string>
     <string name="sharing_f_live_overlay_mode">Modalità overlay</string>
     <string name="sharing_f_live_panel_background">Sfondo pannello</string>
-    <string name="sharing_f_live_panel_row">\"Canali rapidi\"</string>
+    <string name="sharing_f_live_panel_row">Canali rapidi</string>
     <string name="sharing_f_live_phone_channel_logos">Loghi canali personalizzati</string>
     <string name="sharing_f_live_phone_channel_names">Canali rinominati</string>
     <string name="sharing_f_live_phone_channel_numbers">Numeri canali personalizzati</string>
@@ -222,7 +222,7 @@
     <string name="sharing_f_live_show_group_counts">Mostra conteggio canali</string>
     <string name="sharing_f_live_show_import_progress">Mostra avanzamento importazione</string>
     <string name="sharing_f_live_show_in_search">Mostra Live TV nella ricerca</string>
-    <string name="sharing_f_live_show_now_line">Mostra linea \"ora\"</string>
+    <string name="sharing_f_live_show_now_line">Mostra linea "ora"</string>
     <string name="sharing_f_live_show_playlist_in_info">Mostra nome playlist nelle info</string>
     <string name="sharing_f_live_show_posters">Mostra poster</string>
     <string name="sharing_f_live_show_preview">Mostra anteprima</string>
@@ -272,12 +272,12 @@
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_items">Cataloghi Home: ordine, nomi e visibilità</string>
     <string name="sharing_f_native_nuvio_trakt_settings_trakt_settings_payload_ratingsource">Fonte valutazioni</string>
     <string name="sharing_f_native_nuvio_home_catalog_settings_catalog_settings_payload_showcatalogtype">Mostra tipo dopo nomi cataloghi</string>
-    <string name="sharing_f_native_nuvio_continue_watching_preferences_continue_watching_preferences_payload_showresumepromptonlaunch">Proponi di riprendere all\'apertura dell\'app</string>
+    <string name="sharing_f_native_nuvio_continue_watching_preferences_continue_watching_preferences_payload_showresumepromptonlaunch">Proponi di riprendere all'apertura dell'app</string>
     <string name="sharing_f_native_nuvio_continue_watching_preferences_continue_watching_preferences_payload_show_unaired_next_up">Mostra episodi non trasmessi in Prossimo</string>
     <string name="sharing_f_native_nuvio_trakt_settings_trakt_settings_payload_simklanimeidpreference">Preferenza ID anime Simkl</string>
     <string name="sharing_f_native_nuvio_continue_watching_preferences_continue_watching_preferences_payload_sort_mode">Ordine Continua a guardare</string>
     <string name="sharing_f_native_nuvio_continue_watching_preferences_continue_watching_preferences_payload_style">Stile card Continua a guardare</string>
-    <string name="sharing_f_native_nuvio_continue_watching_preferences_continue_watching_preferences_payload_upnextfromfurthestepisode">Prossimo dall\'episodio più avanzato visto</string>
+    <string name="sharing_f_native_nuvio_continue_watching_preferences_continue_watching_preferences_payload_upnextfromfurthestepisode">Prossimo dall'episodio più avanzato visto</string>
     <string name="sharing_f_native_nuvio_continue_watching_preferences_continue_watching_preferences_payload_use_episode_thumbnails_in_cw">Immagini episodi in Continua a guardare</string>
     <string name="sharing_f_native_nuvio_trakt_settings_trakt_settings_payload_watchprogresssource">Fonte avanzamento visione</string>
     <string name="sharing_f_live_calendar_channel_picks">Scelte canali Calendario</string>
@@ -300,7 +300,7 @@
     <string name="sharing_f_live_home_row_limit">Lunghezza riga Live TV</string>
     <string name="sharing_f_live_home_row_opens_guide">Riga Live TV apre la guida</string>
     <string name="sharing_f_live_home_row_playlist_names">Nomi playlist su riga Live TV</string>
-    <string name="sharing_f_live_home_row_show_next">Mostra cosa c\'è dopo</string>
+    <string name="sharing_f_live_home_row_show_next">Mostra cosa c'è dopo</string>
     <string name="sharing_f_live_home_row_sort">Ordine riga Live TV</string>
     <string name="sharing_f_live_home_row_source">Fonte riga Live TV</string>
     <string name="sharing_f_live_home_row_title">Titolo riga Home</string>
@@ -498,10 +498,10 @@
         <item quantity="many">%1$d impostazioni</item>
         <item quantity="other">%1$d impostazioni</item>
     </plurals>
-    <string name="sharing_err_account_changed_review">L\'account è cambiato. Controlla di nuovo la copia.</string>
+    <string name="sharing_err_account_changed_review">L'account è cambiato. Controlla di nuovo la copia.</string>
     <string name="sharing_err_source_changed_review">Le impostazioni di origine sono cambiate. Controlla di nuovo la copia.</string>
     <string name="sharing_err_dest_changed_review">Le impostazioni di destinazione sono cambiate. Controlla di nuovo la copia.</string>
-    <string name="sharing_err_account_changed_during_copy">L\'account è cambiato durante la copia.</string>
+    <string name="sharing_err_account_changed_during_copy">L'account è cambiato durante la copia.</string>
     <string name="sharing_err_dest_profile_removed">Un profilo di destinazione è stato rimosso.</string>
     <string name="sharing_group_all">Tutte le impostazioni di questo gruppo</string>
     <string name="sharing_group_all_note">Cambia tutte le impostazioni di questo gruppo in una volta. Le impostazioni tenute su questo dispositivo non cambiano.</string>

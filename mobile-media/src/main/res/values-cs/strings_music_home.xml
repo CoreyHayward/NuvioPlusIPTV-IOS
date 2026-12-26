@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">NOVÉ</string>
+    <string name="mhome_new_releases">Nové vydání</string>
+    <string name="mhome_home_rows">Řádky na Domů</string>
+    <string name="nutube_cw_title">Pokračovat ve sledování</string>
+    <string name="nutube_cw_left">Zbývá %1$d min</string>
+    <string name="mhome_made_for_you">Vytvořeno pro vás</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">OPAKOVÁNÍ</string>
+    <string name="mhome_tag_for_you">PRO VÁS</string>
+    <string name="mhome_on_repeat_sub">Vaše nejhranější skladby poslední doby</string>
+    <string name="mhome_rediscover">Objevte znovu</string>
+    <string name="mhome_rediscover_sub">Kdysi oblíbené</string>
+    <string name="mhome_edit_title">Hudební domovská stránka</string>
+    <string name="mhome_edit_hint">Tažením změníte pořadí. Vypnutím řádek skryjete. Otevřete přes ⚙ › Řádky na domovské stránce nebo podržením názvu řádku.</string>
+    <string name="mhome_reset">Obnovit výchozí pořadí</string>
+    <string name="mhome_drag">Přetažením přesunete</string>
+    <string name="mhome_home_rows_sub">Vyberte a seřaďte řádky na hudební domovské stránce</string>
+    <string name="mhome_row_jump_sub">Velká karta nahoře</string>
+    <string name="mhome_row_quick_sub">Skladby vybrané podle poslechu</string>
+    <string name="mhome_row_made_sub">Denní mixy, Na opakování, Objevte znovu</string>
+    <string name="mhome_row_recents_sub">Nedávno přehrané skladby</string>
+    <string name="mhome_row_playlists_sub">Playlisty, které jste zde vytvořili</string>
+    <string name="mhome_row_because">Protože jste poslouchali…</string>
+    <string name="mhome_row_because_sub">Jeden řádek na oblíbeného interpreta</string>
+    <string name="mhome_row_releases_sub">Od interpretů, které posloucháte, a jim podobných</string>
+    <string name="mhome_row_videos_sub">Otevře přehrávač videa</string>
+    <string name="mhome_row_service">Řádky hudební služby</string>
+    <string name="mhome_row_service_sub">Nálady, žebříčky a zbytek obsahu</string>
+</resources>

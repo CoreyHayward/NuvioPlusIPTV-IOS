@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Pokaż przycisk Pobierz</string>
+    <string name="dlp_show_button_desc">W menu ⋮ na stronie filmu lub serialu</string>
+    <string name="settings_playback_still_watching_needs">Aby tego użyć, włącz „%1$s”.</string>
+</resources>

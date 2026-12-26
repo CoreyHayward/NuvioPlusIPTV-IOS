@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Celá obrazovka</string>
+    <string name="watch_captions">Titulky</string>
+    <string name="watch_chapters">Kapitoly</string>
+    <string name="watch_replay">Přehrát znovu</string>
+    <string name="watch_live">ŽIVĚ</string>
+    <string name="watch_exit_full_screen">Ukončit celou obrazovku</string>
+    <string name="watch_close_video">Zavřít video</string>
+    <string name="watch_comments_hint">Klepnutím zobrazíte komentáře</string>
+    <string name="watch_tap_to_open">Klepnutím otevřete</string>
+    <string name="watch_retry">%1$s · Zkusit znovu</string>
+    <string name="watch_chat_on">Živý chat zapnutý</string>
+    <string name="watch_chat_off">Živý chat vypnutý</string>
+</resources>

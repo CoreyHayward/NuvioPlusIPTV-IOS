@@ -7,7 +7,7 @@
     <string name="dlp_when">எப்போது</string>
     <string name="dlp_backup">காப்புப்பிரதி</string>
     <string name="dlp_movies">திரைப்படங்கள் &amp; டிவி</string>
-    <string name="dlp_movies_desc">On Demand பதிவிறக்கங்கள் இங்கே சேமிக்கப்படும்; ஆட்-ஆன்கள், debrid ஆப்பிலேயே இருக்கும்</string>
+    <string name="dlp_movies_desc">ஆன் டிமாண்ட் பதிவிறக்கங்கள் இங்கே சேமிக்கப்படும்; ஆட்-ஆன்கள், debrid ஆப்பிலேயே இருக்கும்</string>
     <string name="dlp_videos">வீடியோக்கள்</string>
     <string name="dlp_music">இசை</string>
     <string name="dlp_open_music">இசையில் திற</string>

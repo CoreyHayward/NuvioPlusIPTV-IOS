@@ -3,7 +3,7 @@
     <string name="iptv_rec_watch">Kijken</string>
     <string name="iptv_sports_channel_name">Zendernaam</string>
     <string name="iptv_sports_tab_results">Resultaten</string>
-    <string name="iptv_sports_live">\"LIVE\"</string>
+    <string name="iptv_sports_live">LIVE</string>
     <string name="iptv_sports_open">Open</string>
     <string name="iptv_sports_guide_showing_now">Nu te zien</string>
     <string name="iptv_sports_guide_something_else_now">Iets anders nu te zien</string>
@@ -13,7 +13,7 @@
     <string name="iptv_sports_guide_listing_ended">De vermelding is afgelopen</string>
     <string name="iptv_sports_guide_not_in_guide">Niet in de gids van dit kanaal</string>
     <string name="iptv_sports_network_no_guide_info">Geen gidsinfo</string>
-    <string name="iptv_sports_nuvio_sports_tip">\" Tip: %1$s (%2$s) heeft herhalingen van de meeste wedstrijden: voeg het toe in Add-ons.</string>
+    <string name="iptv_sports_nuvio_sports_tip">" Tip: %1$s (%2$s) heeft herhalingen van de meeste wedstrijden: voeg het toe in Add-ons.</string>
     <string name="iptv_sports_opening_video">Video wordt geopend…</string>
     <string name="iptv_sports_video_cant_play">Die video kan nu niet worden afgespeeld. Probeer een andere.</string>
     <string name="iptv_sports_looking_for_replays">Herhalingen en hoogtepunten zoeken…</string>
@@ -32,7 +32,7 @@
     <string name="iptv_sports_yes_every_game">Ja, elke %1$s-wedstrijd</string>
     <string name="iptv_sports_yes_every_league_event">Ja, elk %1$s-evenement</string>
     <string name="iptv_search_show_more">%1$d meer weergeven</string>
-    <string name="iptv_sports_region_all">Alle regio\'s</string>
+    <string name="iptv_sports_region_all">Alle regio's</string>
     <string name="iptv_sports_score_alerts_off">Scoremeldingen uit voor deze wedstrijd</string>
     <string name="iptv_sports_period_total">T</string>
     <string name="iptv_sports_score_alerts_on">📣 Scoremeldingen aan</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_tab_leaderboard">Klassement</string>
     <string name="iptv_sports_play_full_replay">Volledige herhaling afspelen</string>
     <string name="iptv_sports_no_games_known">Nog geen wedstrijden bekend.</string>
-    <string name="iptv_sports_add_playlist_hint">Voeg een afspeellijst toe in de Live TV-instellingen om wedstrijden te kijken.</string>
+    <string name="iptv_sports_add_playlist_hint">Voeg een afspeellijst toe in de Live-tv-instellingen om wedstrijden te kijken.</string>
     <string name="iptv_sports_pick_network_or_team">Kies een zender of een team, en hun wedstrijden gebruiken vanaf nu ook %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s wordt niet gebruikt voor deze wedstrijd</string>
     <string name="iptv_sports_region_hint">Toont de kanalen uit die regio eerst voor elke wedstrijd (handig voor commentaar in je eigen taal).</string>

@@ -89,11 +89,17 @@ class RecordingStartRacesTest {
     @Test fun aStopRightAfterAStartWaitsForTheServiceToShowItsNotification() {
         val app = RuntimeEnvironment.getApplication()
         LiveTvRecordingService.start(app)
+        LiveTvRecordingService.start(app)
         LiveTvRecordingService.stop(app)
         assertNull(shadowOf(app).nextStoppedService)
 
         val controller = Robolectric.buildService(LiveTvRecordingService::class.java).create().startCommand(0, 1)
         assertTrue(shadowOf(controller.get()).isStoppedBySelf)
+        // Stopped by its start id, so Android keeps it for any start asked for since.
+        assertEquals(1, shadowOf(controller.get()).stopSelfId)
+        // The second start was asked for before the stop, so it stops too.
+        controller.startCommand(0, 2)
+        assertEquals(2, shadowOf(controller.get()).stopSelfId)
         controller.destroy()
     }
 }

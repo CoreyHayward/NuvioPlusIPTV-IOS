@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.features.livetv.record.hevcSkipReasonResource
 import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.player.liveSubtitleValueLabel
 import nuvio.composeapp.generated.resources.livetv_account_banned
@@ -371,6 +372,8 @@ import nuvio.composeapp.generated.resources.livetv_import_confirm_action
 import nuvio.composeapp.generated.resources.livetv_import_unknown_device
 import nuvio.composeapp.generated.resources.livetv_import_unknown_date
 import nuvio.composeapp.generated.resources.livetv_import_done
+import nuvio.composeapp.generated.resources.livetv_import_guides
+import nuvio.composeapp.generated.resources.livetv_import_playlists
 import nuvio.composeapp.generated.resources.livetv_export_done
 import nuvio.composeapp.generated.resources.livetv_file_error_not_backup
 import nuvio.composeapp.generated.resources.livetv_file_error_newer
@@ -486,6 +489,8 @@ import nuvio.composeapp.generated.resources.livetv_vod_update_now
 import nuvio.composeapp.generated.resources.livetv_vod_update_now_description
 import nuvio.composeapp.generated.resources.livetv_section_guides
 import nuvio.composeapp.generated.resources.livetv_section_playlists
+import nuvio.composeapp.generated.resources.livetv_source_move_down
+import nuvio.composeapp.generated.resources.livetv_source_move_up
 import nuvio.composeapp.generated.resources.livetv_section_watching
 import nuvio.composeapp.generated.resources.livetv_backup_order_title
 import nuvio.composeapp.generated.resources.livetv_backup_order_row_subtitle
@@ -509,6 +514,7 @@ import nuvio.composeapp.generated.resources.livetv_reminder_lead
 import nuvio.composeapp.generated.resources.livetv_reminder_lead_description
 import nuvio.composeapp.generated.resources.livetv_reminder_lead_at_start
 import nuvio.composeapp.generated.resources.livetv_reminder_lead_minutes
+import nuvio.composeapp.generated.resources.livetv_reminder_lead_one_minute
 import com.nuvio.app.features.livetv.reminders.LiveTvReminders
 import androidx.compose.material.icons.filled.Notifications
 import nuvio.composeapp.generated.resources.livetv_parental_pin
@@ -583,6 +589,7 @@ import nuvio.composeapp.generated.resources.livetv_update_all
 import nuvio.composeapp.generated.resources.livetv_update_all_description
 import nuvio.composeapp.generated.resources.livetv_update_now
 import nuvio.composeapp.generated.resources.livetv_updated_at
+import org.jetbrains.compose.resources.getPluralString
 import org.jetbrains.compose.resources.getString
 import org.jetbrains.compose.resources.stringResource
 import androidx.compose.material.icons.filled.FileDownload
@@ -601,7 +608,7 @@ import nuvio.composeapp.generated.resources.livetv_ui_cal_saved_show
 import nuvio.composeapp.generated.resources.livetv_ui_cal_upcoming_row
 import nuvio.composeapp.generated.resources.livetv_ui_cal_upcoming_row_desc
 import nuvio.composeapp.generated.resources.livetv_ui_calendar
-import nuvio.composeapp.generated.resources.livetv_ui_channel_count
+import nuvio.composeapp.generated.resources.livetv_ui_channels_n
 import nuvio.composeapp.generated.resources.livetv_ui_connected
 import nuvio.composeapp.generated.resources.livetv_ui_connections
 import nuvio.composeapp.generated.resources.livetv_ui_days
@@ -756,6 +763,7 @@ private sealed interface LiveDialog {
     data object ParentalRemovePin : LiveDialog
     /** The PIN before playlist logins are shown or handed out; [then] runs once it's right. */
     data class LoginPin(val then: () -> Unit) : LiveDialog
+    data class PinThen(val then: () -> Unit) : LiveDialog
     data object NetworkFolder : LiveDialog
     data object NetworkFolderLocation : LiveDialog
     data object RecordStorage : LiveDialog
@@ -863,7 +871,11 @@ internal fun LiveTvSettingsBody(
             fileMessage = result.fold(
                 onSuccess = { summary ->
                     LiveTvDriveSync.backUpAfterImport()
-                    getString(Res.string.livetv_import_done, summary.playlistCount, summary.epgCount)
+                    getString(
+                        Res.string.livetv_import_done,
+                        getPluralString(Res.plurals.livetv_import_playlists, summary.playlistCount, summary.playlistCount),
+                        getPluralString(Res.plurals.livetv_import_guides, summary.epgCount, summary.epgCount),
+                    )
                 },
                 onFailure = { e -> backupFileErrorText(e, reading = true) },
             )
@@ -1593,7 +1605,11 @@ internal fun LiveTvSettingsBody(
                     checked = settings.lockAdultContent,
                     enabled = pinSet,
                     isTablet = isTablet,
-                    onCheckedChange = { on -> update { it.copy(lockAdultContent = on) }; ParentalControls.relock() },
+                    // Turning it off needs the PIN.
+                    onCheckedChange = { on ->
+                        val set = { update { it.copy(lockAdultContent = on) }; ParentalControls.relock() }
+                        if (on) set() else dialog = LiveDialog.PinThen(set)
+                    },
                 )
                 SettingsGroupDivider(isTablet = isTablet)
                 // Turning it on is free; turning it off needs the PIN (unless already entered).
@@ -1658,6 +1674,11 @@ internal fun LiveTvSettingsBody(
         }
 
         run {
+            val hidden by remember { CalendarRepository.ensureLoaded(); CalendarRepository.hidden }.collectAsStateWithLifecycle()
+            CalendarHiddenShows(hidden, isTablet, onUnhide = CalendarRepository::unhide)
+        }
+
+        run {
             val picks by CalendarRepository.channelPicks.collectAsStateWithLifecycle()
             val channelCount by LiveTvRepository.channels.collectAsStateWithLifecycle()
             val savedList = remember(picks, channelCount) { CalendarRepository.savedChannels() }
@@ -1715,7 +1736,8 @@ internal fun LiveTvSettingsBody(
             SettingsGroup(isTablet = isTablet) {
                 SettingsNavigationRow(
                     title = stringResource(Res.string.livetv_rec_optimization),
-                    description = conversionUnavailable ?: stringResource(Res.string.livetv_rec_optimization_description),
+                    // The platform answers with a reason code: show its text, as the recording's own page does.
+                    description = conversionUnavailable?.let { code -> hevcSkipReasonResource(code)?.let { stringResource(it) } ?: code } ?: stringResource(Res.string.livetv_rec_optimization_description),
                     isTablet = isTablet,
                     trailingContent = { ValueLabel(if (settings.recordingOptimization == "HEVC") "HEVC" else stringResource(Res.string.livetv_rec_optimization_off)) },
                     onClick = { dialog = LiveDialog.RecordOptimization },
@@ -2149,7 +2171,12 @@ internal fun LiveTvSettingsBody(
                             }
                     }
                 },
-            ) else emptyList()) + listOfNotNull(
+            ) else emptyList()) + playlistMoveSteps(playlists.map { it.id }, d.source.id).map { step ->
+                stringResource(
+                    if (step < 0) Res.string.livetv_source_move_up else Res.string.livetv_source_move_down,
+                    d.source.name,
+                ) to { LiveTvRepository.movePlaylist(d.source.id, step); close() }
+            } + listOfNotNull(
                 // Which Nuvio profiles see this playlist (only with two or more profiles). With one
                 // profile, a playlist still hidden on it (set when there were more, or from sync)
                 // gets a way to show it again.
@@ -2396,24 +2423,28 @@ internal fun LiveTvSettingsBody(
             selected = settings.recordingSpaceRule,
             onDismiss = close,
         ) { v -> update { it.copy(recordingSpaceRule = v) } }
-        LiveDialog.ConfirmRestore -> ConfirmDialog(
-            title = stringResource(Res.string.livetv_restore) + "?",
-            message = stringResource(Res.string.livetv_restore_message),
-            confirm = stringResource(Res.string.livetv_restore),
-            onDismiss = close,
-        ) { LiveTvDriveSync.restoreNow() }
-        is LiveDialog.ConfirmImportFile -> ConfirmDialog(
-            title = stringResource(Res.string.livetv_import_confirm_title),
-            message = stringResource(
-                Res.string.livetv_import_confirm_message,
-                d.info.device.ifBlank { stringResource(Res.string.livetv_import_unknown_device) },
-                if (d.info.savedAtMs > 0) formatLocalDateTime(d.info.savedAtMs) else stringResource(Res.string.livetv_import_unknown_date),
-                d.info.playlistCount,
-                d.info.epgCount,
-            ),
-            confirm = stringResource(Res.string.livetv_import_confirm_action),
-            onDismiss = close,
-        ) { importFile(d.text) }
+        LiveDialog.ConfirmRestore -> BehindPin(close) {
+            ConfirmDialog(
+                title = stringResource(Res.string.livetv_restore) + "?",
+                message = stringResource(Res.string.livetv_restore_message),
+                confirm = stringResource(Res.string.livetv_restore),
+                onDismiss = close,
+            ) { LiveTvDriveSync.restoreNow() }
+        }
+        is LiveDialog.ConfirmImportFile -> BehindPin(close) {
+            ConfirmDialog(
+                title = stringResource(Res.string.livetv_import_confirm_title),
+                message = stringResource(
+                    Res.string.livetv_import_confirm_message,
+                    d.info.device.ifBlank { stringResource(Res.string.livetv_import_unknown_device) },
+                    if (d.info.savedAtMs > 0) formatLocalDateTime(d.info.savedAtMs) else stringResource(Res.string.livetv_import_unknown_date),
+                    d.info.playlistCount,
+                    d.info.epgCount,
+                ),
+                confirm = stringResource(Res.string.livetv_import_confirm_action),
+                onDismiss = close,
+            ) { importFile(d.text) }
+        }
         LiveDialog.AutoBackups -> ActionsDialog(
             title = stringResource(Res.string.livetv_auto_backups),
             subtitle = stringResource(Res.string.livetv_auto_backups_subtitle),
@@ -2456,6 +2487,12 @@ internal fun LiveTvSettingsBody(
             onDismiss = { if (dialog is LiveDialog.ParentalAskPin) dialog = null },
             confirmLabel = stringResource(Res.string.action_save),
             onPin = { pin -> ParentalControls.checkPin(pin, settings).also { ok -> if (ok) dialog = d.then } },
+        )
+        is LiveDialog.PinThen -> ParentalPinDialog(
+            title = stringResource(Res.string.livetv_parental_current_pin),
+            // Also called after a right PIN.
+            onDismiss = { if (dialog is LiveDialog.PinThen) dialog = null },
+            onPin = { pin -> ParentalControls.checkPin(pin, settings).also { ok -> if (ok) { dialog = null; d.then() } } },
         )
         is LiveDialog.LoginPin -> ParentalPinDialog(
             title = stringResource(Res.string.livetv_parental_logins_pin),
@@ -2604,7 +2641,7 @@ private fun scoreDelayLabel(seconds: Int): String = when {
 }
 
 @Composable
-private fun leadLabel(m: Int): String = if (m == 0) stringResource(Res.string.livetv_reminder_lead_at_start) else stringResource(Res.string.livetv_reminder_lead_minutes, m)
+private fun leadLabel(m: Int): String = if (m == 0) stringResource(Res.string.livetv_reminder_lead_at_start) else if (m == 1) stringResource(Res.string.livetv_reminder_lead_one_minute) else stringResource(Res.string.livetv_reminder_lead_minutes, m)
 
 /** The format every Xtream playlist uses ("auto" without any), or null when they differ. */
 private fun sharedStreamFormat(playlists: List<PlaylistSource>): String? {
@@ -2631,7 +2668,7 @@ private fun playlistStatus(pl: PlaylistSource, account: PlaylistAccount?, hidden
         if (pl.lastError != null) parts += pl.lastError
         else if (pl.lastUpdatedMs > 0) parts += stringResource(Res.string.livetv_updated_at, formatLocalDateTime(pl.lastUpdatedMs))
         else parts += stringResource(Res.string.livetv_never_updated)
-        if (pl.channelCount > 0) parts += stringResource(Res.string.livetv_ui_channel_count, pl.channelCount)
+        if (pl.channelCount > 0) parts += pluralStringResource(Res.plurals.livetv_ui_channels_n, pl.channelCount, pl.channelCount)
     }
     account?.let { a ->
         a.daysLeftLabel()?.let {
@@ -3491,7 +3528,8 @@ private fun LockedGroupsDialog(onDismiss: () -> Unit) {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val movies by produceState(emptyList<VodCategory>()) { value = runCatching { OnDemandRepository.categories(VodKind.MOVIE) }.getOrDefault(emptyList()) }
     val series by produceState(emptyList<VodCategory>()) { value = runCatching { OnDemandRepository.categories(VodKind.SERIES) }.getOrDefault(emptyList()) }
-    val groups = remember(state) { state.sections.map { it.group }.filter { !it.special && it.id != ChannelGroup.ALL } }
+    val channels by LiveTvRepository.displayChannels.collectAsStateWithLifecycle()
+    val groups = remember(state, channels, user) { lockableGroups(state.sections.map { it.group }, channels, user) }
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.livetv_parental_locked_groups), message = stringResource(Res.string.livetv_parental_locked_groups_description)) {
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 420.dp), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             item { Text(stringResource(Res.string.livetv_parental_channel_groups), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted) }

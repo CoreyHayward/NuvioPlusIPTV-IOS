@@ -73,8 +73,9 @@ import org.jetbrains.compose.resources.stringResource
 internal fun LeaguesBar(settings: SportsSettings, follows: SportsFollows, onClick: () -> Unit) {
     val tokens = MaterialTheme.nuvio
     val repo = SportsRepository
-    val count = remember(settings, follows) { repo.activeLeagues(settings, follows).size }
-    val hidden = remember(settings, follows) { repo.hiddenLeagueCount(settings, follows) }
+    val extraVersion by SportsCatalog.extraVersion.collectAsStateWithLifecycle()
+    val count = remember(settings, follows, extraVersion) { repo.activeLeagues(settings, follows).size }
+    val hidden = remember(settings, follows, extraVersion) { repo.hiddenLeagueCount(settings, follows) }
     val summary = pluralStringResource(Res.plurals.livetv_sports_showing_leagues, count, count) +
         if (hidden > 0) " · " + stringResource(Res.string.livetv_sports_hidden_count, hidden) else ""
     Row(
@@ -108,8 +109,9 @@ internal fun LeaguesSheet(onDismiss: () -> Unit) {
     var filter by remember { mutableStateOf("") }
     val mine = remember(follows) { repo.followedLeagueIds(follows) }
     // Follows your own order too (press and hold a league to move it), so a moved league is seen in its new place.
-    val ordered = remember(settings.region, settings.leagueOrder) { SportsCatalog.ordered(settings) }
-    val onWhenOpened = remember { repo.activeLeagues(settings, follows).mapTo(HashSet()) { it.id } }
+    val extraVersion by SportsCatalog.extraVersion.collectAsStateWithLifecycle()
+    val ordered = remember(settings.region, settings.leagueOrder, extraVersion) { SportsCatalog.ordered(settings) }
+    val onWhenOpened = remember(extraVersion) { repo.activeLeagues(settings, follows).mapTo(HashSet()) { it.id } }
     val query = filter.trim()
     // Resolved in the composable body: the search runs inside remember, where stringResource can't be called.
     val sportLabels = Sport.entries.associateWith { stringResource(it.labelRes) }

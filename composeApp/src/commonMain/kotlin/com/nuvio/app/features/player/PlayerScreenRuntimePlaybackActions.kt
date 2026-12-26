@@ -616,6 +616,7 @@ internal suspend fun PlayerScreenRuntime.resolveParentalGuideImdbId(): String? {
 }
 
 internal fun PlayerScreenRuntime.emitAddonPlayerEvent(action: AddonPlayerAction) {
+    if (com.nuvio.app.features.downloads.SavedVideoPlayback.owns(activeVideoId)) return
     val durationMs = playbackSnapshot.durationMs
     if (isShortPlaceholderDuration(durationMs)) return
     val positionMs = playbackSnapshot.positionMs
@@ -753,6 +754,9 @@ internal fun PlayerScreenRuntime.persistPlaybackProgressTick() {
 
 /** Kept separate from Live TV's intentionally disabled account/provider watch progress. */
 private fun PlayerScreenRuntime.noteRecordingRetentionProgress(final: Boolean = false) {
+    com.nuvio.app.features.downloads.SavedVideoPlayback.note(
+        profileId, activeVideoId, playbackSnapshot.positionMs, playbackSnapshot.durationMs, playbackSnapshot.isEnded,
+    )
     if (activeVideoId?.startsWith("recording:") != true) return
     // Where you'd got to follows the recording to your other devices (account sync).
     com.nuvio.app.features.livetv.record.RecordingResume.note(

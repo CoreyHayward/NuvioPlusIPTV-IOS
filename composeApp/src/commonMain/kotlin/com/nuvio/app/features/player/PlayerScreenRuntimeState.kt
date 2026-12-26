@@ -126,7 +126,9 @@ internal class PlayerScreenRuntime(
     var activeSourceUrl by mutableStateOf(sourceUrl)
     val playingSavedPlaylistDocument by derivedStateOf {
         isSavedPlaylistDocument(activeSourceUrl, DownloadsRepository.uiState.value.items) ||
-            com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.owns(activeSourceUrl)
+            com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.owns(activeSourceUrl) ||
+            (activeSourceUrl.startsWith("content://", ignoreCase = true) &&
+                com.nuvio.app.features.downloads.SavedVideoPlayback.owns(args.videoId))
     }
     var activeSourceAudioUrl by mutableStateOf(sourceAudioUrl)
     var activeSourceHeaders by mutableStateOf(sanitizePlaybackHeaders(sourceHeaders))

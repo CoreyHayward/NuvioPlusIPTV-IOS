@@ -7,10 +7,10 @@
     <string name="livetv_show_on_this_profile">Εμφάνιση σε αυτό το προφίλ</string>
     <string name="livetv_show_on_profiles_all">Όλα</string>
     <string name="livetv_show_on_profiles_count">%1$d από %2$d</string>
-    <string name="livetv_show_on_profiles_description">Τα προφίλ που είναι απενεργοποιημένα εδώ δεν λαμβάνουν κανάλια, On Demand ή Sports από %1$s. Η ίδια η λίστα αναπαραγωγής παραμένει για όλους</string>
+    <string name="livetv_show_on_profiles_description">Τα προφίλ που είναι απενεργοποιημένα εδώ δεν λαμβάνουν κανάλια, Κατά παραγγελία ή Sports από %1$s. Η ίδια η λίστα αναπαραγωγής παραμένει για όλους</string>
     <string name="livetv_vod_hide_non_english">Απόκρυψη μη αγγλικών τίτλων</string>
     <string name="livetv_vod_hide_non_english_description">Παραλείπει ταινίες και σειρές που έχουν γίνει σε άλλη γλώσσα (ελέγχεται με το TMDB, καθώς και με τις ομάδες γλωσσών και τις ετικέτες του παρόχου σας). Οι κρυφοί τίτλοι δεν φορτώνονται ούτε αναζητούνται ποτέ.</string>
-    <string name="livetv_sports_open_multiview">Άνοιγμα Multiview</string>
+    <string name="livetv_sports_open_multiview">Άνοιγμα Πολλαπλή προβολή</string>
     <string name="livetv_sports_refresh">Ανανέωση</string>
     <string name="livetv_sports_networks">Δίκτυα</string>
     <string name="livetv_sports_your_teams">Οι ομάδες σας</string>
@@ -66,7 +66,7 @@
     </plurals>
     <string name="livetv_thumbs_title">Μικρογραφίες αναζήτησης</string>
     <string name="livetv_thumbs_desc">Εμφανίζει μια εικόνα προεπισκόπησης πάνω από τη γραμμή αναζήτησης καθώς τη σύρετε. Οι εικόνες δημιουργούνται σε αυτό το τηλέφωνο από το ίδιο το βίντεο</string>
-    <string name="livetv_thumbs_works">Λειτουργεί σε: ταινίες και σειρές (συμπεριλαμβανομένων των συνδέσμων HLS), εγγραφές, αθλητικές επαναλήψεις και στιγμιότυπα, και catch-up σε ροή (HLS).\\nΔεν λειτουργεί σε: ζωντανά κανάλια, torrent, συνδέσμους DASH, προστατευμένες ροές ή catch-up που παίζει απευθείας από τον πάροχο ως ένα αρχείο (θα χρειαζόταν δεύτερη σύνδεση στον λογαριασμό παρόχου σας).</string>
+    <string name="livetv_thumbs_works">Λειτουργεί σε: ταινίες και σειρές (συμπεριλαμβανομένων των συνδέσμων HLS), εγγραφές, αθλητικές επαναλήψεις και στιγμιότυπα, και catch-up σε ροή (HLS).\nΔεν λειτουργεί σε: ζωντανά κανάλια, torrent, συνδέσμους DASH, προστατευμένες ροές ή catch-up που παίζει απευθείας από τον πάροχο ως ένα αρχείο (θα χρειαζόταν δεύτερη σύνδεση στον λογαριασμό παρόχου σας).</string>
     <string name="livetv_thumbs_low_memory">Αυτή η συσκευή έχει περιορισμένη μνήμη. Οι μικρογραφίες μπορεί να προκαλέσουν κολλήματα. Αν συμβεί αυτό, σταματούν μόνες τους και η προεπισκόπηση το αναφέρει.</string>
     <string name="livetv_thumbs_include_4k_title">Συμπερίληψη 4K και HDR</string>
     <string name="livetv_thumbs_include_4k_desc">Δημιουργεί επίσης μικρογραφίες για βίντεο 4K και HDR. Ξεκινά ενεργό για συσκευές με άφθονη μνήμη και απενεργοποιημένο για χαμηλότερες, αλλά μπορείτε να το ενεργοποιήσετε οπουδήποτε και να το δοκιμάσετε. Οι μικρογραφίες 4K μπορεί να κολλούν ή να μη λειτουργούν σε χαμηλότερες συσκευές και χρησιμοποιούν περισσότερα δεδομένα. Οι εικόνες βίντεο HDR μπορεί να φαίνονται ξεθωριασμένες. Οι σύνδεσμοι ροής χρησιμοποιούν τη μικρότερη έκδοσή τους, οπότε αυτό σπάνια έχει σημασία για αυτούς</string>
@@ -97,7 +97,7 @@
     <string name="livetv_sports_batting">Το %1$s είναι στο χτύπημα</string>
     <string name="livetv_sports_coming_up">Έρχεται</string>
     <string name="livetv_sports_recording_set">Εγγραφή προγραμματισμένη</string>
-    <string name="livetv_sports_not_on_channels_narrow">Όχι στα\\nκανάλια σας</string>
+    <string name="livetv_sports_not_on_channels_narrow">Όχι στα\nκανάλια σας</string>
     <string name="livetv_repository_updating_playlist">Ενημέρωση λίστας «%1$s»…</string>
     <string name="livetv_repository_reading_channels">Ανάγνωση καναλιών…</string>
     <string name="livetv_repository_adding_from_one">Προσθήκη καναλιών από «%1$s»…</string>
@@ -255,21 +255,21 @@
     <string name="livetv_rec_commercial_check_stopped">Ο έλεγχος διαφημίσεων σταμάτησε· το αποθηκευμένο βίντεο διατηρήθηκε αμετάβλητο</string>
     <string name="livetv_status_sync_up_to_date">Ενημερωμένο.</string>
     <string name="livetv_status_sync_off">Απενεργοποιημένο. Το αποθηκευμένο αντίγραφό σας παραμένει αποθηκευμένο.</string>
-    <string name="livetv_status_sync_deleted">Διαγράφηκε η αποθηκευμένη ρύθμιση Live TV από το cloud. Αυτή η συσκευή κρατά τη δική της ρύθμιση.</string>
+    <string name="livetv_status_sync_deleted">Διαγράφηκε η αποθηκευμένη ρύθμιση Ζωντανή TV από το cloud. Αυτή η συσκευή κρατά τη δική της ρύθμιση.</string>
     <string name="livetv_status_sync_no_earlier_copy">Δεν υπάρχει ακόμα παλαιότερο αντίγραφο.</string>
     <string name="livetv_status_sync_restored_earlier_copy">Επαναφέρθηκε το παλαιότερο αντίγραφο.</string>
     <string name="livetv_status_sync_saved_unreachable">Δεν ήταν δυνατή η επικοινωνία με την αποθηκευμένη ρύθμισή σας. Δοκιμάστε ξανά.</string>
-    <string name="livetv_status_sync_using_saved">Χρήση της αποθηκευμένης ρύθμισης Live TV.</string>
+    <string name="livetv_status_sync_using_saved">Χρήση της αποθηκευμένης ρύθμισης Ζωντανή TV.</string>
     <string name="livetv_status_sync_combined">Συνδυάστηκε με την αποθηκευμένη ρύθμισή σας.</string>
-    <string name="livetv_status_sync_restored">Επαναφέρθηκε η ρύθμιση Live TV.</string>
-    <string name="livetv_status_sync_saved">Η ρύθμιση Live TV αποθηκεύτηκε.</string>
+    <string name="livetv_status_sync_restored">Επαναφέρθηκε η ρύθμιση Ζωντανή TV.</string>
+    <string name="livetv_status_sync_saved">Η ρύθμιση Ζωντανή TV αποθηκεύτηκε.</string>
     <string name="livetv_status_sync_incomplete">Δεν ήταν δυνατός ο ολοκληρωμένος συγχρονισμός. Θα γίνει νέα προσπάθεια.</string>
     <string name="livetv_status_sync_sign_in_again">Συνδεθείτε ξανά στο Nuvio για συγχρονισμό.</string>
     <string name="livetv_status_sync_conflict">Η αποθηκευμένη ρύθμισή σας άλλαξε σε άλλη συσκευή. Δοκιμάστε ξανά.</string>
-    <string name="livetv_status_sync_too_big">Η ρύθμιση Live TV είναι πολύ μεγάλη για αποθήκευση στο cloud.</string>
+    <string name="livetv_status_sync_too_big">Η ρύθμιση Ζωντανή TV είναι πολύ μεγάλη για αποθήκευση στο cloud.</string>
     <string name="livetv_status_sync_limit">Πάρα πολλές αποθηκεύσεις σήμερα. Ο συγχρονισμός συνεχίζεται αύριο.</string>
     <string name="livetv_status_sync_unreachable">Δεν ήταν δυνατή η επικοινωνία με τον συγχρονισμό. Θα γίνει νέα προσπάθεια.</string>
-    <string name="livetv_status_sync_local_settings">Δεν ήταν δυνατή η προετοιμασία των ρυθμίσεων Live TV αυτού του τηλεφώνου για συγχρονισμό. Δοκιμάστε ξανά.</string>
+    <string name="livetv_status_sync_local_settings">Δεν ήταν δυνατή η προετοιμασία των ρυθμίσεων Ζωντανή TV αυτού του τηλεφώνου για συγχρονισμό. Δοκιμάστε ξανά.</string>
     <string name="livetv_xtream_login_failed">Η σύνδεση απέτυχε: ελέγξτε το όνομα χρήστη και τον κωδικό πρόσβασης</string>
     <string name="livetv_xtream_account_status">Λογαριασμός %1$s</string>
     <string name="livetv_xtream_account_expired">Ο λογαριασμός έληξε στις %1$s</string>
@@ -280,9 +280,9 @@
     <string name="livetv_xtream_response_too_large">Η απάντηση υπερβαίνει το όριο μεγέθους</string>
     <string name="livetv_xtream_unnamed_channel">Κανάλι %1$s</string>
     <string name="livetv_od_other_category">Άλλα</string>
-    <string name="livetv_rec_channel_recordings">Εγγραφές Live TV</string>
+    <string name="livetv_rec_channel_recordings">Εγγραφές Ζωντανή TV</string>
     <string name="livetv_rec_channel_recordings_desc">Εγγραφές που ξεκινούν, ολοκληρώνονται ή αποτυγχάνουν</string>
-    <string name="livetv_rec_channel_reminders">Υπενθυμίσεις Live TV</string>
+    <string name="livetv_rec_channel_reminders">Υπενθυμίσεις Ζωντανή TV</string>
     <string name="livetv_rec_channel_reminders_desc">Εκπομπές και αγώνες για τους οποίους ζητήσατε υπενθύμιση, και σκορ για τις ομάδες που ακολουθείτε</string>
     <string name="livetv_rec_problem_playlist_too_large">Η λίστα HLS του παρόχου είναι πολύ μεγάλη</string>
     <string name="livetv_rec_problem_error_page">Ο πάροχος επέστρεψε σελίδα σφάλματος αντί για βίντεο</string>
@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">Ο κατάλογος εγγραφών δεν ανήκει σε αυτή τη συσκευή</string>
     <string name="livetv_rec_prepare_before_playback">Προετοιμάστε αυτή την εγγραφή πριν την αναπαραγωγή</string>
     <string name="livetv_manage_your_group">Η ομάδα σας</string>
+    <string name="livetv_delete_group_message">Αφαιρείται μόνο η ομάδα. Τα κανάλια, τα αγαπημένα και οι εγγραφές παραμένουν.</string>
     <string name="livetv_sports_playoff_line">Γραμμή πλέι οφ</string>
     <string name="livetv_sports_playoffs">Πλέι οφ</string>
     <string name="livetv_sports_play_in">Play-In</string>
@@ -322,7 +323,7 @@
     <string name="livetv_sports_live_scores_channel_desc">Το σκορ ενώ παίζει μια ομάδα που ακολουθείτε</string>
     <string name="livetv_sports_live_scores_waiting">Αναμονή για τον αγώνα</string>
     <string name="livetv_sports_live_scores_stop">Διακοπή</string>
-    <string name="livetv_rec_notification_title">Εγγραφή Live TV</string>
+    <string name="livetv_rec_notification_title">Εγγραφή Ζωντανή TV</string>
     <string name="livetv_rec_notification_fallback">Εγγραφή</string>
     <string name="livetv_sports_from_addon">Από %1$s</string>
     <string name="livetv_calendar_airing_failed">Δεν ήταν δυνατή η λήψη των σημερινών εκπομπών. Ελέγξτε τη σύνδεσή σας.</string>
@@ -359,9 +360,9 @@
     <string name="livetv_sports_starting_soon">Ξεκινά σύντομα</string>
     <string name="livetv_rec_storage_unavailable">Ο χώρος αποθήκευσης εγγραφών δεν είναι διαθέσιμος</string>
     <string name="livetv_rec_drive_unavailable">Η επιλεγμένη μονάδα εγγραφής δεν είναι διαθέσιμη</string>
-    <string name="livetv_mv_queue_full">Το Multiview έχει ήδη %1$d κανάλια σε αναμονή. Ανοίξτε το Multiview για να τα τοποθετήσετε.</string>
-    <string name="livetv_mv_already_added">Προστέθηκε ήδη στο Multiview (%1$d από %2$d).</string>
-    <string name="livetv_mv_added">Προστέθηκε στο Multiview (%1$d από %2$d). Ανοίξτε το Multiview από την κεφαλίδα Live TV.</string>
+    <string name="livetv_mv_queue_full">Το Πολλαπλή προβολή έχει ήδη %1$d κανάλια σε αναμονή. Ανοίξτε το Πολλαπλή προβολή για να τα τοποθετήσετε.</string>
+    <string name="livetv_mv_already_added">Προστέθηκε ήδη στο Πολλαπλή προβολή (%1$d από %2$d).</string>
+    <string name="livetv_mv_added">Προστέθηκε στο Πολλαπλή προβολή (%1$d από %2$d). Ανοίξτε το Πολλαπλή προβολή από την κεφαλίδα Ζωντανή TV.</string>
     <string name="livetv_rec_move_restore_selection_failed">Δεν ήταν δυνατή η επαναφορά της αρχικής επιλογής εγγραφής</string>
     <string name="livetv_sports_finding_highlights">Αναζήτηση στιγμιότυπων…</string>
     <string name="livetv_sports_no_highlights_yet">Δεν υπάρχουν ακόμα στιγμιότυπα για αυτόν τον αγώνα</string>
@@ -619,7 +620,7 @@
     <string name="livetv_network_disk_full">Ο φάκελος δικτύου είναι γεμάτος</string>
     <string name="livetv_network_smb_unsupported">Το %1$s δεν το επιτρέπει αυτό. Βεβαιωθείτε ότι η κοινή χρήση αρχείων SMB 2 ή 3 είναι ενεργοποιημένη</string>
     <string name="livetv_network_said_no">Το %1$s αρνήθηκε (%2$s)</string>
-    <string name="livetv_network_host_not_found">Δεν ήταν δυνατή η εύρεση του «%1$s». Δοκιμάστε αντ\' αυτού τη διεύθυνση IP του υπολογιστή (όπως 192.168.1.20)</string>
+    <string name="livetv_network_host_not_found">Δεν ήταν δυνατή η εύρεση του «%1$s». Δοκιμάστε αντ' αυτού τη διεύθυνση IP του υπολογιστή (όπως 192.168.1.20)</string>
     <string name="livetv_network_unreachable">Δεν ήταν δυνατή η πρόσβαση στο %1$s. Ελέγξτε ότι είναι ενεργοποιημένο, στο ίδιο δίκτυο και ότι η κοινή χρήση αρχείων είναι ενεργή</string>
     <string name="livetv_network_timeout">Το %1$s δεν απάντησε εγκαίρως. Ελέγξτε ότι είναι ενεργό και στο ίδιο δίκτυο</string>
     <string name="livetv_network_smb1_only">Το %1$s προσφέρει μόνο παλιά κοινή χρήση αρχείων (SMB 1). Ενεργοποιήστε το SMB 2 ή 3 σε αυτό</string>
@@ -628,7 +629,7 @@
     <string name="livetv_network_share_not_found">Το «%1$s» στο %2$s δεν είναι κοινόχρηστος φάκελος</string>
     <string name="livetv_network_test_save_failed">Δεν ήταν δυνατή η πλήρης αποθήκευση ενός δοκιμαστικού αρχείου εκεί</string>
     <string name="livetv_channel_fallback">Κανάλι</string>
-    <string name="livetv_on_demand_group">📡 On Demand</string>
+    <string name="livetv_on_demand_group">📡 Κατά παραγγελία</string>
     <string name="livetv_rec_move_err_changed_unavailable">Η εγγραφή άλλαξε ή η μονάδα της δεν είναι διαθέσιμη</string>
     <string name="livetv_rec_move_err_already_on_device">Η εγγραφή βρίσκεται ήδη σε αυτή τη συσκευή</string>
     <string name="livetv_rec_move_err_copy_exists">Ένα αντίγραφο αυτής της εγγραφής υπάρχει ήδη στον προορισμό</string>
@@ -664,4 +665,5 @@
     <string name="livetv_ui_cal_saved_using">Χρήση %1$s για %2$s</string>
     <string name="livetv_calendar_a_channel_gone">ένα κανάλι που δεν υπάρχει πια στη λίστα σας</string>
     <string name="livetv_sports_hub_search_hint">Αναζήτηση αγώνων, ομάδων, πρωταθλημάτων…</string>
+    <string name="livetv_sort_a_z">Ταξινόμηση κατά όνομα (A–Z)</string>
 </resources>

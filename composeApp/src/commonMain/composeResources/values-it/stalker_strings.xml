@@ -14,6 +14,6 @@
     <string name="livetv_stalker_timezone">Fuso orario portale (ad esempio, Europe/London)</string>
     <string name="livetv_stalker_language">Codice lingua</string>
     <string name="livetv_stalker_optional_login">Login provider (facoltativo)</string>
-    <string name="livetv_stalker_device_binding">Usa un account e un indirizzo MAC autorizzati dal tuo provider. Alcuni portali richiedono l\'attivazione da parte del provider o dati aggiuntivi del dispositivo.</string>
+    <string name="livetv_stalker_device_binding">Usa un account e un indirizzo MAC autorizzati dal tuo provider. Alcuni portali richiedono l'attivazione da parte del provider o dati aggiuntivi del dispositivo.</string>
     <string name="livetv_stalker_playback_limits">La riproduzione Stalker usa ExoPlayer interno. Quando la protezione VPN automatica è attiva, scegli HTTP + HTTPS o App completa; la protezione solo HTTP non è supportata per le sessioni portale.</string>
 </resources>

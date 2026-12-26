@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Mostra il pulsante Scarica</string>
+    <string name="dlp_show_button_desc">Nel menu ⋮ della pagina di un film o di una serie</string>
+    <string name="settings_playback_still_watching_needs">Attiva “%1$s” per usare questa opzione.</string>
+</resources>

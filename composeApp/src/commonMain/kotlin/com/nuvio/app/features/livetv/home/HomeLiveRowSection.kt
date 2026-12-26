@@ -203,7 +203,7 @@ private fun ChannelCard(e: HomeChannelEntry, row: HomeLiveRow, now: Long, onClic
             contentAlignment = Alignment.Center,
         ) {
             ChannelLogo(e.channel, width = if (portrait) 96.dp else 150.dp, height = if (portrait) 72.dp else 64.dp, inset = NuvioTokens.Space.s2)
-            if (e.channel.number > 0) {
+            if (row.showNumber && e.channel.number > 0) {
                 Text(
                     e.channel.number.toString(),
                     modifier = Modifier.align(Alignment.TopStart).padding(NuvioTokens.Space.s6)

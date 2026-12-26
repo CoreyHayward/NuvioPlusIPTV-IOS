@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">اس فون کے سیٹ اپ کا بیک اپ محفوظ نہیں ہو سکا، اس لیے کچھ بھی بحال نہیں کیا گیا۔ دوبارہ کوشش کے لیے پھر سائن ان کریں۔</string>
+    <string name="livetv_rec_locked_show">کچھ ریکارڈنگز مقفل ہیں۔ PIN درج کرنے کے لیے تھپتھپائیں۔</string>
+    <string name="livetv_notices_off">اطلاعات بند ہیں، اس لیے یہ فون آپ کو نہیں بتا سکتا۔</string>
+    <string name="livetv_rec_delete_one_title">“%1$s” حذف کریں؟</string>
+    <string name="livetv_rec_delete_one_warning">اسے واپس نہیں کیا جا سکتا۔</string>
+    <string name="livetv_backups_country_unknown">نامعلوم ملک</string>
+    <string name="livetv_player_sleep_timer">سلیپ ٹائمر</string>
+    <string name="livetv_player_sleep_off">بند</string>
+    <string name="livetv_player_sleep_minutes">%1$d منٹ</string>
+</resources>

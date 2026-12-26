@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Показувати кнопку «Завантажити»</string>
+    <string name="dlp_show_button_desc">У меню ⋮ на сторінці фільму або серіалу</string>
+    <string name="settings_playback_still_watching_needs">Щоб використовувати це, увімкніть «%1$s».</string>
+</resources>

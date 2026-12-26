@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Layar penuh</string>
+    <string name="watch_captions">Teks</string>
+    <string name="watch_chapters">Bab</string>
+    <string name="watch_replay">Putar ulang</string>
+    <string name="watch_live">LANGSUNG</string>
+    <string name="watch_exit_full_screen">Keluar dari layar penuh</string>
+    <string name="watch_close_video">Tutup video</string>
+    <string name="watch_comments_hint">Ketuk untuk membaca komentar</string>
+    <string name="watch_tap_to_open">Ketuk untuk membuka</string>
+    <string name="watch_retry">%1$s · Coba lagi</string>
+    <string name="watch_chat_on">Obrolan langsung aktif</string>
+    <string name="watch_chat_off">Obrolan langsung nonaktif</string>
+</resources>

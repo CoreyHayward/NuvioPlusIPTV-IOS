@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Prikaži gumb Preuzmi</string>
+    <string name="dlp_show_button_desc">U izborniku ⋮ na stranici filma ili serije</string>
+    <string name="settings_playback_still_watching_needs">Uključite „%1$s“ da biste koristili ovo.</string>
+</resources>

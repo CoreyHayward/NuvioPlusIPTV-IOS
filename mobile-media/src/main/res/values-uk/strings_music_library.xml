@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Зберегти</string>
+    <string name="music_lib_saved_on">Збережене</string>
+    <string name="music_lib_follow">Стежити</string>
+    <string name="music_lib_following">Стежите</string>
+    <string name="music_lib_playlists">Плейлисти</string>
+    <string name="music_lib_songs">Пісні</string>
+    <string name="music_lib_albums">Альбоми</string>
+    <string name="music_lib_artists">Виконавці</string>
+    <string name="music_lib_clear">Очистити фільтр</string>
+    <string name="music_lib_phone">Цей телефон</string>
+    <string name="music_lib_src_both">YouTube + цей телефон</string>
+    <string name="music_lib_saved">Збережене</string>
+    <string name="music_lib_followed">Відстежувані</string>
+    <string name="music_lib_from_songs">З ваших пісень</string>
+    <string name="music_lib_all">Всі</string>
+    <string name="music_lib_sort_by">Сортувати за</string>
+    <string name="music_lib_sort_recent">Недавня активність</string>
+    <string name="music_lib_sort_added">Нещодавно додані</string>
+    <string name="music_lib_sort_az">А–Я</string>
+    <string name="music_lib_sort_played">Найбільше відтворювалося</string>
+    <string name="music_lib_newest">Спочатку найновіші</string>
+    <string name="music_lib_by_artist">Виконавець</string>
+    <string name="music_lib_grid">Показувати сіткою</string>
+    <string name="music_lib_list">Показувати списком</string>
+    <string name="music_lib_liked">Вподобані пісні</string>
+    <string name="music_lib_history">Історія</string>
+    <string name="music_lib_history_sub">Усе, що ви відтворювали останнім часом</string>
+    <string name="music_lib_downloaded_sub">%1$s · відтворюється без інтернету</string>
+    <string name="music_lib_kind_album">Альбом</string>
+    <string name="music_lib_kind_playlist">Плейлист</string>
+    <string name="music_lib_kind_artist">Виконавець</string>
+    <string name="music_lib_you">Ви</string>
+    <string name="music_lib_empty">Тут з’являються вподобані пісні, збережені альбоми та виконавці, за якими ви стежите.</string>
+    <string name="music_lib_loading">Завантаження вашої бібліотеки YouTube Music…</string>
+    <string name="music_lib_nothing">Тут поки що нічого немає</string>
+    <string name="music_lib_sign_in_hint">Увійдіть у YouTube Music, щоб бачити тут свої вподобання та плейлисти.</string>
+    <string name="music_lib_download_all">Завантажити все</string>
+    <string name="music_lib_length_h">%1$d год %2$d хв</string>
+    <string name="music_lib_length_m">%1$d хв</string>
+    <string name="music_lib_split">З YouTube Music: %1$d · на цьому телефоні: %2$d</string>
+    <string name="music_lib_search_in">Пошук у %1$s</string>
+    <string name="music_lib_more">Ще</string>
+    <string name="music_lib_song_options">Параметри пісні</string>
+</resources>

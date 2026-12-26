@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Λήψη τραγουδιών (απομένουν %1$d)</string>
+    <string name="music_dl_waiting_wifi">Αναμονή για Wi-Fi (%1$d τραγούδια)</string>
+    <string name="music_dl_collection_loading">Εύρεση των τραγουδιών…</string>
+    <string name="music_dl_collection_failed">Δεν ήταν δυνατή η φόρτωση των τραγουδιών. Δοκιμάστε ξανά.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d τραγούδι προστέθηκε στην ουρά</item>
+        <item quantity="other">%1$d τραγούδια προστέθηκαν στην ουρά</item>
+    </plurals>
+</resources>

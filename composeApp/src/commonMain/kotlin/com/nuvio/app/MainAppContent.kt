@@ -1192,6 +1192,7 @@ internal fun MainAppContent(
 
         // Live TV hook: what Home's Live TV, Sports and On Demand rows open.
         androidx.compose.runtime.SideEffect {
+            com.nuvio.app.features.downloads.MediaDownloads.playVideo = ::openOnDemandLaunch
             com.nuvio.app.features.livetv.home.HomeLiveRowActions.apply {
                 playChannel = { channel, nowTitle -> openLiveChannel(channel, nowTitle) }
                 openGuide = { navController.navigate(LiveTvGuideRoute(liveTvGuideTitle)) }
@@ -1220,6 +1221,12 @@ internal fun MainAppContent(
         )
 
         // Live TV hook: a reminder or game notification was tapped.
+        var pinChannel by remember { mutableStateOf<LiveChannel?>(null) }
+        pinChannel?.let { channel ->
+            com.nuvio.app.features.livetv.ui.LockedChannelPrompt(channel, onDismiss = { pinChannel = null }) {
+                openLiveChannel(channel, null)
+            }
+        }
         LaunchedEffect(navController) {
             if (!ownsAppRuntime) return@LaunchedEffect
             LiveTvDeepLinks.pending.collectLatest { link ->
@@ -1229,7 +1236,9 @@ internal fun MainAppContent(
                         val channel = withTimeoutOrNull(15_000L) {
                             LiveTvRepository.displayChannels.first { list -> list.any { it.key == link.key } }
                         }?.firstOrNull { it.key == link.key }
-                        if (channel != null) openLiveChannel(channel, null) else NuvioToastController.show(liveTvChannelGone)
+                        if (channel == null) NuvioToastController.show(liveTvChannelGone)
+                        else if (com.nuvio.app.features.livetv.ui.needsPin(channel)) pinChannel = channel
+                        else openLiveChannel(channel, null)
                         LiveTvDeepLinks.consume(link)
                     }
                     is LiveTvLink.SportsGame -> {

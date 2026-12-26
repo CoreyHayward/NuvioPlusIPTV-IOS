@@ -222,7 +222,7 @@
     <string name="sharing_f_live_show_group_counts">Vis antall kanaler</string>
     <string name="sharing_f_live_show_import_progress">Vis importfremdrift</string>
     <string name="sharing_f_live_show_in_search">Vis Live TV i søk</string>
-    <string name="sharing_f_live_show_now_line">Vis \"nå\"-linjen</string>
+    <string name="sharing_f_live_show_now_line">Vis "nå"-linjen</string>
     <string name="sharing_f_live_show_playlist_in_info">Vis spillelistenavn i info</string>
     <string name="sharing_f_live_show_posters">Vis plakater</string>
     <string name="sharing_f_live_show_preview">Vis forhåndsvisning</string>
@@ -508,7 +508,7 @@
     <string name="sharing_sec_playlists">Spillelister</string>
     <string name="sharing_sec_backup_channels">Reservekanaler</string>
     <string name="sharing_sec_channel_list_look">Utseende på kanallisten</string>
-    <string name="sharing_sec_play_bar">Avspillingslinje og \"Hurtigkanaler\</string>
+    <string name="sharing_sec_play_bar">Avspillingslinje og "Hurtigkanaler"</string>
     <string name="sharing_sec_search">Søk</string>
     <string name="sharing_sec_start_up">Oppstart og kanalbytte</string>
     <string name="sharing_sec_tv_home_screen">TV-ens startskjerm</string>

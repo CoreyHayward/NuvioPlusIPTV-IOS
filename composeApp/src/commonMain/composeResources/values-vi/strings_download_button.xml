@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Hiện nút Tải xuống</string>
+    <string name="dlp_show_button_desc">Trong menu ⋮ trên trang phim hoặc chương trình</string>
+    <string name="settings_playback_still_watching_needs">Bật “%1$s” để dùng tùy chọn này.</string>
+</resources>

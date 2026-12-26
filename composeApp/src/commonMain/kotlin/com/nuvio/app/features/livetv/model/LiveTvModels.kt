@@ -608,6 +608,8 @@ data class LiveTvSettings(
     val nameRemovals: String = "",
     /** Also take those prefixes/suffixes off group names (off by default). */
     val groupIcons: Boolean = true,
+    /** Download in the menu on a title's page. */
+    val showDownloadButton: Boolean = true,
     val detailedGuideRows: Boolean = false,
     val twoLineChannelNames: Boolean = false,
     val videosEnabled: Boolean = false,

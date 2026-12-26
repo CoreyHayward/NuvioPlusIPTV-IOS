@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">பதிவிறக்கு பொத்தானைக் காட்டு</string>
+    <string name="dlp_show_button_desc">திரைப்படம் அல்லது தொடர் பக்கத்தின் ⋮ மெனுவில்</string>
+    <string name="settings_playback_still_watching_needs">இதைப் பயன்படுத்த “%1$s” என்பதை இயக்கவும்.</string>
+</resources>

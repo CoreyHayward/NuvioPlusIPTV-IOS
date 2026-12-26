@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Mentés</string>
+    <string name="music_lib_saved_on">Mentett</string>
+    <string name="music_lib_follow">Követés</string>
+    <string name="music_lib_following">Követett</string>
+    <string name="music_lib_playlists">Lejátszási listák</string>
+    <string name="music_lib_songs">Dalok</string>
+    <string name="music_lib_albums">Albumok</string>
+    <string name="music_lib_artists">Előadók</string>
+    <string name="music_lib_saved">Mentett</string>
+    <string name="music_lib_all">Összes</string>
+    <string name="music_lib_sort_by">Rendezés</string>
+    <string name="music_lib_sort_recent">Legutóbbi tevékenység</string>
+    <string name="music_lib_sort_added">Legutóbb hozzáadott</string>
+    <string name="music_lib_sort_played">Legtöbbet játszott</string>
+    <string name="music_lib_newest">Legújabb elöl</string>
+    <string name="music_lib_by_artist">Előadó</string>
+    <string name="music_lib_grid">Megjelenítés rácsként</string>
+    <string name="music_lib_list">Megjelenítés listaként</string>
+    <string name="music_lib_history">Előzmények</string>
+    <string name="music_lib_history_sub">Minden, amit mostanában játszottál</string>
+    <string name="music_lib_kind_album">Album</string>
+    <string name="music_lib_kind_playlist">Lejátszási lista</string>
+    <string name="music_lib_kind_artist">Előadó</string>
+    <string name="music_lib_you">Te</string>
+    <string name="music_lib_nothing">Még nincs itt semmi</string>
+    <string name="music_lib_download_all">Összes letöltése</string>
+    <string name="music_lib_more">Több</string>
+    <string name="music_lib_clear">Szűrő törlése</string>
+    <string name="music_lib_phone">Ez a telefon</string>
+    <string name="music_lib_src_both">YouTube + ez a telefon</string>
+    <string name="music_lib_followed">Követett</string>
+    <string name="music_lib_from_songs">A dalai alapján</string>
+    <string name="music_lib_liked">Kedvelt dalok</string>
+    <string name="music_lib_downloaded_sub">%1$s · internet nélkül is szól</string>
+    <string name="music_lib_empty">Itt jelennek meg a kedvelt dalok, mentett albumok és követett előadók.</string>
+    <string name="music_lib_loading">YouTube Music-könyvtár betöltése…</string>
+    <string name="music_lib_sign_in_hint">Jelentkezzen be a YouTube Musicba, hogy itt lássa kedveléseit és listáit.</string>
+    <string name="music_lib_length_h">%1$d ó %2$d p</string>
+    <string name="music_lib_length_m">%1$d p</string>
+    <string name="music_lib_split">%1$d a YouTube Musicból · %2$d ezen a telefonon</string>
+    <string name="music_lib_search_in">Keresés itt: %1$s</string>
+    <string name="music_lib_song_options">Dalbeállítások</string>
+</resources>

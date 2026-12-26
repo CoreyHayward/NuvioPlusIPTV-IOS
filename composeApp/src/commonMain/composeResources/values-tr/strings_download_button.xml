@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">İndir düğmesini göster</string>
+    <string name="dlp_show_button_desc">Film veya dizi sayfasındaki ⋮ menüsünde</string>
+    <string name="settings_playback_still_watching_needs">Bunu kullanmak için “%1$s” ayarını açın.</string>
+</resources>

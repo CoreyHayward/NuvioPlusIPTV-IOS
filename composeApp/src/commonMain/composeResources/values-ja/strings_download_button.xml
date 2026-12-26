@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">ダウンロードボタンを表示</string>
+    <string name="dlp_show_button_desc">映画や番組のページの⋮メニュー内</string>
+    <string name="settings_playback_still_watching_needs">使用するには「%1$s」をオンにしてください。</string>
+</resources>

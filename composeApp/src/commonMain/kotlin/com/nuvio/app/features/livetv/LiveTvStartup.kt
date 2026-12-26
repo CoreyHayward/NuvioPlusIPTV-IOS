@@ -40,6 +40,13 @@ internal object LiveTvStartup {
                 LiveTvRepository.ensureLoaded(updateCheckDelayMs = 8_000L)
             }
         }
+        // Unlocked groups lock again once the app has been left for a while.
+        scope.launch(Dispatchers.Main) {
+            com.nuvio.app.core.sync.AppForegroundMonitor.events().collect {
+                com.nuvio.app.features.livetv.parental.ParentalControls.appVisible(
+                    it == com.nuvio.app.core.sync.AppVisibility.Foreground, com.nuvio.app.features.livetv.model.LiveTvClock.nowMs())
+            }
+        }
         LiveTvDriveSync.start()
         LiveTvCloudSync.start()
         OnDemandRepository.start()

@@ -15,7 +15,7 @@
     <string name="sharing_managed_separately">מנוהל בנפרד</string>
     <string name="sharing_use_for">שימוש בהגדרה זו עבור</string>
     <string name="sharing_use_for_device_wide">כבר זהה לכל פרופיל במכשיר הזה.</string>
-    <string name="sharing_use_for_note">כל הפרופילים חולקים ערך אחד. פרופיל שמוגדר כ\"הפרופיל הזה\" שומר על הערך שלו.</string>
+    <string name="sharing_use_for_note">כל הפרופילים חולקים ערך אחד. פרופיל שמוגדר כ"הפרופיל הזה" שומר על הערך שלו.</string>
     <string name="sharing_all_profiles">כל הפרופילים</string>
     <string name="sharing_this_profile">הפרופיל הזה</string>
     <string name="sharing_kept_on_device">נשמר במכשיר הזה</string>
@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV וערוצים</string>
     <string name="sharing_cat_guide">מדריך וצפייה חוזרת</string>
     <string name="sharing_cat_sports">ספורט</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">בית, תפריט ולוח שנה</string>
     <string name="sharing_cat_playback">הפעלה</string>
     <string name="sharing_cat_appearance">מראה ונגישות</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">עדכונים, פרטיות ומתקדם</string>
     <string name="sharing_cat_short_profiles">פרופילים</string>
     <string name="sharing_cat_short_channels">ערוצים</string>
-    <string name="sharing_cat_short_guide">\"מדריך\"</string>
+    <string name="sharing_cat_short_guide">מדריך</string>
     <string name="sharing_cat_short_sports">ספורט</string>
-    <string name="sharing_cat_short_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">מסך הבית ותפריט</string>
     <string name="sharing_cat_short_playback">הפעלה</string>
     <string name="sharing_cat_short_appearance">מראה</string>
-    <string name="sharing_cat_short_recordings">\"הקלטות\"</string>
+    <string name="sharing_cat_short_recordings">הקלטות</string>
     <string name="sharing_cat_short_services">שירותים</string>
     <string name="sharing_cat_short_network">VPN ורשת</string>
     <string name="sharing_cat_short_remote">לחצני השלט</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">סימון הערוץ המתנגן</string>
     <string name="sharing_f_live_overlay_mode">מצב שכבת-על</string>
     <string name="sharing_f_live_panel_background">רקע הפאנל</string>
-    <string name="sharing_f_live_panel_row">\"ערוצים מהירים\"</string>
+    <string name="sharing_f_live_panel_row">ערוצים מהירים</string>
     <string name="sharing_f_live_phone_channel_logos">לוגואים מותאמים לערוצים</string>
     <string name="sharing_f_live_phone_channel_names">ערוצים ששמם שונה</string>
     <string name="sharing_f_live_phone_channel_numbers">מספרי ערוצים מותאמים</string>
@@ -222,7 +222,7 @@
     <string name="sharing_f_live_show_group_counts">הצגת כמות הערוצים</string>
     <string name="sharing_f_live_show_import_progress">הצגת התקדמות הייבוא</string>
     <string name="sharing_f_live_show_in_search">הצגת Live TV בחיפוש</string>
-    <string name="sharing_f_live_show_now_line">הצגת קו \"עכשיו\"</string>
+    <string name="sharing_f_live_show_now_line">הצגת קו "עכשיו"</string>
     <string name="sharing_f_live_show_playlist_in_info">הצגת שם רשימת ההשמעה במידע</string>
     <string name="sharing_f_live_show_posters">הצגת פוסטרים</string>
     <string name="sharing_f_live_show_preview">הצגת תצוגה מקדימה</string>

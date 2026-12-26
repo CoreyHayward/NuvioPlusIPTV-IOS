@@ -7,10 +7,10 @@
     <string name="livetv_show_on_this_profile">Afișează pe acest profil</string>
     <string name="livetv_show_on_profiles_all">Toate</string>
     <string name="livetv_show_on_profiles_count">%1$d din %2$d</string>
-    <string name="livetv_show_on_profiles_description">Profilurile dezactivate aici nu primesc canale, On Demand sau Sport de la %1$s. Playlistul în sine rămâne pentru toată lumea</string>
+    <string name="livetv_show_on_profiles_description">Profilurile dezactivate aici nu primesc canale, La cerere sau Sport de la %1$s. Playlistul în sine rămâne pentru toată lumea</string>
     <string name="livetv_vod_hide_non_english">Ascunde titlurile care nu sunt în engleză</string>
     <string name="livetv_vod_hide_non_english_description">Exclude filmele și serialele realizate în altă limbă (verificate cu TMDB, plus grupurile și etichetele de limbă ale furnizorului dvs.). Titlurile ascunse nu sunt niciodată încărcate sau căutate.</string>
-    <string name="livetv_sports_open_multiview">Deschide Multiview</string>
+    <string name="livetv_sports_open_multiview">Deschide Multivizualizare</string>
     <string name="livetv_sports_refresh">Actualizează</string>
     <string name="livetv_sports_networks">Rețele</string>
     <string name="livetv_sports_your_teams">Echipele dvs.</string>
@@ -71,7 +71,7 @@
     </plurals>
     <string name="livetv_thumbs_title">Miniaturi la derulare</string>
     <string name="livetv_thumbs_desc">Afișează o imagine de previzualizare deasupra barei de căutare în timp ce o trageți. Imaginile sunt create pe acest telefon din videoclipul însuși</string>
-    <string name="livetv_thumbs_works">Funcționează pentru: filme și emisiuni (inclusiv linkuri HLS transmise în flux), înregistrări, reluări și rezumate sportive și reluare transmisă în flux (HLS).\\nNu funcționează pentru: canale live, torente, linkuri DASH, fluxuri protejate sau reluare redată direct de la furnizor ca un singur fișier (ar necesita o a doua conexiune la contul dvs. de furnizor).</string>
+    <string name="livetv_thumbs_works">Funcționează pentru: filme și emisiuni (inclusiv linkuri HLS transmise în flux), înregistrări, reluări și rezumate sportive și reluare transmisă în flux (HLS).\nNu funcționează pentru: canale live, torente, linkuri DASH, fluxuri protejate sau reluare redată direct de la furnizor ca un singur fișier (ar necesita o a doua conexiune la contul dvs. de furnizor).</string>
     <string name="livetv_thumbs_low_memory">Acest dispozitiv are memorie limitată. Miniaturile pot cauza sacadări. Dacă se întâmplă, se opresc singure, iar previzualizarea vă anunță.</string>
     <string name="livetv_thumbs_include_4k_title">Include 4K și HDR</string>
     <string name="livetv_thumbs_include_4k_desc">Face miniaturi și pentru videoclipuri 4K și HDR. Pornește activat pe dispozitivele cu multă memorie și dezactivat pe cele mai slabe, dar îl poți activa oriunde și îl poți încerca. Miniaturile 4K pot sacada sau pot să nu funcționeze pe dispozitivele mai slabe și folosesc mai multe date. Imaginile videoclipurilor HDR pot părea spălăcite. Linkurile transmise în flux folosesc versiunea lor cea mai mică, așa că pentru ele rareori contează</string>
@@ -102,7 +102,7 @@
     <string name="livetv_sports_batting">%1$s la bătaie</string>
     <string name="livetv_sports_coming_up">Urmează</string>
     <string name="livetv_sports_recording_set">Înregistrare setată</string>
-    <string name="livetv_sports_not_on_channels_narrow">Nu este pe\\ncanalele dvs.</string>
+    <string name="livetv_sports_not_on_channels_narrow">Nu este pe\ncanalele dvs.</string>
     <string name="livetv_repository_updating_playlist">Se actualizează playlistul „%1$s”…</string>
     <string name="livetv_repository_reading_channels">Se citesc canalele…</string>
     <string name="livetv_repository_adding_from_one">Se adaugă canale din „%1$s”…</string>
@@ -262,21 +262,21 @@
     <string name="livetv_rec_commercial_check_stopped">Verificarea reclamelor s-a oprit; videoclipul salvat a rămas neschimbat</string>
     <string name="livetv_status_sync_up_to_date">Actualizat.</string>
     <string name="livetv_status_sync_off">Dezactivat. Copia dvs. salvată rămâne salvată.</string>
-    <string name="livetv_status_sync_deleted">S-a șters configurația Live TV salvată din cloud. Acest dispozitiv își păstrează propria configurație.</string>
+    <string name="livetv_status_sync_deleted">S-a șters configurația TV live salvată din cloud. Acest dispozitiv își păstrează propria configurație.</string>
     <string name="livetv_status_sync_no_earlier_copy">Nu există încă o copie anterioară.</string>
     <string name="livetv_status_sync_restored_earlier_copy">S-a restaurat copia anterioară.</string>
     <string name="livetv_status_sync_saved_unreachable">Nu s-a putut ajunge la configurația dvs. salvată. Încercați din nou.</string>
-    <string name="livetv_status_sync_using_saved">Se folosește configurația dvs. Live TV salvată.</string>
+    <string name="livetv_status_sync_using_saved">Se folosește configurația dvs. TV live salvată.</string>
     <string name="livetv_status_sync_combined">Combinat cu configurația dvs. salvată.</string>
-    <string name="livetv_status_sync_restored">S-a restaurat configurația dvs. Live TV.</string>
-    <string name="livetv_status_sync_saved">Configurația dvs. Live TV este salvată.</string>
+    <string name="livetv_status_sync_restored">S-a restaurat configurația dvs. TV live.</string>
+    <string name="livetv_status_sync_saved">Configurația dvs. TV live este salvată.</string>
     <string name="livetv_status_sync_incomplete">Sincronizarea nu a putut fi finalizată. Se va încerca din nou.</string>
     <string name="livetv_status_sync_sign_in_again">Conectați-vă din nou la Nuvio pentru a sincroniza.</string>
     <string name="livetv_status_sync_conflict">Configurația dvs. salvată s-a schimbat pe alt dispozitiv. Încercați din nou.</string>
-    <string name="livetv_status_sync_too_big">Configurația dvs. Live TV este prea mare pentru a fi salvată în cloud.</string>
+    <string name="livetv_status_sync_too_big">Configurația dvs. TV live este prea mare pentru a fi salvată în cloud.</string>
     <string name="livetv_status_sync_limit">Prea multe salvări azi. Sincronizarea continuă mâine.</string>
     <string name="livetv_status_sync_unreachable">Nu s-a putut ajunge la sincronizare. Se va încerca din nou.</string>
-    <string name="livetv_status_sync_local_settings">Setările Live TV ale acestui telefon nu au putut fi pregătite pentru sincronizare. Încercați din nou.</string>
+    <string name="livetv_status_sync_local_settings">Setările TV live ale acestui telefon nu au putut fi pregătite pentru sincronizare. Încercați din nou.</string>
     <string name="livetv_xtream_login_failed">Autentificarea a eșuat: verificați numele de utilizator și parola</string>
     <string name="livetv_xtream_account_status">Cont %1$s</string>
     <string name="livetv_xtream_account_expired">Cont expirat pe %1$s</string>
@@ -287,9 +287,9 @@
     <string name="livetv_xtream_response_too_large">Răspunsul depășește limita de dimensiune</string>
     <string name="livetv_xtream_unnamed_channel">Canalul %1$s</string>
     <string name="livetv_od_other_category">Altele</string>
-    <string name="livetv_rec_channel_recordings">Înregistrări Live TV</string>
+    <string name="livetv_rec_channel_recordings">Înregistrări TV live</string>
     <string name="livetv_rec_channel_recordings_desc">Înregistrări care încep, se termină sau eșuează</string>
-    <string name="livetv_rec_channel_reminders">Mementouri Live TV</string>
+    <string name="livetv_rec_channel_reminders">Mementouri TV live</string>
     <string name="livetv_rec_channel_reminders_desc">Emisiuni și meciuri despre care ați cerut să fiți reamintit, și scoruri pentru echipele pe care le urmăriți</string>
     <string name="livetv_rec_problem_playlist_too_large">Playlistul HLS al furnizorului este prea mare</string>
     <string name="livetv_rec_problem_error_page">Furnizorul a returnat o pagină de eroare în loc de video</string>
@@ -300,6 +300,7 @@
     <string name="livetv_rec_dir_not_owned">Directorul de înregistrări nu aparține acestui dispozitiv</string>
     <string name="livetv_rec_prepare_before_playback">Pregătiți această înregistrare înainte de redare</string>
     <string name="livetv_manage_your_group">Grupul tău</string>
+    <string name="livetv_delete_group_message">Se elimină doar grupul. Canalele, favoritele și înregistrările rămân.</string>
     <string name="livetv_sports_playoff_line">Linia de play-off</string>
     <string name="livetv_sports_playoffs">Play-off</string>
     <string name="livetv_sports_play_in">Play-in</string>
@@ -329,7 +330,7 @@
     <string name="livetv_sports_live_scores_channel_desc">Scorul în timp ce joacă o echipă pe care o urmăriți</string>
     <string name="livetv_sports_live_scores_waiting">Se așteaptă meciul</string>
     <string name="livetv_sports_live_scores_stop">Oprește</string>
-    <string name="livetv_rec_notification_title">Se înregistrează Live TV</string>
+    <string name="livetv_rec_notification_title">Se înregistrează TV live</string>
     <string name="livetv_rec_notification_fallback">Înregistrare</string>
     <string name="livetv_sports_from_addon">Din %1$s</string>
     <string name="livetv_calendar_airing_failed">Nu s-au putut prelua emisiunile de azi. Verificați conexiunea.</string>
@@ -366,9 +367,9 @@
     <string name="livetv_sports_starting_soon">Începe în curând</string>
     <string name="livetv_rec_storage_unavailable">Stocarea înregistrărilor nu este disponibilă</string>
     <string name="livetv_rec_drive_unavailable">Unitatea de înregistrare selectată nu este disponibilă</string>
-    <string name="livetv_mv_queue_full">Multiview are deja %1$d canale în așteptare. Deschideți Multiview pentru a le plasa.</string>
-    <string name="livetv_mv_already_added">Deja adăugat la Multiview (%1$d din %2$d).</string>
-    <string name="livetv_mv_added">Adăugat la Multiview (%1$d din %2$d). Deschideți Multiview din antetul Live TV.</string>
+    <string name="livetv_mv_queue_full">Multivizualizare are deja %1$d canale în așteptare. Deschideți Multivizualizare pentru a le plasa.</string>
+    <string name="livetv_mv_already_added">Deja adăugat la Multivizualizare (%1$d din %2$d).</string>
+    <string name="livetv_mv_added">Adăugat la Multivizualizare (%1$d din %2$d). Deschideți Multivizualizare din antetul TV live.</string>
     <string name="livetv_rec_move_restore_selection_failed">Selecția inițială a înregistrării nu a putut fi restaurată</string>
     <string name="livetv_sports_finding_highlights">Se caută rezumate…</string>
     <string name="livetv_sports_no_highlights_yet">Încă niciun rezumat pentru acest meci</string>
@@ -638,7 +639,7 @@
     <string name="livetv_network_share_not_found">„%1$s” de pe %2$s nu este un dosar partajat</string>
     <string name="livetv_network_test_save_failed">Un fișier de test nu a putut fi salvat acolo complet</string>
     <string name="livetv_channel_fallback">Canal</string>
-    <string name="livetv_on_demand_group">📡 On Demand</string>
+    <string name="livetv_on_demand_group">📡 La cerere</string>
     <string name="livetv_rec_move_err_changed_unavailable">Înregistrarea s-a schimbat sau unitatea sa nu este disponibilă</string>
     <string name="livetv_rec_move_err_already_on_device">Înregistrarea este deja pe acel dispozitiv</string>
     <string name="livetv_rec_move_err_copy_exists">O copie a acestei înregistrări există deja la destinație</string>
@@ -674,4 +675,5 @@
     <string name="livetv_ui_cal_saved_using">Se folosește %1$s pentru %2$s</string>
     <string name="livetv_calendar_a_channel_gone">un canal care nu mai este în playlistul dvs.</string>
     <string name="livetv_sports_hub_search_hint">Caută meciuri, echipe, ligi…</string>
+    <string name="livetv_sort_a_z">Sortează după nume (A–Z)</string>
 </resources>

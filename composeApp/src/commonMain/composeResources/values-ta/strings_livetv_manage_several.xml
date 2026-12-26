@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">பலவற்றைத் தேர்ந்தெடுத்து ஒன்றாக நகர்த்த நீண்ட நேரம் அழுத்தவும்.</string>
+    <string name="livetv_manage_drag_several">அனைத்தையும் நகர்த்த அவற்றில் ஏதேனும் ஒன்றை இழுக்கவும்.</string>
+</resources>

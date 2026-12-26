@@ -12,7 +12,7 @@
     <string name="livetv_series_backup_detail_off">Rezervni kanali isključeni su za ovu seriju.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · nema arhive, ne može se koristiti</string>
     <string name="livetv_series_backup_none_found">Nema kopija ovog kanala u drugim popisima za reprodukciju</string>
-    <string name="livetv_series_backup_switching">Arhiva za \"%1$s\" nije uspjela na %2$s. Sprema se s %3$s.</string>
+    <string name="livetv_series_backup_switching">Arhiva za "%1$s" nije uspjela na %2$s. Sprema se s %3$s.</string>
     <string name="livetv_series_backup_no_catchup_notice">Ova kopija nema arhivu, pa se ne može koristiti.</string>
     <string name="livetv_series_backup_close">Zatvori</string>
 </resources>

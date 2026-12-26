@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Live TV-இல் சேனல்களை மீண்டும் காட்டு</string>
+    <string name="mobile_sports_restore">நேரலை TV-இல் சேனல்களை மீண்டும் காட்டு</string>
     <string name="mobile_sports_only">நேரலை சேனல்களை Sports Hub-இல் மட்டும் பயன்படுத்து</string>
     <string name="mobile_sports_label">Sports Hub மட்டும்</string>
     <string name="mobile_compact_rows">சுருக்கமான வழிகாட்டி</string>

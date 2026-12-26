@@ -70,7 +70,7 @@
     <string name="home_rows_sort_ending">Ending soonest</string>
     <string name="home_rows_option_next">Show what’s on next</string>
     <string name="home_rows_option_hide_empty">Hide channels with no guide</string>
-    <string name="home_rows_option_hide_empty_hint">Leaves out channels showing \"No information\"</string>
+    <string name="home_rows_option_hide_empty_hint">Leaves out channels showing "No information"</string>
     <string name="home_rows_option_tap">Tapping a card</string>
     <string name="home_rows_tap_full">Plays full screen</string>
     <string name="home_rows_tap_guide">Opens the guide</string>

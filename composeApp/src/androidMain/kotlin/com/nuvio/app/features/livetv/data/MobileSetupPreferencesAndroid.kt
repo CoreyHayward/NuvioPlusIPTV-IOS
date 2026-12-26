@@ -259,6 +259,9 @@ internal class MobileSetupPreferencesAndroid(
         private var installed: MobileSetupPreferencesAndroid? = null
         fun onProfileRemoved(slot:Int) {
             installed?.forgetProfile(slot)
+            LiveTvPreferences.forgetProfileReminders(slot) {
+                com.nuvio.app.features.livetv.sports.SportsFollows.fromJson(it).copy(reminders = emptyList()).toJson()
+            }
             com.nuvio.app.features.sharing.SharingPlatform.forgetProfile(slot)
             if(com.nuvio.app.features.sharing.SharingPolicy.initialized) {
                 val rules=com.nuvio.app.features.sharing.SharingPolicy.current

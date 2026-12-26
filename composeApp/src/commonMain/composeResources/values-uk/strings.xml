@@ -2775,8 +2775,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Очікування телегіда</string>
     <string name="livetv_calendar_phone_plans_write_failed">Не вдалося зберегти завдання; план збережено</string>
     <string name="livetv_playlist_rename_error">Не вдалося перейменувати плейлист. Спробуйте ще раз.</string>
-    <string name="streams_notice_addons_retrying">Доповнення не відповіли, тому показано лише On Demand. Повторна спроба…</string>
-    <string name="streams_notice_addons_failed">Доповнення не відповіли, тому показано лише On Demand. Натисніть «Оновити», щоб спробувати ще раз.</string>
+    <string name="streams_notice_addons_retrying">Доповнення не відповіли, тому показано лише «На замовлення». Повторна спроба…</string>
+    <string name="streams_notice_addons_failed">Доповнення не відповіли, тому показано лише «На замовлення». Натисніть «Оновити», щоб спробувати ще раз.</string>
     <string name="livetv_xtream_backup_hosts">Резервні сервери (необов'язково, через кому)</string>
     <string name="livetv_xtream_backup_hosts_error">Введіть до п'яти адрес серверів HTTP або HTTPS без логіна та параметрів запиту.</string>
     <string name="livetv_xtream_lineup_title">Список каналів</string>
@@ -2785,4 +2785,10 @@
     <string name="livetv_xtream_lineup_url">URL плейлиста M3U (необов'язково)</string>
     <string name="livetv_xtream_lineup_description">Використовувати назви каналів, групи та порядок з M3U, поки відтворення йде через цей вхід Xtream. Записи без збігу пропускаються. Залиште порожнім, щоб використовувати список Xtream. Посилання XMLTV додайте окремо в розділі «Телегіди».</string>
     <string name="livetv_xtream_lineup_invalid_url">Введіть дійсний URL плейлиста HTTP або HTTPS.</string>
+    <string name="livetv_sports_follow_league">Стежити за %1$s</string>
+    <string name="livetv_sports_following_league">Ви стежите за %1$s</string>
+    <string name="livetv_rec_min_left">Лишилося %1$d хв</string>
+    <string name="livetv_rec_watched">Переглянуто</string>
+    <string name="livetv_rec_mark_watched">Позначити як переглянуте</string>
+    <string name="livetv_rec_mark_unwatched">Позначити як непереглянуте</string>
 </resources>

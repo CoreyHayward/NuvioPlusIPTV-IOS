@@ -212,7 +212,8 @@ object XmltvParser {
                     "episode-num" -> {
                         val system = parser.getAttributeValue("system")
                         val t = readText(parser)
-                        if (system == "onscreen" || episode == null) episode = formatEpisode(system, t)
+                        // An on-screen number wins, but an id in its place doesn't wipe a good one.
+                        if (system == "onscreen" || episode == null) episode = formatEpisode(system, t) ?: episode
                     }
                     "icon" -> { icon = parser.getAttributeValue("src"); skip(parser) }
                     "date" -> { val t = readText(parser); if (date == null) date = t }
@@ -403,7 +404,9 @@ object XmltvParser {
         if (end - offset >= 5 && (value[offset] == '+' || value[offset] == '-')) {
             val sign = if (value[offset] == '-') -1 else 1
             val oh = signedPairOrZero(value, offset + 1)
-            val om = signedPairOrZero(value, offset + 3)
+            // Some guides write the offset with a colon ("+05:30").
+            val minutesAt = if (value[offset + 3] == ':' && end - offset >= 6) offset + 4 else offset + 3
+            val om = signedPairOrZero(value, minutesAt)
             ms -= sign * (oh * 3_600_000L + om * 60_000L)
         }
         return ms

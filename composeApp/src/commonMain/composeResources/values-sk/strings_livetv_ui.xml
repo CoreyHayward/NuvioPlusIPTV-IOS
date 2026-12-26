@@ -44,6 +44,7 @@
     <string name="livetv_ui_calendar">Kalendár</string>
     <string name="livetv_ui_cal_saved_show">%1$s (táto relácia) – ťuknutím zabudnúť</string>
     <string name="livetv_ui_cal_saved_network">%1$s (táto stanica) – ťuknutím zabudnúť</string>
+    <string name="livetv_ui_cal_hidden_unhide">Ťuknutím zrušíte skrytie</string>
     <string name="livetv_ui_off">Vypnuté</string>
     <string name="livetv_ui_channel_count">%1$d kanálov</string>
     <string name="livetv_ui_expired">Platnosť vypršala</string>
@@ -55,15 +56,15 @@
     <string name="livetv_ui_movies">Filmy</string>
     <string name="livetv_ui_series">Seriál</string>
     <string name="livetv_ui_netfolder_failed">Sieťový priečinok nefungoval</string>
-    <string name="livetv_ui_sync_save_title">Uložiť nastavenie Live TV?</string>
+    <string name="livetv_ui_sync_save_title">Uložiť nastavenie Živá TV?</string>
     <string name="livetv_ui_sync_not_now">Teraz nie</string>
     <string name="livetv_ui_sync_save_mine">Uložiť moje nastavenie</string>
-    <string name="livetv_ui_sync_have_saved">Máte uložené nastavenie Live TV</string>
+    <string name="livetv_ui_sync_have_saved">Máte uložené nastavenie Živá TV</string>
     <string name="livetv_ui_sync_use_saved">Použiť uložené nastavenie</string>
     <string name="livetv_ui_sync_combine">Skombinovať obe</string>
     <string name="livetv_ui_sync_title">Synchronizácia nastavenia</string>
     <string name="livetv_ui_sync_official_only">Synchronizácia nastavenia funguje s oficiálnym prihlásením Nuvio.</string>
-    <string name="livetv_ui_sync_sign_in">Prihláste sa svojím účtom Nuvio, aby bolo vaše nastavenie Live TV rovnaké na všetkých vašich zariadeniach.</string>
+    <string name="livetv_ui_sync_sign_in">Prihláste sa svojím účtom Nuvio, aby bolo vaše nastavenie Živá TV rovnaké na všetkých vašich zariadeniach.</string>
     <string name="livetv_ui_sync_keeps">Udržiava vaše playlisty a nastavenia rovnaké na každom zariadení, na ktorom sa prihlásite.</string>
     <string name="livetv_ui_sync_turn_on">Zapnúť</string>
     <string name="livetv_ui_sync_what">Čo synchronizovať</string>
@@ -83,7 +84,7 @@
     <string name="livetv_ui_sync_earlier_msg">Tým sa nastavenie v tomto zariadení aj uložená kópia nahradia kópiou uloženou pred poslednou zmenou.</string>
     <string name="livetv_ui_cancel">Zrušiť</string>
     <string name="livetv_ui_continue">Pokračovať</string>
-    <string name="livetv_ui_sync_save_msg">Uložte si playlisty, sprievodcov, obľúbené a nastavenia pre svoje ostatné zariadenia. Vaše prihlasovacie údaje IPTV sú šifrované. Vaše mobilné zariadenia môžu zdieľať vlastné rozloženie. V nastaveniach Live TV (Synchronizácia nastavenia) si môžete vybrať, čo synchronizovať, vypnúť to alebo odstrániť uloženú kópiu.</string>
+    <string name="livetv_ui_sync_save_msg">Uložte si playlisty, sprievodcov, obľúbené a nastavenia pre svoje ostatné zariadenia. Vaše prihlasovacie údaje IPTV sú šifrované. Vaše mobilné zariadenia môžu zdieľať vlastné rozloženie. V nastaveniach Živá TV (Synchronizácia nastavenia) si môžete vybrať, čo synchronizovať, vypnúť to alebo odstrániť uloženú kópiu.</string>
     <string name="livetv_ui_sync_choose_msg">Toto zariadenie má iné nastavenie. Skombinovanie ponechá playlisty a sprievodcov z oboch. Použitie uloženého nastavenia nahradí nastavenie tohto zariadenia uloženým.</string>
     <string name="livetv_ui_sync_on">Zapnuté</string>
     <string name="livetv_ui_sync_last">naposledy synchronizované %1$s</string>
@@ -94,7 +95,7 @@
     <string name="livetv_ui_syncpart_favorites">Obľúbené a skupiny</string>
     <string name="livetv_ui_syncpart_favorites_desc">Obľúbené kanály, skryté kanály a poradie skupín.</string>
     <string name="livetv_ui_syncpart_home_rows">Riadky na obrazovke Domov</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Riadky Live TV, Šport a On Demand, ktoré ste pridali na obrazovku Domov. Zdieľané aj s vašimi televízormi.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Riadky Živá TV, Šport a Na požiadanie, ktoré ste pridali na obrazovku Domov. Zdieľané aj s vašimi televízormi.</string>
     <string name="livetv_ui_syncpart_sports">Športy</string>
     <string name="livetv_ui_syncpart_sports_desc">Sledované tímy a ligy a váš zoznam líg.</string>
     <string name="livetv_ui_syncpart_calendar">Kalendár</string>
@@ -115,7 +116,7 @@
         <item quantity="many">%1$d kanálov</item>
         <item quantity="other">%1$d kanálov</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Viac obrazov</string>
     <string name="livetv_ui_pick_favorites">Vybrať obľúbené</string>
     <string name="livetv_ui_n_picked">%1$d vybraných</string>
     <string name="livetv_ui_select_all">Vybrať všetko</string>
@@ -153,13 +154,13 @@
     <string name="livetv_ui_playlist_all_hidden">Všetky skupiny skryté</string>
     <string name="livetv_ui_playlist_profile_hidden">Skryté v tomto profile</string>
     <string name="livetv_ui_tap_to_manage">Ťuknutím spravovať</string>
-    <string name="livetv_ui_add_multiview">Pridať do Multiview</string>
+    <string name="livetv_ui_add_multiview">Pridať do Viac obrazov</string>
     <string name="livetv_ui_backups">Zálohy</string>
-    <string name="livetv_ui_also_showing">\"Vysielajú aj %1$s\"</string>
+    <string name="livetv_ui_also_showing">Vysielajú aj %1$s</string>
     <string name="livetv_ui_this_game">tento zápas</string>
     <string name="livetv_ui_addon_stream">Stream doplnku · %1$s</string>
     <string name="livetv_ui_same_channel_other">Ten istý kanál, iné streamy</string>
-    <string name="livetv_ui_mv_unavailable">Multiview nie je na tomto zariadení k dispozícii.</string>
+    <string name="livetv_ui_mv_unavailable">Viac obrazov nie je na tomto zariadení k dispozícii.</string>
     <string name="livetv_ui_mv_some_missing">Niektoré kanály, ktoré ste pridali, nie sú v tomto profile k dispozícii.</string>
     <string name="livetv_ui_mv_no_other_stream">Pre tento zápas momentálne nie je k dispozícii iný stream.</string>
     <string name="livetv_ui_mv_broadcast_gone">Toto vysielanie už nie je k dispozícii.</string>
@@ -222,7 +223,7 @@
     <string name="livetv_ui_mv_audio_selected">Zvuk vybraný</string>
     <string name="livetv_ui_mv_change_pane">Zmeniť okno %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Vyčistiť okno %1$d</string>
-    <string name="livetv_ui_mv_close_controls">Zavrieť ovládanie Multiview</string>
+    <string name="livetv_ui_mv_close_controls">Zavrieť ovládanie Viac obrazov</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d h</item>
         <item quantity="few">%1$d h</item>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Показване на бутона Изтегли</string>
+    <string name="dlp_show_button_desc">В менюто ⋮ на страницата на филм или сериал</string>
+    <string name="settings_playback_still_watching_needs">Включете „%1$s“, за да използвате това.</string>
+</resources>

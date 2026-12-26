@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Показывать кнопку «Скачать»</string>
+    <string name="dlp_show_button_desc">В меню ⋮ на странице фильма или сериала</string>
+    <string name="settings_playback_still_watching_needs">Чтобы использовать это, включите «%1$s».</string>
+</resources>

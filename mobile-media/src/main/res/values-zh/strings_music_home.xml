@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">为你打造</string>
+    <string name="mhome_tag_mix">合辑</string>
+    <string name="mhome_tag_repeat">循环</string>
+    <string name="mhome_tag_for_you">为你推荐</string>
+    <string name="mhome_tag_new">新</string>
+    <string name="mhome_on_repeat_sub">你最近的热门歌曲</string>
+    <string name="mhome_rediscover">重新发现</string>
+    <string name="mhome_rediscover_sub">以前喜欢的</string>
+    <string name="mhome_new_releases">新发行</string>
+    <string name="mhome_edit_title">音乐主页</string>
+    <string name="mhome_edit_hint">拖动可更改顺序。关闭某一栏即可隐藏。可从 ⚙ › 主页栏目打开，或长按栏目标题。</string>
+    <string name="mhome_reset">恢复默认顺序</string>
+    <string name="mhome_drag">拖动以移动</string>
+    <string name="mhome_home_rows">首页行</string>
+    <string name="mhome_home_rows_sub">选择并排列音乐主页上的栏目</string>
+    <string name="mhome_row_jump_sub">顶部大卡片</string>
+    <string name="mhome_row_quick_sub">根据你的收听挑选的歌曲</string>
+    <string name="mhome_row_made_sub">每日合辑、循环播放、重新发现</string>
+    <string name="mhome_row_recents_sub">你最近播放的歌曲</string>
+    <string name="mhome_row_playlists_sub">你在此创建的播放列表</string>
+    <string name="mhome_row_because">因为你听过…</string>
+    <string name="mhome_row_because_sub">每位喜爱的艺人一栏</string>
+    <string name="mhome_row_releases_sub">来自你常听的艺人以及类似艺人</string>
+    <string name="mhome_row_videos_sub">打开视频播放器</string>
+    <string name="mhome_row_service">音乐服务栏目</string>
+    <string name="mhome_row_service_sub">心情、排行榜及其他推荐内容</string>
+    <string name="nutube_cw_title">继续观看</string>
+    <string name="nutube_cw_left">剩余 %1$d 分钟</string>
+</resources>

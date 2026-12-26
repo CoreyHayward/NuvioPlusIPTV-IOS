@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">সংরক্ষিত</string>
+    <string name="media_account">অ্যাকাউন্ট</string>
+    <string name="media_settings">সেটিংস</string>
+    <string name="media_party">পার্টি</string>
+    <string name="media_queue">সারি</string>
+    <string name="media_lyrics">গানের কথা</string>
+    <string name="media_downloads">ডাউনলোড</string>
+    <string name="media_back">পিছনে</string>
+    <string name="media_search">সার্চ</string>
+    <string name="media_play">প্লে</string>
+    <string name="media_pause">বিরতি</string>
+    <string name="media_next">পরবর্তী</string>
+    <string name="media_on_this_phone">এই ফোনে</string>
+    <string name="media_more_options">আরও বিকল্প</string>
+</resources>

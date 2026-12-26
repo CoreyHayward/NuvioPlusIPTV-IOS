@@ -41,6 +41,7 @@
     <string name="livetv_ui_calendar">Calendar</string>
     <string name="livetv_ui_cal_saved_show">%1$s (acest serial) - atingeți pentru a uita</string>
     <string name="livetv_ui_cal_saved_network">%1$s (această rețea) - atingeți pentru a uita</string>
+    <string name="livetv_ui_cal_hidden_unhide">Atingeți pentru a afișa din nou</string>
     <string name="livetv_ui_off">Oprit</string>
     <string name="livetv_ui_channel_count">%1$d canale</string>
     <string name="livetv_ui_expired">Expirat</string>
@@ -52,15 +53,15 @@
     <string name="livetv_ui_movies">Filme</string>
     <string name="livetv_ui_series">Serial</string>
     <string name="livetv_ui_netfolder_failed">Dosarul de rețea nu a funcționat</string>
-    <string name="livetv_ui_sync_save_title">Salvați configurația Live TV?</string>
+    <string name="livetv_ui_sync_save_title">Salvați configurația TV live?</string>
     <string name="livetv_ui_sync_not_now">Nu acum</string>
     <string name="livetv_ui_sync_save_mine">Salvează configurația mea</string>
-    <string name="livetv_ui_sync_have_saved">Aveți o configurație Live TV salvată</string>
+    <string name="livetv_ui_sync_have_saved">Aveți o configurație TV live salvată</string>
     <string name="livetv_ui_sync_use_saved">Folosește configurația salvată</string>
     <string name="livetv_ui_sync_combine">Combină ambele</string>
     <string name="livetv_ui_sync_title">Sincronizare configurare</string>
     <string name="livetv_ui_sync_official_only">Sincronizarea configurării funcționează cu autentificarea oficială Nuvio.</string>
-    <string name="livetv_ui_sync_sign_in">Conectați-vă cu contul Nuvio pentru a păstra aceeași configurare Live TV pe toate dispozitivele.</string>
+    <string name="livetv_ui_sync_sign_in">Conectați-vă cu contul Nuvio pentru a păstra aceeași configurare TV live pe toate dispozitivele.</string>
     <string name="livetv_ui_sync_keeps">Păstrează playlisturile și setările la fel pe fiecare dispozitiv pe care vă conectați.</string>
     <string name="livetv_ui_sync_turn_on">Activează</string>
     <string name="livetv_ui_sync_what">Ce se sincronizează</string>
@@ -80,7 +81,7 @@
     <string name="livetv_ui_sync_earlier_msg">Aceasta înlocuiește configurarea de pe acest dispozitiv și copia salvată cu cea salvată înainte de ultima modificare.</string>
     <string name="livetv_ui_cancel">Anulează</string>
     <string name="livetv_ui_continue">Continuă</string>
-    <string name="livetv_ui_sync_save_msg">Salvați playlisturile, ghidurile, favoritele și setările pentru celelalte dispozitive. Datele de autentificare IPTV sunt criptate. Dispozitivele mobile pot partaja propriul aspect. În setările Live TV (Sincronizare configurare) puteți alege ce se sincronizează, o puteți dezactiva sau puteți șterge copia salvată.</string>
+    <string name="livetv_ui_sync_save_msg">Salvați playlisturile, ghidurile, favoritele și setările pentru celelalte dispozitive. Datele de autentificare IPTV sunt criptate. Dispozitivele mobile pot partaja propriul aspect. În setările TV live (Sincronizare configurare) puteți alege ce se sincronizează, o puteți dezactiva sau puteți șterge copia salvată.</string>
     <string name="livetv_ui_sync_choose_msg">Acest dispozitiv are o altă configurare. Combinarea păstrează playlisturile și ghidurile din ambele. Folosește configurarea salvată înlocuiește configurarea acestui dispozitiv cu cea salvată.</string>
     <string name="livetv_ui_sync_on">Pornit</string>
     <string name="livetv_ui_sync_last">ultima sincronizare %1$s</string>
@@ -91,7 +92,7 @@
     <string name="livetv_ui_syncpart_favorites">Favorite și grupuri</string>
     <string name="livetv_ui_syncpart_favorites_desc">Canalele favorite, canalele ascunse și ordinea grupurilor.</string>
     <string name="livetv_ui_syncpart_home_rows">Rânduri pe ecranul principal</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Rândurile Live TV, Sport și On Demand pe care le-ați adăugat pe ecranul principal. Partajate și cu televizoarele dvs.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Rândurile TV live, Sport și La cerere pe care le-ați adăugat pe ecranul principal. Partajate și cu televizoarele dvs.</string>
     <string name="livetv_ui_syncpart_sports">Sport</string>
     <string name="livetv_ui_syncpart_sports_desc">Echipele și ligile urmărite, precum și lista dvs. de ligi.</string>
     <string name="livetv_ui_syncpart_calendar">Calendar</string>
@@ -110,7 +111,7 @@
         <item quantity="few">%1$d canale</item>
         <item quantity="other">%1$d de canale</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Multivizualizare</string>
     <string name="livetv_ui_pick_favorites">Alege favoritele</string>
     <string name="livetv_ui_n_picked">%1$d alese</string>
     <string name="livetv_ui_select_all">Selectează tot</string>
@@ -147,13 +148,13 @@
     <string name="livetv_ui_playlist_all_hidden">Toate grupurile sunt ascunse</string>
     <string name="livetv_ui_playlist_profile_hidden">Ascuns pe acest profil</string>
     <string name="livetv_ui_tap_to_manage">Atingeți pentru a gestiona</string>
-    <string name="livetv_ui_add_multiview">Adaugă la Multiview</string>
+    <string name="livetv_ui_add_multiview">Adaugă la Multivizualizare</string>
     <string name="livetv_ui_backups">Copii de rezervă</string>
-    <string name="livetv_ui_also_showing">\"Transmit și %1$s\"</string>
+    <string name="livetv_ui_also_showing">Transmit și %1$s</string>
     <string name="livetv_ui_this_game">acest meci</string>
     <string name="livetv_ui_addon_stream">Flux add-on · %1$s</string>
     <string name="livetv_ui_same_channel_other">Același canal, alte fluxuri</string>
-    <string name="livetv_ui_mv_unavailable">Multiview nu este disponibil pe acest dispozitiv.</string>
+    <string name="livetv_ui_mv_unavailable">Multivizualizare nu este disponibil pe acest dispozitiv.</string>
     <string name="livetv_ui_mv_some_missing">Unele canale adăugate nu sunt disponibile pe acest profil.</string>
     <string name="livetv_ui_mv_no_other_stream">Niciun alt flux pentru acest meci acum.</string>
     <string name="livetv_ui_mv_broadcast_gone">Această transmisiune nu mai este disponibilă.</string>
@@ -216,7 +217,7 @@
     <string name="livetv_ui_mv_audio_selected">Sunet selectat</string>
     <string name="livetv_ui_mv_change_pane">Schimbă panoul %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Golește panoul %1$d</string>
-    <string name="livetv_ui_mv_close_controls">Închide controalele Multiview</string>
+    <string name="livetv_ui_mv_close_controls">Închide controalele Multivizualizare</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d h</item>
         <item quantity="few">%1$d h</item>

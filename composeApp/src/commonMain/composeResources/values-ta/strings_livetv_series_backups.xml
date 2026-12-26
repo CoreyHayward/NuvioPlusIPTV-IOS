@@ -12,7 +12,7 @@
     <string name="livetv_series_backup_detail_off">இந்தத் தொடருக்கு காப்பு சேனல்கள் முடக்கப்பட்டுள்ளன.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · கேட்ச்-அப் இல்லை, பயன்படுத்த முடியாது</string>
     <string name="livetv_series_backup_none_found">உங்கள் மற்ற பிளேலிஸ்ட்களில் இந்தச் சேனலின் நகல்கள் இல்லை</string>
-    <string name="livetv_series_backup_switching">\"%1$s\" க்கான கேட்ச்-அப் %2$s இல் தோல்வியடைந்தது. %3$s இலிருந்து சேமிக்கப்படுகிறது.</string>
+    <string name="livetv_series_backup_switching">"%1$s" க்கான கேட்ச்-அப் %2$s இல் தோல்வியடைந்தது. %3$s இலிருந்து சேமிக்கப்படுகிறது.</string>
     <string name="livetv_series_backup_no_catchup_notice">இந்த நகலில் கேட்ச்-அப் இல்லை, எனவே பயன்படுத்த முடியாது.</string>
     <string name="livetv_series_backup_close">மூடு</string>
 </resources>

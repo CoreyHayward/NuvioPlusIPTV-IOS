@@ -1195,10 +1195,14 @@ private fun PlayerScreenRuntime.retryLiveTvSourceAfterError(message: String?): B
     adaptiveBackupJob?.cancel()
     if (credentialRefreshJob?.isActive == true) return true
     val failedUrl = activeSourceUrl
-    val resumePosition = if (LiveTvPlayback.isPortalReplay(failedUrl)) playbackSnapshot.positionMs.coerceAtLeast(0) else 0L
+    val resumePosition = liveRetryResumeMs(
+        isReplay = LiveTvPlayback.isCatchup(failedUrl),
+        playedMs = playbackSnapshot.positionMs,
+        openedAtMs = activeInitialPositionMs,
+    )
     credentialRefreshJob = scope.launch {
         try {
-            val fallback = LiveTvPlayback.fallbackFor(failedUrl)
+            val fallback = LiveTvPlayback.fallbackFor(failedUrl, hadPlayed = resumePosition > 0L)
             if (fallback == null) {
                 errorMessage = LiveTvPlayback.describeError(message, failedUrl)
                 controlsVisible = !playerControlsLocked
@@ -1299,6 +1303,7 @@ private suspend fun PlayerScreenRuntime.applyLiveFallback(fallback: LiveFallback
         activeStreamTitle = fallback.channel.name
         activeProviderName = fallback.channel.sourceName
         activeVideoId = fallback.channel.key
+        trackPreferenceRestoreApplied = false // the other channel's own audio and captions choice
     }
     controlsVisible = true
     fallback.switchedFrom?.let { from ->

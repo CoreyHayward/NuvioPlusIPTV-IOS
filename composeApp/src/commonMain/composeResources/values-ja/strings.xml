@@ -2749,8 +2749,8 @@
     <string name="livetv_calendar_phone_plans_waiting">番組表を待っています</string>
     <string name="livetv_calendar_phone_plans_write_failed">ジョブを保存できませんでした。プランは残ります</string>
     <string name="livetv_playlist_rename_error">このプレイリストの名前を変更できませんでした。もう一度お試しください。</string>
-    <string name="streams_notice_addons_retrying">アドオンが応答しなかったため、On Demand のみを表示しています。再試行中…</string>
-    <string name="streams_notice_addons_failed">アドオンが応答しなかったため、On Demand のみを表示しています。再試行するには更新を押してください。</string>
+    <string name="streams_notice_addons_retrying">アドオンが応答しなかったため、オンデマンド のみを表示しています。再試行中…</string>
+    <string name="streams_notice_addons_failed">アドオンが応答しなかったため、オンデマンド のみを表示しています。再試行するには更新を押してください。</string>
     <string name="livetv_xtream_backup_hosts">バックアップサーバー（任意、カンマ区切り）</string>
     <string name="livetv_xtream_backup_hosts_error">ログイン情報やクエリパラメータを含まない HTTP または HTTPS のサーバーアドレスを最大5つまで入力してください。</string>
     <string name="livetv_xtream_lineup_title">チャンネルラインナップ</string>
@@ -2759,4 +2759,10 @@
     <string name="livetv_xtream_lineup_url">M3U プレイリスト URL（任意）</string>
     <string name="livetv_xtream_lineup_description">この Xtream ログインで再生しながら、M3U のチャンネル名・グループ・並び順を使用します。一致しない項目はスキップされます。Xtream のラインナップを使う場合は空欄にしてください。XMLTV リンクはガイドで別途追加してください。</string>
     <string name="livetv_xtream_lineup_invalid_url">有効な HTTP または HTTPS のプレイリスト URL を入力してください。</string>
+    <string name="livetv_sports_follow_league">%1$sをフォロー</string>
+    <string name="livetv_sports_following_league">%1$sをフォロー中</string>
+    <string name="livetv_rec_min_left">残り %1$d 分</string>
+    <string name="livetv_rec_watched">視聴済み</string>
+    <string name="livetv_rec_mark_watched">視聴済みにする</string>
+    <string name="livetv_rec_mark_unwatched">未視聴にする</string>
 </resources>

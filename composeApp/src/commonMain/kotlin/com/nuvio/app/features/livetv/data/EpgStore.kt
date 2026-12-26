@@ -6,6 +6,20 @@ import com.nuvio.app.features.livetv.model.EpgProgram
 /** What's on now and next on one channel. */
 data class NowNext(val now: EpgProgram?, val next: EpgProgram?)
 
+/** One guide update's listings, set aside by guide (its number in the update) and guide channel. */
+internal interface GuideStage {
+    fun add(guide: Int, channel: String, programs: List<EpgProgram>)
+
+    /** Everything added for this guide channel, in the order it was added. */
+    fun read(guide: Int, channel: String): List<EpgProgram>
+
+    /** Throws the listings away. */
+    fun close()
+}
+
+/** How many guide channels' listings are read back from a [GuideStage] and stored at a time. */
+internal const val GUIDE_STORE_PART = 50
+
 /**
  * The TV guide on the device, kept the TV app's way (its EpgDatabase): every listing is stored
  * after a guide update and only the hours needed are read back, so the guide opens straight away
@@ -20,6 +34,27 @@ data class NowNext(val now: EpgProgram?, val next: EpgProgram?)
 internal expect object EpgStore {
     /** Replaces the whole guide (after a guide update), in one transaction. */
     fun replaceAll(fingerprint: String, programs: Map<String, List<EpgProgram>>, auto: Map<String, EpgAssignment>)
+
+    /**
+     * [replaceAll] for a guide too big to hold: [listings] is asked for a few of [channels] at a
+     * time, with what's stored now for those of them in [keep] (between [keepFrom] and [keepTo]).
+     * All in one transaction, so readers see the old guide until the new one is complete.
+     */
+    fun replaceInParts(
+        fingerprint: String,
+        channels: Collection<String>,
+        auto: Map<String, EpgAssignment>,
+        keep: Set<String>,
+        keepFrom: Long,
+        keepTo: Long,
+        listings: (channels: List<String>, stored: Map<String, List<EpgProgram>>) -> Map<String, List<EpgProgram>>,
+    )
+
+    /** A scratch store on the device for one guide update's listings, so they aren't held in memory. */
+    fun openStage(): GuideStage
+
+    /** How many listings are on at any point in [fromMs, toMs). */
+    fun countRange(fromMs: Long, toMs: Long): Long
 
     /** Replaces just these channels' listings and matches (Assign EPG). */
     fun replaceChannels(fingerprint: String, channels: Set<String>, programs: Map<String, List<EpgProgram>>, auto: Map<String, EpgAssignment>)
@@ -54,6 +89,9 @@ internal expect object EpgStore {
      * read in a single pass (the caller picks out what it wants as the rows go by).
      */
     fun scanListings(fromMs: Long, toMs: Long, minStopMs: Long, requireComplete: Boolean = false, onRow: (ch: String, start: Long, stop: Long, title: String, descr: String?, cat: String?) -> Unit)
+
+    /** Sports: the titles of the first and last listing of each of [channels] (which alphabets the guide uses). */
+    fun forEachChannelTitle(channels: Collection<String>, onTitle: (String) -> Unit)
 
     /** What's on now and next for each of [channels] at [nowMs]. */
     fun nowNext(channels: Collection<String>, nowMs: Long): Map<String, NowNext>

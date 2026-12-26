@@ -12,7 +12,7 @@
     <string name="livetv_series_backup_detail_off">এই সিরিজের জন্য ব্যাকআপ চ্যানেল বন্ধ।</string>
     <string name="livetv_series_backup_no_catchup">%1$s · ক্যাচ-আপ নেই, ব্যবহার করা যাবে না</string>
     <string name="livetv_series_backup_none_found">আপনার অন্য প্লেলিস্টে এই চ্যানেলের কোনো কপি নেই</string>
-    <string name="livetv_series_backup_switching">%2$s-এ \"%1$s\"-এর ক্যাচ-আপ ব্যর্থ হয়েছে। এর বদলে %3$s থেকে সংরক্ষণ করা হচ্ছে।</string>
+    <string name="livetv_series_backup_switching">%2$s-এ "%1$s"-এর ক্যাচ-আপ ব্যর্থ হয়েছে। এর বদলে %3$s থেকে সংরক্ষণ করা হচ্ছে।</string>
     <string name="livetv_series_backup_no_catchup_notice">এই কপিতে ক্যাচ-আপ নেই, তাই এটি ব্যবহার করা যাবে না।</string>
     <string name="livetv_series_backup_close">বন্ধ করুন</string>
 </resources>

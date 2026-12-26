@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Nhấn giữ để chọn nhiều mục và di chuyển cùng nhau.</string>
+    <string name="livetv_manage_drag_several">Kéo bất kỳ mục nào trong số đó để di chuyển tất cả.</string>
+</resources>

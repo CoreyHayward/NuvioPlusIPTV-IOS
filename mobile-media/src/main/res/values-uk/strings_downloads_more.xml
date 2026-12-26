@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Завантаження пісень (залишилося %1$d)</string>
+    <string name="music_dl_waiting_wifi">Очікування Wi-Fi (пісень: %1$d)</string>
+    <string name="music_dl_collection_loading">Пошук пісень…</string>
+    <string name="music_dl_collection_failed">Не вдалося завантажити пісні. Спробуйте ще раз.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">Завантажується %1$d пісня</item>
+        <item quantity="few">Завантажується %1$d пісні</item>
+        <item quantity="many">Завантажується %1$d пісень</item>
+        <item quantity="other">Завантажується %1$d пісні</item>
+    </plurals>
+</resources>

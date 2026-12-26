@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV &amp; zenders</string>
     <string name="sharing_cat_guide">Gids &amp; catch-up</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Home, menu &amp; Kalender</string>
     <string name="sharing_cat_playback">Afspelen</string>
     <string name="sharing_cat_appearance">Uiterlijk &amp; toegankelijkheid</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Updates, privacy &amp; geavanceerd</string>
     <string name="sharing_cat_short_profiles">Profielen</string>
     <string name="sharing_cat_short_channels">Kanalen</string>
-    <string name="sharing_cat_short_guide">\"Gids\"</string>
+    <string name="sharing_cat_short_guide">Gids</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">\"On Demand\"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Home &amp; menu</string>
     <string name="sharing_cat_short_playback">Afspelen</string>
     <string name="sharing_cat_short_appearance">Weergave</string>
-    <string name="sharing_cat_short_recordings">\"Opnames\"</string>
+    <string name="sharing_cat_short_recordings">Opnames</string>
     <string name="sharing_cat_short_services">Diensten</string>
     <string name="sharing_cat_short_network">VPN &amp; netwerk</string>
     <string name="sharing_cat_short_remote">Knoppen afstandsbediening</string>
@@ -101,7 +101,7 @@
     <string name="sharing_sec_device_display">Apparaatweergave</string>
     <string name="sharing_sec_episodes">Afleveringen</string>
     <string name="sharing_sec_guide_catch_up">Gids &amp; catch-up</string>
-    <string name="sharing_sec_home_detail_pages">Home- &amp; detailpagina\'s</string>
+    <string name="sharing_sec_home_detail_pages">Home- &amp; detailpagina's</string>
     <string name="sharing_sec_home_discovery">Home &amp; ontdekken</string>
     <string name="sharing_sec_home_menu_calendar">Home, menu &amp; Kalender</string>
     <string name="sharing_sec_live_tv_playback">Live TV afspelen</string>
@@ -128,8 +128,8 @@
     <string name="sharing_f_live_developer_tools">Ontwikkelaarstools</string>
     <string name="sharing_f_native_nuvio_updater_update_channel">Updatekanaal</string>
     <string name="sharing_f_native_nuvio_sentry_settings_enabled">Crashrapporten versturen</string>
-    <string name="sharing_f_native_nuvio_poster_card_style_poster_card_style_payload_alwaysshowlandscapeclearlogo">Titellogo\'s altijd tonen op liggende kaarten</string>
-    <string name="sharing_f_native_nuvio_card_depth_style_card_depth_style_payload_castenabled">Kaartdiepte op castfoto\'s</string>
+    <string name="sharing_f_native_nuvio_poster_card_style_poster_card_style_payload_alwaysshowlandscapeclearlogo">Titellogo's altijd tonen op liggende kaarten</string>
+    <string name="sharing_f_native_nuvio_card_depth_style_card_depth_style_payload_castenabled">Kaartdiepte op castfoto's</string>
     <string name="sharing_f_native_nuvio_poster_card_style_poster_card_style_payload_cataloglandscapemodeenabled">Liggende kaarten in catalogi</string>
     <string name="sharing_f_native_nuvio_card_depth_style_card_depth_style_payload_continuewatchingenabled">Kaartdiepte op Verder kijken</string>
     <string name="sharing_f_native_nuvio_poster_card_style_poster_card_style_payload_cornerradiusdp">Hoekafronding poster</string>
@@ -174,7 +174,7 @@
     <string name="sharing_f_live_browse_by_channel_name">Bladeren op zendernaam</string>
     <string name="sharing_f_live_channel_audio">Audiotrack per zender</string>
     <string name="sharing_f_live_channel_copies">Zenderkopieën in groepen</string>
-    <string name="sharing_f_live_channel_logos">Aangepaste zenderlogo\'s</string>
+    <string name="sharing_f_live_channel_logos">Aangepaste zenderlogo's</string>
     <string name="sharing_f_live_name_removals">Zendernamen opschonen</string>
     <string name="sharing_f_live_channel_names">Hernoemde zenders</string>
     <string name="sharing_f_live_channel_numbers">Aangepaste zendernummers</string>
@@ -199,8 +199,8 @@
     <string name="sharing_f_live_mark_playing_channel">Spelende zender markeren</string>
     <string name="sharing_f_live_overlay_mode">Overlay-modus</string>
     <string name="sharing_f_live_panel_background">Achtergrond paneel</string>
-    <string name="sharing_f_live_panel_row">\"Snelle zenders\"</string>
-    <string name="sharing_f_live_phone_channel_logos">Aangepaste zenderlogo\'s</string>
+    <string name="sharing_f_live_panel_row">Snelle zenders</string>
+    <string name="sharing_f_live_phone_channel_logos">Aangepaste zenderlogo's</string>
     <string name="sharing_f_live_phone_channel_names">Hernoemde zenders</string>
     <string name="sharing_f_live_phone_channel_numbers">Aangepaste zendernummers</string>
     <string name="sharing_f_live_phone_ondemand_artwork_source">Bron voor On Demand-artwork</string>
@@ -214,7 +214,7 @@
     <string name="sharing_f_live_search_preview">Zoekvoorbeeld</string>
     <string name="sharing_f_live_sequential_numbers">Zenders op volgorde nummeren</string>
     <string name="sharing_f_live_show_all_group">Groep Alle zenders tonen</string>
-    <string name="sharing_f_live_show_channel_logos">Zenderlogo\'s tonen</string>
+    <string name="sharing_f_live_show_channel_logos">Zenderlogo's tonen</string>
     <string name="sharing_f_live_show_channel_names">Zendernamen tonen</string>
     <string name="sharing_f_live_show_channel_numbers">Zendernummers tonen</string>
     <string name="sharing_f_live_show_episode_numbers">Afleveringsnummers tonen</string>
@@ -222,7 +222,7 @@
     <string name="sharing_f_live_show_group_counts">Aantal zenders tonen</string>
     <string name="sharing_f_live_show_import_progress">Importvoortgang tonen</string>
     <string name="sharing_f_live_show_in_search">Live TV in zoeken tonen</string>
-    <string name="sharing_f_live_show_now_line">\"nu\"-lijn tonen</string>
+    <string name="sharing_f_live_show_now_line">"nu"-lijn tonen</string>
     <string name="sharing_f_live_show_playlist_in_info">Playlistnaam in info tonen</string>
     <string name="sharing_f_live_show_posters">Posters tonen</string>
     <string name="sharing_f_live_show_preview">Voorbeeld tonen</string>
@@ -244,7 +244,7 @@
     <string name="sharing_f_live_guide_backdrop">Achtergrondafbeelding gids</string>
     <string name="sharing_f_live_guide_filter_include_unknown">Zenderfilters: onbekende taal meenemen</string>
     <string name="sharing_f_live_guide_filter_language">Zenderfilters: taal</string>
-    <string name="sharing_f_live_guide_filter_listings">Zenderfilters: alleen zenders met programma\'s</string>
+    <string name="sharing_f_live_guide_filter_listings">Zenderfilters: alleen zenders met programma's</string>
     <string name="sharing_f_live_guide_info_background">Achtergrond gidsinfo</string>
     <string name="sharing_f_live_guide_info_hidden">Gidsinfopaneel verbergen</string>
     <string name="sharing_f_live_guide_search_catalog">Gids zoeken: catalogi</string>
@@ -255,7 +255,7 @@
     <string name="sharing_f_live_phone_catchup_cache">Catch-upcache</string>
     <string name="sharing_f_native_nuvio_meta_screen_settings_meta_screen_settings_payload_background_mode">Achtergrond van detailpagina</string>
     <string name="sharing_f_native_nuvio_meta_screen_settings_meta_screen_settings_payload_episodecardstyle">Stijl van afleveringskaarten</string>
-    <string name="sharing_f_native_nuvio_meta_screen_settings_meta_screen_settings_payload_hero_trailer_playback">Trailer bovenaan detailpagina\'s</string>
+    <string name="sharing_f_native_nuvio_meta_screen_settings_meta_screen_settings_payload_hero_trailer_playback">Trailer bovenaan detailpagina's</string>
     <string name="sharing_f_native_nuvio_library_display_settings_library_display_settings_payload_layout_mode">Bibliotheekindeling</string>
     <string name="sharing_f_native_nuvio_meta_screen_settings_meta_screen_settings_payload_items">Secties op detailpagina</string>
     <string name="sharing_f_native_nuvio_meta_screen_settings_meta_screen_settings_payload_poster_transition_enabled">Posteranimatie</string>
@@ -432,7 +432,7 @@
     <string name="sharing_f_live_recording_optimization">Compressie opnames</string>
     <string name="sharing_f_live_recording_space_rule">Als de ruimte bijna op is</string>
     <string name="sharing_f_live_recordings_in_sidebar">Opnames in het menu</string>
-    <string name="sharing_f_native_nuvio_trakt_comments_comments_enabled">Reacties op detailpagina\'s tonen</string>
+    <string name="sharing_f_native_nuvio_trakt_comments_comments_enabled">Reacties op detailpagina's tonen</string>
     <string name="sharing_f_native_nuvio_debrid_settings_debrid_enabled">Debrid</string>
     <string name="sharing_f_native_nuvio_debrid_settings_debrid_instant_playback_preparation_limit">Direct afspelen: links voorbereiden</string>
     <string name="sharing_f_native_nuvio_debrid_settings_debrid_preferred_resolver_provider_id">Voorkeurs-debridservice</string>

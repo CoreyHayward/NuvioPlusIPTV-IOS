@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Изтегляне на песни (остават %1$d)</string>
+    <string name="music_dl_waiting_wifi">Чака се Wi-Fi (%1$d песни)</string>
+    <string name="music_dl_collection_loading">Търсене на песните…</string>
+    <string name="music_dl_collection_failed">Песните не можаха да се заредят. Опитайте отново.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d песен добавена в опашката</item>
+        <item quantity="other">%1$d песни добавени в опашката</item>
+    </plurals>
+</resources>

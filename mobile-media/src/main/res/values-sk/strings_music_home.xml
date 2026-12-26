@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">NOVÉ</string>
+    <string name="mhome_new_releases">Nové vydania</string>
+    <string name="mhome_home_rows">Riadky Domov</string>
+    <string name="nutube_cw_title">Pokračovať v sledovaní</string>
+    <string name="nutube_cw_left">Zostáva %1$d min</string>
+    <string name="mhome_made_for_you">Vytvorené pre vás</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">OPAKOVANIE</string>
+    <string name="mhome_tag_for_you">PRE VÁS</string>
+    <string name="mhome_on_repeat_sub">Vaše najhranejšie skladby z poslednej doby</string>
+    <string name="mhome_rediscover">Objavte znova</string>
+    <string name="mhome_rediscover_sub">Kedysi obľúbené</string>
+    <string name="mhome_edit_title">Hudobná domovská stránka</string>
+    <string name="mhome_edit_hint">Potiahnutím zmeníte poradie. Vypnutím riadok skryjete. Otvoríte cez ⚙ › Riadky na domovskej stránke alebo podržaním názvu riadka.</string>
+    <string name="mhome_reset">Obnoviť predvolené poradie</string>
+    <string name="mhome_drag">Potiahnutím presuniete</string>
+    <string name="mhome_home_rows_sub">Vyberte a zoraďte riadky na hudobnej domovskej stránke</string>
+    <string name="mhome_row_jump_sub">Veľká karta hore</string>
+    <string name="mhome_row_quick_sub">Skladby vybrané podľa počúvania</string>
+    <string name="mhome_row_made_sub">Denné mixy, Na opakovanie, Objavte znova</string>
+    <string name="mhome_row_recents_sub">Nedávno prehrané skladby</string>
+    <string name="mhome_row_playlists_sub">Playlisty, ktoré ste tu vytvorili</string>
+    <string name="mhome_row_because">Pretože ste počúvali…</string>
+    <string name="mhome_row_because_sub">Jeden riadok na obľúbeného interpreta</string>
+    <string name="mhome_row_releases_sub">Od interpretov, ktorých počúvate, a im podobných</string>
+    <string name="mhome_row_videos_sub">Otvorí prehrávač videa</string>
+    <string name="mhome_row_service">Riadky hudobnej služby</string>
+    <string name="mhome_row_service_sub">Nálady, rebríčky a zvyšok obsahu</string>
+</resources>

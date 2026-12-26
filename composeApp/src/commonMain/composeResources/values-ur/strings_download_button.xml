@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">ڈاؤن لوڈ بٹن دکھائیں</string>
+    <string name="dlp_show_button_desc">فلم یا سیریز کے صفحے پر ⋮ مینو میں</string>
+    <string name="settings_playback_still_watching_needs">اسے استعمال کرنے کے لیے ”%1$s“ آن کریں۔</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Podržaním vyberiete viac položiek a presuniete ich spolu.</string>
+    <string name="livetv_manage_drag_several">Potiahnutím ktorejkoľvek z nich presuniete všetky.</string>
+</resources>

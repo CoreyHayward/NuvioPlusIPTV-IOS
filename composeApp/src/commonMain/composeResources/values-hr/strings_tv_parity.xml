@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Ponovno prikaži kanale u Live TV-u</string>
+    <string name="mobile_sports_restore">Ponovno prikaži kanale u TV uživo-u</string>
     <string name="mobile_sports_only">Koristi kanale uživo samo u Sports Hubu</string>
     <string name="mobile_sports_label">Samo Sports Hub</string>
     <string name="mobile_compact_rows">Kompaktni vodič</string>

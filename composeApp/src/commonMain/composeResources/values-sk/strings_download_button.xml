@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Zobraziť tlačidlo Stiahnuť</string>
+    <string name="dlp_show_button_desc">V ponuke ⋮ na stránke filmu alebo seriálu</string>
+    <string name="settings_playback_still_watching_needs">Ak to chcete použiť, zapnite „%1$s“.</string>
+</resources>

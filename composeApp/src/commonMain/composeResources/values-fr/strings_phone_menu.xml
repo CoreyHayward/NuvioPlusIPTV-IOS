@@ -9,7 +9,7 @@
     <string name="phone_menu_section_app">Application</string>
     <string name="phone_menu_edit">Modifier le menu</string>
     <string name="phone_menu_reset">Réinitialiser</string>
-    <string name="phone_menu_hint">Choisissez où va chaque page. Jusqu\'à %1$d pages tiennent dans la barre ; les autres sont sous Plus. Faites glisser pour changer l\'ordre.</string>
+    <string name="phone_menu_hint">Choisissez où va chaque page. Jusqu'à %1$d pages tiennent dans la barre ; les autres sont sous Plus. Faites glisser pour changer l'ordre.</string>
     <string name="phone_menu_moved">%1$s a été déplacé sous Plus pour faire de la place</string>
     <string name="phone_menu_drag">Faire glisser pour réorganiser</string>
     <string name="settings_root_nutube_description">Vidéos, abonnements et téléchargements</string>

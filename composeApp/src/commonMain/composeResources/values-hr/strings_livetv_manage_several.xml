@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Dugo pritisnite za odabir više stavki i zajedničko premještanje.</string>
+    <string name="livetv_manage_drag_several">Povucite bilo koju od njih da premjestite sve.</string>
+</resources>

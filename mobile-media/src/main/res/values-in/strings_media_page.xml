@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Tersimpan</string>
+    <string name="media_account">Akun</string>
+    <string name="media_settings">Pengaturan</string>
+    <string name="media_party">Pesta</string>
+    <string name="media_queue">Antrean</string>
+    <string name="media_lyrics">Lirik</string>
+    <string name="media_downloads">Unduhan</string>
+    <string name="media_back">Kembali</string>
+    <string name="media_search">Pencarian</string>
+    <string name="media_play">Putar</string>
+    <string name="media_pause">Jeda</string>
+    <string name="media_next">Berikutnya</string>
+    <string name="media_on_this_phone">Di ponsel ini</string>
+    <string name="media_more_options">Opsi lainnya</string>
+</resources>

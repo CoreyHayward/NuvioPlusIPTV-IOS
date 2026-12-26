@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">長押しで複数を選択し、まとめて移動できます。</string>
+    <string name="livetv_manage_drag_several">どれか1つをドラッグすると、すべて移動します。</string>
+</resources>

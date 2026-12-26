@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Cijeli zaslon</string>
+    <string name="watch_captions">Titlovi</string>
+    <string name="watch_chapters">Poglavlja</string>
+    <string name="watch_replay">Reproduciraj ponovno</string>
+    <string name="watch_live">UŽIVO</string>
+    <string name="watch_exit_full_screen">Izađi iz cijelog zaslona</string>
+    <string name="watch_close_video">Zatvori video</string>
+    <string name="watch_comments_hint">Dodirnite za čitanje komentara</string>
+    <string name="watch_tap_to_open">Dodirnite za otvaranje</string>
+    <string name="watch_retry">%1$s · Pokušaj ponovno</string>
+    <string name="watch_chat_on">Chat uživo uključen</string>
+    <string name="watch_chat_off">Chat uživo isključen</string>
+</resources>

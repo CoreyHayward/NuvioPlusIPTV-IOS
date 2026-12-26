@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">إظهار زر التنزيل</string>
+    <string name="dlp_show_button_desc">في قائمة ⋮ بصفحة الفيلم أو المسلسل</string>
+    <string name="settings_playback_still_watching_needs">فعّل «%1$s» لاستخدام هذا الخيار.</string>
+</resources>

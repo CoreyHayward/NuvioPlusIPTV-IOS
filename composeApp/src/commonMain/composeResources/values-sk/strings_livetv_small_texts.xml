@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Zálohu nastavení tohto telefónu sa nepodarilo uložiť, preto sa nič neobnovilo. Skúste to znova prihlásením.</string>
+    <string name="livetv_rec_locked_show">Niektoré nahrávky sú zamknuté. Ťuknutím zadáte PIN.</string>
+    <string name="livetv_notices_off">Upozornenia sú vypnuté, takže vás tento telefón nemôže upozorniť.</string>
+    <string name="livetv_rec_delete_one_title">Odstrániť „%1$s“?</string>
+    <string name="livetv_rec_delete_one_warning">Túto akciu nie je možné vrátiť späť.</string>
+    <string name="livetv_backups_country_unknown">Neznáma krajina</string>
+    <string name="livetv_player_sleep_timer">Časovač vypnutia</string>
+    <string name="livetv_player_sleep_off">Vypnuté</string>
+    <string name="livetv_player_sleep_minutes">%1$d min</string>
+</resources>

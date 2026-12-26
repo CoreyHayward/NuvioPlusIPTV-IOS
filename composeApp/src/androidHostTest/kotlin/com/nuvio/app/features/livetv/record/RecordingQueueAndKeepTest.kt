@@ -84,6 +84,22 @@ class RecordingQueueAndKeepTest {
         verify(timeout = 5_000) { RecordingPlatform.scheduleAlarm("closing", now + 5_000) }
     }
 
+    @Test fun aStartThatFailsIsNotAnnouncedAsRecording() {
+        val next = RecordingSchedule("broken", snapshot, "Next", null, null, now, now + 3_600_000, false)
+        schedules.value = listOf(next)
+        every { LiveTvRecorder.start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            recording("broken", now, RecordingStatus.FAILED)
+
+        LiveTvRecordingScheduler.fire("broken")
+
+        // The service the alarm started doesn't stay up with nothing to record.
+        verify(timeout = 5_000) { LiveTvRecorder.stopServiceIfIdle() }
+        verify(timeout = 5_000) { LiveTvFiles.writeSmall(any(), any(), any()) }
+        Thread.sleep(500)
+        assertEquals(emptyList(), schedules.value)
+        verify(exactly = 0) { RecordingNotices.show(any()) }
+    }
+
     @Test fun keepTheLastSparesKeptRecordingsAndIgnoresFailedOnes() {
         series.value = listOf(SeriesRule("series", snapshot, "Show"))
         every { LiveTvRecorder.recordings } returns MutableStateFlow(listOf(

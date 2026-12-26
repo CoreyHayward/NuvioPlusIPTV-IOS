@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Show Download button</string>
+    <string name="dlp_show_button_desc">In the ⋮ menu on a movie's or show's page</string>
+    <string name="settings_playback_still_watching_needs">Turn on “%1$s” to use this.</string>
+</resources>

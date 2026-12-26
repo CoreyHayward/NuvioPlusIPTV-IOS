@@ -2852,4 +2852,10 @@
     <string name="livetv_xtream_lineup_url">M3U 播放清單網址（選填）</string>
     <string name="livetv_xtream_lineup_description">透過此 Xtream 登入播放時，使用 M3U 中的頻道名稱、群組與順序。未符合的項目會被略過。留空則使用 Xtream 頻道列表。請在「節目表」中另外加入 XMLTV 連結。</string>
     <string name="livetv_xtream_lineup_invalid_url">請輸入有效的 HTTP 或 HTTPS 播放清單網址。</string>
+    <string name="livetv_sports_follow_league">追蹤%1$s</string>
+    <string name="livetv_sports_following_league">已追蹤%1$s</string>
+    <string name="livetv_rec_min_left">剩餘 %1$d 分鐘</string>
+    <string name="livetv_rec_watched">已觀看</string>
+    <string name="livetv_rec_mark_watched">標記為已觀看</string>
+    <string name="livetv_rec_mark_unwatched">標記為未觀看</string>
 </resources>

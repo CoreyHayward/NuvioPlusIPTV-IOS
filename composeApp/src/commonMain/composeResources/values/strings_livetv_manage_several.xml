@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Long-press to select several and move them together.</string>
+    <string name="livetv_manage_drag_several">Drag any of them to move them all.</string>
+</resources>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Vis kanaler i Live TV igjen</string>
+    <string name="mobile_sports_restore">Vis kanaler i Direkte-TV igjen</string>
     <string name="mobile_sports_only">Bruk direktekanaler bare i Sports Hub</string>
     <string name="mobile_sports_label">Bare Sports Hub</string>
     <string name="mobile_compact_rows">Kompakt guide</string>

@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Njezin program je završio</string>
     <string name="iptv_sports_guide_not_in_guide">Nije u vodiču ovog kanala</string>
     <string name="iptv_sports_network_no_guide_info">Nema podataka iz vodiča</string>
-    <string name="iptv_sports_nuvio_sports_tip">\" Savjet: %1$s (%2$s) ima ponavljanja većine utakmica: dodajte ga u Dodacima.</string>
+    <string name="iptv_sports_nuvio_sports_tip">" Savjet: %1$s (%2$s) ima ponavljanja većine utakmica: dodajte ga u Dodacima.</string>
     <string name="iptv_sports_opening_video">Otvaranje videozapisa…</string>
     <string name="iptv_sports_video_cant_play">Taj videozapis trenutačno nije moguće reproducirati. Pokušajte drugi.</string>
     <string name="iptv_sports_looking_for_replays">Traženje ponavljanja i najboljih trenutaka…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">Otvoreno</string>
     <string name="iptv_sports_play_full_replay">Reproduciraj cijelo ponavljanje</string>
     <string name="iptv_sports_no_games_known">Još nema poznatih utakmica.</string>
-    <string name="iptv_sports_add_playlist_hint">Dodajte popis u postavkama za Live TV da biste gledali utakmice.</string>
+    <string name="iptv_sports_add_playlist_hint">Dodajte popis u postavkama za TV uživo da biste gledali utakmice.</string>
     <string name="iptv_sports_pick_network_or_team">Odaberite mrežu ili tim, pa će njihove utakmice od sada također koristiti %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s se neće koristiti za ovu utakmicu</string>
     <string name="iptv_sports_region_hint">Za svaku utakmicu prvo prikazuje kanale te regije (praktično za komentar na vašem jeziku).</string>

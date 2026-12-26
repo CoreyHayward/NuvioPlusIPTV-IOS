@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">חדש</string>
+    <string name="mhome_new_releases">יציאות חדשות</string>
+    <string name="mhome_home_rows">שורות בדף הבית</string>
+    <string name="nutube_cw_title">המשך צפייה</string>
+    <string name="nutube_cw_left">נותרו %1$d דק׳</string>
+    <string name="mhome_made_for_you">נוצר בשבילך</string>
+    <string name="mhome_tag_mix">מיקס</string>
+    <string name="mhome_tag_repeat">חזרה</string>
+    <string name="mhome_tag_for_you">בשבילך</string>
+    <string name="mhome_on_repeat_sub">השירים המובילים שלך לאחרונה</string>
+    <string name="mhome_rediscover">לגלות מחדש</string>
+    <string name="mhome_rediscover_sub">אהבת לפני זמן מה</string>
+    <string name="mhome_edit_title">בית המוזיקה</string>
+    <string name="mhome_edit_hint">גררו כדי לשנות את הסדר. כבו שורה כדי להסתיר אותה. נפתח מ-⚙ ‹ שורות הבית, או בלחיצה ארוכה על כותרת שורה.</string>
+    <string name="mhome_reset">איפוס לסדר ברירת המחדל</string>
+    <string name="mhome_drag">גררו כדי להזיז</string>
+    <string name="mhome_home_rows_sub">בחירה וסידור של השורות בבית המוזיקה</string>
+    <string name="mhome_row_jump_sub">כרטיס גדול למעלה</string>
+    <string name="mhome_row_quick_sub">שירים שנבחרו לפי ההאזנות שלך</string>
+    <string name="mhome_row_made_sub">מיקסים יומיים, בניגון חוזר, לגלות מחדש</string>
+    <string name="mhome_row_recents_sub">שירים שניגנת לאחרונה</string>
+    <string name="mhome_row_playlists_sub">פלייליסטים שיצרת כאן</string>
+    <string name="mhome_row_because">כי האזנת ל…</string>
+    <string name="mhome_row_because_sub">שורה לכל אמן אהוב</string>
+    <string name="mhome_row_releases_sub">מאמנים שאתם מנגנים ודומים להם</string>
+    <string name="mhome_row_videos_sub">פותח את נגן הווידאו</string>
+    <string name="mhome_row_service">שורות משירות המוזיקה</string>
+    <string name="mhome_row_service_sub">מצבי רוח, מצעדים ושאר הפיד</string>
+</resources>

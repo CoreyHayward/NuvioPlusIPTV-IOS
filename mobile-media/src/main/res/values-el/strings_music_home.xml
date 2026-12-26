@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">ΝΕΟ</string>
+    <string name="mhome_new_releases">Νέες κυκλοφορίες</string>
+    <string name="mhome_home_rows">Σειρές αρχικής</string>
+    <string name="nutube_cw_title">Συνέχεια παρακολούθησης</string>
+    <string name="nutube_cw_left">%1$d λεπ. απομένουν</string>
+    <string name="mhome_made_for_you">Φτιαγμένο για εσάς</string>
+    <string name="mhome_tag_mix">ΜΙΞ</string>
+    <string name="mhome_tag_repeat">ΕΠΑΝΑΛΗΨΗ</string>
+    <string name="mhome_tag_for_you">ΓΙΑ ΕΣΑΣ</string>
+    <string name="mhome_on_repeat_sub">Τα κορυφαία σας τραγούδια τελευταία</string>
+    <string name="mhome_rediscover">Ανακαλύψτε ξανά</string>
+    <string name="mhome_rediscover_sub">Σας άρεσαν πριν καιρό</string>
+    <string name="mhome_edit_title">Αρχική μουσικής</string>
+    <string name="mhome_edit_hint">Σύρετε για αλλαγή σειράς. Απενεργοποιήστε μια σειρά για απόκρυψη. Ανοίγει από ⚙ › Σειρές αρχικής ή με παρατεταμένο πάτημα στον τίτλο μιας σειράς.</string>
+    <string name="mhome_reset">Επαναφορά προεπιλεγμένης σειράς</string>
+    <string name="mhome_drag">Σύρετε για μετακίνηση</string>
+    <string name="mhome_home_rows_sub">Επιλέξτε και ταξινομήστε τις σειρές στην Αρχική μουσικής</string>
+    <string name="mhome_row_jump_sub">Μεγάλη κάρτα στην κορυφή</string>
+    <string name="mhome_row_quick_sub">Τραγούδια με βάση τις ακροάσεις σας</string>
+    <string name="mhome_row_made_sub">Ημερήσια μιξ, Σε επανάληψη, Ανακαλύψτε ξανά</string>
+    <string name="mhome_row_recents_sub">Τραγούδια που ακούσατε πρόσφατα</string>
+    <string name="mhome_row_playlists_sub">Λίστες που φτιάξατε εδώ</string>
+    <string name="mhome_row_because">Επειδή ακούσατε…</string>
+    <string name="mhome_row_because_sub">Μία σειρά ανά αγαπημένο καλλιτέχνη</string>
+    <string name="mhome_row_releases_sub">Από καλλιτέχνες που ακούτε και παρόμοιους</string>
+    <string name="mhome_row_videos_sub">Ανοίγει το πρόγραμμα αναπαραγωγής βίντεο</string>
+    <string name="mhome_row_service">Σειρές υπηρεσίας μουσικής</string>
+    <string name="mhome_row_service_sub">Διαθέσεις, charts και η υπόλοιπη ροή</string>
+</resources>

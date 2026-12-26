@@ -43,6 +43,12 @@ internal suspend fun recordExternalPlaybackProgress(
     contentEndSeconds: Double? = null,
 ) {
     val session = result.playbackSession ?: fallbackSession ?: return
+    if (com.nuvio.app.features.downloads.SavedVideoPlayback.owns(session.videoId)) {
+        com.nuvio.app.features.downloads.SavedVideoPlayback.note(
+            session.profileId, session.videoId, result.positionMs, result.durationMs ?: 0L, ended = !result.endedByUser,
+        )
+        return
+    }
     // A completed playback may carry no position at all (MX Player), so only drop position-less
     // results that were not reported as played to the end.
     if (result.positionMs <= 0L && result.endedByUser) return

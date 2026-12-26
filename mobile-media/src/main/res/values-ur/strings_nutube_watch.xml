@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">فل سکرین</string>
+    <string name="watch_captions">کیپشنز</string>
+    <string name="watch_chapters">ابواب</string>
+    <string name="watch_replay">دوبارہ چلائیں</string>
+    <string name="watch_live">لائیو</string>
+    <string name="watch_exit_full_screen">فل سکرین سے باہر نکلیں</string>
+    <string name="watch_close_video">ویڈیو بند کریں</string>
+    <string name="watch_comments_hint">تبصرے پڑھنے کے لیے تھپتھپائیں</string>
+    <string name="watch_tap_to_open">کھولنے کے لیے تھپتھپائیں</string>
+    <string name="watch_retry">%1$s · دوبارہ کوشش</string>
+    <string name="watch_chat_on">لائیو چیٹ آن</string>
+    <string name="watch_chat_off">لائیو چیٹ آف</string>
+</resources>

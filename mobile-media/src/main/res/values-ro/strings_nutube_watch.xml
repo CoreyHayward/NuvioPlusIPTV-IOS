@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Ecran complet</string>
+    <string name="watch_captions">Subtitrări</string>
+    <string name="watch_chapters">Capitole</string>
+    <string name="watch_replay">Redă din nou</string>
+    <string name="watch_live">LIVE</string>
+    <string name="watch_exit_full_screen">Ieși din ecranul complet</string>
+    <string name="watch_close_video">Închide videoclipul</string>
+    <string name="watch_comments_hint">Atinge pentru a citi comentariile</string>
+    <string name="watch_tap_to_open">Atinge pentru a deschide</string>
+    <string name="watch_retry">%1$s · Reîncearcă</string>
+    <string name="watch_chat_on">Chat live activat</string>
+    <string name="watch_chat_off">Chat live dezactivat</string>
+</resources>

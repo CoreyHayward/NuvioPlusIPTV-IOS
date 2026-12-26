@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Se descarcă melodiile (au rămas %1$d)</string>
+    <string name="music_dl_waiting_wifi">Se așteaptă Wi-Fi (%1$d melodii)</string>
+    <string name="music_dl_collection_loading">Se caută melodiile…</string>
+    <string name="music_dl_collection_failed">Melodiile nu s-au putut încărca. Încearcă din nou.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d melodie adăugată în coadă</item>
+        <item quantity="few">%1$d melodii adăugate în coadă</item>
+        <item quantity="other">%1$d de melodii adăugate în coadă</item>
+    </plurals>
+</resources>

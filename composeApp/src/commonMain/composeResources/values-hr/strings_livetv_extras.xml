@@ -7,10 +7,10 @@
     <string name="livetv_show_on_this_profile">Prikaži na ovom profilu</string>
     <string name="livetv_show_on_profiles_all">Sve</string>
     <string name="livetv_show_on_profiles_count">%1$d od %2$d</string>
-    <string name="livetv_show_on_profiles_description">Profili isključeni ovdje ne dobivaju kanale, On Demand ili Sport iz %1$s. Sam popis ostaje za sve</string>
+    <string name="livetv_show_on_profiles_description">Profili isključeni ovdje ne dobivaju kanale, Na zahtjev ili Sport iz %1$s. Sam popis ostaje za sve</string>
     <string name="livetv_vod_hide_non_english">Sakrijte naslove koji nisu na engleskom</string>
     <string name="livetv_vod_hide_non_english_description">Izostavlja filmove i serije snimljene na drugom jeziku (provjereno s TMDB-om, uz jezične grupe i oznake vašeg pružatelja). Skriveni naslovi nikada se ne učitavaju niti traže.</string>
-    <string name="livetv_sports_open_multiview">Otvorite Multiview</string>
+    <string name="livetv_sports_open_multiview">Otvorite Višestruki prikaz</string>
     <string name="livetv_sports_refresh">Osvježi</string>
     <string name="livetv_sports_networks">Mreže</string>
     <string name="livetv_sports_your_teams">Vaši timovi</string>
@@ -71,7 +71,7 @@
     </plurals>
     <string name="livetv_thumbs_title">Sličice za traženje</string>
     <string name="livetv_thumbs_desc">Prikazuje sliku za pregled iznad trake za premotavanje dok je povlačite. Slike se izrađuju na ovom telefonu iz samog videozapisa</string>
-    <string name="livetv_thumbs_works">Radi na: filmovima i emisijama (uključujući strujane HLS poveznice), snimkama, sportskim ponavljanjima i najboljim trenucima te strujanom (HLS) catch-upu.\\nNe radi na: kanalima uživo, torrentima, DASH poveznicama, zaštićenim streamovima ili catch-upu koji se reproducira izravno od pružatelja kao jedna datoteka (trebala bi drugu vezu na vašem računu kod pružatelja).</string>
+    <string name="livetv_thumbs_works">Radi na: filmovima i emisijama (uključujući strujane HLS poveznice), snimkama, sportskim ponavljanjima i najboljim trenucima te strujanom (HLS) catch-upu.\nNe radi na: kanalima uživo, torrentima, DASH poveznicama, zaštićenim streamovima ili catch-upu koji se reproducira izravno od pružatelja kao jedna datoteka (trebala bi drugu vezu na vašem računu kod pružatelja).</string>
     <string name="livetv_thumbs_low_memory">Ovaj uređaj ima ograničenu memoriju. Sličice mogu uzrokovati zastajkivanje. Ako se to dogodi, same se zaustavljaju, a pregled to i kaže.</string>
     <string name="livetv_thumbs_include_4k_title">Uključi 4K i HDR</string>
     <string name="livetv_thumbs_include_4k_desc">Izrađuje i minijature za 4K i HDR videozapise. Na uređajima s puno memorije uključeno je od početka, a na slabijima isključeno, ali možeš uključiti bilo gdje i isprobati. 4K minijature mogu zastajkivati ili ne raditi na slabijim uređajima i troše više podataka. Slike HDR videozapisa mogu izgledati isprano. Linkovi koji se streamaju koriste svoju najmanju verziju, pa je to za njih rijetko važno</string>
@@ -102,7 +102,7 @@
     <string name="livetv_sports_batting">%1$s na udarcu</string>
     <string name="livetv_sports_coming_up">Slijedi</string>
     <string name="livetv_sports_recording_set">Snimanje postavljeno</string>
-    <string name="livetv_sports_not_on_channels_narrow">Nije na vašim\\nkanalima</string>
+    <string name="livetv_sports_not_on_channels_narrow">Nije na vašim\nkanalima</string>
     <string name="livetv_repository_updating_playlist">Ažuriranje popisa „%1$s”…</string>
     <string name="livetv_repository_reading_channels">Čitanje kanala…</string>
     <string name="livetv_repository_adding_from_one">Dodavanje kanala iz „%1$s”…</string>
@@ -262,21 +262,21 @@
     <string name="livetv_rec_commercial_check_stopped">Provjera reklama je zaustavljena; spremljeni videozapis je ostao nepromijenjen</string>
     <string name="livetv_status_sync_up_to_date">Ažurno.</string>
     <string name="livetv_status_sync_off">Isključeno. Vaša spremljena kopija ostaje spremljena.</string>
-    <string name="livetv_status_sync_deleted">Izbrisane su vaše spremljene postavke za Live TV iz oblaka. Ovaj uređaj zadržava vlastite postavke.</string>
+    <string name="livetv_status_sync_deleted">Izbrisane su vaše spremljene postavke za TV uživo iz oblaka. Ovaj uređaj zadržava vlastite postavke.</string>
     <string name="livetv_status_sync_no_earlier_copy">Još nema ranije kopije.</string>
     <string name="livetv_status_sync_restored_earlier_copy">Vraćena je ranija kopija.</string>
     <string name="livetv_status_sync_saved_unreachable">Nije moguće dohvatiti vaše spremljene postavke. Pokušajte ponovno.</string>
-    <string name="livetv_status_sync_using_saved">Koriste se vaše spremljene postavke za Live TV.</string>
+    <string name="livetv_status_sync_using_saved">Koriste se vaše spremljene postavke za TV uživo.</string>
     <string name="livetv_status_sync_combined">Kombinirano s vašim spremljenim postavkama.</string>
-    <string name="livetv_status_sync_restored">Vraćene su vaše postavke za Live TV.</string>
-    <string name="livetv_status_sync_saved">Vaše postavke za Live TV su spremljene.</string>
+    <string name="livetv_status_sync_restored">Vraćene su vaše postavke za TV uživo.</string>
+    <string name="livetv_status_sync_saved">Vaše postavke za TV uživo su spremljene.</string>
     <string name="livetv_status_sync_incomplete">Sinkronizacija nije mogla završiti. Pokušat će se ponovno.</string>
     <string name="livetv_status_sync_sign_in_again">Prijavite se ponovno u Nuvio za sinkronizaciju.</string>
     <string name="livetv_status_sync_conflict">Vaše spremljene postavke promijenile su se na drugom uređaju. Pokušajte ponovno.</string>
-    <string name="livetv_status_sync_too_big">Vaše postavke za Live TV prevelike su za spremanje u oblak.</string>
+    <string name="livetv_status_sync_too_big">Vaše postavke za TV uživo prevelike su za spremanje u oblak.</string>
     <string name="livetv_status_sync_limit">Previše spremanja danas. Sinkronizacija se nastavlja sutra.</string>
     <string name="livetv_status_sync_unreachable">Nije moguće dohvatiti sinkronizaciju. Pokušat će se ponovno.</string>
-    <string name="livetv_status_sync_local_settings">Postavke za Live TV ovog telefona nisu se mogle pripremiti za sinkronizaciju. Pokušajte ponovno.</string>
+    <string name="livetv_status_sync_local_settings">Postavke za TV uživo ovog telefona nisu se mogle pripremiti za sinkronizaciju. Pokušajte ponovno.</string>
     <string name="livetv_xtream_login_failed">Prijava nije uspjela: provjerite korisničko ime i lozinku</string>
     <string name="livetv_xtream_account_status">Račun %1$s</string>
     <string name="livetv_xtream_account_expired">Račun je istekao %1$s</string>
@@ -287,9 +287,9 @@
     <string name="livetv_xtream_response_too_large">Odgovor premašuje ograničenje veličine</string>
     <string name="livetv_xtream_unnamed_channel">Kanal %1$s</string>
     <string name="livetv_od_other_category">Ostalo</string>
-    <string name="livetv_rec_channel_recordings">Snimke Live TV-ja</string>
+    <string name="livetv_rec_channel_recordings">Snimke TV uživo-ja</string>
     <string name="livetv_rec_channel_recordings_desc">Snimanja koja počinju, završavaju ili ne uspijevaju</string>
-    <string name="livetv_rec_channel_reminders">Podsjetnici za Live TV</string>
+    <string name="livetv_rec_channel_reminders">Podsjetnici za TV uživo</string>
     <string name="livetv_rec_channel_reminders_desc">Emisije i utakmice za koje ste tražili podsjetnik te rezultati timova koje pratite</string>
     <string name="livetv_rec_problem_playlist_too_large">HLS popis pružatelja je prevelik</string>
     <string name="livetv_rec_problem_error_page">Pružatelj je vratio stranicu s pogreškom umjesto videozapisa</string>
@@ -300,6 +300,7 @@
     <string name="livetv_rec_dir_not_owned">Direktorij snimki ne pripada ovom uređaju</string>
     <string name="livetv_rec_prepare_before_playback">Pripremite ovu snimku prije reprodukcije</string>
     <string name="livetv_manage_your_group">Tvoja grupa</string>
+    <string name="livetv_delete_group_message">Uklanja se samo grupa. Kanali, favoriti i snimke ostaju.</string>
     <string name="livetv_sports_playoff_line">Crta doigravanja</string>
     <string name="livetv_sports_playoffs">Doigravanje</string>
     <string name="livetv_sports_play_in">Play-In</string>
@@ -329,7 +330,7 @@
     <string name="livetv_sports_live_scores_channel_desc">Rezultat dok igra tim koji pratite</string>
     <string name="livetv_sports_live_scores_waiting">Čekanje na utakmicu</string>
     <string name="livetv_sports_live_scores_stop">Zaustavi</string>
-    <string name="livetv_rec_notification_title">Snimanje Live TV-ja</string>
+    <string name="livetv_rec_notification_title">Snimanje TV uživo-ja</string>
     <string name="livetv_rec_notification_fallback">Snimanje</string>
     <string name="livetv_sports_from_addon">Iz %1$s</string>
     <string name="livetv_calendar_airing_failed">Nije moguće dohvatiti današnje emisije. Provjerite vezu.</string>
@@ -366,9 +367,9 @@
     <string name="livetv_sports_starting_soon">Uskoro počinje</string>
     <string name="livetv_rec_storage_unavailable">Pohrana snimki nije dostupna</string>
     <string name="livetv_rec_drive_unavailable">Odabrani disk za snimanje nije dostupan</string>
-    <string name="livetv_mv_queue_full">Multiview već ima %1$d kanala na čekanju. Otvorite Multiview da biste ih postavili.</string>
-    <string name="livetv_mv_already_added">Već dodano u Multiview (%1$d od %2$d).</string>
-    <string name="livetv_mv_added">Dodano u Multiview (%1$d od %2$d). Otvorite Multiview iz zaglavlja Live TV-ja.</string>
+    <string name="livetv_mv_queue_full">Višestruki prikaz već ima %1$d kanala na čekanju. Otvorite Višestruki prikaz da biste ih postavili.</string>
+    <string name="livetv_mv_already_added">Već dodano u Višestruki prikaz (%1$d od %2$d).</string>
+    <string name="livetv_mv_added">Dodano u Višestruki prikaz (%1$d od %2$d). Otvorite Višestruki prikaz iz zaglavlja TV uživo-ja.</string>
     <string name="livetv_rec_move_restore_selection_failed">Izvorni odabir snimki nije se mogao vratiti</string>
     <string name="livetv_sports_finding_highlights">Traženje najboljih trenutaka…</string>
     <string name="livetv_sports_no_highlights_yet">Još nema najboljih trenutaka za ovu utakmicu</string>
@@ -638,7 +639,7 @@
     <string name="livetv_network_share_not_found">„%1$s” na %2$s nije zajednička mapa</string>
     <string name="livetv_network_test_save_failed">Testna datoteka nije se mogla tamo u potpunosti spremiti</string>
     <string name="livetv_channel_fallback">Kanal</string>
-    <string name="livetv_on_demand_group">📡 On Demand</string>
+    <string name="livetv_on_demand_group">📡 Na zahtjev</string>
     <string name="livetv_rec_move_err_changed_unavailable">Snimka se promijenila ili njezin disk nije dostupan</string>
     <string name="livetv_rec_move_err_already_on_device">Snimka je već na tom uređaju</string>
     <string name="livetv_rec_move_err_copy_exists">Kopija ove snimke već postoji na odredištu</string>
@@ -674,4 +675,5 @@
     <string name="livetv_ui_cal_saved_using">Koristi se %1$s za %2$s</string>
     <string name="livetv_calendar_a_channel_gone">kanal koji više nije u vašem popisu</string>
     <string name="livetv_sports_hub_search_hint">Traži utakmice, timove, lige…</string>
+    <string name="livetv_sort_a_z">Poredaj po nazivu (A–Ž)</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Downloadknop tonen</string>
+    <string name="dlp_show_button_desc">In het menu ⋮ op de pagina van een film of serie</string>
+    <string name="settings_playback_still_watching_needs">Zet ‘%1$s’ aan om dit te gebruiken.</string>
+</resources>

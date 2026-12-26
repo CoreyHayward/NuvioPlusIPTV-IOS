@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">יש ללחוץ לחיצה ארוכה כדי לבחור כמה ולהזיז אותם ביחד.</string>
+    <string name="livetv_manage_drag_several">יש לגרור אחד מהם כדי להזיז את כולם.</string>
+</resources>

@@ -31,6 +31,7 @@ import com.nuvio.app.features.settings.SettingsGroup
 import com.nuvio.app.features.settings.SettingsGroupDivider
 import com.nuvio.app.features.settings.SettingsNavigationRow
 import com.nuvio.app.features.settings.SettingsSection
+import com.nuvio.app.features.settings.SettingsSwitchRow
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.compose_settings_root_downloads_title
@@ -38,6 +39,8 @@ import nuvio.composeapp.generated.resources.dlp_backup
 import nuvio.composeapp.generated.resources.dlp_movies
 import nuvio.composeapp.generated.resources.dlp_movies_desc
 import nuvio.composeapp.generated.resources.dlp_quality
+import nuvio.composeapp.generated.resources.dlp_show_button
+import nuvio.composeapp.generated.resources.dlp_show_button_desc
 import nuvio.composeapp.generated.resources.dlp_when
 import nuvio.composeapp.generated.resources.dlp_where
 import nuvio.composeapp.generated.resources.playlist_download_choose
@@ -82,6 +85,18 @@ internal fun LazyListScope.downloadsSettingsContent(isTablet: Boolean) {
             SettingsSection(title = stringResource(Res.string.dlp_when), isTablet = isTablet) {
                 SettingsGroup(isTablet = isTablet) { rows(isTablet) }
             }
+        }
+    }
+    item(key = "downloads_button") {
+        val live by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+        SettingsGroup(isTablet = isTablet) {
+            SettingsSwitchRow(
+                title = stringResource(Res.string.dlp_show_button),
+                description = stringResource(Res.string.dlp_show_button_desc),
+                checked = live.showDownloadButton,
+                isTablet = isTablet,
+                onCheckedChange = { on -> LiveTvPreferences.updateSettings { it.copy(showDownloadButton = on) } },
+            )
         }
     }
     MediaDownloads.backupRows?.let { rows ->

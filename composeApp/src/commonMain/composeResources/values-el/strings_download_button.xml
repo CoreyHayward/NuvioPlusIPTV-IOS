@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Εμφάνιση κουμπιού Λήψη</string>
+    <string name="dlp_show_button_desc">Στο μενού ⋮ στη σελίδα μιας ταινίας ή σειράς</string>
+    <string name="settings_playback_still_watching_needs">Ενεργοποιήστε το «%1$s» για να το χρησιμοποιήσετε.</string>
+</resources>

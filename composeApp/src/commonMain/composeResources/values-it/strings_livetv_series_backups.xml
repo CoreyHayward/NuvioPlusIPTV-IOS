@@ -12,7 +12,7 @@
     <string name="livetv_series_backup_detail_off">I canali di riserva sono disattivati per questa serie.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · senza catch-up, non utilizzabile</string>
     <string name="livetv_series_backup_none_found">Nessuna copia di questo canale nelle tue altre playlist</string>
-    <string name="livetv_series_backup_switching">Il catch-up di \"%1$s\" non è riuscito su %2$s. Viene salvato da %3$s.</string>
+    <string name="livetv_series_backup_switching">Il catch-up di "%1$s" non è riuscito su %2$s. Viene salvato da %3$s.</string>
     <string name="livetv_series_backup_no_catchup_notice">Questa copia non ha il catch-up, quindi non può essere usata.</string>
     <string name="livetv_series_backup_close">Chiudi</string>
 </resources>

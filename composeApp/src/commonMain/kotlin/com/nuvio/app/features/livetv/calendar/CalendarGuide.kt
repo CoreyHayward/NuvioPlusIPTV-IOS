@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.calendar
 
+import com.nuvio.app.features.livetv.reminders.askForNotices
 import com.nuvio.app.features.livetv.data.EpgStore
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
@@ -201,6 +202,7 @@ internal object CalendarGuide {
         // Moving to another channel: the same episode isn't recorded twice.
         hitsOf(e).filter { it.channelKey != hit.channelKey && isRecording(it) }
             .forEach { LiveTvRecordingScheduler.cancel(it.channelKey, it.startMs) }
+        askForNotices()
         return LiveTvRecordingScheduler.add(ch, hit.program, guideStartMs = hit.guideStartMs)
     }
 
@@ -208,6 +210,7 @@ internal object CalendarGuide {
     fun remind(e: CalendarEntry, hit: CalendarGuideHit, channelUnavailableText: String = "That channel is no longer available in this profile", reminderSetText: String = "Reminder set", reminderCancelledText: String = "Reminder cancelled"): String {
         if (channelOf(hit) == null) return channelUnavailableText
         val on = LiveTvReminders.toggle(Reminder(hit.channelKey, hit.channelName, e.title, hit.startMs))
+        if (on) askForNotices()
         return if (on) reminderSetText else reminderCancelledText
     }
 

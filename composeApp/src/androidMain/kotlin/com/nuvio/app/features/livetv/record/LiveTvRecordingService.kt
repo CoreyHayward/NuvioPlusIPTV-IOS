@@ -104,14 +104,16 @@ class LiveTvRecordingService : Service() {
         } catch (e: Exception) {
             // Not allowed right now (Android 12+ from the background): recording still runs while the app is open.
         }
+        // A stop asked for holds until the next start(), for a second start still on its way.
         val stopNow = synchronized(Companion) {
             starting = false
-            stopWanted.also { stopWanted = false }
+            if (stopWanted) running = false
+            stopWanted
         }
         if (stopNow) {
-            running = false
             runCatching { stopForeground(STOP_FOREGROUND_REMOVE) }
-            stopSelf()
+            // With its id, so a start asked for since then isn't stopped along with this one.
+            stopSelf(startId)
             return START_NOT_STICKY
         }
         if (wakeLock == null) {
@@ -134,7 +136,6 @@ class LiveTvRecordingService : Service() {
 
     override fun onDestroy() {
         running = false
-        synchronized(Companion) { starting = false }
         runCatching { wakeLock?.takeIf { it.isHeld }?.release() }
         runCatching { wifiLock?.takeIf { it.isHeld }?.release() }
         wakeLock = null

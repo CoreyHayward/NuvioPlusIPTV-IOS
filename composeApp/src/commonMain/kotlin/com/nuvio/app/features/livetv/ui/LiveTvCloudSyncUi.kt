@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.ui
 
+import nuvio.composeapp.generated.resources.livetv_parental_current_pin
+import com.nuvio.app.features.livetv.parental.ParentalControls
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Backup
 import androidx.compose.material3.MaterialTheme
@@ -91,6 +93,12 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun LiveTvCloudSyncPrompts() {
     val state by remember { LiveTvCloudSync.start(); LiveTvCloudSync.state }.collectAsStateWithLifecycle()
+    var askSaved by remember { mutableStateOf(false) }
+    if (askSaved) ParentalPinDialog(
+        title = stringResource(Res.string.livetv_parental_current_pin),
+        onDismiss = { askSaved = false },
+        onPin = { pin -> ParentalControls.checkPin(pin).also { if (it) LiveTvCloudSync.answerChoose(CloudChoice.UseSaved) } },
+    )
     when (state.prompt) {
         CloudPrompt.BackUp -> DialogSurface(
             onDismissRequest = { LiveTvCloudSync.answerBackUp(false) },
@@ -109,7 +117,9 @@ internal fun LiveTvCloudSyncPrompts() {
         ) {
             DialogButtons {
                 DialogButton(text = stringResource(Res.string.livetv_ui_sync_not_now), onClick = { LiveTvCloudSync.answerChoose(CloudChoice.Later) })
-                DialogButton(text = stringResource(Res.string.livetv_ui_sync_use_saved), onClick = { LiveTvCloudSync.answerChoose(CloudChoice.UseSaved) })
+                DialogButton(text = stringResource(Res.string.livetv_ui_sync_use_saved), onClick = {
+                    if (ParentalControls.enabled()) askSaved = true else LiveTvCloudSync.answerChoose(CloudChoice.UseSaved)
+                })
                 DialogButton(text = stringResource(Res.string.livetv_ui_sync_combine), style = DialogButtonStyle.Primary, onClick = { LiveTvCloudSync.answerChoose(CloudChoice.Combine) })
             }
         }
@@ -274,7 +284,8 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
             CloudConfirm.Delete -> Triple(stringResource(Res.string.livetv_ui_sync_delete_q), stringResource(Res.string.livetv_ui_sync_delete_msg), { LiveTvCloudSync.deleteCloudCopy() })
             CloudConfirm.Earlier -> Triple(stringResource(Res.string.livetv_ui_sync_earlier_q), stringResource(Res.string.livetv_ui_sync_earlier_msg), { LiveTvCloudSync.restorePrevious() })
         }
-        DialogSurface(onDismissRequest = dismiss, title = title, message = message) {
+        val ask: @androidx.compose.runtime.Composable () -> Unit = {
+          DialogSurface(onDismissRequest = dismiss, title = title, message = message) {
             DialogButtons {
                 DialogButton(text = stringResource(Res.string.livetv_ui_cancel), onClick = dismiss)
                 DialogButton(
@@ -283,6 +294,9 @@ internal fun LiveTvCloudSyncSection(isTablet: Boolean, inSharing: Boolean = fals
                     onClick = { action(); dismiss() },
                 )
             }
+          }
         }
+        // An earlier copy can have another PIN, or none.
+        if (which == CloudConfirm.Earlier) BehindPin(dismiss, ask) else ask()
     }
 }

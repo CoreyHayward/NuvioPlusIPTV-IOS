@@ -84,7 +84,8 @@ fun SportsLeagueScreen(
 ) {
     val tokens = MaterialTheme.nuvio
     val repo = SportsRepository
-    val league = remember(leagueId) { SportsCatalog.league(leagueId) }
+    val extraVersion by SportsCatalog.extraVersion.collectAsStateWithLifecycle()
+    val league = remember(leagueId, extraVersion) { SportsCatalog.league(leagueId) }
     LaunchedEffect(Unit) { repo.start(); repo.setViewing(true) }
     androidx.compose.runtime.DisposableEffect(Unit) { onDispose { repo.setViewing(false) } }
     val follows by repo.follows.collectAsStateWithLifecycle()

@@ -161,7 +161,7 @@ internal actual object OnDemandStore {
     /** A title already saved: its fingerprint, and whether the provider still lists it. */
     private class ImportedItem(var fingerprint: Long, var seen: Boolean = false)
 
-    actual fun replace(playlistId: String, kind: VodKind, categories: List<Pair<String, String>>, items: Sequence<VodItem>, publication: ((() -> Unit) -> Unit)?): Int {
+    actual fun replace(playlistId: String, kind: VodKind, categories: List<Pair<String, String>>, items: Sequence<VodItem>, publication: ((() -> Unit) -> Unit)?, keepUnlisted: Boolean): Int {
         val db = writable
         val categoryNames = categories.toMap()
         // One entry per title (no second set of every id alongside it).
@@ -227,7 +227,7 @@ internal actual object OnDemandStore {
                 if (previous == null) existing[it.id] = ImportedItem(h, seen = true) else previous.fingerprint = h
             }
             // Titles the provider no longer lists.
-            if (unseen > 0) {
+            if (unseen > 0 && !keepUnlisted) {
                 db.compileStatement("DELETE FROM items WHERE pl = ? AND kind = ? AND id = ?").use { del ->
                     existing.forEach { (id, state) ->
                         if (!state.seen) {

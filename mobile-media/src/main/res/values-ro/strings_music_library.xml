@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Salvează</string>
+    <string name="music_lib_saved_on">Salvate</string>
+    <string name="music_lib_follow">Urmărește</string>
+    <string name="music_lib_following">Urmărite</string>
+    <string name="music_lib_playlists">Playlisturi</string>
+    <string name="music_lib_songs">Melodii</string>
+    <string name="music_lib_albums">Albume</string>
+    <string name="music_lib_artists">Artiști</string>
+    <string name="music_lib_saved">Salvate</string>
+    <string name="music_lib_all">Toate</string>
+    <string name="music_lib_sort_by">Sortează după</string>
+    <string name="music_lib_sort_recent">Activitate recentă</string>
+    <string name="music_lib_sort_added">Adăugate recent</string>
+    <string name="music_lib_sort_played">Cele mai redate</string>
+    <string name="music_lib_newest">Cele mai noi prima dată</string>
+    <string name="music_lib_by_artist">Artist</string>
+    <string name="music_lib_grid">Afișează ca grilă</string>
+    <string name="music_lib_list">Afișează ca listă</string>
+    <string name="music_lib_history">Istoric</string>
+    <string name="music_lib_history_sub">Tot ce ai redat în ultima vreme</string>
+    <string name="music_lib_kind_album">Album</string>
+    <string name="music_lib_kind_playlist">Listă</string>
+    <string name="music_lib_kind_artist">Artist</string>
+    <string name="music_lib_you">Tu</string>
+    <string name="music_lib_nothing">Nimic aici încă</string>
+    <string name="music_lib_download_all">Descarcă tot</string>
+    <string name="music_lib_more">Mai mult</string>
+    <string name="music_lib_clear">Șterge filtrul</string>
+    <string name="music_lib_phone">Acest telefon</string>
+    <string name="music_lib_src_both">YouTube + acest telefon</string>
+    <string name="music_lib_followed">Urmărite</string>
+    <string name="music_lib_from_songs">Din melodiile tale</string>
+    <string name="music_lib_liked">Melodii apreciate</string>
+    <string name="music_lib_downloaded_sub">%1$s · se redă fără internet</string>
+    <string name="music_lib_empty">Aici apar melodiile apreciate, albumele salvate și artiștii urmăriți.</string>
+    <string name="music_lib_loading">Se încarcă biblioteca ta YouTube Music…</string>
+    <string name="music_lib_sign_in_hint">Conectează-te la YouTube Music ca să vezi aici aprecierile și playlisturile.</string>
+    <string name="music_lib_length_h">%1$d h %2$d min</string>
+    <string name="music_lib_length_m">%1$d min</string>
+    <string name="music_lib_split">%1$d din YouTube Music · %2$d pe acest telefon</string>
+    <string name="music_lib_search_in">Caută în %1$s</string>
+    <string name="music_lib_song_options">Opțiuni melodie</string>
+</resources>

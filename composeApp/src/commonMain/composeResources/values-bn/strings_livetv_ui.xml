@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">ক্যালেন্ডার</string>
     <string name="livetv_ui_cal_saved_show">%1$s (এই শো) - ভুলতে ট্যাপ করুন</string>
     <string name="livetv_ui_cal_saved_network">%1$s (এই নেটওয়ার্ক) - ভুলতে ট্যাপ করুন</string>
+    <string name="livetv_ui_cal_hidden_unhide">আবার দেখাতে ট্যাপ করুন</string>
     <string name="livetv_ui_off">বন্ধ</string>
     <string name="livetv_ui_channel_count">%1$dটি চ্যানেল</string>
     <string name="livetv_ui_expired">মেয়াদ শেষ</string>
@@ -49,15 +50,15 @@
     <string name="livetv_ui_movies">সিনেমা</string>
     <string name="livetv_ui_series">সিরিজ</string>
     <string name="livetv_ui_netfolder_failed">নেটওয়ার্ক ফোল্ডার কাজ করেনি</string>
-    <string name="livetv_ui_sync_save_title">আপনার Live TV সেটআপ সেভ করবেন?</string>
+    <string name="livetv_ui_sync_save_title">আপনার লাইভ টিভি সেটআপ সেভ করবেন?</string>
     <string name="livetv_ui_sync_not_now">এখন নয়</string>
     <string name="livetv_ui_sync_save_mine">আমার সেটআপ সেভ করুন</string>
-    <string name="livetv_ui_sync_have_saved">আপনার একটি সেভ করা Live TV সেটআপ আছে</string>
+    <string name="livetv_ui_sync_have_saved">আপনার একটি সেভ করা লাইভ টিভি সেটআপ আছে</string>
     <string name="livetv_ui_sync_use_saved">সেভ করা সেটআপ ব্যবহার করুন</string>
     <string name="livetv_ui_sync_combine">দুটোই মিলিয়ে নিন</string>
     <string name="livetv_ui_sync_title">সেটআপ সিঙ্ক</string>
     <string name="livetv_ui_sync_official_only">সেটআপ সিঙ্ক অফিসিয়াল Nuvio সাইন-ইনের সাথে কাজ করে।</string>
-    <string name="livetv_ui_sync_sign_in">সব ডিভাইসে আপনার Live TV সেটআপ একই রাখতে আপনার Nuvio অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</string>
+    <string name="livetv_ui_sync_sign_in">সব ডিভাইসে আপনার লাইভ টিভি সেটআপ একই রাখতে আপনার Nuvio অ্যাকাউন্ট দিয়ে সাইন ইন করুন।</string>
     <string name="livetv_ui_sync_keeps">আপনি যেসব ডিভাইসে সাইন ইন করেন, সেগুলোর প্রতিটিতে আপনার প্লেলিস্ট ও সেটিংস একই রাখে।</string>
     <string name="livetv_ui_sync_turn_on">চালু করুন</string>
     <string name="livetv_ui_sync_what">কী সিঙ্ক হবে</string>
@@ -77,7 +78,7 @@
     <string name="livetv_ui_sync_earlier_msg">এটি এই ডিভাইসের সেটআপ ও সেভ করা কপিকে শেষ পরিবর্তনের আগে সেভ করা কপি দিয়ে বদলে দেবে।</string>
     <string name="livetv_ui_cancel">বাতিল</string>
     <string name="livetv_ui_continue">চালিয়ে যান</string>
-    <string name="livetv_ui_sync_save_msg">আপনার অন্য ডিভাইসের জন্য আপনার প্লেলিস্ট, গাইড, প্রিয় ও সেটিংস সেভ করুন। আপনার IPTV লগইন এনক্রিপ্ট করা থাকে। আপনার মোবাইল ডিভাইসগুলো নিজেদের লেআউট শেয়ার করতে পারে। Live TV সেটিংসে (সেটআপ সিঙ্ক) আপনি বেছে নিতে পারেন কী সিঙ্ক হবে, এটি বন্ধ করতে পারেন বা সেভ করা কপি মুছতে পারেন।</string>
+    <string name="livetv_ui_sync_save_msg">আপনার অন্য ডিভাইসের জন্য আপনার প্লেলিস্ট, গাইড, প্রিয় ও সেটিংস সেভ করুন। আপনার IPTV লগইন এনক্রিপ্ট করা থাকে। আপনার মোবাইল ডিভাইসগুলো নিজেদের লেআউট শেয়ার করতে পারে। লাইভ টিভি সেটিংসে (সেটআপ সিঙ্ক) আপনি বেছে নিতে পারেন কী সিঙ্ক হবে, এটি বন্ধ করতে পারেন বা সেভ করা কপি মুছতে পারেন।</string>
     <string name="livetv_ui_sync_choose_msg">এই ডিভাইসে আলাদা সেটআপ আছে। একত্র করলে দুই দিকের প্লেলিস্ট ও গাইডই থাকবে। সেভ করা সেটআপ ব্যবহার করলে এই ডিভাইসের সেটআপ সেভ করাটি দিয়ে বদলে যাবে।</string>
     <string name="livetv_ui_sync_on">চালু</string>
     <string name="livetv_ui_sync_last">শেষ সিঙ্ক %1$s</string>
@@ -88,7 +89,7 @@
     <string name="livetv_ui_syncpart_favorites">প্রিয় ও গ্রুপ</string>
     <string name="livetv_ui_syncpart_favorites_desc">প্রিয় চ্যানেল, লুকানো চ্যানেল ও গ্রুপের ক্রম।</string>
     <string name="livetv_ui_syncpart_home_rows">হোম সারি</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">হোমে আপনার যোগ করা Live TV, স্পোর্টস ও On Demand সারি। আপনার টিভিগুলোর সাথেও শেয়ার করা হয়।</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">হোমে আপনার যোগ করা লাইভ টিভি, স্পোর্টস ও অন ডিমান্ড সারি। আপনার টিভিগুলোর সাথেও শেয়ার করা হয়।</string>
     <string name="livetv_ui_syncpart_sports">স্পোর্টস</string>
     <string name="livetv_ui_syncpart_sports_desc">ফলো করা দল ও লিগ, এবং আপনার লিগের তালিকা।</string>
     <string name="livetv_ui_syncpart_calendar">ক্যালেন্ডার</string>
@@ -143,7 +144,7 @@
     <string name="livetv_ui_tap_to_manage">পরিচালনা করতে ট্যাপ করুন</string>
     <string name="livetv_ui_add_multiview">মাল্টিভিউতে যোগ করুন</string>
     <string name="livetv_ui_backups">ব্যাকআপ</string>
-    <string name="livetv_ui_also_showing">\"আরও যেখানে চলছে: %1$s\"</string>
+    <string name="livetv_ui_also_showing">আরও যেখানে চলছে: %1$s</string>
     <string name="livetv_ui_this_game">এই খেলা</string>
     <string name="livetv_ui_addon_stream">অ্যাডন স্ট্রিম · %1$s</string>
     <string name="livetv_ui_same_channel_other">একই চ্যানেল, অন্য স্ট্রিম</string>
@@ -204,7 +205,7 @@
     <string name="livetv_country_za">দক্ষিণ আফ্রিকা</string>
     <string name="livetv_offset_hours">%1$s%2$d ঘণ্টা</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d ঘণ্টা %3$d মিনিট</string>
-    <string name="livetv_delete_source_title">%1$s \"%2$s\"?</string>
+    <string name="livetv_delete_source_title">%1$s "%2$s"?</string>
     <string name="livetv_stream_format_auto">অটো</string>
     <string name="livetv_playlist_default_name">প্লেলিস্ট</string>
     <string name="livetv_ui_mv_audio_selected">অডিও বাছা হয়েছে</string>

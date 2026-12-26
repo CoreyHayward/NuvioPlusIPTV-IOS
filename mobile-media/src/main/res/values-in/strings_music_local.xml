@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_all">Unduh semua</string>
+    <string name="music_dl_rest">Unduh sisanya</string>
+    <string name="music_dl_downloaded">Terunduh</string>
+    <string name="music_dl_downloading_pct">Mengunduh %1$d%%</string>
+    <string name="music_dl_waiting">Menunggu</string>
+    <string name="music_dl_paused">Dijeda</string>
+    <string name="music_dl_pause">Jeda</string>
+    <string name="music_dl_resume">Lanjutkan</string>
+    <string name="music_dl_cancel">Batal</string>
+    <string name="music_dl_try_again">Coba lagi</string>
+    <string name="music_dl_remove">Hapus</string>
+    <string name="music_dl_remove_download">Hapus unduhan</string>
+    <string name="music_dl_cancel_download">Batalkan unduhan</string>
+    <string name="music_dl_download">Unduh</string>
+    <string name="music_dl_play">Putar</string>
+    <string name="music_dl_play_all">Putar semua</string>
+    <string name="music_dl_shuffle">Acak</string>
+    <string name="music_dl_remove_q">Hapus %1$s?</string>
+    <string name="music_dl_remove_album">Menghapus %1$d lagu terunduh dari %2$s.</string>
+    <string name="music_dl_save_songs_to">Simpan lagu ke</string>
+    <string name="music_dl_share_stop">Berhenti berbagi</string>
+    <string name="music_dl_collection_error">Tidak bisa memasukkan lagu ke antrean. Coba lagi.</string>
+    <string name="music_dl_failed">Tidak selesai</string>
+    <string name="music_dl_add_queue">Tambahkan ke antrean</string>
+    <string name="music_dl_options">Opsi unduhan</string>
+    <string name="music_dl_move_to">Pindahkan ke…</string>
+    <string name="music_dl_moving">Memindahkan file…</string>
+    <string name="music_dl_remove_shared">Hapus %2$s dan %1$d unduhan? Lagu di koleksi unduhan lain tetap ada.</string>
+    <string name="music_dl_save_hint">Tempat lagu unduhan disimpan. Yang sudah diunduh tetap di tempatnya.</string>
+    <string name="music_dl_folder_music">Folder Musik ponsel</string>
+    <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · aplikasi musik lain juga melihatnya</string>
+    <string name="music_dl_folder_downloads">Bersama unduhan lainnya</string>
+    <string name="music_dl_folder_downloads_sub">Folder tempat film dan serial diunduh</string>
+    <string name="music_dl_folder_downloads_none">Pilih dulu folder untuk film dan serial di Setelan › Unduhan</string>
+    <string name="music_dl_folder_pick">Pilih folder…</string>
+    <string name="music_dl_folder_pick_sub">Folder apa saja di ponsel atau kartu SD</string>
+    <string name="music_dl_pause_all">Jeda semua unduhan</string>
+    <string name="music_dl_resume_all">Lanjutkan unduhan</string>
+    <string name="music_dl_share">Bagikan di jaringan</string>
+    <string name="music_dl_share_sub">Perangkat lain di Wi-Fi Anda bisa memutarnya</string>
+    <string name="music_dl_sharing">Dibagikan di %1$s</string>
+    <string name="music_dl_drive">Unggah ke Google Drive</string>
+    <string name="music_dl_drive_sub">Menyalin lagu Anda ke Drive</string>
+    <string name="music_dl_remove_all">Hapus semua unduhan</string>
+    <string name="music_dl_remove_all_q">Hapus semua unduhan?</string>
+    <string name="music_dl_remove_all_body">Menghapus semua lagu unduhan dari ponsel ini.</string>
+    <string name="music_local_on_phone">Di ponsel ini</string>
+    <string name="music_local_phone_music">Musik ponsel</string>
+    <string name="music_local_phone_sub">Lagu lain di ponsel ini</string>
+    <string name="music_local_navidrome_sub">Server musik Anda</string>
+    <string name="music_local_webdav_sub">Folder jaringan</string>
+    <string name="music_local_queues">Antrean tersimpan</string>
+    <string name="music_local_queues_sub">Antrean yang Anda simpan</string>
+    <string name="music_local_empty">Lagu yang diunduh muncul di sini. Tekan lama lagu lalu pilih Unduh.</string>
+    <string name="music_local_permission">Izinkan akses ke musik di ponsel ini</string>
+    <string name="music_local_phone_empty">Tidak ada lagu lain di ponsel ini.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="other">%1$d lagu</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="other">Pindahkan %1$d file unduhan</item>
+    </plurals>
+</resources>

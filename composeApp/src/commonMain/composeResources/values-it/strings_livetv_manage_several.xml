@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Tieni premuto per selezionarne diversi e spostarli insieme.</string>
+    <string name="livetv_manage_drag_several">Trascinane uno qualsiasi per spostarli tutti.</string>
+</resources>

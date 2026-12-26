@@ -1,4 +1,5 @@
 <?xml version='1.0' encoding='utf-8'?>
 <resources>
     <string name="app_name">Nuvio</string>
+    <string name="livetv_report_share_failed">স্টার্টআপ রিপোর্ট শেয়ার করা গেল না।</string>
 </resources>

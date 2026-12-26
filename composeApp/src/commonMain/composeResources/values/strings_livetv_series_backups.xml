@@ -12,7 +12,7 @@
     <string name="livetv_series_backup_detail_off">Backup channels are off for this series.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · no catch-up, can't be used</string>
     <string name="livetv_series_backup_none_found">No copies of this channel in your other playlists</string>
-    <string name="livetv_series_backup_switching">Catch-up for \"%1$s\" failed on %2$s. Saving it from %3$s instead.</string>
+    <string name="livetv_series_backup_switching">Catch-up for "%1$s" failed on %2$s. Saving it from %3$s instead.</string>
     <string name="livetv_series_backup_no_catchup_notice">This copy has no catch-up, so it can't be used.</string>
     <string name="livetv_series_backup_close">Close</string>
 </resources>

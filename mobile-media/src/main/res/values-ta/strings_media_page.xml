@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">சேமித்தவை</string>
+    <string name="media_on_this_phone">இந்த ஃபோனில்</string>
+    <string name="media_account">கணக்கு</string>
+    <string name="media_settings">அமைப்புகள்</string>
+    <string name="media_party">பார்ட்டி</string>
+    <string name="media_queue">வரிசை</string>
+    <string name="media_lyrics">பாடல் வரிகள்</string>
+    <string name="media_downloads">பதிவிறக்கங்கள்</string>
+    <string name="media_back">பின்</string>
+    <string name="media_search">தேடல்</string>
+    <string name="media_more_options">மேலும் விருப்பங்கள்</string>
+    <string name="media_play">இயக்கு</string>
+    <string name="media_pause">இடைநிறுத்து</string>
+    <string name="media_next">அடுத்து</string>
+</resources>

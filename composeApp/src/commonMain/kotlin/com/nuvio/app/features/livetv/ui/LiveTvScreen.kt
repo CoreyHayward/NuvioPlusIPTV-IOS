@@ -263,9 +263,9 @@ fun LiveTvScreen(
         if (playlistId == null) state.sections
         else state.sections.filter { it.group.sourceId == null || it.group.sourceId == playlistId }
     }
-    val searchResults by remember(state.visible, query, playlistId) {
-        derivedStateOf { LiveTvViewState.search(state.visible.filter { playlistId == null || it.sourceId == playlistId }, query) }
-    }
+    val searchChannels = remember(state.visible, playlistId) { state.visible.filter { playlistId == null || it.sourceId == playlistId } }
+    val found = rememberChannelSearch(searchChannels, if (searching) query else "")
+    val searchResults = found.orEmpty()
     val scope = rememberCoroutineScope()
     val density = LocalDensity.current
     // Where the sticky header ends, so the open group's name can sit pinned just under it.
@@ -384,7 +384,7 @@ fun LiveTvScreen(
                 guideSearchSources.forEach { source ->
                     when (source) {
                         LiveTvSearchSource.LIVE -> {
-                            if (searchResults.isEmpty()) item {
+                            if (found?.isEmpty() == true) item {
                                 Text(stringResource(Res.string.livetv_no_results), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16))
                             }
                             items(searchResults.size, key = { "s:" + searchResults[it].key }) { i ->

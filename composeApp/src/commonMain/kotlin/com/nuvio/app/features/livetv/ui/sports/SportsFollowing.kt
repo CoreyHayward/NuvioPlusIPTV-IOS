@@ -135,7 +135,8 @@ internal fun SportsSearchTab(known: List<SportsEvent>, follows: SportsFollows, a
     val currentQuery by androidx.compose.runtime.rememberUpdatedState(query)
     var pickingLeague by remember { mutableStateOf<League?>(null) }
     val q = query.trim()
-    val leagues = remember(q) {
+    val extraVersion by SportsCatalog.extraVersion.collectAsStateWithLifecycle()
+    val leagues = remember(q, extraVersion) {
         if (q.length < 2) emptyList() else SportsCatalog.all.filter { l ->
             l.name.contains(q, true) || l.short.contains(q, true) || l.guideWords.any { it.contains(q, true) }
         }.take(20)
@@ -373,9 +374,11 @@ internal fun SportsFollowingTab(follows: SportsFollows, actions: SportsActions, 
             }
         }
         items(keys, key = { it }) { key ->
+            // Read here so a league that comes with the data gets its name once that data is in.
+            val extraVersion by SportsCatalog.extraVersion.collectAsStateWithLifecycle()
             ReorderableItem(reorderState, key = key) {
                 val team = follows.teams.firstOrNull { "t:${it.key}" == key }
-                val league = key.takeIf { it.startsWith("l:") }?.let { SportsCatalog.league(it.removePrefix("l:")) }
+                val league = remember(key, extraVersion) { key.takeIf { it.startsWith("l:") }?.let { SportsCatalog.league(it.removePrefix("l:")) } }
                 val word = key.takeIf { it.startsWith("w:") }?.removePrefix("w:")
                 val teamInfo = team?.let { TeamInfo(it.leagueId, it.teamId, it.name, it.name, it.abbr, null, it.color, null, it.logo) }
                 Column(verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {

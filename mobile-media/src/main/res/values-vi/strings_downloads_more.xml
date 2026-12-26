@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Đang tải bài hát (còn %1$d)</string>
+    <string name="music_dl_waiting_wifi">Đang chờ Wi-Fi (%1$d bài hát)</string>
+    <string name="music_dl_collection_loading">Đang tìm bài hát…</string>
+    <string name="music_dl_collection_failed">Không tải được bài hát. Hãy thử lại.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="other">Đã thêm %1$d bài vào hàng đợi</item>
+    </plurals>
+</resources>

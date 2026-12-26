@@ -253,7 +253,15 @@ internal actual object LiveTvFiles {
         val target = file(dir, name)
         val tmp = File(target.parentFile, "$name.tmp")
         contentStamps.forget(tmp)
-        GZIPOutputStream(tmp.outputStream().buffered(64 * 1024), 64 * 1024).use { it.write(text.toByteArray()) }
+        // Written in pieces: a big playlist turned into bytes in one go was a second full copy of it in memory.
+        GZIPOutputStream(tmp.outputStream().buffered(64 * 1024), 64 * 1024).bufferedWriter(Charsets.UTF_8).use { writer ->
+            var from = 0
+            while (from < text.length) {
+                val n = minOf(64 * 1024, text.length - from)
+                writer.write(text, from, n)
+                from += n
+            }
+        }
         val changed = !target.isFile || !sameDecoded(target, tmp)
         val stamp = contentStamps.stamp(tmp)
         if (!tmp.renameTo(target)) {
@@ -289,7 +297,8 @@ internal actual object LiveTvFiles {
     actual fun <T> readChunks(dir: String, name: String, block: (Sequence<String>) -> T): T? {
         val f = file(dir, name)
         if (!f.isFile) return null
-        return InputStreamReader(open(f), Charsets.UTF_8).use { reader ->
+        val input = BufferedInputStream(open(f))
+        return InputStreamReader(input, declaredCharset(input)).use { reader ->
             val buf = CharArray(256 * 1024)
             val seq = generateSequence {
                 val n = reader.read(buf)

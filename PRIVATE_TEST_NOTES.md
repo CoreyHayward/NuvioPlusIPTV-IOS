@@ -2,26 +2,34 @@
 
 <!--
 Private test notes: what's changed on dev since the last private test build (Build Private Test
-App). Every change gets the same line here AND in TEST_NOTES.md. When the "What changed" box is
+App). Every change goes here with its "To test" steps, AND in TEST_NOTES.md without them. When the "What changed" box is
 left empty, the private test build uses this list (headings with nothing under them are left out)
 and then removes the lines it used, so the next one only shows what's new since. Typing in the box
 uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
-- A failed update no longer replaces your saved channel list with a broken one (bArKEr).
-- If a different account signs in on this phone, the app asks before syncing instead of mixing the two setups. Please try it if two people share a device.
+- Big add-on lists are added much faster. To test: add or refresh a PenguPlay and an AIOStreams list, and open channels from it while it is still loading.
+- Backup channels follow the TV's new rule. To test: open Backups on channels you know have copies.
+- New sleep timer, move playlists up and down, delete your own groups, and Settings shows what is hidden from the Calendar.
+- Live TV pauses when headphones are unplugged. A channel's own audio and captions choice comes back when you switch to it.
+- Parental controls cover recordings, downloads, links and Manage, and lock again after 5 minutes away. To test: with a PIN set, open Manage and Recordings, then leave the app for 5 minutes and come back.
+- Reminders ring for every profile. To test: set one, switch profile and wait for it.
 
 ## Recordings
-
+- Several fixes to starting and keeping recordings. To test: record two shows in a row on one channel, tap Record during the first one's extra time, and delete a recording (it asks first).
 
 ## Faster and lighter
-
+- Guide updates use far less memory. To test: update a big guide, then check that it fills in and still opens straight away after a restart.
 
 ## Sports
-- Pick Your Teams lists every league, including the ones without teams: Boxing, UFC, Formula 1, MotoGP, Darts, Snooker, WWE and more (Discord #254, #256). Pressing and holding a league in Edit League List can now follow it. To test: follow and unfollow Boxing from both places, and search for a team.
+- World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic". To test: open the World Juniors under Hockey, check the crests, and check that a USA game and a Czechia game find their channels.
+- Fixed: Sports no longer says it couldn't reach the scores service when only one league has a problem (ESPN dropped rugby's Nations Championship). A league that fails is also asked less often. Please leave Sports open for a while and check that the red message stays away, and that it does appear after a few minutes offline.
+- Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 
 ## Other
-- Fixed: On Demand on the phone couldn't download its genre list, so sorting movies and shows into genres could be slow or incomplete. Please open On Demand and check that genres fill in.
-- On Demand keeps your saved titles and categories when the provider sends a bad reply (bArKEr).
-- Music add-ons now play on the phone's speaker and Bluetooth instead of falling back to YouTube (bArKEr). A song an add-on doesn't have can take up to 6 seconds to start.
+- Downloaded NuTube videos play in the main player instead of the small one. To test: play one from Downloads, change the picture size, leave halfway and open it again (it should carry on), then play one with an external player turned on. Try a video saved in the app and one saved to a folder. They should not show up in Continue Watching.
+- Fixed: a stray \ showed in front of apostrophes and quote marks in some texts, in every language.
+- Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
+- Sports: leagues like FIBA, EuroLeague and Liga ACB no longer go missing from the league lists, or show without a name in Following, when the page opens quickly.
+- About 10,000 missing translations added. On Demand: View All no longer opens empty, and a series page says when its episodes didn't load.

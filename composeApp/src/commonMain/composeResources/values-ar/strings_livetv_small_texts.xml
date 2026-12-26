@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">تعذّر حفظ نسخة احتياطية من إعدادات هذا الهاتف، لذلك لم تتم استعادة أي شيء. سجّل الدخول مجددًا لإعادة المحاولة.</string>
+    <string name="livetv_rec_locked_show">بعض التسجيلات مقفلة. اضغط لإدخال رمز PIN.</string>
+    <string name="livetv_notices_off">الإشعارات متوقفة، لذلك لا يستطيع هذا الهاتف تنبيهك.</string>
+    <string name="livetv_rec_delete_one_title">هل تريد حذف “%1$s”؟</string>
+    <string name="livetv_rec_delete_one_warning">لا يمكن التراجع عن ذلك.</string>
+    <string name="livetv_backups_country_unknown">بلد غير معروف</string>
+    <string name="livetv_player_sleep_timer">مؤقت النوم</string>
+    <string name="livetv_player_sleep_off">متوقف</string>
+    <string name="livetv_player_sleep_minutes">%1$d دقيقة</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">新着</string>
+    <string name="mhome_new_releases">新着リリース</string>
+    <string name="mhome_home_rows">ホームの行</string>
+    <string name="nutube_cw_title">視聴を続ける</string>
+    <string name="nutube_cw_left">残り %1$d 分</string>
+    <string name="mhome_made_for_you">あなたへのおすすめ</string>
+    <string name="mhome_tag_mix">ミックス</string>
+    <string name="mhome_tag_repeat">リピート</string>
+    <string name="mhome_tag_for_you">あなた向け</string>
+    <string name="mhome_on_repeat_sub">最近よく聴いている曲</string>
+    <string name="mhome_rediscover">再発見</string>
+    <string name="mhome_rediscover_sub">以前「いいね」した曲</string>
+    <string name="mhome_edit_title">ミュージックホーム</string>
+    <string name="mhome_edit_hint">ドラッグで並べ替え。行をオフにすると非表示になります。⚙ › ホームの行、または行のタイトル長押しで開きます。</string>
+    <string name="mhome_reset">既定の並び順に戻す</string>
+    <string name="mhome_drag">ドラッグで移動</string>
+    <string name="mhome_home_rows_sub">ミュージックホームの行を選んで並べ替え</string>
+    <string name="mhome_row_jump_sub">上部の大きなカード</string>
+    <string name="mhome_row_quick_sub">再生履歴から選んだ曲</string>
+    <string name="mhome_row_made_sub">デイリーミックス、リピート中、再発見</string>
+    <string name="mhome_row_recents_sub">最近再生した曲</string>
+    <string name="mhome_row_playlists_sub">ここで作ったプレイリスト</string>
+    <string name="mhome_row_because">これを聴いたあなたに…</string>
+    <string name="mhome_row_because_sub">お気に入りアーティストごとに 1 行</string>
+    <string name="mhome_row_releases_sub">よく聴くアーティストと似たアーティストから</string>
+    <string name="mhome_row_videos_sub">動画プレーヤーを開きます</string>
+    <string name="mhome_row_service">音楽サービスの行</string>
+    <string name="mhome_row_service_sub">気分、チャート、その他のフィード</string>
+</resources>

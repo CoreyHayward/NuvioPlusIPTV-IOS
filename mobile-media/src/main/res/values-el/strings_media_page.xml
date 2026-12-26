@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Αποθηκευμένα</string>
+    <string name="media_account">Λογαριασμός</string>
+    <string name="media_settings">Ρυθμίσεις</string>
+    <string name="media_party">Πάρτι</string>
+    <string name="media_queue">Ουρά</string>
+    <string name="media_lyrics">Στίχοι</string>
+    <string name="media_downloads">Λήψεις</string>
+    <string name="media_back">Πίσω</string>
+    <string name="media_search">Αναζήτηση</string>
+    <string name="media_play">Αναπαραγωγή</string>
+    <string name="media_pause">Παύση</string>
+    <string name="media_next">Επόμενο</string>
+    <string name="media_on_this_phone">Σε αυτό το τηλέφωνο</string>
+    <string name="media_more_options">Περισσότερες επιλογές</string>
+</resources>

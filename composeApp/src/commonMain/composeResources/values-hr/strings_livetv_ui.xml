@@ -41,6 +41,7 @@
     <string name="livetv_ui_calendar">Kalendar</string>
     <string name="livetv_ui_cal_saved_show">%1$s (ova emisija) - dodirnite za zaboravljanje</string>
     <string name="livetv_ui_cal_saved_network">%1$s (ova mreža) – dodirnite za zaborav</string>
+    <string name="livetv_ui_cal_hidden_unhide">Dodirnite za ponovni prikaz</string>
     <string name="livetv_ui_off">Isključeno</string>
     <string name="livetv_ui_channel_count">%1$d kanala</string>
     <string name="livetv_ui_expired">Isteklo</string>
@@ -52,15 +53,15 @@
     <string name="livetv_ui_movies">Filmovi</string>
     <string name="livetv_ui_series">Serija</string>
     <string name="livetv_ui_netfolder_failed">Mrežna mapa nije radila</string>
-    <string name="livetv_ui_sync_save_title">Spremite postavke za Live TV?</string>
+    <string name="livetv_ui_sync_save_title">Spremite postavke za TV uživo?</string>
     <string name="livetv_ui_sync_not_now">Ne sada</string>
     <string name="livetv_ui_sync_save_mine">Spremi moje postavke</string>
-    <string name="livetv_ui_sync_have_saved">Imate spremljene postavke za Live TV</string>
+    <string name="livetv_ui_sync_have_saved">Imate spremljene postavke za TV uživo</string>
     <string name="livetv_ui_sync_use_saved">Upotrijebite spremljene postavke</string>
     <string name="livetv_ui_sync_combine">Kombinirajte oboje</string>
     <string name="livetv_ui_sync_title">Sinkronizacija postavki</string>
     <string name="livetv_ui_sync_official_only">Sinkronizacija postavki radi sa službenom prijavom u Nuvio.</string>
-    <string name="livetv_ui_sync_sign_in">Prijavite se svojim Nuvio računom kako bi vaše postavke za Live TV bile iste na svim vašim uređajima.</string>
+    <string name="livetv_ui_sync_sign_in">Prijavite se svojim Nuvio računom kako bi vaše postavke za TV uživo bile iste na svim vašim uređajima.</string>
     <string name="livetv_ui_sync_keeps">Održava vaše popise i postavke istima na svakom uređaju na koji se prijavite.</string>
     <string name="livetv_ui_sync_turn_on">Uključi</string>
     <string name="livetv_ui_sync_what">Što sinkronizirati</string>
@@ -80,7 +81,7 @@
     <string name="livetv_ui_sync_earlier_msg">Ovo zamjenjuje postavke na ovom uređaju i spremljenu kopiju onom spremljenom prije zadnje promjene.</string>
     <string name="livetv_ui_cancel">Odustani</string>
     <string name="livetv_ui_continue">Nastavi</string>
-    <string name="livetv_ui_sync_save_msg">Spremite svoje popise, vodiče, omiljeno i postavke za druge uređaje. Vaše IPTV prijave su šifrirane. Vaši mobilni uređaji mogu dijeliti vlastiti izgled. U postavkama za Live TV (Sinkronizacija postavki) možete odabrati što sinkronizirati, isključiti sinkronizaciju ili izbrisati spremljenu kopiju.</string>
+    <string name="livetv_ui_sync_save_msg">Spremite svoje popise, vodiče, omiljeno i postavke za druge uređaje. Vaše IPTV prijave su šifrirane. Vaši mobilni uređaji mogu dijeliti vlastiti izgled. U postavkama za TV uživo (Sinkronizacija postavki) možete odabrati što sinkronizirati, isključiti sinkronizaciju ili izbrisati spremljenu kopiju.</string>
     <string name="livetv_ui_sync_choose_msg">Ovaj uređaj ima drugačije postavke. Kombiniraj zadržava popise i vodiče s oba. Koristi spremljene postavke zamjenjuje postavke ovog uređaja spremljenima.</string>
     <string name="livetv_ui_sync_on">Uključeno</string>
     <string name="livetv_ui_sync_last">zadnje sinkronizirano %1$s</string>
@@ -91,7 +92,7 @@
     <string name="livetv_ui_syncpart_favorites">Omiljeno i grupe</string>
     <string name="livetv_ui_syncpart_favorites_desc">Omiljeni kanali, skriveni kanali i redoslijed grupa.</string>
     <string name="livetv_ui_syncpart_home_rows">Redovi na početnoj stranici</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Redci Live TV, Sports i On Demand koje ste dodali na Početnu. Dijele se i s vašim televizorima.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Redci TV uživo, Sports i Na zahtjev koje ste dodali na Početnu. Dijele se i s vašim televizorima.</string>
     <string name="livetv_ui_syncpart_sports">Sport</string>
     <string name="livetv_ui_syncpart_sports_desc">Praćene momčadi i lige te vaš popis liga.</string>
     <string name="livetv_ui_syncpart_calendar">Kalendar</string>
@@ -110,7 +111,7 @@
         <item quantity="few">%1$d kanala</item>
         <item quantity="other">%1$d kanala</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Višestruki prikaz</string>
     <string name="livetv_ui_pick_favorites">Odaberite omiljeno</string>
     <string name="livetv_ui_n_picked">%1$d odabrano</string>
     <string name="livetv_ui_select_all">Odaberi sve</string>
@@ -147,13 +148,13 @@
     <string name="livetv_ui_playlist_all_hidden">Sve grupe skrivene</string>
     <string name="livetv_ui_playlist_profile_hidden">Skriveno na ovom profilu</string>
     <string name="livetv_ui_tap_to_manage">Dodirnite za upravljanje</string>
-    <string name="livetv_ui_add_multiview">Dodajte u Multiview</string>
+    <string name="livetv_ui_add_multiview">Dodajte u Višestruki prikaz</string>
     <string name="livetv_ui_backups">Sigurnosne kopije</string>
-    <string name="livetv_ui_also_showing">\"Također prikazuju %1$s\"</string>
+    <string name="livetv_ui_also_showing">Također prikazuju %1$s</string>
     <string name="livetv_ui_this_game">ovu utakmicu</string>
     <string name="livetv_ui_addon_stream">Stream dodatka · %1$s</string>
     <string name="livetv_ui_same_channel_other">Isti kanal, drugi streamovi</string>
-    <string name="livetv_ui_mv_unavailable">Multiview nije dostupan na ovom uređaju.</string>
+    <string name="livetv_ui_mv_unavailable">Višestruki prikaz nije dostupan na ovom uređaju.</string>
     <string name="livetv_ui_mv_some_missing">Neki kanali koje ste dodali nisu dostupni na ovom profilu.</string>
     <string name="livetv_ui_mv_no_other_stream">Trenutačno nema drugog streama za ovu utakmicu.</string>
     <string name="livetv_ui_mv_broadcast_gone">Ovo emitiranje više nije dostupno.</string>
@@ -216,7 +217,7 @@
     <string name="livetv_ui_mv_audio_selected">Zvuk odabran</string>
     <string name="livetv_ui_mv_change_pane">Promijeni okvir %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Očisti okvir %1$d</string>
-    <string name="livetv_ui_mv_close_controls">Zatvori kontrole Multiviewa</string>
+    <string name="livetv_ui_mv_close_controls">Zatvori kontrole Višestruki prikaza</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d h</item>
         <item quantity="few">%1$d h</item>

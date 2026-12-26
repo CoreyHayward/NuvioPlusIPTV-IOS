@@ -6,6 +6,9 @@ import androidx.compose.animation.SharedTransitionScope
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
@@ -140,7 +143,8 @@ internal fun DetailsDestination(
             }
         }
     }
-    CompositionLocalProvider(LocalDetailDownloadAction provides downloadAction) {
+    val liveSettings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    CompositionLocalProvider(LocalDetailDownloadAction provides downloadAction.takeIf { liveSettings.showDownloadButton }) {
         MetaDetailsScreen(
             type = route.type,
             id = route.id,

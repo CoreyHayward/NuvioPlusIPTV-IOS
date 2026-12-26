@@ -23,12 +23,12 @@
     <string name="settings_trakt_approval_device">Saisissez le code affiché sur trakt.tv/activate. Cet écran se met à jour tout seul dès votre approbation.</string>
     <string name="settings_trakt_approval_loopback">Approuvez l’app sur Trakt dans votre navigateur, puis revenez ici.</string>
     <string name="updates_checksum_mismatch">La mise à jour téléchargée ne correspondait pas à sa somme de contrôle, elle a donc été supprimée. Veuillez réessayer.</string>
-    <string name="livetv_title">Live TV</string>
+    <string name="livetv_title">TV en direct</string>
     <string name="livetv_guide">Guide TV</string>
     <string name="livetv_header_search">Recherche</string>
     <string name="livetv_header_guide">Guide</string>
     <string name="livetv_header_settings">Paramètres</string>
-    <string name="livetv_settings">Paramètres Live TV</string>
+    <string name="livetv_settings">Paramètres TV en direct</string>
     <string name="livetv_search_hint">Rechercher des chaînes</string>
     <string name="livetv_no_results">Aucune chaîne trouvée</string>
     <string name="livetv_empty_title">Pas encore de playlist</string>
@@ -45,7 +45,7 @@
     <string name="livetv_action_move_to_group">Ajouter à un groupe</string>
     <string name="livetv_action_hide">Masquer la chaîne</string>
     <string name="livetv_rename_hint">Nom de la chaîne</string>
-    <string name="livetv_search_row_title">Live TV</string>
+    <string name="livetv_search_row_title">TV en direct</string>
     <string name="livetv_search_ondemand_movies">À la demande : Films</string>
     <string name="livetv_search_ondemand_series">À la demande : Séries</string>
     <string name="livetv_action_change_logo">Changer le logo</string>
@@ -94,19 +94,27 @@
     <string name="livetv_group_channels">%1$d chaînes</string>
     <string name="livetv_group_one_channel">1 chaîne</string>
     <string name="livetv_section_backup">Sauvegarde</string>
-    <string name="livetv_backup_file_body">Enregistrez votre configuration Live TV dans un fichier que vous conservez, ou chargez-en un enregistré par cette app ou par Nuvio TV. Le fichier est le même que la sauvegarde Google Drive.</string>
+    <string name="livetv_backup_file_body">Enregistrez votre configuration TV en direct dans un fichier que vous conservez, ou chargez-en un enregistré par cette app ou par Nuvio TV. Le fichier est le même que la sauvegarde Google Drive.</string>
     <string name="livetv_import_file">Importer un fichier de sauvegarde…</string>
     <string name="livetv_import_file_description">Remplacer la configuration de cet appareil par un fichier de sauvegarde</string>
     <string name="livetv_export_file">Exporter un fichier de sauvegarde…</string>
     <string name="livetv_export_file_description">Enregistrer la configuration de cet appareil dans un fichier</string>
     <string name="livetv_import_confirm_title">Importer cette sauvegarde ?</string>
-    <string name="livetv_import_confirm_message">Enregistrée le %1$s, %2$s.\nPlaylists : %3$d · Guides TV : %4$d\n\nCela remplace la configuration Live TV de cet appareil (playlists, guides, favoris et paramètres) par la sauvegarde.</string>
+    <string name="livetv_import_confirm_message">Enregistrée le %1$s, %2$s.\nPlaylists : %3$d · Guides TV : %4$d\n\nCela remplace la configuration TV en direct de cet appareil (playlists, guides, favoris et paramètres) par la sauvegarde.</string>
     <string name="livetv_import_confirm_action">Importer</string>
     <string name="livetv_import_unknown_device">un appareil inconnu</string>
     <string name="livetv_import_unknown_date">date inconnue</string>
-    <string name="livetv_import_done">%1$d playlists et %2$d guides TV importés. Les chaînes et les programmes sont en cours de téléchargement.</string>
+    <string name="livetv_import_done">Importation terminée : %1$s et %2$s. Les chaînes et les programmes sont en cours de téléchargement.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d guide TV</item>
+        <item quantity="other">%1$d guides TV</item>
+    </plurals>
     <string name="livetv_export_done">Fichier de sauvegarde enregistré.</string>
-    <string name="livetv_file_error_not_backup">Ce fichier n’est pas une sauvegarde Live TV de Nuvio.</string>
+    <string name="livetv_file_error_not_backup">Ce fichier n’est pas une sauvegarde TV en direct de Nuvio.</string>
     <string name="livetv_file_error_newer">Cette sauvegarde a été créée par une version plus récente de l’app. Mettez l’app à jour et réessayez.</string>
     <string name="livetv_file_error_no_sources">Cette sauvegarde ne contient ni playlist ni guide TV, elle n’a donc pas été importée.</string>
     <string name="livetv_file_error_unavailable">Les fichiers de sauvegarde ne sont pas disponibles sur cet appareil.</string>
@@ -140,8 +148,8 @@
     <string name="livetv_playlist_refresh_description">La fréquence à laquelle les listes de chaînes sont retéléchargées depuis vos fournisseurs</string>
     <string name="livetv_epg_refresh">Vérifier les mises à jour des guides tous les</string>
     <string name="livetv_epg_refresh_description">La fréquence à laquelle les programmes TV sont retéléchargés</string>
-    <string name="livetv_show_tab">Afficher l’onglet Live TV</string>
-    <string name="livetv_show_tab_description">Live TV dans la barre d’onglets. Désactivé, il reste accessible depuis ici.</string>
+    <string name="livetv_show_tab">Afficher l’onglet TV en direct</string>
+    <string name="livetv_show_tab_description">TV en direct dans la barre d’onglets. Désactivé, il reste accessible depuis ici.</string>
     <string name="livetv_stream_format">Format du flux</string>
     <string name="livetv_stream_format_description">Pour les identifiants Xtream : ce que le fournisseur autorise (Auto), MPEG-TS ou HLS</string>
     <string name="livetv_switch_backup">Basculer vers une chaîne de secours</string>
@@ -151,7 +159,7 @@
     <string name="livetv_drive_unavailable">La sauvegarde Google Drive doit être configurée par la personne qui compile cette app.</string>
     <string name="livetv_drive_body">Vos playlists, guides, favoris, chaînes masquées et paramètres TV en direct sont enregistrés dans votre propre Google Drive, dans un dossier privé que seule cette app peut voir. Rien n’est stocké ailleurs.</string>
     <string name="livetv_drive_sign_in">Se connecter avec Google</string>
-    <string name="livetv_drive_sign_in_description">Garde votre configuration Live TV identique sur tous vos appareils, y compris Nuvio TV. Connexion avec un code.</string>
+    <string name="livetv_drive_sign_in_description">Garde votre configuration TV en direct identique sur tous vos appareils, y compris Nuvio TV. Connexion avec un code.</string>
     <string name="livetv_drive_account">Compte</string>
     <string name="livetv_drive_auto_sync">Synchroniser automatiquement</string>
     <string name="livetv_drive_auto_sync_description">Sauvegarder les modifications et récupérer celles faites sur vos autres appareils</string>
@@ -159,7 +167,7 @@
     <string name="livetv_backup_now_description">Enregistrer la configuration de cet appareil sur Google Drive</string>
     <string name="livetv_restore">Restaurer depuis Google Drive</string>
     <string name="livetv_restore_description">Remplacer la configuration de cet appareil par la copie enregistrée</string>
-    <string name="livetv_restore_message">La configuration Live TV de cet appareil (playlists, guides, favoris et paramètres) est remplacée par la copie de votre Google Drive.</string>
+    <string name="livetv_restore_message">La configuration TV en direct de cet appareil (playlists, guides, favoris et paramètres) est remplacée par la copie de votre Google Drive.</string>
     <string name="livetv_drive_sign_out">Se déconnecter</string>
     <string name="livetv_drive_sign_out_description">Arrêter la synchronisation sur cet appareil. Votre sauvegarde reste dans votre Google Drive.</string>
     <string name="livetv_drive_code_instructions">Allez sur %1$s dans un navigateur, saisissez le code ci-dessous et autorisez l’accès.</string>
@@ -180,7 +188,7 @@
     <string name="livetv_load_embedded_epg">Charger le guide lié dans la playlist</string>
     <string name="livetv_disable">Désactiver</string>
     <string name="livetv_enable">Activer</string>
-    <string name="livetv_delete_source_message">Ses chaînes et ses programmes sont retirés de Live TV. Vous pourrez l’ajouter à nouveau plus tard.</string>
+    <string name="livetv_delete_source_message">Ses chaînes et ses programmes sont retirés de TV en direct. Vous pourrez l’ajouter à nouveau plus tard.</string>
     <string name="livetv_updated_at">Mis à jour %1$s</string>
     <string name="livetv_never_updated">Pas encore téléchargé</string>
     <string name="livetv_switched_to_backup">%1$s ne fonctionne pas pour le moment. Basculé vers %2$s.</string>
@@ -215,7 +223,7 @@
     <string name="livetv_vod_recently_added">Ajoutés récemment</string>
     <string name="livetv_vod_search_hint">Rechercher des films et séries</string>
     <string name="livetv_vod_empty_title">Pas encore de films ni de séries</string>
-    <string name="livetv_vod_empty_body">Activez « Importer films et séries » pour une playlist dans les paramètres Live TV. Les identifiants Xtream apportent leurs films et séries ; les playlists M3U apportent leurs films.</string>
+    <string name="livetv_vod_empty_body">Activez « Importer films et séries » pour une playlist dans les paramètres TV en direct. Les identifiants Xtream apportent leurs films et séries ; les playlists M3U apportent leurs films.</string>
     <string name="livetv_vod_sort">Tri</string>
     <string name="livetv_vod_manage_groups">Gérer les groupes</string>
     <string name="livetv_vod_mark_watched">Marquer comme vu</string>
@@ -458,7 +466,7 @@
     <string name="livetv_sports_games">Matchs</string>
     <string name="livetv_sports_no_table">Pas de classement pour cette compétition.</string>
     <string name="livetv_sports_show">Afficher Sports</string>
-    <string name="livetv_sports_show_description">Le hub Sports dans l’onglet Live TV : scores, vos équipes et les chaînes qui diffusent chaque match</string>
+    <string name="livetv_sports_show_description">Le hub Sports dans l’onglet TV en direct : scores, vos équipes et les chaînes qui diffusent chaque match</string>
     <string name="livetv_sports_score_chip">Scores en direct sur les chaînes</string>
     <string name="livetv_sports_score_chip_description">Le score du match diffusé par une chaîne, sur sa ligne dans la liste des chaînes</string>
     <string name="livetv_sports_show_highlights">Afficher les temps forts</string>
@@ -502,6 +510,7 @@
     <string name="livetv_reminder_lead_description">Combien de temps avant le début d’un programme sa notification arrive ; Ouvrir lance la chaîne</string>
     <string name="livetv_reminder_lead_at_start">Au début</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutes avant</string>
+    <string name="livetv_reminder_lead_one_minute">1 minute avant</string>
     <string name="livetv_manage">Gérer</string>
     <string name="livetv_manage_menu">Gérer les groupes et les chaînes</string>
     <string name="livetv_manage_groups">Groupes</string>
@@ -513,7 +522,7 @@
     <string name="livetv_manage_hide_all_in_group">Tout masquer dans ce groupe</string>
     <string name="livetv_manage_show_all_in_group">Tout afficher dans ce groupe</string>
     <string name="livetv_channel_gone">Cette chaîne n’est plus dans vos playlists.</string>
-    <string name="compose_settings_page_livetv">Live TV</string>
+    <string name="compose_settings_page_livetv">TV en direct</string>
     <string name="compose_settings_root_livetv_description">Playlists, guide TV et options des chaînes</string>
     <string name="livetv_hours_back">Heures passées du guide</string>
     <string name="livetv_hours_back_description">Jusqu’où remonte le guide TV, pour choisir des programmes en replay</string>
@@ -531,4 +540,6 @@
     <string name="livetv_fix_match_rec_scope">Utilisé pour tous les enregistrements de ce programme, maintenant et plus tard</string>
     <string name="livetv_fix_match_vod_scope">Son affiche, ses détails et ce qu’il ouvre</string>
     <string name="livetv_fix_match_guide_scope">Utilisé partout où ce titre est diffusé, sur toutes les chaînes, et pour ses enregistrements</string>
+    <string name="livetv_action_rename_group">Renommer le groupe</string>
+    <string name="livetv_rename_group_hint">Nom du groupe</string>
 </resources>

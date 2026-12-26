@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Lagret</string>
+    <string name="media_account">Konto</string>
+    <string name="media_settings">Innstillinger</string>
+    <string name="media_party">Fest</string>
+    <string name="media_queue">Kø</string>
+    <string name="media_lyrics">Sangtekst</string>
+    <string name="media_downloads">Nedlastinger</string>
+    <string name="media_back">Tilbake</string>
+    <string name="media_search">Søk</string>
+    <string name="media_play">Spill av</string>
+    <string name="media_pause">Pause</string>
+    <string name="media_next">Neste</string>
+    <string name="media_on_this_phone">På denne telefonen</string>
+    <string name="media_more_options">Flere valg</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Download-Schaltfläche anzeigen</string>
+    <string name="dlp_show_button_desc">Im ⋮-Menü auf der Seite eines Films oder einer Serie</string>
+    <string name="settings_playback_still_watching_needs">Aktiviere „%1$s“, um dies zu nutzen.</string>
+</resources>

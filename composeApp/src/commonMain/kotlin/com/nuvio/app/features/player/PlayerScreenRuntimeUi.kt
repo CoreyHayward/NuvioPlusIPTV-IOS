@@ -460,7 +460,9 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
                 flushWatchProgress()
                 args.onBack()
             },
-            onPartyClick = if (PartyRepository.available.collectAsStateWithLifecycle().value) {
+            onPartyClick = if (PartyRepository.available.collectAsStateWithLifecycle().value &&
+                !com.nuvio.app.features.downloads.SavedVideoPlayback.owns(activeVideoId)
+            ) {
                 { openPartyPanel() }
             } else {
                 null
@@ -488,7 +490,7 @@ private fun PlayerScreenRuntime.RenderPlayerControls(
             } else {
                 null
             },
-            onSourcesClick = if (activeVideoId != null) { { openSourcesPanel() } } else null,
+            onSourcesClick = if (activeVideoId != null && !com.nuvio.app.features.downloads.SavedVideoPlayback.owns(activeVideoId)) { { openSourcesPanel() } } else null,
             onEpisodesClick = if (isSeries) { { openEpisodesPanel() } } else null,
             chapters = chapters,
             onChaptersClick = if (chapters.isNotEmpty()) { { openChaptersPanel() } } else null,

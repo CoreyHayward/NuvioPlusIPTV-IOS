@@ -80,6 +80,7 @@ import nuvio.composeapp.generated.resources.home_rows_option_hide_empty_hint
 import nuvio.composeapp.generated.resources.home_rows_option_name
 import nuvio.composeapp.generated.resources.home_rows_option_name_hint
 import nuvio.composeapp.generated.resources.home_rows_option_next
+import nuvio.composeapp.generated.resources.sharing_f_live_show_channel_numbers
 import nuvio.composeapp.generated.resources.home_rows_option_remove
 import nuvio.composeapp.generated.resources.home_rows_option_shape
 import nuvio.composeapp.generated.resources.home_rows_option_soon
@@ -340,6 +341,7 @@ internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
                     ) { draft = draft.copy(opensGuide = it == "guide") }
                     ShapeChips(draft) { draft = it }
                     SwitchRow(stringResource(Res.string.home_rows_option_next), null, draft.showNext) { draft = draft.copy(showNext = it) }
+                    SwitchRow(stringResource(Res.string.sharing_f_live_show_channel_numbers), null, draft.showNumber) { draft = draft.copy(showNumber = it) }
                     SwitchRow(stringResource(Res.string.home_rows_option_hide_empty), stringResource(Res.string.home_rows_option_hide_empty_hint), draft.hidePlaceholders) {
                         draft = draft.copy(hidePlaceholders = it)
                     }

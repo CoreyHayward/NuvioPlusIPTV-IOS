@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Πλήρης οθόνη</string>
+    <string name="watch_captions">Υπότιτλοι</string>
+    <string name="watch_chapters">Κεφάλαια</string>
+    <string name="watch_replay">Αναπαραγωγή ξανά</string>
+    <string name="watch_live">ΖΩΝΤΑΝΑ</string>
+    <string name="watch_exit_full_screen">Έξοδος από πλήρη οθόνη</string>
+    <string name="watch_close_video">Κλείσιμο βίντεο</string>
+    <string name="watch_comments_hint">Πατήστε για να διαβάσετε τα σχόλια</string>
+    <string name="watch_tap_to_open">Πατήστε για άνοιγμα</string>
+    <string name="watch_retry">%1$s · Επανάληψη</string>
+    <string name="watch_chat_on">Ζωντανή συνομιλία ενεργή</string>
+    <string name="watch_chat_off">Ζωντανή συνομιλία ανενεργή</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Tampilkan tombol Unduh</string>
+    <string name="dlp_show_button_desc">Di menu ⋮ pada halaman film atau serial</string>
+    <string name="settings_playback_still_watching_needs">Aktifkan “%1$s” untuk menggunakan ini.</string>
+</resources>

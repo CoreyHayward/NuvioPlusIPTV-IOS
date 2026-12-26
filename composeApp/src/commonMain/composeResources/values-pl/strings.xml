@@ -109,7 +109,7 @@
     <string name="collections_editor_shape_square">Kwadrat</string>
     <string name="collections_editor_shape_wide">Szeroki</string>
     <string name="collections_editor_show_all_tab_desc">Połącz wszystkie katalogi w jednej karcie</string>
-    <string name="collections_editor_show_all_tab">Pokaż kartę \"Wszystko\"</string>
+    <string name="collections_editor_show_all_tab">Pokaż kartę "Wszystko"</string>
     <string name="collections_editor_show_gif_when_configured_desc">Odtwarzaj skonfigurowany GIF zamiast statycznej okładki, gdy jest dostępny.</string>
     <string name="collections_editor_show_gif_when_configured">Pokaż GIF gdy skonfigurowany</string>
     <string name="collections_editor_source_count">%1$d źródeł · %2$s</string>
@@ -570,7 +570,7 @@
     <string name="settings_poster_description">Dostosuj szerokość i zaokrąglenie rogów kart plakatów w całej aplikacji.</string>
     <string name="settings_poster_hide_labels">Ukryj etykiety</string>
     <string name="settings_poster_always_show_landscape_clearlogo">Zawsze tło z logo dla poziomych plakatów</string>
-    <string name="settings_poster_show_library_badge">Pokaż znacznik \"W bibliotece\"</string>
+    <string name="settings_poster_show_library_badge">Pokaż znacznik "W bibliotece"</string>
     <string name="settings_poster_landscape_mode">Tryb poziomy dla plakatów na półce</string>
     <string name="settings_poster_live_preview">Podgląd na żywo</string>
     <string name="settings_poster_option_with_value">%1$s (%2$s)</string>
@@ -1546,7 +1546,7 @@
     <string name="settings_playback_option_original">Język oryginalny</string>
     <string name="settings_playback_option_original_hint">Wymaga włączonego wzbogacania TMDB</string>
     <string name="settings_appearance_app_language_device">Język urządzenia</string>
-    <string name="addons_manifest_missing_field">W manifeście brakuje \"%1$s\"</string>
+    <string name="addons_manifest_missing_field">W manifeście brakuje "%1$s"</string>
     <string name="cloud_library_playback_disabled">Biblioteka w chmurze jest wyłączona.</string>
     <string name="cloud_library_provider_unavailable">Biblioteka w chmurze nie jest dostępna dla %1$s.</string>
     <string name="collections_editor_media_movies_suffix">Filmy</string>
@@ -2831,8 +2831,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Oczekiwanie na przewodnik</string>
     <string name="livetv_calendar_phone_plans_write_failed">Nie można zapisać zadania; plan zachowany</string>
     <string name="livetv_playlist_rename_error">Nie można zmienić nazwy tej playlisty. Spróbuj ponownie.</string>
-    <string name="streams_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko On Demand. Ponowna próba…</string>
-    <string name="streams_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko On Demand. Naciśnij Odśwież, aby spróbować ponownie.</string>
+    <string name="streams_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Ponowna próba…</string>
+    <string name="streams_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Naciśnij Odśwież, aby spróbować ponownie.</string>
     <string name="livetv_xtream_backup_hosts">Serwery zapasowe (opcjonalnie, oddzielone przecinkami)</string>
     <string name="livetv_xtream_backup_hosts_error">Wpisz do pięciu adresów serwerów HTTP lub HTTPS bez danych logowania i parametrów zapytania.</string>
     <string name="livetv_xtream_lineup_title">Lista kanałów</string>
@@ -2841,4 +2841,10 @@
     <string name="livetv_xtream_lineup_url">URL playlisty M3U (opcjonalnie)</string>
     <string name="livetv_xtream_lineup_description">Używa nazw kanałów, grup i kolejności z M3U, podczas gdy odtwarzanie odbywa się przez to logowanie Xtream. Niedopasowane pozycje są pomijane. Zostaw puste, aby użyć listy Xtream. Link XMLTV dodaj osobno w Przewodnikach.</string>
     <string name="livetv_xtream_lineup_invalid_url">Wpisz prawidłowy adres URL playlisty HTTP lub HTTPS.</string>
+    <string name="livetv_sports_follow_league">Obserwuj %1$s</string>
+    <string name="livetv_sports_following_league">Obserwujesz %1$s</string>
+    <string name="livetv_rec_min_left">Zostało %1$d min</string>
+    <string name="livetv_rec_watched">Obejrzane</string>
+    <string name="livetv_rec_mark_watched">Oznacz jako obejrzane</string>
+    <string name="livetv_rec_mark_unwatched">Oznacz jako nieobejrzane</string>
 </resources>

@@ -17,8 +17,6 @@ import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
-import kotlinx.coroutines.flow.distinctUntilChanged
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_reminder_starting_in_minute
@@ -58,9 +56,15 @@ internal object LiveTvReminders {
     /** A reminder is still worth ringing until a little after the show has started. */
     fun isDue(startMs: Long, now: Long, graceMs: Long = 10 * MINUTE): Boolean = startMs + graceMs > now
 
+    /**
+     * Whole minutes until [startMs]. An alarm goes off a moment after its time, so a reminder set
+     * one minute early still has a minute to go.
+     */
+    fun minutesUntil(startMs: Long, now: Long): Int = ((startMs - now + ALARM_SLACK) / MINUTE).toInt()
+
     /** "Starting now", "Starting in a minute", "Starting in 5 minutes". */
     fun heading(startMs: Long, now: Long): String {
-        val mins = ((startMs - now) / MINUTE).toInt()
+        val mins = minutesUntil(startMs, now)
         return when {
             mins <= 0 -> LiveTvRecorder.text("Starting now") { getString(Res.string.livetv_reminder_starting_now) }
             mins == 1 -> LiveTvRecorder.text("Starting in a minute") { getString(Res.string.livetv_reminder_starting_in_minute) }
@@ -72,7 +76,7 @@ internal object LiveTvReminders {
         if (started) return
         started = true
         scope.launch {
-            combine(prefs.userState.map { it.reminders }.distinctUntilChanged(), prefs.reminderLeadMinutes) { r, lead -> r to lead }
+            combine(prefs.everyReminder, prefs.reminderLeadMinutes) { r, lead -> r to lead }
                 .debounce(1_000)
                 .collect { (reminders, lead) -> runCatching { rearm(reminders, lead * MINUTE) } }
         }
@@ -80,7 +84,7 @@ internal object LiveTvReminders {
 
     private fun rearm(reminders: List<Reminder>, leadMs: Long) {
         val now = LiveTvClock.nowMs()
-        runCatching { prefs.pruneReminders(now) }
+        runCatching { prefs.pruneEveryProfilesReminders(now) }
         val wanted = reminders.filter { isDue(it.startMs, now) }.associateBy { idOf(it) }
         val (gone, toSet) = kotlinx.atomicfu.locks.synchronized(lock) {
             val g = armed.keys.filter { it !in wanted }
@@ -100,7 +104,8 @@ internal object LiveTvReminders {
     fun fire(id: String) {
         val (key, start) = parseId(id) ?: return
         kotlinx.atomicfu.locks.synchronized(lock) { armed.remove(id) }
-        val r = prefs.currentUserState().reminders.firstOrNull { it.channelKey == key && it.startMs == start } ?: return
+        // Whichever profile set it: an alarm can go off while another one is in use.
+        val r = prefs.allReminders().firstOrNull { it.channelKey == key && it.startMs == start } ?: return
         val now = LiveTvClock.nowMs()
         if (isDue(r.startMs, now)) {
             RecordingPlatform.notifyReminder(
@@ -111,7 +116,7 @@ internal object LiveTvReminders {
                 important = true,
             )
         }
-        prefs.removeReminder(key, start)
+        prefs.removeReminderEverywhere(key, start)
     }
 
     /** Sets or clears a reminder from the guide. */
@@ -150,4 +155,5 @@ internal object LiveTvReminders {
     }
 
     private const val MINUTE = 60_000L
+    private const val ALARM_SLACK = 15_000L
 }

@@ -7,7 +7,7 @@
     <string name="dlp_when">Quand</string>
     <string name="dlp_backup">Sauvegarde</string>
     <string name="dlp_movies">Films et séries</string>
-    <string name="dlp_movies_desc">Les téléchargements On Demand vont ici ; add-ons et debrid restent dans l’app</string>
+    <string name="dlp_movies_desc">Les téléchargements À la demande vont ici ; add-ons et debrid restent dans l’app</string>
     <string name="dlp_videos">Vidéos</string>
     <string name="dlp_music">Musique</string>
     <string name="dlp_open_music">Ouvrir dans Musique</string>

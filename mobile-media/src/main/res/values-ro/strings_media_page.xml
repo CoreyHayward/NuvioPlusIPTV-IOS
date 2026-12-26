@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Salvate</string>
+    <string name="media_account">Cont</string>
+    <string name="media_settings">Setări</string>
+    <string name="media_party">Petrecere</string>
+    <string name="media_queue">Coadă</string>
+    <string name="media_lyrics">Versuri</string>
+    <string name="media_downloads">Descărcări</string>
+    <string name="media_back">Înapoi</string>
+    <string name="media_search">Căutare</string>
+    <string name="media_play">Redă</string>
+    <string name="media_pause">Pauză</string>
+    <string name="media_next">Urm.</string>
+    <string name="media_on_this_phone">Pe acest telefon</string>
+    <string name="media_more_options">Mai multe opțiuni</string>
+</resources>

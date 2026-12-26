@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Mostra di nuovo i canali in Live TV</string>
+    <string name="mobile_sports_restore">Mostra di nuovo i canali in TV in diretta</string>
     <string name="mobile_sports_only">Usa i canali live solo in Sports Hub</string>
     <string name="mobile_sports_label">Solo Sports Hub</string>
     <string name="mobile_compact_rows">Guida compatta</string>

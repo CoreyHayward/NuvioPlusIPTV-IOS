@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">全画面</string>
+    <string name="watch_captions">字幕</string>
+    <string name="watch_chapters">チャプター</string>
+    <string name="watch_replay">もう一度再生</string>
+    <string name="watch_live">ライブ</string>
+    <string name="watch_exit_full_screen">全画面を終了</string>
+    <string name="watch_close_video">動画を閉じる</string>
+    <string name="watch_comments_hint">タップしてコメントを読む</string>
+    <string name="watch_tap_to_open">タップして開く</string>
+    <string name="watch_retry">%1$s · 再試行</string>
+    <string name="watch_chat_on">ライブチャット オン</string>
+    <string name="watch_chat_off">ライブチャット オフ</string>
+</resources>

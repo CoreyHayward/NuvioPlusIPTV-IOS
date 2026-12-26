@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">显示下载按钮</string>
+    <string name="dlp_show_button_desc">在电影或剧集页面的 ⋮ 菜单中</string>
+    <string name="settings_playback_still_watching_needs">开启“%1$s”后才能使用。</string>
+</resources>

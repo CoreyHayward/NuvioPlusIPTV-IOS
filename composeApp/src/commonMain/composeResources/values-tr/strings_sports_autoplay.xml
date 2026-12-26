@@ -3,7 +3,7 @@
     <string name="livetv_sports_autoplay">Maç Otomatik Oynatma</string>
     <string name="livetv_sports_autoplay_hint">Canlı bir maça dokunduğunda ne olacağı.</string>
     <string name="livetv_sports_autoplay_off">Kapalı</string>
-    <string name="livetv_sports_autoplay_off_hint">Maçı aç ve İzle\'yi veya bir kanal seç.</string>
+    <string name="livetv_sports_autoplay_off_hint">Maçı aç ve İzle'yi veya bir kanal seç.</string>
     <string name="livetv_sports_autoplay_immediate">Hemen oynat</string>
     <string name="livetv_sports_autoplay_immediate_hint">En üst sıradaki kaynağı oynat.</string>
     <string name="livetv_sports_autoplay_check">Önce yayınları kontrol et</string>

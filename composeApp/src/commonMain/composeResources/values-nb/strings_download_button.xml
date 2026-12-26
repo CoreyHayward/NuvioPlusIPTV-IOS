@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Vis nedlastingsknappen</string>
+    <string name="dlp_show_button_desc">I ⋮-menyen på siden til en film eller serie</string>
+    <string name="settings_playback_still_watching_needs">Slå på «%1$s» for å bruke dette.</string>
+</resources>

@@ -3,6 +3,16 @@ package com.nuvio.app.features.livetv.ui
 import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.LiveChannel
 
+/**
+ * How many hours back the grid can go. Each row is one box as wide as the whole time span, and
+ * Compose can't lay out a box of about 262,000 pixels or more: on a screen of density 3.5 and up,
+ * two weeks of past guide closed the app. [aheadHours] is what the grid shows after now.
+ */
+internal fun maxGuideHoursBack(hourWidthPx: Float, aheadHours: Int = 24): Int =
+    ((MAX_GUIDE_WIDTH_PX / hourWidthPx).toInt() - aheadHours - 1).coerceAtLeast(1)
+
+private const val MAX_GUIDE_WIDTH_PX = 260_000f
+
 /** Only the rows actually on screen can request the portal's separate historical API. */
 internal fun archiveChannelsForViewport(visible: List<LiveChannel>, fromMs: Long, toMs: Long, nowMs: Long,
     cached: Map<String, List<EpgProgram>>): List<LiveChannel> {

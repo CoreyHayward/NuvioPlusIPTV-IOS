@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Afișează butonul Descarcă</string>
+    <string name="dlp_show_button_desc">În meniul ⋮ de pe pagina unui film sau serial</string>
+    <string name="settings_playback_still_watching_needs">Activează „%1$s” pentru a folosi această opțiune.</string>
+</resources>

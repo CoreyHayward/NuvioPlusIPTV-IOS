@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">נשמר</string>
+    <string name="media_account">חשבון</string>
+    <string name="media_settings">הגדרות</string>
+    <string name="media_party">מסיבה</string>
+    <string name="media_queue">תור</string>
+    <string name="media_lyrics">מילים</string>
+    <string name="media_downloads">הורדות</string>
+    <string name="media_back">חזרה</string>
+    <string name="media_search">חיפוש</string>
+    <string name="media_play">הפעלה</string>
+    <string name="media_pause">השהיה</string>
+    <string name="media_next">הבא</string>
+    <string name="media_on_this_phone">בטלפון הזה</string>
+    <string name="media_more_options">אפשרויות נוספות</string>
+</resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button">Mostrar o botão Baixar</string>
+    <string name="dlp_show_button_desc">No menu ⋮ da página de um filme ou série</string>
+    <string name="settings_playback_still_watching_needs">Ative “%1$s” para usar esta opção.</string>
+</resources>

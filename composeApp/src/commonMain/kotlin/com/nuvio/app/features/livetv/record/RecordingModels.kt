@@ -105,6 +105,9 @@ data class LiveTvRecording(
     val commercialScanFailed: Boolean = false,
     /** Phone-produced markers are ignored after a media replacement until explicitly rescanned. */
     val commercialScanMedia: String? = null,
+    /** The channel's group when it was recorded, for the PIN lock once the channel is gone. */
+    val groupId: String? = null,
+    val group: String? = null,
 ) {
     val isRecording: Boolean get() = status == RecordingStatus.RECORDING
 
@@ -127,6 +130,8 @@ data class LiveTvRecording(
         put("commercialBreakCount", commercialBreakCount)
         put("commercialScanFailed", commercialScanFailed)
         commercialScanMedia?.let { put("phoneCommercialMediaName", it) }
+        groupId?.let { put("groupId", it) }
+        group?.let { put("group", it) }
     }
 
     companion object {
@@ -164,6 +169,8 @@ data class LiveTvRecording(
                 commercialBreakCount = commercials.breakCount,
                 commercialScanFailed = commercials.scanFailed,
                 commercialScanMedia = commercialMedia,
+                groupId = o.optString("groupId").ifBlank { null },
+                group = o.optString("group").ifBlank { null },
             )
         }.getOrNull()
     }

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">保存</string>
+    <string name="music_lib_saved_on">保存済み</string>
+    <string name="music_lib_follow">フォロー</string>
+    <string name="music_lib_following">フォロー中</string>
+    <string name="music_lib_playlists">プレイリスト</string>
+    <string name="music_lib_songs">曲</string>
+    <string name="music_lib_albums">アルバム</string>
+    <string name="music_lib_artists">アーティスト</string>
+    <string name="music_lib_saved">保存済み</string>
+    <string name="music_lib_all">すべて</string>
+    <string name="music_lib_sort_by">並べ替え</string>
+    <string name="music_lib_sort_recent">最近のアクティビティ</string>
+    <string name="music_lib_sort_added">最近追加</string>
+    <string name="music_lib_sort_played">最も再生したもの</string>
+    <string name="music_lib_newest">新しい順</string>
+    <string name="music_lib_by_artist">アーティスト</string>
+    <string name="music_lib_grid">グリッドで表示</string>
+    <string name="music_lib_list">リストで表示</string>
+    <string name="music_lib_history">履歴</string>
+    <string name="music_lib_history_sub">最近再生したすべて</string>
+    <string name="music_lib_kind_album">アルバム</string>
+    <string name="music_lib_kind_playlist">プレイリスト</string>
+    <string name="music_lib_kind_artist">アーティスト</string>
+    <string name="music_lib_you">あなた</string>
+    <string name="music_lib_nothing">まだ何もありません</string>
+    <string name="music_lib_download_all">すべてダウンロード</string>
+    <string name="music_lib_more">その他</string>
+    <string name="music_lib_clear">フィルタを解除</string>
+    <string name="music_lib_phone">このスマートフォン</string>
+    <string name="music_lib_src_both">YouTube + このスマートフォン</string>
+    <string name="music_lib_followed">フォロー中</string>
+    <string name="music_lib_from_songs">あなたの曲から</string>
+    <string name="music_lib_liked">「いいね」した曲</string>
+    <string name="music_lib_downloaded_sub">%1$s · オフラインで再生可能</string>
+    <string name="music_lib_empty">「いいね」した曲、保存したアルバム、フォロー中のアーティストがここに表示されます。</string>
+    <string name="music_lib_loading">YouTube Music ライブラリを読み込み中…</string>
+    <string name="music_lib_sign_in_hint">YouTube Music にログインすると「いいね」とプレイリストがここに表示されます。</string>
+    <string name="music_lib_length_h">%1$d時間%2$d分</string>
+    <string name="music_lib_length_m">%1$d分</string>
+    <string name="music_lib_split">YouTube Music から %1$d 件 · このスマートフォンに %2$d 件</string>
+    <string name="music_lib_search_in">%1$s 内を検索</string>
+    <string name="music_lib_song_options">曲のオプション</string>
+</resources>

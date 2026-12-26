@@ -35,6 +35,7 @@
     <string name="livetv_ui_calendar">日历</string>
     <string name="livetv_ui_cal_saved_show">%1$s（此节目）- 点按以忘记</string>
     <string name="livetv_ui_cal_saved_network">%1$s（此电视网）- 点按以忘记</string>
+    <string name="livetv_ui_cal_hidden_unhide">点按即可取消隐藏</string>
     <string name="livetv_ui_off">关闭</string>
     <string name="livetv_ui_channel_count">%1$d 个频道</string>
     <string name="livetv_ui_expired">已过期</string>
@@ -137,7 +138,7 @@
     <string name="livetv_ui_tap_to_manage">点按以管理</string>
     <string name="livetv_ui_add_multiview">添加到多画面</string>
     <string name="livetv_ui_backups">备份</string>
-    <string name="livetv_ui_also_showing">\"也在播放 %1$s\"</string>
+    <string name="livetv_ui_also_showing">也在播放 %1$s</string>
     <string name="livetv_ui_this_game">这场比赛</string>
     <string name="livetv_ui_addon_stream">扩展信号源 · %1$s</string>
     <string name="livetv_ui_same_channel_other">同一频道，其他信号源</string>
@@ -199,7 +200,7 @@
     <string name="livetv_offset_hours">%1$s%2$d 小时</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d 小时 %3$d 分钟</string>
     <string name="livetv_delete_source_title">%1$s“%2$s”？</string>
-    <string name="livetv_stream_format_auto">\"自动\"</string>
+    <string name="livetv_stream_format_auto">自动</string>
     <string name="livetv_playlist_default_name">播放列表</string>
     <string name="livetv_ui_mv_audio_selected">已选择音频</string>
     <string name="livetv_ui_mv_change_pane">更换窗格 %1$d</string>

@@ -393,9 +393,8 @@ internal object CalendarRepository {
             }
             val followed = _follows.value.flatMap { listOfNotNull(it.id, it.imdbId) }.toSet()
             val skipTypes = if (s.calendarSkipNewsTalk) setOf("News", "Talk Show", "Sports", "Panel Show") else emptySet()
-            val hiddenIds = _hidden.value.map { it.id }.toSet()
             // Shows TVmaze has no IMDb id for (many news shows) are kept, under their TVmaze id.
-            val entries = list.filter { (show, _) -> show.type !in skipTypes && (show.imdb ?: "tvmaze:${show.id}") !in hiddenIds }
+            val entries = list.filter { (show, _) -> show.type !in skipTypes }
                 .groupBy { it.first.id }
                 .mapNotNull { (_, eps) ->
                     val (show, e) = eps.first()

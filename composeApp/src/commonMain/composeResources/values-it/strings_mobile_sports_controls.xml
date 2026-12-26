@@ -13,7 +13,7 @@
     <string name="livetv_sports_close_controls">Chiudi i controlli Sport</string>
     <string name="livetv_sports_tap_game_hint">Tocca una partita per riprodurla · tieni premuto per gli altri stream</string>
     <string name="livetv_sports_no_streams_title">Ancora nessuno stream disponibile</string>
-    <string name="livetv_sports_no_streams_detail">Scegli un\'altra partita o controlla le sue trasmissioni nella pagina Sport.</string>
+    <string name="livetv_sports_no_streams_detail">Scegli un'altra partita o controlla le sue trasmissioni nella pagina Sport.</string>
     <string name="livetv_sports_no_live_games_title">Nessuna partita live disponibile</string>
     <string name="livetv_sports_no_live_games_detail">Le tue righe Sport appaiono qui quando le partite sono live o stanno per iniziare.</string>
     <string name="livetv_sports_no_stream_toast">Nessuno stream per questa partita ora. Tienila premuta per vedere le sue trasmissioni.</string>

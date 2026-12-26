@@ -64,27 +64,34 @@ internal fun PlaybackUpNextSettings(
                         onCheckedChange = PlayerSettingsRepository::setStreamAutoPlayNextEpisodeFallbackEnabled,
                     )
                 }
-                if (settings.streamAutoPlayNextEpisodeEnabled) {
-                    SettingsGroupDivider(isTablet = isTablet)
-                    SettingsSwitchRow(
-                        title = stringResource(Res.string.settings_playback_still_watching),
-                        description = stringResource(Res.string.settings_playback_still_watching_description),
-                        checked = settings.stillWatchingEnabled,
-                        isTablet = isTablet,
-                        onCheckedChange = PlayerSettingsRepository::setStillWatchingEnabled,
-                    )
-                    if (settings.stillWatchingEnabled) {
-                        SettingsGroupDivider(isTablet = isTablet)
-                        SettingsSliderRow(
-                            title = stringResource(Res.string.settings_playback_still_watching_threshold),
-                            value = settings.stillWatchingEpisodeThreshold,
-                            valueText = { it.toString() },
-                            valueRange = MIN_STILL_WATCHING_EPISODE_THRESHOLD..MAX_STILL_WATCHING_EPISODE_THRESHOLD,
-                            step = 1,
-                            isTablet = isTablet,
-                            onValueChange = PlayerSettingsRepository::setStillWatchingEpisodeThreshold,
+                // Only asked after auto-played episodes, so it is greyed out (not hidden) while auto-play is off.
+                SettingsGroupDivider(isTablet = isTablet)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.settings_playback_still_watching),
+                    description = if (settings.streamAutoPlayNextEpisodeEnabled) {
+                        stringResource(Res.string.settings_playback_still_watching_description)
+                    } else {
+                        stringResource(
+                            Res.string.settings_playback_still_watching_needs,
+                            stringResource(Res.string.settings_playback_auto_play_next_episode),
                         )
-                    }
+                    },
+                    checked = settings.stillWatchingEnabled,
+                    enabled = settings.streamAutoPlayNextEpisodeEnabled,
+                    isTablet = isTablet,
+                    onCheckedChange = PlayerSettingsRepository::setStillWatchingEnabled,
+                )
+                if (settings.streamAutoPlayNextEpisodeEnabled && settings.stillWatchingEnabled) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSliderRow(
+                        title = stringResource(Res.string.settings_playback_still_watching_threshold),
+                        value = settings.stillWatchingEpisodeThreshold,
+                        valueText = { it.toString() },
+                        valueRange = MIN_STILL_WATCHING_EPISODE_THRESHOLD..MAX_STILL_WATCHING_EPISODE_THRESHOLD,
+                        step = 1,
+                        isTablet = isTablet,
+                        onValueChange = PlayerSettingsRepository::setStillWatchingEpisodeThreshold,
+                    )
                 }
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsSwitchRow(

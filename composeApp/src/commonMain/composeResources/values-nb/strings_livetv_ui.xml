@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Kalender</string>
     <string name="livetv_ui_cal_saved_show">%1$s (denne serien) - trykk for å glemme</string>
     <string name="livetv_ui_cal_saved_network">%1$s (dette nettverket) - trykk for å glemme</string>
+    <string name="livetv_ui_cal_hidden_unhide">Trykk for å vise igjen</string>
     <string name="livetv_ui_off">Av</string>
     <string name="livetv_ui_channel_count">%1$d kanaler</string>
     <string name="livetv_ui_expired">Utløpt</string>
@@ -49,15 +50,15 @@
     <string name="livetv_ui_movies">Filmer</string>
     <string name="livetv_ui_series">Serier</string>
     <string name="livetv_ui_netfolder_failed">Nettverksmappen fungerte ikke</string>
-    <string name="livetv_ui_sync_save_title">Lagre Live TV-oppsettet ditt?</string>
+    <string name="livetv_ui_sync_save_title">Lagre Direkte-TV-oppsettet ditt?</string>
     <string name="livetv_ui_sync_not_now">Ikke nå</string>
     <string name="livetv_ui_sync_save_mine">Lagre oppsettet mitt</string>
-    <string name="livetv_ui_sync_have_saved">Du har et lagret Live TV-oppsett</string>
+    <string name="livetv_ui_sync_have_saved">Du har et lagret Direkte-TV-oppsett</string>
     <string name="livetv_ui_sync_use_saved">Bruk det lagrede oppsettet</string>
     <string name="livetv_ui_sync_combine">Kombiner begge</string>
     <string name="livetv_ui_sync_title">Setup Sync</string>
     <string name="livetv_ui_sync_official_only">Setup Sync fungerer med den offisielle Nuvio-innloggingen.</string>
-    <string name="livetv_ui_sync_sign_in">Logg på med Nuvio-kontoen din for å holde Live TV-oppsettet ditt likt på alle enhetene dine.</string>
+    <string name="livetv_ui_sync_sign_in">Logg på med Nuvio-kontoen din for å holde Direkte-TV-oppsettet ditt likt på alle enhetene dine.</string>
     <string name="livetv_ui_sync_keeps">Holder spillelistene og innstillingene dine like på hver enhet du logger på.</string>
     <string name="livetv_ui_sync_turn_on">Slå på</string>
     <string name="livetv_ui_sync_what">Hva som skal synkroniseres</string>
@@ -77,7 +78,7 @@
     <string name="livetv_ui_sync_earlier_msg">Dette erstatter oppsettet på denne enheten og den lagrede kopien med den som ble lagret før siste endring.</string>
     <string name="livetv_ui_cancel">Avbryt</string>
     <string name="livetv_ui_continue">Fortsett</string>
-    <string name="livetv_ui_sync_save_msg">Lagre spillelistene, guidene, favorittene og innstillingene dine for de andre enhetene dine. IPTV-innloggingene dine er krypterte. Mobilenhetene dine kan dele sin egen layout. I Live TV-innstillingene (Setup Sync) kan du velge hva som skal synkroniseres, slå det av eller slette den lagrede kopien.</string>
+    <string name="livetv_ui_sync_save_msg">Lagre spillelistene, guidene, favorittene og innstillingene dine for de andre enhetene dine. IPTV-innloggingene dine er krypterte. Mobilenhetene dine kan dele sin egen layout. I Direkte-TV-innstillingene (Setup Sync) kan du velge hva som skal synkroniseres, slå det av eller slette den lagrede kopien.</string>
     <string name="livetv_ui_sync_choose_msg">Denne enheten har et annet oppsett. Kombiner beholder spillelister og guider fra begge. Bruk det lagrede oppsettet erstatter oppsettet på denne enheten med det lagrede.</string>
     <string name="livetv_ui_sync_on">På</string>
     <string name="livetv_ui_sync_last">sist synkronisert %1$s</string>
@@ -88,7 +89,7 @@
     <string name="livetv_ui_syncpart_favorites">Favoritter og grupper</string>
     <string name="livetv_ui_syncpart_favorites_desc">Favorittkanaler, skjulte kanaler og rekkefølge for grupper.</string>
     <string name="livetv_ui_syncpart_home_rows">Rader på Hjem</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Live TV-, Sports- og On Demand-rader du har lagt til på Hjem. Deles også med TV-ene dine.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Direkte-TV-, Sports- og On Demand-rader du har lagt til på Hjem. Deles også med TV-ene dine.</string>
     <string name="livetv_ui_syncpart_sports">Sport</string>
     <string name="livetv_ui_syncpart_sports_desc">Lag og ligaer du følger, og ligalisten din.</string>
     <string name="livetv_ui_syncpart_calendar">Kalender</string>
@@ -105,7 +106,7 @@
         <item quantity="one">%1$d kanal</item>
         <item quantity="other">%1$d kanaler</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Multivisning</string>
     <string name="livetv_ui_pick_favorites">Velg favoritter</string>
     <string name="livetv_ui_n_picked">%1$d valgt</string>
     <string name="livetv_ui_select_all">Velg alle</string>
@@ -141,13 +142,13 @@
     <string name="livetv_ui_playlist_all_hidden">Alle grupper skjult</string>
     <string name="livetv_ui_playlist_profile_hidden">Skjult på denne profilen</string>
     <string name="livetv_ui_tap_to_manage">Trykk for å administrere</string>
-    <string name="livetv_ui_add_multiview">Legg til i Multiview</string>
+    <string name="livetv_ui_add_multiview">Legg til i Multivisning</string>
     <string name="livetv_ui_backups">Sikkerhetskopier</string>
-    <string name="livetv_ui_also_showing">\"Viser også %1$s\"</string>
+    <string name="livetv_ui_also_showing">Viser også %1$s</string>
     <string name="livetv_ui_this_game">denne kampen</string>
     <string name="livetv_ui_addon_stream">Tilleggsstrøm · %1$s</string>
     <string name="livetv_ui_same_channel_other">Samme kanal, andre strømmer</string>
-    <string name="livetv_ui_mv_unavailable">Multiview er utilgjengelig på denne enheten.</string>
+    <string name="livetv_ui_mv_unavailable">Multivisning er utilgjengelig på denne enheten.</string>
     <string name="livetv_ui_mv_some_missing">Noen kanaler du la til, er ikke tilgjengelige på denne profilen.</string>
     <string name="livetv_ui_mv_no_other_stream">Ingen annen strøm for denne kampen akkurat nå.</string>
     <string name="livetv_ui_mv_broadcast_gone">Denne sendingen er ikke lenger tilgjengelig.</string>
@@ -206,11 +207,11 @@
     <string name="livetv_country_za">Sør-Afrika</string>
     <string name="livetv_offset_hours">%1$s%2$d t</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d t %3$d min</string>
-    <string name="livetv_delete_source_title">%1$s \"%2$s\"?</string>
+    <string name="livetv_delete_source_title">%1$s "%2$s"?</string>
     <string name="livetv_ui_mv_audio_selected">Lyd valgt</string>
     <string name="livetv_ui_mv_change_pane">Bytt rute %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Tøm rute %1$d</string>
-    <string name="livetv_ui_mv_close_controls">Lukk Multiview-kontroller</string>
+    <string name="livetv_ui_mv_close_controls">Lukk Multivisning-kontroller</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d t</item>
         <item quantity="other">%1$d t</item>

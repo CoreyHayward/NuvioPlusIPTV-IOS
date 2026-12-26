@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">முழுத் திரை</string>
+    <string name="watch_exit_full_screen">முழுத்திரையிலிருந்து வெளியேறு</string>
+    <string name="watch_captions">வசனங்கள்</string>
+    <string name="watch_chapters">அத்தியாயங்கள்</string>
+    <string name="watch_replay">மீண்டும் இயக்கு</string>
+    <string name="watch_live">நேரலை</string>
+    <string name="watch_close_video">வீடியோவை மூடு</string>
+    <string name="watch_comments_hint">கருத்துகளைப் படிக்கத் தட்டவும்</string>
+    <string name="watch_tap_to_open">திறக்கத் தட்டவும்</string>
+    <string name="watch_retry">%1$s · மீண்டும் முயல்</string>
+    <string name="watch_chat_on">நேரலை அரட்டை இயக்கத்தில்</string>
+    <string name="watch_chat_off">நேரலை அரட்டை அணைப்பில்</string>
+</resources>
