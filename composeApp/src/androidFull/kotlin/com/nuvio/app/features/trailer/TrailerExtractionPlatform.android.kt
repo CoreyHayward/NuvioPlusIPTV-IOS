@@ -112,15 +112,17 @@ internal object TrailerExtractionPlatform {
     }
 
     private suspend fun resolveReachableUrlOrNull(url: String): String? {
+        // Read here: the probes below run in a scope of their own.
+        val attempt = coroutineContext[TrailerVpnFallback.Lookup]
         if (!url.contains("googlevideo.com")) return url
         val uri = Uri.parse(url)
         val mnParam = uri.getQueryParameter("mn") ?: return url
         val servers = mnParam.split(',').map { it.trim() }.filter { it.isNotBlank() }
         if (servers.size < 2) {
-            return if (isUrlReachable(url)) url else null
+            return if (isUrlReachable(url, attempt)) url else null
         }
 
-        val host = uri.host ?: return if (isUrlReachable(url)) url else null
+        val host = uri.host ?: return if (isUrlReachable(url, attempt)) url else null
         val candidates = mutableListOf(url)
         servers.forEachIndexed { index, server ->
             val altHost = host
@@ -132,14 +134,14 @@ internal object TrailerExtractionPlatform {
         }
 
         if (candidates.size == 1) {
-            return if (isUrlReachable(candidates[0])) candidates[0] else null
+            return if (isUrlReachable(candidates[0], attempt)) candidates[0] else null
         }
 
         val result = CompletableDeferred<String>()
         val probeScope = CoroutineScope(Dispatchers.IO)
         candidates.forEach { candidate ->
             probeScope.launch {
-                if (isUrlReachable(candidate)) {
+                if (isUrlReachable(candidate, attempt)) {
                     result.complete(candidate)
                 }
             }
@@ -152,7 +154,7 @@ internal object TrailerExtractionPlatform {
         }
     }
 
-    private fun isUrlReachable(url: String): Boolean {
+    private fun isUrlReachable(url: String, attempt: TrailerVpnFallback.Lookup?): Boolean {
         return runCatching {
             val request = Request.Builder()
                 .url(url)
@@ -161,7 +163,6 @@ internal object TrailerExtractionPlatform {
                 .headers(buildHeaders(defaultHeaders))
                 .build()
 
-            val attempt = coroutineContext[TrailerVpnFallback.Lookup]
             val call = if (attempt?.outside == true) {
                 TrailerVpnFallback.client(attempt, probeClient) { probeClient }.newCall(request)
             } else {
