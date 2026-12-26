@@ -15,6 +15,7 @@ import org.robolectric.RobolectricTestRunner
 import org.robolectric.RuntimeEnvironment
 import org.robolectric.annotation.Config
 import java.net.InetAddress
+import kotlin.concurrent.thread
 
 /** A streamed trailer's playlist is read to its end, and then asked for more once. */
 @RunWith(RobolectricTestRunner::class)
@@ -45,6 +46,17 @@ class TrailerStreamEndTest {
 
     @Test
     fun askingAgainAfterTheEndSaysEndedAgain() {
+        // Playback requests are refused on the main thread, where tests run.
+        var failure: Throwable? = null
+        thread { failure = runCatching { readPastTheEnd() }.exceptionOrNull() }.join(30_000)
+        failure?.let { throw it }
+        assertEquals("the reads did not finish", true, finished)
+    }
+
+    @Volatile
+    private var finished = false
+
+    private fun readPastTheEnd() {
         val playlist = "#EXTM3U\n#EXT-X-ENDLIST\n"
         server.enqueue(MockResponse().setBody(playlist))
         val source = YoutubeChunkedDataSourceFactory().createDataSource()
@@ -61,5 +73,6 @@ class TrailerStreamEndTest {
         assertEquals(playlist.length, total)
         assertEquals(C.RESULT_END_OF_INPUT, source.read(buffer, 0, buffer.size))
         source.close()
+        finished = true
     }
 }
