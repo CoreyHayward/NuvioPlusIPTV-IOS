@@ -1,6 +1,9 @@
 package com.nuvio.app.features.trailer
 
 import android.net.Uri
+import androidx.media3.datasource.DefaultDataSource
+import androidx.media3.exoplayer.upstream.ParsingLoadable
+import com.nuvio.app.features.player.HlsParameterSetInitDataSource
 import androidx.media3.common.C
 import androidx.media3.datasource.DataSpec
 import com.nuvio.vpn.android.useDirectNetworkForTest
@@ -42,6 +45,27 @@ class TrailerStreamEndTest {
             if (value == null) System.clearProperty(name) else System.setProperty(name, value)
         }
         server.shutdown()
+    }
+
+    /** As the trailer popup loads a streamed trailer: the playlist is read whole while it opens. */
+    @Test
+    fun aStreamedTrailerPlaylistLoads() {
+        server.enqueue(MockResponse().setChunkedBody("#EXTM3U\n#EXT-X-ENDLIST\n", 8))
+        val context = RuntimeEnvironment.getApplication()
+        val source = HlsParameterSetInitDataSource.Factory(
+            DefaultDataSource.Factory(context, YoutubeChunkedDataSourceFactory()),
+        ).createDataSource()
+        val loading = ParsingLoadable(
+            source,
+            Uri.parse("http://manifest.googlevideo.com/index.m3u8"),
+            C.DATA_TYPE_MANIFEST,
+        ) { _, input -> input.readBytes().decodeToString() }
+
+        var failure: Throwable? = null
+        thread { failure = runCatching { loading.load() }.exceptionOrNull() }.join(30_000)
+
+        failure?.let { throw it }
+        assertEquals("#EXTM3U\n#EXT-X-ENDLIST\n", loading.result)
     }
 
     @Test
