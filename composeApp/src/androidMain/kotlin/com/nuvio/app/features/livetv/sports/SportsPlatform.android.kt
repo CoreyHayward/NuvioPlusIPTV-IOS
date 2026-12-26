@@ -13,11 +13,10 @@ import java.util.concurrent.TimeUnit
 
 internal actual object SportsPlatform {
     private val http: OkHttpClient by lazy {
-        OutsideVpn.skipVpn(OkHttpClient.Builder())
+        OutsideVpn.skipVpn(OkHttpClient.Builder().dns(com.nuvio.app.features.livetv.data.ForkDns.app))
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .callTimeout(40, TimeUnit.SECONDS)
-            .dns(com.nuvio.app.features.livetv.data.ForkDns.app)
             .followRedirects(true)
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
