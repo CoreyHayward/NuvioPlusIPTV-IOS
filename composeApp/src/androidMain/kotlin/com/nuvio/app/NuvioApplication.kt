@@ -69,6 +69,7 @@ class NuvioApplication : Application(), SingletonImageLoader.Factory {
                                         else chain.proceed(request.newBuilder().header("User-Agent", "Nuvio/${com.nuvio.app.core.build.AppVersionConfig.VERSION_NAME.ifBlank { "dev" }}").build())
                                     }
                                     addInterceptor(NetworkErrorInterceptor())
+                                    addInterceptor(com.nuvio.app.features.livetv.sports.AroundVpn.interceptor(com.nuvio.app.features.livetv.sports.AroundVpn.ARTWORK))
                                 }
                             }
                         },

@@ -58,7 +58,8 @@ internal object SportsLogoResolver {
 
     private val http: OkHttpClient by lazy {
         OkHttpClient.Builder().connectTimeout(8, TimeUnit.SECONDS).readTimeout(15, TimeUnit.SECONDS)
-            .callTimeout(25, TimeUnit.SECONDS).followRedirects(true).build()
+            .callTimeout(25, TimeUnit.SECONDS).followRedirects(true)
+            .addInterceptor(AroundVpn.interceptor(AroundVpn.SPORTS)).build()
     }
 
     // ------------------------------------------------------------------ memory + disk cache of answers

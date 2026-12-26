@@ -5,6 +5,11 @@ import com.nuvio.vpn.android.VpnOutsideLookup
 import com.nuvio.vpn.android.VpnStartupGate
 import okhttp3.Dns
 import okhttp3.OkHttpClient
+import java.io.IOException
+import java.net.Proxy
+import java.net.ProxySelector
+import java.net.SocketAddress
+import java.net.URI
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -26,14 +31,28 @@ internal object OutsideVpn {
 
     private val plain: SocketFactory = SocketFactory.getDefault()
 
+    /** "Never" in the VPN settings keeps these inside too, without a restart. */
+    private val selector = object : ProxySelector() {
+        private fun current(): ProxySelector =
+            if (AroundVpn.whenItFails()) VpnStartupGate.deviceSelector() else getDefault()
+
+        override fun select(uri: URI?): List<Proxy> = current().select(uri)
+
+        override fun connectFailed(uri: URI?, address: SocketAddress?, failure: IOException?) =
+            current().connectFailed(uri, address, failure)
+    }
+
+    private fun underTheVpn(hostname: String): List<InetAddress>? =
+        if (AroundVpn.whenItFails()) VpnOutsideLookup.lookup(hostname) else null
+
     /**
      * Sends [builder]'s client around the app's VPN: its sockets, its address lookups and past the
      * Full app startup gate. Call it after any lookup of the client's own has been set.
      */
     fun skipVpn(builder: OkHttpClient.Builder): OkHttpClient.Builder = builder
         .socketFactory(socketFactory)
-        .proxySelector(VpnStartupGate.deviceSelector())
-        .dns(lookup(builder.build().dns))
+        .proxySelector(selector)
+        .dns(lookup(builder.build().dns, ::underTheVpn))
 
     /** Under the VPN first ([VpnOutsideLookup]), else the [normal] way the client already had. */
     fun lookup(normal: Dns, outside: (String) -> List<InetAddress>? = VpnOutsideLookup::lookup): Dns =
@@ -67,7 +86,7 @@ internal object OutsideVpn {
     private fun outside(socket: Socket, local: InetSocketAddress? = null): Socket {
         runCatching {
             socket.bind(local)
-            marker?.protect(socket)
+            if (AroundVpn.whenItFails()) marker?.protect(socket)
         }
         return socket
     }

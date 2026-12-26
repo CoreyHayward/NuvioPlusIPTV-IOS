@@ -142,7 +142,7 @@ final class VpnSettingsViews {
         if (width > 0) drawable.setStroke(Math.max(1, dp(width)), stroke);
         return drawable;
     }
-    private void decorate(Button button, String title, String detail) {
+    void decorate(Button button, String title, String detail) {
         button.setAllCaps(false);
         button.setTypeface(font);
         button.setTextSize(theme.title());
