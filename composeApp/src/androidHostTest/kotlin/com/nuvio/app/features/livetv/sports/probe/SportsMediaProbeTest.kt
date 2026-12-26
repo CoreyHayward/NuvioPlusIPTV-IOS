@@ -125,6 +125,23 @@ class SportsMediaProbeTest {
         }
     }
 
+    @Test fun `a playlist or message read as TS says the format is unknown so HLS is tried`() = runBlocking {
+        server { server, _ ->
+            listOf("#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXTINF:4,\nsegment\n", "Too many connections").forEach { body ->
+                server.enqueue(MockResponse().setBody(body))
+                val observed = check(server, "/stream/extensionless")
+                assertEquals(SportsProbeStatus.UNVERIFIED, observed.status)
+                assertEquals(SPORTS_PROBE_UNKNOWN_FORMAT, observed.detail)
+            }
+        }
+    }
+
+    @Test fun `only a plain content type reaches the report`() {
+        assertEquals("text/html", sportsReplyType(mapOf("content-type" to listOf("Text/HTML; charset=utf-8"))))
+        assertNull(sportsReplyType(mapOf("Content-Type" to listOf("see http://private.invalid/key"))))
+        assertNull(sportsReplyType(emptyMap()))
+    }
+
     @Test fun `authentication errors have a controlled credential free reason`() = runBlocking {
         server { server, _ ->
             server.enqueue(MockResponse().setResponseCode(403).setBody("secret-token=https://private.invalid/password"))
