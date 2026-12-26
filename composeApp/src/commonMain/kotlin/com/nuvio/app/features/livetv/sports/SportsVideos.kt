@@ -266,7 +266,9 @@ internal class SportsVideos(
                 url.startsWith(BRIGHTCOVE_SCHEME) -> brightcove(url.removePrefix(BRIGHTCOVE_SCHEME))
                 // The picture and the sound as two whole files, like trailers: skipping around
                 // works in them. YouTube's streamed (HLS) version got stuck loading after a skip.
-                youTubeId(url) != null -> if (!inAppYouTube) null else TrailerPlaybackResolver.resolveFromYouTubeUrl(url)?.let { s ->
+                youTubeId(url) != null -> if (!inAppYouTube) null else kotlinx.coroutines.withContext(com.nuvio.app.features.trailer.TrailerInsideOnly) {
+                    TrailerPlaybackResolver.resolveFromYouTubeUrl(url)
+                }?.let { s ->
                     s.audioUrl?.takeIf { it.isNotBlank() }?.let { rememberSound(s.videoUrl, it) }
                     s.videoUrl
                 }

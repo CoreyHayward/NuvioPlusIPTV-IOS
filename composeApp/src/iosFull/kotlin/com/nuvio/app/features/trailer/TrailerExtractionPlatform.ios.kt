@@ -21,6 +21,9 @@ import platform.Foundation.NSURLComponents
 import platform.Foundation.NSURLQueryItem
 
 internal object TrailerExtractionPlatform {
+    /** The fork's way around the app's VPN is Android only. */
+    suspend fun <T : Any> lookUpTrailer(lookup: suspend () -> T?): T? = lookup()
+
     val defaultHeaders: Map<String, String> = mapOf(
         "accept-language" to "en-US,en;q=0.9",
         "user-agent" to

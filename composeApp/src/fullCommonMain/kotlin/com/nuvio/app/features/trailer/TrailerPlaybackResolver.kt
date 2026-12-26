@@ -5,7 +5,8 @@ actual object TrailerPlaybackResolver {
 
     actual suspend fun resolveFromYouTubeUrl(youtubeUrl: String): TrailerPlaybackSource? {
         if (youtubeUrl.isBlank()) return null
-        return extractor.extractPlaybackSource(youtubeUrl)
+        // Live TV fork: a trailer that does not load inside a Full app VPN is looked up again outside.
+        return TrailerExtractionPlatform.lookUpTrailer { extractor.extractPlaybackSource(youtubeUrl) }
     }
 
     actual suspend fun resolveSingleUrlFromYouTubeUrl(youtubeUrl: String): String? {

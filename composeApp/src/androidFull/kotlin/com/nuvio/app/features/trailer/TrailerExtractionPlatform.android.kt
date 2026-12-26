@@ -3,6 +3,7 @@ package com.nuvio.app.features.trailer
 import android.net.Uri
 import com.nuvio.app.core.network.IPv4FirstDns
 import com.nuvio.vpn.android.VpnHttpClient
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,8 @@ internal object TrailerExtractionPlatform {
         .followSslRedirects(true)
         .build()
 
+    suspend fun <T : Any> lookUpTrailer(lookup: suspend () -> T?): T? = TrailerVpnFallback.lookUp(lookup)
+
     suspend fun performRequest(
         url: String,
         method: String,
@@ -60,7 +63,8 @@ internal object TrailerExtractionPlatform {
         }
 
         // Looked up the way it is played: YouTube's video links only work from the address that asked.
-        VpnHttpClient.wrap(httpClient).routedClient().newBuilder()
+        val attempt = coroutineContext[TrailerVpnFallback.Lookup]
+        TrailerVpnFallback.client(attempt, httpClient) { VpnHttpClient.wrap(httpClient).routedClient() }.newBuilder()
             .connectTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
             .readTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
             .writeTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
@@ -157,7 +161,13 @@ internal object TrailerExtractionPlatform {
                 .headers(buildHeaders(defaultHeaders))
                 .build()
 
-            VpnHttpClient.wrap(probeClient).newCall(request).execute().use { response ->
+            val attempt = coroutineContext[TrailerVpnFallback.Lookup]
+            val call = if (attempt?.outside == true) {
+                TrailerVpnFallback.client(attempt, probeClient) { probeClient }.newCall(request)
+            } else {
+                VpnHttpClient.wrap(probeClient).newCall(request)
+            }
+            call.execute().use { response ->
                 response.code in 200..299
             }
         }.getOrDefault(false)
