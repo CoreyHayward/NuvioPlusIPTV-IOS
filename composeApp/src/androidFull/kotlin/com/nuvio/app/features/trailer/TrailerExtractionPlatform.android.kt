@@ -2,6 +2,7 @@ package com.nuvio.app.features.trailer
 
 import android.net.Uri
 import com.nuvio.app.core.network.IPv4FirstDns
+import com.nuvio.vpn.android.VpnHttpClient
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -58,7 +59,8 @@ internal object TrailerExtractionPlatform {
             else -> requestBuilder.get()
         }
 
-        httpClient.newBuilder()
+        // Looked up the way it is played: YouTube's video links only work from the address that asked.
+        VpnHttpClient.wrap(httpClient).routedClient().newBuilder()
             .connectTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
             .readTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
             .writeTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
@@ -155,7 +157,7 @@ internal object TrailerExtractionPlatform {
                 .headers(buildHeaders(defaultHeaders))
                 .build()
 
-            probeClient.newCall(request).execute().use { response ->
+            VpnHttpClient.wrap(probeClient).newCall(request).execute().use { response ->
                 response.code in 200..299
             }
         }.getOrDefault(false)
