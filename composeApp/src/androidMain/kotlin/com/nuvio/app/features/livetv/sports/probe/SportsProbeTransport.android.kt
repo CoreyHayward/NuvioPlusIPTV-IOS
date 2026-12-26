@@ -8,6 +8,7 @@ import com.nuvio.app.core.network.IPv4FirstDns
 import com.nuvio.app.core.vpn.awaitVpnForPlayback
 import com.nuvio.app.features.livetv.data.ForkDns
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.model.LiveTvLoadReport
 import com.nuvio.app.features.livetv.stalker.StalkerMediaHttp
 import com.nuvio.app.features.player.PlayerPlaybackNetworking
 import com.nuvio.app.features.player.PlayerSettingsStorage
@@ -32,8 +33,27 @@ internal actual val sportsProbeSupported: Boolean = true
 
 private val serialProbes = Mutex()
 
+internal actual suspend fun probeSportsSource(source: SportsProbeSource): SportsProbeResult =
+    reportedSportsProbe(source.report) { reported -> checkSportsSource(source, reported) }
+
+/** Every check leaves a line: also one that ran out of time, never started or was stopped. */
+internal suspend fun reportedSportsProbe(
+    report: String,
+    check: suspend (reported: () -> Unit) -> SportsProbeResult,
+): SportsProbeResult {
+    var written = false
+    var result: SportsProbeResult? = null
+    try {
+        return check { written = true }.also { result = it }
+    } finally {
+        if (!written) LiveTvLoadReport.add(
+            "Sports channel check$report: " + (result?.let { "${it.status}; ${it.detail ?: "no reply read"}" } ?: "stopped before an answer"),
+        )
+    }
+}
+
 @OptIn(UnstableApi::class)
-internal actual suspend fun probeSportsSource(source: SportsProbeSource): SportsProbeResult {
+private suspend fun checkSportsSource(source: SportsProbeSource, reported: () -> Unit): SportsProbeResult {
     val context = PlayerSettingsStorage.applicationContext()
         ?: return sportsProbeResult(SportsProbeStatus.DEFERRED, "Playback not ready")
     val origin = source.url.toHttpUrlOrNull()
@@ -67,6 +87,8 @@ internal actual suspend fun probeSportsSource(source: SportsProbeSource): Sports
                     timeoutMs = timeoutMs,
                     onVerified = { if (current()) verified = it },
                     beforeClose = session::close,
+                    report = source.report,
+                    onReported = reported,
                 ) { limit ->
                     sportsProbeMediaSource(source.url, source.streamType, limit(session.factory(headers)))
                 }

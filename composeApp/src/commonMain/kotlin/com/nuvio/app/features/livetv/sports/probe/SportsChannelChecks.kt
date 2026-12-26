@@ -40,6 +40,7 @@ internal object SportsChannelChecks {
     private var page: SportsProbePage? = null
     private var preview: Preview? = null
     private var allowDuringPlayback = false
+    private val reportNumbers = HashMap<String, Int>()
     private var sourceKeys = emptySet<String>()
     private var sources: Sources? = null
     private var eventSnapshot: EventSnapshot? = null
@@ -264,14 +265,17 @@ internal object SportsChannelChecks {
                 { authorized(owner, channel, strict = true) && !blocked() }) { currentProbe() }
                 ?: SportsProbeResult(SportsProbeStatus.DEFERRED)
         }
-        val first = probe(SportsProbeSource(request.url, request.headers, request.streamType, request.mediaPolicy, remaining))
+        // The report numbers channels in the order they were first checked, so a retry is told
+        // apart from the next channel without naming either.
+        val number = reportNumbers.getOrPut(channel.key) { reportNumbers.size + 1 }
+        val first = probe(SportsProbeSource(request.url, request.headers, request.streamType, request.mediaPolicy, remaining, " $number"))
         // A link that doesn't say what kind of stream it is: tried as HLS too, like the player
         // does, instead of being reported as not working.
         if (first.detail != SPORTS_PROBE_UNKNOWN_FORMAT || request.streamType != null) return first
         val left = budget - started.elapsedNow().inWholeMilliseconds
         if (left < 1_500L) return first
         currentCoroutineContext().ensureActive()
-        val hls = probe(SportsProbeSource(request.url, request.headers, "hls", request.mediaPolicy, left))
+        val hls = probe(SportsProbeSource(request.url, request.headers, "hls", request.mediaPolicy, left, " $number, retry as HLS"))
         return if (hls.detail == SPORTS_PROBE_UNKNOWN_FORMAT) first else hls
     }
 

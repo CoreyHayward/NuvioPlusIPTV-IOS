@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.sports.probe
 
+import com.nuvio.app.features.livetv.model.LiveTvLoadReport
 import com.nuvio.app.features.player.PlayerPlaybackNetworking
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -8,6 +9,7 @@ import okhttp3.OkHttpClient
 import okhttp3.Request
 import okhttp3.mockwebserver.MockResponse
 import okhttp3.mockwebserver.MockWebServer
+import kotlinx.coroutines.runBlocking
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
@@ -80,6 +82,16 @@ class SportsProbeTransportTest {
                 }
             }
         }
+    }
+
+    @Test fun `a check that writes no result line of its own still leaves a numbered one`() = runBlocking {
+        reportedSportsProbe(" 41") { SportsProbeResult(SportsProbeStatus.DEFERRED, detail = "VPN or provider") }
+        assertTrue(LiveTvLoadReport.lines.value.last().endsWith("Sports channel check 41: DEFERRED; VPN or provider"))
+        assertThrows(IOException::class.java) { runBlocking { reportedSportsProbe(" 42") { throw IOException() } } }
+        assertTrue(LiveTvLoadReport.lines.value.last().endsWith("Sports channel check 42: stopped before an answer"))
+        val before = LiveTvLoadReport.lines.value.size
+        reportedSportsProbe(" 43") { reported -> reported(); SportsProbeResult(SportsProbeStatus.WORKING) }
+        assertEquals(before, LiveTvLoadReport.lines.value.size)
     }
 
     @Test fun `calls cannot launch after their profile or VPN route changes`() {
