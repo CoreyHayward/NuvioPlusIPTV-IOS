@@ -594,8 +594,12 @@ private fun PlayerScreenRuntime.BindPlayerUiVisibilityEffects() {
         if (playbackSnapshot.isPlaying && playbackSnapshotKey == activePlaybackKey &&
             playerControllerSourceUrl == activeSourceUrl
         ) LiveTvPlayback.onPlaying(activeSourceUrl)
-        if (playbackSnapshot.isEnded) {
-            flushWatchProgress(TrackingScrobbleAction.STOP, completionPercent = 100f)
+        if (playbackSnapshot.isEnded || playbackSnapshot.endedEarly) {
+            // The end counts as 100%; a stream that died mid-way stops at its real position.
+            flushWatchProgress(
+                TrackingScrobbleAction.STOP,
+                completionPercent = 100f.takeIf { playbackSnapshot.isEnded },
+            )
             previousIsPlaying = false
             pendingSeekScrobbleRestart = false
             return@LaunchedEffect
@@ -804,7 +808,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             val notification = current.autoSkipNotificationMessage(seekPositionMs)
             autoSkippedIntervals.add(current)
             controller.seekTo(seekPositionMs)
-            scheduleProgressSyncAfterSeek()
+            scheduleProgressSyncAfterSeek(seekPositionMs)
             publishPartyPlayback(positionMs = seekPositionMs)
             skipIntervalDismissed = true
             notification?.let { NuvioToastController.show(it, AUTO_SKIP_NOTIFICATION_DURATION_MS) }
@@ -1195,10 +1199,14 @@ private fun PlayerScreenRuntime.retryLiveTvSourceAfterError(message: String?): B
     adaptiveBackupJob?.cancel()
     if (credentialRefreshJob?.isActive == true) return true
     val failedUrl = activeSourceUrl
-    val resumePosition = if (LiveTvPlayback.isPortalReplay(failedUrl)) playbackSnapshot.positionMs.coerceAtLeast(0) else 0L
+    val resumePosition = liveRetryResumeMs(
+        isReplay = LiveTvPlayback.isCatchup(failedUrl),
+        playedMs = playbackSnapshot.positionMs,
+        openedAtMs = activeInitialPositionMs,
+    )
     credentialRefreshJob = scope.launch {
         try {
-            val fallback = LiveTvPlayback.fallbackFor(failedUrl)
+            val fallback = LiveTvPlayback.fallbackFor(failedUrl, hadPlayed = resumePosition > 0L)
             if (fallback == null) {
                 errorMessage = LiveTvPlayback.describeError(message, failedUrl)
                 controlsVisible = !playerControlsLocked
@@ -1299,6 +1307,7 @@ private suspend fun PlayerScreenRuntime.applyLiveFallback(fallback: LiveFallback
         activeStreamTitle = fallback.channel.name
         activeProviderName = fallback.channel.sourceName
         activeVideoId = fallback.channel.key
+        trackPreferenceRestoreApplied = false // the other channel's own audio and captions choice
     }
     controlsVisible = true
     fallback.switchedFrom?.let { from ->

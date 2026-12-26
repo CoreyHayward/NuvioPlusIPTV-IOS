@@ -2730,4 +2730,10 @@
     <string name="livetv_xtream_lineup_url">رابط قائمة M3U (اختياري)</string>
     <string name="livetv_xtream_lineup_description">استخدم أسماء قنوات M3U ومجموعاتها وترتيبها أثناء التشغيل عبر تسجيل دخول Xtream هذا. يتم تخطي الإدخالات غير المطابقة. اتركه فارغًا لاستخدام قائمة Xtream. أضف رابط XMLTV بشكل منفصل ضمن الأدلة.</string>
     <string name="livetv_xtream_lineup_invalid_url">أدخل رابط قائمة HTTP أو HTTPS صالحًا.</string>
+    <string name="livetv_sports_follow_league">متابعة %1$s</string>
+    <string name="livetv_sports_following_league">تتابع %1$s</string>
+    <string name="livetv_rec_min_left">متبقٍ %1$d د</string>
+    <string name="livetv_rec_watched">تمت المشاهدة</string>
+    <string name="livetv_rec_mark_watched">تعليم كمشاهَد</string>
+    <string name="livetv_rec_mark_unwatched">تعليم كغير مشاهَد</string>
 </resources>

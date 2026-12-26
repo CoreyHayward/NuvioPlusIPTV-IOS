@@ -1,0 +1,65 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_all">Tải xuống tất cả</string>
+    <string name="music_dl_rest">Tải phần còn lại</string>
+    <string name="music_dl_downloaded">Đã tải xuống</string>
+    <string name="music_dl_downloading_pct">Đang tải xuống %1$d%%</string>
+    <string name="music_dl_waiting">Đang chờ</string>
+    <string name="music_dl_paused">Đã tạm dừng</string>
+    <string name="music_dl_pause">Tạm dừng</string>
+    <string name="music_dl_resume">Xem tiếp</string>
+    <string name="music_dl_cancel">Hủy</string>
+    <string name="music_dl_try_again">Thử lại</string>
+    <string name="music_dl_remove">Xóa</string>
+    <string name="music_dl_remove_download">Xóa nội dung tải xuống</string>
+    <string name="music_dl_cancel_download">Hủy tải xuống</string>
+    <string name="music_dl_download">Tải xuống</string>
+    <string name="music_dl_play">Phát</string>
+    <string name="music_dl_play_all">Phát tất cả</string>
+    <string name="music_dl_shuffle">Phát ngẫu nhiên</string>
+    <string name="music_dl_remove_q">Xóa %1$s?</string>
+    <string name="music_dl_remove_album">Xóa %1$d bài đã tải xuống của %2$s.</string>
+    <string name="music_dl_save_songs_to">Lưu bài hát tới</string>
+    <string name="music_dl_share_stop">Dừng chia sẻ</string>
+    <string name="music_dl_collection_error">Không thêm được bài vào hàng đợi. Hãy thử lại.</string>
+    <string name="music_dl_failed">Chưa hoàn tất</string>
+    <string name="music_dl_add_queue">Thêm vào hàng đợi</string>
+    <string name="music_dl_options">Tùy chọn tải xuống</string>
+    <string name="music_dl_move_to">Chuyển đến…</string>
+    <string name="music_dl_moving">Đang chuyển tệp…</string>
+    <string name="music_dl_remove_shared">Xóa %2$s và %1$d mục đã tải? Bài hát trong các bộ sưu tập khác vẫn còn.</string>
+    <string name="music_dl_save_hint">Nơi lưu bài hát tải về. Bài đã tải vẫn ở chỗ cũ.</string>
+    <string name="music_dl_folder_music">Thư mục Nhạc của điện thoại</string>
+    <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · ứng dụng nhạc khác cũng thấy</string>
+    <string name="music_dl_folder_downloads">Cùng các mục tải xuống khác</string>
+    <string name="music_dl_folder_downloads_sub">Thư mục tải phim lẻ và phim bộ</string>
+    <string name="music_dl_folder_downloads_none">Trước tiên hãy chọn thư mục cho phim trong Cài đặt › Tải xuống</string>
+    <string name="music_dl_folder_pick">Chọn thư mục…</string>
+    <string name="music_dl_folder_pick_sub">Thư mục bất kỳ trên điện thoại hoặc thẻ SD</string>
+    <string name="music_dl_pause_all">Tạm dừng mọi lượt tải</string>
+    <string name="music_dl_resume_all">Tiếp tục tải</string>
+    <string name="music_dl_share">Chia sẻ trên mạng</string>
+    <string name="music_dl_share_sub">Thiết bị khác cùng Wi-Fi có thể phát</string>
+    <string name="music_dl_sharing">Đang chia sẻ tại %1$s</string>
+    <string name="music_dl_drive">Tải lên Google Drive</string>
+    <string name="music_dl_drive_sub">Sao chép bài hát của bạn lên Drive</string>
+    <string name="music_dl_remove_all">Xóa mọi mục đã tải</string>
+    <string name="music_dl_remove_all_q">Xóa mọi mục đã tải?</string>
+    <string name="music_dl_remove_all_body">Xóa mọi bài hát đã tải khỏi điện thoại này.</string>
+    <string name="music_local_on_phone">Trên điện thoại này</string>
+    <string name="music_local_phone_music">Nhạc trong máy</string>
+    <string name="music_local_phone_sub">Bài hát khác trên điện thoại này</string>
+    <string name="music_local_navidrome_sub">Máy chủ nhạc của bạn</string>
+    <string name="music_local_webdav_sub">Thư mục mạng</string>
+    <string name="music_local_queues">Hàng đợi đã lưu</string>
+    <string name="music_local_queues_sub">Hàng đợi bạn đã lưu</string>
+    <string name="music_local_empty">Bài hát bạn tải sẽ hiện ở đây. Nhấn giữ một bài và chọn Tải xuống.</string>
+    <string name="music_local_permission">Cho phép truy cập nhạc trên điện thoại</string>
+    <string name="music_local_phone_empty">Không tìm thấy bài hát khác trên điện thoại.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="other">%1$d bài hát</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="other">Chuyển %1$d tệp đã tải</item>
+    </plurals>
+</resources>

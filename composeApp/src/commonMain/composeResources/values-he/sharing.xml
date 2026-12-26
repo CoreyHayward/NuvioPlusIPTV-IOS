@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV וערוצים</string>
     <string name="sharing_cat_guide">מדריך וצפייה חוזרת</string>
     <string name="sharing_cat_sports">ספורט</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">בית, תפריט ולוח שנה</string>
     <string name="sharing_cat_playback">הפעלה</string>
     <string name="sharing_cat_appearance">מראה ונגישות</string>
@@ -80,9 +80,9 @@
     <string name="sharing_cat_advanced">עדכונים, פרטיות ומתקדם</string>
     <string name="sharing_cat_short_profiles">פרופילים</string>
     <string name="sharing_cat_short_channels">ערוצים</string>
-    <string name="sharing_cat_short_guide">"מדריך"</string>
+    <string name="sharing_cat_short_guide">מדריך</string>
     <string name="sharing_cat_short_sports">ספורט</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">מסך הבית ותפריט</string>
     <string name="sharing_cat_short_playback">הפעלה</string>
     <string name="sharing_cat_short_appearance">מראה</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">סימון הערוץ המתנגן</string>
     <string name="sharing_f_live_overlay_mode">מצב שכבת-על</string>
     <string name="sharing_f_live_panel_background">רקע הפאנל</string>
-    <string name="sharing_f_live_panel_row">"ערוצים מהירים"</string>
+    <string name="sharing_f_live_panel_row">ערוצים מהירים</string>
     <string name="sharing_f_live_phone_channel_logos">לוגואים מותאמים לערוצים</string>
     <string name="sharing_f_live_phone_channel_names">ערוצים ששמם שונה</string>
     <string name="sharing_f_live_phone_channel_numbers">מספרי ערוצים מותאמים</string>

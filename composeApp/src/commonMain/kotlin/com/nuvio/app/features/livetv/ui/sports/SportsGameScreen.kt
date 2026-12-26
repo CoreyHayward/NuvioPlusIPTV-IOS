@@ -489,7 +489,8 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     val finished = ev.state == GameState.POST
     val catchups = remember(ownChannels, finished) { if (finished) ownChannels.filter { it.catchup }.distinctBy { it.channel.key }.take(3) else emptyList() }
     val recordedList by com.nuvio.app.features.livetv.record.LiveTvRecorder.recordings.collectAsStateWithLifecycle()
-    val ownRecording = remember(recordedList, ev.id, finished) { if (finished) SportsRecordings.recordingFor(ev, recordedList) else null }
+    val openList = com.nuvio.app.features.livetv.ui.rememberOpenRecordings(recordedList)
+    val ownRecording = remember(openList, ev.id, finished) { if (finished) SportsRecordings.recordingFor(ev, openList) else null }
     val reminded = follows.reminders.any { it.eventId == ev.id }
     val recording = remember(schedules, ev.id) { SportsRecordings.forEvent(ev, schedules) }
     var askRecord by remember(ev.id) { mutableStateOf(false) }

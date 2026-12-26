@@ -79,9 +79,10 @@ internal object OnDemandPlayback {
 
     fun markNeverSaved(item: VodItem) = neverSaved.update { it + baseId(item) }
 
-    /** True for an adult title's movie or episode, which Continue watching and Trakt/Simkl never get. */
+    /** True for an adult title's movie or episode, or a downloaded NuTube video, which Continue watching and Trakt/Simkl never get. */
     fun neverSaves(videoId: String?): Boolean {
         val v = videoId ?: return false
+        if (com.nuvio.app.features.downloads.SavedVideoPlayback.owns(v)) return true
         if (!v.startsWith("$PROVIDER_ID:")) return false
         return neverSaved.value.any { v == it || v.startsWith("$it:") }
     }

@@ -55,7 +55,7 @@
     <string name="iptv_sports_tab_fight_card">對陣表</string>
     <string name="iptv_sports_tab_leaderboard">排行榜</string>
     <string name="iptv_sports_tab_results">結果</string>
-    <string name="iptv_sports_live">"直播"</string>
+    <string name="iptv_sports_live">直播</string>
     <string name="iptv_sports_open">開啟</string>
     <string name="iptv_sports_play_full_replay">播放完整重播</string>
     <string name="iptv_sports_no_games_known">暫無已知比賽。</string>

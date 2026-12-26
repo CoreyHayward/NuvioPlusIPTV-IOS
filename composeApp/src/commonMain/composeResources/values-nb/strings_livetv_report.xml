@@ -2,9 +2,9 @@
 <resources>
     <string name="livetv_section_help">Hjelp</string>
     <string name="livetv_report_title">Oppstartsrapport</string>
-    <string name="livetv_report_description">Hva Live TV har gjort siden appen startet: innlasting, guide, Sports, On Demand, opptak og avspillingsproblemer</string>
+    <string name="livetv_report_description">Hva Direkte-TV har gjort siden appen startet: innlasting, guide, Sports, On Demand, opptak og avspillingsproblemer</string>
     <string name="livetv_report_subtitle">Siden appen startet. Send den når noe ikke fungerer, så det er klart hva som skjedde.</string>
-    <string name="livetv_report_empty">Ingenting ennå: åpne Live TV først.</string>
+    <string name="livetv_report_empty">Ingenting ennå: åpne Direkte-TV først.</string>
     <string name="livetv_report_copy_short">Kopier kort</string>
     <string name="livetv_report_copy_full">Kopier alt</string>
     <string name="livetv_report_share">Del</string>

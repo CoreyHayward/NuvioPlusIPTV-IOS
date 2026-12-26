@@ -18,7 +18,7 @@
     <string name="livetv_backup_order_quality_unknown">האיכות לא מופיעה בשם</string>
     <string name="livetv_backup_order_reset">חזרה לסדר ברירת המחדל</string>
     <string name="livetv_backup_order_no_sources">אין עדיין רשימות או תוספים</string>
-    <string name="livetv_game_sort_sources">"מיון מקורות"</string>
+    <string name="livetv_game_sort_sources">מיון מקורות</string>
     <string name="livetv_game_sort_sources_hint">הזיזו את המקור שאתם רוצים ראשון לראש הרשימה. שמירת הסדר הזה מקבצת ערוצי משחקים וגיבויי נגן לפי רשימת השמעה או תוסף.</string>
     <string name="livetv_game_sort_apply">השתמשו בסדר הזה</string>
     <string name="livetv_game_sort_reset">איפוס סדר המקורות</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Afișează din nou canalele în Live TV</string>
+    <string name="mobile_sports_restore">Afișează din nou canalele în TV live</string>
     <string name="mobile_sports_only">Folosește canalele live doar în Sports Hub</string>
     <string name="mobile_sports_label">Doar Sports Hub</string>
     <string name="mobile_compact_rows">Ghid compact</string>

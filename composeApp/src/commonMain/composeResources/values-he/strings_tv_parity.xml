@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">להציג שוב ערוצים ב-Live TV</string>
+    <string name="mobile_sports_restore">להציג שוב ערוצים ב-טלוויזיה בשידור חי</string>
     <string name="mobile_sports_only">להשתמש בערוצים חיים רק ב-Sports Hub</string>
     <string name="mobile_sports_label">Sports Hub בלבד</string>
     <string name="mobile_compact_rows">מדריך דחוס</string>

@@ -9,17 +9,17 @@
     <string name="home_rows_source_unavailable">Запазеният източник не е наличен</string>
     <string name="home_rows_source_unavailable_hint">Запазеният източник остава, докато не изберете друг.</string>
     <string name="home_rows_add_button">Добавяне на ред</string>
-    <string name="home_rows_add_button_hint">Канали от Live TV, спортни мачове или заглавия от On Demand</string>
+    <string name="home_rows_add_button_hint">Канали от Телевизия на живо, спортни мачове или заглавия от По заявка</string>
     <string name="home_rows_edit">Редактиране</string>
     <string name="home_rows_hidden_empty">Няма нищо за показване в момента – скрито на началния екран</string>
-    <string name="home_rows_options_channels_subtitle">Ред Live TV</string>
+    <string name="home_rows_options_channels_subtitle">Ред Телевизия на живо</string>
     <string name="home_rows_options_sports_subtitle">Ред Спорт</string>
-    <string name="home_rows_options_vod_subtitle">Ред On Demand</string>
+    <string name="home_rows_options_vod_subtitle">Ред По заявка</string>
     <string name="home_rows_add_title">Добавяне на ред</string>
     <string name="home_rows_add_subtitle">Отива в началото на началния екран. Преместете го от този списък като всеки друг ред.</string>
-    <string name="home_rows_section_live">Live TV</string>
+    <string name="home_rows_section_live">Телевизия на живо</string>
     <string name="home_rows_section_sports">Спорт</string>
-    <string name="home_rows_section_vod">On Demand</string>
+    <string name="home_rows_section_vod">По заявка</string>
     <string name="home_rows_pick_favorites">Любими</string>
     <string name="home_rows_pick_favorites_hint">Вашите любими канали с това, което върви сега.</string>
     <string name="home_rows_pick_recent">Наскоро гледани</string>
@@ -40,7 +40,7 @@
     <string name="home_rows_pick_vod_group">Категория за филми или сериали</string>
     <string name="home_rows_pick_vod_group_hint">Категория за филми или сериали от Вашия доставчик</string>
     <string name="home_rows_pick_vod_group_title">Изберете категория</string>
-    <string name="home_rows_pick_vod_none">Все още няма категории в On Demand. Включете On Demand за плейлист в Настройки → Live TV или покажете някои групи в Управление на VOD групи.</string>
+    <string name="home_rows_pick_vod_none">Все още няма категории в По заявка. Включете По заявка за плейлист в Настройки → Телевизия на живо или покажете някои групи в Управление на VOD групи.</string>
     <string name="home_rows_pick_vod_recent">Наскоро добавени</string>
     <string name="home_rows_pick_vod_recent_hint">Филми или сериали</string>
     <string name="home_rows_vod_movies">Филми</string>
@@ -52,7 +52,7 @@
     <string name="home_rows_channels_title">Канали</string>
     <string name="home_rows_sports_title">Спорт на живо сега</string>
     <string name="home_rows_sports_one_title">На живо сега: %1$s</string>
-    <string name="home_rows_type_vod">On Demand</string>
+    <string name="home_rows_type_vod">По заявка</string>
     <string name="home_rows_vod_recent_movies_title">Наскоро добавени филми</string>
     <string name="home_rows_vod_recent_series_title">Наскоро добавени сериали</string>
     <string name="home_rows_next">Следващо: %1$s %2$s</string>
@@ -82,7 +82,7 @@
     <string name="home_rows_shape_landscape">Пейзажна</string>
     <string name="home_rows_option_remove">Премахване на този ред</string>
     <string name="home_rows_playlist_names">Име на плейлиста в заглавията на редовете</string>
-    <string name="home_rows_playlist_names_hint">Редове в Live TV и On Demand от група в плейлист показват кой плейлист е (UK: Entertainment - HBStrong).</string>
+    <string name="home_rows_playlist_names_hint">Редове в Телевизия на живо и По заявка от група в плейлист показват кой плейлист е (UK: Entertainment - HBStrong).</string>
     <string name="home_rows_web_done">Готово</string>
     <string name="home_rows_web_back">Назад</string>
     <string name="home_rows_hold_play">Учаватват</string>
@@ -92,8 +92,8 @@
     <string name="home_rows_hold_watch_on">Гледане по %1$s</string>
     <string name="home_rows_hold_other_streams">Други потоци</string>
     <string name="home_rows_hold_game_page">Страница на мача</string>
-    <string name="home_rows_hold_multiview">Гледай в Multiview</string>
+    <string name="home_rows_hold_multiview">Гледай в Мултиизглед</string>
     <string name="home_rows_hold_edit">Редактиране на този ред</string>
-    <string name="home_rows_vod_continue_title">Продължи гледането в On Demand</string>
+    <string name="home_rows_vod_continue_title">Продължи гледането в По заявка</string>
     <string name="home_rows_vod_continue_hint">Филмите и епизодите от Вашия доставчик, които сте започнали и не сте завършили, с последно гледаните най-отпред.</string>
 </resources>

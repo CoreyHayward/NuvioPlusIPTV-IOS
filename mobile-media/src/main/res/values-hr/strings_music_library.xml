@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Spremi</string>
+    <string name="music_lib_saved_on">Spremljeno</string>
+    <string name="music_lib_follow">Prati</string>
+    <string name="music_lib_following">Praćeno</string>
+    <string name="music_lib_playlists">Playliste</string>
+    <string name="music_lib_songs">Pjesme</string>
+    <string name="music_lib_albums">Albumi</string>
+    <string name="music_lib_artists">Izvođači</string>
+    <string name="music_lib_saved">Spremljeno</string>
+    <string name="music_lib_all">Sve</string>
+    <string name="music_lib_sort_by">Sortiraj po</string>
+    <string name="music_lib_sort_recent">Nedavna aktivnost</string>
+    <string name="music_lib_sort_added">Nedavno dodano</string>
+    <string name="music_lib_sort_az">A–Ž</string>
+    <string name="music_lib_sort_played">Najčešće reproducirano</string>
+    <string name="music_lib_newest">Najnovije prvo</string>
+    <string name="music_lib_by_artist">Izvođač</string>
+    <string name="music_lib_grid">Prikaži kao mrežu</string>
+    <string name="music_lib_list">Prikaži kao popis</string>
+    <string name="music_lib_history">Povijest</string>
+    <string name="music_lib_history_sub">Sve što si nedavno reproducirao</string>
+    <string name="music_lib_kind_album">Album</string>
+    <string name="music_lib_kind_playlist">Popis</string>
+    <string name="music_lib_kind_artist">Izvođač</string>
+    <string name="music_lib_you">Ti</string>
+    <string name="music_lib_nothing">Ovdje još nema ničega</string>
+    <string name="music_lib_download_all">Preuzmi sve</string>
+    <string name="music_lib_more">Više</string>
+    <string name="music_lib_clear">Očisti filtar</string>
+    <string name="music_lib_phone">Ovaj telefon</string>
+    <string name="music_lib_src_both">YouTube + ovaj telefon</string>
+    <string name="music_lib_followed">Praćeni</string>
+    <string name="music_lib_from_songs">Iz vaših pjesama</string>
+    <string name="music_lib_liked">Pjesme koje vam se sviđaju</string>
+    <string name="music_lib_downloaded_sub">%1$s · svira bez interneta</string>
+    <string name="music_lib_empty">Ovdje se prikazuju pjesme koje vam se sviđaju, spremljeni albumi i praćeni izvođači.</string>
+    <string name="music_lib_loading">Učitavanje vaše YouTube Music biblioteke…</string>
+    <string name="music_lib_sign_in_hint">Prijavite se u YouTube Music da biste ovdje vidjeli sviđanja i popise.</string>
+    <string name="music_lib_length_h">%1$d h %2$d min</string>
+    <string name="music_lib_length_m">%1$d min</string>
+    <string name="music_lib_split">%1$d iz YouTube Musica · %2$d na ovom telefonu</string>
+    <string name="music_lib_search_in">Pretraži u %1$s</string>
+    <string name="music_lib_song_options">Mogućnosti pjesme</string>
+</resources>

@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">Otvorené</string>
     <string name="iptv_sports_play_full_replay">Prehrať celý záznam</string>
     <string name="iptv_sports_no_games_known">Zatiaľ nie sú známe žiadne zápasy.</string>
-    <string name="iptv_sports_add_playlist_hint">Pridajte playlist v nastaveniach Live TV, aby ste mohli sledovať zápasy.</string>
+    <string name="iptv_sports_add_playlist_hint">Pridajte playlist v nastaveniach Živá TV, aby ste mohli sledovať zápasy.</string>
     <string name="iptv_sports_pick_network_or_team">Vyberte stanicu alebo tím a ich zápasy budú odteraz používať aj %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s sa pre tento zápas nepoužije</string>
     <string name="iptv_sports_region_hint">Pri každom zápase zobrazí najskôr kanály z tohto regiónu (hodí sa pre komentár vo vašom jazyku).</string>

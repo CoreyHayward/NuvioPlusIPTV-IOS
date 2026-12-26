@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Đã lưu</string>
+    <string name="media_account">Tài khoản</string>
+    <string name="media_settings">Cài đặt</string>
+    <string name="media_party">Tiệc nghe nhạc</string>
+    <string name="media_queue">Hàng chờ</string>
+    <string name="media_lyrics">Lời bài hát</string>
+    <string name="media_downloads">Bản tải xuống</string>
+    <string name="media_back">Quay lại</string>
+    <string name="media_search">Tìm kiếm</string>
+    <string name="media_play">Phát</string>
+    <string name="media_pause">Tạm dừng</string>
+    <string name="media_next">Kế tiếp</string>
+    <string name="media_on_this_phone">Trên điện thoại này</string>
+    <string name="media_more_options">Tùy chọn khác</string>
+</resources>

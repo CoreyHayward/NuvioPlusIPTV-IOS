@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">Otvoreno</string>
     <string name="iptv_sports_play_full_replay">Reproduciraj cijelo ponavljanje</string>
     <string name="iptv_sports_no_games_known">Još nema poznatih utakmica.</string>
-    <string name="iptv_sports_add_playlist_hint">Dodajte popis u postavkama za Live TV da biste gledali utakmice.</string>
+    <string name="iptv_sports_add_playlist_hint">Dodajte popis u postavkama za TV uživo da biste gledali utakmice.</string>
     <string name="iptv_sports_pick_network_or_team">Odaberite mrežu ili tim, pa će njihove utakmice od sada također koristiti %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s se neće koristiti za ovu utakmicu</string>
     <string name="iptv_sports_region_hint">Za svaku utakmicu prvo prikazuje kanale te regije (praktično za komentar na vašem jeziku).</string>

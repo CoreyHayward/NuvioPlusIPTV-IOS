@@ -2,6 +2,7 @@ package com.nuvio.app.features.livetv
 
 import android.content.Context
 import android.content.ContextWrapper
+import com.nuvio.app.features.livetv.data.LiveTvAutoBackups
 import com.nuvio.app.features.livetv.data.LiveTvDirs
 import com.nuvio.app.features.livetv.data.LiveTvFiles
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -139,6 +140,53 @@ class SyncComparisonCacheRecoveryTest {
         assertEquals(listOf("GET"), attempts)
         assertEquals(0L, store.getLong("last_sync"))
         assertFalse(LiveTvDriveSync.state.value.busy)
+    }
+
+    @Test fun firstDriveRestoreBacksThisPhoneUpFirst() {
+        val order = mutableListOf<String>()
+        signInOverADriveCopy { order.add("backup after ${applied.size} restores"); true }
+        assertEquals(listOf("backup after 0 restores"), order)
+        assertEquals(1, applied.size)
+    }
+
+    @Test fun firstDriveRestoreDoesNotStartWithoutItsBackup() {
+        val writes = signInOverADriveCopy { false }
+        assertTrue(applied.isEmpty())
+        assertTrue(writes.isEmpty())
+        assertFalse(LiveTvDriveSync.state.value.connected)
+        assertNull(store.getString("refresh_token"))
+        assertNotNull(LiveTvDriveSync.state.value.message)
+    }
+
+    @Test fun aFirstRestoreTriedAgainOnALaterStartBacksThisPhoneUpFirst() {
+        prepareDrive()
+        mockkObject(LiveTvAutoBackups)
+        every { LiveTvAutoBackups.save(any(), any()) } returns false
+        val copy = envelope(remote()).toString()
+        coEvery { LiveTvDriveHttp.request(any(), any(), any(), any(), any()) } returns DriveHttpResponse(200, copy)
+        suspendInvoke<Boolean>(LiveTvDriveSync, "pull", false, false, false)
+        verify(exactly = 1) { LiveTvAutoBackups.save(any(), any()) }
+        assertTrue(applied.isEmpty())
+    }
+
+    private fun signInOverADriveCopy(backup: () -> Boolean): List<String> {
+        prepareDrive()
+        mockkObject(LiveTvAutoBackups)
+        every { LiveTvAutoBackups.save(any(), any()) } answers { backup() }
+        val copy = envelope(remote()).toString()
+        val writes = mutableListOf<String>()
+        coEvery { LiveTvDriveHttp.request(any(), any(), any(), any(), any()) } answers {
+            when {
+                firstArg<String>() != "GET" -> { writes.add(firstArg<String>()); DriveHttpResponse(200, "{}") }
+                arg<String>(1).contains("/files?") -> DriveHttpResponse(200, """{"files":[{"id":"new-file"}]}""")
+                else -> DriveHttpResponse(200, copy)
+            }
+        }
+        suspendInvoke<Unit>(LiveTvDriveSync, "onSignedIn", buildJsonObject {
+            put("refresh_token", "fixture")
+            put("access_token", "offline")
+        })
+        return writes
     }
 
     @Test fun disconnectDuringDriveRestoreDiscardsDelayedResult() {
@@ -308,6 +356,8 @@ class SyncComparisonCacheRecoveryTest {
 
     @Test fun automaticDrivePullAppliesFirstTimeUnionDespiteCacheFailures() {
         prepareDrive()
+        mockkObject(LiveTvAutoBackups)
+        every { LiveTvAutoBackups.save(any(), any()) } returns true
         val remote = remote()
         cache("drive").writeText("damaged comparison cache")
         failSealing()

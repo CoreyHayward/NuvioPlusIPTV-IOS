@@ -8,7 +8,7 @@
 <string name="iptv_sports_guide_listing_ended">Its listing has ended</string>
 <string name="iptv_sports_guide_not_in_guide">Not in this channel's guide</string>
 <string name="iptv_sports_network_no_guide_info">No guide info</string>
-<string name="iptv_sports_nuvio_sports_tip">" Tip: %1$s (%2$s) has replays of most games: add it in Add-ons."</string>
+<string name="iptv_sports_nuvio_sports_tip"> Tip: %1$s (%2$s) has replays of most games: add it in Add-ons.</string>
 <string name="iptv_sports_opening_video">Opening the video…</string>
 <string name="iptv_sports_video_cant_play">That video can't be played right now. Try another one.</string>
 <string name="iptv_sports_looking_for_replays">Looking for replays and highlights…</string>

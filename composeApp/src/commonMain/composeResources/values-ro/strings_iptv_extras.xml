@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Programarea sa s-a încheiat</string>
     <string name="iptv_sports_guide_not_in_guide">Nu este în ghidul acestui canal</string>
     <string name="iptv_sports_network_no_guide_info">Fără informații din ghid</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Sfat: %1$s (%2$s) are reluări ale majorității meciurilor: adăugați-l în Add-ons."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Sfat: %1$s (%2$s) are reluări ale majorității meciurilor: adăugați-l în Add-ons.</string>
     <string name="iptv_sports_opening_video">Se deschide videoclipul…</string>
     <string name="iptv_sports_video_cant_play">Acest videoclip nu poate fi redat acum. Încercați altul.</string>
     <string name="iptv_sports_looking_for_replays">Se caută reluări și rezumate…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">Deschis</string>
     <string name="iptv_sports_play_full_replay">Redă reluarea completă</string>
     <string name="iptv_sports_no_games_known">Nu se cunosc încă meciuri.</string>
-    <string name="iptv_sports_add_playlist_hint">Adăugați un playlist în setările Live TV pentru a viziona meciuri.</string>
+    <string name="iptv_sports_add_playlist_hint">Adăugați un playlist în setările TV live pentru a viziona meciuri.</string>
     <string name="iptv_sports_pick_network_or_team">Alegeți o rețea sau o echipă, iar meciurile lor vor folosi de acum și %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s nu va fi folosit pentru acest meci</string>
     <string name="iptv_sports_region_hint">Afișează mai întâi canalele din acea regiune pentru fiecare meci (util pentru comentariu în limba dvs.).</string>

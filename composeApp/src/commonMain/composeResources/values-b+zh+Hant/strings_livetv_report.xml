@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_report_empty">"暫無內容：請先開啟 Live TV。"</string>
+    <string name="livetv_report_empty">暫無內容：請先開啟 Live TV。</string>
     <string name="livetv_section_help">幫助</string>
     <string name="livetv_report_title">啟動報告</string>
     <string name="livetv_report_description">自應用程式啟動以來 Live TV 的活動：載入、節目單、體育、On Demand、錄製和播放問題</string>

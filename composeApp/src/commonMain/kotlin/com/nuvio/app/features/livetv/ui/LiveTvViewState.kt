@@ -139,8 +139,18 @@ internal object LiveTvViewState {
         val lockedIds = HashSet<String>()
         val lockedTitles = LinkedHashMap<String, String>()
         if (parental) {
+            // Lock state comes from all of the playlist's channels.
             val seenGroups = HashSet<String>()
-            shown.forEach { c -> if (seenGroups.add(c.groupId) && locked(c.groupId, c.group)) { lockedIds += c.groupId; lockedTitles[c.groupId] = c.group } }
+            ownChannels.forEach { c -> if (seenGroups.add(c.groupId) && locked(c.groupId, c.group)) lockedIds += c.groupId }
+            // The locked rows listed are the ones the PIN would bring something back for.
+            shown.forEach { c -> if (c.groupId in lockedIds && c.groupId !in lockedTitles) lockedTitles[c.groupId] = c.group }
+            if (lockedIds.isNotEmpty()) {
+                val placed = user.favorites + user.channelCopies.values.flatten() + user.customGroups.flatMap { it.channelKeys }
+                val elsewhere = placed.filter { it !in user.hiddenChannels }.mapTo(HashSet()) { ChannelPlacement.baseKeyOf(it) }
+                ownChannels.forEach { c ->
+                    if (c.key in elsewhere && c.groupId in lockedIds && c.groupId !in user.hiddenGroups) lockedTitles.getOrPut(c.groupId) { c.group }
+                }
+            }
         }
         user.customGroups.forEach { g -> if (g.id !in user.hiddenGroups && locked(g.id, g.name)) { lockedIds += g.id; lockedTitles[g.id] = g.name } }
         val visible = if (lockedIds.isEmpty()) shown else shown.filterOrSame { it.groupId !in lockedIds }
@@ -216,7 +226,7 @@ internal object LiveTvViewState {
         }
         // Locked playlist groups keep their place in the list, with nothing inside until unlocked.
         val lockedSource = HashMap<String, String>()
-        shown.forEach { c -> if (c.groupId in lockedIds && c.groupId !in lockedSource) lockedSource[c.groupId] = c.sourceId }
+        ownChannels.forEach { c -> if (c.groupId in lockedIds && c.groupId !in lockedSource) lockedSource[c.groupId] = c.sourceId }
         lockedTitles.forEach { (id, title) ->
             if (!id.startsWith(ChannelGroup.CUSTOM_PREFIX)) regular += LiveGroupSection(ChannelGroup(id, user.groupNames[id] ?: title, 0, sourceId = lockedSource[id], locked = true), emptyList())
         }

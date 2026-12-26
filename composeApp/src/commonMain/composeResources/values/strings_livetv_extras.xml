@@ -193,6 +193,7 @@
 <string name="livetv_status_sign_in_declined">Sign-in was declined.</string>
 <string name="livetv_status_sign_in_code_expired">The code expired. Try again.</string>
 <string name="livetv_status_google_no_sign_in">Google didn't return a sign-in. Try again.</string>
+    <string name="livetv_status_drive_no_local_backup">Couldn't save a backup of this phone's setup, so nothing was restored. Sign in again to retry.</string>
 <string name="livetv_status_drive_disconnected">Signed out. Your backup stays in your Google Drive.</string>
 <string name="livetv_status_backing_up">Backing up…</string>
 <string name="livetv_status_backup_failed">Backup failed: %1$s</string>
@@ -294,6 +295,7 @@
 <string name="livetv_rec_dir_not_owned">Recording directory is not owned by this device</string>
 <string name="livetv_rec_prepare_before_playback">Prepare this recording before playback</string>
 <string name="livetv_manage_your_group">Your group</string>
+<string name="livetv_delete_group_message">Only the group is removed. Its channels, favorites and recordings stay.</string>
 <string name="livetv_sports_playoff_line">Playoff line</string>
 <string name="livetv_sports_playoffs">Playoffs</string>
 <string name="livetv_sports_play_in">Play-In</string>
@@ -666,4 +668,9 @@
 <string name="livetv_calendar_a_channel_gone">a channel no longer in your playlist</string>
     <string name="livetv_sort_a_z">Sort by name (A–Z)</string>
     <string name="livetv_fix_match_guide_scope">Used everywhere this title airs, on every channel, and for its recordings</string>
+<string name="livetv_player_sleep_timer">Sleep timer</string>
+<string name="livetv_player_sleep_off">Off</string>
+<string name="livetv_player_sleep_minutes">%1$d minutes</string>
+    <string name="livetv_action_rename_group">Rename group</string>
+    <string name="livetv_rename_group_hint">Group name</string>
 </resources>

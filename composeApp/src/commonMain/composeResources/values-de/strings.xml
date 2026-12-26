@@ -1362,11 +1362,11 @@
     <string name="livetv_search_options">Suchoptionen</string>
     <string name="livetv_search_options_description">Wähle Guide-Suchquellen und Ergebnisreihenfolge. Sind alle Quellen aus, nutzt die Suche die verfügbaren Quellen.</string>
     <string name="livetv_search_result_order">Ergebnisreihenfolge in der Suche</string>
-    <string name="livetv_vod_options">On-Demand-Optionen</string>
+    <string name="livetv_vod_options">Auf-Abruf-Optionen</string>
     <string name="livetv_vod_play_direct">Direkt von meinem Anbieter abspielen</string>
     <string name="livetv_vod_play_direct_description">Aus: beim Tippen auf Abspielen aus verfügbaren Quellen wählen.</string>
     <string name="livetv_vod_search_catalog">Installierte Add-ons und Medienserver</string>
-    <string name="livetv_vod_search_disabled">Wähle in den On-Demand-Optionen, wo gesucht wird.</string>
+    <string name="livetv_vod_search_disabled">Wähle in den Auf-Abruf-Optionen, wo gesucht wird.</string>
     <string name="livetv_vod_search_live">Live-TV-Sender und Guide</string>
     <string name="livetv_vod_search_providers">Filme und Serien meines Anbieters</string>
     <string name="livetv_vod_search_sources">Wählen, wo gesucht wird</string>
@@ -1470,8 +1470,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Wartet auf den Guide</string>
     <string name="livetv_calendar_phone_plans_write_failed">Auftrag konnte nicht gespeichert werden; Plan behalten</string>
     <string name="livetv_playlist_rename_error">Diese Playlist konnte nicht umbenannt werden. Bitte versuche es erneut.</string>
-    <string name="streams_notice_addons_retrying">Die Add-ons haben nicht geantwortet, daher wird nur On Demand angezeigt. Neuer Versuch…</string>
-    <string name="streams_notice_addons_failed">Die Add-ons haben nicht geantwortet, daher wird nur On Demand angezeigt. Drücke Aktualisieren, um es erneut zu versuchen.</string>
+    <string name="streams_notice_addons_retrying">Die Add-ons haben nicht geantwortet, daher wird nur Auf Abruf angezeigt. Neuer Versuch…</string>
+    <string name="streams_notice_addons_failed">Die Add-ons haben nicht geantwortet, daher wird nur Auf Abruf angezeigt. Drücke Aktualisieren, um es erneut zu versuchen.</string>
     <string name="livetv_xtream_backup_hosts">Ersatzserver (optional, durch Komma getrennt)</string>
     <string name="livetv_xtream_backup_hosts_error">Gib bis zu fünf HTTP- oder HTTPS-Serveradressen ohne Anmeldedaten oder Abfrageparameter ein.</string>
     <string name="livetv_xtream_lineup_title">Senderliste</string>
@@ -1480,4 +1480,10 @@
     <string name="livetv_xtream_lineup_url">M3U-Playlist-URL (optional)</string>
     <string name="livetv_xtream_lineup_description">Sendernamen, Gruppen und Reihenfolge aus der M3U verwenden, während über diesen Xtream-Login abgespielt wird. Nicht zugeordnete Einträge werden übersprungen. Leer lassen, um die Xtream-Senderliste zu verwenden. Den XMLTV-Link separat unter Guides hinzufügen.</string>
     <string name="livetv_xtream_lineup_invalid_url">Gib eine gültige HTTP- oder HTTPS-Playlist-URL ein.</string>
+    <string name="livetv_sports_follow_league">%1$s folgen</string>
+    <string name="livetv_sports_following_league">Du folgst %1$s</string>
+    <string name="livetv_rec_min_left">Noch %1$d Min.</string>
+    <string name="livetv_rec_watched">Gesehen</string>
+    <string name="livetv_rec_mark_watched">Als gesehen markieren</string>
+    <string name="livetv_rec_mark_unwatched">Als nicht angesehen markieren</string>
 </resources>

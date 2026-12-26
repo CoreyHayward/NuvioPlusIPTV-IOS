@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Teljes képernyő</string>
+    <string name="watch_captions">Feliratok</string>
+    <string name="watch_chapters">Fejezetek</string>
+    <string name="watch_replay">Újrajátszás</string>
+    <string name="watch_live">ÉLŐ</string>
+    <string name="watch_exit_full_screen">Kilépés a teljes képernyőből</string>
+    <string name="watch_close_video">Videó bezárása</string>
+    <string name="watch_comments_hint">Koppintson a megjegyzések olvasásához</string>
+    <string name="watch_tap_to_open">Koppintson a megnyitáshoz</string>
+    <string name="watch_retry">%1$s · Újra</string>
+    <string name="watch_chat_on">Élő csevegés be</string>
+    <string name="watch_chat_off">Élő csevegés ki</string>
+</resources>

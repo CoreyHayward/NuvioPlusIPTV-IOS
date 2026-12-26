@@ -7,7 +7,9 @@ import android.os.Handler
 import android.os.Looper
 import com.nuvio.app.features.livetv.LiveTvAlarms
 import com.nuvio.app.features.livetv.LiveTvPreferencesAndroid
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvRepository
+import com.nuvio.app.features.profiles.ProfileStorage
 
 /** Wakes the app for a scheduled recording or a reminder, and sets the alarms again after the phone restarts. */
 class RecordingAlarmReceiver : BroadcastReceiver() {
@@ -21,6 +23,8 @@ class RecordingAlarmReceiver : BroadcastReceiver() {
         // The app may not be running: Live TV's stored data has to be in place first.
         LiveTvPreferencesAndroid.initialize(app)
         RecordingPlatform.initialize(app)
+        // An app woken by the alarm starts on the first profile: go to the one that was in use.
+        runCatching { LiveTvPreferences.onProfileChanged(ProfileStorage.savedActiveProfileForBackground(app)) }
         when (intent.action) {
             ACTION_FIRE -> {
                 val id = intent.getStringExtra(EXTRA_ID) ?: return

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Uloženo</string>
+    <string name="media_account">Účet</string>
+    <string name="media_settings">Nastavení</string>
+    <string name="media_party">Party</string>
+    <string name="media_queue">Fronta</string>
+    <string name="media_lyrics">Text</string>
+    <string name="media_downloads">Stahování</string>
+    <string name="media_back">Zpět</string>
+    <string name="media_search">Hledat</string>
+    <string name="media_play">Přehrát</string>
+    <string name="media_pause">Pozastavit</string>
+    <string name="media_next">Další</string>
+    <string name="media_on_this_phone">V tomto telefonu</string>
+    <string name="media_more_options">Další možnosti</string>
+</resources>

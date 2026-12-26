@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">A listázása véget ért</string>
     <string name="iptv_sports_guide_not_in_guide">Nem szerepel ennek a csatornának a műsorújságjában</string>
     <string name="iptv_sports_network_no_guide_info">Nincs műsorinformáció</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Tipp: a(z) %1$s (%2$s) a legtöbb mérkőzésről kínál visszajátszást: add hozzá a Kiegészítőkben."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Tipp: a(z) %1$s (%2$s) a legtöbb mérkőzésről kínál visszajátszást: add hozzá a Kiegészítőkben.</string>
     <string name="iptv_sports_opening_video">A videó megnyitása…</string>
     <string name="iptv_sports_video_cant_play">Ez a videó most nem játszható le. Próbálj egy másikat.</string>
     <string name="iptv_sports_looking_for_replays">Visszajátszások és összefoglalók keresése…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">Nyitott</string>
     <string name="iptv_sports_play_full_replay">Teljes visszajátszás lejátszása</string>
     <string name="iptv_sports_no_games_known">Még nincsenek ismert mérkőzések.</string>
-    <string name="iptv_sports_add_playlist_hint">Adj hozzá egy lejátszási listát a Live TV beállításaiban a mérkőzések nézéséhez.</string>
+    <string name="iptv_sports_add_playlist_hint">Adj hozzá egy lejátszási listát a Élő TV beállításaiban a mérkőzések nézéséhez.</string>
     <string name="iptv_sports_pick_network_or_team">Válassz egy hálózatot vagy egy csapatot, és a mérkőzéseik ezentúl a(z) %1$s csatornát is használják.</string>
     <string name="iptv_sports_channel_not_used">A(z) %1$s nem lesz használva ehhez a mérkőzéshez</string>
     <string name="iptv_sports_region_hint">Minden mérkőzésnél először az adott régió csatornáit mutatja (hasznos, ha a saját nyelveden szeretnéd a közvetítést).</string>

@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">کیلنڈر</string>
     <string name="livetv_ui_cal_saved_show">%1$s (یہ شو) - بھولنے کے لیے ٹیپ کریں</string>
     <string name="livetv_ui_cal_saved_network">%1$s (یہ نیٹ ورک) - بھولنے کے لیے ٹیپ کریں</string>
+    <string name="livetv_ui_cal_hidden_unhide">دوبارہ دکھانے کے لیے ٹیپ کریں</string>
     <string name="livetv_ui_off">بند</string>
     <string name="livetv_ui_channel_count">%1$d چینلز</string>
     <string name="livetv_ui_expired">میعاد ختم</string>
@@ -49,15 +50,15 @@
     <string name="livetv_ui_movies">فلمیں</string>
     <string name="livetv_ui_series">سیریز</string>
     <string name="livetv_ui_netfolder_failed">نیٹ ورک فولڈر کام نہیں کر سکا</string>
-    <string name="livetv_ui_sync_save_title">اپنا Live TV سیٹ اپ محفوظ کریں؟</string>
+    <string name="livetv_ui_sync_save_title">اپنا لائیو TV سیٹ اپ محفوظ کریں؟</string>
     <string name="livetv_ui_sync_not_now">ابھی نہیں</string>
     <string name="livetv_ui_sync_save_mine">میرا سیٹ اپ محفوظ کریں</string>
-    <string name="livetv_ui_sync_have_saved">آپ کا محفوظ Live TV سیٹ اپ موجود ہے</string>
+    <string name="livetv_ui_sync_have_saved">آپ کا محفوظ لائیو TV سیٹ اپ موجود ہے</string>
     <string name="livetv_ui_sync_use_saved">محفوظ سیٹ اپ استعمال کریں</string>
     <string name="livetv_ui_sync_combine">دونوں یکجا کریں</string>
     <string name="livetv_ui_sync_title">Setup Sync</string>
     <string name="livetv_ui_sync_official_only">Setup Sync سرکاری Nuvio سائن اِن کے ساتھ کام کرتا ہے۔</string>
-    <string name="livetv_ui_sync_sign_in">اپنا Live TV سیٹ اپ اپنی تمام ڈیوائسز پر ایک جیسا رکھنے کے لیے اپنے Nuvio اکاؤنٹ سے سائن اِن کریں۔</string>
+    <string name="livetv_ui_sync_sign_in">اپنا لائیو TV سیٹ اپ اپنی تمام ڈیوائسز پر ایک جیسا رکھنے کے لیے اپنے Nuvio اکاؤنٹ سے سائن اِن کریں۔</string>
     <string name="livetv_ui_sync_keeps">آپ کی پلے لسٹس اور ترتیبات ہر اس ڈیوائس پر ایک جیسی رہتی ہیں جس پر آپ سائن اِن کریں۔</string>
     <string name="livetv_ui_sync_turn_on">آن کریں</string>
     <string name="livetv_ui_sync_what">کیا Sync کرنا ہے</string>
@@ -77,7 +78,7 @@
     <string name="livetv_ui_sync_earlier_msg">یہ اس ڈیوائس کے سیٹ اپ اور محفوظ کاپی کو آخری تبدیلی سے پہلے محفوظ والی سے بدل دیتا ہے۔</string>
     <string name="livetv_ui_cancel">منسوخ کریں</string>
     <string name="livetv_ui_continue">جاری رکھیں</string>
-    <string name="livetv_ui_sync_save_msg">اپنی پلے لسٹس، گائیڈز، پسندیدہ اور ترتیبات اپنی دوسری ڈیوائسز کے لیے محفوظ کریں۔ آپ کے IPTV لاگ اِن انکرپٹڈ ہیں۔ آپ کی موبائل ڈیوائسز اپنا لے آؤٹ شیئر کر سکتی ہیں۔ Live TV کی ترتیبات (Setup Sync) میں آپ منتخب کر سکتے ہیں کہ کیا Sync کرنا ہے، اسے بند کر سکتے ہیں یا محفوظ کاپی حذف کر سکتے ہیں۔</string>
+    <string name="livetv_ui_sync_save_msg">اپنی پلے لسٹس، گائیڈز، پسندیدہ اور ترتیبات اپنی دوسری ڈیوائسز کے لیے محفوظ کریں۔ آپ کے IPTV لاگ اِن انکرپٹڈ ہیں۔ آپ کی موبائل ڈیوائسز اپنا لے آؤٹ شیئر کر سکتی ہیں۔ لائیو TV کی ترتیبات (Setup Sync) میں آپ منتخب کر سکتے ہیں کہ کیا Sync کرنا ہے، اسے بند کر سکتے ہیں یا محفوظ کاپی حذف کر سکتے ہیں۔</string>
     <string name="livetv_ui_sync_choose_msg">اس ڈیوائس کا سیٹ اپ مختلف ہے۔ یکجا کرنے سے دونوں کی پلے لسٹس اور گائیڈز رہتی ہیں۔ محفوظ سیٹ اپ استعمال کرنے سے اس ڈیوائس کا سیٹ اپ محفوظ والے سے بدل جاتا ہے۔</string>
     <string name="livetv_ui_sync_on">چالو</string>
     <string name="livetv_ui_sync_last">آخری Sync %1$s</string>
@@ -88,7 +89,7 @@
     <string name="livetv_ui_syncpart_favorites">پسندیدہ اور گروپس</string>
     <string name="livetv_ui_syncpart_favorites_desc">پسندیدہ چینلز، چھپے ہوئے چینلز اور گروپ کی ترتیب۔</string>
     <string name="livetv_ui_syncpart_home_rows">ہوم کی قطاریں</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Live TV، اسپورٹس اور On Demand کی وہ قطاریں جو آپ نے ہوم میں شامل کیں۔ آپ کے TVs کے ساتھ بھی شیئر ہیں۔</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">لائیو TV، اسپورٹس اور آن ڈیمانڈ کی وہ قطاریں جو آپ نے ہوم میں شامل کیں۔ آپ کے TVs کے ساتھ بھی شیئر ہیں۔</string>
     <string name="livetv_ui_syncpart_sports">اسپورٹس</string>
     <string name="livetv_ui_syncpart_sports_desc">فالو کی گئی ٹیمیں اور لیگز، اور آپ کی لیگ فہرست۔</string>
     <string name="livetv_ui_syncpart_calendar">کیلنڈر</string>
@@ -105,7 +106,7 @@
         <item quantity="one">%1$d چینل</item>
         <item quantity="other">%1$d چینلز</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">ملٹی ویو</string>
     <string name="livetv_ui_pick_favorites">پسندیدہ منتخب کریں</string>
     <string name="livetv_ui_n_picked">%1$d منتخب</string>
     <string name="livetv_ui_select_all">سب منتخب کریں</string>
@@ -141,13 +142,13 @@
     <string name="livetv_ui_playlist_all_hidden">تمام گروپس چھپے ہوئے ہیں</string>
     <string name="livetv_ui_playlist_profile_hidden">اس پروفائل پر چھپا ہوا</string>
     <string name="livetv_ui_tap_to_manage">انتظام کے لیے ٹیپ کریں</string>
-    <string name="livetv_ui_add_multiview">Multiview میں شامل کریں</string>
+    <string name="livetv_ui_add_multiview">ملٹی ویو میں شامل کریں</string>
     <string name="livetv_ui_backups">بیک اپس</string>
     <string name="livetv_ui_also_showing">%1$s بھی دکھایا جا رہا ہے</string>
     <string name="livetv_ui_this_game">یہ میچ</string>
     <string name="livetv_ui_addon_stream">ایڈ آن اسٹریم · %1$s</string>
     <string name="livetv_ui_same_channel_other">وہی چینل، دوسری اسٹریمز</string>
-    <string name="livetv_ui_mv_unavailable">Multiview اس ڈیوائس پر دستیاب نہیں ہے۔</string>
+    <string name="livetv_ui_mv_unavailable">ملٹی ویو اس ڈیوائس پر دستیاب نہیں ہے۔</string>
     <string name="livetv_ui_mv_some_missing">آپ کے شامل کیے گئے کچھ چینلز اس پروفائل پر دستیاب نہیں ہیں۔</string>
     <string name="livetv_ui_mv_no_other_stream">اس میچ کے لیے ابھی کوئی دوسری اسٹریم نہیں ہے۔</string>
     <string name="livetv_ui_mv_broadcast_gone">یہ نشریات اب دستیاب نہیں ہے۔</string>
@@ -210,7 +211,7 @@
     <string name="livetv_ui_mv_audio_selected">آڈیو منتخب ہے</string>
     <string name="livetv_ui_mv_change_pane">پین %1$d بدلیں</string>
     <string name="livetv_ui_mv_clear_pane">پین %1$d صاف کریں</string>
-    <string name="livetv_ui_mv_close_controls">Multiview کنٹرولز بند کریں</string>
+    <string name="livetv_ui_mv_close_controls">ملٹی ویو کنٹرولز بند کریں</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d گھنٹے</item>
         <item quantity="other">%1$d گھنٹے</item>

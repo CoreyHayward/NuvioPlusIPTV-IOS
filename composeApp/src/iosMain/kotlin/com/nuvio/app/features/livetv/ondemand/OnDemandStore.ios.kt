@@ -13,9 +13,13 @@ internal actual object OnDemandStore {
 
     private fun key(pl: String, kind: VodKind) = "$pl|${kind.key}"
 
-    actual fun replace(playlistId: String, kind: VodKind, categories: List<Pair<String, String>>, items: Sequence<VodItem>, publication: ((() -> Unit) -> Unit)?): Int {
-        val incoming = items.toList()
+    actual fun replace(playlistId: String, kind: VodKind, categories: List<Pair<String, String>>, items: Sequence<VodItem>, publication: ((() -> Unit) -> Unit)?, keepUnlisted: Boolean): Int {
+        var incoming = items.toList()
         val publish = {
+            if (keepUnlisted) {
+                val listed = incoming.mapTo(HashSet()) { it.id }
+                incoming = incoming + this.items.filter { (k, item) -> k.startsWith(key(playlistId, kind) + "|") && item.id !in listed }.values
+            }
             this.items.filterKeys { it.startsWith(key(playlistId, kind) + "|") }.forEach { (k, item) -> removeTidy(k, item) }
             this.items.keys.removeAll { k -> k.startsWith(key(playlistId, kind) + "|") }
             val names = categories.toMap()

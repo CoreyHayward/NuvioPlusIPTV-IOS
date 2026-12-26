@@ -10,6 +10,8 @@ import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.LiveChannel
+import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.livetv.player.LiveSleepTimer
 import com.nuvio.app.features.livetv.sports.probe.SportsChannelChecks
 import com.nuvio.app.features.livetv.player.LiveTvCaptions
 import com.nuvio.app.features.livetv.multiview.LocalOpenMultiview
@@ -126,6 +128,16 @@ internal fun PlayerScreenRuntime.liveLogoOr(fallback: String?): String? {
     return LiveTvViewState.list.value.visible.firstOrNull { it.key == key }?.logo ?: fallback
 }
 
+/**
+ * Where a retry after an error starts. A replay carries on where it got to; if the link that
+ * just failed never played, where it was opened. A live channel has no position.
+ */
+internal fun liveRetryResumeMs(isReplay: Boolean, playedMs: Long, openedAtMs: Long): Long = when {
+    !isReplay -> 0L
+    playedMs > 0L -> playedMs
+    else -> openedAtMs.coerceAtLeast(0L)
+}
+
 /** Changes channel in place (the channel panel or a swipe), keeping the player open. */
 internal fun PlayerScreenRuntime.switchLiveChannel(channel: LiveChannel, nowTitle: String?) {
     if (channel.key == activeVideoId && LiveTvPlayback.owns(activeProviderAddonId) && errorMessage == null) return
@@ -155,6 +167,8 @@ internal fun PlayerScreenRuntime.switchLiveChannel(channel: LiveChannel, nowTitl
             activeVideoId = channel.key
             activeInitialPositionMs = 0L
             activeInitialProgressFraction = null
+            // This channel's own saved audio track and captions choice, not the last one's.
+            trackPreferenceRestoreApplied = false
         } catch (cancelled: CancellationException) { throw cancelled }
         catch (_: Exception) {
             errorMessage = getString(Res.string.livetv_error_open_channel)
@@ -210,6 +224,27 @@ private fun PlayerScreenRuntime.switchToCaptionsWithText() {
 internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
     com.nuvio.app.features.livetv.ui.sports.PlaybackScores()
     if (!isLiveTv) return
+    // Headphones pulled out or Bluetooth lost: pause, rather than carry on over the speaker.
+    OnAudioBecomingNoisy {
+        cancelLiveEndReconnect()
+        shouldPlay = false
+        playerController?.pause()
+    }
+    // Sleep timer: stop and leave the player when its time comes.
+    val sleepAt by LiveSleepTimer.sleepAtMs.collectAsStateWithLifecycle()
+    // One that ran out while no channel was playing is forgotten, not acted on now.
+    androidx.compose.runtime.remember { LiveSleepTimer.takeIfDue(LiveTvClock.nowMs()) }
+    LaunchedEffect(sleepAt) {
+        val at = sleepAt ?: return@LaunchedEffect
+        // In short steps: one long wait doesn't count time the phone spends asleep.
+        while (LiveTvClock.nowMs() < at) delay((at - LiveTvClock.nowMs()).coerceIn(1L, 15_000L))
+        if (!LiveSleepTimer.takeIfDue(LiveTvClock.nowMs())) return@LaunchedEffect
+        cancelLiveEndReconnect()
+        shouldPlay = false
+        playerController?.pause()
+        flushWatchProgress()
+        args.onBack()
+    }
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     LaunchedEffect(settings.autoReconnect, shouldPlay) {
         if (!settings.autoReconnect || !shouldPlay) cancelLiveEndReconnect()

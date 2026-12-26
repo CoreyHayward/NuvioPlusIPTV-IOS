@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_all">Összes letöltése</string>
+    <string name="music_dl_rest">Többi letöltése</string>
+    <string name="music_dl_downloaded">Letöltve</string>
+    <string name="music_dl_downloading_pct">Letöltés %1$d%%</string>
+    <string name="music_dl_waiting">Várakozik</string>
+    <string name="music_dl_paused">Szüneteltetve</string>
+    <string name="music_dl_pause">Szünet</string>
+    <string name="music_dl_resume">Folytatás</string>
+    <string name="music_dl_cancel">Mégse</string>
+    <string name="music_dl_try_again">Próbáld újra</string>
+    <string name="music_dl_remove">Eltávolítás</string>
+    <string name="music_dl_remove_download">Letöltés eltávolítása</string>
+    <string name="music_dl_cancel_download">Letöltés megszakítása</string>
+    <string name="music_dl_download">Letöltés</string>
+    <string name="music_dl_play">Lejátszás</string>
+    <string name="music_dl_play_all">Összes lejátszása</string>
+    <string name="music_dl_shuffle">Véletlen lejátszás</string>
+    <string name="music_dl_remove_q">%1$s eltávolítása?</string>
+    <string name="music_dl_remove_album">Eltávolítja %2$s %1$d letöltött dalát.</string>
+    <string name="music_dl_save_songs_to">Dalok mentése ide</string>
+    <string name="music_dl_share_stop">Megosztás leállítása</string>
+    <string name="music_dl_collection_error">Nem sikerült sorba állítani a számokat. Próbálja újra.</string>
+    <string name="music_dl_failed">Nem fejeződött be</string>
+    <string name="music_dl_add_queue">Hozzáadás a sorhoz</string>
+    <string name="music_dl_options">Letöltési lehetőségek</string>
+    <string name="music_dl_move_to">Áthelyezés ide…</string>
+    <string name="music_dl_moving">Fájlok áthelyezése…</string>
+    <string name="music_dl_remove_shared">Eltávolítja: %2$s és %1$d letöltés? A más letöltött gyűjteményekben lévő dalok megmaradnak.</string>
+    <string name="music_dl_save_hint">Hová kerülnek a letöltött dalok. A már letöltöttek a helyükön maradnak.</string>
+    <string name="music_dl_folder_music">A telefon Zene mappája</string>
+    <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · más zenealkalmazások is látják</string>
+    <string name="music_dl_folder_downloads">A többi letöltés mellé</string>
+    <string name="music_dl_folder_downloads_sub">A mappa, ahová a filmek és sorozatok töltődnek</string>
+    <string name="music_dl_folder_downloads_none">Először válasszon mappát a filmeknek és sorozatoknak: Beállítások › Letöltések</string>
+    <string name="music_dl_folder_pick">Mappa kiválasztása…</string>
+    <string name="music_dl_folder_pick_sub">Bármely mappa a telefonon vagy SD-kártyán</string>
+    <string name="music_dl_pause_all">Minden letöltés szüneteltetése</string>
+    <string name="music_dl_resume_all">Letöltések folytatása</string>
+    <string name="music_dl_share">Megosztás a hálózaton</string>
+    <string name="music_dl_share_sub">A Wi-Fi hálózat más eszközei lejátszhatják</string>
+    <string name="music_dl_sharing">Megosztva itt: %1$s</string>
+    <string name="music_dl_drive">Feltöltés a Google Drive-ra</string>
+    <string name="music_dl_drive_sub">A dalokat a Drive-ra másolja</string>
+    <string name="music_dl_remove_all">Minden letöltés eltávolítása</string>
+    <string name="music_dl_remove_all_q">Eltávolítja az összes letöltést?</string>
+    <string name="music_dl_remove_all_body">Minden letöltött dalt töröl erről a telefonról.</string>
+    <string name="music_local_on_phone">Ezen a telefonon</string>
+    <string name="music_local_phone_music">Zene a telefonon</string>
+    <string name="music_local_phone_sub">Egyéb dalok ezen a telefonon</string>
+    <string name="music_local_navidrome_sub">Az Ön zeneszervere</string>
+    <string name="music_local_webdav_sub">Hálózati mappa</string>
+    <string name="music_local_queues">Mentett sorok</string>
+    <string name="music_local_queues_sub">Az Ön által mentett sorok</string>
+    <string name="music_local_empty">Itt jelennek meg a letöltött dalok. Tartson nyomva egy dalt, és válassza a Letöltés lehetőséget.</string>
+    <string name="music_local_permission">Hozzáférés engedélyezése a telefonon lévő zenéhez</string>
+    <string name="music_local_phone_empty">Nincs más dal a telefonon.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%1$d dal</item>
+        <item quantity="other">%1$d dal</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">%1$d letöltött fájl áthelyezése</item>
+        <item quantity="other">%1$d letöltött fájl áthelyezése</item>
+    </plurals>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">محفوظ</string>
+    <string name="media_account">اکاؤنٹ</string>
+    <string name="media_settings">سیٹنگز</string>
+    <string name="media_party">پارٹی</string>
+    <string name="media_queue">قطار</string>
+    <string name="media_lyrics">گانے کے بول</string>
+    <string name="media_downloads">ڈاؤن لوڈز</string>
+    <string name="media_back">واپس</string>
+    <string name="media_search">تلاش</string>
+    <string name="media_play">چلائیں</string>
+    <string name="media_pause">روکیں</string>
+    <string name="media_next">اگلا</string>
+    <string name="media_on_this_phone">اس فون پر</string>
+    <string name="media_more_options">مزید اختیارات</string>
+</resources>

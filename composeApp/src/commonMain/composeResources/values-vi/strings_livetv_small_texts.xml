@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Không thể lưu bản sao lưu thiết lập của điện thoại này nên chưa khôi phục gì. Hãy đăng nhập lại để thử lại.</string>
+    <string name="livetv_rec_locked_show">Một số bản ghi đang bị khóa. Nhấn để nhập mã PIN.</string>
+    <string name="livetv_notices_off">Thông báo đang tắt nên điện thoại này không thể báo cho bạn.</string>
+    <string name="livetv_rec_delete_one_title">Xóa “%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">Không thể hoàn tác thao tác này.</string>
+    <string name="livetv_backups_country_unknown">Không rõ quốc gia</string>
+    <string name="livetv_player_sleep_timer">Hẹn giờ ngủ</string>
+    <string name="livetv_player_sleep_off">Tắt</string>
+    <string name="livetv_player_sleep_minutes">%1$d phút</string>
+</resources>

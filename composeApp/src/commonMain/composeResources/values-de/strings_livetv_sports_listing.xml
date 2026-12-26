@@ -3,6 +3,6 @@
     <string name="livetv_sports_listing_title">Event-Listen</string>
     <string name="livetv_sports_listing_schedule">Geplante Events</string>
     <string name="livetv_sports_listing_guide">TV-Guide-Listen</string>
-    <string name="livetv_sports_listing_both">Both</string>
+    <string name="livetv_sports_listing_both">Beide</string>
     <string name="livetv_sports_listing_help">Dein TV-Guide hilft weiterhin, Sender für geplante Events zu finden.</string>
 </resources>

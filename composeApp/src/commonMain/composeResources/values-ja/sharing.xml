@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV とチャンネル</string>
     <string name="sharing_cat_guide">番組表とキャッチアップ</string>
     <string name="sharing_cat_sports">スポーツ</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">ホーム、メニュー、カレンダー</string>
     <string name="sharing_cat_playback">再生</string>
     <string name="sharing_cat_appearance">外観とアクセシビリティ</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">アップデート、プライバシー、詳細設定</string>
     <string name="sharing_cat_short_profiles">プロフィール</string>
     <string name="sharing_cat_short_channels">Channels</string>
-    <string name="sharing_cat_short_guide">"番組表"</string>
+    <string name="sharing_cat_short_guide">番組表</string>
     <string name="sharing_cat_short_sports">スポーツ</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">ホームとメニュー</string>
     <string name="sharing_cat_short_playback">再生</string>
     <string name="sharing_cat_short_appearance">外観</string>
-    <string name="sharing_cat_short_recordings">"録画"</string>
+    <string name="sharing_cat_short_recordings">録画</string>
     <string name="sharing_cat_short_services">サービス</string>
     <string name="sharing_cat_short_network">VPN とネットワーク</string>
     <string name="sharing_cat_short_remote">リモコンボタン</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">再生中のチャンネルに印を付ける</string>
     <string name="sharing_f_live_overlay_mode">オーバーレイモード</string>
     <string name="sharing_f_live_panel_background">パネルの背景</string>
-    <string name="sharing_f_live_panel_row">"クイックチャンネル"</string>
+    <string name="sharing_f_live_panel_row">クイックチャンネル</string>
     <string name="sharing_f_live_phone_channel_logos">カスタムチャンネルロゴ</string>
     <string name="sharing_f_live_phone_channel_names">名前を変更したチャンネル</string>
     <string name="sharing_f_live_phone_channel_numbers">カスタムチャンネル番号</string>

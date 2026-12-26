@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Збережене</string>
+    <string name="media_on_this_phone">На цьому телефоні</string>
+    <string name="media_account">Обліковий запис</string>
+    <string name="media_settings">Налаштування</string>
+    <string name="media_party">Вечірка</string>
+    <string name="media_queue">Черга</string>
+    <string name="media_lyrics">Тексти пісень</string>
+    <string name="media_downloads">Завантаження</string>
+    <string name="media_back">Назад</string>
+    <string name="media_search">Пошук</string>
+    <string name="media_more_options">Інші параметри</string>
+    <string name="media_play">Дивитися</string>
+    <string name="media_pause">Пауза</string>
+    <string name="media_next">Далі</string>
+</resources>

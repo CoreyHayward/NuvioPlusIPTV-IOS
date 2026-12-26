@@ -139,7 +139,7 @@ internal fun LiveTvSearchRow(
         val now = LiveTvClock.nowMs()
         hits = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) {
             val visible = list.visible
-            if (!com.nuvio.app.features.livetv.data.GuideDemand.compact || programs.isNotEmpty()) {
+            if (!com.nuvio.app.features.livetv.data.GuideDemand.onDemand || programs.isNotEmpty()) {
                 return@withContext liveTvSearchHits(visible, programs, query, now)
             }
             // Preserve channel-first ranking and two-character searches. Never retain an entire

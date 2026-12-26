@@ -75,6 +75,7 @@ import com.nuvio.app.features.livetv.calendar.CalendarGuideHit
 import com.nuvio.app.features.livetv.calendar.CalendarKind
 import com.nuvio.app.features.livetv.calendar.CalendarTag
 import com.nuvio.app.features.livetv.calendar.CalendarRepository
+import com.nuvio.app.features.livetv.calendar.airingNotHidden
 import com.nuvio.app.features.livetv.calendar.rememberCalendarEntriesByDay
 import com.nuvio.app.features.livetv.calendar.rememberCalendarUpcomingDays
 import com.nuvio.app.features.livetv.data.CivilTime
@@ -167,6 +168,8 @@ internal fun CalendarScreen(
     CalendarGuideConsumer()
     val state by CalendarRepository.state.collectAsStateWithLifecycle()
     val airing by CalendarRepository.airing.collectAsStateWithLifecycle()
+    val hidden by remember { CalendarRepository.ensureLoaded(); CalendarRepository.hidden }.collectAsStateWithLifecycle()
+    val airingShown = remember(airing.entries, hidden) { airingNotHidden(airing.entries, hidden) }
     val follows by CalendarRepository.follows.collectAsStateWithLifecycle()
     val following by CalendarRepository.following.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -317,7 +320,7 @@ internal fun CalendarScreen(
                     DayAgenda(byDay[selectedDay].orEmpty(), selectedDay, today, now, open, hold)
                 }
             }
-            CalTab.AIRING -> AiringTab(airing.entries, airing.loading, airing.problem, settings.calendarSkipNewsTalk, open, hold) { skip ->
+            CalTab.AIRING -> AiringTab(airingShown, airing.loading, airing.problem, settings.calendarSkipNewsTalk, open, hold) { skip ->
                 LiveTvPreferences.updateSettings { it.copy(calendarSkipNewsTalk = skip) }
                 CalendarRepository.loadAiring(force = true)
             }

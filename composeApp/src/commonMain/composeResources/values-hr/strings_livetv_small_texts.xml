@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Sigurnosna kopija postavki ovog telefona nije spremljena pa ništa nije vraćeno. Prijavite se ponovno za novi pokušaj.</string>
+    <string name="livetv_rec_locked_show">Neke su snimke zaključane. Dodirnite za unos PIN-a.</string>
+    <string name="livetv_notices_off">Obavijesti su isključene pa vas ovaj telefon ne može obavijestiti.</string>
+    <string name="livetv_rec_delete_one_title">Izbrisati „%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">Ovo se ne može poništiti.</string>
+    <string name="livetv_backups_country_unknown">Nepoznata zemlja</string>
+    <string name="livetv_player_sleep_timer">Mjerač vremena za spavanje</string>
+    <string name="livetv_player_sleep_off">Isključeno</string>
+    <string name="livetv_player_sleep_minutes">%1$d min</string>
+</resources>

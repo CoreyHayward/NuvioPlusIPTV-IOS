@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">گانے ڈاؤن لوڈ ہو رہے ہیں (%1$d باقی)</string>
+    <string name="music_dl_waiting_wifi">Wi-Fi کا انتظار (%1$d گانے)</string>
+    <string name="music_dl_collection_loading">گانے تلاش کیے جا رہے ہیں…</string>
+    <string name="music_dl_collection_failed">گانے لوڈ نہیں ہو سکے۔ دوبارہ کوشش کریں۔</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d گانا قطار میں شامل</item>
+        <item quantity="other">%1$d گانے قطار میں شامل</item>
+    </plurals>
+</resources>

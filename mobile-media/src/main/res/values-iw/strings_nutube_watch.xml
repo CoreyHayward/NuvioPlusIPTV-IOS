@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">מסך מלא</string>
+    <string name="watch_captions">כתוביות</string>
+    <string name="watch_chapters">מקטעים</string>
+    <string name="watch_replay">ניגון מחדש</string>
+    <string name="watch_live">בשידור חי</string>
+    <string name="watch_exit_full_screen">יציאה ממסך מלא</string>
+    <string name="watch_close_video">סגירת הסרטון</string>
+    <string name="watch_comments_hint">הקישו כדי לקרוא את התגובות</string>
+    <string name="watch_tap_to_open">הקישו לפתיחה</string>
+    <string name="watch_retry">%1$s · ניסיון חוזר</string>
+    <string name="watch_chat_on">צ׳אט חי פעיל</string>
+    <string name="watch_chat_off">צ׳אט חי כבוי</string>
+</resources>

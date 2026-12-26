@@ -7,7 +7,7 @@
     <string name="livetv_show_on_this_profile">இந்த சுயவிவரத்தில் காட்டு</string>
     <string name="livetv_show_on_profiles_all">அனைத்தும்</string>
     <string name="livetv_show_on_profiles_count">%2$d இல் %1$d</string>
-    <string name="livetv_show_on_profiles_description">இங்கே முடக்கப்பட்ட சுயவிவரங்களுக்கு %1$s இலிருந்து சேனல்கள், On Demand அல்லது விளையாட்டுகள் கிடைக்காது. பிளேலிஸ்ட் அனைவருக்கும் இருக்கும்</string>
+    <string name="livetv_show_on_profiles_description">இங்கே முடக்கப்பட்ட சுயவிவரங்களுக்கு %1$s இலிருந்து சேனல்கள், ஆன் டிமாண்ட் அல்லது விளையாட்டுகள் கிடைக்காது. பிளேலிஸ்ட் அனைவருக்கும் இருக்கும்</string>
     <string name="livetv_vod_hide_non_english">ஆங்கிலம் அல்லாத தலைப்புகளை மறை</string>
     <string name="livetv_vod_hide_non_english_description">வேறு மொழியில் உருவாக்கப்பட்ட திரைப்படங்களையும் தொடர்களையும் விலக்கும் (TMDB-இல் சரிபார்க்கப்படும், மேலும் உங்கள் வழங்குநரின் சொந்த மொழிக் குழுக்கள் மற்றும் லேபிள்கள்). மறைக்கப்பட்ட தலைப்புகள் ஒருபோதும் ஏற்றப்படாது அல்லது தேடப்படாது.</string>
     <string name="livetv_sports_open_multiview">மல்டிவியூவைத் திற</string>
@@ -255,21 +255,21 @@
     <string name="livetv_rec_commercial_check_stopped">விளம்பரச் சரிபார்ப்பு நிறுத்தப்பட்டது; சேமித்த வீடியோ மாறாமல் வைக்கப்பட்டது</string>
     <string name="livetv_status_sync_up_to_date">புதுப்பிக்கப்பட்ட நிலையில் உள்ளது.</string>
     <string name="livetv_status_sync_off">அணைக்கப்பட்டுள்ளது. உங்கள் சேமித்த நகல் சேமிக்கப்பட்ட நிலையிலேயே இருக்கும்.</string>
-    <string name="livetv_status_sync_deleted">உங்கள் சேமித்த Live TV அமைப்பை கிளவுடிலிருந்து நீக்கியது. இந்தச் சாதனம் தன் சொந்த அமைப்பை வைத்திருக்கும்.</string>
+    <string name="livetv_status_sync_deleted">உங்கள் சேமித்த நேரலை TV அமைப்பை கிளவுடிலிருந்து நீக்கியது. இந்தச் சாதனம் தன் சொந்த அமைப்பை வைத்திருக்கும்.</string>
     <string name="livetv_status_sync_no_earlier_copy">இன்னும் முந்தைய நகல் எதுவும் இல்லை.</string>
     <string name="livetv_status_sync_restored_earlier_copy">முந்தைய நகல் மீட்டமைக்கப்பட்டது.</string>
     <string name="livetv_status_sync_saved_unreachable">உங்கள் சேமித்த அமைப்பை அணுக முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
-    <string name="livetv_status_sync_using_saved">உங்கள் சேமித்த Live TV அமைப்பு பயன்படுத்தப்படுகிறது.</string>
+    <string name="livetv_status_sync_using_saved">உங்கள் சேமித்த நேரலை TV அமைப்பு பயன்படுத்தப்படுகிறது.</string>
     <string name="livetv_status_sync_combined">உங்கள் சேமித்த அமைப்புடன் இணைக்கப்பட்டது</string>
-    <string name="livetv_status_sync_restored">உங்கள் Live TV அமைப்பு மீட்டமைக்கப்பட்டது.</string>
-    <string name="livetv_status_sync_saved">உங்கள் Live TV அமைப்பு சேமிக்கப்பட்டது.</string>
+    <string name="livetv_status_sync_restored">உங்கள் நேரலை TV அமைப்பு மீட்டமைக்கப்பட்டது.</string>
+    <string name="livetv_status_sync_saved">உங்கள் நேரலை TV அமைப்பு சேமிக்கப்பட்டது.</string>
     <string name="livetv_status_sync_incomplete">ஒத்திசைவை முடிக்க முடியவில்லை. மீண்டும் முயற்சிக்கப்படும்.</string>
     <string name="livetv_status_sync_sign_in_again">ஒத்திசைக்க Nuvio-இல் மீண்டும் உள்நுழையவும்.</string>
     <string name="livetv_status_sync_conflict">உங்கள் சேமித்த அமைப்பு வேறு சாதனத்தில் மாறியது. மீண்டும் முயற்சிக்கவும்.</string>
-    <string name="livetv_status_sync_too_big">உங்கள் Live TV அமைப்பு கிளவுடில் சேமிக்க மிகப் பெரியது.</string>
+    <string name="livetv_status_sync_too_big">உங்கள் நேரலை TV அமைப்பு கிளவுடில் சேமிக்க மிகப் பெரியது.</string>
     <string name="livetv_status_sync_limit">இன்று அதிக சேமிப்புகள். ஒத்திசைவு நாளை தொடரும்.</string>
     <string name="livetv_status_sync_unreachable">ஒத்திசைவை அணுக முடியவில்லை. மீண்டும் முயற்சிக்கப்படும்.</string>
-    <string name="livetv_status_sync_local_settings">இந்த ஃபோனின் Live TV அமைப்புகளை ஒத்திசைவுக்குத் தயார் செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="livetv_status_sync_local_settings">இந்த ஃபோனின் நேரலை TV அமைப்புகளை ஒத்திசைவுக்குத் தயார் செய்ய முடியவில்லை. மீண்டும் முயற்சிக்கவும்.</string>
     <string name="livetv_xtream_login_failed">உள்நுழைவு தோல்வியடைந்தது: பயனர்பெயர் மற்றும் கடவுச்சொல்லைச் சரிபார்க்கவும்</string>
     <string name="livetv_xtream_account_status">அக்கவுண்ட் %1$s</string>
     <string name="livetv_xtream_account_expired">அக்கவுண்ட் %1$s அன்று காலாவதியானது</string>
@@ -280,9 +280,9 @@
     <string name="livetv_xtream_response_too_large">பதில் அளவு வரம்பை மீறுகிறது</string>
     <string name="livetv_xtream_unnamed_channel">சேனல் %1$s</string>
     <string name="livetv_od_other_category">மற்றவை</string>
-    <string name="livetv_rec_channel_recordings">Live TV பதிவுகள்</string>
+    <string name="livetv_rec_channel_recordings">நேரலை TV பதிவுகள்</string>
     <string name="livetv_rec_channel_recordings_desc">பதிவுகள் தொடங்குவது, முடிவது அல்லது தோல்வியடைவது</string>
-    <string name="livetv_rec_channel_reminders">Live TV நினைவூட்டல்கள்</string>
+    <string name="livetv_rec_channel_reminders">நேரலை TV நினைவூட்டல்கள்</string>
     <string name="livetv_rec_channel_reminders_desc">நீங்கள் நினைவூட்டக் கேட்ட நிகழ்ச்சிகள் மற்றும் போட்டிகள், நீங்கள் பின்தொடரும் அணிகளின் ஸ்கோர்கள்</string>
     <string name="livetv_rec_problem_playlist_too_large">வழங்குநரின் HLS பிளேலிஸ்ட் மிகப் பெரியது</string>
     <string name="livetv_rec_problem_error_page">வழங்குநர் வீடியோவுக்குப் பதிலாகப் பிழைப் பக்கத்தைத் தந்தார்</string>
@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">பதிவுக் கோப்பகம் இந்தச் சாதனத்துக்குச் சொந்தமானதல்ல</string>
     <string name="livetv_rec_prepare_before_playback">இயக்குவதற்கு முன் இந்தப் பதிவைத் தயார் செய்யவும்</string>
     <string name="livetv_manage_your_group">உங்கள் குழு</string>
+    <string name="livetv_delete_group_message">குழு மட்டுமே நீக்கப்படும். அதன் சேனல்கள், பிடித்தவை, பதிவுகள் அப்படியே இருக்கும்.</string>
     <string name="livetv_sports_playoff_line">பிளேஆஃப் கோடு</string>
     <string name="livetv_sports_playoffs">பிளேஆஃப்கள்</string>
     <string name="livetv_sports_play_in">பிளே-இன்</string>
@@ -322,7 +323,7 @@
     <string name="livetv_sports_live_scores_channel_desc">நீங்கள் பின்தொடரும் அணி விளையாடும்போது ஸ்கோர்</string>
     <string name="livetv_sports_live_scores_waiting">போட்டிக்காகக் காத்திருக்கிறது</string>
     <string name="livetv_sports_live_scores_stop">நிறுத்து</string>
-    <string name="livetv_rec_notification_title">Live TV-ஐப் பதிவு செய்கிறது</string>
+    <string name="livetv_rec_notification_title">நேரலை TV-ஐப் பதிவு செய்கிறது</string>
     <string name="livetv_rec_notification_fallback">பதிவு செய்கிறது</string>
     <string name="livetv_sports_from_addon">%1$s-இலிருந்து</string>
     <string name="livetv_calendar_airing_failed">இன்றைய நிகழ்ச்சிகளைப் பெற முடியவில்லை. உங்கள் இணைப்பைச் சரிபார்க்கவும்.</string>
@@ -361,7 +362,7 @@
     <string name="livetv_rec_drive_unavailable">தேர்ந்தெடுக்கப்பட்ட பதிவு டிரைவ் கிடைக்கவில்லை</string>
     <string name="livetv_mv_queue_full">மல்டிவியூவில் ஏற்கனவே %1$d சேனல்கள் காத்திருக்கின்றன. அவற்றை வைக்க மல்டிவியூவைத் திறக்கவும்.</string>
     <string name="livetv_mv_already_added">ஏற்கனவே மல்டிவியூவில் சேர்க்கப்பட்டது (%2$d-இல் %1$d).</string>
-    <string name="livetv_mv_added">மல்டிவியூவில் சேர்க்கப்பட்டது (%2$d-இல் %1$d). Live TV தலைப்பிலிருந்து மல்டிவியூவைத் திறக்கவும்.</string>
+    <string name="livetv_mv_added">மல்டிவியூவில் சேர்க்கப்பட்டது (%2$d-இல் %1$d). நேரலை TV தலைப்பிலிருந்து மல்டிவியூவைத் திறக்கவும்.</string>
     <string name="livetv_rec_move_restore_selection_failed">அசல் பதிவுத் தேர்வை மீட்டமைக்க முடியவில்லை</string>
     <string name="livetv_sports_finding_highlights">சிறப்புக் காட்சிகளைத் தேடுகிறது…</string>
     <string name="livetv_sports_no_highlights_yet">இந்தப் போட்டிக்கு இன்னும் சிறப்புக் காட்சிகள் இல்லை</string>
@@ -628,7 +629,7 @@
     <string name="livetv_network_share_not_found">%2$s-இல் உள்ள "%1$s" பகிரப்பட்ட கோப்புறை அல்ல</string>
     <string name="livetv_network_test_save_failed">சோதனைக் கோப்பை அங்கு முழுமையாகச் சேமிக்க முடியவில்லை</string>
     <string name="livetv_channel_fallback">சேனல்</string>
-    <string name="livetv_on_demand_group">📡 On Demand</string>
+    <string name="livetv_on_demand_group">📡 ஆன் டிமாண்ட்</string>
     <string name="livetv_rec_move_err_changed_unavailable">பதிவு மாறியது அல்லது அதன் டிரைவ் கிடைக்கவில்லை</string>
     <string name="livetv_rec_move_err_already_on_device">பதிவு ஏற்கனவே அந்தச் சாதனத்தில் உள்ளது</string>
     <string name="livetv_rec_move_err_copy_exists">இந்தப் பதிவின் நகல் இலக்கில் ஏற்கனவே உள்ளது</string>
@@ -664,4 +665,5 @@
     <string name="livetv_ui_cal_saved_using">%2$s-க்கு %1$s-ஐப் பயன்படுத்துகிறது</string>
     <string name="livetv_calendar_a_channel_gone">உங்கள் பிளேலிஸ்ட்டில் இனி இல்லாத சேனல்</string>
     <string name="livetv_sports_hub_search_hint">போட்டிகள், அணிகள், லீக்குகளைத் தேடு…</string>
+    <string name="livetv_sort_a_z">பெயர்படி வரிசைப்படுத்து (A–Z)</string>
 </resources>

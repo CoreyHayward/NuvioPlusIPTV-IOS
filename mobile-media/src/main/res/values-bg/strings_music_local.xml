@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_all">Изтегляне на всички</string>
+    <string name="music_dl_rest">Изтегляне на останалите</string>
+    <string name="music_dl_downloaded">Изтеглено</string>
+    <string name="music_dl_downloading_pct">Изтегляне на %1$d%%</string>
+    <string name="music_dl_waiting">Чака</string>
+    <string name="music_dl_paused">На пауза</string>
+    <string name="music_dl_pause">Пауза</string>
+    <string name="music_dl_resume">Продължаване</string>
+    <string name="music_dl_cancel">Отказ</string>
+    <string name="music_dl_try_again">Опитайте отново</string>
+    <string name="music_dl_remove">Премахване</string>
+    <string name="music_dl_remove_download">Премахни изтеглянето</string>
+    <string name="music_dl_cancel_download">Откажи изтеглянето</string>
+    <string name="music_dl_download">Изтегляне</string>
+    <string name="music_dl_play">Пусни</string>
+    <string name="music_dl_play_all">Възпроизвеждане на всички</string>
+    <string name="music_dl_shuffle">Разбъркване</string>
+    <string name="music_dl_remove_q">Да се премахне ли %1$s?</string>
+    <string name="music_dl_remove_album">Премахва %1$d изтеглени песни на %2$s.</string>
+    <string name="music_dl_save_songs_to">Запазване на песните в</string>
+    <string name="music_dl_share_stop">Спиране на споделянето</string>
+    <string name="music_dl_collection_error">Песните не можаха да се добавят в опашката. Опитайте отново.</string>
+    <string name="music_dl_failed">Не завърши</string>
+    <string name="music_dl_add_queue">Добавяне в опашката</string>
+    <string name="music_dl_options">Опции за изтегляне</string>
+    <string name="music_dl_move_to">Преместване в…</string>
+    <string name="music_dl_moving">Файловете се преместват…</string>
+    <string name="music_dl_remove_shared">Да се премахнат ли %2$s и %1$d изтегляния? Песните в други изтеглени колекции остават.</string>
+    <string name="music_dl_save_hint">Къде отиват изтеглените песни. Вече изтеглените остават на мястото си.</string>
+    <string name="music_dl_folder_music">Папка „Музика“ на телефона</string>
+    <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · виждат се и от други музикални приложения</string>
+    <string name="music_dl_folder_downloads">При другите ви изтегляния</string>
+    <string name="music_dl_folder_downloads_sub">Папката, в която се изтеглят филмите и сериалите</string>
+    <string name="music_dl_folder_downloads_none">Първо изберете папка за филми и сериали в Настройки › Изтегляния</string>
+    <string name="music_dl_folder_pick">Изберете папка…</string>
+    <string name="music_dl_folder_pick_sub">Произволна папка на телефона или SD карта</string>
+    <string name="music_dl_pause_all">Пауза на всички изтегляния</string>
+    <string name="music_dl_resume_all">Продължаване на изтеглянията</string>
+    <string name="music_dl_share">Споделяне в мрежата</string>
+    <string name="music_dl_share_sub">Други устройства в същия Wi-Fi могат да ги пускат</string>
+    <string name="music_dl_sharing">Споделя се на %1$s</string>
+    <string name="music_dl_drive">Качване в Google Drive</string>
+    <string name="music_dl_drive_sub">Копира песните ви в Drive</string>
+    <string name="music_dl_remove_all">Премахване на всички изтегляния</string>
+    <string name="music_dl_remove_all_q">Да се премахнат ли всички изтегляния?</string>
+    <string name="music_dl_remove_all_body">Изтрива всички изтеглени песни от този телефон.</string>
+    <string name="music_local_on_phone">На този телефон</string>
+    <string name="music_local_phone_music">Музика от телефона</string>
+    <string name="music_local_phone_sub">Други песни на този телефон</string>
+    <string name="music_local_navidrome_sub">Вашият музикален сървър</string>
+    <string name="music_local_webdav_sub">Мрежова папка</string>
+    <string name="music_local_queues">Запазени опашки</string>
+    <string name="music_local_queues_sub">Опашки, които сте запазили</string>
+    <string name="music_local_empty">Тук се показват изтеглените песни. Задръжте песен и изберете „Изтегляне“.</string>
+    <string name="music_local_permission">Разрешете достъп до музиката на телефона</string>
+    <string name="music_local_phone_empty">Няма други песни на този телефон.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%1$d песен</item>
+        <item quantity="other">%1$d песни</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Преместване на %1$d изтеглен файл</item>
+        <item quantity="other">Преместване на %1$d изтеглени файла</item>
+    </plurals>
+</resources>

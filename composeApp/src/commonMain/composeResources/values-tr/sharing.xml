@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV ve kanallar</string>
     <string name="sharing_cat_guide">Rehber ve geri izleme</string>
     <string name="sharing_cat_sports">Spor</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Ana ekran, menü ve Takvim</string>
     <string name="sharing_cat_playback">Oynatma</string>
     <string name="sharing_cat_appearance">Görünüm ve erişilebilirlik</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Güncellemeler, gizlilik ve gelişmiş</string>
     <string name="sharing_cat_short_profiles">Profiller</string>
     <string name="sharing_cat_short_channels">Kanallar</string>
-    <string name="sharing_cat_short_guide">"Rehber"</string>
+    <string name="sharing_cat_short_guide">Rehber</string>
     <string name="sharing_cat_short_sports">Spor</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Ana ekran ve menü</string>
     <string name="sharing_cat_short_playback">Oynatma</string>
     <string name="sharing_cat_short_appearance">Görünüm</string>
-    <string name="sharing_cat_short_recordings">"Kayıtlar"</string>
+    <string name="sharing_cat_short_recordings">Kayıtlar</string>
     <string name="sharing_cat_short_services">Hizmetler</string>
     <string name="sharing_cat_short_network">VPN ve ağ</string>
     <string name="sharing_cat_short_remote">Kumanda tuşları</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Oynatılan kanalı işaretle</string>
     <string name="sharing_f_live_overlay_mode">Kaplam modu</string>
     <string name="sharing_f_live_panel_background">Panel arka planı</string>
-    <string name="sharing_f_live_panel_row">"Hızlı kanallar"</string>
+    <string name="sharing_f_live_panel_row">Hızlı kanallar</string>
     <string name="sharing_f_live_phone_channel_logos">Özel kanal logoları</string>
     <string name="sharing_f_live_phone_channel_names">Yeniden adlandırılan kanallar</string>
     <string name="sharing_f_live_phone_channel_numbers">Özel kanal numaraları</string>

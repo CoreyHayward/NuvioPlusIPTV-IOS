@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Запис у телегіді завершився</string>
     <string name="iptv_sports_guide_not_in_guide">Немає в телегіді цього каналу</string>
     <string name="iptv_sports_network_no_guide_info">Немає інформації в телегіді</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Підказка: %1$s (%2$s) має повтори більшості ігор: додайте його в Аддонах."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Підказка: %1$s (%2$s) має повтори більшості ігор: додайте його в Аддонах.</string>
     <string name="iptv_sports_opening_video">Відкриття відео…</string>
     <string name="iptv_sports_video_cant_play">Це відео зараз не можна відтворити. Спробуйте інше.</string>
     <string name="iptv_sports_looking_for_replays">Шукаємо повтори та найкращі моменти…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Карта боїв</string>
     <string name="iptv_sports_tab_leaderboard">Таблиця лідерів</string>
     <string name="iptv_sports_tab_results">Результати</string>
-    <string name="iptv_sports_live">"НАЖИВО"</string>
+    <string name="iptv_sports_live">НАЖИВО</string>
     <string name="iptv_sports_open">Відкрити</string>
     <string name="iptv_sports_play_full_replay">Відтворити повний повтор</string>
     <string name="iptv_sports_no_games_known">Ігор поки невідомо.</string>
-    <string name="iptv_sports_add_playlist_hint">Додайте плейлист у налаштуваннях Live TV, щоб дивитися ігри.</string>
+    <string name="iptv_sports_add_playlist_hint">Додайте плейлист у налаштуваннях «Пряме ТБ», щоб дивитися ігри.</string>
     <string name="iptv_sports_pick_network_or_team">Виберіть мережу або команду, і їхні ігри відтепер також використовуватимуть %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s не використовуватиметься для цієї гри</string>
     <string name="iptv_sports_region_hint">Показує канали цього регіону першими для кожної гри (зручно для коментарів вашою мовою).</string>

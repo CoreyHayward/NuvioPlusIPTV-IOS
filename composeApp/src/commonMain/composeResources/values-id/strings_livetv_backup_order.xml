@@ -18,7 +18,7 @@
     <string name="livetv_backup_order_quality_unknown">Kualitas tidak ada di nama</string>
     <string name="livetv_backup_order_reset">Kembali ke urutan bawaan</string>
     <string name="livetv_backup_order_no_sources">Belum ada playlist atau add-on</string>
-    <string name="livetv_game_sort_sources">"Urutkan sumber"</string>
+    <string name="livetv_game_sort_sources">Urutkan sumber</string>
     <string name="livetv_game_sort_sources_hint">Pindahkan sumber yang Anda inginkan pertama ke atas. Menyimpan urutan ini mengelompokkan saluran pertandingan dan cadangan pemutar berdasarkan Playlist atau addon.</string>
     <string name="livetv_game_sort_apply">Gunakan urutan ini</string>
     <string name="livetv_game_sort_reset">Atur ulang urutan sumber</string>

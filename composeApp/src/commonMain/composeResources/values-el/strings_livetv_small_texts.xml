@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Δεν ήταν δυνατή η αποθήκευση αντιγράφου ασφαλείας των ρυθμίσεων αυτού του τηλεφώνου, οπότε δεν έγινε επαναφορά. Συνδεθείτε ξανά για να δοκιμάσετε πάλι.</string>
+    <string name="livetv_rec_locked_show">Ορισμένες εγγραφές είναι κλειδωμένες. Πατήστε για να εισαγάγετε το PIN.</string>
+    <string name="livetv_notices_off">Οι ειδοποιήσεις είναι απενεργοποιημένες, οπότε αυτό το τηλέφωνο δεν μπορεί να σας ενημερώσει.</string>
+    <string name="livetv_rec_delete_one_title">Διαγραφή «%1$s»;</string>
+    <string name="livetv_rec_delete_one_warning">Αυτό δεν μπορεί να αναιρεθεί.</string>
+    <string name="livetv_backups_country_unknown">Άγνωστη χώρα</string>
+    <string name="livetv_player_sleep_timer">Χρονοδιακόπτης ύπνου</string>
+    <string name="livetv_player_sleep_off">Ανενεργό</string>
+    <string name="livetv_player_sleep_minutes">%1$d λεπτά</string>
+</resources>

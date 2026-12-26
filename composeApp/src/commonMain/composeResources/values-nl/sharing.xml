@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV &amp; zenders</string>
     <string name="sharing_cat_guide">Gids &amp; catch-up</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Home, menu &amp; Kalender</string>
     <string name="sharing_cat_playback">Afspelen</string>
     <string name="sharing_cat_appearance">Uiterlijk &amp; toegankelijkheid</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Updates, privacy &amp; geavanceerd</string>
     <string name="sharing_cat_short_profiles">Profielen</string>
     <string name="sharing_cat_short_channels">Kanalen</string>
-    <string name="sharing_cat_short_guide">"Gids"</string>
+    <string name="sharing_cat_short_guide">Gids</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Home &amp; menu</string>
     <string name="sharing_cat_short_playback">Afspelen</string>
     <string name="sharing_cat_short_appearance">Weergave</string>
-    <string name="sharing_cat_short_recordings">"Opnames"</string>
+    <string name="sharing_cat_short_recordings">Opnames</string>
     <string name="sharing_cat_short_services">Diensten</string>
     <string name="sharing_cat_short_network">VPN &amp; netwerk</string>
     <string name="sharing_cat_short_remote">Knoppen afstandsbediening</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Spelende zender markeren</string>
     <string name="sharing_f_live_overlay_mode">Overlay-modus</string>
     <string name="sharing_f_live_panel_background">Achtergrond paneel</string>
-    <string name="sharing_f_live_panel_row">"Snelle zenders"</string>
+    <string name="sharing_f_live_panel_row">Snelle zenders</string>
     <string name="sharing_f_live_phone_channel_logos">Aangepaste zenderlogo's</string>
     <string name="sharing_f_live_phone_channel_names">Hernoemde zenders</string>
     <string name="sharing_f_live_phone_channel_numbers">Aangepaste zendernummers</string>

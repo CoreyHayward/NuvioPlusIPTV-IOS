@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">為你打造</string>
+    <string name="mhome_tag_mix">合輯</string>
+    <string name="mhome_tag_repeat">重複</string>
+    <string name="mhome_tag_for_you">為你推薦</string>
+    <string name="mhome_tag_new">新</string>
+    <string name="mhome_on_repeat_sub">你最近的熱門歌曲</string>
+    <string name="mhome_rediscover">重新發現</string>
+    <string name="mhome_rediscover_sub">以前喜歡的</string>
+    <string name="mhome_new_releases">最新發行</string>
+    <string name="mhome_edit_title">音樂首頁</string>
+    <string name="mhome_edit_hint">拖曳可變更順序。關閉某一列即可隱藏。可從 ⚙ › 首頁列開啟，或長按該列標題。</string>
+    <string name="mhome_reset">重設為預設順序</string>
+    <string name="mhome_drag">拖曳以移動</string>
+    <string name="mhome_home_rows">首頁列</string>
+    <string name="mhome_home_rows_sub">選擇並排列音樂首頁上的列</string>
+    <string name="mhome_row_jump_sub">頂端大卡片</string>
+    <string name="mhome_row_quick_sub">依據你的收聽挑選的歌曲</string>
+    <string name="mhome_row_made_sub">每日合輯、重複播放、重新發現</string>
+    <string name="mhome_row_recents_sub">你最近播放的歌曲</string>
+    <string name="mhome_row_playlists_sub">你在此建立的播放清單</string>
+    <string name="mhome_row_because">因為你聽過…</string>
+    <string name="mhome_row_because_sub">每位喜愛的藝人一列</string>
+    <string name="mhome_row_releases_sub">來自你常聽的藝人以及類似藝人</string>
+    <string name="mhome_row_videos_sub">開啟影片播放器</string>
+    <string name="mhome_row_service">音樂服務列</string>
+    <string name="mhome_row_service_sub">心情、排行榜及其他推薦內容</string>
+    <string name="nutube_cw_title">繼續觀看</string>
+    <string name="nutube_cw_left">剩餘 %1$d 分鐘</string>
+</resources>

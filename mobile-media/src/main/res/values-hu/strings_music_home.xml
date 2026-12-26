@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">ÚJ</string>
+    <string name="mhome_new_releases">Új megjelenések</string>
+    <string name="mhome_home_rows">Kezdőlapsorok</string>
+    <string name="nutube_cw_title">Nézés folytatása</string>
+    <string name="nutube_cw_left">%1$d perc van hátra</string>
+    <string name="mhome_made_for_you">Önnek készült</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">ISMÉTLÉS</string>
+    <string name="mhome_tag_for_you">ÖNNEK</string>
+    <string name="mhome_on_repeat_sub">Mostanában legtöbbet hallgatott dalai</string>
+    <string name="mhome_rediscover">Fedezze fel újra</string>
+    <string name="mhome_rediscover_sub">Régebben kedvelt</string>
+    <string name="mhome_edit_title">Zenei kezdőlap</string>
+    <string name="mhome_edit_hint">Húzással változtathat a sorrenden. Kapcsoljon ki egy sort az elrejtéséhez. Megnyitás: ⚙ › Kezdőlap sorai, vagy tartsa nyomva egy sor címét.</string>
+    <string name="mhome_reset">Alapértelmezett sorrend visszaállítása</string>
+    <string name="mhome_drag">Húzza az áthelyezéshez</string>
+    <string name="mhome_home_rows_sub">Válassza ki és rendezze a Zenei kezdőlap sorait</string>
+    <string name="mhome_row_jump_sub">Nagy kártya felül</string>
+    <string name="mhome_row_quick_sub">A hallgatás alapján válogatott dalok</string>
+    <string name="mhome_row_made_sub">Napi mixek, Ismétlésen, Fedezze fel újra</string>
+    <string name="mhome_row_recents_sub">Nemrég lejátszott dalok</string>
+    <string name="mhome_row_playlists_sub">Itt létrehozott lejátszási listák</string>
+    <string name="mhome_row_because">Mert ezt hallgatta…</string>
+    <string name="mhome_row_because_sub">Egy sor kedvenc előadónként</string>
+    <string name="mhome_row_releases_sub">Az Ön által hallgatott és hasonló előadóktól</string>
+    <string name="mhome_row_videos_sub">Megnyitja a videolejátszót</string>
+    <string name="mhome_row_service">Zeneszolgáltatás sorai</string>
+    <string name="mhome_row_service_sub">Hangulatok, slágerlisták és a többi tartalom</string>
+</resources>

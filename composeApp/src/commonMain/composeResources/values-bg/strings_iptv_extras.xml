@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Посочването му приключи</string>
     <string name="iptv_sports_guide_not_in_guide">Не е във водача на този канал</string>
     <string name="iptv_sports_network_no_guide_info">Няма информация от водача</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Съвет: %1$s (%2$s) има повторения на повечето мачове: добавете го в Добавки."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Съвет: %1$s (%2$s) има повторения на повечето мачове: добавете го в Добавки.</string>
     <string name="iptv_sports_opening_video">Отваряне на видеото…</string>
     <string name="iptv_sports_video_cant_play">Това видео не може да бъде пуснато в момента. Опитайте с друго.</string>
     <string name="iptv_sports_looking_for_replays">Търсене на повторения и акценти…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">Отвори</string>
     <string name="iptv_sports_play_full_replay">Пусни цялото повторение</string>
     <string name="iptv_sports_no_games_known">Все още няма известни мачове.</string>
-    <string name="iptv_sports_add_playlist_hint">Добавете плейлист в настройките на Live TV, за да гледате мачове.</string>
+    <string name="iptv_sports_add_playlist_hint">Добавете плейлист в настройките на Телевизия на живо, за да гледате мачове.</string>
     <string name="iptv_sports_pick_network_or_team">Изберете мрежа или отбор и техните мачове оттук нататък също ще използват %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s няма да се използва за този мач</string>
     <string name="iptv_sports_region_hint">Показва първо каналите от този регион за всеки мач (удобно за коментар на Вашия език).</string>

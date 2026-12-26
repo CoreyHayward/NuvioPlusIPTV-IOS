@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">A programação dele terminou</string>
     <string name="iptv_sports_guide_not_in_guide">Não está no guia deste canal</string>
     <string name="iptv_sports_network_no_guide_info">Sem informações do guia</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Dica: %1$s (%2$s) tem replays da maioria dos jogos: adicione-o em Complementos."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Dica: %1$s (%2$s) tem replays da maioria dos jogos: adicione-o em Complementos.</string>
     <string name="iptv_sports_opening_video">Abrindo o vídeo…</string>
     <string name="iptv_sports_video_cant_play">Não é possível reproduzir esse vídeo agora. Tente outro.</string>
     <string name="iptv_sports_looking_for_replays">Procurando replays e melhores momentos…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Card de lutas</string>
     <string name="iptv_sports_tab_leaderboard">Classificação</string>
     <string name="iptv_sports_tab_results">Resultados</string>
-    <string name="iptv_sports_live">"AO VIVO"</string>
+    <string name="iptv_sports_live">AO VIVO</string>
     <string name="iptv_sports_open">Exibir</string>
     <string name="iptv_sports_play_full_replay">Assistir ao replay completo</string>
     <string name="iptv_sports_no_games_known">Nenhum jogo conhecido ainda.</string>
-    <string name="iptv_sports_add_playlist_hint">Adicione uma playlist nas configurações de Live TV para assistir aos jogos.</string>
+    <string name="iptv_sports_add_playlist_hint">Adicione uma playlist nas configurações de TV ao vivo para assistir aos jogos.</string>
     <string name="iptv_sports_pick_network_or_team">Escolha uma emissora ou um time, e os jogos deles passam a usar %1$s também.</string>
     <string name="iptv_sports_channel_not_used">%1$s não será usado para este jogo</string>
     <string name="iptv_sports_region_hint">Mostra os canais dessa região primeiro em todos os jogos (útil para narração no seu idioma).</string>

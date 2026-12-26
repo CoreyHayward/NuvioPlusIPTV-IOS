@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Показване на каналите в Live TV отново</string>
+    <string name="mobile_sports_restore">Показване на каналите в Телевизия на живо отново</string>
     <string name="mobile_sports_only">Използване на каналите на живо само в Sports Hub</string>
     <string name="mobile_sports_label">Само Sports Hub</string>
     <string name="mobile_compact_rows">Компактен програмен справочник</string>

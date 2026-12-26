@@ -3,16 +3,75 @@ package com.nuvio.app.features.livetv.model
 import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 
-/** Same-station membership shared by the Live TV guide and its player's Backups. */
+/** Automatic switching may go to another country once every closer copy has failed. */
+private const val SWITCH_TO_OTHER_COUNTRIES = true
+
+/**
+ * Which channels are copies of one another: the one answer used by the Backups list, automatic
+ * switching, series recordings and the guide's folded rows. A guide row holds one country and
+ * one feed; a station's copies also take in other countries.
+ */
 internal class LiveStationIndex private constructor(
-    private val stations: Map<String, List<String>>,
+    private val families: Map<String, List<Member>>,
     private val stationByFeed: Map<String, String>,
 ) {
-    val isEmpty: Boolean get() = stationByFeed.isEmpty()
+    /** [country] is "" when it can't be told; [east] marks an East feed. */
+    private class Member(val key: String, val country: String, val east: Boolean, val guideId: String)
 
+    val isEmpty: Boolean get() = families.isEmpty()
+
+    /** The guide row [key] folds into, or null when it has a row of its own. */
     fun stationFor(key: String): String? = stationByFeed[key]
 
-    fun copiesFor(key: String): List<String> = stations[stationByFeed[ChannelPlacement.baseKeyOf(key)]].orEmpty()
+    private fun member(key: String): Member? = families[key]?.firstOrNull { it.key == key }
+
+    /** The country of [key], or "" when it can't be told or it has no copies. */
+    fun country(key: String): String = member(ChannelPlacement.baseKeyOf(key))?.country.orEmpty()
+
+    /** [key] and its copies: the same country first, then other countries, then unknown ones. */
+    fun copiesFor(key: String): List<String> {
+        val base = ChannelPlacement.baseKeyOf(key)
+        val me = member(base) ?: return emptyList()
+        return families.getValue(base)
+            .filter { it === me || it.east == me.east || sameGuide(me.guideId, it.guideId) }
+            .map { it.key }
+            .sortedBy { listRank(base, it) }
+    }
+
+    /** Orders copies in a list: the same country, other countries by code, unknown; same feed first. */
+    fun listRank(from: String, candidate: String): Int = rank(from, candidate) { mine, theirs ->
+        when {
+            theirs == mine -> 0
+            theirs.isEmpty() -> 999
+            else -> 1 + (theirs[0].code - 'a'.code) * 26 + (theirs[theirs.length - 1].code - 'a'.code)
+        }
+    }
+
+    /** The order automatic switching tries: the same country, then unknown ones, then the rest. */
+    fun automaticRank(from: String, candidate: String): Int = rank(from, candidate) { mine, theirs ->
+        when {
+            theirs == mine -> 0
+            theirs.isEmpty() -> 1
+            else -> 2
+        }
+    }
+
+    private inline fun rank(from: String, candidate: String, countryRank: (String, String) -> Int): Int {
+        val me = member(ChannelPlacement.baseKeyOf(from)) ?: return Int.MAX_VALUE
+        val other = member(ChannelPlacement.baseKeyOf(candidate)) ?: return Int.MAX_VALUE
+        return countryRank(me.country, other.country) * 2 + if (other.east == me.east) 0 else 1
+    }
+
+    fun maySwitchTo(from: String, candidate: String): Boolean =
+        SWITCH_TO_OTHER_COUNTRIES || country(candidate).isEmpty() || country(candidate) == country(from)
+
+    /** East and unmarked copies go together unless their guide ids name different channels. */
+    private fun sameGuide(a: String, b: String): Boolean {
+        fun plain(id: String) = id.filter { it.isLetterOrDigit() }.replace("east", "")
+        val left = plain(a)
+        val right = plain(b)
+        return left.isEmpty() || right.isEmpty() || left == right
+    }
 
     companion object {
         private val lock = SynchronizedObject()
@@ -24,25 +83,35 @@ internal class LiveStationIndex private constructor(
         }
 
         internal fun build(channels: List<LiveChannel>): LiveStationIndex {
-            val byName = LinkedHashMap<StationName, MutableList<Pair<LiveChannel, String?>>>()
+            // A name seen once keeps only its channel, so big lists don't hold thousands of one-item lists.
+            val first = HashMap<StationName, Identified>()
+            val repeated = LinkedHashMap<StationName, MutableList<Identified>>()
+            val groups = HashMap<String, GroupFacts>()
             for (channel in channels) {
-                val (name, country) = identify(channel) ?: continue
-                byName.getOrPut(name) { ArrayList() }.add(channel to country)
+                val found = identify(channel, groups) ?: continue
+                val original = first.getOrPut(found.name) { found }
+                if (original !== found) repeated.getOrPut(found.name) { arrayListOf(original) }.add(found)
             }
-            val stations = HashMap<String, List<String>>()
+            first.clear()
+            val families = HashMap<String, List<Member>>()
             val stationByFeed = HashMap<String, String>()
-            for (sameName in byName.values) {
-                if (sameName.size < 2) continue
-                val multiCountry = sameName.mapNotNull { it.second }.distinct().size > 1
-                for (feeds in sameName.groupBy { if (multiCountry) it.second else null }.values) {
-                    val keys = feeds.map { it.first.key }.distinct()
-                    if (keys.size < 2) continue
-                    val station = keys.first()
-                    stations[station] = keys
-                    keys.forEach { stationByFeed[it] = station }
+            for (same in repeated.values) {
+                val distinct = same.distinctBy { it.key }
+                if (distinct.size < 2) continue
+                // A shared guide id settles an untagged copy's country.
+                val byGuide = HashMap<String, String>()
+                for (feed in distinct) {
+                    if (feed.guideId.isNotEmpty() && feed.country != null) byGuide.getOrPut(feed.guideId) { feed.country }
+                }
+                val family = distinct.map { Member(it.key, it.country ?: byGuide[it.guideId].orEmpty(), it.east, it.guideId) }
+                for (member in family) families[member.key] = family
+                // A copy with no known country joins the only known one.
+                val only = family.map { it.country }.filter { it.isNotEmpty() }.distinct().singleOrNull().orEmpty()
+                for (row in family.groupBy { it.country.ifEmpty { only } to it.east }.values) {
+                    if (row.size > 1) row.forEach { stationByFeed[it.key] = row.first().key }
                 }
             }
-            return LiveStationIndex(stations, stationByFeed)
+            return LiveStationIndex(families, stationByFeed)
         }
     }
 }
@@ -55,9 +124,21 @@ private data class StationName(
     val localId: String?,
 )
 
-private val wrappedCountry = Regex("""^\s*(?:\|\s*([a-z]{2,3})\s*\||\[([a-z]{2,3})\]|\(([a-z]{2,3})\)|([a-z]{2,3})\s*(?::|\||\s-\s))\s*""")
-private val guideCountry = Regex("""\.([a-z]{2,3})$""")
+private class Identified(
+    val key: String,
+    val name: StationName,
+    val country: String?,
+    val east: Boolean,
+    val guideId: String,
+)
+
+/** What a group's title says, read once per title. */
+private class GroupFacts(val folded: String, val label: String, val country: String?, val language: String?)
+
+private val guideCountry = Regex("""\.([a-z]{2})$""")
 private val usGroup = Regex("""\b(?:usa|united states)\b""")
+/** "IT| MOVIES" may not be Italy; "ITALY MOVIES" is. */
+private val ambiguousCode = Regex("""^[^\p{L}]*(?:ar|es|it|in)(?![\p{L}])""")
 private val att = Regex("""^at\s*&\s*t\s*:\s*""")
 private val attGroup = Regex("""^at\s*&\s*t(?:\s|$)""")
 private val sp = Regex("""^sp\s*-\s*""")
@@ -71,6 +152,15 @@ private val sound = Regex("""\b[257]\.[01]\b""")
 private val presentation = Regex(
     """\b(?:fhd|uhd|hdtv|hd|sd|[48]k|hevc|avc|h\.?26[45]|(?:2160|1080|720|576|480)[pi](?:\s*\d{2})?|\d{2}\s*fps|backup|bkp|bk|raw)\b""",
 )
+// A TV package or league written in front of a station: "NBA: ...", "AT&T - ...".
+private val packagePrefix = Regex("""^(at&t|nba|nfl|nhl|mlb)(?:\s*:|\s+-)\s+""")
+private val numbered = Regex("""(?:stream|event|match|ppv|live)(?:\s*\d+)?""")
+private val countrySuffix = Regex("""(?:[\[(]\s*(us|usa|uk|gb|ca|au|nz|ie)\s*[\])]|\|\s*(us|usa|uk|ca|au|nz)\s*$)""")
+private val languageSuffix = Regex("""[\[(]\s*(fr|french|français|francais|es|spanish|español|espanol)\s*[\])]""")
+private val eastNote = Regex("""[\[(]\s*(?:e|east)\s*[\])]""")
+private val beforeDirection = setOf("middle", "far", "big", "north", "south", "mid")
+// "01" is 1; a longer run ("001") numbers a slot and stays.
+private val leadingZeros = Regex("""\b0(?=\d\b)""")
 private val timeWord = Regex("""\b(?:east|west|pacific|mountain|central)\b""")
 private val timeId = Regex("""(?:east|west)(?=$|[._-])""")
 private val delayTag = Regex("""(?:^|\s)\+\s*(\d{1,2})\b""")
@@ -84,63 +174,124 @@ private val genericLocal = setOf("abc", "cbs", "nbc", "fox", "pbs", "cw", "the c
 private fun cleanStationText(text: String): String =
     nonStationChars.replace(presentation.replace(sound.replace(text, " "), " "), " ").trim()
 
-private fun territory(code: String): String? = when (code) {
-    "us", "usa" -> "us"
-    "uk", "gb", "gbr" -> "uk"
-    // These tags describe a provider package or a region larger than one country.
-    "na", "eu", "sp", "tv", "vip", "raw" -> null
-    else -> code.takeIf { it.length == 2 }
+private fun fold(text: String): String = stationCompatibilityText(text).lowercase().trim()
+
+private fun groupFacts(title: String): GroupFacts {
+    val folded = fold(title)
+    val tag = ChannelTags.group(folded)
+    val stated = tag.country?.takeIf { it.isNotEmpty() && (it !in ChannelTags.ambiguous || !ambiguousCode.containsMatchIn(folded)) }
+    return GroupFacts(folded, tag.rest, stated ?: "us".takeIf { usGroup.containsMatchIn(folded) }, tag.language)
 }
 
-private fun countryMatch(text: String): Pair<MatchResult, String>? {
-    val match = wrappedCountry.find(text) ?: return null
-    val code = match.groupValues.drop(1).firstOrNull { it.isNotEmpty() } ?: return null
-    return match to (territory(code) ?: return null)
+/** "NBA: Summit TV" is Summit TV; "NBA: TV" and "NHL: Summit Hawks" keep their tag. */
+private fun withoutPackage(label: String): String {
+    if (':' !in label && '-' !in label) return label
+    val match = packagePrefix.find(label) ?: return label
+    val rest = label.substring(match.range.last + 1)
+    val words = cleanStationText(bracket.replace(rest, " ")).split(' ')
+        .filter { it.isNotEmpty() && it != "east" && it != "west" && it != "pacific" }
+    val station = words.size >= 2 && (match.groupValues[1] == "at&t" || words.last() == "tv" || words.last() == "network")
+    return if (station) rest else label
 }
 
-private fun identify(channel: LiveChannel): Pair<StationName, String?>? {
-    val raw = stationCompatibilityText(channel.name).lowercase().trim()
-    val group = stationCompatibilityText(channel.group).lowercase().trim()
+private fun mainLanguage(country: String?): String? = when (country) {
+    "fr" -> "fr"
+    "es", "mx", "ar" -> "es"
+    else -> null
+}
+
+private fun identify(channel: LiveChannel, groups: HashMap<String, GroupFacts>): Identified? {
+    val tag = ChannelTags.strip(fold(channel.name))
+    val group = groups.getOrPut(channel.group) { groupFacts(channel.group) }
     val id = channel.tvgId.orEmpty().trim().lowercase()
+    val idCountry = if ('.' in id) guideCountry.find(id)?.groupValues?.get(1)?.let(ChannelTags::countryCode) else null
 
-    val namePrefix = countryMatch(raw)
-    val groupPrefix = countryMatch(group)
-    val guideTerritory = guideCountry.find(id)?.groupValues?.get(1)?.let(::territory)
-    val groupTerritory = groupPrefix?.second ?: "us".takeIf { usGroup.containsMatchIn(group) }
-    val countries = listOfNotNull(namePrefix?.second, guideTerritory, groupTerritory).distinct()
-    if (countries.size > 1) return null
-    var country = countries.singleOrNull()
+    var name = tag.rest
+    val usaSports = usaSportsGroup.containsMatchIn(group.folded) || usaSportsGroup.containsMatchIn(group.label)
+    var wrappedCountry: String? = null
+    if (attGroup.containsMatchIn(group.label) && att.containsMatchIn(name)) {
+        name = att.replace(name, "")
+        wrappedCountry = group.country
+    }
+    if (usaSports && sp.containsMatchIn(name)) {
+        name = sp.replace(name, "")
+        wrappedCountry = "us"
+    }
+    if (group.country == "us" && prime.containsMatchIn(group.label) && primePrefix.containsMatchIn(name)) {
+        name = primePrefix.replace(name, "")
+        wrappedCountry = "us"
+    }
+    name = withoutPackage(name)
+    if (sling.containsMatchIn(group.label)) name = slingNote.replace(name, "")
 
-    var name = namePrefix?.let { raw.substring(it.first.range.last + 1) } ?: raw
-    val groupLabel = groupPrefix?.let { group.substring(it.first.range.last + 1) } ?: group
-    val usaSports = usaSportsGroup.containsMatchIn(groupLabel)
-    if (attGroup.containsMatchIn(groupLabel)) name = att.replace(name, "")
-    if (country == "us" && usaSports) name = sp.replace(name, "")
-    if (country == "us" && prime.containsMatchIn(groupLabel)) name = primePrefix.replace(name, "")
-    if (sling.containsMatchIn(groupLabel)) name = slingNote.replace(name, "")
+    /** What a code written in the name means here: null when it can't be told. */
+    fun resolve(written: String?): String? = when {
+        written.isNullOrEmpty() -> null
+        written in ChannelTags.ambiguous -> group.country ?: idCountry
+        written == "ca" && group.country == "us" -> "us" // California
+        else -> written
+    }
+
+    var language = tag.language ?: group.language
+    var written = tag.country
+    var east = false
+    countrySuffix.find(name)?.let { suffix ->
+        val code = suffix.groupValues[1].ifEmpty { suffix.groupValues[2] }
+        if (written == null) written = ChannelTags.countryCode(code)
+        name = countrySuffix.replace(name, " ").trim()
+    }
+    languageSuffix.find(name)?.let {
+        language = ChannelTags.languages[it.groupValues[1]]
+        name = languageSuffix.replace(name, " ").trim()
+    }
+    if (eastNote.containsMatchIn(name)) {
+        east = true
+        name = eastNote.replace(name, " ").trim()
+    }
+    val labelCountry = resolve(written)
+    val nhlPackage = isUsNhlPackage(group.label) && (group.country == "us" || group.folded.startsWith("|na|") || group.label.startsWith("usa "))
+    var country = labelCountry ?: idCountry ?: wrappedCountry ?: if (nhlPackage) "us" else group.country
     if (country == "us") {
         name = normalizeUsStationLabel(name)
-        if (isUsNhlPackage(groupLabel)) name = normalizeNhlTeam(name)
+        if (nhlPackage) name = normalizeNhlTeam(name)
     }
     if (eventSlot.containsMatchIn(name)) return null
+    if (labelCountry != null && labelCountry != country || idCountry != null && idCountry != country ||
+        wrappedCountry != null && wrappedCountry != country
+    ) return null
 
+    val idTimes = timeId.findAll(id).map { it.value }.toSet()
+    if ("east" in idTimes) east = true
     if (country == "us") {
-        val affiliate = usAffiliateIdentity(name, id, isUsAffiliateGroup(groupLabel))
+        val affiliate = usAffiliateIdentity(name, id, isUsAffiliateGroup(group.label))
         if (affiliate != null) {
-            val times = timeId.findAll(id).map { it.value }.toSet()
-            return StationName(affiliate, emptyList(), times, null, null) to country
+            return Identified(channel.key, StationName(affiliate, emptyList(), idTimes - "east", null, null), country, east, id)
         }
     }
 
     // Retain alternate-feed wording and notes such as call signs, language or region.
     val notes = bracket.findAll(name).map { cleanStationText(it.groupValues[1]) }.filter(String::isNotEmpty).toList()
     val delay = delayTag.find(name)?.groupValues?.get(1)
-    val timeFeed = (timeWord.findAll(name).map { it.value } + timeId.findAll(id).map { it.value }).toSet()
-    val unwrapped = bracket.replace(name, " ")
-    var label = cleanStationText(unwrapped)
-    if (label in explicitUsName) {
-        if (country != null && country != "us") return null
-        country = "us"
+    val timeFeed = (timeWord.findAll(name).map { it.value }.toSet() + idTimes) - "east"
+    val words = cleanStationText(bracket.replace(name, " ").replace("&", " and "))
+        .split(' ').filterTo(ArrayList()) { it.isNotEmpty() }
+    var trailing: String? = null
+    while (words.size > 1) {
+        val last = words.last()
+        when {
+            last == "east" && words[words.size - 2] !in beforeDirection -> east = true
+            last == "uk" || last == "usa" || last == "au" || last == "nz" -> trailing = ChannelTags.countryCode(last)
+            last in ChannelTags.languages -> language = ChannelTags.languages[last]
+            else -> break
+        }
+        words.removeAt(words.lastIndex)
+    }
+    if (words.size > 1 && words[0] == "the" && words[1] != "cw") words.removeAt(0)
+    var label = leadingZeros.replace(words.joinToString(" "), "")
+    val suffixCountry = trailing ?: "us".takeIf { label in explicitUsName }
+    if (suffixCountry != null) {
+        if (country != null && country != suffixCountry) return null
+        country = suffixCountry
     }
     // Keep exact spelling equivalents separate from regional aliases.
     label = when (label) {
@@ -161,9 +312,15 @@ private fun identify(channel: LiveChannel): Pair<StationName, String?>? {
         } else label
         else -> label
     }
-    if (label.length < 2) return null
-    val localId = if (label in genericLocal) id.ifBlank { channel.key } else null
-    return StationName(label, notes, timeFeed, delay, localId) to country
+    if (label.length < 2 || numbered.matches(label)) return null
+    val localId = if (label in genericLocal || label.all { it.isDigit() }) id.ifBlank { channel.key } else null
+    // "Sports1" and "Sports 1" are one name. "(FR)" on a French channel says nothing new.
+    var station = label.replace(" ", "")
+    if (language != null && language != mainLanguage(country)) station = "$station $language~"
+    return Identified(channel.key, StationName(station, notes, timeFeed, delay, localId), country, east, id)
 }
 
 internal expect fun stationCompatibilityText(text: String): String
+
+/** A two-letter country code as its name in the device's language. */
+internal expect fun stationCountryName(code: String): String

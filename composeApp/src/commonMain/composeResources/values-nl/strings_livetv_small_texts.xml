@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Er kon geen back-up van de instellingen van deze telefoon worden opgeslagen, dus er is niets hersteld. Log opnieuw in om het nog eens te proberen.</string>
+    <string name="livetv_rec_locked_show">Sommige opnames zijn vergrendeld. Tik om de pincode in te voeren.</string>
+    <string name="livetv_notices_off">Meldingen staan uit, dus deze telefoon kan je niet waarschuwen.</string>
+    <string name="livetv_rec_delete_one_title">‘%1$s’ verwijderen?</string>
+    <string name="livetv_rec_delete_one_warning">Dit kan niet ongedaan worden gemaakt.</string>
+    <string name="livetv_backups_country_unknown">Onbekend land</string>
+    <string name="livetv_player_sleep_timer">Slaaptimer</string>
+    <string name="livetv_player_sleep_off">Uit</string>
+    <string name="livetv_player_sleep_minutes">%1$d minuten</string>
+</resources>

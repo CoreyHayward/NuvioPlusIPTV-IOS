@@ -34,6 +34,7 @@
     <string name="livetv_od_quality_standard">Standard</string>
     <string name="livetv_od_other_category">Annet</string>
     <string name="livetv_manage_your_group">Din gruppe</string>
+    <string name="livetv_delete_group_message">Bare gruppen fjernes. Kanalene, favorittene og opptakene beholdes.</string>
     <string name="livetv_reminder_starting_now">Starter nå</string>
     <string name="livetv_sports_live_scores_stop">Stopp</string>
     <string name="livetv_files_provider_timeout">Leverandøren brukte for lang tid på å svare (timeout). Den kan være opptatt; prøv igjen senere.</string>
@@ -61,7 +62,7 @@
     <string name="livetv_sports_play_score">Mål</string>
     <string name="livetv_account_disabled">Deaktivert</string>
     <string name="livetv_account_expired">Utløpt</string>
-    <string name="livetv_sports_open_multiview">Åpne Multiview</string>
+    <string name="livetv_sports_open_multiview">Åpne Multivisning</string>
     <string name="livetv_sports_your_teams">Lagene dine</string>
     <string name="livetv_sports_getting_today">Henter dagens kamper…</string>
     <string name="livetv_sports_league_followed">Liga du følger</string>
@@ -284,21 +285,21 @@
     <string name="livetv_rec_commercial_check_stopped">Reklamesjekken stoppet; den lagrede videoen ble beholdt uendret</string>
     <string name="livetv_status_sync_up_to_date">Oppdatert.</string>
     <string name="livetv_status_sync_off">Av. Den lagrede kopien din blir lagret.</string>
-    <string name="livetv_status_sync_deleted">Slettet det lagrede Live TV-oppsettet ditt fra skyen. Denne enheten beholder sitt eget oppsett.</string>
+    <string name="livetv_status_sync_deleted">Slettet det lagrede Direkte-TV-oppsettet ditt fra skyen. Denne enheten beholder sitt eget oppsett.</string>
     <string name="livetv_status_sync_no_earlier_copy">Det finnes ingen tidligere kopi ennå.</string>
     <string name="livetv_status_sync_restored_earlier_copy">Gjenopprettet den tidligere kopien.</string>
     <string name="livetv_status_sync_saved_unreachable">Kunne ikke nå det lagrede oppsettet ditt. Prøv igjen.</string>
-    <string name="livetv_status_sync_using_saved">Bruker det lagrede Live TV-oppsettet ditt.</string>
+    <string name="livetv_status_sync_using_saved">Bruker det lagrede Direkte-TV-oppsettet ditt.</string>
     <string name="livetv_status_sync_combined">Kombinert med det lagrede oppsettet ditt.</string>
-    <string name="livetv_status_sync_restored">Gjenopprettet Live TV-oppsettet ditt.</string>
-    <string name="livetv_status_sync_saved">Live TV-oppsettet ditt er lagret.</string>
+    <string name="livetv_status_sync_restored">Gjenopprettet Direkte-TV-oppsettet ditt.</string>
+    <string name="livetv_status_sync_saved">Direkte-TV-oppsettet ditt er lagret.</string>
     <string name="livetv_status_sync_incomplete">Kunne ikke fullføre synkroniseringen. Prøver igjen.</string>
     <string name="livetv_status_sync_sign_in_again">Logg inn på Nuvio igjen for å synkronisere.</string>
     <string name="livetv_status_sync_conflict">Det lagrede oppsettet ditt ble endret på en annen enhet. Prøv igjen.</string>
-    <string name="livetv_status_sync_too_big">Live TV-oppsettet ditt er for stort til å lagres i skyen.</string>
+    <string name="livetv_status_sync_too_big">Direkte-TV-oppsettet ditt er for stort til å lagres i skyen.</string>
     <string name="livetv_status_sync_limit">For mange lagringer i dag. Synkroniseringen fortsetter i morgen.</string>
     <string name="livetv_status_sync_unreachable">Kunne ikke nå synkronisering. Prøver igjen.</string>
-    <string name="livetv_status_sync_local_settings">Kunne ikke klargjøre denne telefonens Live TV-innstillinger for synkronisering. Prøv igjen.</string>
+    <string name="livetv_status_sync_local_settings">Kunne ikke klargjøre denne telefonens Direkte-TV-innstillinger for synkronisering. Prøv igjen.</string>
     <string name="livetv_xtream_login_failed">Innlogging mislyktes: sjekk brukernavn og passord</string>
     <string name="livetv_xtream_account_status">Konto %1$s</string>
     <string name="livetv_xtream_account_expired">Kontoen utløp %1$s</string>
@@ -308,9 +309,9 @@
     <string name="livetv_xtream_empty_response">Tomt svar</string>
     <string name="livetv_xtream_response_too_large">Svaret overskrider størrelsesgrensen</string>
     <string name="livetv_xtream_unnamed_channel">Kanal %1$s</string>
-    <string name="livetv_rec_channel_recordings">Live TV-opptak</string>
+    <string name="livetv_rec_channel_recordings">Direkte-TV-opptak</string>
     <string name="livetv_rec_channel_recordings_desc">Opptak som starter, fullføres eller mislykkes</string>
-    <string name="livetv_rec_channel_reminders">Live TV-påminnelser</string>
+    <string name="livetv_rec_channel_reminders">Direkte-TV-påminnelser</string>
     <string name="livetv_rec_channel_reminders_desc">Programmer og kamper du ba om å bli minnet på, og resultater for lag du følger</string>
     <string name="livetv_rec_problem_playlist_too_large">Leverandørens HLS-spilleliste er for stor</string>
     <string name="livetv_rec_problem_error_page">Leverandøren returnerte en feilside i stedet for video</string>
@@ -347,7 +348,7 @@
     <string name="livetv_sports_live_scores_channel">Direkteresultater</string>
     <string name="livetv_sports_live_scores_channel_desc">Resultatet mens et lag du følger spiller</string>
     <string name="livetv_sports_live_scores_waiting">Venter på kampen</string>
-    <string name="livetv_rec_notification_title">Tar opp Live TV</string>
+    <string name="livetv_rec_notification_title">Tar opp Direkte-TV</string>
     <string name="livetv_rec_notification_fallback">Opptak</string>
     <string name="livetv_sports_from_addon">Fra %1$s</string>
     <string name="livetv_calendar_airing_failed">Kunne ikke hente dagens programmer. Sjekk tilkoblingen din.</string>
@@ -383,9 +384,9 @@
     <string name="livetv_sports_starting_soon">Starter snart</string>
     <string name="livetv_rec_storage_unavailable">Opptakslagring er utilgjengelig</string>
     <string name="livetv_rec_drive_unavailable">Den valgte opptaksstasjonen er utilgjengelig</string>
-    <string name="livetv_mv_queue_full">Multiview har allerede %1$d kanaler som venter. Åpne Multiview for å plassere dem.</string>
-    <string name="livetv_mv_already_added">Allerede lagt til i Multiview (%1$d av %2$d).</string>
-    <string name="livetv_mv_added">Lagt til i Multiview (%1$d av %2$d). Åpne Multiview fra Live TV-toppteksten.</string>
+    <string name="livetv_mv_queue_full">Multivisning har allerede %1$d kanaler som venter. Åpne Multivisning for å plassere dem.</string>
+    <string name="livetv_mv_already_added">Allerede lagt til i Multivisning (%1$d av %2$d).</string>
+    <string name="livetv_mv_added">Lagt til i Multivisning (%1$d av %2$d). Åpne Multivisning fra Direkte-TV-toppteksten.</string>
     <string name="livetv_rec_move_restore_selection_failed">Kunne ikke gjenopprette det opprinnelige opptaksvalget</string>
     <string name="livetv_sports_finding_highlights">Leter etter høydepunkter…</string>
     <string name="livetv_sports_no_highlights_yet">Ingen høydepunkter for denne kampen ennå</string>
@@ -664,4 +665,5 @@
     <string name="livetv_ui_cal_saved_using">Bruker %1$s for %2$s</string>
     <string name="livetv_calendar_a_channel_gone">en kanal som ikke lenger er i spillelisten din</string>
     <string name="livetv_sports_hub_search_hint">Søk etter kamper, lag, ligaer…</string>
+    <string name="livetv_sort_a_z">Sorter etter navn (A–Å)</string>
 </resources>

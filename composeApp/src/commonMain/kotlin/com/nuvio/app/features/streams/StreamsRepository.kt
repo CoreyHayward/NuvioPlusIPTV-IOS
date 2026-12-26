@@ -7,7 +7,6 @@ import com.nuvio.app.features.addons.enabledAddons
 import com.nuvio.app.features.debrid.DirectDebridStreamPreparer
 import com.nuvio.app.features.debrid.DebridSettingsRepository
 import com.nuvio.app.features.debrid.DebridStreamPresentation
-import com.nuvio.app.features.details.MetaDetailsRepository
 import com.nuvio.app.features.player.PlayerSettingsRepository
 import com.nuvio.app.features.plugins.PluginRepository
 import com.nuvio.app.features.profiles.ProfileRepository
@@ -172,27 +171,16 @@ object StreamsRepository {
             )
         }
 
-        val embeddedStreams = MetaDetailsRepository.findEmbeddedStreams(videoId)
-        if (embeddedStreams.isNotEmpty()) {
-            log.d { "Using ${embeddedStreams.size} embedded streams for type=$type id=$videoId" }
-            val group = AddonStreamGroup(
-                addonName = embeddedStreams.first().addonName,
-                addonId = "embedded",
-                streams = embeddedStreams,
-                isLoading = false,
-            )
-            val presentedGroup = StreamBadgePresentation.apply(
-                groups = listOf(group),
-                rules = streamBadgeRules,
-            ).firstOrNull() ?: group
+        // Links the metadata add-on put on this episode, listed beside what the add-ons find.
+        val embeddedGroup = EmbeddedStreams.group(videoId, streamBadgeRules)
+        fun showEmbeddedOnly(group: AddonStreamGroup) {
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
-                groups = listOf(presentedGroup),
+                groups = listOf(group),
                 autoPlayDecided = true,
-                activeAddonIds = setOf("embedded"),
+                activeAddonIds = setOf(EmbeddedStreams.GROUP_ID),
                 isAnyLoading = false,
             )
-            return
         }
 
         val isNativeServerRequest = ServerStreams.isNativeRequest(videoId)
@@ -213,6 +201,7 @@ object StreamsRepository {
         val usenetSource = if (isNativeServerRequest) null else UsenetStreamSource.create(type, videoId, season, episode, parentMetaId)
 
         if (installedAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null) {
+            if (embeddedGroup != null) return showEmbeddedOnly(embeddedGroup)
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
                 isAnyLoading = false,
@@ -238,6 +227,7 @@ object StreamsRepository {
         log.d { "Found ${streamAddons.size} addons for stream type=$type id=$videoId" }
 
         if (streamAddons.isEmpty() && pluginProviderGroups.isEmpty() && serverSources.isEmpty() && usenetSource == null) {
+            if (embeddedGroup != null) return showEmbeddedOnly(embeddedGroup)
             _uiState.value = StreamsUiState(
                 requestToken = requestToken,
                 isAnyLoading = false,
@@ -279,7 +269,7 @@ object StreamsRepository {
                 streams = emptyList(),
                 isLoading = true,
             )
-        } + serverSources.map { it.loadingGroup() } + listOfNotNull(usenetSource?.loadingGroup()),
+        } + serverSources.map { it.loadingGroup() } + listOfNotNull(usenetSource?.loadingGroup(), embeddedGroup),
             installedAddonOrder, preferredGroupIds)
             .let { if (recovering) it.recoveringGroups(currentState) else it }
         val isInitiallyLoading = initialGroups.any { it.isLoading }
@@ -323,9 +313,13 @@ object StreamsRepository {
             val autoPlayAddonIds = installedAddonIds + listOfNotNull(usenetSource?.addonId)
             var autoSelectTriggered = false
             var timeoutElapsed = false
-            fun evaluateAutoPlay(bingeGroupOnly: Boolean = false): StreamAutoPlayEvaluation =
+            fun evaluateAutoPlay(bingeGroupOnly: Boolean = false, timeIsUp: Boolean = false): StreamAutoPlayEvaluation =
                 StreamAutoPlaySelector.evaluateAutoPlayStream(
-                    streams = _uiState.value.groups.flatMap { it.streams },
+                    streams = if (bingeGroupOnly || timeIsUp) {
+                        _uiState.value.autoPlayStreams(includeEmbedded = true)
+                    } else {
+                        _uiState.value.autoPlayStreams()
+                    },
                     mode = autoPlayMode,
                     regexPattern = playerSettings.streamAutoPlayRegex,
                     source = playerSettings.streamAutoPlaySource,
@@ -413,7 +407,7 @@ object StreamsRepository {
                         installedAddonIds = autoPlayAddonIds,
                     )
                 ) {
-                    settleAutoPlay(evaluateAutoPlay())
+                    settleAutoPlay(evaluateAutoPlay(timeIsUp = true))
                 }
             }
 
@@ -465,7 +459,7 @@ object StreamsRepository {
                         launch {
                             delay(60_000L)
                             if (!autoSelectTriggered) {
-                                settleAutoPlay(evaluateAutoPlay())
+                                settleAutoPlay(evaluateAutoPlay(timeIsUp = true))
                             }
                         }
                     } else {
@@ -479,8 +473,10 @@ object StreamsRepository {
                         if (!autoSelectTriggered) {
                             val allStreams = _uiState.value.groups.flatMap { it.streams }
                             if (allStreams.isNotEmpty()) {
-                                val evaluation = evaluateAutoPlay()
-                                if (evaluation.stream != null || !evaluation.hasPendingDebridCandidate) {
+                                val evaluation = evaluateAutoPlay(timeIsUp = true)
+                                // With only embedded links listed, the add-ons may still answer.
+                                val othersAnswered = allStreams.any { it.addonId != EmbeddedStreams.GROUP_ID }
+                                if (evaluation.stream != null || (othersAnswered && !evaluation.hasPendingDebridCandidate)) {
                                     settleAutoPlay(evaluation)
                                 }
                             }
@@ -601,7 +597,7 @@ object StreamsRepository {
      */
     private fun noteOnDemandOnly(requestKey: String, retry: () -> Unit) {
         val state = _uiState.value
-        val withStreams = state.groups.filter { it.streams.isNotEmpty() }
+        val withStreams = state.groups.filter { it.streams.isNotEmpty() && it.addonId != EmbeddedStreams.GROUP_ID }
         val onlyOnDemand = withStreams.isNotEmpty() && withStreams.all { it.addonId == OnDemandStreams.GROUP_ID }
         val addonsFailed = state.groups.any { it.addonId != OnDemandStreams.GROUP_ID && !it.error.isNullOrBlank() }
         if (!onlyOnDemand || !addonsFailed) {

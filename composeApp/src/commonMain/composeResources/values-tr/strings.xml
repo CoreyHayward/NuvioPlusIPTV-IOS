@@ -2860,8 +2860,8 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="livetv_calendar_phone_plans_waiting">Rehber bekleniyor</string>
     <string name="livetv_calendar_phone_plans_write_failed">Görev kaydedilemedi; plan korundu</string>
     <string name="livetv_playlist_rename_error">Bu oynatma listesi yeniden adlandırılamadı. Lütfen yeniden deneyin.</string>
-    <string name="streams_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden deneniyor…</string>
-    <string name="streams_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca On Demand gösteriliyor. Yeniden denemek için Yenile'ye basın.</string>
+    <string name="streams_notice_addons_retrying">Eklentiler yanıt vermedi, bu yüzden yalnızca İsteğe Bağlı gösteriliyor. Yeniden deneniyor…</string>
+    <string name="streams_notice_addons_failed">Eklentiler yanıt vermedi, bu yüzden yalnızca İsteğe Bağlı gösteriliyor. Yeniden denemek için Yenile'ye basın.</string>
     <string name="livetv_xtream_backup_hosts">Yedek sunucular (isteğe bağlı, virgülle ayrılmış)</string>
     <string name="livetv_xtream_backup_hosts_error">Giriş bilgisi veya sorgu parametresi olmadan en fazla beş HTTP ya da HTTPS sunucu adresi girin.</string>
     <string name="livetv_xtream_lineup_title">Kanal listesi</string>
@@ -2870,4 +2870,10 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="livetv_xtream_lineup_url">M3U oynatma listesi URL'si (isteğe bağlı)</string>
     <string name="livetv_xtream_lineup_description">Oynatma bu Xtream girişi üzerinden yapılırken M3U'daki kanal adlarını, grupları ve sırayı kullanır. Eşleşmeyen girişler atlanır. Xtream listesini kullanmak için boş bırakın. XMLTV bağlantısını Rehberler altında ayrıca ekleyin.</string>
     <string name="livetv_xtream_lineup_invalid_url">Geçerli bir HTTP veya HTTPS oynatma listesi URL'si girin.</string>
+    <string name="livetv_sports_follow_league">%1$s takip et</string>
+    <string name="livetv_sports_following_league">%1$s takip ediliyor</string>
+    <string name="livetv_rec_min_left">%1$d dk kaldı</string>
+    <string name="livetv_rec_watched">İzlendi</string>
+    <string name="livetv_rec_mark_watched">İzlendi olarak işaretle</string>
+    <string name="livetv_rec_mark_unwatched">İzlenmedi olarak işaretle</string>
 </resources>

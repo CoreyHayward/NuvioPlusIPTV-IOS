@@ -7,7 +7,7 @@
     <string name="dlp_when">Когда</string>
     <string name="dlp_backup">Резервная копия</string>
     <string name="dlp_movies">Фильмы и сериалы</string>
-    <string name="dlp_movies_desc">Загрузки On Demand сохраняются сюда; дополнения и debrid остаются в приложении</string>
+    <string name="dlp_movies_desc">Загрузки «По запросу» сохраняются сюда; дополнения и debrid остаются в приложении</string>
     <string name="dlp_videos">Видео</string>
     <string name="dlp_music">Музыка</string>
     <string name="dlp_open_music">Открыть в Музыке</string>

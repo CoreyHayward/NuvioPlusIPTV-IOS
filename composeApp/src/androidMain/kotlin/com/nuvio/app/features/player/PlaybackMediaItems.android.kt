@@ -292,6 +292,7 @@ private fun inferMimeTypeFromDelimitedToken(value: String): String? =
 
 internal fun probeMimeType(url: String, headers: Map<String, String>, stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy? = null): String? {
     if (!url.startsWith("http://") && !url.startsWith("https://")) return null
+    HlsParameterSetInitDataSource.videoFiles[url]?.let { return it }
     if (stalkerMediaPolicy != null) {
         return runCatching {
             val request = okhttp3.Request.Builder().url(url).head().apply {

@@ -15,10 +15,12 @@ internal actual object EpgStore {
     private const val MAX_SHOW_MS = 8L * 60 * 60 * 1000
 
     private var helper: Helper? = null
+    private var context: Context? = null
     private val autoMatchCommitLock = Any()
     private var autoMatchRevision = 0L
 
     fun initialize(context: Context) {
+        this.context = context.applicationContext
         if (helper == null) helper = Helper(context.applicationContext)
     }
 
@@ -29,11 +31,7 @@ internal actual object EpgStore {
         }
 
         override fun onCreate(db: SQLiteDatabase) {
-            db.execSQL(
-                """CREATE TABLE programs (
-                    ch TEXT NOT NULL, start INTEGER NOT NULL, stop INTEGER NOT NULL, title TEXT NOT NULL,
-                    descr TEXT, cat TEXT, ep TEXT, icon TEXT, year INTEGER, people TEXT, stalker_program TEXT, stalker_archive INTEGER NOT NULL DEFAULT 0, stalker_source TEXT)"""
-            )
+            createPrograms(db)
             createIndices(db)
             db.execSQL("CREATE TABLE auto (ch TEXT PRIMARY KEY, source TEXT NOT NULL, xmltv TEXT NOT NULL)")
             db.execSQL("CREATE TABLE meta (k TEXT PRIMARY KEY, v TEXT)")
@@ -58,6 +56,14 @@ internal actual object EpgStore {
                 if ("stalker_source" !in columns) db.execSQL("ALTER TABLE programs ADD COLUMN stalker_source TEXT")
             }
         }
+    }
+
+    private fun createPrograms(db: SQLiteDatabase) {
+        db.execSQL(
+            """CREATE TABLE programs (
+                ch TEXT NOT NULL, start INTEGER NOT NULL, stop INTEGER NOT NULL, title TEXT NOT NULL,
+                descr TEXT, cat TEXT, ep TEXT, icon TEXT, year INTEGER, people TEXT, stalker_program TEXT, stalker_archive INTEGER NOT NULL DEFAULT 0, stalker_source TEXT)"""
+        )
     }
 
     private fun createIndices(db: SQLiteDatabase) {
@@ -86,6 +92,9 @@ internal actual object EpgStore {
         return empty
     }
 
+    private const val STAGE_DB = "livetv_guide_stage.db"
+    private const val STAGE_COLUMNS = "ch TEXT NOT NULL, start INTEGER NOT NULL, stop INTEGER NOT NULL, title TEXT NOT NULL, " +
+        "descr TEXT, cat TEXT, ep TEXT, icon TEXT, year INTEGER, people TEXT, stalker_program TEXT, stalker_archive INTEGER NOT NULL, stalker_source TEXT"
     private const val READ_TRIES = 3
     private const val READ_RETRY_MS = 150L
     /** Guide rows read per page when going through the whole guide. */
@@ -115,23 +124,45 @@ internal actual object EpgStore {
         programs.forEach { (ch, list) ->
             list.forEach { p ->
                 stmt.clearBindings()
-                stmt.bindString(1, ch)
-                stmt.bindLong(2, p.startMs)
-                stmt.bindLong(3, p.stopMs)
-                stmt.bindString(4, p.title)
-                p.description?.let { stmt.bindString(5, it) } ?: stmt.bindNull(5)
-                p.category?.let { stmt.bindString(6, it) } ?: stmt.bindNull(6)
-                p.episode?.let { stmt.bindString(7, it) } ?: stmt.bindNull(7)
-                p.icon?.let { stmt.bindString(8, it) } ?: stmt.bindNull(8)
-                p.year?.let { stmt.bindLong(9, it.toLong()) } ?: stmt.bindNull(9)
-                if (p.people.isEmpty()) stmt.bindNull(10) else stmt.bindString(10, p.people.joinToString("\u001F"))
-                p.stalkerProgramId?.let { stmt.bindString(11, it) } ?: stmt.bindNull(11)
-                stmt.bindLong(12, if (p.stalkerArchiveAvailable) 1L else 0L)
-                p.stalkerSourceIdentity?.let { stmt.bindString(13, it) } ?: stmt.bindNull(13)
+                bindProgram(stmt, 1, ch, p)
                 stmt.executeInsert()
             }
         }
     }
+
+    /** Binds a listing's thirteen columns, the first at [at]. */
+    private fun bindProgram(stmt: android.database.sqlite.SQLiteStatement, at: Int, ch: String, p: EpgProgram) {
+        fun text(column: Int, value: String?) = if (value == null) stmt.bindNull(at + column) else stmt.bindString(at + column, value)
+        text(0, ch)
+        stmt.bindLong(at + 1, p.startMs)
+        stmt.bindLong(at + 2, p.stopMs)
+        text(3, p.title)
+        text(4, p.description)
+        text(5, p.category)
+        text(6, p.episode)
+        text(7, p.icon)
+        p.year?.let { stmt.bindLong(at + 8, it.toLong()) } ?: stmt.bindNull(at + 8)
+        text(9, p.people.takeIf { it.isNotEmpty() }?.joinToString("\u001F"))
+        text(10, p.stalkerProgramId)
+        stmt.bindLong(at + 11, if (p.stalkerArchiveAvailable) 1L else 0L)
+        text(12, p.stalkerSourceIdentity)
+    }
+
+    /** A listing from a query of all thirteen columns, in table order. */
+    private fun fullRow(c: android.database.Cursor, sourceIdentities: HashMap<String, String>) = EpgProgram(
+        startMs = c.getLong(1),
+        stopMs = c.getLong(2),
+        title = c.getString(3),
+        description = if (c.isNull(4)) null else c.getString(4),
+        category = if (c.isNull(5)) null else c.getString(5),
+        episode = if (c.isNull(6)) null else c.getString(6),
+        icon = if (c.isNull(7)) null else c.getString(7),
+        year = if (c.isNull(8)) null else c.getInt(8),
+        people = if (c.isNull(9)) emptyList() else c.getString(9).split('\u001F'),
+        stalkerProgramId = if (c.isNull(10)) null else c.getString(10),
+        stalkerArchiveAvailable = c.getInt(11) != 0,
+        stalkerSourceIdentity = if (c.isNull(12)) null else c.getString(12).let { sourceIdentities.getOrPut(it) { it } }
+    )
 
     private fun putAuto(db: SQLiteDatabase, auto: Map<String, EpgAssignment>) {
         auto.forEach { (ch, a) ->
@@ -158,6 +189,92 @@ internal actual object EpgStore {
             createIndices(db)
             putFingerprint(db, fingerprint)
         }
+    }
+
+    actual fun replaceInParts(
+        fingerprint: String,
+        channels: Collection<String>,
+        auto: Map<String, EpgAssignment>,
+        keep: Set<String>,
+        keepFrom: Long,
+        keepTo: Long,
+        listings: (channels: List<String>, stored: Map<String, List<EpgProgram>>) -> Map<String, List<EpgProgram>>,
+    ) {
+        val db = writable
+        tx(db, changesAutoMatches = true) {
+            // The old listings stay in their own table (with its channel index) to be read from.
+            db.execSQL("DROP INDEX IF EXISTS programs_stop")
+            db.execSQL("DROP INDEX IF EXISTS programs_start")
+            db.execSQL("ALTER TABLE programs RENAME TO programs_old")
+            createPrograms(db)
+            channels.chunked(GUIDE_STORE_PART).forEach { part ->
+                val kept = part.filter { it in keep }
+                val stored = if (kept.isEmpty()) emptyMap()
+                    else rangeOnce(keepFrom, keepTo, light = false, channels = kept, table = "programs_old", db = db)
+                insertAll(db, listings(part, stored))
+            }
+            db.execSQL("DROP TABLE programs_old")
+            db.delete("auto", null, null)
+            putAuto(db, auto)
+            createIndices(db)
+            putFingerprint(db, fingerprint)
+        }
+    }
+
+    actual fun openStage(): GuideStage {
+        val app = context ?: error("EpgStore not initialized")
+        // One update runs at a time: anything left by one that was cut off goes first.
+        app.deleteDatabase(STAGE_DB)
+        return Stage(app, app.openOrCreateDatabase(STAGE_DB, Context.MODE_PRIVATE, null))
+    }
+
+    private class Stage(private val app: Context, private val db: SQLiteDatabase) : GuideStage {
+        init {
+            // Scratch data: no need to survive the app closing.
+            db.rawQuery("PRAGMA synchronous = OFF", null).use { it.moveToFirst() }
+            db.execSQL("CREATE TABLE staged (guide INTEGER NOT NULL, $STAGE_COLUMNS)")
+            db.execSQL("CREATE INDEX staged_channel ON staged(guide, ch)")
+        }
+
+        override fun add(guide: Int, channel: String, programs: List<EpgProgram>) {
+            db.beginTransaction()
+            try {
+                db.compileStatement("INSERT INTO staged VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?)").use { stmt ->
+                    programs.forEach { p ->
+                        stmt.clearBindings()
+                        stmt.bindLong(1, guide.toLong())
+                        bindProgram(stmt, 2, channel, p)
+                        stmt.executeInsert()
+                    }
+                }
+                db.setTransactionSuccessful()
+            } finally { db.endTransaction() }
+        }
+
+        override fun read(guide: Int, channel: String): List<EpgProgram> {
+            val identities = HashMap<String, String>()
+            return db.rawQuery(
+                "SELECT ch, start, stop, title, descr, cat, ep, icon, year, people, stalker_program, stalker_archive, stalker_source FROM staged WHERE guide = ? AND ch = ? ORDER BY rowid",
+                arrayOf(guide.toString(), channel)
+            ).use { c ->
+                val out = ArrayList<EpgProgram>(c.count)
+                while (c.moveToNext()) out += fullRow(c, identities)
+                out
+            }
+        }
+
+        override fun close() {
+            db.close()
+            app.deleteDatabase(STAGE_DB)
+        }
+    }
+
+    actual fun countRange(fromMs: Long, toMs: Long): Long {
+        val db = readable ?: return 0L
+        return db.rawQuery(
+            "SELECT COUNT(*) FROM programs WHERE start >= ? AND start < ? AND stop > ?",
+            arrayOf((fromMs - MAX_SHOW_MS).toString(), toMs.toString(), fromMs.toString())
+        ).use { if (it.moveToFirst()) it.getLong(0) else 0L }
     }
 
     actual fun replaceChannels(fingerprint: String, channels: Set<String>, programs: Map<String, List<EpgProgram>>, auto: Map<String, EpgAssignment>) {
@@ -196,8 +313,10 @@ internal actual object EpgStore {
         light: Boolean,
         channels: Collection<String>?,
         includeLongBlocks: Boolean = false,
+        table: String = "programs",
+        db: SQLiteDatabase? = readable,
     ): Map<String, List<EpgProgram>> {
-        val db = readable ?: return emptyMap()
+        if (db == null) return emptyMap()
         val out = HashMap<String, ArrayList<EpgProgram>>()
         // The startup light range reads every channel and is kept in memory by the repository.
         // Viewport reads already limit the channels, so don't allocate a cache for each scroll.
@@ -211,7 +330,7 @@ internal actual object EpgStore {
             else listOf((fromMs - MAX_SHOW_MS).toString(), toMs.toString(), fromMs.toString())
         val earliestStart = if (includeLongBlocks) "" else "start >= ? AND "
         fun read(chFilter: String, chArgs: List<String>) {
-            val sql = "SELECT $columns FROM programs WHERE $chFilter ${earliestStart}start < ? AND stop > ?"
+            val sql = "SELECT $columns FROM $table WHERE $chFilter ${earliestStart}start < ? AND stop > ?"
             db.rawQuery(sql, (chArgs + timeArgs).toTypedArray()).use { c ->
                 while (c.moveToNext()) {
                     val p = if (light) EpgProgram(
@@ -223,20 +342,7 @@ internal actual object EpgStore {
                         stalkerProgramId = if (c.isNull(6)) null else c.getString(6),
                         stalkerArchiveAvailable = c.getInt(7) != 0,
                         stalkerSourceIdentity = if (c.isNull(8)) null else c.getString(8).let { sourceIdentities.getOrPut(it) { it } }
-                    ) else EpgProgram(
-                        startMs = c.getLong(1),
-                        stopMs = c.getLong(2),
-                        title = c.getString(3),
-                        description = if (c.isNull(4)) null else c.getString(4),
-                        category = if (c.isNull(5)) null else c.getString(5),
-                        episode = if (c.isNull(6)) null else c.getString(6),
-                        icon = if (c.isNull(7)) null else c.getString(7),
-                        year = if (c.isNull(8)) null else c.getInt(8),
-                        people = if (c.isNull(9)) emptyList() else c.getString(9).split('\u001F'),
-                        stalkerProgramId = if (c.isNull(10)) null else c.getString(10),
-                        stalkerArchiveAvailable = c.getInt(11) != 0,
-                        stalkerSourceIdentity = if (c.isNull(12)) null else c.getString(12).let { sourceIdentities.getOrPut(it) { it } }
-                    )
+                    ) else fullRow(c, sourceIdentities)
                     out.getOrPut(c.getString(0)) { ArrayList() } += p
                 }
             }
@@ -332,6 +438,19 @@ internal actual object EpgStore {
                 return
             }
             if (read < SCAN_PAGE) return
+        }
+    }
+
+    actual fun forEachChannelTitle(channels: Collection<String>, onTitle: (String) -> Unit) {
+        val db = readable ?: return
+        // A few hundred at a time, within SQLite's limit on bound values.
+        for (part in channels.distinct().chunked(400)) reread(Unit) {
+            val these = "WHERE ch IN (${part.joinToString(",") { "?" }}) GROUP BY ch"
+            db.rawQuery(
+                "SELECT title FROM programs WHERE rowid IN (SELECT min(rowid) FROM programs $these " +
+                    "UNION SELECT max(rowid) FROM programs $these)",
+                (part + part).toTypedArray()
+            ).use { c -> while (c.moveToNext()) onTitle(c.getString(0)) }
         }
     }
 

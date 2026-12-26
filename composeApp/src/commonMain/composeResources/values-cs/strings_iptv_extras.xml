@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Karta zápasů</string>
     <string name="iptv_sports_tab_leaderboard">Žebříček</string>
     <string name="iptv_sports_tab_results">Výsledky</string>
-    <string name="iptv_sports_live">"ŽIVĚ"</string>
+    <string name="iptv_sports_live">ŽIVĚ</string>
     <string name="iptv_sports_open">Otevřeno</string>
     <string name="iptv_sports_play_full_replay">Přehrát celý záznam</string>
     <string name="iptv_sports_no_games_known">Zatím nejsou známy žádné zápasy.</string>
-    <string name="iptv_sports_add_playlist_hint">Přidejte playlist v nastavení Live TV, abyste mohli sledovat zápasy.</string>
+    <string name="iptv_sports_add_playlist_hint">Přidejte playlist v nastavení Živá TV, abyste mohli sledovat zápasy.</string>
     <string name="iptv_sports_pick_network_or_team">Vyberte síť nebo tým a jejich zápasy budou odteď používat i %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s se pro tento zápas nepoužije</string>
     <string name="iptv_sports_region_hint">U každého zápasu zobrazí nejdřív kanály z tohoto regionu (hodí se pro komentář ve vašem jazyce).</string>

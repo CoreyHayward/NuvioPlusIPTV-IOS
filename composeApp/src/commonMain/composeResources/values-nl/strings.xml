@@ -2607,8 +2607,8 @@
     <string name="livetv_guide_check_working">Werkt</string>
     <string name="livetv_guide_check_checking">Controleren…</string>
     <string name="livetv_guide_check_unchecked">Niet gecontroleerd</string>
-    <string name="livetv_pause_rewind">Live tv pauzeren en terugspoelen</string>
-    <string name="livetv_pause_rewind_description">Slaat live tv op deze telefoon op bij pauzeren. Alleen ingebouwde Android-speler; ondersteunde streams vereisen vrije ruimte.</string>
+    <string name="livetv_pause_rewind">Live-tv pauzeren en terugspoelen</string>
+    <string name="livetv_pause_rewind_description">Slaat live-tv op deze telefoon op bij pauzeren. Alleen ingebouwde Android-speler; ondersteunde streams vereisen vrije ruimte.</string>
     <string name="livetv_rewind_anytime">Terugspoelen vanaf het inschakelen</string>
     <string name="livetv_rewind_anytime_description">Houdt tijdens het kijken een doorlopende lokale kopie bij, zodat je kunt terugspoelen zonder eerst te pauzeren.</string>
     <string name="livetv_rewind_minutes">Te bewaren tijd</string>
@@ -2647,7 +2647,7 @@
     <string name="livetv_vod_play_direct_description">Uit: kies uit beschikbare bronnen wanneer je op Afspelen tikt.</string>
     <string name="livetv_vod_search_catalog">Geïnstalleerde add-ons en mediaservers</string>
     <string name="livetv_vod_search_disabled">Kies in de On Demand-opties waar gezocht wordt.</string>
-    <string name="livetv_vod_search_live">Live tv-zenders en gids</string>
+    <string name="livetv_vod_search_live">Live-tv-zenders en gids</string>
     <string name="livetv_vod_search_providers">Films en series van mijn provider</string>
     <string name="livetv_vod_search_sources">Kiezen waar gezocht wordt</string>
     <string name="livetv_vod_tidy">Opgeruimde weergave</string>
@@ -2760,4 +2760,10 @@
     <string name="livetv_xtream_lineup_url">M3U-afspeellijst-URL (optioneel)</string>
     <string name="livetv_xtream_lineup_description">Gebruik de zendernamen, groepen en volgorde uit de M3U terwijl het afspelen via deze Xtream-login loopt. Items zonder match worden overgeslagen. Laat leeg om de Xtream-zenderlijst te gebruiken. Voeg de XMLTV-link apart toe onder Gidsen.</string>
     <string name="livetv_xtream_lineup_invalid_url">Voer een geldige HTTP- of HTTPS-afspeellijst-URL in.</string>
+    <string name="livetv_sports_follow_league">%1$s volgen</string>
+    <string name="livetv_sports_following_league">Je volgt %1$s</string>
+    <string name="livetv_rec_min_left">Nog %1$d min</string>
+    <string name="livetv_rec_watched">Bekeken</string>
+    <string name="livetv_rec_mark_watched">Markeren als bekeken</string>
+    <string name="livetv_rec_mark_unwatched">Markeren als onbekeken</string>
 </resources>

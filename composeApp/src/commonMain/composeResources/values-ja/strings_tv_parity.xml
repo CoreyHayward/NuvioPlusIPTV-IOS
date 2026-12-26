@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Live TVにチャンネルを再表示</string>
+    <string name="mobile_sports_restore">ライブTVにチャンネルを再表示</string>
     <string name="mobile_sports_only">ライブチャンネルをSports Hubでのみ使用</string>
     <string name="mobile_sports_label">Sports Hubのみ</string>
     <string name="mobile_compact_rows">コンパクトガイド</string>

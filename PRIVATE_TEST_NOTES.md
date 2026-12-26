@@ -9,17 +9,29 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Big add-on lists are added much faster. To test: add or refresh a PenguPlay and an AIOStreams list, and open channels from it while it is still loading.
+- Backup channels follow the TV's new rule. To test: open Backups on channels you know have copies.
+- New sleep timer, move playlists up and down, delete your own groups, and Settings shows what is hidden from the Calendar.
+- Live TV pauses when headphones are unplugged. A channel's own audio and captions choice comes back when you switch to it.
+- Parental controls cover recordings, downloads, links and Manage, and lock again after 5 minutes away. To test: with a PIN set, open Manage and Recordings, then leave the app for 5 minutes and come back.
+- Reminders ring for every profile. To test: set one, switch profile and wait for it.
 
 ## Recordings
-
+- Several fixes to starting and keeping recordings. To test: record two shows in a row on one channel, tap Record during the first one's extra time, and delete a recording (it asks first).
 
 ## Faster and lighter
-
+- Guide updates use far less memory. To test: update a big guide, then check that it fills in and still opens straight away after a restart.
 
 ## Sports
+- World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic". To test: open the World Juniors under Hockey, check the crests, and check that a USA game and a Czechia game find their channels.
 - Fixed: Sports no longer says it couldn't reach the scores service when only one league has a problem (ESPN dropped rugby's Nations Championship). A league that fails is also asked less often. Please leave Sports open for a while and check that the red message stays away, and that it does appear after a few minutes offline.
+- Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 
 ## Other
+- Updated to Nuvio Mobile 1.1.0-beta.11. To test: next episode with auto-play on, seeking and resuming a movie, the Trakt lists, switching profiles with debrid or plugins set up, and that a Live TV channel or a replay still reconnects after the connection drops.
+- Episodes with embedded streams now also search your add-ons, on the streams page and in the player. Auto-play picks an add-on stream first. To test: a title with embedded streams, with auto-play off and on, and the next episode.
+- Downloaded NuTube videos play in the main player instead of the small one. To test: play one from Downloads, change the picture size, leave halfway and open it again (it should carry on), then play one with an external player turned on. Try a video saved in the app and one saved to a folder. They should not show up in Continue Watching.
 - Fixed: a stray \ showed in front of apostrophes and quote marks in some texts, in every language.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
 - Sports: leagues like FIBA, EuroLeague and Liga ACB no longer go missing from the league lists, or show without a name in Following, when the page opens quickly.
+- About 10,000 missing translations added. On Demand: View All no longer opens empty, and a series page says when its episodes didn't load.

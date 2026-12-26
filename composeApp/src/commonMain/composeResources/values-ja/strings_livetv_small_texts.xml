@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">このスマートフォンの設定のバックアップを保存できなかったため、何も復元されませんでした。もう一度サインインして再試行してください。</string>
+    <string name="livetv_rec_locked_show">一部の録画はロックされています。タップしてPINを入力してください。</string>
+    <string name="livetv_notices_off">通知がオフのため、このスマートフォンではお知らせできません。</string>
+    <string name="livetv_rec_delete_one_title">「%1$s」を削除しますか？</string>
+    <string name="livetv_rec_delete_one_warning">この操作は元に戻せません。</string>
+    <string name="livetv_backups_country_unknown">国不明</string>
+    <string name="livetv_player_sleep_timer">スリープタイマー</string>
+    <string name="livetv_player_sleep_off">オフ</string>
+    <string name="livetv_player_sleep_minutes">%1$d分</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_made_for_you">உங்களுக்காக உருவாக்கியவை</string>
+    <string name="mhome_tag_mix">மிக்ஸ்</string>
+    <string name="mhome_tag_repeat">மீண்டும்</string>
+    <string name="mhome_tag_for_you">உங்களுக்காக</string>
+    <string name="mhome_tag_new">புதியது</string>
+    <string name="mhome_on_repeat_sub">சமீபத்தில் நீங்கள் அதிகம் கேட்ட பாடல்கள்</string>
+    <string name="mhome_rediscover">மீண்டும் கண்டறியுங்கள்</string>
+    <string name="mhome_rediscover_sub">சில காலம் முன் விரும்பியவை</string>
+    <string name="mhome_new_releases">\"புதிய வெளியீடுகள்\</string>
+    <string name="mhome_edit_title">இசை முகப்பு</string>
+    <string name="mhome_edit_hint">வரிசையை மாற்ற இழுக்கவும். ஒரு வரிசையை மறைக்க அதை அணைக்கவும். ⚙ › முகப்பு வரிசைகள் மூலம் அல்லது வரிசையின் தலைப்பை அழுத்திப் பிடித்துத் திறக்கலாம்.</string>
+    <string name="mhome_reset">இயல்பு வரிசைக்கு மீட்டமை</string>
+    <string name="mhome_drag">நகர்த்த இழுக்கவும்</string>
+    <string name="mhome_home_rows">முகப்பு வரிசைகள்</string>
+    <string name="mhome_home_rows_sub">இசை முகப்பின் வரிசைகளைத் தேர்ந்தெடுத்து ஒழுங்குபடுத்தவும்</string>
+    <string name="mhome_row_jump_sub">மேலே பெரிய அட்டை</string>
+    <string name="mhome_row_quick_sub">நீங்கள் கேட்பதை வைத்துத் தேர்ந்த பாடல்கள்</string>
+    <string name="mhome_row_made_sub">தினசரி மிக்ஸ்கள், மீண்டும் மீண்டும், மீண்டும் கண்டறியுங்கள்</string>
+    <string name="mhome_row_recents_sub">சமீபத்தில் நீங்கள் கேட்ட பாடல்கள்</string>
+    <string name="mhome_row_playlists_sub">இங்கே நீங்கள் உருவாக்கிய பிளேலிஸ்ட்கள்</string>
+    <string name="mhome_row_because">நீங்கள் இவற்றைக் கேட்டதால்…</string>
+    <string name="mhome_row_because_sub">விருப்பக் கலைஞர் ஒவ்வொருவருக்கும் ஒரு வரிசை</string>
+    <string name="mhome_row_releases_sub">நீங்கள் கேட்கும் கலைஞர்களும் அவர்களைப் போன்றவர்களும்</string>
+    <string name="mhome_row_videos_sub">வீடியோ பிளேயரைத் திறக்கும்</string>
+    <string name="mhome_row_service">இசைச் சேவை வரிசைகள்</string>
+    <string name="mhome_row_service_sub">மனநிலைகள், தரவரிசைகள் மற்றும் மற்றவை</string>
+    <string name="nutube_cw_title">தொடர்ந்து பார்க்கவும்</string>
+    <string name="nutube_cw_left">%1$d நிமிடம் மீதம்</string>
+</resources>

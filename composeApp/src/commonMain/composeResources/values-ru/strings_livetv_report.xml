@@ -2,9 +2,9 @@
 <resources>
     <string name="livetv_section_help">Справка</string>
     <string name="livetv_report_title">Отчет о запуске</string>
-    <string name="livetv_report_description">Что Live TV делало с момента запуска приложения: загрузка, телегид, спорт, On Demand, записи и проблемы воспроизведения</string>
+    <string name="livetv_report_description">Что «Прямой эфир» делало с момента запуска приложения: загрузка, телегид, спорт, По запросу, записи и проблемы воспроизведения</string>
     <string name="livetv_report_subtitle">С момента запуска приложения. Отправьте его, когда что-то не работает, чтобы было понятно, что произошло.</string>
-    <string name="livetv_report_empty">"Пока ничего: сначала откройте прямой эфир."</string>
+    <string name="livetv_report_empty">Пока ничего: сначала откройте прямой эфир.</string>
     <string name="livetv_report_copy_short">Копировать краткий</string>
     <string name="livetv_report_copy_full">Копировать все</string>
     <string name="livetv_report_share">Поделиться</string>

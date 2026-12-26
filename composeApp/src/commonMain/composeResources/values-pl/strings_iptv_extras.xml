@@ -3,7 +3,7 @@
     <string name="iptv_rec_watch">Oglądaj</string>
     <string name="iptv_sports_channel_name">Nazwa kanału</string>
     <string name="iptv_sports_tab_results">Wyniki</string>
-    <string name="iptv_sports_live">"NA ŻYWO"</string>
+    <string name="iptv_sports_live">NA ŻYWO</string>
     <string name="iptv_sports_open">Otwarte</string>
     <string name="iptv_sports_guide_showing_now">Pokazuje to teraz</string>
     <string name="iptv_sports_guide_something_else_now">Coś innego leci teraz</string>
@@ -13,7 +13,7 @@
     <string name="iptv_sports_guide_listing_ended">Jego emisja się zakończyła</string>
     <string name="iptv_sports_guide_not_in_guide">Nie ma tego w programie kanału</string>
     <string name="iptv_sports_network_no_guide_info">Brak informacji o programie</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Wskazówka: %1$s (%2$s) ma powtórki większości meczów: dodaj go w Dodatkach."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Wskazówka: %1$s (%2$s) ma powtórki większości meczów: dodaj go w Dodatkach.</string>
     <string name="iptv_sports_opening_video">Otwieranie wideo…</string>
     <string name="iptv_sports_video_cant_play">Tego wideo nie można teraz odtworzyć. Spróbuj inne.</string>
     <string name="iptv_sports_looking_for_replays">Szukanie powtórek i skrótów…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_tab_leaderboard">Klasyfikacja</string>
     <string name="iptv_sports_play_full_replay">Odtwórz pełną powtórkę</string>
     <string name="iptv_sports_no_games_known">Nie znamy jeszcze żadnych meczów.</string>
-    <string name="iptv_sports_add_playlist_hint">Dodaj listę w ustawieniach Live TV, aby oglądać mecze.</string>
+    <string name="iptv_sports_add_playlist_hint">Dodaj listę w ustawieniach TV na żywo, aby oglądać mecze.</string>
     <string name="iptv_sports_pick_network_or_team">Wybierz sieć lub drużynę, a ich mecze od teraz też będą używać %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s nie będzie używany w tym meczu</string>
     <string name="iptv_sports_region_hint">Pokazuje najpierw kanały z tego regionu dla każdego meczu (przydatne przy komentarzu w Twoim języku).</string>

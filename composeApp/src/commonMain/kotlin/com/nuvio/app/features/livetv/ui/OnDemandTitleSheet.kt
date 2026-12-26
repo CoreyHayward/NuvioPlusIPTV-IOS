@@ -24,6 +24,7 @@ import androidx.compose.material.icons.filled.ImageSearch
 import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.filled.Refresh
 import androidx.compose.material.icons.filled.RadioButtonUnchecked
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
@@ -79,6 +80,8 @@ import nuvio.composeapp.generated.resources.livetv_fix_match_vod_scope
 import com.nuvio.app.features.livetv.data.TitleMatchFixes
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.action_play
+import nuvio.composeapp.generated.resources.action_retry
+import nuvio.composeapp.generated.resources.details_failed_to_load
 import nuvio.composeapp.generated.resources.playlist_download_movie
 import nuvio.composeapp.generated.resources.playlist_download_episode
 import nuvio.composeapp.generated.resources.livetv_ui_minutes_short
@@ -104,7 +107,13 @@ internal fun OnDemandTitleSheet(item: VodItem, actions: OnDemandActions, onDismi
     val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     val scope = rememberCoroutineScope()
     val match = rememberVodMatch(item)
-    val info by produceState<VodInfo?>(null, item.uid) { value = runCatching { OnDemandRepository.info(item) }.getOrNull() }
+    // Null while the provider is being asked; an answer without details is a failure.
+    var attempt by remember { mutableStateOf(0) }
+    val answer by produceState<InfoAnswer?>(null, item.uid, attempt) {
+        value = null
+        value = InfoAnswer(runCatching { OnDemandRepository.info(item) }.getOrNull())
+    }
+    val info = answer?.info
     val watchedState by WatchedRepository.uiState.collectAsStateWithLifecycle()
     val profileId = ProfileRepository.activeProfileId
     var versions by remember { mutableStateOf(false) }
@@ -201,7 +210,11 @@ internal fun OnDemandTitleSheet(item: VodItem, actions: OnDemandActions, onDismi
             if (item.kind == VodKind.SERIES) {
                 NuvioBottomSheetDivider()
                 when {
-                    info == null -> Box(modifier = Modifier.fillMaxWidth().padding(NuvioTokens.Space.s16), contentAlignment = Alignment.Center) { NuvioLoadingIndicator() }
+                    answer == null -> Box(modifier = Modifier.fillMaxWidth().padding(NuvioTokens.Space.s16), contentAlignment = Alignment.Center) { NuvioLoadingIndicator() }
+                    info == null -> {
+                        Text(stringResource(Res.string.details_failed_to_load), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16))
+                        NuvioBottomSheetActionRow(title = stringResource(Res.string.action_retry), icon = Icons.Filled.Refresh, onClick = { attempt++ })
+                    }
                     episodes.isEmpty() -> Text(stringResource(Res.string.livetv_vod_no_episodes), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(NuvioTokens.Space.s16))
                     else -> {
                         if (seasons.size > 1) {
@@ -212,7 +225,8 @@ internal fun OnDemandTitleSheet(item: VodItem, actions: OnDemandActions, onDismi
                                 seasons.forEach { s -> Chip(label = stringResource(Res.string.livetv_vod_season, s), selected = s == shownSeason, onClick = { season = s }) }
                             }
                         }
-                        val shown = episodes.filter { it.season == shownSeason }
+                        // A provider can list an episode twice: the list's keys have to be unique.
+                        val shown = episodes.filter { it.season == shownSeason }.distinctBy { it.id to it.episode }
                         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 380.dp)) {
                             items(shown.size, key = { shown[it].id + ":" + shown[it].season + ":" + shown[it].episode }) { i ->
                                 val e = shown[i]
@@ -231,6 +245,8 @@ internal fun OnDemandTitleSheet(item: VodItem, actions: OnDemandActions, onDismi
         VersionsDialog(item, onDismiss = { versions = false }, onPick = { v -> versions = false; play(v, null) })
     }
 }
+
+private class InfoAnswer(val info: VodInfo?)
 
 @Composable
 private fun EpisodeRow(e: VodEpisode, watched: Boolean, onPlay: () -> Unit, onDownload: (() -> Unit)?, onToggleWatched: () -> Unit) {

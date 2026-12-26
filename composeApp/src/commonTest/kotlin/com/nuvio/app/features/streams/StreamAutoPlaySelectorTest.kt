@@ -340,6 +340,41 @@ class StreamAutoPlaySelectorTest {
         assertEquals(stream, selected)
     }
 
+    @Test
+    fun `embedded links only play when no other source has a match`() {
+        val embedded = stream(addonName = "Embedded", url = "https://example.com/embedded.mp4").copy(addonId = EmbeddedStreams.GROUP_ID)
+        val addon = stream(addonName = "AddonA", url = "https://example.com/a.mkv")
+        val webPage = stream(addonName = "AddonA", externalUrl = "https://example.com/page")
+        fun select(vararg streams: StreamItem) = StreamAutoPlaySelector.selectAutoPlayStream(
+            streams = streams.toList(),
+            mode = StreamAutoPlayMode.FIRST_STREAM,
+            regexPattern = "",
+            source = StreamAutoPlaySource.ALL_SOURCES,
+            installedAddonNames = setOf("AddonA"),
+            selectedAddons = emptySet(),
+            selectedPlugins = emptySet(),
+        )
+
+        assertEquals(addon, select(embedded, addon))
+        assertEquals(embedded, select(embedded, webPage))
+        assertEquals(embedded, select(embedded))
+    }
+
+    @Test
+    fun `embedded links are listed beside the addons and wait for them before auto-play`() {
+        fun group(id: String, stream: StreamItem?, loading: Boolean = false) =
+            AddonStreamGroup(addonName = id, addonId = id, streams = listOfNotNull(stream), isLoading = loading)
+        val playable = group(EmbeddedStreams.GROUP_ID, stream(addonName = "Embedded", url = "https://example.com/e.mp4"))
+        val trailer = group(EmbeddedStreams.GROUP_ID, stream(addonName = "Embedded", externalUrl = "https://example.com/trailer"))
+        val addon = group("AddonA", null, loading = true)
+        fun order(vararg groups: AddonStreamGroup) = StreamAutoPlaySelector.orderAddonStreams(groups.toList(), listOf("AddonA"))
+
+        assertEquals(listOf(playable, addon), order(addon, playable))
+        assertEquals(listOf(addon, trailer), order(trailer, addon))
+        assertTrue(StreamsUiState(groups = listOf(playable, addon)).autoPlayStreams().isEmpty())
+        assertEquals(playable.streams, StreamsUiState(groups = listOf(playable, addon.copy(isLoading = false))).autoPlayStreams())
+    }
+
     private fun stream(
         addonName: String,
         url: String? = null,

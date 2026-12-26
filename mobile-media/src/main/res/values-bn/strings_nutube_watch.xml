@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">পূর্ণ পর্দা</string>
+    <string name="watch_captions">ক্যাপশন</string>
+    <string name="watch_chapters">চ্যাপ্টার</string>
+    <string name="watch_replay">আবার চালান</string>
+    <string name="watch_live">লাইভ</string>
+    <string name="watch_exit_full_screen">ফুল স্ক্রিন থেকে বেরোন</string>
+    <string name="watch_close_video">ভিডিও বন্ধ করুন</string>
+    <string name="watch_comments_hint">মন্তব্য পড়তে ট্যাপ করুন</string>
+    <string name="watch_tap_to_open">খুলতে ট্যাপ করুন</string>
+    <string name="watch_retry">%1$s · আবার চেষ্টা</string>
+    <string name="watch_chat_on">লাইভ চ্যাট চালু</string>
+    <string name="watch_chat_off">লাইভ চ্যাট বন্ধ</string>
+</resources>

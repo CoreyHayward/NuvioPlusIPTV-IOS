@@ -2858,8 +2858,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Αναμονή για τον οδηγό</string>
     <string name="livetv_calendar_phone_plans_write_failed">Δεν ήταν δυνατή η αποθήκευση της εργασίας· το σχέδιο διατηρήθηκε</string>
     <string name="livetv_playlist_rename_error">Δεν ήταν δυνατή η μετονομασία της λίστας. Δοκιμάστε ξανά.</string>
-    <string name="streams_notice_addons_retrying">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το On Demand. Νέα προσπάθεια…</string>
-    <string name="streams_notice_addons_failed">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το On Demand. Πατήστε Ανανέωση για νέα προσπάθεια.</string>
+    <string name="streams_notice_addons_retrying">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το Κατά παραγγελία. Νέα προσπάθεια…</string>
+    <string name="streams_notice_addons_failed">Τα πρόσθετα δεν απάντησαν, οπότε εμφανίζεται μόνο το Κατά παραγγελία. Πατήστε Ανανέωση για νέα προσπάθεια.</string>
     <string name="livetv_xtream_backup_hosts">Εφεδρικοί διακομιστές (προαιρετικό, χωρισμένοι με κόμμα)</string>
     <string name="livetv_xtream_backup_hosts_error">Εισαγάγετε έως πέντε διευθύνσεις διακομιστών HTTP ή HTTPS χωρίς στοιχεία σύνδεσης ή παραμέτρους ερωτήματος.</string>
     <string name="livetv_xtream_lineup_title">Λίστα καναλιών</string>
@@ -2868,4 +2868,10 @@
     <string name="livetv_xtream_lineup_url">URL λίστας M3U (προαιρετικό)</string>
     <string name="livetv_xtream_lineup_description">Χρήση ονομάτων καναλιών, ομάδων και σειράς από το M3U ενώ η αναπαραγωγή γίνεται μέσω αυτής της σύνδεσης Xtream. Οι εγγραφές χωρίς αντιστοίχιση παραλείπονται. Αφήστε κενό για τη λίστα του Xtream. Προσθέστε τον σύνδεσμο XMLTV ξεχωριστά στους Οδηγούς.</string>
     <string name="livetv_xtream_lineup_invalid_url">Εισαγάγετε έγκυρο URL λίστας HTTP ή HTTPS.</string>
+    <string name="livetv_sports_follow_league">Ακολούθησε %1$s</string>
+    <string name="livetv_sports_following_league">Ακολουθείς %1$s</string>
+    <string name="livetv_rec_min_left">%1$d λεπ. απομένουν</string>
+    <string name="livetv_rec_watched">Προβλήθηκε</string>
+    <string name="livetv_rec_mark_watched">Επισήμανση ως προβληθέν</string>
+    <string name="livetv_rec_mark_unwatched">Επισήμανση ως μη προβληθέν</string>
 </resources>

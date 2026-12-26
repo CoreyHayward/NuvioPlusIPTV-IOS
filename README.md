@@ -32,7 +32,7 @@
 - **📥 One Downloads page:** movies, shows, NuTube videos and songs in one place, with one settings page.
 - **⚡ Faster and more stable:** quicker channel changes, and big guides use much less memory.
 - **🏆 Sports:** team logos, new game cards, pinned scores and a score card in the player.
-- **Built on Nuvio Mobile 1.1.0-beta.10.**
+- **Built on Nuvio Mobile 1.1.0-beta.11.**
 
 NuTube and Music start switched off. Turn them on in **Settings → Menu & Features**. The full list is in the [release notes](https://github.com/homelessbrian/NuvioPlusIPTV-Mobile/releases).
 

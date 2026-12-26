@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV 与频道</string>
     <string name="sharing_cat_guide">节目指南与回看</string>
     <string name="sharing_cat_sports">体育</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">主页、菜单与日历</string>
     <string name="sharing_cat_playback">播放</string>
     <string name="sharing_cat_appearance">外观与无障碍</string>
@@ -80,9 +80,9 @@
     <string name="sharing_cat_advanced">更新、隐私与高级</string>
     <string name="sharing_cat_short_profiles">个人资料</string>
     <string name="sharing_cat_short_channels">频道</string>
-    <string name="sharing_cat_short_guide">"节目指南"</string>
+    <string name="sharing_cat_short_guide">节目指南</string>
     <string name="sharing_cat_short_sports">体育</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">主页和菜单</string>
     <string name="sharing_cat_short_playback">播放</string>
     <string name="sharing_cat_short_appearance">外观</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">标记正在播放的频道</string>
     <string name="sharing_f_live_overlay_mode">悬浮层模式</string>
     <string name="sharing_f_live_panel_background">面板背景</string>
-    <string name="sharing_f_live_panel_row">"快捷频道"</string>
+    <string name="sharing_f_live_panel_row">快捷频道</string>
     <string name="sharing_f_live_phone_channel_logos">自定义频道标志</string>
     <string name="sharing_f_live_phone_channel_names">已重命名的频道</string>
     <string name="sharing_f_live_phone_channel_numbers">自定义频道号</string>

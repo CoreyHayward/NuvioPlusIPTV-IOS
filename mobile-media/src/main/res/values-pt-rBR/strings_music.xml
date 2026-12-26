@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_downloads_channel_name">Downloads de música</string>
+    <string name="music_party_channel_name">Festa musical</string>
+</resources>

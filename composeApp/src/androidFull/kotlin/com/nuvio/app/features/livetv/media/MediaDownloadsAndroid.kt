@@ -16,7 +16,6 @@ import android.provider.DocumentsContract
 import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
@@ -24,15 +23,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.compose.ui.window.Dialog
-import androidx.compose.ui.window.DialogProperties
-import androidx.media3.common.MediaItem
-import androidx.media3.common.MediaMetadata
 import com.nuvio.app.R
 import com.nuvio.app.features.downloads.DownloadChoiceRow
 import com.nuvio.app.features.downloads.DownloadRules
@@ -42,6 +36,7 @@ import com.nuvio.app.features.downloads.MediaDownloadKind
 import com.nuvio.app.features.downloads.MediaDownloadSource
 import com.nuvio.app.features.downloads.MediaDownloadState
 import com.nuvio.app.features.downloads.MediaDownloads
+import com.nuvio.app.features.downloads.SavedVideoPlayback
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.ui.MediaPages
 import com.nuvio.app.features.settings.SettingsGroupDivider
@@ -53,6 +48,7 @@ import com.nuvio.mobilemedia.rememberMusicDownloadSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.ExperimentalCoroutinesApi
+import kotlinx.coroutines.Job
 import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
@@ -69,6 +65,7 @@ import kotlinx.coroutines.withContext
 @OptIn(ExperimentalCoroutinesApi::class)
 internal class AndroidMediaDownloads(private val app: Context) : MediaDownloadSource {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
+    private val positionWrites = Dispatchers.IO.limitedParallelism(1)
     private val reread = MutableStateFlow(0)
     private val profile get() = LiveTvPreferences.activeProfile.value
 
@@ -163,7 +160,30 @@ internal class AndroidMediaDownloads(private val app: Context) : MediaDownloadSo
     }
 
     override fun open(item: MediaDownload) {
-        if (item.kind == MediaDownloadKind.Song) openMusic() else if (item.key.startsWith("d:")) playing.value = item
+        if (item.kind == MediaDownloadKind.Song) openMusic() else if (item.key.startsWith("d:")) play(item)
+    }
+
+    private var opening: Job? = null
+
+    /** A downloaded video plays like the other downloads: Nuvio's player, or the external one when chosen. */
+    private fun play(item: MediaDownload) {
+        if (opening?.isActive == true) return
+        val id = item.key.drop(2)
+        val p = profile
+        opening = scope.launch(Dispatchers.Main) {
+            val (uri, position) = withContext(Dispatchers.IO) {
+                NuTubeDownloads.saved(app, p).firstOrNull { it.clip.id == id }?.uri to NuTubeDownloads.position(app, p, id)
+            }
+            if (uri == null) { refresh(); return@launch }
+            pauseOnlineMusic()
+            MusicPlayback.pause()
+            MediaDownloads.playVideo?.invoke(
+                SavedVideoPlayback.launch(p, id, item.title, item.detail, item.artwork, uri.toString(), position))
+        }
+    }
+
+    override fun notePosition(profileId: Int, id: String, positionMs: Long, durationMs: Long, ended: Boolean) {
+        scope.launch(positionWrites) { NuTubeDownloads.notePosition(app, profileId, id, positionMs, durationMs, ended) }
     }
 
     override fun pauseAll() {
@@ -183,44 +203,14 @@ internal class AndroidMediaDownloads(private val app: Context) : MediaDownloadSo
 
     override fun freeBytes(): Long? = runCatching { StatFs(app.filesDir.path).availableBytes }.getOrNull()
 
-    private val playing = MutableStateFlow<MediaDownload?>(null)
     private val menu = MutableStateFlow<MediaDownload?>(null)
 
     override fun openMenu(item: MediaDownload) { menu.value = item }
 
     @Composable
     override fun Host() {
-        val play by playing.collectAsState()
         val opened by menu.collectAsState()
-        play?.let { item -> SavedVideoPlayer(item) { playing.value = null } }
         opened?.let { item -> VideoMenu(item) { menu.value = null } }
-    }
-
-    /** A downloaded video, full screen in NuTube's own small player. */
-    @Composable
-    private fun SavedVideoPlayer(item: MediaDownload, close: () -> Unit) {
-        val context = LocalContext.current
-        val id = item.key.drop(2)
-        val p = profile
-        val player = remember(item.key) { newPlayer(context, video = true) }
-        DisposableEffect(player) { onDispose { player.release() } }
-        LaunchedEffect(item.key) {
-            val uri = withContext(Dispatchers.IO) { NuTubeDownloads.saved(app, p).firstOrNull { it.clip.id == id }?.uri }
-            if (uri == null) { close(); return@LaunchedEffect }
-            pauseOnlineMusic()
-            MusicPlayback.pause()
-            player.setMediaItem(MediaItem.Builder().setUri(uri)
-                .setMediaMetadata(MediaMetadata.Builder().setTitle(item.title).build()).build())
-            player.prepare()
-            player.play()
-        }
-        Dialog(onDismissRequest = close, properties = DialogProperties(usePlatformDefaultWidth = false)) {
-            Surface(Modifier.fillMaxSize(), color = Color.Black, contentColor = Color.White) {
-                Column(Modifier.safeDrawingPadding().padding(horizontal = 12.dp), verticalArrangement = Arrangement.Center) {
-                    PlaybackControls(player, video = true, fullscreen = true, resize = null, stop = close)
-                }
-            }
-        }
     }
 
     /** ⋯ on a downloaded video: Play, Move to…, Remove. */
@@ -252,7 +242,7 @@ internal class AndroidMediaDownloads(private val app: Context) : MediaDownloadSo
                 title = { Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis) },
                 text = {
                     Column {
-                        MenuLine(stringResource(R.string.nt_play)) { close(); playing.value = item }
+                        MenuLine(stringResource(R.string.nt_play)) { close(); play(item) }
                         MenuLine(stringResource(R.string.dl_move_to)) { moving = true }
                         MenuLine(stringResource(R.string.nt_remove)) { confirm = true }
                     }

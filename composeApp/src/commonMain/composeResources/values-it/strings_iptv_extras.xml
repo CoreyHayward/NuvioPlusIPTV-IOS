@@ -3,7 +3,7 @@
     <string name="iptv_rec_watch">Guarda</string>
     <string name="iptv_sports_channel_name">Nome canale</string>
     <string name="iptv_sports_tab_results">Risultati</string>
-    <string name="iptv_sports_live">"LIVE"</string>
+    <string name="iptv_sports_live">LIVE</string>
     <string name="iptv_sports_open">Aperto</string>
     <string name="iptv_sports_guide_showing_now">La trasmette ora</string>
     <string name="iptv_sports_guide_something_else_now">C'è altro in onda ora</string>
@@ -13,7 +13,7 @@
     <string name="iptv_sports_guide_listing_ended">La sua programmazione è terminata</string>
     <string name="iptv_sports_guide_not_in_guide">Non nella guida di questo canale</string>
     <string name="iptv_sports_network_no_guide_info">Nessuna info guida</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Suggerimento: %1$s (%2$s) ha i replay della maggior parte delle partite: aggiungilo in Componenti aggiuntivi."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Suggerimento: %1$s (%2$s) ha i replay della maggior parte delle partite: aggiungilo in Componenti aggiuntivi.</string>
     <string name="iptv_sports_opening_video">Apertura del video…</string>
     <string name="iptv_sports_video_cant_play">Questo video non può essere riprodotto ora. Provane un altro.</string>
     <string name="iptv_sports_looking_for_replays">Cerco replay e highlights…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_tab_leaderboard">Classifica</string>
     <string name="iptv_sports_play_full_replay">Riproduci il replay integrale</string>
     <string name="iptv_sports_no_games_known">Ancora nessuna partita conosciuta.</string>
-    <string name="iptv_sports_add_playlist_hint">Aggiungi una playlist nelle impostazioni Live TV per guardare le partite.</string>
+    <string name="iptv_sports_add_playlist_hint">Aggiungi una playlist nelle impostazioni TV in diretta per guardare le partite.</string>
     <string name="iptv_sports_pick_network_or_team">Scegli una rete o una squadra e d'ora in poi anche le loro partite useranno %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s non verrà usata per questa partita</string>
     <string name="iptv_sports_region_hint">Mostra prima i canali di quella regione per ogni partita (utile per la telecronaca nella tua lingua).</string>

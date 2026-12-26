@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Naptár</string>
     <string name="livetv_ui_cal_saved_show">%1$s (ez a műsor) - koppints az elfelejtéshez</string>
     <string name="livetv_ui_cal_saved_network">%1$s (ez a hálózat) - koppints az elfelejtéshez</string>
+    <string name="livetv_ui_cal_hidden_unhide">Koppintson az elrejtés megszüntetéséhez</string>
     <string name="livetv_ui_off">Ki</string>
     <string name="livetv_ui_channel_count">%1$d csatorna</string>
     <string name="livetv_ui_expired">Lejárt</string>
@@ -49,15 +50,15 @@
     <string name="livetv_ui_movies">Filmek</string>
     <string name="livetv_ui_series">Sorozat</string>
     <string name="livetv_ui_netfolder_failed">A hálózati mappa nem működött</string>
-    <string name="livetv_ui_sync_save_title">Elmented a Live TV beállításodat?</string>
+    <string name="livetv_ui_sync_save_title">Elmented a Élő TV beállításodat?</string>
     <string name="livetv_ui_sync_not_now">Most nem</string>
     <string name="livetv_ui_sync_save_mine">Beállításom mentése</string>
-    <string name="livetv_ui_sync_have_saved">Van egy mentett Live TV beállításod</string>
+    <string name="livetv_ui_sync_have_saved">Van egy mentett Élő TV beállításod</string>
     <string name="livetv_ui_sync_use_saved">Mentett beállítás használata</string>
     <string name="livetv_ui_sync_combine">Mindkettő egyesítése</string>
     <string name="livetv_ui_sync_title">Szinkronizálás beállítása</string>
     <string name="livetv_ui_sync_official_only">A szinkronizálás beállítása a hivatalos Nuvio-bejelentkezéssel működik.</string>
-    <string name="livetv_ui_sync_sign_in">Jelentkezz be a Nuvio-fiókoddal, hogy a Live TV-beállításaid minden eszközödön azonosak legyenek.</string>
+    <string name="livetv_ui_sync_sign_in">Jelentkezz be a Nuvio-fiókoddal, hogy a Élő TV-beállításaid minden eszközödön azonosak legyenek.</string>
     <string name="livetv_ui_sync_keeps">Ugyanúgy tartja a lejátszási listáidat és beállításaidat minden eszközön, amelyen bejelentkezel.</string>
     <string name="livetv_ui_sync_turn_on">Bekapcsolás</string>
     <string name="livetv_ui_sync_what">Mit szinkronizáljon</string>
@@ -77,7 +78,7 @@
     <string name="livetv_ui_sync_earlier_msg">Ez lecseréli az eszköz beállításait és a mentett példányt az utolsó változtatás előtt mentett példányra.</string>
     <string name="livetv_ui_cancel">Mégse</string>
     <string name="livetv_ui_continue">Folytatás</string>
-    <string name="livetv_ui_sync_save_msg">Mentsd el a lejátszási listáidat, műsoraidat, kedvenceidet és beállításaidat a többi eszközöd számára. Az IPTV-bejelentkezéseid titkosítva vannak. A mobileszközeid megoszthatják a saját elrendezésüket. A Live TV-beállításokban (Szinkronizálás beállítása) kiválaszthatod, mit szinkronizáljon, kikapcsolhatod, vagy törölheted a mentett példányt.</string>
+    <string name="livetv_ui_sync_save_msg">Mentsd el a lejátszási listáidat, műsoraidat, kedvenceidet és beállításaidat a többi eszközöd számára. Az IPTV-bejelentkezéseid titkosítva vannak. A mobileszközeid megoszthatják a saját elrendezésüket. A Élő TV-beállításokban (Szinkronizálás beállítása) kiválaszthatod, mit szinkronizáljon, kikapcsolhatod, vagy törölheted a mentett példányt.</string>
     <string name="livetv_ui_sync_choose_msg">Ennek az eszköznek eltérő beállításai vannak. Az Egyesítés megtartja mindkét oldal lejátszási listáit és műsorait. A Mentett beállítás használata lecseréli ennek az eszköznek a beállításait a mentett beállításra.</string>
     <string name="livetv_ui_sync_on">Be</string>
     <string name="livetv_ui_sync_last">utolsó szinkronizálás: %1$s</string>
@@ -88,7 +89,7 @@
     <string name="livetv_ui_syncpart_favorites">Kedvencek és csoportok</string>
     <string name="livetv_ui_syncpart_favorites_desc">Kedvenc csatornák, rejtett csatornák és csoportok sorrendje.</string>
     <string name="livetv_ui_syncpart_home_rows">Kezdőlap sorai</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">A Kezdőlaphoz adott Live TV-, Sport- és On Demand-sorok. A tévéiddel is megosztva.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">A Kezdőlaphoz adott Élő TV-, Sport- és Igény szerint-sorok. A tévéiddel is megosztva.</string>
     <string name="livetv_ui_syncpart_sports">Sport</string>
     <string name="livetv_ui_syncpart_sports_desc">Követett csapatok és ligák, valamint a ligalistád.</string>
     <string name="livetv_ui_syncpart_calendar">Naptár</string>
@@ -105,7 +106,7 @@
         <item quantity="one">%1$d csatorna</item>
         <item quantity="other">%1$d csatorna</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Többképes nézet</string>
     <string name="livetv_ui_pick_favorites">Válassz kedvenceket</string>
     <string name="livetv_ui_n_picked">%1$d kiválasztva</string>
     <string name="livetv_ui_select_all">Összes kijelölése</string>
@@ -141,13 +142,13 @@
     <string name="livetv_ui_playlist_all_hidden">Minden csoport elrejtve</string>
     <string name="livetv_ui_playlist_profile_hidden">Elrejtve ezen a profilon</string>
     <string name="livetv_ui_tap_to_manage">Koppints a kezeléshez</string>
-    <string name="livetv_ui_add_multiview">Hozzáadás a Multiview-hoz</string>
+    <string name="livetv_ui_add_multiview">Hozzáadás a Többképes nézet-hoz</string>
     <string name="livetv_ui_backups">Biztonsági mentések</string>
-    <string name="livetv_ui_also_showing">"Ezek is adják: %1$s"</string>
+    <string name="livetv_ui_also_showing">Ezek is adják: %1$s</string>
     <string name="livetv_ui_this_game">ezt a mérkőzést</string>
     <string name="livetv_ui_addon_stream">Kiegészítő stream · %1$s</string>
     <string name="livetv_ui_same_channel_other">Ugyanaz a csatorna, más streamek</string>
-    <string name="livetv_ui_mv_unavailable">A Multiview nem érhető el ezen az eszközön.</string>
+    <string name="livetv_ui_mv_unavailable">A Többképes nézet nem érhető el ezen az eszközön.</string>
     <string name="livetv_ui_mv_some_missing">Néhány hozzáadott csatorna nem érhető el ezen a profilon.</string>
     <string name="livetv_ui_mv_no_other_stream">Ehhez a mérkőzéshez jelenleg nincs más stream.</string>
     <string name="livetv_ui_mv_broadcast_gone">Ez a közvetítés már nem érhető el.</string>
@@ -210,7 +211,7 @@
     <string name="livetv_ui_mv_audio_selected">Hang kiválasztva</string>
     <string name="livetv_ui_mv_change_pane">%1$d. ablaktábla cseréje</string>
     <string name="livetv_ui_mv_clear_pane">%1$d. ablaktábla törlése</string>
-    <string name="livetv_ui_mv_close_controls">A Multiview vezérlőinek bezárása</string>
+    <string name="livetv_ui_mv_close_controls">A Többképes nézet vezérlőinek bezárása</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d ó</item>
         <item quantity="other">%1$d ó</item>

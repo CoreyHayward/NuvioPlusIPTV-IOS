@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">গান ডাউনলোড হচ্ছে (%1$dটি বাকি)</string>
+    <string name="music_dl_waiting_wifi">Wi-Fi-এর অপেক্ষা (%1$dটি গান)</string>
+    <string name="music_dl_collection_loading">গানগুলো খোঁজা হচ্ছে…</string>
+    <string name="music_dl_collection_failed">গানগুলো লোড করা গেল না। আবার চেষ্টা করুন।</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$dটি গান কিউতে যোগ হয়েছে</item>
+        <item quantity="other">%1$dটি গান কিউতে যোগ হয়েছে</item>
+    </plurals>
+</resources>

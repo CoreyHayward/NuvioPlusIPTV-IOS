@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV a kanály</string>
     <string name="sharing_cat_guide">Průvodce a zpětné sledování</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Domů, nabídka a Kalendář</string>
     <string name="sharing_cat_playback">Přehrávání</string>
     <string name="sharing_cat_appearance">Vzhled a přístupnost</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Aktualizace, soukromí a pokročilé</string>
     <string name="sharing_cat_short_profiles">Profily</string>
     <string name="sharing_cat_short_channels">Kanály</string>
-    <string name="sharing_cat_short_guide">"Průvodce"</string>
+    <string name="sharing_cat_short_guide">Průvodce</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Domů a nabídka</string>
     <string name="sharing_cat_short_playback">Přehrávání</string>
     <string name="sharing_cat_short_appearance">Vzhled</string>
-    <string name="sharing_cat_short_recordings">"Nahrávky"</string>
+    <string name="sharing_cat_short_recordings">Nahrávky</string>
     <string name="sharing_cat_short_services">Služby</string>
     <string name="sharing_cat_short_network">VPN a síť</string>
     <string name="sharing_cat_short_remote">Tlačítka ovladače</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Označit přehrávaný kanál</string>
     <string name="sharing_f_live_overlay_mode">Režim překryvné vrstvy</string>
     <string name="sharing_f_live_panel_background">Pozadí panelu</string>
-    <string name="sharing_f_live_panel_row">"Rychlé kanály"</string>
+    <string name="sharing_f_live_panel_row">Rychlé kanály</string>
     <string name="sharing_f_live_phone_channel_logos">Vlastní loga kanálů</string>
     <string name="sharing_f_live_phone_channel_names">Přejmenované kanály</string>
     <string name="sharing_f_live_phone_channel_numbers">Vlastní čísla kanálů</string>

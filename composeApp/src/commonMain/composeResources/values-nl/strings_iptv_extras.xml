@@ -3,7 +3,7 @@
     <string name="iptv_rec_watch">Kijken</string>
     <string name="iptv_sports_channel_name">Zendernaam</string>
     <string name="iptv_sports_tab_results">Resultaten</string>
-    <string name="iptv_sports_live">"LIVE"</string>
+    <string name="iptv_sports_live">LIVE</string>
     <string name="iptv_sports_open">Open</string>
     <string name="iptv_sports_guide_showing_now">Nu te zien</string>
     <string name="iptv_sports_guide_something_else_now">Iets anders nu te zien</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_tab_leaderboard">Klassement</string>
     <string name="iptv_sports_play_full_replay">Volledige herhaling afspelen</string>
     <string name="iptv_sports_no_games_known">Nog geen wedstrijden bekend.</string>
-    <string name="iptv_sports_add_playlist_hint">Voeg een afspeellijst toe in de Live TV-instellingen om wedstrijden te kijken.</string>
+    <string name="iptv_sports_add_playlist_hint">Voeg een afspeellijst toe in de Live-tv-instellingen om wedstrijden te kijken.</string>
     <string name="iptv_sports_pick_network_or_team">Kies een zender of een team, en hun wedstrijden gebruiken vanaf nu ook %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s wordt niet gebruikt voor deze wedstrijd</string>
     <string name="iptv_sports_region_hint">Toont de kanalen uit die regio eerst voor elke wedstrijd (handig voor commentaar in je eigen taal).</string>

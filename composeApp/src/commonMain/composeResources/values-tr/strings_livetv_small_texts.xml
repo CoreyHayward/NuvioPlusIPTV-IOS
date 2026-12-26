@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Bu telefonun ayarlarının yedeği kaydedilemedi, bu yüzden hiçbir şey geri yüklenmedi. Yeniden denemek için tekrar oturum açın.</string>
+    <string name="livetv_rec_locked_show">Bazı kayıtlar kilitli. PIN'i girmek için dokunun.</string>
+    <string name="livetv_notices_off">Bildirimler kapalı, bu yüzden bu telefon size haber veremez.</string>
+    <string name="livetv_rec_delete_one_title">“%1$s” silinsin mi?</string>
+    <string name="livetv_rec_delete_one_warning">Bu işlem geri alınamaz.</string>
+    <string name="livetv_backups_country_unknown">Bilinmeyen ülke</string>
+    <string name="livetv_player_sleep_timer">Uyku zamanlayıcısı</string>
+    <string name="livetv_player_sleep_off">Kapalı</string>
+    <string name="livetv_player_sleep_minutes">%1$d dakika</string>
+</resources>

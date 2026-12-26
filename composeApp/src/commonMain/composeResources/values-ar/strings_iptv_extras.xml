@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">انتهى عرضها في الدليل</string>
     <string name="iptv_sports_guide_not_in_guide">ليست في دليل هذه القناة</string>
     <string name="iptv_sports_network_no_guide_info">لا توجد معلومات في الدليل</string>
-    <string name="iptv_sports_nuvio_sports_tip">" تلميح: %1$s (%2$s) لديه إعادة لمعظم المباريات: أضِفه من الإضافات."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> تلميح: %1$s (%2$s) لديه إعادة لمعظم المباريات: أضِفه من الإضافات.</string>
     <string name="iptv_sports_opening_video">جارٍ فتح الفيديو…</string>
     <string name="iptv_sports_video_cant_play">تعذّر تشغيل هذا الفيديو الآن. جرّب فيديو آخر.</string>
     <string name="iptv_sports_looking_for_replays">جارٍ البحث عن الإعادات وأبرز اللقطات…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">بطاقة النزالات</string>
     <string name="iptv_sports_tab_leaderboard">لوحة المتصدرين</string>
     <string name="iptv_sports_tab_results">النتائج</string>
-    <string name="iptv_sports_live">"مباشر"</string>
+    <string name="iptv_sports_live">مباشر</string>
     <string name="iptv_sports_open">مفتوح</string>
     <string name="iptv_sports_play_full_replay">تشغيل الإعادة كاملة</string>
     <string name="iptv_sports_no_games_known">لا توجد مباريات معروفة بعد.</string>
-    <string name="iptv_sports_add_playlist_hint">أضف قائمة تشغيل في إعدادات Live TV لمشاهدة المباريات.</string>
+    <string name="iptv_sports_add_playlist_hint">أضف قائمة تشغيل في إعدادات البث المباشر لمشاهدة المباريات.</string>
     <string name="iptv_sports_pick_network_or_team">اختر شبكة أو فريقًا، وستستخدم مبارياتهم %1$s أيضًا من الآن فصاعدًا.</string>
     <string name="iptv_sports_channel_not_used">لن يُستخدم %1$s لهذه المباراة</string>
     <string name="iptv_sports_region_hint">يعرض قنوات تلك المنطقة أولًا لكل مباراة (مفيد للتعليق بلغتك).</string>

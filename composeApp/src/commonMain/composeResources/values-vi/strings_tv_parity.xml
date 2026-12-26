@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Hiện lại kênh trong Live TV</string>
+    <string name="mobile_sports_restore">Hiện lại kênh trong TV trực tiếp</string>
     <string name="mobile_sports_only">Chỉ dùng kênh trực tiếp trong Sports Hub</string>
     <string name="mobile_sports_label">Chỉ Sports Hub</string>
     <string name="mobile_compact_rows">Lịch phát sóng thu gọn</string>

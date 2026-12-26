@@ -11,6 +11,10 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## New
 
+## From Nuvio Mobile 1.1.0-beta.11
+
+## Good to know
+
 ## Fixed
 
 ## Thanks

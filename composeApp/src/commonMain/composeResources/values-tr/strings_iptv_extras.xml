@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Listesi sona erdi</string>
     <string name="iptv_sports_guide_not_in_guide">Bu kanalın rehberinde değil</string>
     <string name="iptv_sports_network_no_guide_info">Rehber bilgisi yok</string>
-    <string name="iptv_sports_nuvio_sports_tip">" İpucu: %1$s (%2$s) çoğu maçın tekrarını sunuyor: Eklentiler bölümünden ekle."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> İpucu: %1$s (%2$s) çoğu maçın tekrarını sunuyor: Eklentiler bölümünden ekle.</string>
     <string name="iptv_sports_opening_video">Video açılıyor…</string>
     <string name="iptv_sports_video_cant_play">Bu video şu an oynatılamıyor. Başka bir tane dene.</string>
     <string name="iptv_sports_looking_for_replays">Tekrarlar ve öne çıkanlar aranıyor…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Dövüş kartı</string>
     <string name="iptv_sports_tab_leaderboard">Sıralama</string>
     <string name="iptv_sports_tab_results">Sonuçlar</string>
-    <string name="iptv_sports_live">"CANLI"</string>
+    <string name="iptv_sports_live">CANLI</string>
     <string name="iptv_sports_open">Açık</string>
     <string name="iptv_sports_play_full_replay">Tam tekrarı oynat</string>
     <string name="iptv_sports_no_games_known">Henüz bilinen maç yok.</string>
-    <string name="iptv_sports_add_playlist_hint">Maçları izlemek için Live TV ayarlarından bir oynatma listesi ekle.</string>
+    <string name="iptv_sports_add_playlist_hint">Maçları izlemek için Canlı TV ayarlarından bir oynatma listesi ekle.</string>
     <string name="iptv_sports_pick_network_or_team">Bir kanal veya takım seç; bundan sonra onların maçları da %1$s kullanır.</string>
     <string name="iptv_sports_channel_not_used">%1$s bu maç için kullanılmayacak</string>
     <string name="iptv_sports_region_hint">Her maçta o bölgenin kanallarını önce gösterir (kendi dilinde anlatım için kullanışlıdır).</string>

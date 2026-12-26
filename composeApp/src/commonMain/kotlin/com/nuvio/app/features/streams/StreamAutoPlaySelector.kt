@@ -12,6 +12,10 @@ object StreamAutoPlaySelector {
         preferredGroupIds: Set<String> = emptySet(),
     ): List<AddonStreamGroup> {
         if (groups.isEmpty()) return groups
+        val embedded = groups.firstOrNull { it.addonId == EmbeddedStreams.GROUP_ID }
+        if (embedded != null) {
+            return EmbeddedStreams.place(orderAddonStreams(groups.filter { it !== embedded }, installedOrder, preferredGroupIds), embedded)
+        }
         // Live TV fork: the On Demand tab goes where it is set in Live TV settings (first, after
         // the first addon, or last), not wherever sorting by installed addons would put it.
         val onDemand = groups.firstOrNull { com.nuvio.app.features.livetv.ondemand.OnDemandStreams.isOnDemandGroup(it.addonId) }
@@ -90,6 +94,27 @@ object StreamAutoPlaySelector {
         activeResolverProviderId: String? = null,
     ): StreamAutoPlayEvaluation {
         if (streams.isEmpty()) return StreamAutoPlayEvaluation()
+
+        // Embedded links only play by themselves when no other source had a match.
+        val (embedded, others) = streams.partition { it.addonId == EmbeddedStreams.GROUP_ID }
+        if (embedded.isNotEmpty() && others.isNotEmpty()) {
+            fun evaluate(from: List<StreamItem>) = evaluateAutoPlayStream(
+                streams = from,
+                mode = mode,
+                regexPattern = regexPattern,
+                source = source,
+                installedAddonNames = installedAddonNames,
+                selectedAddons = selectedAddons,
+                selectedPlugins = selectedPlugins,
+                preferredBingeGroup = preferredBingeGroup,
+                preferBingeGroupInSelection = preferBingeGroupInSelection,
+                bingeGroupOnly = bingeGroupOnly,
+                debridEnabled = debridEnabled,
+                activeResolverProviderId = activeResolverProviderId,
+            )
+            val best = evaluate(others)
+            return if (best.stream != null || best.hasPendingDebridCandidate) best else evaluate(embedded)
+        }
 
         val sourceScopedStreams = when (source) {
             StreamAutoPlaySource.ALL_SOURCES -> streams

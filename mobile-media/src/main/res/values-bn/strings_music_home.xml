@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">নতুন</string>
+    <string name="mhome_new_releases">নতুন রিলিজ</string>
+    <string name="mhome_home_rows">হোম সারি</string>
+    <string name="nutube_cw_title">দেখা চালিয়ে যান</string>
+    <string name="nutube_cw_left">%1$d মিনিট বাকি</string>
+    <string name="mhome_made_for_you">আপনার জন্য তৈরি</string>
+    <string name="mhome_tag_mix">মিক্স</string>
+    <string name="mhome_tag_repeat">রিপিট</string>
+    <string name="mhome_tag_for_you">আপনার জন্য</string>
+    <string name="mhome_on_repeat_sub">সম্প্রতি আপনার সেরা গান</string>
+    <string name="mhome_rediscover">আবার আবিষ্কার করুন</string>
+    <string name="mhome_rediscover_sub">কিছুদিন আগে পছন্দ করা</string>
+    <string name="mhome_edit_title">মিউজিক হোম</string>
+    <string name="mhome_edit_hint">ক্রম বদলাতে টানুন। সারি লুকাতে বন্ধ করুন। ⚙ › হোমের সারি থেকে, বা সারির শিরোনাম চেপে ধরে খোলা যায়।</string>
+    <string name="mhome_reset">ডিফল্ট ক্রমে ফেরান</string>
+    <string name="mhome_drag">সরাতে টানুন</string>
+    <string name="mhome_home_rows_sub">মিউজিক হোমের সারি বেছে নিন ও সাজান</string>
+    <string name="mhome_row_jump_sub">উপরে বড় কার্ড</string>
+    <string name="mhome_row_quick_sub">আপনার শোনা থেকে বাছা গান</string>
+    <string name="mhome_row_made_sub">দৈনিক মিক্স, বারবার শোনা, আবার আবিষ্কার</string>
+    <string name="mhome_row_recents_sub">সম্প্রতি শোনা গান</string>
+    <string name="mhome_row_playlists_sub">এখানে আপনার বানানো প্লেলিস্ট</string>
+    <string name="mhome_row_because">আপনি শুনেছেন বলে…</string>
+    <string name="mhome_row_because_sub">প্রতি প্রিয় শিল্পীর জন্য একটি সারি</string>
+    <string name="mhome_row_releases_sub">আপনার শোনা ও তাঁদের মতো শিল্পীদের থেকে</string>
+    <string name="mhome_row_videos_sub">ভিডিও প্লেয়ার খোলে</string>
+    <string name="mhome_row_service">মিউজিক পরিষেবার সারি</string>
+    <string name="mhome_row_service_sub">মুড, চার্ট ও ফিডের বাকি অংশ</string>
+</resources>

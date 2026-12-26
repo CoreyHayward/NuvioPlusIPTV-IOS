@@ -14,6 +14,9 @@ import com.nuvio.app.features.livetv.record.RecordingContentError
 import com.nuvio.app.features.livetv.record.RecordingPlatform
 import com.nuvio.app.features.livetv.record.RecordingStatus
 import com.nuvio.app.features.player.playbackMediaItemFromUrl
+import io.mockk.every
+import io.mockk.mockkObject
+import io.mockk.unmockkObject
 import java.io.File
 import java.util.concurrent.CopyOnWriteArrayList
 import java.util.concurrent.TimeUnit
@@ -178,6 +181,25 @@ class RecordingCaptureFormatTest {
     private fun playlist(segment: String, type: String = "application/vnd.apple.mpegurl", bom: Boolean = false): MockResponse =
         MockResponse().setHeader("Content-Type", type).setBody((if (bom) "\uFEFF  " else "") +
             "#EXTM3U\n#EXT-X-TARGETDURATION:4\n#EXT-X-MEDIA-SEQUENCE:1\n#EXTINF:4.0,\n$segment\n#EXT-X-ENDLIST\n")
+
+    @Test fun anIdleCheckWhileTheServiceIsBeingStartedDoesNotStopIt() = runBlocking {
+        var stops = 0
+        var stoppedDuringStart = -1
+        mockkObject(RecordingPlatform)
+        try {
+            every { RecordingPlatform.keepAlive(any()) } answers {
+                if (firstArg()) {
+                    val before = stops
+                    LiveTvRecorder.stopServiceIfIdle()
+                    stoppedDuringStart = stops - before
+                } else stops++
+            }
+            capture("/plain")
+        } finally {
+            unmockkObject(RecordingPlatform)
+        }
+        assertEquals(0, stoppedDuringStart)
+    }
 
     private suspend fun capture(path: String): LiveTvRecording {
         val now = LiveTvClock.nowMs()

@@ -2138,8 +2138,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Se așteaptă ghidul</string>
     <string name="livetv_calendar_phone_plans_write_failed">Sarcina nu a putut fi salvată; plan păstrat</string>
     <string name="livetv_playlist_rename_error">Playlistul nu a putut fi redenumit. Încearcă din nou.</string>
-    <string name="streams_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar On Demand. Se reîncearcă…</string>
-    <string name="streams_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar On Demand. Apasă Reîmprospătează pentru a încerca din nou.</string>
+    <string name="streams_notice_addons_retrying">Suplimentele nu au răspuns, așa că apare doar La cerere. Se reîncearcă…</string>
+    <string name="streams_notice_addons_failed">Suplimentele nu au răspuns, așa că apare doar La cerere. Apasă Reîmprospătează pentru a încerca din nou.</string>
     <string name="livetv_xtream_backup_hosts">Servere de rezervă (opțional, separate prin virgulă)</string>
     <string name="livetv_xtream_backup_hosts_error">Introdu până la cinci adrese de server HTTP sau HTTPS fără date de autentificare sau parametri de interogare.</string>
     <string name="livetv_xtream_lineup_title">Listă de canale</string>
@@ -2148,4 +2148,10 @@
     <string name="livetv_xtream_lineup_url">URL playlist M3U (opțional)</string>
     <string name="livetv_xtream_lineup_description">Folosește numele, grupurile și ordinea canalelor din M3U în timp ce redarea trece prin această autentificare Xtream. Intrările fără corespondență sunt omise. Lasă gol pentru lista Xtream. Adaugă linkul XMLTV separat la Ghiduri.</string>
     <string name="livetv_xtream_lineup_invalid_url">Introdu un URL valid de playlist HTTP sau HTTPS.</string>
+    <string name="livetv_sports_follow_league">Urmărește %1$s</string>
+    <string name="livetv_sports_following_league">Urmărești %1$s</string>
+    <string name="livetv_rec_min_left">%1$d min rămase</string>
+    <string name="livetv_rec_watched">Vizionat</string>
+    <string name="livetv_rec_mark_watched">Marchează ca vizionat</string>
+    <string name="livetv_rec_mark_unwatched">Marchează ca nevizionat</string>
 </resources>

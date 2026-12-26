@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Lưu</string>
+    <string name="music_lib_saved_on">Đã lưu</string>
+    <string name="music_lib_follow">Theo dõi</string>
+    <string name="music_lib_following">Đang theo dõi</string>
+    <string name="music_lib_playlists">Danh sách phát</string>
+    <string name="music_lib_songs">Bài hát</string>
+    <string name="music_lib_albums">Album</string>
+    <string name="music_lib_artists">Nghệ sĩ</string>
+    <string name="music_lib_saved">Đã lưu</string>
+    <string name="music_lib_all">Tất cả</string>
+    <string name="music_lib_sort_by">Sắp xếp theo</string>
+    <string name="music_lib_sort_recent">Hoạt động gần đây</string>
+    <string name="music_lib_sort_added">Mới thêm</string>
+    <string name="music_lib_sort_played">Đã phát nhiều nhất</string>
+    <string name="music_lib_newest">Mới nhất trước</string>
+    <string name="music_lib_by_artist">Nghệ sĩ</string>
+    <string name="music_lib_grid">Hiện dạng lưới</string>
+    <string name="music_lib_list">Hiện dạng danh sách</string>
+    <string name="music_lib_history">Lịch sử</string>
+    <string name="music_lib_history_sub">Mọi thứ bạn đã phát gần đây</string>
+    <string name="music_lib_kind_album">Album</string>
+    <string name="music_lib_kind_playlist">Danh sách phát</string>
+    <string name="music_lib_kind_artist">Nghệ sĩ</string>
+    <string name="music_lib_you">Bạn</string>
+    <string name="music_lib_nothing">Chưa có nội dung</string>
+    <string name="music_lib_download_all">Tải xuống tất cả</string>
+    <string name="music_lib_more">Thêm</string>
+    <string name="music_lib_clear">Xóa bộ lọc</string>
+    <string name="music_lib_phone">Điện thoại này</string>
+    <string name="music_lib_src_both">YouTube + điện thoại này</string>
+    <string name="music_lib_followed">Đang theo dõi</string>
+    <string name="music_lib_from_songs">Từ bài hát của bạn</string>
+    <string name="music_lib_liked">Bài hát đã thích</string>
+    <string name="music_lib_downloaded_sub">%1$s · nghe không cần internet</string>
+    <string name="music_lib_empty">Bài hát đã thích, album đã lưu và nghệ sĩ bạn theo dõi sẽ hiện ở đây.</string>
+    <string name="music_lib_loading">Đang tải thư viện YouTube Music của bạn…</string>
+    <string name="music_lib_sign_in_hint">Đăng nhập YouTube Music để xem lượt thích và danh sách phát tại đây.</string>
+    <string name="music_lib_length_h">%1$d giờ %2$d phút</string>
+    <string name="music_lib_length_m">%1$d phút</string>
+    <string name="music_lib_split">%1$d từ YouTube Music · %2$d trên điện thoại này</string>
+    <string name="music_lib_search_in">Tìm trong %1$s</string>
+    <string name="music_lib_song_options">Tùy chọn bài hát</string>
+</resources>

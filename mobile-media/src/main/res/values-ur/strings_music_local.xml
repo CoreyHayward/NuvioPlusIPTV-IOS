@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_all">سب ڈاؤن لوڈ کریں</string>
+    <string name="music_dl_rest">باقی ڈاؤن لوڈ کریں</string>
+    <string name="music_dl_downloaded">ڈاؤن لوڈ شدہ</string>
+    <string name="music_dl_downloading_pct">ڈاؤن لوڈ ہو رہا ہے %1$d%%</string>
+    <string name="music_dl_waiting">انتظار میں</string>
+    <string name="music_dl_paused">رکا ہوا</string>
+    <string name="music_dl_pause">روکیں</string>
+    <string name="music_dl_resume">جاری رکھیں</string>
+    <string name="music_dl_cancel">منسوخ کریں</string>
+    <string name="music_dl_try_again">دوبارہ کوشش کریں</string>
+    <string name="music_dl_remove">ہٹائیں</string>
+    <string name="music_dl_remove_download">ڈاؤن لوڈ ہٹائیں</string>
+    <string name="music_dl_cancel_download">ڈاؤن لوڈ منسوخ کریں</string>
+    <string name="music_dl_download">ڈاؤن لوڈ کریں</string>
+    <string name="music_dl_play">چلائیں</string>
+    <string name="music_dl_play_all">سب چلائیں</string>
+    <string name="music_dl_shuffle">شفل</string>
+    <string name="music_dl_remove_q">%1$s ہٹائیں؟</string>
+    <string name="music_dl_remove_album">%2$s کے %1$d ڈاؤن لوڈ شدہ گانے ہٹاتا ہے۔</string>
+    <string name="music_dl_save_songs_to">گانے یہاں محفوظ کریں</string>
+    <string name="music_dl_share_stop">شیئرنگ روکیں</string>
+    <string name="music_dl_collection_error">ٹریکس قطار میں شامل نہیں ہو سکے۔ دوبارہ کوشش کریں۔</string>
+    <string name="music_dl_failed">مکمل نہیں ہوا</string>
+    <string name="music_dl_add_queue">قطار میں شامل کریں</string>
+    <string name="music_dl_options">ڈاؤن لوڈ کے اختیارات</string>
+    <string name="music_dl_move_to">یہاں منتقل کریں…</string>
+    <string name="music_dl_moving">فائلیں منتقل ہو رہی ہیں…</string>
+    <string name="music_dl_remove_shared">%2$s اور %1$d ڈاؤن لوڈز ہٹائیں؟ دوسرے مجموعوں کے گانے رہیں گے۔</string>
+    <string name="music_dl_save_hint">ڈاؤن لوڈ کیے گانے کہاں جائیں۔ پہلے سے ڈاؤن لوڈ شدہ اپنی جگہ رہیں گے۔</string>
+    <string name="music_dl_folder_music">فون کا میوزک فولڈر</string>
+    <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · دوسری میوزک ایپس بھی دیکھ سکتی ہیں</string>
+    <string name="music_dl_folder_downloads">آپ کے دیگر ڈاؤن لوڈز کے ساتھ</string>
+    <string name="music_dl_folder_downloads_sub">وہ فولڈر جہاں فلمیں اور شوز ڈاؤن لوڈ ہوتے ہیں</string>
+    <string name="music_dl_folder_downloads_none">پہلے سیٹنگز › ڈاؤن لوڈز میں فلموں اور شوز کا فولڈر چنیں</string>
+    <string name="music_dl_folder_pick">فولڈر چنیں…</string>
+    <string name="music_dl_folder_pick_sub">فون یا SD کارڈ کا کوئی بھی فولڈر</string>
+    <string name="music_dl_pause_all">تمام ڈاؤن لوڈز روکیں</string>
+    <string name="music_dl_resume_all">ڈاؤن لوڈز جاری کریں</string>
+    <string name="music_dl_share">نیٹ ورک پر شیئر کریں</string>
+    <string name="music_dl_share_sub">آپ کے Wi-Fi پر دوسری ڈیوائسز انہیں چلا سکتی ہیں</string>
+    <string name="music_dl_sharing">%1$s پر شیئر ہو رہا ہے</string>
+    <string name="music_dl_drive">Google Drive پر اپ لوڈ کریں</string>
+    <string name="music_dl_drive_sub">آپ کے گانے Drive پر کاپی کرتا ہے</string>
+    <string name="music_dl_remove_all">تمام ڈاؤن لوڈز ہٹائیں</string>
+    <string name="music_dl_remove_all_q">تمام ڈاؤن لوڈز ہٹائیں؟</string>
+    <string name="music_dl_remove_all_body">اس فون سے ہر ڈاؤن لوڈ شدہ گانا حذف کرتا ہے۔</string>
+    <string name="music_local_on_phone">اس فون پر</string>
+    <string name="music_local_phone_music">فون کا میوزک</string>
+    <string name="music_local_phone_sub">اس فون کے دوسرے گانے</string>
+    <string name="music_local_navidrome_sub">آپ کا میوزک سرور</string>
+    <string name="music_local_webdav_sub">نیٹ ورک فولڈر</string>
+    <string name="music_local_queues">محفوظ قطاریں</string>
+    <string name="music_local_queues_sub">آپ کی محفوظ کی ہوئی قطاریں</string>
+    <string name="music_local_empty">ڈاؤن لوڈ کیے گانے یہاں نظر آتے ہیں۔ کسی گانے کو دبا کر رکھیں اور ڈاؤن لوڈ چنیں۔</string>
+    <string name="music_local_permission">اس فون کے میوزک تک رسائی دیں</string>
+    <string name="music_local_phone_empty">اس فون پر کوئی اور گانا نہیں ملا۔</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%1$d گانا</item>
+        <item quantity="other">%1$d گانے</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">%1$d ڈاؤن لوڈ شدہ فائل منتقل کریں</item>
+        <item quantity="other">%1$d ڈاؤن لوڈ شدہ فائلیں منتقل کریں</item>
+    </plurals>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">NOVO</string>
+    <string name="mhome_new_releases">Nova izdanja</string>
+    <string name="mhome_home_rows">Retci na početnoj</string>
+    <string name="nutube_cw_title">Nastavi gledati</string>
+    <string name="nutube_cw_left">%1$d min preostalo</string>
+    <string name="mhome_made_for_you">Napravljeno za vas</string>
+    <string name="mhome_tag_mix">MIKS</string>
+    <string name="mhome_tag_repeat">PONAVLJANJE</string>
+    <string name="mhome_tag_for_you">ZA VAS</string>
+    <string name="mhome_on_repeat_sub">Vaše najslušanije pjesme u zadnje vrijeme</string>
+    <string name="mhome_rediscover">Ponovno otkrijte</string>
+    <string name="mhome_rediscover_sub">Davno označeno sa sviđa mi se</string>
+    <string name="mhome_edit_title">Glazbena početna</string>
+    <string name="mhome_edit_hint">Povucite za promjenu redoslijeda. Isključite redak da biste ga sakrili. Otvara se iz ⚙ › Retci na početnoj ili držanjem naslova retka.</string>
+    <string name="mhome_reset">Vrati zadani redoslijed</string>
+    <string name="mhome_drag">Povucite za premještanje</string>
+    <string name="mhome_home_rows_sub">Odaberite i poredajte retke na glazbenoj početnoj</string>
+    <string name="mhome_row_jump_sub">Velika kartica na vrhu</string>
+    <string name="mhome_row_quick_sub">Pjesme odabrane prema slušanju</string>
+    <string name="mhome_row_made_sub">Dnevni miksevi, Na ponavljanju, Ponovno otkrijte</string>
+    <string name="mhome_row_recents_sub">Nedavno slušane pjesme</string>
+    <string name="mhome_row_playlists_sub">Popisi koje ste ovdje izradili</string>
+    <string name="mhome_row_because">Jer ste slušali…</string>
+    <string name="mhome_row_because_sub">Jedan redak po omiljenom izvođaču</string>
+    <string name="mhome_row_releases_sub">Od izvođača koje slušate i njima sličnih</string>
+    <string name="mhome_row_videos_sub">Otvara video player</string>
+    <string name="mhome_row_service">Retci glazbene usluge</string>
+    <string name="mhome_row_service_sub">Raspoloženja, ljestvice i ostatak sadržaja</string>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Αποθήκευση</string>
+    <string name="music_lib_saved_on">Αποθηκευμένα</string>
+    <string name="music_lib_follow">Ακολούθηση</string>
+    <string name="music_lib_following">Ακολουθείτε</string>
+    <string name="music_lib_playlists">Λίστες αναπαραγωγής</string>
+    <string name="music_lib_songs">Τραγούδια</string>
+    <string name="music_lib_albums">Άλμπουμ</string>
+    <string name="music_lib_artists">Καλλιτέχνες</string>
+    <string name="music_lib_saved">Αποθηκευμένα</string>
+    <string name="music_lib_all">Όλα</string>
+    <string name="music_lib_sort_by">Ταξινόμηση κατά</string>
+    <string name="music_lib_sort_recent">Πρόσφατη δραστηριότητα</string>
+    <string name="music_lib_sort_added">Πρόσφατα προστέθηκαν</string>
+    <string name="music_lib_sort_az">Α–Ω</string>
+    <string name="music_lib_sort_played">Περισσότερο αναπαραχθέντα</string>
+    <string name="music_lib_newest">Πρώτα το νεότερο</string>
+    <string name="music_lib_by_artist">Καλλιτέχνης</string>
+    <string name="music_lib_grid">Εμφάνιση ως πλέγμα</string>
+    <string name="music_lib_list">Εμφάνιση ως λίστα</string>
+    <string name="music_lib_history">Ιστορικό</string>
+    <string name="music_lib_history_sub">Όλα όσα αναπαράγατε τελευταία</string>
+    <string name="music_lib_kind_album">Άλμπουμ</string>
+    <string name="music_lib_kind_playlist">Λίστα</string>
+    <string name="music_lib_kind_artist">Καλλιτέχνης</string>
+    <string name="music_lib_you">Εσείς</string>
+    <string name="music_lib_nothing">Δεν υπάρχει ακόμα περιεχόμενο</string>
+    <string name="music_lib_download_all">Λήψη όλων</string>
+    <string name="music_lib_more">Περισσότερα</string>
+    <string name="music_lib_clear">Εκκαθάριση φίλτρου</string>
+    <string name="music_lib_phone">Αυτό το τηλέφωνο</string>
+    <string name="music_lib_src_both">YouTube + αυτό το τηλέφωνο</string>
+    <string name="music_lib_followed">Ακολουθείτε</string>
+    <string name="music_lib_from_songs">Από τα τραγούδια σας</string>
+    <string name="music_lib_liked">Τραγούδια που σας αρέσουν</string>
+    <string name="music_lib_downloaded_sub">%1$s · παίζει χωρίς internet</string>
+    <string name="music_lib_empty">Εδώ εμφανίζονται τραγούδια που σας αρέσουν, αποθηκευμένα άλμπουμ και καλλιτέχνες που ακολουθείτε.</string>
+    <string name="music_lib_loading">Φόρτωση της βιβλιοθήκης YouTube Music…</string>
+    <string name="music_lib_sign_in_hint">Συνδεθείτε στο YouTube Music για να δείτε εδώ τα αγαπημένα και τις λίστες σας.</string>
+    <string name="music_lib_length_h">%1$d ώ %2$d λ</string>
+    <string name="music_lib_length_m">%1$d λ</string>
+    <string name="music_lib_split">%1$d από το YouTube Music · %2$d σε αυτό το τηλέφωνο</string>
+    <string name="music_lib_search_in">Αναζήτηση στο %1$s</string>
+    <string name="music_lib_song_options">Επιλογές τραγουδιού</string>
+</resources>

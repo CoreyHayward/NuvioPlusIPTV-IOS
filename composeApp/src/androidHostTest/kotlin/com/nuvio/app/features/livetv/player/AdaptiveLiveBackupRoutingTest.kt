@@ -39,6 +39,7 @@ class AdaptiveLiveBackupRoutingTest {
         }
         justRun { LiveTvPreferences.recordWatched(any(), any(), any()) }
         every { LiveTvRepository.displayChannels } returns inventory
+        every { LiveTvRepository.channels } returns inventory
     }
 
     @After fun cleanup() { unmockkObject(LiveTvRepository, LiveTvPreferences) }

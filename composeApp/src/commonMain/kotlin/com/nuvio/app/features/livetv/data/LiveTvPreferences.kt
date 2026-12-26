@@ -4,6 +4,7 @@ import kotlinx.serialization.json.*
 import com.nuvio.app.features.sharing.*
 
 
+import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.stalker.StalkerConfig
 import com.nuvio.stalker.StalkerException
@@ -946,6 +947,8 @@ internal open class LiveTvPreferencesStore {
         runCatching { seedProfile(id) }
         _profileGeneration.value += 1
         _profile.value = id
+        // What one person unlocked stays with their profile.
+        com.nuvio.app.features.livetv.parental.ParentalControls.relock()
     }
 
     /** What "Copy Settings" carries from one profile to another (history and reminders stay). */
@@ -1961,8 +1964,16 @@ internal open class LiveTvPreferencesStore {
         if (number == null) m.remove(key) else m[key] = number.toString()
     }
 
-    fun setGroupName(groupId: String, name: String?) {
-        if (groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)) {
+    /** [currentName] is the name a playlist group shows now; your own groups are looked up. */
+    fun setGroupName(groupId: String, name: String?, currentName: String? = null) {
+        val custom = groupId.startsWith(ChannelGroup.CUSTOM_PREFIX)
+        val user = currentUserState()
+        val old = if (custom) user.customGroups.firstOrNull { it.id == groupId }?.name else currentName
+        // A locked group stays locked under its new name.
+        if (old != null && ParentalControls.renameNeedsOwnLock(old, name, currentSettings(), groupId in user.lockedGroups)) {
+            setGroupLocked(groupId, true)
+        }
+        if (custom) {
             updateCustomGroups { list -> list.map { if (it.id == groupId && !name.isNullOrBlank()) it.copy(name = name.trim()) else it } }
             return
         }
@@ -1995,7 +2006,19 @@ internal open class LiveTvPreferencesStore {
         return id
     }
 
-    fun deleteCustomGroup(groupId: String) = updateCustomGroups { list -> list.filterNot { it.id == groupId } }
+    fun deleteCustomGroup(groupId: String) = edit { p ->
+        val mine = my(LiveTvKeys.customGroups)
+        p[mine] = LiveTvCodec.encodeCustomGroups(LiveTvCodec.decodeCustomGroups(p.str(mine)).filterNot { it.id == groupId })
+        // Its parental lock goes too, or Parental controls keeps counting a group that's gone.
+        // Locks are shared, so it stays while another profile still has this group.
+        val groups = groupsOf(p)
+        val profiles = p.keys.mapNotNullTo(mutableSetOf(1)) { LiveTvKeys.PROFILE_SUFFIX.find(it)?.value?.drop(2)?.toIntOrNull() }
+        val stillThere = profiles.any { id ->
+            LiveTvCodec.decodeCustomGroups(p.str(my(LiveTvKeys.customGroups, id, groups))).any { it.id == groupId }
+        }
+        val locked = p.strSet(LiveTvKeys.lockedGroups).orEmpty()
+        if (!stillThere && groupId in locked) p[LiveTvKeys.lockedGroups] = locked - groupId
+    }
 
     fun addToCustomGroup(groupId: String, key: String) = updateCustomGroups { list ->
         // A channel in one of your own groups is a spot of its own, with its own tag.
@@ -2243,6 +2266,76 @@ internal open class LiveTvPreferencesStore {
         val cur = LiveTvCodec.decodeReminders(p.str(my(LiveTvKeys.reminders)))
         val kept = cur.filter { it.startMs + graceMs > now }
         if (kept.size != cur.size) p[my(LiveTvKeys.reminders)] = LiveTvCodec.encodeReminders(kept)
+    }
+
+    // ---------- reminders of every profile (an alarm can go off under any of them) ----------
+
+    /** The profiles that may have reminders or Sports follows of their own, the active one included. */
+    private fun reminderProfiles(p: Map<String, PrefValue>, active: Int): Set<Int> {
+        val own = Regex("^(?:${LiveTvKeys.reminders}|${LiveTvKeys.sportsMine}|profile_seeded)_p(\\d+)$")
+        return setOf(1, active) + p.keys.mapNotNull { own.matchEntire(it)?.groupValues?.get(1)?.toIntOrNull() }
+    }
+
+    private fun remindersOfEveryProfile(p: Map<String, PrefValue>, active: Int): List<Reminder> =
+        reminderProfiles(p, active)
+            .flatMap { LiveTvCodec.decodeReminders(profileView(p, it).str(LiveTvKeys.reminders)) }
+            .distinctBy { it.channelKey to it.startMs }
+            .sortedBy { it.startMs }
+
+    fun allReminders(): List<Reminder> = remindersOfEveryProfile(_data.value, currentProfile)
+
+    /** [allReminders] as it changes. */
+    val everyReminder: Flow<List<Reminder>> =
+        combine(_data, _profile) { p, id -> remindersOfEveryProfile(p, id) }.distinctUntilChanged()
+
+    private fun editRemindersOfEveryProfile(keep: (Reminder) -> Boolean) = edit { p ->
+        val groups = groupsOf(p)
+        reminderProfiles(p, currentProfile).forEach { id ->
+            val key = my(LiveTvKeys.reminders, id, groups)
+            val cur = LiveTvCodec.decodeReminders(p.str(key))
+            val kept = cur.filter(keep)
+            if (kept.size != cur.size) p[key] = LiveTvCodec.encodeReminders(kept)
+        }
+    }
+
+    /** A reminder that has rung is done, on every profile that had it. */
+    fun removeReminderEverywhere(channelKey: String, startMs: Long) {
+        val base = ChannelPlacement.baseKeyOf(channelKey)
+        editRemindersOfEveryProfile { it.channelKey != base || it.startMs != startMs }
+    }
+
+    /** The Sports follows (with their game reminders) of every profile. */
+    fun sportsMineOfEveryProfile(): List<String> {
+        val p = _data.value
+        return reminderProfiles(p, currentProfile).mapNotNull { profileView(p, it).str(LiveTvKeys.sportsMine) }.distinct()
+    }
+
+    /** Changes the Sports follows of every profile but the active one. */
+    fun editOtherProfilesSportsMine(transform: (String?) -> String) {
+        val p = _data.value
+        val groups = groupsOf(p)
+        val mine = my(LiveTvKeys.sportsMine, currentProfile, groups)
+        reminderProfiles(p, currentProfile)
+            .map { it to my(LiveTvKeys.sportsMine, it, groups) }
+            .distinctBy { it.second }
+            .filter { it.second != mine && p[it.second] != null }
+            .forEach { (_, key) -> edit { d -> d[key] = transform(d.str(key)) } }
+    }
+
+    /** Drops reminders for shows that started more than [graceMs] ago, on every profile. */
+    fun pruneEveryProfilesReminders(now: Long, graceMs: Long = 30 * 60_000L) =
+        editRemindersOfEveryProfile { it.startMs + graceMs > now }
+
+    /** A deleted profile's reminders must not ring, or pass to the next profile given its number. */
+    fun forgetProfileReminders(id: Int, withoutGameReminders: (String) -> String) {
+        if (id <= 1) return
+        edit { p ->
+            p.remove(own(LiveTvKeys.reminders, id))
+            if (groupsOf(p).groupOf(id) == null) {
+                val key = own(LiveTvKeys.sportsMine, id)
+                p.str(key)?.let { p[key] = withoutGameReminders(it) }
+            }
+        }
     }
 
     /** The audio track picked on a channel, used every time it plays (null forgets it). */

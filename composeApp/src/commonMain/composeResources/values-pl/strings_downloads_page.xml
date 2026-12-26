@@ -7,7 +7,7 @@
     <string name="dlp_when">Kiedy</string>
     <string name="dlp_backup">Kopia zapasowa</string>
     <string name="dlp_movies">Filmy i seriale</string>
-    <string name="dlp_movies_desc">Pobrane z On Demand trafiają tutaj; dodatki i debrid zostają w aplikacji</string>
+    <string name="dlp_movies_desc">Pobrane z Na żądanie trafiają tutaj; dodatki i debrid zostają w aplikacji</string>
     <string name="dlp_videos">Filmy wideo</string>
     <string name="dlp_music">Muzyka</string>
     <string name="dlp_open_music">Otwórz w Muzyce</string>

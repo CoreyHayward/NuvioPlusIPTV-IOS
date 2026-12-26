@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Kanalları Live TV’de yeniden göster</string>
+    <string name="mobile_sports_restore">Kanalları Canlı TV’de yeniden göster</string>
     <string name="mobile_sports_only">Canlı kanalları yalnızca Sports Hub’da kullan</string>
     <string name="mobile_sports_label">Yalnızca Sports Hub</string>
     <string name="mobile_compact_rows">Kompakt rehber</string>

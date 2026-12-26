@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">محفوظ کریں</string>
+    <string name="music_lib_saved_on">محفوظ شدہ</string>
+    <string name="music_lib_follow">فالو کریں</string>
+    <string name="music_lib_following">فالو کر رہے ہیں</string>
+    <string name="music_lib_playlists">پلے لسٹس</string>
+    <string name="music_lib_songs">گانے</string>
+    <string name="music_lib_albums">البمز</string>
+    <string name="music_lib_artists">فنکار</string>
+    <string name="music_lib_saved">محفوظ شدہ</string>
+    <string name="music_lib_all">سب</string>
+    <string name="music_lib_sort_by">ترتیب</string>
+    <string name="music_lib_sort_recent">حالیہ سرگرمی</string>
+    <string name="music_lib_sort_added">حال میں شامل</string>
+    <string name="music_lib_sort_played">سب سے زیادہ چلائے گئے</string>
+    <string name="music_lib_newest">نئے پہلے</string>
+    <string name="music_lib_by_artist">فنکار</string>
+    <string name="music_lib_grid">گرڈ میں دکھائیں</string>
+    <string name="music_lib_list">فہرست میں دکھائیں</string>
+    <string name="music_lib_history">سرگزشت</string>
+    <string name="music_lib_history_sub">وہ سب جو آپ نے حال میں چلایا</string>
+    <string name="music_lib_kind_album">البم</string>
+    <string name="music_lib_kind_playlist">پلے لسٹ</string>
+    <string name="music_lib_kind_artist">فنکار</string>
+    <string name="music_lib_you">آپ</string>
+    <string name="music_lib_nothing">ابھی یہاں کچھ نہیں</string>
+    <string name="music_lib_download_all">سب ڈاؤن لوڈ کریں</string>
+    <string name="music_lib_more">مزید</string>
+    <string name="music_lib_clear">فلٹر صاف کریں</string>
+    <string name="music_lib_phone">یہ فون</string>
+    <string name="music_lib_src_both">YouTube + یہ فون</string>
+    <string name="music_lib_followed">فالو کیے ہوئے</string>
+    <string name="music_lib_from_songs">آپ کے گانوں سے</string>
+    <string name="music_lib_liked">پسندیدہ گانے</string>
+    <string name="music_lib_downloaded_sub">%1$s · بغیر انٹرنیٹ چلتا ہے</string>
+    <string name="music_lib_empty">پسند کیے گئے گانے، محفوظ البمز اور فالو کیے فنکار یہاں نظر آتے ہیں۔</string>
+    <string name="music_lib_loading">آپ کی YouTube Music لائبریری لوڈ ہو رہی ہے…</string>
+    <string name="music_lib_sign_in_hint">اپنی پسند اور پلے لسٹس یہاں دیکھنے کے لیے YouTube Music میں سائن ان کریں۔</string>
+    <string name="music_lib_length_h">%1$d گھنٹے %2$d منٹ</string>
+    <string name="music_lib_length_m">%1$d منٹ</string>
+    <string name="music_lib_split">YouTube Music سے %1$d · اس فون پر %2$d</string>
+    <string name="music_lib_search_in">%1$s میں تلاش کریں</string>
+    <string name="music_lib_song_options">گانے کے اختیارات</string>
+</resources>

@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Daftarnya sudah berakhir</string>
     <string name="iptv_sports_guide_not_in_guide">Tidak ada di panduan channel ini</string>
     <string name="iptv_sports_network_no_guide_info">Tidak ada info panduan</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Tips: %1$s (%2$s) punya tayangan ulang sebagian besar pertandingan: tambahkan di Add-on."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Tips: %1$s (%2$s) punya tayangan ulang sebagian besar pertandingan: tambahkan di Add-on.</string>
     <string name="iptv_sports_opening_video">Membuka video…</string>
     <string name="iptv_sports_video_cant_play">Video itu tidak bisa diputar sekarang. Coba video lain.</string>
     <string name="iptv_sports_looking_for_replays">Mencari tayangan ulang dan sorotan…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Kartu pertarungan</string>
     <string name="iptv_sports_tab_leaderboard">Papan peringkat</string>
     <string name="iptv_sports_tab_results">Hasil</string>
-    <string name="iptv_sports_live">"LIVE"</string>
+    <string name="iptv_sports_live">LIVE</string>
     <string name="iptv_sports_open">Buka</string>
     <string name="iptv_sports_play_full_replay">Putar tayangan ulang penuh</string>
     <string name="iptv_sports_no_games_known">Belum ada pertandingan yang diketahui.</string>
-    <string name="iptv_sports_add_playlist_hint">Tambahkan playlist di pengaturan Live TV untuk menonton pertandingan.</string>
+    <string name="iptv_sports_add_playlist_hint">Tambahkan playlist di pengaturan TV Langsung untuk menonton pertandingan.</string>
     <string name="iptv_sports_pick_network_or_team">Pilih jaringan atau tim, dan pertandingan mereka mulai sekarang juga memakai %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s tidak akan dipakai untuk pertandingan ini</string>
     <string name="iptv_sports_region_hint">Menampilkan channel wilayah itu dulu untuk setiap pertandingan (berguna untuk komentar dalam bahasamu).</string>

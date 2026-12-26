@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Toàn màn hình</string>
+    <string name="watch_captions">Phụ đề</string>
+    <string name="watch_chapters">Chương</string>
+    <string name="watch_replay">Phát lại</string>
+    <string name="watch_live">TRỰC TIẾP</string>
+    <string name="watch_exit_full_screen">Thoát toàn màn hình</string>
+    <string name="watch_close_video">Đóng video</string>
+    <string name="watch_comments_hint">Chạm để đọc bình luận</string>
+    <string name="watch_tap_to_open">Chạm để mở</string>
+    <string name="watch_retry">%1$s · Thử lại</string>
+    <string name="watch_chat_on">Đã bật trò chuyện trực tiếp</string>
+    <string name="watch_chat_off">Đã tắt trò chuyện trực tiếp</string>
+</resources>

@@ -9,15 +9,15 @@
     <string name="home_rows_source_unavailable">Lagret kilde er utilgjengelig</string>
     <string name="home_rows_source_unavailable_hint">Den lagrede kilden beholdes til du velger en annen.</string>
     <string name="home_rows_add_button">Legg til en rad</string>
-    <string name="home_rows_add_button_hint">Live TV-kanaler, sportskamper eller On Demand-titler</string>
+    <string name="home_rows_add_button_hint">Direkte-TV-kanaler, sportskamper eller On Demand-titler</string>
     <string name="home_rows_edit">Rediger</string>
     <string name="home_rows_hidden_empty">Ingenting å vise akkurat nå – skjult på Hjem</string>
-    <string name="home_rows_options_channels_subtitle">Live TV-rad</string>
+    <string name="home_rows_options_channels_subtitle">Direkte-TV-rad</string>
     <string name="home_rows_options_sports_subtitle">Sport-rad</string>
     <string name="home_rows_options_vod_subtitle">On Demand-rad</string>
     <string name="home_rows_add_title">Legg til en rad</string>
     <string name="home_rows_add_subtitle">Den legges øverst på Hjem. Flytt den fra denne listen som alle andre rader.</string>
-    <string name="home_rows_section_live">Live TV</string>
+    <string name="home_rows_section_live">Direkte-TV</string>
     <string name="home_rows_section_sports">Sport</string>
     <string name="home_rows_section_vod">On Demand</string>
     <string name="home_rows_pick_favorites">Favoritter</string>
@@ -40,7 +40,7 @@
     <string name="home_rows_pick_vod_group">En film- eller seriekategori</string>
     <string name="home_rows_pick_vod_group_hint">En film- eller seriekategori fra leverandøren din</string>
     <string name="home_rows_pick_vod_group_title">Velg en kategori</string>
-    <string name="home_rows_pick_vod_none">Ingen On Demand-kategorier ennå. Slå på On Demand for en spilleliste i Innstillinger → Live TV, eller vis noen grupper i Administrer VOD-grupper.</string>
+    <string name="home_rows_pick_vod_none">Ingen On Demand-kategorier ennå. Slå på On Demand for en spilleliste i Innstillinger → Direkte-TV, eller vis noen grupper i Administrer VOD-grupper.</string>
     <string name="home_rows_pick_vod_recent">Nylig lagt til</string>
     <string name="home_rows_pick_vod_recent_hint">Filmer eller serier</string>
     <string name="home_rows_vod_movies">Filmer</string>
@@ -82,7 +82,7 @@
     <string name="home_rows_shape_landscape">Liggende</string>
     <string name="home_rows_option_remove">Fjern denne raden</string>
     <string name="home_rows_playlist_names">Spillelistenavn i radtitler</string>
-    <string name="home_rows_playlist_names_hint">Live TV- og On Demand-rader fra en spillelistegruppe viser hvilken spilleliste det er (UK: Entertainment - HBStrong).</string>
+    <string name="home_rows_playlist_names_hint">Direkte-TV- og On Demand-rader fra en spillelistegruppe viser hvilken spilleliste det er (UK: Entertainment - HBStrong).</string>
     <string name="home_rows_web_done">Ferdig</string>
     <string name="home_rows_web_back">Tilbake</string>
     <string name="home_rows_hold_play">Spill av</string>
@@ -92,7 +92,7 @@
     <string name="home_rows_hold_watch_on">Se på %1$s</string>
     <string name="home_rows_hold_other_streams">Andre strømmer</string>
     <string name="home_rows_hold_game_page">Kampside</string>
-    <string name="home_rows_hold_multiview">Se i Multiview</string>
+    <string name="home_rows_hold_multiview">Se i Multivisning</string>
     <string name="home_rows_hold_edit">Rediger denne raden</string>
     <string name="home_rows_vod_continue_title">Fortsett å se On Demand</string>
     <string name="home_rows_vod_continue_hint">Filmene og episodene fra leverandøren din som du har startet og ikke fullført, sist sett først.</string>

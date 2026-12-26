@@ -2902,8 +2902,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Đang chờ lịch TV</string>
     <string name="livetv_calendar_phone_plans_write_failed">Không thể lưu công việc; kế hoạch được giữ</string>
     <string name="livetv_playlist_rename_error">Không thể đổi tên danh sách phát này. Hãy thử lại.</string>
-    <string name="streams_notice_addons_retrying">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị On Demand. Đang thử lại…</string>
-    <string name="streams_notice_addons_failed">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị On Demand. Nhấn Làm mới để thử lại.</string>
+    <string name="streams_notice_addons_retrying">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị Theo yêu cầu. Đang thử lại…</string>
+    <string name="streams_notice_addons_failed">Tiện ích bổ sung không phản hồi, nên chỉ hiển thị Theo yêu cầu. Nhấn Làm mới để thử lại.</string>
     <string name="livetv_xtream_backup_hosts">Máy chủ dự phòng (tùy chọn, phân cách bằng dấu phẩy)</string>
     <string name="livetv_xtream_backup_hosts_error">Nhập tối đa năm địa chỉ máy chủ HTTP hoặc HTTPS, không kèm thông tin đăng nhập hay tham số truy vấn.</string>
     <string name="livetv_xtream_lineup_title">Danh sách kênh</string>
@@ -2912,4 +2912,10 @@
     <string name="livetv_xtream_lineup_url">URL danh sách phát M3U (tùy chọn)</string>
     <string name="livetv_xtream_lineup_description">Dùng tên kênh, nhóm và thứ tự từ M3U trong khi phát qua đăng nhập Xtream này. Các mục không khớp sẽ bị bỏ qua. Để trống để dùng danh sách Xtream. Thêm liên kết XMLTV riêng trong Hướng dẫn.</string>
     <string name="livetv_xtream_lineup_invalid_url">Nhập URL danh sách phát HTTP hoặc HTTPS hợp lệ.</string>
+    <string name="livetv_sports_follow_league">Theo dõi %1$s</string>
+    <string name="livetv_sports_following_league">Đang theo dõi %1$s</string>
+    <string name="livetv_rec_min_left">Còn %1$d phút</string>
+    <string name="livetv_rec_watched">Đã xem</string>
+    <string name="livetv_rec_mark_watched">Đánh dấu đã xem</string>
+    <string name="livetv_rec_mark_unwatched">Đánh dấu chưa xem</string>
 </resources>

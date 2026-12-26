@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Takvim</string>
     <string name="livetv_ui_cal_saved_show">%1$s (bu dizi) - unutmak için dokun</string>
     <string name="livetv_ui_cal_saved_network">%1$s (bu ağ) - unutmak için dokun</string>
+    <string name="livetv_ui_cal_hidden_unhide">Yeniden göstermek için dokunun</string>
     <string name="livetv_ui_off">Kapalı</string>
     <string name="livetv_ui_channel_count">%1$d kanal</string>
     <string name="livetv_ui_expired">Süresi doldu</string>
@@ -49,15 +50,15 @@
     <string name="livetv_ui_movies">Filmler</string>
     <string name="livetv_ui_series">Dizi</string>
     <string name="livetv_ui_netfolder_failed">Ağ klasörü çalışmadı</string>
-    <string name="livetv_ui_sync_save_title">Live TV kurulumun kaydedilsin mi?</string>
+    <string name="livetv_ui_sync_save_title">Canlı TV kurulumun kaydedilsin mi?</string>
     <string name="livetv_ui_sync_not_now">Şimdi Değil</string>
     <string name="livetv_ui_sync_save_mine">Kurulumumu Kaydet</string>
-    <string name="livetv_ui_sync_have_saved">Kayıtlı bir Live TV kurulumun var</string>
+    <string name="livetv_ui_sync_have_saved">Kayıtlı bir Canlı TV kurulumun var</string>
     <string name="livetv_ui_sync_use_saved">Kayıtlı Kurulumu Kullan</string>
     <string name="livetv_ui_sync_combine">İkisini Birleştir</string>
     <string name="livetv_ui_sync_title">Kurulum Senkronizasyonu</string>
     <string name="livetv_ui_sync_official_only">Kurulum Senkronizasyonu resmi Nuvio girişiyle çalışır.</string>
-    <string name="livetv_ui_sync_sign_in">Live TV kurulumunu tüm cihazlarında aynı tutmak için Nuvio hesabınla giriş yap.</string>
+    <string name="livetv_ui_sync_sign_in">Canlı TV kurulumunu tüm cihazlarında aynı tutmak için Nuvio hesabınla giriş yap.</string>
     <string name="livetv_ui_sync_keeps">Oynatma listelerini ve ayarlarını giriş yaptığın her cihazda aynı tutar.</string>
     <string name="livetv_ui_sync_turn_on">Aç</string>
     <string name="livetv_ui_sync_what">Neler senkronize olsun</string>
@@ -77,7 +78,7 @@
     <string name="livetv_ui_sync_earlier_msg">Bu, bu cihazdaki kurulumu ve kaydedilen kopyayı son değişiklikten önce kaydedilenle değiştirir.</string>
     <string name="livetv_ui_cancel">İptal</string>
     <string name="livetv_ui_continue">Devam Et</string>
-    <string name="livetv_ui_sync_save_msg">Oynatma listelerini, rehberlerini, favorilerini ve ayarlarını diğer cihazların için kaydet. IPTV giriş bilgilerin şifrelenir. Mobil cihazların kendi düzenlerini paylaşabilir. Live TV ayarlarında (Kurulum Senkronizasyonu) neyin senkronize edileceğini seçebilir, kapatabilir veya kaydedilen kopyayı silebilirsin.</string>
+    <string name="livetv_ui_sync_save_msg">Oynatma listelerini, rehberlerini, favorilerini ve ayarlarını diğer cihazların için kaydet. IPTV giriş bilgilerin şifrelenir. Mobil cihazların kendi düzenlerini paylaşabilir. Canlı TV ayarlarında (Kurulum Senkronizasyonu) neyin senkronize edileceğini seçebilir, kapatabilir veya kaydedilen kopyayı silebilirsin.</string>
     <string name="livetv_ui_sync_choose_msg">Bu cihazda farklı bir kurulum var. Birleştir, her ikisinden de oynatma listelerini ve rehberleri korur. Kaydedilen Kurulumu Kullan, bu cihazın kurulumunu kaydedilenle değiştirir.</string>
     <string name="livetv_ui_sync_on">Açık</string>
     <string name="livetv_ui_sync_last">son senkronizasyon %1$s</string>
@@ -88,7 +89,7 @@
     <string name="livetv_ui_syncpart_favorites">Favoriler ve gruplar</string>
     <string name="livetv_ui_syncpart_favorites_desc">Favori kanallar, gizli kanallar ve grup sırası.</string>
     <string name="livetv_ui_syncpart_home_rows">Ana Ekran satırları</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Ana Ekran'a eklediğin Live TV, Spor ve On Demand satırları. TV'lerinle de paylaşılır.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Ana Ekran'a eklediğin Canlı TV, Spor ve İsteğe Bağlı satırları. TV'lerinle de paylaşılır.</string>
     <string name="livetv_ui_syncpart_sports">Spor</string>
     <string name="livetv_ui_syncpart_sports_desc">Takip edilen takımlar ve ligler ve lig listen.</string>
     <string name="livetv_ui_syncpart_calendar">Takvim</string>
@@ -143,7 +144,7 @@
     <string name="livetv_ui_tap_to_manage">Yönetmek için dokun</string>
     <string name="livetv_ui_add_multiview">Çoklu görünüme ekle</string>
     <string name="livetv_ui_backups">Yedekler</string>
-    <string name="livetv_ui_also_showing">"Bunlarda da yayında: %1$s"</string>
+    <string name="livetv_ui_also_showing">Bunlarda da yayında: %1$s</string>
     <string name="livetv_ui_this_game">bu maç</string>
     <string name="livetv_ui_addon_stream">Eklenti yayını · %1$s</string>
     <string name="livetv_ui_same_channel_other">Aynı kanal, diğer yayınlar</string>
@@ -205,7 +206,7 @@
     <string name="livetv_offset_hours">%1$s%2$d sa</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d sa %3$d dk</string>
     <string name="livetv_delete_source_title">%1$s "%2$s"?</string>
-    <string name="livetv_stream_format_auto">"Otomatik"</string>
+    <string name="livetv_stream_format_auto">Otomatik</string>
     <string name="livetv_playlist_default_name">Oynatma listesi</string>
     <string name="livetv_ui_mv_audio_selected">Ses seçildi</string>
     <string name="livetv_ui_mv_change_pane">%1$d. bölmeyi değiştir</string>

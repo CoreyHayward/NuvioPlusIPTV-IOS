@@ -12,4 +12,8 @@
     <files-path
         name="nuvio_downloads"
         path="downloads/" />
+    <!-- NuTube videos saved in the app (noBackupFilesDir), for external players. -->
+    <files-path
+        name="nuvio_nutube"
+        path="../no_backup/nutube/" />
 </paths>

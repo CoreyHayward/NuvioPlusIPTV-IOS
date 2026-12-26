@@ -7,10 +7,10 @@
     <string name="livetv_show_on_this_profile">اس پروفائل پر دکھائیں</string>
     <string name="livetv_show_on_profiles_all">تمام</string>
     <string name="livetv_show_on_profiles_count">%1$d از %2$d</string>
-    <string name="livetv_show_on_profiles_description">یہاں بند کیے گئے پروفائلز کو %1$s سے کوئی چینل، On Demand یا اسپورٹس نہیں ملے گا۔ پلے لسٹ خود سب کے لیے رہتی ہے</string>
+    <string name="livetv_show_on_profiles_description">یہاں بند کیے گئے پروفائلز کو %1$s سے کوئی چینل، آن ڈیمانڈ یا اسپورٹس نہیں ملے گا۔ پلے لسٹ خود سب کے لیے رہتی ہے</string>
     <string name="livetv_vod_hide_non_english">غیر انگریزی عنوانات چھپائیں</string>
     <string name="livetv_vod_hide_non_english_description">دوسری زبان میں بنی فلمیں اور سیریز چھوڑ دیتا ہے (TMDB سے جانچ، ساتھ آپ کے فراہم کنندہ کے اپنے زبان گروپس اور لیبلز)۔ چھپے عنوانات کبھی لوڈ یا تلاش نہیں ہوتے۔</string>
-    <string name="livetv_sports_open_multiview">Multiview کھولیں</string>
+    <string name="livetv_sports_open_multiview">ملٹی ویو کھولیں</string>
     <string name="livetv_sports_refresh">ریفریش کریں</string>
     <string name="livetv_sports_networks">نیٹ ورکس</string>
     <string name="livetv_sports_your_teams">آپ کی ٹیمیں</string>
@@ -255,21 +255,21 @@
     <string name="livetv_rec_commercial_check_stopped">اشتہار کی جانچ رک گئی؛ محفوظ شدہ ویڈیو بغیر تبدیلی کے رکھی گئی</string>
     <string name="livetv_status_sync_up_to_date">تازہ ترین ہے۔</string>
     <string name="livetv_status_sync_off">بند ہے۔ آپ کی محفوظ کاپی محفوظ رہتی ہے۔</string>
-    <string name="livetv_status_sync_deleted">آپ کا محفوظ شدہ Live TV سیٹ اپ کلاؤڈ سے حذف کر دیا گیا۔ یہ ڈیوائس اپنا سیٹ اپ رکھتی ہے۔</string>
+    <string name="livetv_status_sync_deleted">آپ کا محفوظ شدہ لائیو TV سیٹ اپ کلاؤڈ سے حذف کر دیا گیا۔ یہ ڈیوائس اپنا سیٹ اپ رکھتی ہے۔</string>
     <string name="livetv_status_sync_no_earlier_copy">ابھی کوئی پرانی کاپی نہیں ہے۔</string>
     <string name="livetv_status_sync_restored_earlier_copy">پرانی کاپی بحال کر دی گئی۔</string>
     <string name="livetv_status_sync_saved_unreachable">آپ کے محفوظ شدہ سیٹ اپ تک نہیں پہنچا جا سکا۔ دوبارہ کوشش کریں۔</string>
-    <string name="livetv_status_sync_using_saved">آپ کا محفوظ شدہ Live TV سیٹ اپ استعمال ہو رہا ہے۔</string>
+    <string name="livetv_status_sync_using_saved">آپ کا محفوظ شدہ لائیو TV سیٹ اپ استعمال ہو رہا ہے۔</string>
     <string name="livetv_status_sync_combined">آپ کے محفوظ شدہ سیٹ اپ کے ساتھ ملا دیا گیا۔</string>
-    <string name="livetv_status_sync_restored">آپ کا Live TV سیٹ اپ بحال کر دیا گیا۔</string>
-    <string name="livetv_status_sync_saved">آپ کا Live TV سیٹ اپ محفوظ ہے۔</string>
+    <string name="livetv_status_sync_restored">آپ کا لائیو TV سیٹ اپ بحال کر دیا گیا۔</string>
+    <string name="livetv_status_sync_saved">آپ کا لائیو TV سیٹ اپ محفوظ ہے۔</string>
     <string name="livetv_status_sync_incomplete">ہم آہنگی مکمل نہیں ہو سکی۔ دوبارہ کوشش کی جائے گی۔</string>
     <string name="livetv_status_sync_sign_in_again">ہم آہنگی کے لیے Nuvio میں دوبارہ سائن ان کریں۔</string>
     <string name="livetv_status_sync_conflict">آپ کا محفوظ شدہ سیٹ اپ دوسری ڈیوائس پر بدل گیا۔ دوبارہ کوشش کریں۔</string>
-    <string name="livetv_status_sync_too_big">آپ کا Live TV سیٹ اپ کلاؤڈ میں محفوظ کرنے کے لیے بہت بڑا ہے۔</string>
+    <string name="livetv_status_sync_too_big">آپ کا لائیو TV سیٹ اپ کلاؤڈ میں محفوظ کرنے کے لیے بہت بڑا ہے۔</string>
     <string name="livetv_status_sync_limit">آج بہت زیادہ محفوظ کیا گیا۔ ہم آہنگی کل جاری رہے گی۔</string>
     <string name="livetv_status_sync_unreachable">ہم آہنگی تک نہیں پہنچا جا سکا۔ دوبارہ کوشش کی جائے گی۔</string>
-    <string name="livetv_status_sync_local_settings">اس فون کی Live TV ترتیبات ہم آہنگی کے لیے تیار نہیں کی جا سکیں۔ دوبارہ کوشش کریں۔</string>
+    <string name="livetv_status_sync_local_settings">اس فون کی لائیو TV ترتیبات ہم آہنگی کے لیے تیار نہیں کی جا سکیں۔ دوبارہ کوشش کریں۔</string>
     <string name="livetv_xtream_login_failed">لاگ ان ناکام: صارف نام اور پاس ورڈ دیکھیں</string>
     <string name="livetv_xtream_account_status">اکاؤنٹ %1$s</string>
     <string name="livetv_xtream_account_expired">اکاؤنٹ %1$s کو ختم ہو گیا</string>
@@ -280,9 +280,9 @@
     <string name="livetv_xtream_response_too_large">جواب سائز کی حد سے زیادہ ہے</string>
     <string name="livetv_xtream_unnamed_channel">چینل %1$s</string>
     <string name="livetv_od_other_category">دیگر</string>
-    <string name="livetv_rec_channel_recordings">Live TV ریکارڈنگز</string>
+    <string name="livetv_rec_channel_recordings">لائیو TV ریکارڈنگز</string>
     <string name="livetv_rec_channel_recordings_desc">ریکارڈنگز جو شروع، مکمل یا ناکام ہوں</string>
-    <string name="livetv_rec_channel_reminders">Live TV یاد دہانیاں</string>
+    <string name="livetv_rec_channel_reminders">لائیو TV یاد دہانیاں</string>
     <string name="livetv_rec_channel_reminders_desc">وہ شوز اور میچز جن کی یاد دہانی آپ نے مانگی، اور ان ٹیموں کے اسکور جنہیں آپ فالو کرتے ہیں</string>
     <string name="livetv_rec_problem_playlist_too_large">فراہم کنندہ کی HLS پلے لسٹ بہت بڑی ہے</string>
     <string name="livetv_rec_problem_error_page">فراہم کنندہ نے ویڈیو کے بجائے خرابی کا صفحہ دیا</string>
@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">ریکارڈنگ ڈائریکٹری اس ڈیوائس کی نہیں ہے</string>
     <string name="livetv_rec_prepare_before_playback">پلے بیک سے پہلے اس ریکارڈنگ کو تیار کریں</string>
     <string name="livetv_manage_your_group">آپ کا گروپ</string>
+    <string name="livetv_delete_group_message">صرف گروپ ہٹایا جاتا ہے۔ اس کے چینلز، پسندیدہ اور ریکارڈنگز برقرار رہتی ہیں۔</string>
     <string name="livetv_sports_playoff_line">پلے آف لائن</string>
     <string name="livetv_sports_playoffs">پلے آفز</string>
     <string name="livetv_sports_play_in">پلے ان</string>
@@ -322,7 +323,7 @@
     <string name="livetv_sports_live_scores_channel_desc">جب آپ کی فالو کردہ ٹیم کھیل رہی ہو تو اسکور</string>
     <string name="livetv_sports_live_scores_waiting">میچ کا انتظار ہے</string>
     <string name="livetv_sports_live_scores_stop">روکیں</string>
-    <string name="livetv_rec_notification_title">Live TV ریکارڈ ہو رہا ہے</string>
+    <string name="livetv_rec_notification_title">لائیو TV ریکارڈ ہو رہا ہے</string>
     <string name="livetv_rec_notification_fallback">ریکارڈنگ</string>
     <string name="livetv_sports_from_addon">%1$s سے</string>
     <string name="livetv_calendar_airing_failed">آج کے شوز نہیں مل سکے۔ اپنا کنکشن دیکھیں۔</string>
@@ -359,9 +360,9 @@
     <string name="livetv_sports_starting_soon">جلد شروع ہو رہا ہے</string>
     <string name="livetv_rec_storage_unavailable">ریکارڈنگ اسٹوریج دستیاب نہیں ہے</string>
     <string name="livetv_rec_drive_unavailable">منتخب ریکارڈنگ ڈرائیو دستیاب نہیں ہے</string>
-    <string name="livetv_mv_queue_full">Multiview میں پہلے سے %1$d چینلز انتظار میں ہیں۔ انہیں رکھنے کے لیے Multiview کھولیں۔</string>
-    <string name="livetv_mv_already_added">پہلے سے Multiview میں شامل ہے (%2$d میں سے %1$d)۔</string>
-    <string name="livetv_mv_added">Multiview میں شامل کر دیا گیا (%2$d میں سے %1$d)۔ Live TV ہیڈر سے Multiview کھولیں۔</string>
+    <string name="livetv_mv_queue_full">ملٹی ویو میں پہلے سے %1$d چینلز انتظار میں ہیں۔ انہیں رکھنے کے لیے ملٹی ویو کھولیں۔</string>
+    <string name="livetv_mv_already_added">پہلے سے ملٹی ویو میں شامل ہے (%2$d میں سے %1$d)۔</string>
+    <string name="livetv_mv_added">ملٹی ویو میں شامل کر دیا گیا (%2$d میں سے %1$d)۔ لائیو TV ہیڈر سے ملٹی ویو کھولیں۔</string>
     <string name="livetv_rec_move_restore_selection_failed">اصل ریکارڈنگ کا انتخاب بحال نہیں کیا جا سکا</string>
     <string name="livetv_sports_finding_highlights">جھلکیاں تلاش کی جا رہی ہیں…</string>
     <string name="livetv_sports_no_highlights_yet">اس میچ کی ابھی کوئی جھلکیاں نہیں ہیں</string>
@@ -628,7 +629,7 @@
     <string name="livetv_network_share_not_found">%2$s پر "%1$s" مشترکہ فولڈر نہیں ہے</string>
     <string name="livetv_network_test_save_failed">وہاں ٹیسٹ فائل مکمل طور پر محفوظ نہیں کی جا سکی</string>
     <string name="livetv_channel_fallback">چینل</string>
-    <string name="livetv_on_demand_group">📡 On Demand</string>
+    <string name="livetv_on_demand_group">📡 آن ڈیمانڈ</string>
     <string name="livetv_rec_move_err_changed_unavailable">ریکارڈنگ بدل گئی یا اس کی ڈرائیو دستیاب نہیں ہے</string>
     <string name="livetv_rec_move_err_already_on_device">ریکارڈنگ پہلے سے اس ڈیوائس پر ہے</string>
     <string name="livetv_rec_move_err_copy_exists">اس ریکارڈنگ کی کاپی منزل پر پہلے سے موجود ہے</string>
@@ -664,4 +665,5 @@
     <string name="livetv_ui_cal_saved_using">%2$s کے لیے %1$s استعمال ہو رہا ہے</string>
     <string name="livetv_calendar_a_channel_gone">ایک چینل جو اب آپ کی پلے لسٹ میں نہیں ہے</string>
     <string name="livetv_sports_hub_search_hint">میچز، ٹیمیں، لیگز تلاش کریں…</string>
+    <string name="livetv_sort_a_z">نام سے ترتیب (A–Z)</string>
 </resources>

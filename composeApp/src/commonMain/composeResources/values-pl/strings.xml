@@ -2831,8 +2831,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Oczekiwanie na przewodnik</string>
     <string name="livetv_calendar_phone_plans_write_failed">Nie można zapisać zadania; plan zachowany</string>
     <string name="livetv_playlist_rename_error">Nie można zmienić nazwy tej playlisty. Spróbuj ponownie.</string>
-    <string name="streams_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko On Demand. Ponowna próba…</string>
-    <string name="streams_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko On Demand. Naciśnij Odśwież, aby spróbować ponownie.</string>
+    <string name="streams_notice_addons_retrying">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Ponowna próba…</string>
+    <string name="streams_notice_addons_failed">Dodatki nie odpowiedziały, więc widać tylko Na żądanie. Naciśnij Odśwież, aby spróbować ponownie.</string>
     <string name="livetv_xtream_backup_hosts">Serwery zapasowe (opcjonalnie, oddzielone przecinkami)</string>
     <string name="livetv_xtream_backup_hosts_error">Wpisz do pięciu adresów serwerów HTTP lub HTTPS bez danych logowania i parametrów zapytania.</string>
     <string name="livetv_xtream_lineup_title">Lista kanałów</string>
@@ -2841,4 +2841,10 @@
     <string name="livetv_xtream_lineup_url">URL playlisty M3U (opcjonalnie)</string>
     <string name="livetv_xtream_lineup_description">Używa nazw kanałów, grup i kolejności z M3U, podczas gdy odtwarzanie odbywa się przez to logowanie Xtream. Niedopasowane pozycje są pomijane. Zostaw puste, aby użyć listy Xtream. Link XMLTV dodaj osobno w Przewodnikach.</string>
     <string name="livetv_xtream_lineup_invalid_url">Wpisz prawidłowy adres URL playlisty HTTP lub HTTPS.</string>
+    <string name="livetv_sports_follow_league">Obserwuj %1$s</string>
+    <string name="livetv_sports_following_league">Obserwujesz %1$s</string>
+    <string name="livetv_rec_min_left">Zostało %1$d min</string>
+    <string name="livetv_rec_watched">Obejrzane</string>
+    <string name="livetv_rec_mark_watched">Oznacz jako obejrzane</string>
+    <string name="livetv_rec_mark_unwatched">Oznacz jako nieobejrzane</string>
 </resources>

@@ -61,14 +61,16 @@ internal suspend fun playlistDownloadItem(request: PlaylistDownloadSource): Pair
 
 /**
  * Downloads are shared by every profile; each profile still doesn't see ones from playlists or
- * On Demand groups it hides or has PIN-locked. Older On Demand downloads only know their playlist
+ * On Demand groups it hides or has PIN-locked, nor adult titles when it locks adult content. Older On Demand downloads only know their playlist
  * (from the title's id), so only a hidden playlist hides those.
  */
 internal fun downloadShownTo(
     item: com.nuvio.app.features.downloads.DownloadItem,
     user: com.nuvio.app.features.livetv.model.LiveUserState,
     pinEnabled: Boolean,
+    lockAdult: Boolean = pinEnabled && LiveTvPreferences.currentSettings().lockAdultContent,
 ): Boolean {
+    if (lockAdult && AdultDownloads.isAdult(item)) return false
     val category = item.vodCategory ?: item.playlistSource?.categoryUid
     val playlist = category?.split(':', limit = 3)?.getOrNull(1)
         ?: item.videoId.takeIf { it.startsWith("${OnDemandPlayback.PROVIDER_ID}:") }

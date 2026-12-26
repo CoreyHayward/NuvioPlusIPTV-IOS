@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Cadangan pengaturan ponsel ini tidak dapat disimpan, jadi tidak ada yang dipulihkan. Masuk lagi untuk mencoba kembali.</string>
+    <string name="livetv_rec_locked_show">Beberapa rekaman terkunci. Ketuk untuk memasukkan PIN.</string>
+    <string name="livetv_notices_off">Notifikasi nonaktif, jadi ponsel ini tidak dapat memberi tahu Anda.</string>
+    <string name="livetv_rec_delete_one_title">Hapus “%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">Tindakan ini tidak dapat dibatalkan.</string>
+    <string name="livetv_backups_country_unknown">Negara tidak diketahui</string>
+    <string name="livetv_player_sleep_timer">Timer tidur</string>
+    <string name="livetv_player_sleep_off">Nonaktif</string>
+    <string name="livetv_player_sleep_minutes">%1$d menit</string>
+</resources>

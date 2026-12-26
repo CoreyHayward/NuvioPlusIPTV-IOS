@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">BARU</string>
+    <string name="mhome_new_releases">Rilisan baru</string>
+    <string name="mhome_home_rows">Baris Beranda</string>
+    <string name="nutube_cw_title">Lanjutkan Menonton</string>
+    <string name="nutube_cw_left">Sisa %1$d mnt</string>
+    <string name="mhome_made_for_you">Dibuat untuk Anda</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">ULANG</string>
+    <string name="mhome_tag_for_you">UNTUK ANDA</string>
+    <string name="mhome_on_repeat_sub">Lagu teratas Anda akhir-akhir ini</string>
+    <string name="mhome_rediscover">Temukan lagi</string>
+    <string name="mhome_rediscover_sub">Disukai dulu</string>
+    <string name="mhome_edit_title">Beranda Musik</string>
+    <string name="mhome_edit_hint">Seret untuk mengubah urutan. Matikan baris untuk menyembunyikannya. Buka dari ⚙ › Baris beranda, atau tahan judul baris.</string>
+    <string name="mhome_reset">Kembalikan urutan bawaan</string>
+    <string name="mhome_drag">Seret untuk memindahkan</string>
+    <string name="mhome_home_rows_sub">Pilih dan urutkan baris di Beranda Musik</string>
+    <string name="mhome_row_jump_sub">Kartu besar di atas</string>
+    <string name="mhome_row_quick_sub">Lagu pilihan dari yang Anda dengarkan</string>
+    <string name="mhome_row_made_sub">Mix harian, Diputar berulang, Temukan lagi</string>
+    <string name="mhome_row_recents_sub">Lagu yang baru Anda putar</string>
+    <string name="mhome_row_playlists_sub">Daftar putar buatan Anda di sini</string>
+    <string name="mhome_row_because">Karena Anda mendengarkan…</string>
+    <string name="mhome_row_because_sub">Satu baris per artis favorit</string>
+    <string name="mhome_row_releases_sub">Dari artis yang Anda putar, dan yang serupa</string>
+    <string name="mhome_row_videos_sub">Membuka pemutar video</string>
+    <string name="mhome_row_service">Baris layanan musik</string>
+    <string name="mhome_row_service_sub">Suasana hati, tangga lagu, dan feed lainnya</string>
+</resources>

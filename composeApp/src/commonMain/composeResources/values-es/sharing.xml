@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV y canales</string>
     <string name="sharing_cat_guide">Guía y catch-up</string>
     <string name="sharing_cat_sports">Deportes</string>
-    <string name="sharing_cat_on_demand">"A la carta"</string>
+    <string name="sharing_cat_on_demand">A la carta</string>
     <string name="sharing_cat_home">Inicio, menú y Calendario</string>
     <string name="sharing_cat_playback">Reproducción</string>
     <string name="sharing_cat_appearance">Aspecto y accesibilidad</string>
@@ -82,11 +82,11 @@
     <string name="sharing_cat_short_channels">Canales</string>
     <string name="sharing_cat_short_guide">Guía</string>
     <string name="sharing_cat_short_sports">Deportes</string>
-    <string name="sharing_cat_short_on_demand">"A la carta"</string>
+    <string name="sharing_cat_short_on_demand">A la carta</string>
     <string name="sharing_cat_short_home">Inicio y menú</string>
     <string name="sharing_cat_short_playback">Reproducción</string>
     <string name="sharing_cat_short_appearance">Apariencia</string>
-    <string name="sharing_cat_short_recordings">"Grabaciones"</string>
+    <string name="sharing_cat_short_recordings">Grabaciones</string>
     <string name="sharing_cat_short_services">Servicios</string>
     <string name="sharing_cat_short_network">VPN y red</string>
     <string name="sharing_cat_short_remote">Botones del mando</string>

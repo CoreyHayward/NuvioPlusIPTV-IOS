@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Kanalen weer tonen in Live TV</string>
+    <string name="mobile_sports_restore">Kanalen weer tonen in Live-tv</string>
     <string name="mobile_sports_only">Livekanalen alleen in Sports Hub gebruiken</string>
     <string name="mobile_sports_label">Alleen Sports Hub</string>
     <string name="mobile_compact_rows">Compacte gids</string>
