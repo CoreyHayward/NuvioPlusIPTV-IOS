@@ -242,6 +242,8 @@ actual object SeekThumbsPlatform {
         @Volatile private var target = -1
         @Volatile private var lastSeekAt = 0L
         private var retriever: MediaMetadataRetriever? = null
+        /** What [retriever] reads from in the VPN's HTTP modes. */
+        private var routed: RoutedMediaData? = null
         /** The fast reader (NativeThumbs); dropped for Android's reader if it can't read this video. */
         @Volatile private var native: NativeThumbs.Reader? = null
         /** How a link is read under the VPN, for as long as the VPN settings stay the same. */
@@ -356,6 +358,8 @@ actual object SeekThumbsPlatform {
             } finally {
                 val r = retriever
                 retriever = null
+                runCatching { routed?.close() }
+                routed = null
                 runCatching { r?.release() }
                 val n = native
                 native = null
@@ -511,13 +515,20 @@ actual object SeekThumbsPlatform {
             }
 
         /**
-         * Android's reader can't be sent through the VPN's proxy, so in the VPN's HTTP modes a link
-         * has the fast reader only, and no picture rather than one read around the VPN.
+         * Android's reader can't be sent through the VPN's proxy, so in the VPN's HTTP modes it is
+         * handed the data through [RoutedMediaData], never the link.
          */
         private fun remoteFrame(s: SeekThumbSource.Remote, atMs: Long): Bitmap? {
             val way = routeTo(s.url) ?: return null
             return nativeFrame(s.url, s.headers, atMs, proxy = way.proxy)
-                ?: if (way.proxy == null && nativeOff && alive) fileFrame(atMs) { it.setDataSource(s.url, s.headers) } else null
+                ?: if (nativeOff && alive) {
+                    fileFrame(atMs) { reader ->
+                        if (way.proxy == null) reader.setDataSource(s.url, s.headers)
+                        else reader.setDataSource(RoutedMediaData(s.url, s.headers).also { routed = it })
+                    }
+                } else {
+                    null
+                }
         }
 
         /** The route to [url], opened again after the VPN settings change. Null: don't read it. */
@@ -529,6 +540,8 @@ actual object SeekThumbsPlatform {
             runCatching { oldNative?.close() }
             val oldRetriever = retriever
             retriever = null
+            runCatching { routed?.close() }
+            routed = null
             runCatching { oldRetriever?.release() }
             route?.close()
             nativeOff = !NativeThumbs.available
@@ -558,7 +571,7 @@ actual object SeekThumbsPlatform {
             if (bmp != null) { nativeMade++; return bmp }
             if (!alive) return null
             nativeMisses++
-            if (nativeMade == 0 && nativeMisses >= 3 && proxy == null) {
+            if (nativeMade == 0 && nativeMisses >= 3) {
                 nativeOff = true
                 native = null
                 runCatching { reader.close() }
