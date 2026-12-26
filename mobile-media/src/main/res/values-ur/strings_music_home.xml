@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">نیا</string>
+    <string name="mhome_new_releases">نئی ریلیز</string>
+    <string name="mhome_home_rows">ہوم کی قطاریں</string>
+    <string name="nutube_cw_title">دیکھنا جاری رکھیں</string>
+    <string name="nutube_cw_left">%1$d منٹ باقی</string>
+    <string name="mhome_made_for_you">آپ کے لیے تیار</string>
+    <string name="mhome_tag_mix">مکس</string>
+    <string name="mhome_tag_repeat">دہرائیں</string>
+    <string name="mhome_tag_for_you">آپ کے لیے</string>
+    <string name="mhome_on_repeat_sub">حال میں آپ کے پسندیدہ ترین گانے</string>
+    <string name="mhome_rediscover">دوبارہ دریافت کریں</string>
+    <string name="mhome_rediscover_sub">کچھ عرصہ پہلے پسند کیے</string>
+    <string name="mhome_edit_title">میوزک ہوم</string>
+    <string name="mhome_edit_hint">ترتیب بدلنے کے لیے گھسیٹیں۔ قطار چھپانے کے لیے بند کریں۔ ⚙ › ہوم کی قطاریں سے، یا قطار کے عنوان کو دبا کر رکھنے سے کھلتا ہے۔</string>
+    <string name="mhome_reset">طے شدہ ترتیب بحال کریں</string>
+    <string name="mhome_drag">منتقل کرنے کے لیے گھسیٹیں</string>
+    <string name="mhome_home_rows_sub">میوزک ہوم کی قطاریں منتخب اور مرتب کریں</string>
+    <string name="mhome_row_jump_sub">اوپر بڑا کارڈ</string>
+    <string name="mhome_row_quick_sub">آپ کے سننے کے مطابق چنے گئے گانے</string>
+    <string name="mhome_row_made_sub">روزانہ مکس، بار بار، دوبارہ دریافت</string>
+    <string name="mhome_row_recents_sub">حال میں سنے گئے گانے</string>
+    <string name="mhome_row_playlists_sub">یہاں آپ کی بنائی ہوئی پلے لسٹس</string>
+    <string name="mhome_row_because">کیونکہ آپ نے سنا…</string>
+    <string name="mhome_row_because_sub">ہر پسندیدہ فنکار کی ایک قطار</string>
+    <string name="mhome_row_releases_sub">آپ کے سنے جانے والے اور ان جیسے فنکاروں سے</string>
+    <string name="mhome_row_videos_sub">ویڈیو پلیئر کھولتا ہے</string>
+    <string name="mhome_row_service">میوزک سروس کی قطاریں</string>
+    <string name="mhome_row_service_sub">موڈز، چارٹس اور باقی فیڈ</string>
+</resources>

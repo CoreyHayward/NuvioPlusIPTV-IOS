@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">Запазено</string>
+    <string name="media_account">Акаунт</string>
+    <string name="media_settings">Настройки</string>
+    <string name="media_party">Парти</string>
+    <string name="media_queue">Опашка</string>
+    <string name="media_lyrics">Текст</string>
+    <string name="media_downloads">Изтегляния</string>
+    <string name="media_back">Назад</string>
+    <string name="media_search">Търсене</string>
+    <string name="media_play">Пусни</string>
+    <string name="media_pause">Пауза</string>
+    <string name="media_next">Следващ</string>
+    <string name="media_on_this_phone">На този телефон</string>
+    <string name="media_more_options">Още опции</string>
+</resources>

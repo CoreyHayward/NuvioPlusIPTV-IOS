@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.sports
 import com.nuvio.app.core.ui.NuvioToastController
 import com.nuvio.app.features.livetv.LiveTvAlarms
 import com.nuvio.app.features.livetv.LiveTvDeepLinks
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.LiveTvClock
 import com.nuvio.app.features.livetv.record.RecordingPlatform
 import com.nuvio.app.features.livetv.ui.sports.displayStatusText
@@ -73,7 +74,8 @@ internal object SportsReminders {
         val f = repo.follows.value
         val events = repo.events.value
         val out = LinkedHashMap<String, Due>()
-        f.reminders.forEach { r ->
+        // Reminders you set on any profile: their alarms stay when you switch to another.
+        (f.reminders + everyProfiles().flatMap { it.reminders }).distinctBy { it.eventId }.forEach { r ->
             val ev = events.firstOrNull { it.id == r.eventId }
             val start = ev?.startMs ?: r.startMs
             out[r.eventId] = Due(r.eventId, ev?.title ?: r.title, start)
@@ -86,6 +88,9 @@ internal object SportsReminders {
         }
         return out.values.filter { it.startMs + 10 * MINUTE > now && it.eventId !in shown }.sortedBy { it.startMs }
     }
+
+    private fun everyProfiles(): List<SportsFollows> =
+        LiveTvPreferences.sportsMineOfEveryProfile().map { SportsFollows.fromJson(it) }
 
     private fun leadMs(): Long = repo.settings.value.remindMinutes.coerceAtLeast(0) * MINUTE
 
@@ -151,7 +156,7 @@ internal object SportsReminders {
         repo.awaitSaved()
         val follows = repo.storedFollows()
         val settings = repo.storedSettings()
-        val saved = follows.reminders.firstOrNull { it.eventId == eventId }
+        val saved = (follows.reminders + everyProfiles().flatMap { it.reminders }).firstOrNull { it.eventId == eventId }
         // Not in the saved games yet (an old copy, a game added lately): the first update brings it.
         val ev = repo.eventById(eventId)
             ?: withTimeoutOrNull(4_000) { repo.known.first { list -> list.any { it.id == eventId } }.firstOrNull { it.id == eventId } }
@@ -165,7 +170,7 @@ internal object SportsReminders {
         val start = ev?.startMs ?: saved?.startMs ?: return
         if (start + 10 * MINUTE < now) return
         if (!shown.add(eventId)) return
-        val mins = ((start - now) / MINUTE).toInt()
+        val mins = com.nuvio.app.features.livetv.reminders.LiveTvReminders.minutesUntil(start, now)
         val heading = when {
             mins <= 0 -> getString(Res.string.livetv_reminder_starting_now)
             mins == 1 -> getString(Res.string.livetv_reminder_starting_in_minute)
@@ -187,7 +192,13 @@ internal object SportsReminders {
         }
         RecordingPlatform.notifyReminder("sport:$eventId", heading, text, url, important = true)
         // A reminder you set is done once it's rung.
-        if (saved != null) repo.dropReminder(eventId)
+        if (saved != null) {
+            repo.dropReminder(eventId)
+            LiveTvPreferences.editOtherProfilesSportsMine { raw ->
+                val theirs = SportsFollows.fromJson(raw)
+                theirs.copy(reminders = theirs.reminders.filterNot { it.eventId == eventId }).toJson()
+            }
+        }
     }
 
     // ------------------------------------------------------------------ scoring alerts

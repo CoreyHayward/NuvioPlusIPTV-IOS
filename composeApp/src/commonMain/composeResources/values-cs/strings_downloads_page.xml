@@ -7,7 +7,7 @@
     <string name="dlp_when">Kdy</string>
     <string name="dlp_backup">Záloha</string>
     <string name="dlp_movies">Filmy a seriály</string>
-    <string name="dlp_movies_desc">Stahování On Demand se ukládá sem; doplňky a debrid zůstávají v aplikaci</string>
+    <string name="dlp_movies_desc">Stahování Na vyžádání se ukládá sem; doplňky a debrid zůstávají v aplikaci</string>
     <string name="dlp_videos">Videa</string>
     <string name="dlp_music">Hudba</string>
     <string name="dlp_open_music">Otevřít v Hudbě</string>

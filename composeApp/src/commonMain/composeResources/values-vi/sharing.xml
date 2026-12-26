@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV &amp; kênh</string>
     <string name="sharing_cat_guide">Lịch phát sóng &amp; xem lại</string>
     <string name="sharing_cat_sports">Thể thao</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Trang chủ, menu và Lịch</string>
     <string name="sharing_cat_playback">Phát lại</string>
     <string name="sharing_cat_appearance">Giao diện &amp; trợ năng</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Cập nhật, quyền riêng tư &amp; nâng cao</string>
     <string name="sharing_cat_short_profiles">Hồ sơ</string>
     <string name="sharing_cat_short_channels">Kênh</string>
-    <string name="sharing_cat_short_guide">"Lịch phát sóng"</string>
+    <string name="sharing_cat_short_guide">Lịch phát sóng</string>
     <string name="sharing_cat_short_sports">Thể thao</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Trang chủ &amp; menu</string>
     <string name="sharing_cat_short_playback">Phát lại</string>
     <string name="sharing_cat_short_appearance">Giao diện</string>
-    <string name="sharing_cat_short_recordings">"Bản ghi"</string>
+    <string name="sharing_cat_short_recordings">Bản ghi</string>
     <string name="sharing_cat_short_services">Dịch vụ</string>
     <string name="sharing_cat_short_network">VPN và mạng</string>
     <string name="sharing_cat_short_remote">Nút điều khiển</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Đánh dấu kênh đang phát</string>
     <string name="sharing_f_live_overlay_mode">Chế độ lớp phủ</string>
     <string name="sharing_f_live_panel_background">Nền bảng</string>
-    <string name="sharing_f_live_panel_row">"Kênh nhanh"</string>
+    <string name="sharing_f_live_panel_row">Kênh nhanh</string>
     <string name="sharing_f_live_phone_channel_logos">Logo kênh tùy chỉnh</string>
     <string name="sharing_f_live_phone_channel_names">Kênh đã đổi tên</string>
     <string name="sharing_f_live_phone_channel_numbers">Số kênh tùy chỉnh</string>

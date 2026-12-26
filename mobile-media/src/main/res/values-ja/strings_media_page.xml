@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">保存済み</string>
+    <string name="media_account">アカウント</string>
+    <string name="media_settings">設定</string>
+    <string name="media_party">パーティー</string>
+    <string name="media_queue">キュー</string>
+    <string name="media_lyrics">歌詞</string>
+    <string name="media_downloads">ダウンロード</string>
+    <string name="media_back">戻る</string>
+    <string name="media_search">検索</string>
+    <string name="media_play">再生</string>
+    <string name="media_pause">一時停止</string>
+    <string name="media_next">次へ</string>
+    <string name="media_on_this_phone">このスマートフォン内</string>
+    <string name="media_more_options">その他のオプション</string>
+</resources>

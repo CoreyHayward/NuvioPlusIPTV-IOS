@@ -1,0 +1,66 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_all">全部下载</string>
+    <string name="music_dl_rest">下载其余</string>
+    <string name="music_dl_collection_error">无法将所有曲目加入队列，请重试。</string>
+    <string name="music_dl_downloaded">已下载</string>
+    <string name="music_dl_downloading_pct">正在下载 %1$d%%</string>
+    <string name="music_dl_waiting">等待中</string>
+    <string name="music_dl_paused">已暂停</string>
+    <string name="music_dl_failed">未完成</string>
+    <string name="music_dl_pause">暂停</string>
+    <string name="music_dl_resume">继续播放</string>
+    <string name="music_dl_cancel">取消</string>
+    <string name="music_dl_try_again">重试</string>
+    <string name="music_dl_remove">移除</string>
+    <string name="music_dl_remove_download">删除下载</string>
+    <string name="music_dl_cancel_download">取消下载</string>
+    <string name="music_dl_download">下载</string>
+    <string name="music_dl_play">播放</string>
+    <string name="music_dl_play_all">全部播放</string>
+    <string name="music_dl_shuffle">随机播放</string>
+    <string name="music_dl_add_queue">添加到队列</string>
+    <string name="music_dl_options">下载选项</string>
+    <string name="music_dl_move_to">移动到…</string>
+    <string name="music_dl_moving">正在移动文件…</string>
+    <string name="music_dl_remove_q">移除 %1$s？</string>
+    <string name="music_dl_remove_shared">移除 %2$s 和 %1$d 个下载内容？其他已下载合集中的歌曲会保留。</string>
+    <string name="music_dl_remove_album">将移除 %2$s 已下载的 %1$d 首歌曲。</string>
+    <string name="music_dl_save_songs_to">将歌曲保存到</string>
+    <string name="music_dl_save_hint">下载歌曲的保存位置。已下载的歌曲保留在原处。</string>
+    <string name="music_dl_folder_music">手机的“音乐”文件夹</string>
+    <string name="music_dl_folder_music_short">音乐 › Nuvio + IPTV</string>
+    <string name="music_dl_folder_music_sub">音乐 › Nuvio + IPTV · 其他音乐应用也能看到</string>
+    <string name="music_dl_folder_downloads">与其他下载内容放在一起</string>
+    <string name="music_dl_folder_downloads_sub">电影和剧集的下载文件夹</string>
+    <string name="music_dl_folder_downloads_none">请先在“设置 › 下载”中为电影和剧集选择文件夹</string>
+    <string name="music_dl_folder_pick">选择文件夹…</string>
+    <string name="music_dl_folder_pick_sub">本手机或 SD 卡上的任意文件夹</string>
+    <string name="music_dl_pause_all">暂停所有下载</string>
+    <string name="music_dl_resume_all">继续下载</string>
+    <string name="music_dl_share">在你的网络上共享</string>
+    <string name="music_dl_share_sub">同一 Wi-Fi 上的其他设备可以播放</string>
+    <string name="music_dl_share_stop">停止分享</string>
+    <string name="music_dl_sharing">正在 %1$s 共享</string>
+    <string name="music_dl_drive">上传到 Google Drive</string>
+    <string name="music_dl_drive_sub">将你的歌曲复制到 Drive</string>
+    <string name="music_dl_remove_all">移除所有下载内容</string>
+    <string name="music_dl_remove_all_q">移除所有下载内容？</string>
+    <string name="music_dl_remove_all_body">从本手机删除所有已下载的歌曲。</string>
+    <string name="music_local_on_phone">在本手机上</string>
+    <string name="music_local_phone_music">手机音乐</string>
+    <string name="music_local_phone_sub">本手机上的其他歌曲</string>
+    <string name="music_local_navidrome_sub">你的音乐服务器</string>
+    <string name="music_local_webdav_sub">网络文件夹</string>
+    <string name="music_local_queues">已保存的队列</string>
+    <string name="music_local_queues_sub">你保存的队列</string>
+    <string name="music_local_empty">下载的歌曲会显示在这里。长按任意歌曲并选择“下载”。</string>
+    <string name="music_local_permission">允许访问本手机上的音乐</string>
+    <string name="music_local_phone_empty">本手机上未找到其他歌曲。</string>
+    <plurals name="music_dl_songs">
+        <item quantity="other">%d 首歌曲</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="other">将其 %d 个歌曲文件移动到另一个文件夹</item>
+    </plurals>
+</resources>

@@ -1,0 +1,46 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">சேமி</string>
+    <string name="music_lib_saved_on">சேமித்தவை</string>
+    <string name="music_lib_follow">பின்தொடரவும்</string>
+    <string name="music_lib_following">பின்தொடர்கிறது</string>
+    <string name="music_lib_playlists">பிளேலிஸ்ட்கள்</string>
+    <string name="music_lib_songs">பாடல்கள்</string>
+    <string name="music_lib_albums">\"ஆல்பங்கள்\</string>
+    <string name="music_lib_artists">\"கலைஞர்கள்\</string>
+    <string name="music_lib_clear">வடிகட்டியை அழி</string>
+    <string name="music_lib_youtube">\"YouTube Music\</string>
+    <string name="music_lib_phone">இந்த ஃபோன்</string>
+    <string name="music_lib_src_both">YouTube + இந்த ஃபோன்</string>
+    <string name="music_lib_saved">சேமித்தவை</string>
+    <string name="music_lib_followed">பின்தொடர்பவை</string>
+    <string name="music_lib_from_songs">உங்கள் பாடல்களிலிருந்து</string>
+    <string name="music_lib_all">அனைத்தும்</string>
+    <string name="music_lib_sort_by">வரிசைப்படுத்து</string>
+    <string name="music_lib_sort_recent">சமீபத்திய செயல்பாடு</string>
+    <string name="music_lib_sort_added">சமீபத்தில் சேர்க்கப்பட்டவை</string>
+    <string name="music_lib_sort_played">அதிகம் இயக்கப்பட்டவை</string>
+    <string name="music_lib_newest">புதியது முதலில்</string>
+    <string name="music_lib_by_artist">கலைஞர்</string>
+    <string name="music_lib_grid">கட்டமாகக் காட்டு</string>
+    <string name="music_lib_list">பட்டியலாகக் காட்டு</string>
+    <string name="music_lib_liked">விரும்பிய பாடல்கள்</string>
+    <string name="music_lib_history">வரலாறு</string>
+    <string name="music_lib_history_sub">நீங்கள் சமீபத்தில் இயக்கிய அனைத்தும்</string>
+    <string name="music_lib_downloaded_sub">%1$s · இணையமின்றி இயங்கும்</string>
+    <string name="music_lib_kind_album">ஆல்பம்</string>
+    <string name="music_lib_kind_playlist">பிளேலிஸ்ட்</string>
+    <string name="music_lib_kind_artist">கலைஞர்</string>
+    <string name="music_lib_you">நீங்கள்</string>
+    <string name="music_lib_empty">நீங்கள் விரும்பும் பாடல்கள், சேமித்த ஆல்பங்கள், பின்தொடரும் கலைஞர்கள் இங்கே தோன்றும்.</string>
+    <string name="music_lib_loading">உங்கள் YouTube Music நூலகம் ஏற்றப்படுகிறது…</string>
+    <string name="music_lib_nothing">இங்கே இன்னும் எதுவும் இல்லை</string>
+    <string name="music_lib_sign_in_hint">உங்கள் விருப்பங்களையும் பிளேலிஸ்ட்களையும் இங்கே காண YouTube Music-இல் உள்நுழையவும்.</string>
+    <string name="music_lib_download_all">அனைத்தையும் பதிவிறக்கு</string>
+    <string name="music_lib_length_h">%1$d ம %2$d நி</string>
+    <string name="music_lib_length_m">%1$d நி</string>
+    <string name="music_lib_split">YouTube Music-இலிருந்து %1$d · இந்த ஃபோனில் %2$d</string>
+    <string name="music_lib_search_in">%1$s-இல் தேடு</string>
+    <string name="music_lib_more">மேலும்</string>
+    <string name="music_lib_song_options">பாடல் விருப்பங்கள்</string>
+</resources>

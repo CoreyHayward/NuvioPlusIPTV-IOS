@@ -2784,11 +2784,11 @@
     <string name="livetv_search_options">Opções de busca</string>
     <string name="livetv_search_options_description">Escolha as fontes de busca do guia e a ordem dos resultados. Se todas estiverem desligadas, a busca usa as disponíveis.</string>
     <string name="livetv_search_result_order">Ordem dos resultados na busca</string>
-    <string name="livetv_vod_options">Opções de On Demand</string>
+    <string name="livetv_vod_options">Opções de Sob demanda</string>
     <string name="livetv_vod_play_direct">Reproduzir direto do meu provedor</string>
     <string name="livetv_vod_play_direct_description">Desligado: escolha entre as fontes disponíveis ao tocar em Reproduzir.</string>
     <string name="livetv_vod_search_catalog">Add-ons instalados e servidores de mídia</string>
-    <string name="livetv_vod_search_disabled">Escolha onde buscar nas opções de On Demand.</string>
+    <string name="livetv_vod_search_disabled">Escolha onde buscar nas opções de Sob demanda.</string>
     <string name="livetv_vod_search_live">Canais de TV ao vivo e guia</string>
     <string name="livetv_vod_search_providers">Filmes e séries do meu provedor</string>
     <string name="livetv_vod_search_sources">Escolher onde buscar</string>
@@ -2892,8 +2892,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Aguardando o guia</string>
     <string name="livetv_calendar_phone_plans_write_failed">Não foi possível salvar a tarefa; plano mantido</string>
     <string name="livetv_playlist_rename_error">Não foi possível renomear esta playlist. Tente de novo.</string>
-    <string name="streams_notice_addons_retrying">Os add-ons não responderam, então só On Demand está aparecendo. Tentando de novo…</string>
-    <string name="streams_notice_addons_failed">Os add-ons não responderam, então só On Demand está aparecendo. Aperte Atualizar para tentar de novo.</string>
+    <string name="streams_notice_addons_retrying">Os add-ons não responderam, então só Sob demanda está aparecendo. Tentando de novo…</string>
+    <string name="streams_notice_addons_failed">Os add-ons não responderam, então só Sob demanda está aparecendo. Aperte Atualizar para tentar de novo.</string>
     <string name="livetv_xtream_backup_hosts">Servidores de backup (opcional, separados por vírgulas)</string>
     <string name="livetv_xtream_backup_hosts_error">Digite até cinco endereços de servidor HTTP ou HTTPS sem login nem parâmetros de consulta.</string>
     <string name="livetv_xtream_lineup_title">Lista de canais</string>
@@ -2902,4 +2902,10 @@
     <string name="livetv_xtream_lineup_url">URL da playlist M3U (opcional)</string>
     <string name="livetv_xtream_lineup_description">Usa os nomes, grupos e ordem dos canais da M3U enquanto a reprodução passa por este login Xtream. Entradas sem correspondência são ignoradas. Deixe em branco para usar a lista do Xtream. Adicione o link XMLTV separadamente em Guias.</string>
     <string name="livetv_xtream_lineup_invalid_url">Digite uma URL de playlist HTTP ou HTTPS válida.</string>
+    <string name="livetv_sports_follow_league">Seguir %1$s</string>
+    <string name="livetv_sports_following_league">Seguindo %1$s</string>
+    <string name="livetv_rec_min_left">Faltam %1$d min</string>
+    <string name="livetv_rec_watched">Assistidos</string>
+    <string name="livetv_rec_mark_watched">Marcar como assistido</string>
+    <string name="livetv_rec_mark_unwatched">Marcar como não assistido</string>
 </resources>

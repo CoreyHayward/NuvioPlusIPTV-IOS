@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">No se pudo guardar una copia de seguridad de la configuración de este teléfono, así que no se restauró nada. Vuelve a iniciar sesión para reintentarlo.</string>
+    <string name="livetv_rec_locked_show">Algunas grabaciones están bloqueadas. Toca para introducir el PIN.</string>
+    <string name="livetv_notices_off">Las notificaciones están desactivadas, así que este teléfono no puede avisarte.</string>
+    <string name="livetv_rec_delete_one_title">¿Eliminar «%1$s»?</string>
+    <string name="livetv_rec_delete_one_warning">Esto no se puede deshacer.</string>
+    <string name="livetv_backups_country_unknown">País desconocido</string>
+    <string name="livetv_player_sleep_timer">Temporizador de apagado</string>
+    <string name="livetv_player_sleep_off">Desactivado</string>
+    <string name="livetv_player_sleep_minutes">%1$d minutos</string>
+</resources>

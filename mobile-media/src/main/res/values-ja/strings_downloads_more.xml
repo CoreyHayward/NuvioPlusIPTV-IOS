@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">曲をダウンロード中（残り %1$d 曲）</string>
+    <string name="music_dl_waiting_wifi">Wi-Fi を待機中（%1$d 曲）</string>
+    <string name="music_dl_collection_loading">曲を検索中…</string>
+    <string name="music_dl_collection_failed">曲を読み込めませんでした。もう一度お試しください。</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="other">%1$d 曲をキューに追加しました</item>
+    </plurals>
+</resources>

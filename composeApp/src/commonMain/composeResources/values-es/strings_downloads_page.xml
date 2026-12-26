@@ -7,7 +7,7 @@
     <string name="dlp_when">Cuándo</string>
     <string name="dlp_backup">Copia de seguridad</string>
     <string name="dlp_movies">Películas y series</string>
-    <string name="dlp_movies_desc">Las descargas On Demand se guardan aquí; complementos y debrid quedan en la app</string>
+    <string name="dlp_movies_desc">Las descargas A la carta se guardan aquí; complementos y debrid quedan en la app</string>
     <string name="dlp_videos">Vídeos</string>
     <string name="dlp_music">Música</string>
     <string name="dlp_open_music">Abrir en Música</string>

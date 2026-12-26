@@ -7,7 +7,7 @@
     <string name="dlp_when">Πότε</string>
     <string name="dlp_backup">Αντίγραφο ασφαλείας</string>
     <string name="dlp_movies">Ταινίες και σειρές</string>
-    <string name="dlp_movies_desc">Οι λήψεις On Demand αποθηκεύονται εδώ· τα πρόσθετα και το debrid μένουν στην εφαρμογή</string>
+    <string name="dlp_movies_desc">Οι λήψεις Κατά παραγγελία αποθηκεύονται εδώ· τα πρόσθετα και το debrid μένουν στην εφαρμογή</string>
     <string name="dlp_videos">Βίντεο</string>
     <string name="dlp_music">Μουσική</string>
     <string name="dlp_open_music">Άνοιγμα στη Μουσική</string>

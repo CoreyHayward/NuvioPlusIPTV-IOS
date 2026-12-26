@@ -35,6 +35,7 @@
     <string name="livetv_ui_calendar">Lịch</string>
     <string name="livetv_ui_cal_saved_show">%1$s (chương trình này) - nhấn để quên</string>
     <string name="livetv_ui_cal_saved_network">%1$s (mạng này) - nhấn để quên</string>
+    <string name="livetv_ui_cal_hidden_unhide">Nhấn để hiện lại</string>
     <string name="livetv_ui_off">Tắt</string>
     <string name="livetv_ui_channel_count">%1$d kênh</string>
     <string name="livetv_ui_expired">Đã hết hạn</string>
@@ -46,15 +47,15 @@
     <string name="livetv_ui_movies">Phim</string>
     <string name="livetv_ui_series">Loạt phim</string>
     <string name="livetv_ui_netfolder_failed">Thư mục mạng không hoạt động</string>
-    <string name="livetv_ui_sync_save_title">Lưu thiết lập Live TV của bạn?</string>
+    <string name="livetv_ui_sync_save_title">Lưu thiết lập TV trực tiếp của bạn?</string>
     <string name="livetv_ui_sync_not_now">Để sau</string>
     <string name="livetv_ui_sync_save_mine">Lưu thiết lập của tôi</string>
-    <string name="livetv_ui_sync_have_saved">Bạn có một thiết lập Live TV đã lưu</string>
+    <string name="livetv_ui_sync_have_saved">Bạn có một thiết lập TV trực tiếp đã lưu</string>
     <string name="livetv_ui_sync_use_saved">Dùng thiết lập đã lưu</string>
     <string name="livetv_ui_sync_combine">Kết hợp cả hai</string>
     <string name="livetv_ui_sync_title">Đồng bộ thiết lập</string>
     <string name="livetv_ui_sync_official_only">Đồng bộ thiết lập hoạt động với đăng nhập Nuvio chính thức.</string>
-    <string name="livetv_ui_sync_sign_in">Đăng nhập bằng tài khoản Nuvio của bạn để giữ thiết lập Live TV giống nhau trên mọi thiết bị của bạn.</string>
+    <string name="livetv_ui_sync_sign_in">Đăng nhập bằng tài khoản Nuvio của bạn để giữ thiết lập TV trực tiếp giống nhau trên mọi thiết bị của bạn.</string>
     <string name="livetv_ui_sync_keeps">Giữ danh sách phát và cài đặt của bạn giống nhau trên mọi thiết bị bạn đăng nhập.</string>
     <string name="livetv_ui_sync_turn_on">Bật</string>
     <string name="livetv_ui_sync_what">Nội dung đồng bộ</string>
@@ -74,7 +75,7 @@
     <string name="livetv_ui_sync_earlier_msg">Việc này thay thế thiết lập trên thiết bị này và bản sao đã lưu bằng bản đã lưu trước lần thay đổi gần nhất.</string>
     <string name="livetv_ui_cancel">Hủy</string>
     <string name="livetv_ui_continue">Tiếp tục</string>
-    <string name="livetv_ui_sync_save_msg">Lưu danh sách phát, lịch phát sóng, mục yêu thích và cài đặt của bạn cho các thiết bị khác. Thông tin đăng nhập IPTV của bạn được mã hóa. Các thiết bị di động của bạn có thể chia sẻ bố cục riêng của chúng. Trong cài đặt Live TV (Đồng bộ thiết lập), bạn có thể chọn nội dung đồng bộ, tắt tính năng này hoặc xóa bản sao đã lưu.</string>
+    <string name="livetv_ui_sync_save_msg">Lưu danh sách phát, lịch phát sóng, mục yêu thích và cài đặt của bạn cho các thiết bị khác. Thông tin đăng nhập IPTV của bạn được mã hóa. Các thiết bị di động của bạn có thể chia sẻ bố cục riêng của chúng. Trong cài đặt TV trực tiếp (Đồng bộ thiết lập), bạn có thể chọn nội dung đồng bộ, tắt tính năng này hoặc xóa bản sao đã lưu.</string>
     <string name="livetv_ui_sync_choose_msg">Thiết bị này có thiết lập khác. Kết hợp giữ danh sách phát và lịch phát sóng từ cả hai. Dùng thiết lập đã lưu sẽ thay thế thiết lập của thiết bị này bằng thiết lập đã lưu.</string>
     <string name="livetv_ui_sync_on">Bật</string>
     <string name="livetv_ui_sync_last">đồng bộ lần cuối %1$s</string>
@@ -85,7 +86,7 @@
     <string name="livetv_ui_syncpart_favorites">Mục yêu thích và nhóm</string>
     <string name="livetv_ui_syncpart_favorites_desc">Kênh yêu thích, kênh đã ẩn và thứ tự nhóm.</string>
     <string name="livetv_ui_syncpart_home_rows">Hàng Trang chủ</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Các hàng Live TV, Thể thao và On Demand bạn đã thêm vào Trang chủ. Cũng được chia sẻ với TV của bạn.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Các hàng TV trực tiếp, Thể thao và Theo yêu cầu bạn đã thêm vào Trang chủ. Cũng được chia sẻ với TV của bạn.</string>
     <string name="livetv_ui_syncpart_sports">Thể thao</string>
     <string name="livetv_ui_syncpart_sports_desc">Các đội và giải đấu bạn theo dõi, cùng danh sách giải đấu của bạn.</string>
     <string name="livetv_ui_syncpart_calendar">Lịch</string>
@@ -100,7 +101,7 @@
     <plurals name="livetv_ui_channels_n">
         <item quantity="other">%1$d kênh</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Đa màn hình</string>
     <string name="livetv_ui_pick_favorites">Chọn mục yêu thích</string>
     <string name="livetv_ui_n_picked">Đã chọn %1$d</string>
     <string name="livetv_ui_select_all">Chọn tất cả</string>
@@ -135,13 +136,13 @@
     <string name="livetv_ui_playlist_all_hidden">Tất cả nhóm đã ẩn</string>
     <string name="livetv_ui_playlist_profile_hidden">Đã ẩn trên hồ sơ này</string>
     <string name="livetv_ui_tap_to_manage">Nhấn để quản lý</string>
-    <string name="livetv_ui_add_multiview">Thêm vào Multiview</string>
+    <string name="livetv_ui_add_multiview">Thêm vào Đa màn hình</string>
     <string name="livetv_ui_backups">Bản sao lưu</string>
-    <string name="livetv_ui_also_showing">"Cũng đang chiếu %1$s"</string>
+    <string name="livetv_ui_also_showing">Cũng đang chiếu %1$s</string>
     <string name="livetv_ui_this_game">trận này</string>
     <string name="livetv_ui_addon_stream">Luồng phát tiện ích · %1$s</string>
     <string name="livetv_ui_same_channel_other">Cùng kênh, luồng phát khác</string>
-    <string name="livetv_ui_mv_unavailable">Multiview không khả dụng trên thiết bị này.</string>
+    <string name="livetv_ui_mv_unavailable">Đa màn hình không khả dụng trên thiết bị này.</string>
     <string name="livetv_ui_mv_some_missing">Một số kênh bạn đã thêm không khả dụng trên hồ sơ này.</string>
     <string name="livetv_ui_mv_no_other_stream">Hiện không có luồng phát nào khác cho trận này.</string>
     <string name="livetv_ui_mv_broadcast_gone">Chương trình phát sóng này không còn khả dụng.</string>
@@ -199,12 +200,12 @@
     <string name="livetv_offset_hours">%1$s%2$d giờ</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d giờ %3$d phút</string>
     <string name="livetv_delete_source_title">%1$s "%2$s"?</string>
-    <string name="livetv_stream_format_auto">"Tự động"</string>
+    <string name="livetv_stream_format_auto">Tự động</string>
     <string name="livetv_playlist_default_name">Danh sách phát</string>
     <string name="livetv_ui_mv_audio_selected">Đã chọn âm thanh</string>
     <string name="livetv_ui_mv_change_pane">Đổi ô %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Xóa ô %1$d</string>
-    <string name="livetv_ui_mv_close_controls">Đóng điều khiển Multiview</string>
+    <string name="livetv_ui_mv_close_controls">Đóng điều khiển Đa màn hình</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="other">%1$d giờ</item>
     </plurals>

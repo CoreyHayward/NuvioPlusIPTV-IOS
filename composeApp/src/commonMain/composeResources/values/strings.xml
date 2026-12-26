@@ -2848,7 +2848,15 @@
     <string name="livetv_import_confirm_action">Import</string>
     <string name="livetv_import_unknown_device">an unknown device</string>
     <string name="livetv_import_unknown_date">date unknown</string>
-    <string name="livetv_import_done">Imported %1$d playlists and %2$d TV guides. Channels and listings are downloading.</string>
+    <string name="livetv_import_done">Imported %1$s and %2$s. Channels and listings are downloading.</string>
+    <plurals name="livetv_import_playlists">
+        <item quantity="one">%1$d playlist</item>
+        <item quantity="other">%1$d playlists</item>
+    </plurals>
+    <plurals name="livetv_import_guides">
+        <item quantity="one">%1$d TV guide</item>
+        <item quantity="other">%1$d TV guides</item>
+    </plurals>
     <string name="livetv_export_done">Backup file saved.</string>
     <string name="livetv_file_error_not_backup">That file isn't a Nuvio Live TV backup.</string>
     <string name="livetv_file_error_newer">That backup was made by a newer version of the app. Update the app and try again.</string>
@@ -3067,6 +3075,7 @@
     <string name="livetv_rec_tomorrow">Tomorrow</string>
     <string name="livetv_rec_tab_series">Series</string>
     <string name="livetv_rec_failed_short">Couldn't be recorded</string>
+    <string name="livetv_rec_locked_show">Some recordings are locked. Tap to enter the PIN.</string>
     <string name="livetv_rec_none_recorded">Nothing recorded yet. What you record shows here.</string>
     <string name="livetv_rec_none_scheduled">Nothing scheduled. Open a show in the guide to record it.</string>
     <string name="livetv_rec_none_series">No series set to record. Open a show in the guide and choose Record series.</string>
@@ -3130,6 +3139,7 @@
     <string name="livetv_rec_space_rule_delete">Delete the oldest recordings</string>
     <string name="livetv_rec_exact_alarms">Allow exact alarms</string>
     <string name="livetv_rec_exact_alarms_description">Scheduled recordings start on time only when the app may set exact alarms. Tap to allow it in the system settings.</string>
+    <string name="livetv_notices_off">Notifications are off, so this phone cannot tell you about it.</string>
     <string name="livetv_rec_notifications">Allow notifications</string>
     <string name="livetv_rec_notifications_description">Tells you when a recording starts, finishes or fails</string>
     <string name="livetv_sports">Sports</string>
@@ -3275,6 +3285,7 @@
     <string name="livetv_reminder_lead_description">How long before a show starts its notification arrives; Open plays the channel</string>
     <string name="livetv_reminder_lead_at_start">At the start</string>
     <string name="livetv_reminder_lead_minutes">%1$d minutes before</string>
+    <string name="livetv_reminder_lead_one_minute">1 minute before</string>
     <string name="livetv_manage">Manage</string>
     <string name="livetv_manage_menu">Manage groups and channels</string>
     <string name="livetv_manage_groups">Groups</string>
@@ -3316,6 +3327,8 @@
     <string name="livetv_rec_watched">Watched</string>
     <string name="livetv_rec_mark_watched">Mark as watched</string>
     <string name="livetv_rec_mark_unwatched">Mark as unwatched</string>
+    <string name="livetv_rec_delete_one_title">Delete “%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">This cannot be undone.</string>
     <string name="livetv_rec_delete_show_title">Delete all of “%1$s”?</string>
     <string name="livetv_rec_delete_show_warning">This cannot be undone. Your series rule and future scheduled recordings will be kept.</string>
     <string name="livetv_rec_shared_delete_warning">Episodes in the network folder will also be removed from every TV and phone using that folder.</string>

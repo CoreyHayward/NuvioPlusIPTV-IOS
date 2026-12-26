@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Simpan</string>
+    <string name="music_lib_saved_on">Tersimpan</string>
+    <string name="music_lib_follow">Ikuti</string>
+    <string name="music_lib_following">Mengikuti</string>
+    <string name="music_lib_playlists">Playlist</string>
+    <string name="music_lib_songs">Lagu</string>
+    <string name="music_lib_albums">Album</string>
+    <string name="music_lib_artists">Artis</string>
+    <string name="music_lib_saved">Tersimpan</string>
+    <string name="music_lib_all">Semua</string>
+    <string name="music_lib_sort_by">Urutkan menurut</string>
+    <string name="music_lib_sort_recent">Aktivitas terbaru</string>
+    <string name="music_lib_sort_added">Baru ditambahkan</string>
+    <string name="music_lib_sort_played">Paling sering diputar</string>
+    <string name="music_lib_newest">Terbaru dulu</string>
+    <string name="music_lib_by_artist">Artis</string>
+    <string name="music_lib_grid">Tampilkan sebagai kisi</string>
+    <string name="music_lib_list">Tampilkan sebagai daftar</string>
+    <string name="music_lib_history">Riwayat</string>
+    <string name="music_lib_history_sub">Semua yang baru Anda putar</string>
+    <string name="music_lib_kind_album">Album</string>
+    <string name="music_lib_kind_playlist">Daftar putar</string>
+    <string name="music_lib_kind_artist">Artis</string>
+    <string name="music_lib_you">Anda</string>
+    <string name="music_lib_nothing">Belum ada apapun di sini</string>
+    <string name="music_lib_download_all">Unduh semua</string>
+    <string name="music_lib_more">Lainnya</string>
+    <string name="music_lib_clear">Hapus filter</string>
+    <string name="music_lib_phone">Ponsel ini</string>
+    <string name="music_lib_src_both">YouTube + ponsel ini</string>
+    <string name="music_lib_followed">Diikuti</string>
+    <string name="music_lib_from_songs">Dari lagu Anda</string>
+    <string name="music_lib_liked">Lagu disukai</string>
+    <string name="music_lib_downloaded_sub">%1$s · diputar tanpa internet</string>
+    <string name="music_lib_empty">Lagu yang disukai, album tersimpan, dan artis yang diikuti muncul di sini.</string>
+    <string name="music_lib_loading">Memuat pustaka YouTube Music Anda…</string>
+    <string name="music_lib_sign_in_hint">Masuk ke YouTube Music untuk melihat suka dan daftar putar Anda di sini.</string>
+    <string name="music_lib_length_h">%1$d j %2$d m</string>
+    <string name="music_lib_length_m">%1$d m</string>
+    <string name="music_lib_split">%1$d dari YouTube Music · %2$d di ponsel ini</string>
+    <string name="music_lib_search_in">Cari di %1$s</string>
+    <string name="music_lib_song_options">Opsi lagu</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="media_saved">已保存</string>
+    <string name="media_on_this_phone">在本手机上</string>
+    <string name="media_account">账户</string>
+    <string name="media_settings">设置</string>
+    <string name="media_party">派对</string>
+    <string name="media_queue">队列</string>
+    <string name="media_lyrics">歌词</string>
+    <string name="media_downloads">下载</string>
+    <string name="media_back">返回</string>
+    <string name="media_search">搜索</string>
+    <string name="media_more_options">更多选项</string>
+    <string name="media_play">播放</string>
+    <string name="media_pause">暂停</string>
+    <string name="media_next">下一集</string>
+</resources>

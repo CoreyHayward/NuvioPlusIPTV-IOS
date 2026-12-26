@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">NOU</string>
+    <string name="mhome_new_releases">Lansări noi</string>
+    <string name="mhome_home_rows">Rânduri Acasă</string>
+    <string name="nutube_cw_title">Continuă vizionarea</string>
+    <string name="nutube_cw_left">%1$d min rămase</string>
+    <string name="mhome_made_for_you">Creat pentru tine</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">REPETARE</string>
+    <string name="mhome_tag_for_you">PENTRU TINE</string>
+    <string name="mhome_on_repeat_sub">Melodiile tale preferate în ultima vreme</string>
+    <string name="mhome_rediscover">Redescoperă</string>
+    <string name="mhome_rediscover_sub">Apreciate cu ceva timp în urmă</string>
+    <string name="mhome_edit_title">Acasă Muzică</string>
+    <string name="mhome_edit_hint">Trage pentru a schimba ordinea. Dezactivează un rând ca să-l ascunzi. Se deschide din ⚙ › Rânduri Acasă sau ținând apăsat titlul unui rând.</string>
+    <string name="mhome_reset">Revino la ordinea implicită</string>
+    <string name="mhome_drag">Trage pentru a muta</string>
+    <string name="mhome_home_rows_sub">Alege și ordonează rândurile din Acasă Muzică</string>
+    <string name="mhome_row_jump_sub">Card mare în partea de sus</string>
+    <string name="mhome_row_quick_sub">Melodii alese după ce asculți</string>
+    <string name="mhome_row_made_sub">Mixuri zilnice, În repetare, Redescoperă</string>
+    <string name="mhome_row_recents_sub">Melodii redate recent</string>
+    <string name="mhome_row_playlists_sub">Playlisturi create de tine aici</string>
+    <string name="mhome_row_because">Pentru că ai ascultat…</string>
+    <string name="mhome_row_because_sub">Un rând pentru fiecare artist preferat</string>
+    <string name="mhome_row_releases_sub">De la artiștii pe care îi asculți și alții asemănători</string>
+    <string name="mhome_row_videos_sub">Deschide playerul video</string>
+    <string name="mhome_row_service">Rânduri ale serviciului de muzică</string>
+    <string name="mhome_row_service_sub">Stări, topuri și restul fluxului</string>
+</resources>

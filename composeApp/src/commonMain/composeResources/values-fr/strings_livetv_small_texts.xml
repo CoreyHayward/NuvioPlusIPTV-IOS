@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Impossible d’enregistrer une sauvegarde de la configuration de ce téléphone, donc rien n’a été restauré. Reconnectez-vous pour réessayer.</string>
+    <string name="livetv_rec_locked_show">Certains enregistrements sont verrouillés. Touchez pour saisir le code PIN.</string>
+    <string name="livetv_notices_off">Les notifications sont désactivées, ce téléphone ne peut donc pas vous prévenir.</string>
+    <string name="livetv_rec_delete_one_title">Supprimer « %1$s » ?</string>
+    <string name="livetv_rec_delete_one_warning">Cette action est irréversible.</string>
+    <string name="livetv_backups_country_unknown">Pays inconnu</string>
+    <string name="livetv_player_sleep_timer">Minuterie de veille</string>
+    <string name="livetv_player_sleep_off">Désactivée</string>
+    <string name="livetv_player_sleep_minutes">%1$d minutes</string>
+</resources>

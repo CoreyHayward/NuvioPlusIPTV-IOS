@@ -55,7 +55,7 @@
     <string name="sharing_cat_channels">Live TV 與頻道</string>
     <string name="sharing_cat_guide">節目指南與回看</string>
     <string name="sharing_cat_sports">運動</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">主頁、選單與日曆</string>
     <string name="sharing_cat_playback">播放</string>
     <string name="sharing_cat_appearance">外觀與無障礙</string>
@@ -66,9 +66,9 @@
     <string name="sharing_cat_advanced">更新、隱私與高階</string>
     <string name="sharing_cat_short_profiles">個人資料</string>
     <string name="sharing_cat_short_channels">頻道</string>
-    <string name="sharing_cat_short_guide">"節目指南"</string>
+    <string name="sharing_cat_short_guide">節目指南</string>
     <string name="sharing_cat_short_sports">運動</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_playback">播放</string>
     <string name="sharing_cat_short_appearance">外觀</string>
     <string name="sharing_cat_short_recordings">錄影</string>
@@ -162,7 +162,7 @@
     <string name="sharing_f_live_logo_sources_off">已關閉的標誌來源</string>
     <string name="sharing_f_live_mark_playing_channel">標記正在播放的頻道</string>
     <string name="sharing_f_live_panel_background">面板背景</string>
-    <string name="sharing_f_live_panel_row">"快捷頻道"</string>
+    <string name="sharing_f_live_panel_row">快捷頻道</string>
     <string name="sharing_f_live_phone_channel_logos">自定義頻道標誌</string>
     <string name="sharing_f_live_phone_channel_names">已重新命名的頻道</string>
     <string name="sharing_f_live_phone_channel_numbers">自定義頻道號</string>

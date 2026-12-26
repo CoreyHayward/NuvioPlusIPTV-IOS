@@ -18,7 +18,7 @@
     <string name="livetv_backup_order_quality_unknown">Qualidade não indicada no nome</string>
     <string name="livetv_backup_order_reset">Voltar à ordem predefinida</string>
     <string name="livetv_backup_order_no_sources">Ainda não há listas nem complementos</string>
-    <string name="livetv_game_sort_sources">"Ordenar fontes"</string>
+    <string name="livetv_game_sort_sources">Ordenar fontes</string>
     <string name="livetv_game_sort_sources_hint">Mova a fonte que você quer primeiro para o topo. Salvar esta ordem agrupa os canais de jogos e os backups do player por playlist ou complemento.</string>
     <string name="livetv_game_sort_apply">Usar esta ordem</string>
     <string name="livetv_game_sort_reset">Redefinir ordem das fontes</string>

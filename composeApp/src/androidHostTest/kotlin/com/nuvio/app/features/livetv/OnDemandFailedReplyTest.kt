@@ -41,6 +41,7 @@ class OnDemandFailedReplyTest {
     private val server = MockWebServer()
     private var categories = MockResponse().setResponseCode(500)
     private var titles = MockResponse().setBody("""[{"stream_id":1,"name":"One","category_id":"5"}]""")
+    private val byCategory = HashMap<String, MockResponse>()
     private var previous: SQLiteOpenHelper? = null
     private val helperField get() = OnDemandStore.javaClass.getDeclaredField("helper").apply { isAccessible = true }
 
@@ -48,7 +49,8 @@ class OnDemandFailedReplyTest {
         useDirectNetworkForTest(RuntimeEnvironment.getApplication())
         server.dispatcher = object : Dispatcher() {
             override fun dispatch(request: RecordedRequest): MockResponse =
-                if ("get_vod_categories" in request.path.orEmpty()) categories else titles
+                if ("get_vod_categories" in request.path.orEmpty()) categories
+                else byCategory[request.requestUrl?.queryParameter("category_id")] ?: titles
         }
         server.start(InetAddress.getByName("127.0.0.1"), 0)
         val databases = temporary.newFolder("databases")
@@ -92,6 +94,25 @@ class OnDemandFailedReplyTest {
     @Test fun aFailedCategoryRequestKeepsTheSavedCategories() {
         import()
         assertEquals(mapOf("5" to "Films"), OnDemandStore.categoryNames("p", VodKind.MOVIE))
+    }
+
+    @Test fun aCutOffListIsAskedForOneCategoryAtATime() {
+        categories = MockResponse().setBody("""[{"category_id":"5","category_name":"Films"},{"category_id":"6","category_name":"More"}]""")
+        titles = MockResponse().setBody("""[{"stream_id":2,"name":"Two","category_id":"5"},{"stream_id":3,"na""")
+        byCategory["5"] = MockResponse().setBody("""[{"stream_id":2,"name":"Two","category_id":"5"}]""")
+        byCategory["6"] = MockResponse().setBody("""[{"stream_id":3,"name":"Three","category_id":"6"}]""")
+        import()
+        // Both categories answered, so the title the provider dropped goes.
+        assertEquals(2, OnDemandStore.count(VodKind.MOVIE))
+    }
+
+    @Test fun aCategoryThatDoesNotAnswerKeepsItsSavedTitles() {
+        categories = MockResponse().setBody("""[{"category_id":"5","category_name":"Films"},{"category_id":"6","category_name":"More"}]""")
+        titles = MockResponse().setBody("""[{"stream_id":2,"name":"Two","category_id":"6"},{"stream_id":3,"na""")
+        byCategory["5"] = MockResponse().setResponseCode(500)
+        byCategory["6"] = MockResponse().setBody("""[{"stream_id":2,"name":"Two","category_id":"6"}]""")
+        import()
+        assertEquals(2, OnDemandStore.count(VodKind.MOVIE))
     }
 
     @Test fun anEmptyOrJunkTitleListKeepsTheSavedTitles() {

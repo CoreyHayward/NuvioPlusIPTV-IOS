@@ -51,6 +51,14 @@ internal object ParentalControls {
         return id in lockedIds || (s.lockAdultContent && isAdult(name) && !(id.startsWith("vod:") && ADULT_ON_DEMAND in _unlocked.value))
     }
 
+    /**
+     * Whether renaming a group from [oldName] to [newName] would drop a lock it has only for its
+     * name, so it needs one of its own. A group opened with the PIN still needs it.
+     */
+    fun renameNeedsOwnLock(oldName: String, newName: String?, s: LiveTvSettings, lockedByChoice: Boolean): Boolean =
+        enabled(s) && s.lockAdultContent && !lockedByChoice &&
+            !newName.isNullOrBlank() && isAdult(oldName) && !isAdult(newName)
+
     /** Whether the channel's group needs the PIN right now (the current settings). */
     fun isLocked(ch: LiveChannel): Boolean =
         isLocked(ch.groupId, ch.group, LiveTvPreferences.currentSettings(), LiveTvPreferences.currentUserState().lockedGroups)
@@ -67,6 +75,19 @@ internal object ParentalControls {
 
     /** Locks every unlocked group again (leaving the app, or the PIN changed). */
     fun relock() { _unlocked.value = emptySet(); _loginsUnlocked.value = false }
+
+    /** Away from the app this long, unlocked groups lock again. */
+    private const val RELOCK_AFTER_MS = 5 * 60_000L
+    private var leftAtMs = 0L
+
+    /** The app went to the background ([visible] false) or came back. */
+    fun appVisible(visible: Boolean, nowMs: Long) {
+        if (!visible) leftAtMs = nowMs
+        else {
+            if (leftAtMs > 0 && nowMs - leftAtMs >= RELOCK_AFTER_MS) relock()
+            leftAtMs = 0L
+        }
+    }
 
     // Playlist logins (server, username, password, playlist and guide links, backup files) behind
     // the PIN. Off unless the user turns it on ("lock_logins", the TV app's key); once the PIN is

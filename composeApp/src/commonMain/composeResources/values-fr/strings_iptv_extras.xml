@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Sa diffusion est terminée</string>
     <string name="iptv_sports_guide_not_in_guide">Pas dans le guide de cette chaîne</string>
     <string name="iptv_sports_network_no_guide_info">Aucune info du guide</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Astuce : %1$s (%2$s) propose les rediffusions de la plupart des matchs : ajoutez-le dans Addons."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Astuce : %1$s (%2$s) propose les rediffusions de la plupart des matchs : ajoutez-le dans Addons.</string>
     <string name="iptv_sports_opening_video">Ouverture de la vidéo…</string>
     <string name="iptv_sports_video_cant_play">Cette vidéo ne peut pas être lue pour le moment. Essayez-en une autre.</string>
     <string name="iptv_sports_looking_for_replays">Recherche de rediffusions et de résumés…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Carte des combats</string>
     <string name="iptv_sports_tab_leaderboard">Classement</string>
     <string name="iptv_sports_tab_results">Résultats</string>
-    <string name="iptv_sports_live">"EN DIRECT"</string>
+    <string name="iptv_sports_live">EN DIRECT</string>
     <string name="iptv_sports_open">Ouvert</string>
     <string name="iptv_sports_play_full_replay">Lire la rediffusion complète</string>
     <string name="iptv_sports_no_games_known">Aucun match connu pour l’instant.</string>
-    <string name="iptv_sports_add_playlist_hint">Ajoutez une playlist dans les paramètres Live TV pour regarder les matchs.</string>
+    <string name="iptv_sports_add_playlist_hint">Ajoutez une playlist dans les paramètres TV en direct pour regarder les matchs.</string>
     <string name="iptv_sports_pick_network_or_team">Choisissez un réseau ou une équipe : leurs matchs utiliseront aussi %1$s désormais.</string>
     <string name="iptv_sports_channel_not_used">%1$s ne sera pas utilisé pour ce match</string>
     <string name="iptv_sports_region_hint">Affiche d’abord les chaînes de cette région pour chaque match (pratique pour les commentaires dans votre langue).</string>

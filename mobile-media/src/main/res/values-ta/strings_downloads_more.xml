@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">பாடல்கள் பதிவிறங்குகின்றன (%1$d மீதம்)</string>
+    <string name="music_dl_waiting_wifi">Wi-Fi-க்காகக் காத்திருக்கிறது (%1$d பாடல்கள்)</string>
+    <string name="music_dl_collection_loading">பாடல்களைத் தேடுகிறது…</string>
+    <string name="music_dl_collection_failed">பாடல்களை ஏற்ற முடியவில்லை. மீண்டும் முயலவும்.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d பாடல் பதிவிறங்குகிறது</item>
+        <item quantity="other">%1$d பாடல்கள் பதிவிறங்குகின்றன</item>
+    </plurals>
+</resources>

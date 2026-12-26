@@ -423,14 +423,17 @@ internal fun OnDemandSeeAllScreen(
     var exhausted by remember { mutableStateOf(false) }
     var loading by remember { mutableStateOf(false) }
     var wanted by remember { mutableStateOf(PAGE) }
+    // Counts the restarts below, so a restart always loads again. A first page that arrived just
+    // before one was thrown away with everything looking as it did, and the grid stayed empty.
+    var restarts by remember { mutableStateOf(0) }
     val gridState = rememberLazyGridState()
 
     // Pages load as the grid nears its end; a new sort or import starts again from the top.
     LaunchedEffect(kind, categoryUid, sort, seed, version, hiddenOrLocked, settings.vodMergeDuplicates, categories.isEmpty()) {
         if (categoryUid != null && category == null) return@LaunchedEffect
-        items = emptyList(); exhausted = false; wanted = PAGE
+        items = emptyList(); exhausted = false; wanted = PAGE; restarts++
     }
-    LaunchedEffect(wanted, items.size, exhausted, category, sort, seed, version, hiddenOrLocked, settings.vodMergeDuplicates) {
+    LaunchedEffect(restarts, wanted, items.size, exhausted, category, sort, seed, version, hiddenOrLocked, settings.vodMergeDuplicates) {
         if (exhausted || items.size >= wanted) return@LaunchedEffect
         if (categoryUid != null && category == null) return@LaunchedEffect
         loading = true

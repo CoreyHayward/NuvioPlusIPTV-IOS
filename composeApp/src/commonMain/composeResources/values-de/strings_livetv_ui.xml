@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Kalender</string>
     <string name="livetv_ui_cal_saved_show">%1$s (diese Sendung) - tippen zum Vergessen</string>
     <string name="livetv_ui_cal_saved_network">%1$s (dieses Netzwerk) - tippen zum Vergessen</string>
+    <string name="livetv_ui_cal_hidden_unhide">Zum Einblenden antippen</string>
     <string name="livetv_ui_off">Aus</string>
     <string name="livetv_ui_channel_count">%1$d Sender</string>
     <string name="livetv_ui_expired">Abgelaufen</string>
@@ -46,7 +47,7 @@
     <string name="livetv_ui_connections">%1$d/%2$d Verbindungen</string>
     <string name="livetv_ui_connected">Verbunden</string>
     <string name="livetv_ui_profile_n">Profil %1$d</string>
-    <string name="livetv_ui_movies">Movies</string>
+    <string name="livetv_ui_movies">Filme</string>
     <string name="livetv_ui_series">Serie</string>
     <string name="livetv_ui_netfolder_failed">Der Netzwerkordner hat nicht funktioniert</string>
     <string name="livetv_ui_sync_save_title">Dein Live-TV-Setup speichern?</string>
@@ -88,8 +89,8 @@
     <string name="livetv_ui_syncpart_favorites">Favoriten und Gruppen</string>
     <string name="livetv_ui_syncpart_favorites_desc">Lieblingssender, ausgeblendete Sender und Gruppenreihenfolge.</string>
     <string name="livetv_ui_syncpart_home_rows">Reihen auf der Startseite</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Live-TV-, Sports- und On-Demand-Reihen, die du zur Startseite hinzugefügt hast. Auch mit deinen TVs geteilt.</string>
-    <string name="livetv_ui_syncpart_sports">Sports</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Live-TV-, Sports- und Auf-Abruf-Reihen, die du zur Startseite hinzugefügt hast. Auch mit deinen TVs geteilt.</string>
+    <string name="livetv_ui_syncpart_sports">Sport</string>
     <string name="livetv_ui_syncpart_sports_desc">Gefolgte Teams und Ligen und deine Ligenliste.</string>
     <string name="livetv_ui_syncpart_calendar">Kalender</string>
     <string name="livetv_ui_syncpart_calendar_desc">Gefolgte und ausgeblendete Sendungen.</string>
@@ -143,7 +144,7 @@
     <string name="livetv_ui_tap_to_manage">Tippen zum Verwalten</string>
     <string name="livetv_ui_add_multiview">Zu Multiview hinzufügen</string>
     <string name="livetv_ui_backups">Backups</string>
-    <string name="livetv_ui_also_showing">"Zeigen auch %1$s"</string>
+    <string name="livetv_ui_also_showing">Zeigen auch %1$s</string>
     <string name="livetv_ui_this_game">dieses Spiel</string>
     <string name="livetv_ui_addon_stream">Add-on-Stream · %1$s</string>
     <string name="livetv_ui_same_channel_other">Gleicher Sender, andere Streams</string>
@@ -168,7 +169,7 @@
     <string name="livetv_ui_mv_no_available">Keine verfügbaren Sender</string>
     <string name="livetv_ui_mv_none_in">Keine Sender in %1$s</string>
     <string name="livetv_ui_mv_no_match">Keine passenden Sender</string>
-    <string name="livetv_ui_sports">Sports</string>
+    <string name="livetv_ui_sports">Sport</string>
     <string name="livetv_ui_groups_label">Gruppen</string>
     <string name="livetv_ui_all_groups">Alle</string>
     <string name="livetv_ui_layout">Layout</string>
@@ -179,9 +180,9 @@
     <string name="livetv_crash_report_loading">Gespeicherter Bericht wird gelesen…</string>
     <string name="livetv_crash_report_empty">Noch kein Absturz gespeichert. Auf Android 11 und neuer prüft dies auch die vorherigen Prozessbeendigungen von Android. Ältere Android-Versionen können nur Ausnahmen zeigen, die nach Installation dieser Funktion gespeichert wurden.</string>
     <string name="livetv_crash_report_failed">Der gespeicherte Bericht konnte nicht gelesen werden. Schließe dieses Fenster und versuch es erneut.</string>
-    <string name="livetv_country_us">United States</string>
+    <string name="livetv_country_us">Vereinigte Staaten</string>
     <string name="livetv_country_ca">Kanada</string>
-    <string name="livetv_country_gb">United Kingdom</string>
+    <string name="livetv_country_gb">Vereinigtes Königreich</string>
     <string name="livetv_country_ie">Irland</string>
     <string name="livetv_country_au">Australien</string>
     <string name="livetv_country_nz">Neuseeland</string>
@@ -205,7 +206,7 @@
     <string name="livetv_offset_hours">%1$s%2$d Std.</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d Std. %3$d Min.</string>
     <string name="livetv_delete_source_title">%1$s „%2$s“?</string>
-    <string name="livetv_stream_format_auto">"Auto"</string>
+    <string name="livetv_stream_format_auto">Auto</string>
     <string name="livetv_playlist_default_name">Playlist</string>
     <string name="livetv_ui_mv_audio_selected">Audio ausgewählt</string>
     <string name="livetv_ui_mv_change_pane">Fenster %1$d ändern</string>

@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">הרישום שלו הסתיים</string>
     <string name="iptv_sports_guide_not_in_guide">לא במדריך של הערוץ הזה</string>
     <string name="iptv_sports_network_no_guide_info">אין מידע במדריך</string>
-    <string name="iptv_sports_nuvio_sports_tip">" טיפ: %1$s (%2$s) כולל שידורים חוזרים של רוב המשחקים: הוסיפו אותו בתוספים."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> טיפ: %1$s (%2$s) כולל שידורים חוזרים של רוב המשחקים: הוסיפו אותו בתוספים.</string>
     <string name="iptv_sports_opening_video">פותח את הסרטון…</string>
     <string name="iptv_sports_video_cant_play">לא ניתן להפעיל את הסרטון כרגע. נסו סרטון אחר.</string>
     <string name="iptv_sports_looking_for_replays">מחפש שידורים חוזרים ותקצירים…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">כרטיס קרבות</string>
     <string name="iptv_sports_tab_leaderboard">טבלת מובילים</string>
     <string name="iptv_sports_tab_results">תוצאות</string>
-    <string name="iptv_sports_live">"בשידור חי"</string>
+    <string name="iptv_sports_live">בשידור חי</string>
     <string name="iptv_sports_open">פתוח</string>
     <string name="iptv_sports_play_full_replay">הפעלת שידור חוזר מלא</string>
     <string name="iptv_sports_no_games_known">עדיין לא ידועים משחקים.</string>
-    <string name="iptv_sports_add_playlist_hint">הוסיפו רשימת השמעה בהגדרות Live TV כדי לצפות במשחקים.</string>
+    <string name="iptv_sports_add_playlist_hint">הוסיפו רשימת השמעה בהגדרות טלוויזיה בשידור חי כדי לצפות במשחקים.</string>
     <string name="iptv_sports_pick_network_or_team">בחרו רשת או קבוצה, והמשחקים שלהם מעכשיו ישתמשו גם ב־%1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s לא ישמש למשחק הזה</string>
     <string name="iptv_sports_region_hint">מציג קודם את הערוצים של האזור הזה בכל משחק (נוח לפרשנות בשפה שלכם).</string>

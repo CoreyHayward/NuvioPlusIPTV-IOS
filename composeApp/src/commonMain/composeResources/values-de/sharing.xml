@@ -68,8 +68,8 @@
     <string name="sharing_cat_profiles">Profile &amp; Jugendschutz</string>
     <string name="sharing_cat_channels">Live-TV &amp; Sender</string>
     <string name="sharing_cat_guide">Programmführer &amp; Catch-up</string>
-    <string name="sharing_cat_sports">Sports</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_sports">Sport</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Startseite, Menü &amp; Kalender</string>
     <string name="sharing_cat_playback">Wiedergabe</string>
     <string name="sharing_cat_appearance">Aussehen &amp; Bedienungshilfen</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Updates, Datenschutz &amp; Erweitert</string>
     <string name="sharing_cat_short_profiles">Profile</string>
     <string name="sharing_cat_short_channels">Kanäle</string>
-    <string name="sharing_cat_short_guide">"Programmführer"</string>
-    <string name="sharing_cat_short_sports">Sports</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_guide">Programmführer</string>
+    <string name="sharing_cat_short_sports">Sport</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Start &amp; Menü</string>
     <string name="sharing_cat_short_playback">Wiedergabe</string>
     <string name="sharing_cat_short_appearance">Darstellung</string>
-    <string name="sharing_cat_short_recordings">"Aufnahmen"</string>
+    <string name="sharing_cat_short_recordings">Aufnahmen</string>
     <string name="sharing_cat_short_services">Dienste</string>
     <string name="sharing_cat_short_network">VPN &amp; Netzwerk</string>
     <string name="sharing_cat_short_remote">Tasten der Fernbedienung</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Aktuellen Sender markieren</string>
     <string name="sharing_f_live_overlay_mode">Overlay-Modus</string>
     <string name="sharing_f_live_panel_background">Panel-Hintergrund</string>
-    <string name="sharing_f_live_panel_row">"Schnellsender"</string>
+    <string name="sharing_f_live_panel_row">Schnellsender</string>
     <string name="sharing_f_live_phone_channel_logos">Eigene Senderlogos</string>
     <string name="sharing_f_live_phone_channel_names">Umbenannte Sender</string>
     <string name="sharing_f_live_phone_channel_numbers">Eigene Sendernummern</string>

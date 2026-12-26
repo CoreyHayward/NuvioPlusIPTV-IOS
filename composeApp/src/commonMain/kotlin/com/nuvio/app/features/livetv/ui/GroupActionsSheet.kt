@@ -20,7 +20,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.rememberModalBottomSheetState
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
@@ -40,6 +43,7 @@ import com.nuvio.app.features.livetv.model.ChannelGroup
 import com.nuvio.app.features.livetv.model.LiveChannel
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.action_delete
 import nuvio.composeapp.generated.resources.livetv_add_favorite_group
 import nuvio.composeapp.generated.resources.livetv_addon_guide_matching_off
 import nuvio.composeapp.generated.resources.livetv_addon_guide_matching_on
@@ -66,6 +70,11 @@ internal fun GroupActionsSheet(group: ChannelGroup, channels: List<LiveChannel> 
     val favorite = group.id in user.favoriteGroups
     fun close(then: () -> Unit = {}) {
         scope.launch { dismissNuvioBottomSheet(sheetState) { onDismiss(); then() } }
+    }
+    var deleting by remember { mutableStateOf(false) }
+    if (deleting) {
+        DeleteGroupDialog(group.title, onDelete = { LiveTvPreferences.deleteCustomGroup(group.id); onDismiss() }, onDismiss = onDismiss)
+        return
     }
     NuvioModalBottomSheet(onDismissRequest = onDismiss, sheetState = sheetState) {
         Row(
@@ -113,6 +122,11 @@ internal fun GroupActionsSheet(group: ChannelGroup, channels: List<LiveChannel> 
                 onClick = { LiveTvRepository.updatePlaylistNow(list.id); close() },
             )
         }
+        if (canDeleteGroup(group)) NuvioBottomSheetActionRow(
+            title = stringResource(Res.string.action_delete),
+            icon = Icons.Filled.Delete,
+            onClick = { deleting = true },
+        )
         Spacer(Modifier.height(NuvioTokens.Space.s12))
     }
 }

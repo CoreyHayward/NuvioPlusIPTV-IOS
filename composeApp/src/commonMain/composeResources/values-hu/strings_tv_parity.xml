@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Csatornák újbóli megjelenítése a Live TV-ben</string>
+    <string name="mobile_sports_restore">Csatornák újbóli megjelenítése a Élő TV-ben</string>
     <string name="mobile_sports_only">Élő csatornák használata csak a Sports Hubban</string>
     <string name="mobile_sports_label">Csak Sports Hub</string>
     <string name="mobile_compact_rows">Kompakt műsorújság</string>

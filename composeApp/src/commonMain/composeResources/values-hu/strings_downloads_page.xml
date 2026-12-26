@@ -7,7 +7,7 @@
     <string name="dlp_when">Mikor</string>
     <string name="dlp_backup">Biztonsági mentés</string>
     <string name="dlp_movies">Filmek és sorozatok</string>
-    <string name="dlp_movies_desc">Az On Demand letöltések ide kerülnek; a kiegészítők és a debrid az appban maradnak</string>
+    <string name="dlp_movies_desc">Az Igény szerint letöltések ide kerülnek; a kiegészítők és a debrid az appban maradnak</string>
     <string name="dlp_videos">Videók</string>
     <string name="dlp_music">Zene</string>
     <string name="dlp_open_music">Megnyitás a Zenében</string>

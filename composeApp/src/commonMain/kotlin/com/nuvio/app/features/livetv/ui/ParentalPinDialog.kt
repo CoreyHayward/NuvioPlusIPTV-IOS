@@ -21,6 +21,7 @@ import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.parental.ParentalControls
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
+import nuvio.composeapp.generated.resources.livetv_parental_current_pin
 import nuvio.composeapp.generated.resources.livetv_parental_group_is_locked
 import nuvio.composeapp.generated.resources.livetv_parental_pin
 import nuvio.composeapp.generated.resources.livetv_parental_pin_wrong
@@ -71,5 +72,20 @@ internal fun UnlockGroupDialog(groupId: String, groupTitle: String, onDismiss: (
         title = stringResource(Res.string.livetv_parental_group_is_locked, groupTitle),
         onDismiss = onDismiss,
         onPin = { pin -> ParentalControls.unlock(groupId, pin).also { if (it) onUnlocked() } },
+    )
+}
+
+/**
+ * Shows [content] once the PIN is entered, or straight away when there is none: for actions that
+ * would replace the PIN and locks with another copy's.
+ */
+@Composable
+internal fun BehindPin(onDismiss: () -> Unit, content: @Composable () -> Unit) {
+    var open by remember { mutableStateOf(!ParentalControls.enabled()) }
+    if (open) content() else ParentalPinDialog(
+        title = stringResource(Res.string.livetv_parental_current_pin),
+        // Also called after a right PIN: only a cancel closes what was asked for.
+        onDismiss = { if (!open) onDismiss() },
+        onPin = { pin -> ParentalControls.checkPin(pin).also { if (it) open = true } },
     )
 }

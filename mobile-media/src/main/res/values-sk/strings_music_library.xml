@@ -1,0 +1,44 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Uložiť</string>
+    <string name="music_lib_saved_on">Uložené</string>
+    <string name="music_lib_follow">Sledovať</string>
+    <string name="music_lib_following">Sledované</string>
+    <string name="music_lib_playlists">Playlisty</string>
+    <string name="music_lib_songs">Piesne</string>
+    <string name="music_lib_albums">Albumy</string>
+    <string name="music_lib_artists">Interpreti</string>
+    <string name="music_lib_saved">Uložené</string>
+    <string name="music_lib_all">Všetko</string>
+    <string name="music_lib_sort_by">Zoradiť podľa</string>
+    <string name="music_lib_sort_recent">Nedávna aktivita</string>
+    <string name="music_lib_sort_added">Nedávno pridané</string>
+    <string name="music_lib_sort_played">Najhranejšie</string>
+    <string name="music_lib_newest">Najnovšie ako prvé</string>
+    <string name="music_lib_by_artist">Interpret</string>
+    <string name="music_lib_grid">Zobraziť ako mriežku</string>
+    <string name="music_lib_list">Zobraziť ako zoznam</string>
+    <string name="music_lib_history">História</string>
+    <string name="music_lib_history_sub">Všetko, čo ste nedávno hrali</string>
+    <string name="music_lib_kind_playlist">Playlist</string>
+    <string name="music_lib_kind_artist">Interpret</string>
+    <string name="music_lib_you">Vy</string>
+    <string name="music_lib_nothing">Zatiaľ tu nič nie je</string>
+    <string name="music_lib_download_all">Stiahnuť všetko</string>
+    <string name="music_lib_more">Viac</string>
+    <string name="music_lib_clear">Vymazať filter</string>
+    <string name="music_lib_phone">Tento telefón</string>
+    <string name="music_lib_src_both">YouTube + tento telefón</string>
+    <string name="music_lib_followed">Sledované</string>
+    <string name="music_lib_from_songs">Z vašich skladieb</string>
+    <string name="music_lib_liked">Obľúbené skladby</string>
+    <string name="music_lib_downloaded_sub">%1$s · hrá bez internetu</string>
+    <string name="music_lib_empty">Tu sa zobrazia obľúbené skladby, uložené albumy a sledovaní interpreti.</string>
+    <string name="music_lib_loading">Načítava sa knižnica YouTube Music…</string>
+    <string name="music_lib_sign_in_hint">Prihláste sa do YouTube Music a uvidíte tu svoje obľúbené a playlisty.</string>
+    <string name="music_lib_length_h">%1$d h %2$d min</string>
+    <string name="music_lib_length_m">%1$d min</string>
+    <string name="music_lib_split">%1$d z YouTube Music · %2$d v tomto telefóne</string>
+    <string name="music_lib_search_in">Hľadať v %1$s</string>
+    <string name="music_lib_song_options">Možnosti skladby</string>
+</resources>

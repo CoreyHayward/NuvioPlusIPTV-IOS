@@ -39,15 +39,17 @@ interface MediaDownloadSource {
     fun pause(item: MediaDownload)
     fun resume(item: MediaDownload)
     fun remove(item: MediaDownload)
-    /** Plays a video; for a song, opens Music › Local. */
+    /** Plays a video (through [MediaDownloads.playVideo]); for a song, opens Music › Local. */
     fun open(item: MediaDownload)
+    /** Keeps where a downloaded video has got to, so it carries on from there next time. */
+    fun notePosition(profileId: Int, id: String, positionMs: Long, durationMs: Long, ended: Boolean)
     fun pauseAll()
     fun resumeAll()
     /** Opens Music › Local (downloaded songs by album). */
     fun openMusic()
     /** Free space where downloads go, in bytes, or null when unknown. */
     fun freeBytes(): Long?
-    /** Drawn once on the Downloads page: the video player, menus and folder pickers it opens. */
+    /** Drawn once on the Downloads page: the menus and folder pickers it opens. */
     @Composable fun Host()
     /** The ⋯ menu of a downloaded video. */
     fun openMenu(item: MediaDownload)
@@ -56,6 +58,9 @@ interface MediaDownloadSource {
 /** Hooks the Android app fills in; the Downloads page and Settings › Downloads read them. */
 object MediaDownloads {
     var source: MediaDownloadSource? = null
+
+    /** Opens a downloaded video in the app's player, or the external one when that's chosen. */
+    var playVideo: ((com.nuvio.app.features.player.PlayerLaunch) -> Unit)? = null
 
     /** Settings › Downloads rows from the Android side, drawn inside each card (after the app's own rows). */
     var whereRows: (@Composable (isTablet: Boolean) -> Unit)? = null

@@ -36,6 +36,13 @@ class LiveTvRemindersTest {
     }
 
     @Test
+    fun anAlarmThatIsAMomentLateStillCountsTheMinute() {
+        assertEquals("Starting in a minute", LiveTvReminders.heading(now + 59_000L, now))
+        assertEquals("Starting in 5 minutes", LiveTvReminders.heading(now + 5 * min - 2_000L, now))
+        assertEquals("Starting now", LiveTvReminders.heading(now + 40_000L, now))
+    }
+
+    @Test
     fun idsRoundTripChannelKeysWithBars() {
         val r = Reminder("pl|bbc.uk|BBC One HD", "BBC One", "News at Ten", now)
         val id = LiveTvReminders.idOf(r)

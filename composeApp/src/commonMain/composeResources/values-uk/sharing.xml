@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV і канали</string>
     <string name="sharing_cat_guide">Телегід і catch-up</string>
     <string name="sharing_cat_sports">Спорт</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Головний екран, меню та календар</string>
     <string name="sharing_cat_playback">Відтворення</string>
     <string name="sharing_cat_appearance">Зовнішній вигляд і доступність</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Оновлення, конфіденційність і розширені</string>
     <string name="sharing_cat_short_profiles">Профілі</string>
     <string name="sharing_cat_short_channels">Канали</string>
-    <string name="sharing_cat_short_guide">"Телегід"</string>
+    <string name="sharing_cat_short_guide">Телегід</string>
     <string name="sharing_cat_short_sports">Спорт</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Головна та меню</string>
     <string name="sharing_cat_short_playback">Відтворення</string>
     <string name="sharing_cat_short_appearance">Зовнішній вигляд</string>
-    <string name="sharing_cat_short_recordings">"Записи"</string>
+    <string name="sharing_cat_short_recordings">Записи</string>
     <string name="sharing_cat_short_services">Сервіси</string>
     <string name="sharing_cat_short_network">VPN і мережа</string>
     <string name="sharing_cat_short_remote">Кнопки пульта</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Позначати канал, що відтворюється</string>
     <string name="sharing_f_live_overlay_mode">Режим накладання</string>
     <string name="sharing_f_live_panel_background">Фон панелі</string>
-    <string name="sharing_f_live_panel_row">"Швидкі канали"</string>
+    <string name="sharing_f_live_panel_row">Швидкі канали</string>
     <string name="sharing_f_live_phone_channel_logos">Користувацькі логотипи каналів</string>
     <string name="sharing_f_live_phone_channel_names">Перейменовані канали</string>
     <string name="sharing_f_live_phone_channel_numbers">Користувацькі номери каналів</string>

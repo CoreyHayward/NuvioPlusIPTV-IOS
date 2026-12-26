@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">НОВО</string>
+    <string name="mhome_new_releases">Нови издания</string>
+    <string name="mhome_home_rows">Редове на Начало</string>
+    <string name="nutube_cw_title">Продължи гледането</string>
+    <string name="nutube_cw_left">Остават %1$d мин</string>
+    <string name="mhome_made_for_you">Създадено за вас</string>
+    <string name="mhome_tag_mix">МИКС</string>
+    <string name="mhome_tag_repeat">ПОВТОРЕНИЕ</string>
+    <string name="mhome_tag_for_you">ЗА ВАС</string>
+    <string name="mhome_on_repeat_sub">Топ песните ви напоследък</string>
+    <string name="mhome_rediscover">Преоткрийте</string>
+    <string name="mhome_rediscover_sub">Харесани преди време</string>
+    <string name="mhome_edit_title">Музикално начало</string>
+    <string name="mhome_edit_hint">Плъзнете, за да промените реда. Изключете ред, за да го скриете. Отваря се от ⚙ › Редове на началния екран или като задържите заглавието на ред.</string>
+    <string name="mhome_reset">Връщане към реда по подразбиране</string>
+    <string name="mhome_drag">Плъзнете за преместване</string>
+    <string name="mhome_home_rows_sub">Изберете и подредете редовете в Музикално начало</string>
+    <string name="mhome_row_jump_sub">Голяма карта най-горе</string>
+    <string name="mhome_row_quick_sub">Песни според това, което слушате</string>
+    <string name="mhome_row_made_sub">Дневни миксове, „На повторение“, „Преоткрийте“</string>
+    <string name="mhome_row_recents_sub">Песни, които сте пускали наскоро</string>
+    <string name="mhome_row_playlists_sub">Плейлисти, създадени от вас тук</string>
+    <string name="mhome_row_because">Защото слушахте…</string>
+    <string name="mhome_row_because_sub">Един ред за всеки любим изпълнител</string>
+    <string name="mhome_row_releases_sub">От изпълнители, които слушате, и подобни на тях</string>
+    <string name="mhome_row_videos_sub">Отваря видео плейъра</string>
+    <string name="mhome_row_service">Редове на музикалната услуга</string>
+    <string name="mhome_row_service_sub">Настроения, класации и останалата част от потока</string>
+</resources>

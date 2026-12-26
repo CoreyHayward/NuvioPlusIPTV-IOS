@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Nu s-a putut salva o copie de rezervă a configurării acestui telefon, așa că nu s-a restaurat nimic. Conectează-te din nou pentru a reîncerca.</string>
+    <string name="livetv_rec_locked_show">Unele înregistrări sunt blocate. Atinge pentru a introduce codul PIN.</string>
+    <string name="livetv_notices_off">Notificările sunt dezactivate, așa că acest telefon nu te poate anunța.</string>
+    <string name="livetv_rec_delete_one_title">Ștergi „%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">Acțiunea nu poate fi anulată.</string>
+    <string name="livetv_backups_country_unknown">Țară necunoscută</string>
+    <string name="livetv_player_sleep_timer">Temporizator de oprire</string>
+    <string name="livetv_player_sleep_off">Oprit</string>
+    <string name="livetv_player_sleep_minutes">%1$d min</string>
+</resources>

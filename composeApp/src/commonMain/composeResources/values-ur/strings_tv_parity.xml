@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Live TV میں چینلز دوبارہ دکھائیں</string>
+    <string name="mobile_sports_restore">لائیو TV میں چینلز دوبارہ دکھائیں</string>
     <string name="mobile_sports_only">لائیو چینلز صرف Sports Hub میں استعمال کریں</string>
     <string name="mobile_sports_label">صرف Sports Hub</string>
     <string name="mobile_compact_rows">مختصر گائیڈ</string>

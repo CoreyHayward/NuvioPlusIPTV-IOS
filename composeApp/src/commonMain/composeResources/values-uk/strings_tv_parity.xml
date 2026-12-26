@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Знову показувати канали в Live TV</string>
+    <string name="mobile_sports_restore">Знову показувати канали в «Пряме ТБ»</string>
     <string name="mobile_sports_only">Використовувати прямі канали лише в Sports Hub</string>
     <string name="mobile_sports_label">Лише Sports Hub</string>
     <string name="mobile_compact_rows">Компактний телегід</string>

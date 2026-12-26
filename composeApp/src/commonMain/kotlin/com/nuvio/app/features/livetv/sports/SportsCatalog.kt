@@ -625,9 +625,28 @@ object SportsCatalog {
             .replace(Regex("\\s+"), " ").trim()
 
     fun norm(s: String): String {
-        val plain = SportsPlatform.foldAccents(plainSmall(joinInitials(s)))
-        return " " + plain.lowercase().replace("&", " and ").replace(NOT_WORD, " ").trim().replace(SPACES, " ") + " "
+        val small = plainSmall(joinInitials(s))
+        val words = if (small.none(SportsScripts::isForeign)) latinWords(small) else {
+            // Other alphabets keep their letters; the Latin stretches between them are cleaned up as ever.
+            val out = StringBuilder(small.length + 8)
+            var from = 0
+            for (i in small.indices) {
+                val c = small[i]
+                if (!SportsScripts.isForeign(c)) continue
+                if (i > from) out.append(latinWords(small.substring(from, i)))
+                val to = SportsScripts.fold(c)
+                if (to != 0.toChar()) {
+                    if (to != ' ' && SportsScripts.isAlone(c)) out.append(' ').append(to).append(' ') else out.append(to)
+                }
+                from = i + 1
+            }
+            out.append(latinWords(small.substring(from))).toString()
+        }
+        return " " + words.trim().replace(SPACES, " ") + " "
     }
+
+    private fun latinWords(s: String): String =
+        SportsPlatform.foldAccents(s).lowercase().replace("&", " and ").replace(NOT_WORD, " ")
 
     /**
      * [s] with letters written with dots between them joined up ("N.E.C." -> "NEC", "U.S.A." ->
@@ -689,7 +708,19 @@ object SportsCatalog {
     )
 
     /** [term] (already normalized, no padding) as whole words in [normText] (from [norm]). */
-    fun hasWord(normText: String, term: String): Boolean = term.isNotBlank() && normText.contains(" $term ")
+    fun hasWord(normText: String, term: String): Boolean {
+        if (term.isBlank()) return false
+        if (!SportsScripts.takesPrefix(term[0])) return normText.contains(" $term ")
+        // Hebrew and Arabic may write a short word onto the front of the name.
+        var at = normText.indexOf(term)
+        while (at >= 0) {
+            val end = at + term.length
+            if (at > 0 && end < normText.length && normText[end] == ' ' &&
+                (normText[at - 1] == ' ' || SportsScripts.afterPrefix(normText, at))) return true
+            at = normText.indexOf(term, at + 1)
+        }
+        return SportsScripts.hasContracted(normText, term)
+    }
 
     private val NOT_WORD = Regex("[^a-z0-9]+")
     private val SPACES = Regex(" +")
@@ -727,7 +758,27 @@ object SportsCatalog {
             (WRESTLING_SHOWS + PREMIUM_EVENTS).any { hasWord(normTitle, norm(it).trim()) }
 
     /** Words that make a show a replay or a highlights show rather than the game itself. */
-    val NOT_LIVE_WORDS = listOf(
+    val NOT_LIVE_WORDS: List<String> by lazy { ENGLISH_NOT_LIVE_WORDS + clean(FOREIGN_NOT_LIVE_WORDS) }
+
+    /** "Live" in other alphabets. */
+    val FOREIGN_LIVE_WORDS: List<String> by lazy {
+        clean(listOf("שידור חי", "שידור ישיר", "בשידור חי", "مباشر", "بث مباشر", "پخش زنده", "прямая трансляция",
+            "прямой эфир", "пряма трансляція", "наживо", "на живо", "директно", "уживо", "директан пренос", "ζωντανα",
+            "απευθειασ", "直播", "生中継", "생중계", "ถ่ายทอดสด", "პირდაპირი", "ուղիղ", "लाइव", "सीधा प्रसारण"))
+    }
+
+    private fun clean(words: List<String>) = words.map { norm(it).trim() }.filter { it.isNotEmpty() }.distinct()
+
+    private val FOREIGN_NOT_LIVE_WORDS = listOf(
+        "תקציר", "תקצירים", "שידור חוזר", "היילייטס",
+        "ملخص", "ملخصات", "إعادة", "خلاصه", "تکرار", "بازپخش",
+        "повтор", "обзор", "лучшие моменты", "хайлайты", "огляд", "повторение", "реприза", "преглед",
+        "επαναληψη", "στιγμιοτυπα",
+        "重播", "集锦", "集錦", "回放", "精华", "再放送", "ハイライト", "録画", "재방송", "하이라이트",
+        "ไฮไลท์", "ย้อนหลัง", "გამეორება", "მიმოხილვა", "կրկնություն", "हाइलाइट्स", "पुनः प्रसारण",
+    )
+
+    private val ENGLISH_NOT_LIVE_WORDS = listOf(
         "highlights", "replay", "classic", "classics", "rewind", "recap", "review", "reaction",
         "condensed", "mini match", "extended", "best of", "in 60", "in 90", "encore", "re air", "reair",
         "magazine", "preview show", "goals", "match of the day", "motd", "uncut", "repeat",
@@ -770,7 +821,10 @@ object SportsCatalog {
         "la galaxy" to listOf("galaxy"),
         "los angeles fc" to listOf("lafc"),
         "new york red bulls" to listOf("red bulls", "ny red bulls"),
-        "new york city fc" to listOf("nycfc", "nyc fc")
+        "new york city fc" to listOf("nycfc", "nyc fc"),
+        // World Juniors teams: guides write these countries both ways.
+        "usa" to listOf("united states"),
+        "czechia" to listOf("czech republic")
     )
 
     /** "FC", "AFC" and similar on the end or start of names: guides often leave them off. */

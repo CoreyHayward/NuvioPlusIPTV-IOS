@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Calendar</string>
     <string name="livetv_ui_cal_saved_show">%1$s (this show) - tap to forget</string>
     <string name="livetv_ui_cal_saved_network">%1$s (this network) - tap to forget</string>
+    <string name="livetv_ui_cal_hidden_unhide">Tap to unhide</string>
     <string name="livetv_ui_off">Off</string>
     <string name="livetv_ui_channel_count">%1$d channels</string>
     <string name="livetv_ui_expired">Expired</string>

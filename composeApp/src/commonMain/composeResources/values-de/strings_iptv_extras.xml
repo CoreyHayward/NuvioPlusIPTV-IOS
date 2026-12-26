@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Der Eintrag ist abgelaufen</string>
     <string name="iptv_sports_guide_not_in_guide">Nicht im Programm dieses Senders</string>
     <string name="iptv_sports_network_no_guide_info">Keine Programminfos</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Tipp: %1$s (%2$s) hat Wiederholungen der meisten Spiele: Füge es unter Add-ons hinzu."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Tipp: %1$s (%2$s) hat Wiederholungen der meisten Spiele: Füge es unter Add-ons hinzu.</string>
     <string name="iptv_sports_opening_video">Video wird geöffnet…</string>
     <string name="iptv_sports_video_cant_play">Dieses Video kann gerade nicht abgespielt werden. Versuch ein anderes.</string>
     <string name="iptv_sports_looking_for_replays">Suche nach Wiederholungen und Highlights…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Kampfkarte</string>
     <string name="iptv_sports_tab_leaderboard">Rangliste</string>
     <string name="iptv_sports_tab_results">Ergebnisse</string>
-    <string name="iptv_sports_live">"LIVE"</string>
+    <string name="iptv_sports_live">LIVE</string>
     <string name="iptv_sports_open">Öffnen</string>
     <string name="iptv_sports_play_full_replay">Ganze Wiederholung abspielen</string>
     <string name="iptv_sports_no_games_known">Noch keine Spiele bekannt.</string>
-    <string name="iptv_sports_add_playlist_hint">Füge in den Live TV-Einstellungen eine Playlist hinzu, um Spiele zu sehen.</string>
+    <string name="iptv_sports_add_playlist_hint">Füge in den Live-TV-Einstellungen eine Playlist hinzu, um Spiele zu sehen.</string>
     <string name="iptv_sports_pick_network_or_team">Wähle einen Sender oder ein Team – ihre Spiele nutzen ab jetzt auch %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s wird für dieses Spiel nicht genutzt</string>
     <string name="iptv_sports_region_hint">Zeigt bei jedem Spiel zuerst die Sender dieser Region (praktisch für Kommentare in deiner Sprache).</string>

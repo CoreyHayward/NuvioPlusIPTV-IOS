@@ -177,9 +177,28 @@ object NuTubeDownloads {
         if (gone) {
             info(dir, id).delete()
             File(dir, "$id.json").delete()
+            positionFile(dir, id).delete()
             revision.update { it + 1 }
         }
         return gone
+    }
+
+    private fun positionFile(dir: File, id: String) = File(dir, "$id.position")
+
+    /** Where a downloaded video was left, or 0 to start from the beginning. */
+    internal fun position(context: Context, profile: Int, id: String): Long =
+        runCatching { positionFile(directory(context, profile), id).readText().trim().toLong() }.getOrDefault(0L)
+
+    /** Keeps where a downloaded video was left; the start and the end both clear it. */
+    internal fun notePosition(context: Context, profile: Int, id: String, positionMs: Long, durationMs: Long, ended: Boolean) {
+        if (VideoLibrary.id(id) != id) return
+        val done = ended || (durationMs > 0 && positionMs >= durationMs - minOf(15_000L, durationMs / 20))
+        if (!done && positionMs < 1_000L) return
+        val file = positionFile(directory(context, profile), id)
+        runCatching {
+            if (done || positionMs < 5_000L) file.delete()
+            else if (file.parentFile?.isDirectory == true) file.writeText(positionMs.toString())
+        }
     }
 
     private fun sizeOf(context: Context, uri: Uri): Long? = runCatching {

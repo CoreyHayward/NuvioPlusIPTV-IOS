@@ -1,40 +1,33 @@
 # Test build notes
 
 <!--
-Public Beta notes: what's changed on dev since the last public Beta (Release Beta to Users, once Stable/Beta
-is in). Every change gets the same line here AND in PRIVATE_TEST_NOTES.md. When the "What changed"
-box is left empty, the Beta uses this list (headings with nothing under them are left out) and then
+Public Beta notes: what's changed on dev since the last public Beta (Release Beta to Users). Users read
+these, so write them like release notes: short, what's new and what's fixed, no "To test" steps and nothing
+internal. The same change goes in PRIVATE_TEST_NOTES.md too, with its "To test" steps. When the "What
+changed" box is left empty, the Beta uses this list (headings with nothing under them are left out) and then
 removes the lines it used. Lines that went out in a Stable release (Release Stable to Users) are removed
 too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
-## Live TV
-- Move several channels or groups at once (Discord #233): in Manage, long-press to select more than one, then drag any of them to move them all. Back clears the selection. To test: a few favorites that aren't next to each other, groups, and dragging the same one twice in a row.
-- Stream format is now set for each Xtream playlist: tap the playlist, then Stream format. Changing it for all of them in Settings › Live TV asks first, so it no longer replaces the formats you picked on your TV without warning.
-- A failed update no longer replaces your saved channel list with a broken one (bArKEr).
-- If a different account signs in on this phone, the app asks before syncing instead of mixing the two setups. Please try it if two people share a device.
+## New
+- World Juniors: teams show their hockey crests, and games are also found in guides that say "United States" or "Czech Republic".
+- Downloaded NuTube videos now play in the main player: full screen in landscape, picture size, your external player if you use one, and they carry on where you left off.
+- Sleep timer in the Live TV player.
+- Move playlists up and down, delete your own channel groups, and bring back shows you hid from the Calendar.
+- Games are found in guides written in other languages, such as Hebrew, Arabic, Russian, Greek, Chinese and Japanese.
+- Big add-on playlists are added much faster.
+- Backup channels are matched better, and copies from other countries are listed under their country.
+- About 10,000 missing translations.
 
-## Recordings
+## Fixed
+- The app could run out of memory while the guide updated.
+- Recordings: a show right after another on the same channel is no longer lost, a channel that doesn't answer at first is tried again, and kept recordings stay.
+- Reminders ring whichever profile set them.
+- Parental controls now also cover recordings, downloads, links and Manage, and unlocked groups lock again after 5 minutes away from the app.
+- Live TV pauses when headphones are unplugged or Bluetooth drops.
+- Each channel keeps its own audio and captions choice, and a replay that drops carries on where it was.
+- On Demand: View All could open empty, and series with a repeated episode could close the app.
+- Deleting a recording asks first.
 
-
-## Faster and lighter
-
-
-## Sports
-- Fixed: Sports no longer says it couldn't reach the scores service when only one league has a problem (ESPN dropped rugby's Nations Championship). A league that fails is also asked less often. Please leave Sports open for a while and check that the red message stays away, and that it does appear after a few minutes offline.
-- Pick Your Teams lists every league, including the ones without teams: Boxing, UFC, Formula 1, MotoGP, Darts, Snooker, WWE and more (Discord #254, #256). Pressing and holding a league in Edit League List can now follow it. To test: follow and unfollow Boxing from both places, and search for a team.
-- Fixed: the Sports settings button closed the app in English and French, and so did the Sports list in Profiles & Sync › Choices for each setting. Please open both.
-
-## Other
-- Fixed: a stray \ showed in front of apostrophes and quote marks in some texts, in every language.
-- Fixed: On Demand on the phone couldn't download its genre list, so sorting movies and shows into genres could be slow or incomplete. Please open On Demand and check that genres fill in.
-- Fixed: the private test app on phones didn't show the newest test build after the move to Nuvio Mobile beta.10. It shows up as an update again.
-- NuTube downloads now find the video the same way the player does, so kids' videos like Blippi that play but wouldn't download should save. If one still fails, the Downloads page says why, and so does the report. Please try a few videos, long ones too, with the quality on Ask each time and on a set quality.
-- Fixed: the Downloads heading no longer breaks in the middle of the word, and a failed download says so instead of sitting under Downloading.
-- Trailers have one more way to find their video. Please check that they still play.
-- On Demand keeps your saved titles and categories when the provider sends a bad reply (bArKEr).
-- Music add-ons now play on the phone's speaker and Bluetooth instead of falling back to YouTube (bArKEr). A song an add-on doesn't have can take up to 6 seconds to start.
-- Home's Live TV rows have a switch to hide channel numbers (the row's own options).
-- Settings › Downloads has a switch to hide Download in the ⋮ menu on movie and show pages.
-- Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
-- Sports: leagues like FIBA, EuroLeague and Liga ACB no longer go missing from the league lists, or show without a name in Following, when the page opens quickly.
+## Thanks
+- bArKEr

@@ -13,7 +13,7 @@
     <string name="iptv_sports_guide_listing_ended">Oppføringen er avsluttet</string>
     <string name="iptv_sports_guide_not_in_guide">Ikke i denne kanalens guide</string>
     <string name="iptv_sports_network_no_guide_info">Ingen guideinfo</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Tips: %1$s (%2$s) har repriser av de fleste kamper: legg det til under Tillegg."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Tips: %1$s (%2$s) har repriser av de fleste kamper: legg det til under Tillegg.</string>
     <string name="iptv_sports_opening_video">Åpner videoen…</string>
     <string name="iptv_sports_video_cant_play">Denne videoen kan ikke spilles av akkurat nå. Prøv en annen.</string>
     <string name="iptv_sports_looking_for_replays">Leter etter repriser og høydepunkter…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_tab_leaderboard">Lederliste</string>
     <string name="iptv_sports_play_full_replay">Spill av hele reprisen</string>
     <string name="iptv_sports_no_games_known">Ingen kamper kjent ennå.</string>
-    <string name="iptv_sports_add_playlist_hint">Legg til en spilleliste i Live TV-innstillingene for å se kamper.</string>
+    <string name="iptv_sports_add_playlist_hint">Legg til en spilleliste i Direkte-TV-innstillingene for å se kamper.</string>
     <string name="iptv_sports_pick_network_or_team">Velg et nettverk eller et lag, så bruker kampene deres %1$s fra nå av også.</string>
     <string name="iptv_sports_channel_not_used">%1$s brukes ikke for denne kampen</string>
     <string name="iptv_sports_region_hint">Viser den regionens kanaler først for hver kamp (praktisk for kommentering på ditt språk).</string>

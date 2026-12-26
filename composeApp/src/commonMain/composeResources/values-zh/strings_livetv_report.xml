@@ -4,7 +4,7 @@
     <string name="livetv_report_title">启动报告</string>
     <string name="livetv_report_description">自应用启动以来 Live TV 的活动：加载、节目单、体育、On Demand、录制和播放问题</string>
     <string name="livetv_report_subtitle">自应用启动以来。当出现问题时发送它，以便清楚了解发生了什么。</string>
-    <string name="livetv_report_empty">"暂无内容：请先打开 Live TV。"</string>
+    <string name="livetv_report_empty">暂无内容：请先打开 Live TV。</string>
     <string name="livetv_report_copy_short">复制简短版</string>
     <string name="livetv_report_copy_full">复制全部</string>
     <string name="livetv_report_share">分享</string>

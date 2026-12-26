@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_all">Λήψη όλων</string>
+    <string name="music_dl_rest">Λήψη υπολοίπων</string>
+    <string name="music_dl_downloaded">Κατεβασμένο</string>
+    <string name="music_dl_downloading_pct">Λήψη %1$d%%</string>
+    <string name="music_dl_waiting">Σε αναμονή</string>
+    <string name="music_dl_paused">Σε παύση</string>
+    <string name="music_dl_pause">Παύση</string>
+    <string name="music_dl_resume">Συνέχεια</string>
+    <string name="music_dl_cancel">Ακύρωση</string>
+    <string name="music_dl_try_again">Δοκιμάστε ξανά</string>
+    <string name="music_dl_remove">Αφαίρεση</string>
+    <string name="music_dl_remove_download">Αφαίρεση λήψης</string>
+    <string name="music_dl_cancel_download">Ακύρωση λήψης</string>
+    <string name="music_dl_download">Λήψη</string>
+    <string name="music_dl_play">Αναπαραγωγή</string>
+    <string name="music_dl_play_all">Αναπαραγωγή όλων</string>
+    <string name="music_dl_shuffle">Ανακάτεμα</string>
+    <string name="music_dl_remove_q">Αφαίρεση %1$s;</string>
+    <string name="music_dl_remove_album">Αφαιρεί τα %1$d κατεβασμένα τραγούδια του %2$s.</string>
+    <string name="music_dl_save_songs_to">Αποθήκευση τραγουδιών σε</string>
+    <string name="music_dl_share_stop">Διακοπή κοινής χρήσης</string>
+    <string name="music_dl_collection_error">Δεν ήταν δυνατή η προσθήκη στην ουρά. Δοκιμάστε ξανά.</string>
+    <string name="music_dl_failed">Δεν ολοκληρώθηκε</string>
+    <string name="music_dl_add_queue">Προσθήκη στην ουρά</string>
+    <string name="music_dl_options">Επιλογές λήψης</string>
+    <string name="music_dl_move_to">Μετακίνηση σε…</string>
+    <string name="music_dl_moving">Μετακίνηση αρχείων…</string>
+    <string name="music_dl_remove_shared">Να καταργηθούν το %2$s και %1$d λήψεις; Τα τραγούδια σε άλλες συλλογές παραμένουν.</string>
+    <string name="music_dl_save_hint">Πού πάνε τα τραγούδια που κατεβάζετε. Όσα έχουν ήδη ληφθεί μένουν στη θέση τους.</string>
+    <string name="music_dl_folder_music">Φάκελος Μουσική του τηλεφώνου</string>
+    <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · τα βλέπουν και άλλες εφαρμογές μουσικής</string>
+    <string name="music_dl_folder_downloads">Με τις άλλες λήψεις σας</string>
+    <string name="music_dl_folder_downloads_sub">Ο φάκελος όπου κατεβαίνουν ταινίες και σειρές</string>
+    <string name="music_dl_folder_downloads_none">Επιλέξτε πρώτα φάκελο για ταινίες και σειρές στις Ρυθμίσεις › Λήψεις</string>
+    <string name="music_dl_folder_pick">Επιλογή φακέλου…</string>
+    <string name="music_dl_folder_pick_sub">Οποιοσδήποτε φάκελος στο τηλέφωνο ή σε κάρτα SD</string>
+    <string name="music_dl_pause_all">Παύση όλων των λήψεων</string>
+    <string name="music_dl_resume_all">Συνέχιση λήψεων</string>
+    <string name="music_dl_share">Κοινή χρήση στο δίκτυο</string>
+    <string name="music_dl_share_sub">Άλλες συσκευές στο Wi-Fi σας μπορούν να τα παίξουν</string>
+    <string name="music_dl_sharing">Κοινή χρήση στο %1$s</string>
+    <string name="music_dl_drive">Μεταφόρτωση στο Google Drive</string>
+    <string name="music_dl_drive_sub">Αντιγράφει τα τραγούδια σας στο Drive</string>
+    <string name="music_dl_remove_all">Κατάργηση όλων των λήψεων</string>
+    <string name="music_dl_remove_all_q">Να καταργηθούν όλες οι λήψεις;</string>
+    <string name="music_dl_remove_all_body">Διαγράφει κάθε τραγούδι που κατεβάσατε από αυτό το τηλέφωνο.</string>
+    <string name="music_local_on_phone">Σε αυτό το τηλέφωνο</string>
+    <string name="music_local_phone_music">Μουσική τηλεφώνου</string>
+    <string name="music_local_phone_sub">Άλλα τραγούδια σε αυτό το τηλέφωνο</string>
+    <string name="music_local_navidrome_sub">Ο διακομιστής μουσικής σας</string>
+    <string name="music_local_webdav_sub">Φάκελος δικτύου</string>
+    <string name="music_local_queues">Αποθηκευμένες ουρές</string>
+    <string name="music_local_queues_sub">Ουρές που αποθηκεύσατε</string>
+    <string name="music_local_empty">Εδώ εμφανίζονται όσα κατεβάζετε. Πατήστε παρατεταμένα ένα τραγούδι και επιλέξτε Λήψη.</string>
+    <string name="music_local_permission">Να επιτρέπεται η πρόσβαση στη μουσική του τηλεφώνου</string>
+    <string name="music_local_phone_empty">Δεν βρέθηκαν άλλα τραγούδια στο τηλέφωνο.</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%1$d τραγούδι</item>
+        <item quantity="other">%1$d τραγούδια</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">Μετακίνηση %1$d αρχείου λήψης</item>
+        <item quantity="other">Μετακίνηση %1$d αρχείων λήψης</item>
+    </plurals>
+</resources>

@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">اس کی فہرست ختم ہو گئی ہے</string>
     <string name="iptv_sports_guide_not_in_guide">اس چینل کی گائیڈ میں نہیں ہے</string>
     <string name="iptv_sports_network_no_guide_info">گائیڈ کی معلومات نہیں ہیں</string>
-    <string name="iptv_sports_nuvio_sports_tip">" مشورہ: %1$s (%2$s) میں اکثر میچز دوبارہ نشر ہوتے ہیں: اسے ایڈ آنز میں شامل کریں۔"</string>
+    <string name="iptv_sports_nuvio_sports_tip"> مشورہ: %1$s (%2$s) میں اکثر میچز دوبارہ نشر ہوتے ہیں: اسے ایڈ آنز میں شامل کریں۔</string>
     <string name="iptv_sports_opening_video">ویڈیو کھل رہی ہے…</string>
     <string name="iptv_sports_video_cant_play">یہ ویڈیو ابھی نہیں چلائی جا سکتی۔ کوئی اور آزمائیں۔</string>
     <string name="iptv_sports_looking_for_replays">دوبارہ نشر اور جھلکیاں تلاش کی جا رہی ہیں…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">کھولیں</string>
     <string name="iptv_sports_play_full_replay">مکمل دوبارہ نشر چلائیں</string>
     <string name="iptv_sports_no_games_known">ابھی کوئی میچ معلوم نہیں۔</string>
-    <string name="iptv_sports_add_playlist_hint">میچز دیکھنے کے لیے Live TV کی ترتیبات میں پلے لسٹ شامل کریں۔</string>
+    <string name="iptv_sports_add_playlist_hint">میچز دیکھنے کے لیے لائیو TV کی ترتیبات میں پلے لسٹ شامل کریں۔</string>
     <string name="iptv_sports_pick_network_or_team">کوئی نیٹ ورک یا ٹیم چنیں، اور اب سے ان کے میچز بھی %1$s استعمال کریں گے۔</string>
     <string name="iptv_sports_channel_not_used">%1$s اس میچ کے لیے استعمال نہیں ہوگا</string>
     <string name="iptv_sports_region_hint">ہر میچ کے لیے اس علاقے کے چینلز پہلے دکھاتا ہے (آپ کی زبان میں کمنٹری کے لیے کارآمد)۔</string>

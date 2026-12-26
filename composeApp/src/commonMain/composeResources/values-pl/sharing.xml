@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV i kanały</string>
     <string name="sharing_cat_guide">Przewodnik i catch-up</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Ekran główny, menu i Kalendarz</string>
     <string name="sharing_cat_playback">Odtwarzanie</string>
     <string name="sharing_cat_appearance">Wygląd i ułatwienia dostępu</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Aktualizacje, prywatność i zaawansowane</string>
     <string name="sharing_cat_short_profiles">Profile</string>
     <string name="sharing_cat_short_channels">Kanały</string>
-    <string name="sharing_cat_short_guide">"Przewodnik"</string>
+    <string name="sharing_cat_short_guide">Przewodnik</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Strona główna i menu</string>
     <string name="sharing_cat_short_playback">Odtwarzanie</string>
     <string name="sharing_cat_short_appearance">Wygląd</string>
-    <string name="sharing_cat_short_recordings">"Nagrania"</string>
+    <string name="sharing_cat_short_recordings">Nagrania</string>
     <string name="sharing_cat_short_services">Usługi</string>
     <string name="sharing_cat_short_network">VPN i sieć</string>
     <string name="sharing_cat_short_remote">Przyciski pilota</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Oznacz odtwarzany kanał</string>
     <string name="sharing_f_live_overlay_mode">Tryb nakładki</string>
     <string name="sharing_f_live_panel_background">Tło panelu</string>
-    <string name="sharing_f_live_panel_row">"Szybkie kanały"</string>
+    <string name="sharing_f_live_panel_row">Szybkie kanały</string>
     <string name="sharing_f_live_phone_channel_logos">Własne logo kanałów</string>
     <string name="sharing_f_live_phone_channel_names">Zmienione nazwy kanałów</string>
     <string name="sharing_f_live_phone_channel_numbers">Własne numery kanałów</string>

@@ -172,6 +172,7 @@ private suspend fun enqueuePlaylistDownload(
         behaviorHints = StreamBehaviorHints(proxyHeaders = StreamProxyHeaders(request = selection.headers)),
     )
     if (selection.adult) OnDemandPlayback.markNeverSaved(item)
+    AdultDownloads.note(OnDemandPlayback.videoId(item, episode), selection.adult)
     return DownloadsRepository.enqueueFromStream(
         contentType = item.kind.key, videoId = OnDemandPlayback.videoId(item, episode),
         parentMetaId = OnDemandPlayback.metaId(item, null), parentMetaType = item.kind.key,

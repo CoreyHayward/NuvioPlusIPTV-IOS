@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">שמירה</string>
+    <string name="music_lib_saved_on">נשמר</string>
+    <string name="music_lib_follow">מעקב</string>
+    <string name="music_lib_following">במעקב</string>
+    <string name="music_lib_playlists">פלייליסטים</string>
+    <string name="music_lib_songs">שירים</string>
+    <string name="music_lib_albums">אלבומים</string>
+    <string name="music_lib_artists">אמנים</string>
+    <string name="music_lib_saved">נשמר</string>
+    <string name="music_lib_all">הכול</string>
+    <string name="music_lib_sort_by">מיון לפי</string>
+    <string name="music_lib_sort_recent">פעילות אחרונה</string>
+    <string name="music_lib_sort_added">נוספו לאחרונה</string>
+    <string name="music_lib_sort_played">הכי מנוגנים</string>
+    <string name="music_lib_newest">החדש ביותר תחילה</string>
+    <string name="music_lib_by_artist">אמן</string>
+    <string name="music_lib_grid">הצגה כרשת</string>
+    <string name="music_lib_list">הצגה כרשימה</string>
+    <string name="music_lib_history">היסטוריה</string>
+    <string name="music_lib_history_sub">כל מה שניגנתם לאחרונה</string>
+    <string name="music_lib_kind_album">אלבום</string>
+    <string name="music_lib_kind_playlist">רשימת השמעה</string>
+    <string name="music_lib_kind_artist">אמן</string>
+    <string name="music_lib_you">אני</string>
+    <string name="music_lib_nothing">אין כאן עדיין כלום</string>
+    <string name="music_lib_download_all">הורדת הכול</string>
+    <string name="music_lib_more">עוד</string>
+    <string name="music_lib_clear">ניקוי המסנן</string>
+    <string name="music_lib_phone">הטלפון הזה</string>
+    <string name="music_lib_src_both">YouTube + הטלפון הזה</string>
+    <string name="music_lib_followed">במעקב</string>
+    <string name="music_lib_from_songs">מהשירים שלך</string>
+    <string name="music_lib_liked">שירים שאהבת</string>
+    <string name="music_lib_downloaded_sub">%1$s · מתנגן בלי אינטרנט</string>
+    <string name="music_lib_empty">שירים שאהבתם, אלבומים שמורים ואמנים במעקב יופיעו כאן.</string>
+    <string name="music_lib_loading">טוען את הספרייה שלך ב-YouTube Music…</string>
+    <string name="music_lib_sign_in_hint">היכנסו ל-YouTube Music כדי לראות כאן את הלייקים והפלייליסטים.</string>
+    <string name="music_lib_length_h">%1$d ש׳ %2$d דק׳</string>
+    <string name="music_lib_length_m">%1$d דק׳</string>
+    <string name="music_lib_split">%1$d מ-YouTube Music · %2$d בטלפון הזה</string>
+    <string name="music_lib_search_in">חיפוש ב-%1$s</string>
+    <string name="music_lib_song_options">אפשרויות שיר</string>
+</resources>

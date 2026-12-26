@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Mostrar novamente os canais no Live TV</string>
+    <string name="mobile_sports_restore">Mostrar novamente os canais no TV em direto</string>
     <string name="mobile_sports_only">Usar os canais em direto apenas no Sports Hub</string>
     <string name="mobile_sports_label">Apenas Sports Hub</string>
     <string name="mobile_compact_rows">Guia compacto</string>

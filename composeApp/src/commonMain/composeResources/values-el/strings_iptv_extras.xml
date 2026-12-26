@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Η καταχώρισή του έληξε</string>
     <string name="iptv_sports_guide_not_in_guide">Δεν υπάρχει στον οδηγό αυτού του καναλιού</string>
     <string name="iptv_sports_network_no_guide_info">Χωρίς πληροφορίες οδηγού</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Συμβουλή: Το %1$s (%2$s) έχει επαναλήψεις των περισσότερων αγώνων: προσθέστε το στα Πρόσθετα."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Συμβουλή: Το %1$s (%2$s) έχει επαναλήψεις των περισσότερων αγώνων: προσθέστε το στα Πρόσθετα.</string>
     <string name="iptv_sports_opening_video">Άνοιγμα του βίντεο…</string>
     <string name="iptv_sports_video_cant_play">Αυτό το βίντεο δεν μπορεί να αναπαραχθεί αυτή τη στιγμή. Δοκιμάστε ένα άλλο.</string>
     <string name="iptv_sports_looking_for_replays">Αναζήτηση επαναλήψεων και στιγμιότυπων…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">Ανοιχτό</string>
     <string name="iptv_sports_play_full_replay">Αναπαραγωγή πλήρους επανάληψης</string>
     <string name="iptv_sports_no_games_known">Δεν είναι γνωστοί αγώνες ακόμα.</string>
-    <string name="iptv_sports_add_playlist_hint">Προσθέστε μια λίστα στις ρυθμίσεις Live TV για να παρακολουθείτε αγώνες.</string>
+    <string name="iptv_sports_add_playlist_hint">Προσθέστε μια λίστα στις ρυθμίσεις Ζωντανή TV για να παρακολουθείτε αγώνες.</string>
     <string name="iptv_sports_pick_network_or_team">Διαλέξτε ένα δίκτυο ή μια ομάδα και οι αγώνες τους από εδώ και πέρα θα χρησιμοποιούν και το %1$s.</string>
     <string name="iptv_sports_channel_not_used">Το %1$s δεν θα χρησιμοποιηθεί για αυτόν τον αγώνα</string>
     <string name="iptv_sports_region_hint">Δείχνει πρώτα τα κανάλια αυτής της περιοχής για κάθε αγώνα (βολικό για σχολιασμό στη γλώσσα σας).</string>

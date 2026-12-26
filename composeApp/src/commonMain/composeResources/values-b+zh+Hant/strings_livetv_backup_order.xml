@@ -15,7 +15,7 @@
     <string name="livetv_backup_order_quality_unknown">名稱中沒有畫質</string>
     <string name="livetv_backup_order_reset">恢復預設順序</string>
     <string name="livetv_backup_order_no_sources">還沒有播放清單或外掛</string>
-    <string name="livetv_game_sort_sources">"來源排序"</string>
+    <string name="livetv_game_sort_sources">來源排序</string>
     <string name="livetv_source_move_up">將 %1$s 上移</string>
     <string name="livetv_source_move_down">將 %1$s 下移</string>
     <string name="livetv_backup_order_row_subtitle">對備份進行分組，併為 Sports Hub 比賽頻道設定播放清單和擴充套件的順序</string>

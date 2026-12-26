@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Её показ в программе закончился</string>
     <string name="iptv_sports_guide_not_in_guide">Нет в телегиде этого канала</string>
     <string name="iptv_sports_network_no_guide_info">Нет информации в телегиде</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Совет: %1$s (%2$s) — повторы большинства игр: добавьте его в «Дополнения»."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Совет: %1$s (%2$s) — повторы большинства игр: добавьте его в «Дополнения».</string>
     <string name="iptv_sports_opening_video">Открывается видео…</string>
     <string name="iptv_sports_video_cant_play">Это видео сейчас нельзя воспроизвести. Попробуйте другое.</string>
     <string name="iptv_sports_looking_for_replays">Ищем повторы и лучшие моменты…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Карта боёв</string>
     <string name="iptv_sports_tab_leaderboard">Таблица лидеров</string>
     <string name="iptv_sports_tab_results">Результаты</string>
-    <string name="iptv_sports_live">"В ЭФИРЕ"</string>
+    <string name="iptv_sports_live">В ЭФИРЕ</string>
     <string name="iptv_sports_open">Открыть</string>
     <string name="iptv_sports_play_full_replay">Воспроизвести полный повтор</string>
     <string name="iptv_sports_no_games_known">Игр пока нет.</string>
-    <string name="iptv_sports_add_playlist_hint">Добавьте плейлист в настройках Live TV, чтобы смотреть игры.</string>
+    <string name="iptv_sports_add_playlist_hint">Добавьте плейлист в настройках «Прямой эфир», чтобы смотреть игры.</string>
     <string name="iptv_sports_pick_network_or_team">Выберите сеть или команду, и их игры с этого момента тоже будут использовать %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s не будет использоваться для этой игры</string>
     <string name="iptv_sports_region_hint">Сначала показывает каналы этого региона для каждой игры (удобно для комментариев на вашем языке).</string>

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Die Einrichtung dieses Telefons konnte nicht gesichert werden, daher wurde nichts wiederhergestellt. Melde dich erneut an, um es noch einmal zu versuchen.</string>
+    <string name="livetv_rec_locked_show">Einige Aufnahmen sind gesperrt. Tippe, um die PIN einzugeben.</string>
+    <string name="livetv_notices_off">Benachrichtigungen sind aus, daher kann dich dieses Telefon nicht informieren.</string>
+    <string name="livetv_rec_delete_one_title">„%1$s“ löschen?</string>
+    <string name="livetv_rec_delete_one_warning">Das kann nicht rückgängig gemacht werden.</string>
+    <string name="livetv_backups_country_unknown">Unbekanntes Land</string>
+    <string name="livetv_player_sleep_timer">Sleep-Timer</string>
+    <string name="livetv_player_sleep_off">Aus</string>
+    <string name="livetv_player_sleep_minutes">%1$d Minuten</string>
+</resources>

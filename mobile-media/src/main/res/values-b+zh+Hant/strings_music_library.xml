@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">儲存</string>
+    <string name="music_lib_saved_on">已儲存</string>
+    <string name="music_lib_follow">關注</string>
+    <string name="music_lib_following">正在關注</string>
+    <string name="music_lib_playlists">播放清單</string>
+    <string name="music_lib_songs">歌曲</string>
+    <string name="music_lib_albums">專輯</string>
+    <string name="music_lib_artists">藝人</string>
+    <string name="music_lib_clear">清除篩選</string>
+    <string name="music_lib_phone">本手機</string>
+    <string name="music_lib_src_both">YouTube + 本手機</string>
+    <string name="music_lib_saved">已儲存</string>
+    <string name="music_lib_followed">已追蹤</string>
+    <string name="music_lib_from_songs">來自你的歌曲</string>
+    <string name="music_lib_all">全部</string>
+    <string name="music_lib_sort_by">排序方式</string>
+    <string name="music_lib_sort_recent">最近活動</string>
+    <string name="music_lib_sort_added">最近新增</string>
+    <string name="music_lib_sort_played">最常播放</string>
+    <string name="music_lib_newest">最新在前</string>
+    <string name="music_lib_by_artist">藝人</string>
+    <string name="music_lib_grid">以格線顯示</string>
+    <string name="music_lib_list">以清單顯示</string>
+    <string name="music_lib_liked">喜歡的歌曲</string>
+    <string name="music_lib_history">歷史</string>
+    <string name="music_lib_history_sub">你最近播放的一切</string>
+    <string name="music_lib_downloaded_sub">%1$s · 無需網路即可播放</string>
+    <string name="music_lib_kind_album">專輯</string>
+    <string name="music_lib_kind_playlist">播放清單</string>
+    <string name="music_lib_kind_artist">藝人</string>
+    <string name="music_lib_you">你</string>
+    <string name="music_lib_empty">你喜歡的歌曲、儲存的專輯和追蹤的藝人會顯示在這裡。</string>
+    <string name="music_lib_loading">正在載入你的 YouTube Music 音樂庫…</string>
+    <string name="music_lib_nothing">這裡還沒有內容</string>
+    <string name="music_lib_sign_in_hint">登入 YouTube Music 即可在此查看你喜歡的內容和播放清單。</string>
+    <string name="music_lib_download_all">全部下載</string>
+    <string name="music_lib_length_h">%1$d 小時 %2$d 分鐘</string>
+    <string name="music_lib_length_m">%1$d 分鐘</string>
+    <string name="music_lib_split">來自 YouTube Music %1$d 首 · 本手機 %2$d 首</string>
+    <string name="music_lib_search_in">在 %1$s 中搜尋</string>
+    <string name="music_lib_more">更多</string>
+    <string name="music_lib_song_options">歌曲選項</string>
+</resources>

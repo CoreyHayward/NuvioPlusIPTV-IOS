@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV والقنوات</string>
     <string name="sharing_cat_guide">الدليل والمشاهدة اللاحقة</string>
     <string name="sharing_cat_sports">الرياضة</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">الرئيسية والقائمة والتقويم</string>
     <string name="sharing_cat_playback">التشغيل</string>
     <string name="sharing_cat_appearance">المظهر وإمكانية الوصول</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">التحديثات والخصوصية والمتقدمة</string>
     <string name="sharing_cat_short_profiles">الملفات الشخصية</string>
     <string name="sharing_cat_short_channels">القنوات</string>
-    <string name="sharing_cat_short_guide">"الدليل"</string>
+    <string name="sharing_cat_short_guide">الدليل</string>
     <string name="sharing_cat_short_sports">الرياضة</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">الرئيسية والقائمة</string>
     <string name="sharing_cat_short_playback">التشغيل</string>
     <string name="sharing_cat_short_appearance">المظهر</string>
-    <string name="sharing_cat_short_recordings">"التسجيلات"</string>
+    <string name="sharing_cat_short_recordings">التسجيلات</string>
     <string name="sharing_cat_short_services">الخدمات</string>
     <string name="sharing_cat_short_network">VPN والشبكة</string>
     <string name="sharing_cat_short_remote">أزرار جهاز التحكم</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">تمييز القناة العاملة</string>
     <string name="sharing_f_live_overlay_mode">وضع التراكب</string>
     <string name="sharing_f_live_panel_background">خلفية اللوحة</string>
-    <string name="sharing_f_live_panel_row">"القنوات السريعة"</string>
+    <string name="sharing_f_live_panel_row">القنوات السريعة</string>
     <string name="sharing_f_live_phone_channel_logos">شعارات قنوات مخصصة</string>
     <string name="sharing_f_live_phone_channel_names">القنوات المُعاد تسميتها</string>
     <string name="sharing_f_live_phone_channel_numbers">أرقام قنوات مخصصة</string>

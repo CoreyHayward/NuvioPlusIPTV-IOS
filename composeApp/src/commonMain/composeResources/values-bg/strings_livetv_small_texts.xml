@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Резервно копие на настройките на този телефон не можа да бъде запазено, затова нищо не е възстановено. Влезте отново, за да опитате пак.</string>
+    <string name="livetv_rec_locked_show">Някои записи са заключени. Докоснете, за да въведете ПИН.</string>
+    <string name="livetv_notices_off">Известията са изключени, затова този телефон не може да ви уведоми.</string>
+    <string name="livetv_rec_delete_one_title">Да се изтрие ли „%1$s“?</string>
+    <string name="livetv_rec_delete_one_warning">Това не може да бъде отменено.</string>
+    <string name="livetv_backups_country_unknown">Неизвестна държава</string>
+    <string name="livetv_player_sleep_timer">Таймер за заспиване</string>
+    <string name="livetv_player_sleep_off">Изкл.</string>
+    <string name="livetv_player_sleep_minutes">%1$d минути</string>
+</resources>

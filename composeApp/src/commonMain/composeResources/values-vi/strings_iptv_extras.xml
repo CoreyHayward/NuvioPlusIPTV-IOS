@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">Lịch chiếu của trận này đã kết thúc</string>
     <string name="iptv_sports_guide_not_in_guide">Không có trong lịch phát sóng của kênh này</string>
     <string name="iptv_sports_network_no_guide_info">Không có thông tin lịch phát sóng</string>
-    <string name="iptv_sports_nuvio_sports_tip">" Mẹo: %1$s (%2$s) có bản phát lại của hầu hết các trận đấu: thêm vào trong Tiện ích bổ sung."</string>
+    <string name="iptv_sports_nuvio_sports_tip"> Mẹo: %1$s (%2$s) có bản phát lại của hầu hết các trận đấu: thêm vào trong Tiện ích bổ sung.</string>
     <string name="iptv_sports_opening_video">Đang mở video…</string>
     <string name="iptv_sports_video_cant_play">Không thể phát video đó ngay bây giờ. Thử video khác.</string>
     <string name="iptv_sports_looking_for_replays">Đang tìm bản phát lại và điểm nhấn…</string>
@@ -55,11 +55,11 @@
     <string name="iptv_sports_tab_fight_card">Danh sách trận đấu</string>
     <string name="iptv_sports_tab_leaderboard">Bảng xếp hạng</string>
     <string name="iptv_sports_tab_results">Kết quả</string>
-    <string name="iptv_sports_live">"TRỰC TIẾP"</string>
+    <string name="iptv_sports_live">TRỰC TIẾP</string>
     <string name="iptv_sports_open">Mở</string>
     <string name="iptv_sports_play_full_replay">Phát lại toàn bộ trận đấu</string>
     <string name="iptv_sports_no_games_known">Chưa biết trận đấu nào.</string>
-    <string name="iptv_sports_add_playlist_hint">Thêm danh sách phát trong cài đặt Live TV để xem các trận đấu.</string>
+    <string name="iptv_sports_add_playlist_hint">Thêm danh sách phát trong cài đặt TV trực tiếp để xem các trận đấu.</string>
     <string name="iptv_sports_pick_network_or_team">Chọn một kênh truyền hình hoặc một đội, và từ nay các trận đấu của họ cũng dùng %1$s.</string>
     <string name="iptv_sports_channel_not_used">%1$s sẽ không được dùng cho trận đấu này</string>
     <string name="iptv_sports_region_hint">Hiển thị kênh của khu vực đó trước cho mọi trận đấu (tiện khi muốn nghe bình luận bằng ngôn ngữ của bạn).</string>

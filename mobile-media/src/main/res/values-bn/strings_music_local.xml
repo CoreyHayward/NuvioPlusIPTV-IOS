@@ -1,0 +1,67 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_all">সব ডাউনলোড করুন</string>
+    <string name="music_dl_rest">বাকিগুলো ডাউনলোড করুন</string>
+    <string name="music_dl_downloaded">ডাউনলোড করা</string>
+    <string name="music_dl_downloading_pct">ডাউনলোড হচ্ছে %1$d%%</string>
+    <string name="music_dl_waiting">অপেক্ষায়</string>
+    <string name="music_dl_paused">বিরতি দেওয়া</string>
+    <string name="music_dl_pause">বিরতি</string>
+    <string name="music_dl_resume">আবার শুরু করুন</string>
+    <string name="music_dl_cancel">বাতিল</string>
+    <string name="music_dl_try_again">আবার চেষ্টা করুন</string>
+    <string name="music_dl_remove">সরান</string>
+    <string name="music_dl_remove_download">ডাউনলোড সরান</string>
+    <string name="music_dl_cancel_download">ডাউনলোড বাতিল করুন</string>
+    <string name="music_dl_download">ডাউনলোড করুন</string>
+    <string name="music_dl_play">প্লে</string>
+    <string name="music_dl_play_all">সব বাজান</string>
+    <string name="music_dl_shuffle">এলোমেলো</string>
+    <string name="music_dl_remove_q">%1$s-কে সরাবেন?</string>
+    <string name="music_dl_remove_album">%2$s-এর ডাউনলোড করা %1$dটি গান সরায়।</string>
+    <string name="music_dl_save_songs_to">গান সেভ করুন এখানে</string>
+    <string name="music_dl_share_stop">শেয়ার করা বন্ধ করুন</string>
+    <string name="music_dl_collection_error">ট্র্যাকগুলো কিউতে যোগ করা গেল না। আবার চেষ্টা করুন।</string>
+    <string name="music_dl_failed">শেষ হয়নি</string>
+    <string name="music_dl_add_queue">কিউতে যোগ করুন</string>
+    <string name="music_dl_options">ডাউনলোড বিকল্প</string>
+    <string name="music_dl_move_to">এখানে সরান…</string>
+    <string name="music_dl_moving">ফাইল সরানো হচ্ছে…</string>
+    <string name="music_dl_remove_shared">%2$s ও %1$dটি ডাউনলোড সরাবেন? অন্য সংগ্রহের গান থেকে যাবে।</string>
+    <string name="music_dl_save_hint">ডাউনলোড করা গান কোথায় যাবে। আগের ডাউনলোড যেখানে আছে সেখানেই থাকবে।</string>
+    <string name="music_dl_folder_music">ফোনের মিউজিক ফোল্ডার</string>
+    <string name="music_dl_folder_music_sub">Music › Nuvio + IPTV · অন্য মিউজিক অ্যাপও দেখতে পায়</string>
+    <string name="music_dl_folder_downloads">অন্য ডাউনলোডগুলোর সঙ্গে</string>
+    <string name="music_dl_folder_downloads_sub">যে ফোল্ডারে সিনেমা ও শো ডাউনলোড হয়</string>
+    <string name="music_dl_folder_downloads_none">আগে সেটিংস › ডাউনলোড-এ সিনেমা ও শো-র ফোল্ডার বেছে নিন</string>
+    <string name="music_dl_folder_pick">ফোল্ডার বেছে নিন…</string>
+    <string name="music_dl_folder_pick_sub">ফোন বা SD কার্ডের যেকোনো ফোল্ডার</string>
+    <string name="music_dl_pause_all">সব ডাউনলোড থামান</string>
+    <string name="music_dl_resume_all">ডাউনলোড আবার শুরু করুন</string>
+    <string name="music_dl_share">নেটওয়ার্কে শেয়ার করুন</string>
+    <string name="music_dl_share_sub">আপনার Wi-Fi-এর অন্য ডিভাইস এগুলো চালাতে পারে</string>
+    <string name="music_dl_sharing">%1$s-এ শেয়ার হচ্ছে</string>
+    <string name="music_dl_drive">Google Drive-এ আপলোড</string>
+    <string name="music_dl_drive_sub">আপনার গান Drive-এ কপি করে</string>
+    <string name="music_dl_remove_all">সব ডাউনলোড সরান</string>
+    <string name="music_dl_remove_all_q">সব ডাউনলোড সরাবেন?</string>
+    <string name="music_dl_remove_all_body">এই ফোন থেকে সব ডাউনলোড করা গান মুছে দেয়।</string>
+    <string name="music_local_on_phone">এই ফোনে</string>
+    <string name="music_local_phone_music">ফোনের গান</string>
+    <string name="music_local_phone_sub">এই ফোনের অন্য গান</string>
+    <string name="music_local_navidrome_sub">আপনার মিউজিক সার্ভার</string>
+    <string name="music_local_webdav_sub">নেটওয়ার্ক ফোল্ডার</string>
+    <string name="music_local_queues">সেভ করা কিউ</string>
+    <string name="music_local_queues_sub">আপনার সেভ করা কিউ</string>
+    <string name="music_local_empty">ডাউনলোড করা গান এখানে দেখায়। গান চেপে ধরে ডাউনলোড বেছে নিন।</string>
+    <string name="music_local_permission">ফোনের গানে অ্যাক্সেস দিন</string>
+    <string name="music_local_phone_empty">ফোনে আর কোনো গান পাওয়া যায়নি।</string>
+    <plurals name="music_dl_songs">
+        <item quantity="one">%1$dটি গান</item>
+        <item quantity="other">%1$dটি গান</item>
+    </plurals>
+    <plurals name="music_dl_move_files">
+        <item quantity="one">%1$dটি ডাউনলোড করা ফাইল সরান</item>
+        <item quantity="other">%1$dটি ডাউনলোড করা ফাইল সরান</item>
+    </plurals>
+</resources>

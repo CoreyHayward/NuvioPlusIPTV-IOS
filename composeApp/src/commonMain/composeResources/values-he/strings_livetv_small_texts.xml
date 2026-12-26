@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">לא ניתן היה לשמור גיבוי של ההגדרות בטלפון הזה, ולכן דבר לא שוחזר. התחברו שוב כדי לנסות מחדש.</string>
+    <string name="livetv_rec_locked_show">חלק מההקלטות נעולות. הקישו כדי להזין את קוד ה-PIN.</string>
+    <string name="livetv_notices_off">ההתראות כבויות, ולכן הטלפון הזה לא יכול להודיע לכם.</string>
+    <string name="livetv_rec_delete_one_title">למחוק את “%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">לא ניתן לבטל פעולה זו.</string>
+    <string name="livetv_backups_country_unknown">מדינה לא ידועה</string>
+    <string name="livetv_player_sleep_timer">טיימר שינה</string>
+    <string name="livetv_player_sleep_off">כבוי</string>
+    <string name="livetv_player_sleep_minutes">%1$d דקות</string>
+</resources>

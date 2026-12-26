@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Fullskjerm</string>
+    <string name="watch_captions">Teksting</string>
+    <string name="watch_chapters">Kapitler</string>
+    <string name="watch_replay">Spill av på nytt</string>
+    <string name="watch_live">DIREKTE</string>
+    <string name="watch_exit_full_screen">Avslutt fullskjerm</string>
+    <string name="watch_close_video">Lukk videoen</string>
+    <string name="watch_comments_hint">Trykk for å lese kommentarene</string>
+    <string name="watch_tap_to_open">Trykk for å åpne</string>
+    <string name="watch_retry">%1$s · Prøv igjen</string>
+    <string name="watch_chat_on">Direktechat på</string>
+    <string name="watch_chat_off">Direktechat av</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_full_screen">Цял екран</string>
+    <string name="watch_captions">Субтитри</string>
+    <string name="watch_chapters">Глави</string>
+    <string name="watch_replay">Пусни отново</string>
+    <string name="watch_live">НА ЖИВО</string>
+    <string name="watch_exit_full_screen">Изход от цял екран</string>
+    <string name="watch_close_video">Затваряне на видеото</string>
+    <string name="watch_comments_hint">Докоснете, за да прочетете коментарите</string>
+    <string name="watch_tap_to_open">Докоснете за отваряне</string>
+    <string name="watch_retry">%1$s · Нов опит</string>
+    <string name="watch_chat_on">Чатът на живо е включен</string>
+    <string name="watch_chat_off">Чатът на живо е изключен</string>
+</resources>

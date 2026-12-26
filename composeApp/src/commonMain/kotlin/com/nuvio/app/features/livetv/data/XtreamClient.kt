@@ -337,7 +337,7 @@ internal class XtreamClient(
         if (categoryId != null) url += "&category_id=" + categoryId.encodeURLParameter()
         // Read a piece at a time: big catalogs ran phones out of memory when read whole.
         val out = ArrayList<XtreamVodItem>()
-        streamFlatObjects(url, pl.userAgent) { f ->
+        try { streamFlatObjects(url, pl.userAgent) { f ->
             val id = (if (series) f["series_id"] else f["stream_id"]) ?: return@streamFlatObjects
             val name = f["name"]?.trim().orEmpty().ifBlank { f["title"].orEmpty() }
             if (name.isBlank()) return@streamFlatObjects
@@ -354,9 +354,17 @@ internal class XtreamClient(
                 addedSec = (f["added"] ?: f["last_modified"])?.toLongOrNull() ?: 0L,
                 genre = f["genre"]?.trim()?.takeIf { it.isNotBlank() }
             )
+        } } catch (e: kotlin.coroutines.cancellation.CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            if (out.isEmpty()) throw e
+            throw XtreamListCutOff(out, e)
         }
         return out
     }
+
+    /** A list that stopped part-way through, after [received] had come. */
+    class XtreamListCutOff(val received: List<XtreamVodItem>, cause: Exception) : Exception(cause.message, cause)
 
     /** get_vod_info / get_series_info for one title, as the panel sends it. */
     suspend fun vodInfo(pl: PlaylistSource, series: Boolean, id: String): JsonObject? {

@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Kunne ikke lagre en sikkerhetskopi av oppsettet på denne telefonen, så ingenting ble gjenopprettet. Logg på igjen for å prøve på nytt.</string>
+    <string name="livetv_rec_locked_show">Noen opptak er låst. Trykk for å skrive inn PIN-koden.</string>
+    <string name="livetv_notices_off">Varsler er av, så denne telefonen kan ikke si fra.</string>
+    <string name="livetv_rec_delete_one_title">Slette «%1$s»?</string>
+    <string name="livetv_rec_delete_one_warning">Dette kan ikke angres.</string>
+    <string name="livetv_backups_country_unknown">Ukjent land</string>
+    <string name="livetv_player_sleep_timer">Innsovningstimer</string>
+    <string name="livetv_player_sleep_off">Av</string>
+    <string name="livetv_player_sleep_minutes">%1$d minutter</string>
+</resources>

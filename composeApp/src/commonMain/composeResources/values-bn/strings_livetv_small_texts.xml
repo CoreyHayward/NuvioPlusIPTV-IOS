@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">এই ফোনের সেটআপের ব্যাকআপ সংরক্ষণ করা যায়নি, তাই কিছুই পুনরুদ্ধার করা হয়নি। আবার চেষ্টা করতে সাইন ইন করুন।</string>
+    <string name="livetv_rec_locked_show">কিছু রেকর্ডিং লক করা আছে। পিন দিতে ট্যাপ করুন।</string>
+    <string name="livetv_notices_off">বিজ্ঞপ্তি বন্ধ আছে, তাই এই ফোন আপনাকে জানাতে পারবে না।</string>
+    <string name="livetv_rec_delete_one_title">“%1$s” মুছবেন?</string>
+    <string name="livetv_rec_delete_one_warning">এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
+    <string name="livetv_backups_country_unknown">অজানা দেশ</string>
+    <string name="livetv_player_sleep_timer">স্লিপ টাইমার</string>
+    <string name="livetv_player_sleep_off">বন্ধ</string>
+    <string name="livetv_player_sleep_minutes">%1$d মিনিট</string>
+</resources>

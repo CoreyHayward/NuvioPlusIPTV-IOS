@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Nem sikerült biztonsági mentést készíteni a telefon beállításairól, ezért semmi sem lett visszaállítva. Az újrapróbáláshoz jelentkezz be ismét.</string>
+    <string name="livetv_rec_locked_show">Néhány felvétel zárolva van. Koppints a PIN-kód megadásához.</string>
+    <string name="livetv_notices_off">Az értesítések ki vannak kapcsolva, ezért a telefon nem tud szólni.</string>
+    <string name="livetv_rec_delete_one_title">Törlöd ezt: „%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">Ez nem vonható vissza.</string>
+    <string name="livetv_backups_country_unknown">Ismeretlen ország</string>
+    <string name="livetv_player_sleep_timer">Elalvási időzítő</string>
+    <string name="livetv_player_sleep_off">Ki</string>
+    <string name="livetv_player_sleep_minutes">%1$d perc</string>
+</resources>

@@ -1,0 +1,57 @@
+package com.nuvio.app.features.livetv.sports
+
+import kotlin.test.Test
+import kotlin.test.assertEquals
+import kotlin.test.assertFalse
+import kotlin.test.assertTrue
+
+/** Guides and channel names in other alphabets. All listings here are made up. */
+class SportsOtherAlphabetsTest {
+    private fun norm(s: String) = SportsCatalog.norm(s)
+    private fun finds(title: String, name: String) = SportsCatalog.hasWord(norm(title), norm(name).trim())
+
+    @Test fun titlesKeepTheirLetters() {
+        assertEquals(" כדורגל ארסנל נגד צ לסי ", norm("כדורגל: ארסנל נגד צ'לסי"))
+        assertEquals(" الدوري الانجليزي الاهلي ", norm("الدوري الإنجليزي - الأهلي"))
+        assertEquals(" футбол арсенал челси ", norm("Футбол. Арсенал — Челси"))
+        assertEquals(" ολυμπιακοσ παναθηναικοσ ", norm("Ολυμπιακός - Παναθηναϊκός"))
+        assertEquals(" premier league ארסנל 2 ", norm("Premier League: ארסנל 2"))
+    }
+
+    @Test fun vowelMarksAndLetterVariantsDoNotMatter() {
+        assertEquals(norm("שלום"), norm("שָׁלוֹם"))
+        assertEquals(norm("الاهلي"), norm("الأَهْلِـي"))
+        assertEquals(norm("مكابي حيفا"), norm("مکابی حيفا"))
+        assertEquals(norm("3"), norm("٣"))
+    }
+
+    @Test fun wordsWrittenOntoTheFrontOfAHebrewOrArabicName() {
+        assertTrue(finds("המשחק של ארסנל בפרמייר ליג", "ארסנל"))
+        assertTrue(finds("המשחק של ארסנל בפרמייר ליג", "פרמייר ליג"))
+        assertTrue(finds("ליברפול וארסנל", "ארסנל"))
+        assertTrue(finds("مباراة الأهلي والزمالك", "الزمالك"))
+        assertTrue(finds("مباراة للأهلي", "الأهلي"))
+        assertTrue(finds("مباراة بالقاهرة", "القاهرة"))
+        // Only those: the end of an unrelated word is not the name.
+        assertFalse(finds("קסארסנל", "ארסנל"))
+        assertFalse(finds("ארסנלים", "ארסנל"))
+        // Latin names take no prefixes.
+        assertFalse(finds("lArsenal", "Arsenal"))
+    }
+
+    @Test fun writingWithoutSpacesIsMatchedAsAPhrase() {
+        assertTrue(finds("足球直播阿森纳对切尔西", "阿森纳"))
+        assertTrue(finds("サッカー アーセナル対チェルシー", "アーセナル"))
+        assertFalse(finds("阿纳森", "阿森纳"))
+    }
+
+    @Test fun englishIsCleanedUpAsBefore() {
+        assertEquals(" atletico madrid v brighton and hove albion ", norm("Atlético Madrid v. Brighton & Hove Albion"))
+    }
+
+    @Test fun theGuideWordLookupSeesThroughAPrefix() {
+        val words = SportsGuideWords(listOf("ארסנל", norm("الأهلي").trim()))
+        assertEquals<Set<String>?>(setOf("ארסנל"), words.matched(norm("המשחק וארסנל"), " "))
+        assertEquals<Set<String>?>(setOf("الاهلي"), words.matched(norm("مباراة للأهلي"), " "))
+    }
+}

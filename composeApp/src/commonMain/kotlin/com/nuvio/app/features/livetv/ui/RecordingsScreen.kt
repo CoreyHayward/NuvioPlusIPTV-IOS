@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.features.livetv.record.RECORDINGS_UNLOCK_ID
+import nuvio.composeapp.generated.resources.livetv_rec_locked_show
 import com.nuvio.app.features.livetv.record.NetworkLibrary
 import com.nuvio.app.features.livetv.record.NetworkUploads
 import com.nuvio.app.features.livetv.record.OfflineRecordingKey
@@ -230,6 +232,8 @@ import nuvio.composeapp.generated.resources.livetv_rec_offline_retry
 import nuvio.composeapp.generated.resources.livetv_rec_offline_save
 import nuvio.composeapp.generated.resources.livetv_rec_delete_changed
 import nuvio.composeapp.generated.resources.livetv_rec_delete_incomplete
+import nuvio.composeapp.generated.resources.livetv_rec_delete_one_title
+import nuvio.composeapp.generated.resources.livetv_rec_delete_one_warning
 
 /**
  * Recordings: what's recording now above three tabs: Recorded (posters), Scheduled (by day) and
@@ -274,9 +278,14 @@ internal fun RecordingsScreen(
 
     // This device's recordings, the network folder's, and network recordings saved on this phone
     // for offline watching (one card with the original while that folder is listed).
-    val offline = remember(recordings, network.recordings, network.folderLabel, downloads.ready) {
+    val everything = remember(recordings, network.recordings, network.folderLabel, downloads.ready) {
         recordingEntries(recordings, network, downloads.ready)
     }
+    // Locked groups' recordings stay out until the PIN is entered.
+    val open = rememberOpenRecordings(everything.map { it.recording })
+    val offline = remember(everything, open) { open.toHashSet().let { shown -> everything.filter { it.recording in shown } } }
+    var askPin by remember { mutableStateOf(false) }
+    if (askPin) UnlockGroupDialog(RECORDINGS_UNLOCK_ID, stringResource(Res.string.livetv_recordings), onDismiss = { askPin = false })
     val entryOf = remember(offline) { offline.associateBy { it.recording } }
     fun entryFor(r: LiveTvRecording) = entryOf[r] ?: RecordingEntry(r)
     val recordingNow = remember(offline) { offline.filter { it.recording.isRecording }.map { it.recording } }
@@ -380,6 +389,13 @@ internal fun RecordingsScreen(
                     (network.problem?.let { " ${it.trimEnd('.')}." } ?: ""),
                 style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted,
                 modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16).padding(bottom = NuvioTokens.Space.s8),
+            )
+        }
+        if (offline.size < everything.size) {
+            Text(
+                stringResource(Res.string.livetv_rec_locked_show),
+                style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary,
+                modifier = Modifier.fillMaxWidth().clickable { askPin = true }.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s12),
             )
         }
         if (offline.isEmpty() && schedules.isEmpty() && !hasSeries) {
@@ -907,8 +923,10 @@ private fun RecordingPosterCard(
             }
         }
         Spacer(Modifier.height(NuvioTokens.Space.s4))
-        Text(title, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
-        Text(line, style = MaterialTheme.typography.bodySmall, color = if (lineIsError) tokens.colors.danger else tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+        // Inset, or the card's rounded corner cuts into the first letter.
+        val inset = Modifier.padding(horizontal = NuvioTokens.Space.s4)
+        Text(title, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = inset)
+        Text(line, style = MaterialTheme.typography.bodySmall, color = if (lineIsError) tokens.colors.danger else tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = inset)
     }
 }
 
@@ -969,6 +987,17 @@ private fun RecordingSheet(
     val scope = rememberCoroutineScope()
     var savingKeep by remember(rec.id) { mutableStateOf(false) }
     val keepError = stringResource(Res.string.livetv_rec_keep_error)
+    // Delete asks first: a recording can't be brought back.
+    var askDelete by remember(rec.id) { mutableStateOf<(() -> Unit)?>(null) }
+    askDelete?.let { delete ->
+        DialogSurface(onDismissRequest = { askDelete = null }, title = stringResource(Res.string.livetv_rec_delete_one_title, rec.title)) {
+            Text(stringResource(Res.string.livetv_rec_delete_one_warning), style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textMuted)
+            DialogButtons {
+                DialogButton(text = stringResource(Res.string.action_cancel), onClick = { askDelete = null })
+                DialogButton(text = stringResource(Res.string.action_delete), style = DialogButtonStyle.Destructive, onClick = { askDelete = null; delete() })
+            }
+        }
+    }
     val renameChanged = stringResource(Res.string.livetv_rec_rename_changed)
     val renameCopying = stringResource(Res.string.livetv_rec_rename_copying)
     val renameFolderChanged = stringResource(Res.string.livetv_rec_rename_folder_changed)
@@ -1030,8 +1059,7 @@ private fun RecordingSheet(
             // while it records. An offline-only copy is removed from this phone above.
             if (entry.canDeleteFromNetwork(downloads, network)) {
                 NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_offline_delete_network), icon = Icons.Filled.Delete, onClick = {
-                    NetworkLibrary.deleteAndTell(rec, key.folderLabel)
-                    close()
+                    askDelete = { NetworkLibrary.deleteAndTell(rec, key.folderLabel); close() }
                 })
             }
         } else {
@@ -1067,7 +1095,7 @@ private fun RecordingSheet(
                 NuvioBottomSheetActionRow(title = stringResource(Res.string.livetv_rec_stop), icon = Icons.Filled.Stop, onClick = { LiveTvRecorder.stop(rec.id); close() })
             }
             val move by RecordingMoves.state.collectAsStateWithLifecycle()
-            if (!move.active) NuvioBottomSheetActionRow(title = stringResource(Res.string.action_delete), icon = Icons.Filled.Delete, onClick = { LiveTvRecorder.delete(rec.id); close() })
+            if (!move.active) NuvioBottomSheetActionRow(title = stringResource(Res.string.action_delete), icon = Icons.Filled.Delete, onClick = { askDelete = { LiveTvRecorder.delete(rec.id); close() } })
         }
         Spacer(Modifier.height(NuvioTokens.Space.s12))
     }
@@ -1149,7 +1177,7 @@ private fun SeriesSheet(r: SeriesRule, onDismiss: () -> Unit, onFixMatch: () -> 
                     Chip(label = stringResource(Res.string.livetv_rec_series_new_only), selected = r.newOnly, onClick = { if (!r.newOnly) { LiveTvRecordingScheduler.setNewOnly(r.id, true); close() } })
                 }
             }
-            Text(stringResource(Res.string.livetv_rec_keep_last, r.keepLast), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textSecondary)
+            Text(if (r.keepLast > 0) stringResource(Res.string.livetv_rec_keep_last, r.keepLast) else stringResource(Res.string.livetv_rec_keep_all), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textSecondary)
             Row(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
                 KEEP_CHOICES.forEach { n ->
                     Chip(label = if (n == 0) stringResource(Res.string.livetv_rec_keep_all) else n.toString(), selected = n == r.keepLast, onClick = { LiveTvRecordingScheduler.setKeep(r.id, n) })

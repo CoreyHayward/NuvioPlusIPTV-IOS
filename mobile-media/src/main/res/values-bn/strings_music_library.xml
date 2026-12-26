@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">সেভ</string>
+    <string name="music_lib_saved_on">সংরক্ষিত</string>
+    <string name="music_lib_follow">ফলো করুন</string>
+    <string name="music_lib_following">ফলো করা</string>
+    <string name="music_lib_playlists">প্লেলিস্ট</string>
+    <string name="music_lib_songs">গান</string>
+    <string name="music_lib_albums">অ্যালবাম</string>
+    <string name="music_lib_artists">শিল্পী</string>
+    <string name="music_lib_saved">সংরক্ষিত</string>
+    <string name="music_lib_all">সব</string>
+    <string name="music_lib_sort_by">সাজান অনুযায়ী</string>
+    <string name="music_lib_sort_recent">সাম্প্রতিক কার্যকলাপ</string>
+    <string name="music_lib_sort_added">সম্প্রতি যোগ করা</string>
+    <string name="music_lib_sort_played">সবচেয়ে বেশি বাজানো</string>
+    <string name="music_lib_newest">নতুন আগে</string>
+    <string name="music_lib_by_artist">শিল্পী</string>
+    <string name="music_lib_grid">গ্রিড হিসেবে দেখান</string>
+    <string name="music_lib_list">তালিকা হিসেবে দেখান</string>
+    <string name="music_lib_history">ইতিহাস</string>
+    <string name="music_lib_history_sub">সম্প্রতি আপনি যা বাজিয়েছেন সব</string>
+    <string name="music_lib_kind_album">অ্যালবাম</string>
+    <string name="music_lib_kind_playlist">প্লেলিস্ট</string>
+    <string name="music_lib_kind_artist">শিল্পী</string>
+    <string name="music_lib_you">আপনি</string>
+    <string name="music_lib_nothing">এখানে এখনো কিছুই নেই</string>
+    <string name="music_lib_download_all">সব ডাউনলোড করুন</string>
+    <string name="music_lib_more">আরও</string>
+    <string name="music_lib_clear">ফিল্টার মুছুন</string>
+    <string name="music_lib_phone">এই ফোন</string>
+    <string name="music_lib_src_both">YouTube + এই ফোন</string>
+    <string name="music_lib_followed">অনুসরণ করা</string>
+    <string name="music_lib_from_songs">আপনার গান থেকে</string>
+    <string name="music_lib_liked">পছন্দের গান</string>
+    <string name="music_lib_downloaded_sub">%1$s · ইন্টারনেট ছাড়াই চলে</string>
+    <string name="music_lib_empty">পছন্দের গান, সেভ করা অ্যালবাম ও অনুসরণ করা শিল্পী এখানে দেখাবে।</string>
+    <string name="music_lib_loading">আপনার YouTube Music লাইব্রেরি লোড হচ্ছে…</string>
+    <string name="music_lib_sign_in_hint">আপনার লাইক ও প্লেলিস্ট দেখতে YouTube Music-এ সাইন ইন করুন।</string>
+    <string name="music_lib_length_h">%1$d ঘ %2$d মি</string>
+    <string name="music_lib_length_m">%1$d মি</string>
+    <string name="music_lib_split">YouTube Music থেকে %1$dটি · এই ফোনে %2$dটি</string>
+    <string name="music_lib_search_in">%1$s-এ খুঁজুন</string>
+    <string name="music_lib_song_options">গানের বিকল্প</string>
+</resources>

@@ -194,8 +194,8 @@
     <string name="livetv_calendar_phone_plans_waiting">வழிகாட்டிக்குக் காத்திருக்கிறது</string>
     <string name="livetv_calendar_phone_plans_write_failed">பணியைச் சேமிக்க முடியவில்லை; திட்டம் வைக்கப்பட்டது</string>
     <string name="livetv_playlist_rename_error">இந்த பிளேலிஸ்ட்டை மறுபெயரிட முடியவில்லை. மீண்டும் முயலவும்.</string>
-    <string name="streams_notice_addons_retrying">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே On Demand மட்டும் காட்டப்படுகிறது. மீண்டும் முயல்கிறது…</string>
-    <string name="streams_notice_addons_failed">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே On Demand மட்டும் காட்டப்படுகிறது. மீண்டும் முயல புதுப்பி என்பதை அழுத்தவும்.</string>
+    <string name="streams_notice_addons_retrying">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே ஆன் டிமாண்ட் மட்டும் காட்டப்படுகிறது. மீண்டும் முயல்கிறது…</string>
+    <string name="streams_notice_addons_failed">ஆட்-ஆன்கள் பதிலளிக்கவில்லை, எனவே ஆன் டிமாண்ட் மட்டும் காட்டப்படுகிறது. மீண்டும் முயல புதுப்பி என்பதை அழுத்தவும்.</string>
     <string name="livetv_xtream_backup_hosts">காப்பு சேவையகங்கள் (விருப்பத்தேர்வு, காற்புள்ளியால் பிரிக்கப்பட்டது)</string>
     <string name="livetv_xtream_backup_hosts_error">உள்நுழைவு அல்லது வினவல் அளவுருக்கள் இல்லாமல் ஐந்து HTTP அல்லது HTTPS சேவையக முகவரிகள் வரை உள்ளிடவும்.</string>
     <string name="livetv_xtream_lineup_title">சேனல் பட்டியல்</string>
@@ -204,4 +204,10 @@
     <string name="livetv_xtream_lineup_url">M3U பிளேலிஸ்ட் URL (விருப்பத்தேர்வு)</string>
     <string name="livetv_xtream_lineup_description">இந்த Xtream உள்நுழைவு வழியாக இயக்கும்போது M3U-இன் சேனல் பெயர்கள், குழுக்கள் மற்றும் வரிசையைப் பயன்படுத்தவும். பொருந்தாத உள்ளீடுகள் தவிர்க்கப்படும். Xtream பட்டியலைப் பயன்படுத்த காலியாக விடவும். XMLTV இணைப்பை வழிகாட்டிகள் பகுதியில் தனியாகச் சேர்க்கவும்.</string>
     <string name="livetv_xtream_lineup_invalid_url">சரியான HTTP அல்லது HTTPS பிளேலிஸ்ட் URL-ஐ உள்ளிடவும்.</string>
+    <string name="livetv_sports_follow_league">%1$s ஐப் பின்தொடர்</string>
+    <string name="livetv_sports_following_league">%1$s ஐப் பின்தொடர்கிறீர்கள்</string>
+    <string name="livetv_rec_min_left">%1$d நிமிடம் மீதம்</string>
+    <string name="livetv_rec_watched">பார்த்தது</string>
+    <string name="livetv_rec_mark_watched">பார்த்ததாக குறி</string>
+    <string name="livetv_rec_mark_unwatched">பார்க்காததாக குறி</string>
 </resources>

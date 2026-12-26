@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Nie udało się zapisać kopii zapasowej ustawień tego telefonu, więc nic nie przywrócono. Zaloguj się ponownie, aby spróbować jeszcze raz.</string>
+    <string name="livetv_rec_locked_show">Niektóre nagrania są zablokowane. Dotknij, aby wpisać PIN.</string>
+    <string name="livetv_notices_off">Powiadomienia są wyłączone, więc ten telefon nie może Cię powiadomić.</string>
+    <string name="livetv_rec_delete_one_title">Usunąć „%1$s”?</string>
+    <string name="livetv_rec_delete_one_warning">Tej operacji nie można cofnąć.</string>
+    <string name="livetv_backups_country_unknown">Nieznany kraj</string>
+    <string name="livetv_player_sleep_timer">Wyłącznik czasowy</string>
+    <string name="livetv_player_sleep_off">Wył.</string>
+    <string name="livetv_player_sleep_minutes">%1$d min</string>
+</resources>

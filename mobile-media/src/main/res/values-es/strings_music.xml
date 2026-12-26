@@ -66,4 +66,6 @@
     <string name="music_share_page_title">"Nuvio Music"</string>
     <string name="music_share_download_all">"Descargar todo (.zip)"</string>
     <string name="music_share_footer">"Solo los dispositivos en esta red pueden abrir esta página. Deje de compartir desde el televisor para cerrarla&quot;."</string>
+    <string name="music_downloads_channel_name">Descargas de música</string>
+    <string name="music_party_channel_name">Fiesta de música</string>
 </resources>

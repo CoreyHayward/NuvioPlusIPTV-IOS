@@ -7,7 +7,7 @@
     <string name="dlp_when">متى</string>
     <string name="dlp_backup">النسخ الاحتياطي</string>
     <string name="dlp_movies">أفلام ومسلسلات</string>
-    <string name="dlp_movies_desc">تُحفظ تنزيلات On Demand هنا؛ الإضافات وdebrid تبقى داخل التطبيق</string>
+    <string name="dlp_movies_desc">تُحفظ تنزيلات عند الطلب هنا؛ الإضافات وdebrid تبقى داخل التطبيق</string>
     <string name="dlp_videos">فيديوهات</string>
     <string name="dlp_music">موسيقى</string>
     <string name="dlp_open_music">فتح في الموسيقى</string>

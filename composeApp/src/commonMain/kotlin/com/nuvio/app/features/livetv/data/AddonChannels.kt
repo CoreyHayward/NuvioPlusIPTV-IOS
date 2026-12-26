@@ -46,8 +46,8 @@ object AddonChannels {
 
     /** At most this many channels from one list (a runaway add-on can't fill the phone's memory). */
     private const val MAX_CHANNELS = 30_000
-    /** Pages read per group (or per list, when it has no groups): enough for a 30,000 list at 200 a page. */
-    private const val MAX_PAGES = 150
+    /** Pages read per group (or per list, when it has no groups): enough for a 30,000 list at 100 a page. */
+    private const val MAX_PAGES = 300
     /** Channels asked for per page from add-ons whose lists take a "limit" (PenguPlay's 200 otherwise). */
     private const val PAGE_LIMIT = 2000
     /**
@@ -56,14 +56,14 @@ object AddonChannels {
      * download cap and small enough for low-memory phones (PenguPlay: ~11,700 channels with a guide).
      */
     private const val GUIDE_PAGE_LIMIT = 1000
-    /**
-     * Background requests (lists, guides) to one add-on server per minute. Add-ons on the internet
-     * limit how often they're asked (PenguPlay: 15 a minute); this stays under that and leaves room
-     * for tuning channels, which never wait. Add-ons on this device or the home network aren't paced.
-     */
-    private const val BACKGROUND_PER_MINUTE = 12
     /** Groups read at the same time: quick, without swamping an add-on running on this device. */
     private const val PARALLEL = 4
+    /** Times one background request is sent again after "too many requests" before giving up. */
+    private const val BUSY_TRIES = 6
+    /** Pauses before an empty page that followed a full one is asked for again. */
+    private val EMPTY_AGAIN_MS = longArrayOf(5_000L, 15_000L)
+    /** AIOStreams answers an error as a normal list holding one made-up entry with such an id. */
+    private const val ERROR_ENTRY = "aiostreamserror."
     /** How long a channel's links are reused (switching back, retrying) before asking again. */
     private const val LINKS_TTL_MS = 3 * 60_000L
 
@@ -206,12 +206,13 @@ object AddonChannels {
         var failures = 0
         var firstError: Throwable? = null
         val gate = Semaphore(PARALLEL)
+        val pageSize = PageSize()
         var groups: List<Pair<String, List<Meta>>> = coroutineScope {
             (genres.ifEmpty { listOf<String?>(null) }).map { genre ->
                 async {
                     gate.withPermit {
                         val result = try {
-                            Result.success(readAll(pl, genre, seenTotal, totalLock, limit = limit))
+                            Result.success(readAll(pl, genre, seenTotal, totalLock, pageSize, limit = limit))
                         } catch (e: kotlinx.coroutines.CancellationException) {
                             throw e
                         } catch (e: Throwable) {
@@ -231,7 +232,7 @@ object AddonChannels {
         if (groups.all { it.second.isEmpty() } && "date" in extraNames(catalog)) {
             seenTotal = HashSet()
             val byDay = try {
-                Result.success(readAll(pl, null, seenTotal, totalLock, date = utcDate(LiveTvClock.nowMs()), limit = limit))
+                Result.success(readAll(pl, null, seenTotal, totalLock, pageSize, date = utcDate(LiveTvClock.nowMs()), limit = limit))
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
             } catch (e: Throwable) {
@@ -280,14 +281,19 @@ object AddonChannels {
         return (catalog["genres"] as? JsonArray).orEmpty().mapNotNull { (it as? JsonPrimitive)?.contentOrNull?.trim()?.ifBlank { null } }.distinct()
     }
 
+    /** The add-on's page size, known once a page of that size had more after it. */
+    private class PageSize { var full = 0 }
+
     /** Every page of one group (or of the whole list): until a page is empty or brings nothing new. */
     private suspend fun readAll(
         pl: PlaylistSource, genre: String?, seenTotal: MutableSet<String>, totalLock: Mutex,
-        date: String? = null, limit: Int? = null
+        pageSize: PageSize, date: String? = null, limit: Int? = null
     ): List<Meta> {
         val list = ArrayList<Meta>()
         val seen = HashSet<String>()
         var skip = 0
+        var lastSize = 0
+        var emptyAgain = 0
         for (page in 0 until MAX_PAGES) {
             val extra = buildList {
                 genre?.let { add("genre" to it) }
@@ -304,11 +310,23 @@ object AddonChannels {
                 break
             }
             val metas = (obj["metas"] as? JsonArray) ?: (obj["metasDetailed"] as? JsonArray) ?: JsonArray(emptyList())
+            // An add-on that passes on another's list (AIOStreams) answers an empty page when the
+            // other one fails or is busy, which looks like the end. After a full page, ask again.
+            val known = totalLock.withLock {
+                if (metas.isNotEmpty() && lastSize > pageSize.full) pageSize.full = lastSize
+                pageSize.full
+            }
+            if (metas.isEmpty() && known > 0 && lastSize >= known && emptyAgain < EMPTY_AGAIN_MS.size) {
+                kotlinx.coroutines.delay(EMPTY_AGAIN_MS[emptyAgain++])
+                continue
+            }
+            lastSize = metas.size
             var added = 0
             var full = false
             for (el in metas) {
                 val m = el as? JsonObject ?: continue
                 val id = m.str("id")?.trim()?.ifBlank { null } ?: continue
+                if (id.startsWith(ERROR_ENTRY)) continue
                 val name = m.str("name")?.trim()?.ifBlank { null } ?: continue
                 if (!seen.add(id)) continue
                 added++
@@ -331,8 +349,8 @@ object AddonChannels {
 
     /** Days asked for at most (an add-on usually has a day or two, a few have a week). */
     private const val MAX_GUIDE_DAYS = 9
-    /** Pages read per day, for guides that come in pages (30,000 channels at 200 a page). */
-    private const val MAX_GUIDE_PAGES = 150
+    /** Pages read per day, for guides that come in pages (30,000 channels at 100 a page). */
+    private const val MAX_GUIDE_PAGES = 300
     private const val DAY_MS = 24 * 60 * 60_000L
 
     /**
@@ -413,6 +431,7 @@ object AddonChannels {
                 for (el in metas) {
                     val m = el as? JsonObject ?: continue
                     val id = m.str("id")?.trim()?.ifBlank { null } ?: continue
+                    if (id.startsWith(ERROR_ENTRY)) continue
                     if (dayIds.add(id)) newIds++
                     if (id !in channels) channels[id] = m.str("name")?.trim().orEmpty() to
                         (m.str("logo")?.ifBlank { null } ?: m.str("poster"))?.trim()?.ifBlank { null }
@@ -621,50 +640,19 @@ object AddonChannels {
 
     private fun JsonObject.str(key: String): String? = (this[key] as? JsonPrimitive)?.contentOrNull
 
-    // ------------------------------------------------------------------ pacing
+    // ------------------------------------------------------------------ asking
 
     /** The add-on said it's being asked too often ("too many requests"). */
     private class TooManyRequests(val retryAfterSec: Long?) : Exception("HTTP 429")
 
-    private val paceLock = Mutex()
-    /** Request times per add-on server (last minute), and when a server that said "too many" may be asked again. */
-    private val recent = HashMap<String, ArrayDeque<Long>>()
-    private val holdUntil = HashMap<String, Long>()
-    private val gates = HashMap<String, Mutex>()
+    private val pacing = AddonPacing()
 
     private fun hostOf(url: String): String =
         runCatching { io.ktor.http.Url(url).host.lowercase() }.getOrNull()?.ifBlank { null } ?: url
 
-    /** An add-on on this device or the home network (CNCVerse Bridge…): asked as fast as it answers. */
-    private fun isLocal(host: String): Boolean =
-        host == "localhost" || host == "::1" || host.startsWith("127.") || host.startsWith("10.") ||
-            host.startsWith("192.168.") || Regex("^172\\.(1[6-9]|2\\d|3[01])\\.").containsMatchIn(host) || host.endsWith(".local")
-
-    private fun prune(q: ArrayDeque<Long>, now: Long) { while (q.isNotEmpty() && now - q.first() >= 60_000L) q.removeFirst() }
-
-    /** Waits until a background request to [host] keeps it under its limit, then counts it. */
-    private suspend fun pace(host: String) {
-        if (isLocal(host)) return
-        val gate = paceLock.withLock { gates.getOrPut(host) { Mutex() } }
-        gate.withLock {
-            while (true) {
-                val wait = paceLock.withLock {
-                    val now = LiveTvClock.nowMs()
-                    val hold = (holdUntil[host] ?: 0L) - now
-                    if (hold > 0) return@withLock hold
-                    val q = recent.getOrPut(host) { ArrayDeque() }
-                    prune(q, now)
-                    if (q.size < BACKGROUND_PER_MINUTE) { q.addLast(now); 0L } else q.first() + 60_000L - now + 50
-                }
-                if (wait <= 0) return
-                kotlinx.coroutines.delay(wait)
-            }
-        }
-    }
-
     /**
-     * One request to an add-on. Background ones (lists, guides) are paced per server, wait and
-     * try again when the add-on says "too many requests", and try once more after any other
+     * One request to an add-on. Background ones (lists, guides) are paced per server (see
+     * [AddonPacing]), wait and try again when the add-on says "too many requests", and try once more after any other
      * failure (some add-ons miss the odd request). Tuning a channel ([background] false) never waits.
      */
     private suspend fun fetch(url: String, background: Boolean = true): JsonObject {
@@ -672,16 +660,12 @@ object AddonChannels {
         var busyTries = 0
         var retried = false
         while (true) {
-            if (background) pace(host) else paceLock.withLock {
-                val now = LiveTvClock.nowMs()
-                recent.getOrPut(host) { ArrayDeque() }.also { prune(it, now) }.addLast(now)
-            }
+            val sentAt = if (background) pacing.await(host) else pacing.sendNow(host)
             try {
                 return getJson(url, playlistRefresh = background)
             } catch (e: TooManyRequests) {
-                val wait = (e.retryAfterSec ?: 20L).coerceIn(5L, 60L) * 1000L
-                paceLock.withLock { holdUntil[host] = LiveTvClock.nowMs() + wait }
-                if (!background || ++busyTries > 3) throw e
+                val wait = pacing.tooOften(host, sentAt, e.retryAfterSec, ++busyTries)
+                if (!background || busyTries > BUSY_TRIES) throw e
                 LiveTvLoadReport.add("Add-on at $host: asked too often, waiting ${wait / 1000} s")
             } catch (e: kotlinx.coroutines.CancellationException) {
                 throw e
@@ -697,12 +681,23 @@ object AddonChannels {
         val headers = mapOf("Accept" to "application/json")
         val r = if (playlistRefresh) httpGetRawForPlaylistRefresh(url, headers, API_RESPONSE_MAX_BYTES)
         else httpRequestRaw(method = "GET", url = url, headers = headers, body = "", maxResponseBodyBytes = API_RESPONSE_MAX_BYTES)
-        if (r.status == 429) {
-            val after = r.headers.entries.firstOrNull { it.key.equals("Retry-After", true) }?.value?.trim()?.toLongOrNull()
-            throw TooManyRequests(after)
-        }
+        val retryAfter = r.headers.entries.firstOrNull { it.key.equals("Retry-After", true) }?.value?.trim()?.toLongOrNull()
+        if (r.status == 429) throw TooManyRequests(retryAfter)
         if (r.status !in 200..299) throw IllegalStateException("HTTP ${r.status}")
         if (r.body.isBlank()) throw IllegalStateException("Empty response")
-        return json.parseToJsonElement(r.body).jsonObject
+        val answer = json.parseToJsonElement(r.body).jsonObject
+        errorEntry(answer)?.let { why ->
+            if (why.contains("rate limit", ignoreCase = true)) throw TooManyRequests(retryAfter)
+            throw IllegalStateException(why)
+        }
+        return answer
+    }
+
+    /** What went wrong, when a list answer is only an AIOStreams error (it comes as "200 OK"). */
+    internal fun errorEntry(answer: JsonObject): String? {
+        val metas = (answer["metas"] as? JsonArray) ?: (answer["metasDetailed"] as? JsonArray) ?: return null
+        val only = metas.singleOrNull() as? JsonObject ?: return null
+        if (only.str("id")?.startsWith(ERROR_ENTRY) != true) return null
+        return only.str("description")?.ifBlank { null } ?: "the add-on answered with an error"
     }
 }

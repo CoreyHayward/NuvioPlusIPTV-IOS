@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV et chaînes</string>
     <string name="sharing_cat_guide">Guide et replay</string>
     <string name="sharing_cat_sports">Sports</string>
-    <string name="sharing_cat_on_demand">"À la demande"</string>
+    <string name="sharing_cat_on_demand">À la demande</string>
     <string name="sharing_cat_home">Accueil, menu et Calendrier</string>
     <string name="sharing_cat_playback">Lecture</string>
     <string name="sharing_cat_appearance">Apparence et accessibilité</string>
@@ -82,11 +82,11 @@
     <string name="sharing_cat_short_channels">Canaux</string>
     <string name="sharing_cat_short_guide">Guide</string>
     <string name="sharing_cat_short_sports">Sports</string>
-    <string name="sharing_cat_short_on_demand">"À la demande"</string>
+    <string name="sharing_cat_short_on_demand">À la demande</string>
     <string name="sharing_cat_short_home">Accueil et menu</string>
     <string name="sharing_cat_short_playback">Lecture</string>
     <string name="sharing_cat_short_appearance">Apparence</string>
-    <string name="sharing_cat_short_recordings">"Enregistrements"</string>
+    <string name="sharing_cat_short_recordings">Enregistrements</string>
     <string name="sharing_cat_short_services">Services</string>
     <string name="sharing_cat_short_network">VPN et réseau</string>
     <string name="sharing_cat_short_remote">Touches de la télécommande</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Marquer la chaîne en cours de lecture</string>
     <string name="sharing_f_live_overlay_mode">Mode superposition</string>
     <string name="sharing_f_live_panel_background">Fond du panneau</string>
-    <string name="sharing_f_live_panel_row">"Chaînes rapides"</string>
+    <string name="sharing_f_live_panel_row">Chaînes rapides</string>
     <string name="sharing_f_live_phone_channel_logos">Logos de chaînes personnalisés</string>
     <string name="sharing_f_live_phone_channel_names">Chaînes renommées</string>
     <string name="sharing_f_live_phone_channel_numbers">Numéros de chaînes personnalisés</string>

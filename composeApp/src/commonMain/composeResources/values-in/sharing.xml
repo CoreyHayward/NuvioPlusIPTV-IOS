@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV &amp; saluran</string>
     <string name="sharing_cat_guide">Panduan &amp; catch-up</string>
     <string name="sharing_cat_sports">Olahraga</string>
-    <string name="sharing_cat_on_demand">"On Demand"</string>
+    <string name="sharing_cat_on_demand">On Demand</string>
     <string name="sharing_cat_home">Beranda, menu &amp; Kalender</string>
     <string name="sharing_cat_playback">Pemutaran</string>
     <string name="sharing_cat_appearance">Tampilan &amp; aksesibilitas</string>
@@ -80,13 +80,13 @@
     <string name="sharing_cat_advanced">Pembaruan, privasi &amp; lanjutan</string>
     <string name="sharing_cat_short_profiles">Profil</string>
     <string name="sharing_cat_short_channels">Saluran</string>
-    <string name="sharing_cat_short_guide">"Panduan"</string>
+    <string name="sharing_cat_short_guide">Panduan</string>
     <string name="sharing_cat_short_sports">Olahraga</string>
-    <string name="sharing_cat_short_on_demand">"On Demand"</string>
+    <string name="sharing_cat_short_on_demand">On Demand</string>
     <string name="sharing_cat_short_home">Beranda &amp; menu</string>
     <string name="sharing_cat_short_playback">Pemutaran</string>
     <string name="sharing_cat_short_appearance">Tampilan</string>
-    <string name="sharing_cat_short_recordings">"Rekaman"</string>
+    <string name="sharing_cat_short_recordings">Rekaman</string>
     <string name="sharing_cat_short_services">Layanan</string>
     <string name="sharing_cat_short_network">VPN &amp; jaringan</string>
     <string name="sharing_cat_short_remote">Tombol remote</string>
@@ -199,7 +199,7 @@
     <string name="sharing_f_live_mark_playing_channel">Tandai saluran yang sedang diputar</string>
     <string name="sharing_f_live_overlay_mode">Mode overlay</string>
     <string name="sharing_f_live_panel_background">Latar panel</string>
-    <string name="sharing_f_live_panel_row">"Saluran Cepat"</string>
+    <string name="sharing_f_live_panel_row">Saluran Cepat</string>
     <string name="sharing_f_live_phone_channel_logos">Logo saluran kustom</string>
     <string name="sharing_f_live_phone_channel_names">Saluran yang diganti namanya</string>
     <string name="sharing_f_live_phone_channel_numbers">Nomor saluran kustom</string>

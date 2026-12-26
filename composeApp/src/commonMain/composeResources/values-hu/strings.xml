@@ -2891,8 +2891,8 @@
     <string name="livetv_calendar_phone_plans_waiting">Várakozás a műsorújságra</string>
     <string name="livetv_calendar_phone_plans_write_failed">A feladat nem menthető; terv megtartva</string>
     <string name="livetv_playlist_rename_error">A lejátszási lista nem nevezhető át. Próbálja újra.</string>
-    <string name="streams_notice_addons_retrying">A kiegészítők nem válaszoltak, ezért csak az On Demand látható. Újrapróbálkozás…</string>
-    <string name="streams_notice_addons_failed">A kiegészítők nem válaszoltak, ezért csak az On Demand látható. Nyomd meg a Frissítést az újrapróbáláshoz.</string>
+    <string name="streams_notice_addons_retrying">A kiegészítők nem válaszoltak, ezért csak az Igény szerint látható. Újrapróbálkozás…</string>
+    <string name="streams_notice_addons_failed">A kiegészítők nem válaszoltak, ezért csak az Igény szerint látható. Nyomd meg a Frissítést az újrapróbáláshoz.</string>
     <string name="livetv_xtream_backup_hosts">Tartalék szerverek (nem kötelező, vesszővel elválasztva)</string>
     <string name="livetv_xtream_backup_hosts_error">Adj meg legfeljebb öt HTTP vagy HTTPS szervercímet bejelentkezési adatok és lekérdezési paraméterek nélkül.</string>
     <string name="livetv_xtream_lineup_title">Csatornalista</string>
@@ -2901,4 +2901,10 @@
     <string name="livetv_xtream_lineup_url">M3U lejátszási lista URL (nem kötelező)</string>
     <string name="livetv_xtream_lineup_description">Az M3U csatornaneveit, csoportjait és sorrendjét használja, miközben a lejátszás ezen az Xtream bejelentkezésen keresztül történik. A nem egyező elemek kimaradnak. Hagyd üresen az Xtream lista használatához. Az XMLTV linket külön add hozzá a Műsorújságoknál.</string>
     <string name="livetv_xtream_lineup_invalid_url">Adj meg érvényes HTTP vagy HTTPS lejátszási lista URL-t.</string>
+    <string name="livetv_sports_follow_league">%1$s követése</string>
+    <string name="livetv_sports_following_league">Követed: %1$s</string>
+    <string name="livetv_rec_min_left">%1$d perc van hátra</string>
+    <string name="livetv_rec_watched">Megtekintett</string>
+    <string name="livetv_rec_mark_watched">Megjelölés megtekintettként</string>
+    <string name="livetv_rec_mark_unwatched">Megjelölés nem megtekintettként</string>
 </resources>

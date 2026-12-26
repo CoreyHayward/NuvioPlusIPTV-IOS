@@ -44,6 +44,7 @@
     <string name="livetv_ui_calendar">Календарь</string>
     <string name="livetv_ui_cal_saved_show">%1$s (этот сериал) — нажмите, чтобы забыть</string>
     <string name="livetv_ui_cal_saved_network">%1$s (эта сеть) — нажмите, чтобы забыть</string>
+    <string name="livetv_ui_cal_hidden_unhide">Нажмите, чтобы показать снова</string>
     <string name="livetv_ui_off">Выкл</string>
     <string name="livetv_ui_channel_count">%1$d каналов</string>
     <string name="livetv_ui_expired">Срок истек</string>
@@ -55,15 +56,15 @@
     <string name="livetv_ui_movies">Фильмы</string>
     <string name="livetv_ui_series">Сериал</string>
     <string name="livetv_ui_netfolder_failed">Сетевая папка не заработала</string>
-    <string name="livetv_ui_sync_save_title">Сохранить настройки Live TV?</string>
+    <string name="livetv_ui_sync_save_title">Сохранить настройки «Прямой эфир»?</string>
     <string name="livetv_ui_sync_not_now">Не сейчас</string>
     <string name="livetv_ui_sync_save_mine">Сохранить мои настройки</string>
-    <string name="livetv_ui_sync_have_saved">У вас есть сохраненные настройки Live TV</string>
+    <string name="livetv_ui_sync_have_saved">У вас есть сохраненные настройки «Прямой эфир»</string>
     <string name="livetv_ui_sync_use_saved">Использовать сохраненные настройки</string>
     <string name="livetv_ui_sync_combine">Объединить оба</string>
     <string name="livetv_ui_sync_title">Синхронизация настроек</string>
     <string name="livetv_ui_sync_official_only">Синхронизация настроек работает с официальным входом Nuvio.</string>
-    <string name="livetv_ui_sync_sign_in">Войдите в учетную запись Nuvio, чтобы настройки Live TV были одинаковыми на всех ваших устройствах.</string>
+    <string name="livetv_ui_sync_sign_in">Войдите в учетную запись Nuvio, чтобы настройки «Прямой эфир» были одинаковыми на всех ваших устройствах.</string>
     <string name="livetv_ui_sync_keeps">Сохраняет ваши плейлисты и настройки одинаковыми на каждом устройстве, где вы вошли.</string>
     <string name="livetv_ui_sync_turn_on">Включить</string>
     <string name="livetv_ui_sync_what">Что синхронизировать</string>
@@ -83,7 +84,7 @@
     <string name="livetv_ui_sync_earlier_msg">Это заменит настройки на этом устройстве и сохраненную копию на копию, сохраненную перед последним изменением.</string>
     <string name="livetv_ui_cancel">Отмена</string>
     <string name="livetv_ui_continue">Продолжить</string>
-    <string name="livetv_ui_sync_save_msg">Сохраните свои плейлисты, телегиды, избранное и настройки для других устройств. Ваши данные входа IPTV зашифрованы. Ваши мобильные устройства могут использовать общую раскладку. В настройках Live TV (Синхронизация настроек) вы можете выбрать, что синхронизировать, выключить синхронизацию или удалить сохраненную копию.</string>
+    <string name="livetv_ui_sync_save_msg">Сохраните свои плейлисты, телегиды, избранное и настройки для других устройств. Ваши данные входа IPTV зашифрованы. Ваши мобильные устройства могут использовать общую раскладку. В настройках «Прямой эфир» (Синхронизация настроек) вы можете выбрать, что синхронизировать, выключить синхронизацию или удалить сохраненную копию.</string>
     <string name="livetv_ui_sync_choose_msg">На этом устройстве другие настройки. Объединение сохранит плейлисты и телегиды с обоих устройств. Использование сохраненных настроек заменит настройки этого устройства сохраненными.</string>
     <string name="livetv_ui_sync_on">Вкл</string>
     <string name="livetv_ui_sync_last">последняя синхронизация: %1$s</string>
@@ -94,7 +95,7 @@
     <string name="livetv_ui_syncpart_favorites">Избранное и группы</string>
     <string name="livetv_ui_syncpart_favorites_desc">Избранные каналы, скрытые каналы и порядок групп.</string>
     <string name="livetv_ui_syncpart_home_rows">Ряды главного экрана</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Ряды Live TV, спорта и On Demand, добавленные вами на главный экран. Также общие с вашими телевизорами.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Ряды «Прямой эфир», спорта и «По запросу», добавленные вами на главный экран. Также общие с вашими телевизорами.</string>
     <string name="livetv_ui_syncpart_sports">Спорт</string>
     <string name="livetv_ui_syncpart_sports_desc">Отслеживаемые команды и лиги, а также ваш список лиг.</string>
     <string name="livetv_ui_syncpart_calendar">Календарь</string>
@@ -155,7 +156,7 @@
     <string name="livetv_ui_tap_to_manage">Нажмите, чтобы управлять</string>
     <string name="livetv_ui_add_multiview">Добавить в мультипросмотр</string>
     <string name="livetv_ui_backups">Резервные копии</string>
-    <string name="livetv_ui_also_showing">"Также показывают: %1$s"</string>
+    <string name="livetv_ui_also_showing">Также показывают: %1$s</string>
     <string name="livetv_ui_this_game">эта игра</string>
     <string name="livetv_ui_addon_stream">Поток дополнения · %1$s</string>
     <string name="livetv_ui_same_channel_other">Тот же канал, другие потоки</string>
@@ -217,7 +218,7 @@
     <string name="livetv_offset_hours">%1$s%2$d ч</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d ч %3$d мин</string>
     <string name="livetv_delete_source_title">%1$s «%2$s»?</string>
-    <string name="livetv_stream_format_auto">"Авто"</string>
+    <string name="livetv_stream_format_auto">Авто</string>
     <string name="livetv_playlist_default_name">Плейлист</string>
     <string name="livetv_ui_mv_audio_selected">Аудио выбрано</string>
     <string name="livetv_ui_mv_change_pane">Сменить панель %1$d</string>

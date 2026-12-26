@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">MỚI</string>
+    <string name="mhome_new_releases">Phát hành mới</string>
+    <string name="mhome_home_rows">Hàng trên Trang chủ</string>
+    <string name="nutube_cw_title">Tiếp tục xem</string>
+    <string name="nutube_cw_left">Còn %1$d phút</string>
+    <string name="mhome_made_for_you">Dành riêng cho bạn</string>
+    <string name="mhome_tag_mix">MIX</string>
+    <string name="mhome_tag_repeat">NGHE LẠI</string>
+    <string name="mhome_tag_for_you">CHO BẠN</string>
+    <string name="mhome_on_repeat_sub">Bài bạn nghe nhiều gần đây</string>
+    <string name="mhome_rediscover">Khám phá lại</string>
+    <string name="mhome_rediscover_sub">Đã thích từ lâu</string>
+    <string name="mhome_edit_title">Trang chủ Nhạc</string>
+    <string name="mhome_edit_hint">Kéo để đổi thứ tự. Tắt một hàng để ẩn. Mở từ ⚙ › Hàng trang chủ, hoặc nhấn giữ tiêu đề hàng.</string>
+    <string name="mhome_reset">Đặt lại thứ tự mặc định</string>
+    <string name="mhome_drag">Kéo để di chuyển</string>
+    <string name="mhome_home_rows_sub">Chọn và sắp xếp các hàng trên Trang chủ Nhạc</string>
+    <string name="mhome_row_jump_sub">Thẻ lớn ở đầu trang</string>
+    <string name="mhome_row_quick_sub">Bài hát chọn theo thói quen nghe</string>
+    <string name="mhome_row_made_sub">Mix hằng ngày, Đang nghe lặp lại, Khám phá lại</string>
+    <string name="mhome_row_recents_sub">Bài hát bạn nghe gần đây</string>
+    <string name="mhome_row_playlists_sub">Danh sách phát bạn tạo tại đây</string>
+    <string name="mhome_row_because">Vì bạn đã nghe…</string>
+    <string name="mhome_row_because_sub">Mỗi nghệ sĩ yêu thích một hàng</string>
+    <string name="mhome_row_releases_sub">Từ nghệ sĩ bạn nghe và nghệ sĩ tương tự</string>
+    <string name="mhome_row_videos_sub">Mở trình phát video</string>
+    <string name="mhome_row_service">Hàng từ dịch vụ nhạc</string>
+    <string name="mhome_row_service_sub">Tâm trạng, bảng xếp hạng và phần còn lại</string>
+</resources>

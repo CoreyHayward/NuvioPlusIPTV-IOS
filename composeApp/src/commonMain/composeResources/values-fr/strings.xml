@@ -2900,8 +2900,8 @@
     <string name="livetv_calendar_phone_plans_waiting">En attente du guide</string>
     <string name="livetv_calendar_phone_plans_write_failed">Impossible d'enregistrer la tâche ; plan conservé</string>
     <string name="livetv_playlist_rename_error">Impossible de renommer cette playlist. Veuillez réessayer.</string>
-    <string name="streams_notice_addons_retrying">Les add-ons n'ont pas répondu, seul On Demand est affiché. Nouvel essai…</string>
-    <string name="streams_notice_addons_failed">Les add-ons n'ont pas répondu, seul On Demand est affiché. Appuyez sur Actualiser pour réessayer.</string>
+    <string name="streams_notice_addons_retrying">Les add-ons n'ont pas répondu, seul À la demande est affiché. Nouvel essai…</string>
+    <string name="streams_notice_addons_failed">Les add-ons n'ont pas répondu, seul À la demande est affiché. Appuyez sur Actualiser pour réessayer.</string>
     <string name="livetv_xtream_backup_hosts">Serveurs de secours (facultatif, séparés par des virgules)</string>
     <string name="livetv_xtream_backup_hosts_error">Saisissez jusqu'à cinq adresses de serveur HTTP ou HTTPS, sans identifiants ni paramètres de requête.</string>
     <string name="livetv_xtream_lineup_title">Liste des chaînes</string>
@@ -2910,4 +2910,8 @@
     <string name="livetv_xtream_lineup_url">URL de la playlist M3U (facultatif)</string>
     <string name="livetv_xtream_lineup_description">Utilise les noms, groupes et l'ordre des chaînes de la M3U pendant la lecture via cette connexion Xtream. Les entrées sans correspondance sont ignorées. Laissez vide pour utiliser la liste Xtream. Ajoutez le lien XMLTV séparément dans Guides.</string>
     <string name="livetv_xtream_lineup_invalid_url">Saisissez une URL de playlist HTTP ou HTTPS valide.</string>
+    <string name="livetv_rec_min_left">%1$d min restantes</string>
+    <string name="livetv_rec_watched">Vu</string>
+    <string name="livetv_rec_mark_watched">Marquer comme vu</string>
+    <string name="livetv_rec_mark_unwatched">Marquer comme non vu</string>
 </resources>

@@ -8,7 +8,7 @@
     <string name="iptv_sports_guide_listing_ended">এর তালিকা শেষ হয়ে গেছে</string>
     <string name="iptv_sports_guide_not_in_guide">এই চ্যানেলের গাইডে নেই</string>
     <string name="iptv_sports_network_no_guide_info">গাইডের তথ্য নেই</string>
-    <string name="iptv_sports_nuvio_sports_tip">" টিপ: %1$s (%2$s)-এ বেশিরভাগ খেলার রিপ্লে আছে: অ্যাড-অনে যোগ করুন।"</string>
+    <string name="iptv_sports_nuvio_sports_tip"> টিপ: %1$s (%2$s)-এ বেশিরভাগ খেলার রিপ্লে আছে: অ্যাড-অনে যোগ করুন।</string>
     <string name="iptv_sports_opening_video">ভিডিওটি খোলা হচ্ছে…</string>
     <string name="iptv_sports_video_cant_play">এই ভিডিওটি এখন চালানো যাচ্ছে না। অন্য একটি চেষ্টা করুন।</string>
     <string name="iptv_sports_looking_for_replays">রিপ্লে ও হাইলাইট খোঁজা হচ্ছে…</string>
@@ -59,7 +59,7 @@
     <string name="iptv_sports_open">খুলুন</string>
     <string name="iptv_sports_play_full_replay">পুরো রিপ্লে চালান</string>
     <string name="iptv_sports_no_games_known">এখনো কোনো খেলা জানা নেই।</string>
-    <string name="iptv_sports_add_playlist_hint">খেলা দেখতে Live TV সেটিংসে একটি প্লেলিস্ট যোগ করুন।</string>
+    <string name="iptv_sports_add_playlist_hint">খেলা দেখতে লাইভ টিভি সেটিংসে একটি প্লেলিস্ট যোগ করুন।</string>
     <string name="iptv_sports_pick_network_or_team">একটি নেটওয়ার্ক বা দল বাছুন, তাহলে তাদের খেলায় এখন থেকে %1$s-ও ব্যবহার হবে।</string>
     <string name="iptv_sports_channel_not_used">এই খেলায় %1$s ব্যবহার হবে না</string>
     <string name="iptv_sports_region_hint">প্রতিটি খেলায় প্রথমে সেই অঞ্চলের চ্যানেলগুলো দেখায় (আপনার ভাষায় ধারাভাষ্যের জন্য কাজে লাগে)।</string>

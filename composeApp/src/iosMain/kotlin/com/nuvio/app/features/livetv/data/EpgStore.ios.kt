@@ -15,6 +15,34 @@ internal actual object EpgStore {
         fp = fingerprint
     }
 
+    actual fun replaceInParts(
+        fingerprint: String,
+        channels: Collection<String>,
+        auto: Map<String, EpgAssignment>,
+        keep: Set<String>,
+        keepFrom: Long,
+        keepTo: Long,
+        listings: (channels: List<String>, stored: Map<String, List<EpgProgram>>) -> Map<String, List<EpgProgram>>,
+    ) {
+        val next = HashMap<String, List<EpgProgram>>()
+        channels.chunked(GUIDE_STORE_PART).forEach { part ->
+            next.putAll(listings(part, range(keepFrom, keepTo, light = false, channels = part.filter { it in keep })))
+        }
+        replaceAll(fingerprint, next, auto)
+    }
+
+    actual fun openStage(): GuideStage = object : GuideStage {
+        private val staged = HashMap<Pair<Int, String>, ArrayList<EpgProgram>>()
+        override fun add(guide: Int, channel: String, programs: List<EpgProgram>) {
+            staged.getOrPut(guide to channel) { ArrayList() }.addAll(programs)
+        }
+        override fun read(guide: Int, channel: String): List<EpgProgram> = staged[guide to channel].orEmpty()
+        override fun close() = staged.clear()
+    }
+
+    actual fun countRange(fromMs: Long, toMs: Long): Long =
+        programs.values.sumOf { l -> l.count { it.stopMs > fromMs && it.startMs < toMs } }.toLong()
+
     actual fun replaceChannels(fingerprint: String, channels: Set<String>, programs: Map<String, List<EpgProgram>>, auto: Map<String, EpgAssignment>) {
         this.programs = this.programs.filterKeys { it !in channels } + programs.filterKeys { it in channels }
         this.auto = this.auto.filterKeys { it !in channels } + auto.filterKeys { it in channels }
@@ -62,6 +90,14 @@ internal actual object EpgStore {
                 if (p.startMs < fromMs || p.startMs >= toMs || p.stopMs <= minStopMs) return@forEach
                 onRow(ch, p.startMs, p.stopMs, p.title, p.description, p.category)
             }
+        }
+    }
+
+    actual fun forEachChannelTitle(channels: Collection<String>, onTitle: (String) -> Unit) {
+        channels.forEach { ch ->
+            val list = programs[ch].orEmpty()
+            list.firstOrNull()?.let { onTitle(it.title) }
+            list.lastOrNull()?.let { onTitle(it.title) }
         }
     }
 

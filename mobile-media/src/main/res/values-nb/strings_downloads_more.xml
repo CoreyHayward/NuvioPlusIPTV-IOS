@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Laster ned sanger (%1$d igjen)</string>
+    <string name="music_dl_waiting_wifi">Venter på Wi-Fi (%1$d sanger)</string>
+    <string name="music_dl_collection_loading">Finner sangene…</string>
+    <string name="music_dl_collection_failed">Kunne ikke laste sangene. Prøv igjen.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d sang lagt i køen</item>
+        <item quantity="other">%1$d sanger lagt i køen</item>
+    </plurals>
+</resources>

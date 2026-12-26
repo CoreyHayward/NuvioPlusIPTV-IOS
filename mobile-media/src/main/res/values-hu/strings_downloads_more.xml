@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">Dalok letöltése (még %1$d)</string>
+    <string name="music_dl_waiting_wifi">Várakozás a Wi-Fire (%1$d dal)</string>
+    <string name="music_dl_collection_loading">Dalok keresése…</string>
+    <string name="music_dl_collection_failed">Nem sikerült betölteni a dalokat. Próbálja újra.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">%1$d dal a sorba került</item>
+        <item quantity="other">%1$d dal a sorba került</item>
+    </plurals>
+</resources>

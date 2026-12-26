@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">Не вдалося зберегти резервну копію налаштувань цього телефону, тому нічого не відновлено. Увійдіть знову, щоб повторити спробу.</string>
+    <string name="livetv_rec_locked_show">Деякі записи заблоковано. Торкніться, щоб ввести PIN-код.</string>
+    <string name="livetv_notices_off">Сповіщення вимкнено, тому цей телефон не зможе вас повідомити.</string>
+    <string name="livetv_rec_delete_one_title">Видалити «%1$s»?</string>
+    <string name="livetv_rec_delete_one_warning">Цю дію не можна скасувати.</string>
+    <string name="livetv_backups_country_unknown">Невідома країна</string>
+    <string name="livetv_player_sleep_timer">Таймер сну</string>
+    <string name="livetv_player_sleep_off">Вимк.</string>
+    <string name="livetv_player_sleep_minutes">%1$d хв</string>
+</resources>

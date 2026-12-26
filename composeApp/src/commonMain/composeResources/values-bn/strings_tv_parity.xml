@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="mobile_sports_restore">Live TV-তে আবার চ্যানেল দেখান</string>
+    <string name="mobile_sports_restore">লাইভ টিভি-তে আবার চ্যানেল দেখান</string>
     <string name="mobile_sports_only">লাইভ চ্যানেল শুধু Sports Hub-এ ব্যবহার করুন</string>
     <string name="mobile_sports_label">শুধু Sports Hub</string>
     <string name="mobile_compact_rows">কমপ্যাক্ট গাইড</string>

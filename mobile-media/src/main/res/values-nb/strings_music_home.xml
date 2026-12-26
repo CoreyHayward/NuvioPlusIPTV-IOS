@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mhome_tag_new">NY</string>
+    <string name="mhome_new_releases">Nye utgivelser</string>
+    <string name="mhome_home_rows">Rader på Hjem</string>
+    <string name="nutube_cw_title">Fortsett å se</string>
+    <string name="nutube_cw_left">%1$d min igjen</string>
+    <string name="mhome_made_for_you">Laget for deg</string>
+    <string name="mhome_tag_mix">MIKS</string>
+    <string name="mhome_tag_repeat">GJENTA</string>
+    <string name="mhome_tag_for_you">FOR DEG</string>
+    <string name="mhome_on_repeat_sub">Sangene du har spilt mest i det siste</string>
+    <string name="mhome_rediscover">Gjenoppdag</string>
+    <string name="mhome_rediscover_sub">Likt for en stund siden</string>
+    <string name="mhome_edit_title">Musikkhjem</string>
+    <string name="mhome_edit_hint">Dra for å endre rekkefølgen. Slå av en rad for å skjule den. Åpnes fra ⚙ › Rader på Hjem, eller ved å holde på radtittelen.</string>
+    <string name="mhome_reset">Tilbakestill rekkefølgen</string>
+    <string name="mhome_drag">Dra for å flytte</string>
+    <string name="mhome_home_rows_sub">Velg og sorter radene på Musikkhjem</string>
+    <string name="mhome_row_jump_sub">Stort kort øverst</string>
+    <string name="mhome_row_quick_sub">Sanger valgt ut fra det du hører på</string>
+    <string name="mhome_row_made_sub">Daglige mikser, På repeat, Gjenoppdag</string>
+    <string name="mhome_row_recents_sub">Sanger du har spilt nylig</string>
+    <string name="mhome_row_playlists_sub">Spillelister du har laget her</string>
+    <string name="mhome_row_because">Fordi du hørte på…</string>
+    <string name="mhome_row_because_sub">Én rad per favorittartist</string>
+    <string name="mhome_row_releases_sub">Fra artister du spiller, og lignende</string>
+    <string name="mhome_row_videos_sub">Åpner videospilleren</string>
+    <string name="mhome_row_service">Rader fra musikktjenesten</string>
+    <string name="mhome_row_service_sub">Stemninger, hitlister og resten av feeden</string>
+</resources>

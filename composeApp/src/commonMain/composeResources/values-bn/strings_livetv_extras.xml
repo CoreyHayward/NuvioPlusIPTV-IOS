@@ -7,7 +7,7 @@
     <string name="livetv_show_on_this_profile">এই প্রোফাইলে দেখান</string>
     <string name="livetv_show_on_profiles_all">সব</string>
     <string name="livetv_show_on_profiles_count">%2$dটির মধ্যে %1$dটি</string>
-    <string name="livetv_show_on_profiles_description">এখানে বন্ধ করা প্রোফাইল %1$s থেকে কোনো চ্যানেল, On Demand বা স্পোর্টস পাবে না। প্লেলিস্টটি নিজে সবার জন্যই থাকবে</string>
+    <string name="livetv_show_on_profiles_description">এখানে বন্ধ করা প্রোফাইল %1$s থেকে কোনো চ্যানেল, অন ডিমান্ড বা স্পোর্টস পাবে না। প্লেলিস্টটি নিজে সবার জন্যই থাকবে</string>
     <string name="livetv_vod_hide_non_english">অ-ইংরেজি টাইটেল লুকান</string>
     <string name="livetv_vod_hide_non_english_description">অন্য ভাষায় তৈরি মুভি ও সিরিজ বাদ দেয় (TMDB দিয়ে যাচাই করা, সঙ্গে আপনার প্রোভাইডারের নিজের ভাষার গ্রুপ ও লেবেল)। লুকানো টাইটেল কখনো লোড বা খোঁজা হয় না।</string>
     <string name="livetv_sports_open_multiview">মাল্টিভিউ খুলুন</string>
@@ -255,21 +255,21 @@
     <string name="livetv_rec_commercial_check_stopped">বিজ্ঞাপন পরীক্ষা থেমে গেছে; সেভ করা ভিডিও যেমন ছিল তেমনই আছে</string>
     <string name="livetv_status_sync_up_to_date">আপ টু ডেট।</string>
     <string name="livetv_status_sync_off">বন্ধ। আপনার সেভ করা কপিটি সেভই থাকবে।</string>
-    <string name="livetv_status_sync_deleted">ক্লাউড থেকে আপনার সেভ করা Live TV সেটআপ মুছে দেওয়া হয়েছে। এই ডিভাইসে এর নিজের সেটআপ থাকবে।</string>
+    <string name="livetv_status_sync_deleted">ক্লাউড থেকে আপনার সেভ করা লাইভ টিভি সেটআপ মুছে দেওয়া হয়েছে। এই ডিভাইসে এর নিজের সেটআপ থাকবে।</string>
     <string name="livetv_status_sync_no_earlier_copy">এখনো আগের কোনো কপি নেই।</string>
     <string name="livetv_status_sync_restored_earlier_copy">আগের কপিটি ফিরিয়ে আনা হয়েছে।</string>
     <string name="livetv_status_sync_saved_unreachable">আপনার সেভ করা সেটআপে পৌঁছানো যায়নি। আবার চেষ্টা করুন।</string>
-    <string name="livetv_status_sync_using_saved">আপনার সেভ করা Live TV সেটআপ ব্যবহার করা হচ্ছে।</string>
+    <string name="livetv_status_sync_using_saved">আপনার সেভ করা লাইভ টিভি সেটআপ ব্যবহার করা হচ্ছে।</string>
     <string name="livetv_status_sync_combined">আপনার সেভ করা সেটআপের সঙ্গে মেলানো হয়েছে।</string>
-    <string name="livetv_status_sync_restored">আপনার Live TV সেটআপ ফিরিয়ে আনা হয়েছে।</string>
-    <string name="livetv_status_sync_saved">আপনার Live TV সেটআপ সেভ করা হয়েছে।</string>
+    <string name="livetv_status_sync_restored">আপনার লাইভ টিভি সেটআপ ফিরিয়ে আনা হয়েছে।</string>
+    <string name="livetv_status_sync_saved">আপনার লাইভ টিভি সেটআপ সেভ করা হয়েছে।</string>
     <string name="livetv_status_sync_incomplete">সিংক শেষ করা যায়নি। আবার চেষ্টা করা হবে।</string>
     <string name="livetv_status_sync_sign_in_again">সিংক করতে আবার Nuvio-তে সাইন ইন করুন।</string>
     <string name="livetv_status_sync_conflict">আপনার সেভ করা সেটআপ অন্য ডিভাইসে বদলে গেছে। আবার চেষ্টা করুন।</string>
-    <string name="livetv_status_sync_too_big">আপনার Live TV সেটআপ ক্লাউডে সেভ করার মতো অনেক বড়।</string>
+    <string name="livetv_status_sync_too_big">আপনার লাইভ টিভি সেটআপ ক্লাউডে সেভ করার মতো অনেক বড়।</string>
     <string name="livetv_status_sync_limit">আজ অনেকবার সেভ করা হয়েছে। সিংক আগামীকাল চলবে।</string>
     <string name="livetv_status_sync_unreachable">সিংকে পৌঁছানো যায়নি। আবার চেষ্টা করা হবে।</string>
-    <string name="livetv_status_sync_local_settings">এই ফোনের Live TV সেটিংস সিংকের জন্য তৈরি করা যায়নি। আবার চেষ্টা করুন।</string>
+    <string name="livetv_status_sync_local_settings">এই ফোনের লাইভ টিভি সেটিংস সিংকের জন্য তৈরি করা যায়নি। আবার চেষ্টা করুন।</string>
     <string name="livetv_xtream_login_failed">লগইন ব্যর্থ হয়েছে: ইউজারনেম ও পাসওয়ার্ড দেখে নিন</string>
     <string name="livetv_xtream_account_status">অ্যাকাউন্ট %1$s</string>
     <string name="livetv_xtream_account_expired">অ্যাকাউন্টের মেয়াদ শেষ হয়েছে %1$s-এ</string>
@@ -280,9 +280,9 @@
     <string name="livetv_xtream_response_too_large">উত্তরটি আকারের সীমা ছাড়িয়ে গেছে</string>
     <string name="livetv_xtream_unnamed_channel">চ্যানেল %1$s</string>
     <string name="livetv_od_other_category">অন্যান্য</string>
-    <string name="livetv_rec_channel_recordings">Live TV রেকর্ডিং</string>
+    <string name="livetv_rec_channel_recordings">লাইভ টিভি রেকর্ডিং</string>
     <string name="livetv_rec_channel_recordings_desc">শুরু হওয়া, শেষ হওয়া বা ব্যর্থ হওয়া রেকর্ডিং</string>
-    <string name="livetv_rec_channel_reminders">Live TV রিমাইন্ডার</string>
+    <string name="livetv_rec_channel_reminders">লাইভ টিভি রিমাইন্ডার</string>
     <string name="livetv_rec_channel_reminders_desc">আপনি যেসব শো ও খেলার জন্য রিমাইন্ডার চেয়েছেন, এবং আপনার ফলো করা দলগুলোর স্কোর</string>
     <string name="livetv_rec_problem_playlist_too_large">প্রোভাইডারের HLS প্লেলিস্টটি অনেক বড়</string>
     <string name="livetv_rec_problem_error_page">প্রোভাইডার ভিডিওর বদলে একটি এরর পাতা ফেরত দিয়েছে</string>
@@ -293,6 +293,7 @@
     <string name="livetv_rec_dir_not_owned">রেকর্ডিং ডিরেক্টরি এই ডিভাইসের নয়</string>
     <string name="livetv_rec_prepare_before_playback">প্লেব্যাকের আগে এই রেকর্ডিংটি তৈরি করুন</string>
     <string name="livetv_manage_your_group">আপনার গ্রুপ</string>
+    <string name="livetv_delete_group_message">শুধু গ্রুপটি সরানো হবে। এর চ্যানেল, পছন্দের তালিকা ও রেকর্ডিং থেকে যাবে।</string>
     <string name="livetv_sports_playoff_line">প্লে-অফের সীমা</string>
     <string name="livetv_sports_playoffs">প্লে-অফ</string>
     <string name="livetv_sports_play_in">প্লে-ইন</string>
@@ -322,7 +323,7 @@
     <string name="livetv_sports_live_scores_channel_desc">আপনার ফলো করা দল খেলার সময় স্কোর</string>
     <string name="livetv_sports_live_scores_waiting">খেলার জন্য অপেক্ষা করা হচ্ছে</string>
     <string name="livetv_sports_live_scores_stop">থামান</string>
-    <string name="livetv_rec_notification_title">Live TV রেকর্ড করা হচ্ছে</string>
+    <string name="livetv_rec_notification_title">লাইভ টিভি রেকর্ড করা হচ্ছে</string>
     <string name="livetv_rec_notification_fallback">রেকর্ড হচ্ছে</string>
     <string name="livetv_sports_from_addon">%1$s থেকে</string>
     <string name="livetv_calendar_airing_failed">আজকের শোগুলো পাওয়া যায়নি। আপনার সংযোগ দেখে নিন।</string>
@@ -361,7 +362,7 @@
     <string name="livetv_rec_drive_unavailable">বাছা রেকর্ডিং ড্রাইভ পাওয়া যাচ্ছে না</string>
     <string name="livetv_mv_queue_full">মাল্টিভিউতে ইতিমধ্যে %1$dটি চ্যানেল অপেক্ষা করছে। সেগুলো বসাতে মাল্টিভিউ খুলুন।</string>
     <string name="livetv_mv_already_added">মাল্টিভিউতে ইতিমধ্যে যোগ করা হয়েছে (%2$dটির মধ্যে %1$dটি)।</string>
-    <string name="livetv_mv_added">মাল্টিভিউতে যোগ করা হয়েছে (%2$dটির মধ্যে %1$dটি)। Live TV হেডার থেকে মাল্টিভিউ খুলুন।</string>
+    <string name="livetv_mv_added">মাল্টিভিউতে যোগ করা হয়েছে (%2$dটির মধ্যে %1$dটি)। লাইভ টিভি হেডার থেকে মাল্টিভিউ খুলুন।</string>
     <string name="livetv_rec_move_restore_selection_failed">মূল রেকর্ডিংয়ের বাছাই ফিরিয়ে আনা যায়নি</string>
     <string name="livetv_sports_finding_highlights">হাইলাইট খোঁজা হচ্ছে…</string>
     <string name="livetv_sports_no_highlights_yet">এই খেলার এখনো কোনো হাইলাইট নেই</string>
@@ -628,7 +629,7 @@
     <string name="livetv_network_share_not_found">%2$s-এ "%1$s" শেয়ার করা ফোল্ডার নয়</string>
     <string name="livetv_network_test_save_failed">সেখানে একটি টেস্ট ফাইল পুরোপুরি সেভ করা যায়নি</string>
     <string name="livetv_channel_fallback">চ্যানেল</string>
-    <string name="livetv_on_demand_group">📡 On Demand</string>
+    <string name="livetv_on_demand_group">📡 অন ডিমান্ড</string>
     <string name="livetv_rec_move_err_changed_unavailable">রেকর্ডিং বদলে গেছে বা এর ড্রাইভ পাওয়া যাচ্ছে না</string>
     <string name="livetv_rec_move_err_already_on_device">রেকর্ডিংটি ইতিমধ্যে সেই ডিভাইসে আছে</string>
     <string name="livetv_rec_move_err_copy_exists">গন্তব্যে এই রেকর্ডিংয়ের একটি কপি ইতিমধ্যে আছে</string>
@@ -664,4 +665,5 @@
     <string name="livetv_ui_cal_saved_using">%2$s-এর জন্য %1$s ব্যবহার করা হচ্ছে</string>
     <string name="livetv_calendar_a_channel_gone">আপনার প্লেলিস্টে আর নেই এমন একটি চ্যানেল</string>
     <string name="livetv_sports_hub_search_hint">খেলা, দল, লিগ খুঁজুন…</string>
+    <string name="livetv_sort_a_z">নাম অনুযায়ী সাজান (A–Z)</string>
 </resources>

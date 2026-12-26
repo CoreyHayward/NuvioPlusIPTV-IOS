@@ -1,5 +1,8 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.foundation.layout.Box
+import nuvio.composeapp.generated.resources.livetv_parental_current_pin
+import com.nuvio.app.features.livetv.parental.ParentalControls
 import androidx.compose.foundation.background
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.combinedClickable
@@ -65,7 +68,7 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.action_save
 import nuvio.composeapp.generated.resources.collections_editor_selected_count
-import nuvio.composeapp.generated.resources.livetv_action_rename
+import nuvio.composeapp.generated.resources.livetv_action_rename_group
 import nuvio.composeapp.generated.resources.livetv_manage
 import nuvio.composeapp.generated.resources.livetv_manage_channels
 import nuvio.composeapp.generated.resources.livetv_manage_drag_several
@@ -78,7 +81,7 @@ import nuvio.composeapp.generated.resources.livetv_manage_reset_order
 import nuvio.composeapp.generated.resources.livetv_manage_show_all
 import nuvio.composeapp.generated.resources.livetv_manage_show_all_in_group
 import nuvio.composeapp.generated.resources.livetv_manage_your_group
-import nuvio.composeapp.generated.resources.livetv_rename_hint
+import nuvio.composeapp.generated.resources.livetv_rename_group_hint
 import nuvio.composeapp.generated.resources.livetv_ui_channels_n
 import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
@@ -111,6 +114,22 @@ fun LiveTvManageScreen(
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val playlists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
+    // Managing shows locked groups and can rename them, so it needs the PIN while anything is locked.
+    val unlocked by ParentalControls.unlocked.collectAsStateWithLifecycle()
+    var passed by remember { mutableStateOf(false) }
+    val needsPin = remember(channels, user, settings, unlocked) {
+        ParentalControls.enabled(settings) &&
+            channels.any { ParentalControls.isLocked(it.groupId, it.group, settings, user.lockedGroups) }
+    }
+    if (needsPin && !passed) {
+        ParentalPinDialog(
+            title = stringResource(Res.string.livetv_parental_current_pin),
+            onDismiss = { if (!passed) onBack() },
+            onPin = { pin -> ParentalControls.checkPin(pin, settings).also { if (it) passed = true } },
+        )
+        Box(modifier.fillMaxSize().background(tokens.colors.background))
+        return
+    }
     // Everything, hidden and locked included: that's what's being managed.
     val favoritesTitle = stringResource(Res.string.home_rows_pick_favorites)
     val recentTitle = stringResource(Res.string.home_rows_pick_recent)
@@ -262,12 +281,12 @@ private fun ManageGroups(groups: List<ChannelGroup>, hidden: Set<String>, ticked
     }
     renaming?.let { g ->
         var name by remember(g.id) { mutableStateOf(g.title) }
-        DialogSurface(onDismissRequest = { renaming = null }, title = stringResource(Res.string.livetv_action_rename)) {
-            NuvioInputField(value = name, onValueChange = { name = it }, placeholder = stringResource(Res.string.livetv_rename_hint))
+        DialogSurface(onDismissRequest = { renaming = null }, title = stringResource(Res.string.livetv_action_rename_group)) {
+            NuvioInputField(value = name, onValueChange = { name = it }, placeholder = stringResource(Res.string.livetv_rename_group_hint))
             DialogButtons {
                 DialogButton(text = stringResource(Res.string.action_cancel), onClick = { renaming = null })
                 DialogButton(text = stringResource(Res.string.action_save), style = DialogButtonStyle.Primary, onClick = {
-                    LiveTvPreferences.setGroupName(g.id, name.trim().takeIf { it.isNotBlank() && it != g.title })
+                    LiveTvPreferences.setGroupName(g.id, name.trim().takeIf { it.isNotBlank() && it != g.title }, currentName = g.title)
                     renaming = null
                 })
             }

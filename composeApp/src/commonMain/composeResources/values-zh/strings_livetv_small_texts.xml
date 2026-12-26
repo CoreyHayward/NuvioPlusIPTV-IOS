@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_status_drive_no_local_backup">无法保存此手机设置的备份，因此未恢复任何内容。请重新登录后再试。</string>
+    <string name="livetv_rec_locked_show">部分录制内容已锁定。点按以输入 PIN 码。</string>
+    <string name="livetv_notices_off">通知已关闭，因此此手机无法提醒你。</string>
+    <string name="livetv_rec_delete_one_title">删除“%1$s”？</string>
+    <string name="livetv_rec_delete_one_warning">此操作无法撤销。</string>
+    <string name="livetv_backups_country_unknown">未知国家/地区</string>
+    <string name="livetv_player_sleep_timer">睡眠定时器</string>
+    <string name="livetv_player_sleep_off">关闭</string>
+    <string name="livetv_player_sleep_minutes">%1$d 分钟</string>
+</resources>

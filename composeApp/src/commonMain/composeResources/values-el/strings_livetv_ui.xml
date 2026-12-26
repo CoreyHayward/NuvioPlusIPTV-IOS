@@ -38,6 +38,7 @@
     <string name="livetv_ui_calendar">Ημερολόγιο</string>
     <string name="livetv_ui_cal_saved_show">%1$s (αυτή η σειρά) - πατήστε για να το ξεχάσετε</string>
     <string name="livetv_ui_cal_saved_network">%1$s (αυτό το δίκτυο) - πατήστε για να το ξεχάσετε</string>
+    <string name="livetv_ui_cal_hidden_unhide">Πατήστε για επανεμφάνιση</string>
     <string name="livetv_ui_off">Ανενεργή</string>
     <string name="livetv_ui_channel_count">%1$d κανάλια</string>
     <string name="livetv_ui_expired">Έληξε</string>
@@ -49,15 +50,15 @@
     <string name="livetv_ui_movies">Ταινίες</string>
     <string name="livetv_ui_series">Σειρά</string>
     <string name="livetv_ui_netfolder_failed">Ο φάκελος δικτύου δεν λειτούργησε</string>
-    <string name="livetv_ui_sync_save_title">Αποθήκευση της ρύθμισης Live TV;</string>
+    <string name="livetv_ui_sync_save_title">Αποθήκευση της ρύθμισης Ζωντανή TV;</string>
     <string name="livetv_ui_sync_not_now">Όχι τώρα</string>
     <string name="livetv_ui_sync_save_mine">Αποθήκευση της ρύθμισής μου</string>
-    <string name="livetv_ui_sync_have_saved">Έχετε μια αποθηκευμένη ρύθμιση Live TV</string>
+    <string name="livetv_ui_sync_have_saved">Έχετε μια αποθηκευμένη ρύθμιση Ζωντανή TV</string>
     <string name="livetv_ui_sync_use_saved">Χρήση της αποθηκευμένης ρύθμισης</string>
     <string name="livetv_ui_sync_combine">Συνδυασμός και των δύο</string>
     <string name="livetv_ui_sync_title">Συγχρονισμός ρύθμισης</string>
     <string name="livetv_ui_sync_official_only">Ο συγχρονισμός ρύθμισης λειτουργεί με την επίσημη σύνδεση Nuvio.</string>
-    <string name="livetv_ui_sync_sign_in">Συνδεθείτε με τον λογαριασμό Nuvio για να διατηρείται η ρύθμιση Live TV ίδια σε όλες τις συσκευές σας.</string>
+    <string name="livetv_ui_sync_sign_in">Συνδεθείτε με τον λογαριασμό Nuvio για να διατηρείται η ρύθμιση Ζωντανή TV ίδια σε όλες τις συσκευές σας.</string>
     <string name="livetv_ui_sync_keeps">Διατηρεί τις λίστες και τις ρυθμίσεις σας ίδιες σε κάθε συσκευή όπου συνδέεστε.</string>
     <string name="livetv_ui_sync_turn_on">Ενεργοποίηση</string>
     <string name="livetv_ui_sync_what">Τι θα συγχρονίζεται</string>
@@ -77,7 +78,7 @@
     <string name="livetv_ui_sync_earlier_msg">Αυτό αντικαθιστά τη ρύθμιση αυτής της συσκευής και το αποθηκευμένο αντίγραφο με αυτό που αποθηκεύτηκε πριν από την τελευταία αλλαγή.</string>
     <string name="livetv_ui_cancel">Ακύρωση</string>
     <string name="livetv_ui_continue">Συνέχεια</string>
-    <string name="livetv_ui_sync_save_msg">Αποθηκεύστε τις λίστες, τους οδηγούς, τα αγαπημένα και τις ρυθμίσεις σας για τις άλλες συσκευές σας. Τα στοιχεία σύνδεσης IPTV είναι κρυπτογραφημένα. Οι φορητές συσκευές σας μπορούν να μοιράζονται τη δική τους διάταξη. Στις ρυθμίσεις Live TV (Συγχρονισμός ρύθμισης) μπορείτε να επιλέξετε τι θα συγχρονίζεται, να τον απενεργοποιήσετε ή να διαγράψετε το αποθηκευμένο αντίγραφο.</string>
+    <string name="livetv_ui_sync_save_msg">Αποθηκεύστε τις λίστες, τους οδηγούς, τα αγαπημένα και τις ρυθμίσεις σας για τις άλλες συσκευές σας. Τα στοιχεία σύνδεσης IPTV είναι κρυπτογραφημένα. Οι φορητές συσκευές σας μπορούν να μοιράζονται τη δική τους διάταξη. Στις ρυθμίσεις Ζωντανή TV (Συγχρονισμός ρύθμισης) μπορείτε να επιλέξετε τι θα συγχρονίζεται, να τον απενεργοποιήσετε ή να διαγράψετε το αποθηκευμένο αντίγραφο.</string>
     <string name="livetv_ui_sync_choose_msg">Αυτή η συσκευή έχει διαφορετική ρύθμιση. Η επιλογή «Συγχώνευση» διατηρεί λίστες και οδηγούς και από τις δύο. Η επιλογή «Χρήση αποθηκευμένης ρύθμισης» αντικαθιστά τη ρύθμιση αυτής της συσκευής με την αποθηκευμένη.</string>
     <string name="livetv_ui_sync_on">Ενεργό</string>
     <string name="livetv_ui_sync_last">τελευταίος συγχρονισμός %1$s</string>
@@ -88,7 +89,7 @@
     <string name="livetv_ui_syncpart_favorites">Αγαπημένα και ομάδες</string>
     <string name="livetv_ui_syncpart_favorites_desc">Αγαπημένα κανάλια, κρυφά κανάλια και σειρά ομάδων.</string>
     <string name="livetv_ui_syncpart_home_rows">Σειρές Αρχικής</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Σειρές Live TV, Αθλητικών και On Demand που προσθέσατε στην Αρχική. Μοιράζονται και με τις τηλεοράσεις σας.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Σειρές Ζωντανή TV, Αθλητικών και Κατά παραγγελία που προσθέσατε στην Αρχική. Μοιράζονται και με τις τηλεοράσεις σας.</string>
     <string name="livetv_ui_syncpart_sports">Αθλητικά</string>
     <string name="livetv_ui_syncpart_sports_desc">Ακολουθούμενες ομάδες και λίγκες, καθώς και η λίστα λιγκών σας.</string>
     <string name="livetv_ui_syncpart_calendar">Ημερολόγιο</string>
@@ -105,7 +106,7 @@
         <item quantity="one">%1$d κανάλι</item>
         <item quantity="other">%1$d κανάλια</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Πολλαπλή προβολή</string>
     <string name="livetv_ui_pick_favorites">Επιλογή αγαπημένων</string>
     <string name="livetv_ui_n_picked">%1$d επιλεγμένα</string>
     <string name="livetv_ui_select_all">Επιλογή όλων</string>
@@ -141,13 +142,13 @@
     <string name="livetv_ui_playlist_all_hidden">Όλες οι ομάδες είναι κρυφές</string>
     <string name="livetv_ui_playlist_profile_hidden">Κρυφό σε αυτό το προφίλ</string>
     <string name="livetv_ui_tap_to_manage">Πατήστε για διαχείριση</string>
-    <string name="livetv_ui_add_multiview">Προσθήκη στο Multiview</string>
+    <string name="livetv_ui_add_multiview">Προσθήκη στο Πολλαπλή προβολή</string>
     <string name="livetv_ui_backups">Εφεδρικά αντίγραφα</string>
-    <string name="livetv_ui_also_showing">"Δείχνουν επίσης %1$s"</string>
+    <string name="livetv_ui_also_showing">Δείχνουν επίσης %1$s</string>
     <string name="livetv_ui_this_game">αυτός ο αγώνας</string>
     <string name="livetv_ui_addon_stream">Ροή πρόσθετου · %1$s</string>
     <string name="livetv_ui_same_channel_other">Ίδιο κανάλι, άλλες ροές</string>
-    <string name="livetv_ui_mv_unavailable">Το Multiview δεν είναι διαθέσιμο σε αυτήν τη συσκευή.</string>
+    <string name="livetv_ui_mv_unavailable">Το Πολλαπλή προβολή δεν είναι διαθέσιμο σε αυτήν τη συσκευή.</string>
     <string name="livetv_ui_mv_some_missing">Ορισμένα κανάλια που προσθέσατε δεν είναι διαθέσιμα σε αυτό το προφίλ.</string>
     <string name="livetv_ui_mv_no_other_stream">Δεν υπάρχει άλλη ροή για αυτόν τον αγώνα αυτήν τη στιγμή.</string>
     <string name="livetv_ui_mv_broadcast_gone">Αυτή η μετάδοση δεν είναι πλέον διαθέσιμη.</string>
@@ -210,7 +211,7 @@
     <string name="livetv_ui_mv_audio_selected">Ο ήχος επιλέχθηκε</string>
     <string name="livetv_ui_mv_change_pane">Αλλαγή παραθύρου %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Εκκαθάριση παραθύρου %1$d</string>
-    <string name="livetv_ui_mv_close_controls">Κλείσιμο στοιχείων ελέγχου Multiview</string>
+    <string name="livetv_ui_mv_close_controls">Κλείσιμο στοιχείων ελέγχου Πολλαπλή προβολή</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d ώ</item>
         <item quantity="other">%1$d ώ</item>

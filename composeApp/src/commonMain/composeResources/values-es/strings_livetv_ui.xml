@@ -41,6 +41,7 @@
     <string name="livetv_ui_calendar">Calendario</string>
     <string name="livetv_ui_cal_saved_show">%1$s (esta serie) - toca para olvidar</string>
     <string name="livetv_ui_cal_saved_network">%1$s (esta cadena) - toca para olvidar</string>
+    <string name="livetv_ui_cal_hidden_unhide">Toca para dejar de ocultar</string>
     <string name="livetv_ui_off">Apagado</string>
     <string name="livetv_ui_channel_count">%1$d canales</string>
     <string name="livetv_ui_expired">Caducado</string>
@@ -52,15 +53,15 @@
     <string name="livetv_ui_movies">Películas</string>
     <string name="livetv_ui_series">Series</string>
     <string name="livetv_ui_netfolder_failed">La carpeta de red no funcionó</string>
-    <string name="livetv_ui_sync_save_title">¿Guardar tu configuración de Live TV?</string>
+    <string name="livetv_ui_sync_save_title">¿Guardar tu configuración de TV en directo?</string>
     <string name="livetv_ui_sync_not_now">Ahora no</string>
     <string name="livetv_ui_sync_save_mine">Guardar mi configuración</string>
-    <string name="livetv_ui_sync_have_saved">Tienes una configuración de Live TV guardada</string>
+    <string name="livetv_ui_sync_have_saved">Tienes una configuración de TV en directo guardada</string>
     <string name="livetv_ui_sync_use_saved">Usar la configuración guardada</string>
     <string name="livetv_ui_sync_combine">Combinar ambas</string>
     <string name="livetv_ui_sync_title">Sincronización de configuración</string>
     <string name="livetv_ui_sync_official_only">La sincronización de configuración funciona con el inicio de sesión oficial de Nuvio.</string>
-    <string name="livetv_ui_sync_sign_in">Inicia sesión con tu cuenta de Nuvio para mantener la misma configuración de Live TV en todos tus dispositivos.</string>
+    <string name="livetv_ui_sync_sign_in">Inicia sesión con tu cuenta de Nuvio para mantener la misma configuración de TV en directo en todos tus dispositivos.</string>
     <string name="livetv_ui_sync_keeps">Mantiene tus playlists y ajustes iguales en cada dispositivo en el que inicias sesión.</string>
     <string name="livetv_ui_sync_turn_on">Activar</string>
     <string name="livetv_ui_sync_what">Qué sincronizar</string>
@@ -80,7 +81,7 @@
     <string name="livetv_ui_sync_earlier_msg">Esto sustituye la configuración de este dispositivo y la copia guardada por la que se guardó antes del último cambio.</string>
     <string name="livetv_ui_cancel">Cancelar</string>
     <string name="livetv_ui_continue">Continuar</string>
-    <string name="livetv_ui_sync_save_msg">Guarda tus playlists, guías, favoritos y ajustes para tus otros dispositivos. Tus inicios de sesión de IPTV están cifrados. Tus dispositivos móviles pueden compartir su propio diseño. En los ajustes de Live TV (Sincronización de configuración) puedes elegir qué sincronizar, desactivarlo o eliminar la copia guardada.</string>
+    <string name="livetv_ui_sync_save_msg">Guarda tus playlists, guías, favoritos y ajustes para tus otros dispositivos. Tus inicios de sesión de IPTV están cifrados. Tus dispositivos móviles pueden compartir su propio diseño. En los ajustes de TV en directo (Sincronización de configuración) puedes elegir qué sincronizar, desactivarlo o eliminar la copia guardada.</string>
     <string name="livetv_ui_sync_choose_msg">Este dispositivo tiene una configuración diferente. Combinar conserva las playlists y guías de ambas. Usar la configuración guardada sustituye la configuración de este dispositivo por la guardada.</string>
     <string name="livetv_ui_sync_on">Activado</string>
     <string name="livetv_ui_sync_last">última sincronización %1$s</string>
@@ -91,7 +92,7 @@
     <string name="livetv_ui_syncpart_favorites">Favoritos y grupos</string>
     <string name="livetv_ui_syncpart_favorites_desc">Canales favoritos, canales ocultos y orden de grupos.</string>
     <string name="livetv_ui_syncpart_home_rows">Filas de Inicio</string>
-    <string name="livetv_ui_syncpart_home_rows_desc">Filas de Live TV, Deportes y A la carta que añadiste a Inicio. También se comparten con tus televisores.</string>
+    <string name="livetv_ui_syncpart_home_rows_desc">Filas de TV en directo, Deportes y A la carta que añadiste a Inicio. También se comparten con tus televisores.</string>
     <string name="livetv_ui_syncpart_sports">Deportes</string>
     <string name="livetv_ui_syncpart_sports_desc">Equipos y ligas que sigues, y tu lista de ligas.</string>
     <string name="livetv_ui_syncpart_calendar">Calendario</string>
@@ -110,7 +111,7 @@
         <item quantity="many">%1$d canales</item>
         <item quantity="other">%1$d canales</item>
     </plurals>
-    <string name="livetv_ui_multiview">Multiview</string>
+    <string name="livetv_ui_multiview">Multivista</string>
     <string name="livetv_ui_pick_favorites">Elegir favoritos</string>
     <string name="livetv_ui_n_picked">%1$d elegidos</string>
     <string name="livetv_ui_select_all">Seleccionar todo</string>
@@ -147,13 +148,13 @@
     <string name="livetv_ui_playlist_all_hidden">Todos los grupos ocultos</string>
     <string name="livetv_ui_playlist_profile_hidden">Oculto en este perfil</string>
     <string name="livetv_ui_tap_to_manage">Toca para gestionar</string>
-    <string name="livetv_ui_add_multiview">Añadir a Multiview</string>
+    <string name="livetv_ui_add_multiview">Añadir a Multivista</string>
     <string name="livetv_ui_backups">Copias de seguridad</string>
-    <string name="livetv_ui_also_showing">"También emiten %1$s"</string>
+    <string name="livetv_ui_also_showing">También emiten %1$s</string>
     <string name="livetv_ui_this_game">este partido</string>
     <string name="livetv_ui_addon_stream">Stream de complemento · %1$s</string>
     <string name="livetv_ui_same_channel_other">Mismo canal, otros streams</string>
-    <string name="livetv_ui_mv_unavailable">Multiview no está disponible en este dispositivo.</string>
+    <string name="livetv_ui_mv_unavailable">Multivista no está disponible en este dispositivo.</string>
     <string name="livetv_ui_mv_some_missing">Algunos canales que añadiste no están disponibles en este perfil.</string>
     <string name="livetv_ui_mv_no_other_stream">Ahora mismo no hay otro stream para este partido.</string>
     <string name="livetv_ui_mv_broadcast_gone">Esta emisión ya no está disponible.</string>
@@ -211,12 +212,12 @@
     <string name="livetv_offset_hours">%1$s%2$d h</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d h %3$d min</string>
     <string name="livetv_delete_source_title">%1$s «%2$s»?</string>
-    <string name="livetv_stream_format_auto">"Auto"</string>
+    <string name="livetv_stream_format_auto">Auto</string>
     <string name="livetv_playlist_default_name">Playlist</string>
     <string name="livetv_ui_mv_audio_selected">Audio seleccionado</string>
     <string name="livetv_ui_mv_change_pane">Cambiar panel %1$d</string>
     <string name="livetv_ui_mv_clear_pane">Vaciar panel %1$d</string>
-    <string name="livetv_ui_mv_close_controls">Cerrar controles de Multiview</string>
+    <string name="livetv_ui_mv_close_controls">Cerrar controles de Multivista</string>
     <plurals name="livetv_ui_hours_short">
         <item quantity="one">%1$d h</item>
         <item quantity="many">%1$d h</item>
