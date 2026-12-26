@@ -650,6 +650,10 @@ internal object LiveTvPlayback {
             return null
         }
         com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Channel ${channel.name} won't play: switched to ${next.name} (${next.group})" + if (sameName == null) ", same game" else "")
+        // A channel with the same name stands in for the one you picked a game on.
+        com.nuvio.app.features.livetv.sports.SportsLive.picked.value?.takeIf { it.first == channel.key }?.let {
+            com.nuvio.app.features.livetv.sports.SportsLive.picked.value = next.key to it.second
+        }
         val req = requestFor(next)
         synchronized(lock) { playing[req.url] = next; backupTried += next.key }
         currentKey = next.key
