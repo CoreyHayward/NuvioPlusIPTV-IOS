@@ -244,6 +244,8 @@ actual object SeekThumbsPlatform {
         private var retriever: MediaMetadataRetriever? = null
         /** The fast reader (NativeThumbs); dropped for Android's reader if it can't read this video. */
         @Volatile private var native: NativeThumbs.Reader? = null
+        /** How a link is read under the VPN, for as long as the VPN settings stay the same. */
+        private var route: ThumbRoute? = null
         private var nativeOff = !NativeThumbs.available
         private var nativeMade = 0
         private var nativeMisses = 0
@@ -358,6 +360,8 @@ actual object SeekThumbsPlatform {
                 val n = native
                 native = null
                 runCatching { n?.close() }
+                route?.close()
+                route = null
                 val fd = localFd
                 localFd = null
                 runCatching { fd?.close() }
@@ -434,7 +438,7 @@ actual object SeekThumbsPlatform {
             val s = source
             val bmp = try {
                 when (s) {
-                    is SeekThumbSource.Remote -> nativeFrame(s.url, s.headers, atMs) ?: if (nativeOff && alive) fileFrame(atMs) { it.setDataSource(s.url, s.headers) } else null
+                    is SeekThumbSource.Remote -> remoteFrame(s, atMs)
                     is SeekThumbSource.Local -> localFrame(s.path, atMs)
                     is SeekThumbSource.Hls -> hlsFrame(s, atMs)
                 }
@@ -457,7 +461,7 @@ actual object SeekThumbsPlatform {
                     // between keyframes instead, stepping back at the end of the file.
                     val offset = if (atMs + 1_000L < durationMs) 1_000L else -1_000L
                     try {
-                        if (alive) nativeFrame(s.url, s.headers, (atMs + offset).coerceAtLeast(0L), precise = true)?.let(::fit) else null
+                        if (alive) nativeFrame(s.url, s.headers, (atMs + offset).coerceAtLeast(0L), precise = true, proxy = route?.proxy)?.let(::fit) else null
                     } catch (_: RuntimeException) {
                         null
                     }
@@ -507,13 +511,38 @@ actual object SeekThumbsPlatform {
             }
 
         /**
+         * Android's reader can't be sent through the VPN's proxy, so in the VPN's HTTP modes a link
+         * has the fast reader only, and no picture rather than one read around the VPN.
+         */
+        private fun remoteFrame(s: SeekThumbSource.Remote, atMs: Long): Bitmap? {
+            val way = routeTo(s.url) ?: return null
+            return nativeFrame(s.url, s.headers, atMs, proxy = way.proxy)
+                ?: if (way.proxy == null && nativeOff && alive) fileFrame(atMs) { it.setDataSource(s.url, s.headers) } else null
+        }
+
+        /** The route to [url], opened again after the VPN settings change. Null: don't read it. */
+        private fun routeTo(url: String): ThumbRoute? {
+            route?.let { if (it.current) return it }
+            // Readers opened on the old route must not stay on it.
+            val oldNative = native
+            native = null
+            runCatching { oldNative?.close() }
+            val oldRetriever = retriever
+            retriever = null
+            runCatching { oldRetriever?.release() }
+            route?.close()
+            nativeOff = !NativeThumbs.available
+            return ThumbRoute.open(context, url).also { route = it }
+        }
+
+        /**
          * A picture from the fast reader (only the keyframe's bytes are fetched, decoded on the CPU).
          * Null with [nativeOff] set when it can't open this video or got nothing from its first tries:
          * Android's reader takes over then.
          */
-        private fun nativeFrame(url: String, headers: Map<String, String>, atMs: Long, precise: Boolean = false): Bitmap? {
+        private fun nativeFrame(url: String, headers: Map<String, String>, atMs: Long, precise: Boolean = false, proxy: String? = null): Bitmap? {
             if (nativeOff) return null
-            val reader = native ?: NativeThumbs.Reader.open(url, headers)?.also { r ->
+            val reader = native ?: NativeThumbs.Reader.open(url, headers, proxy)?.also { r ->
                 native = r
                 if (!include4k && (r.height > 1088 || r.width > 1920)) {
                     fail(SeekThumbMessages.FOUR_K_OFF, FOUR_K + source.key)
@@ -529,7 +558,7 @@ actual object SeekThumbsPlatform {
             if (bmp != null) { nativeMade++; return bmp }
             if (!alive) return null
             nativeMisses++
-            if (nativeMade == 0 && nativeMisses >= 3) {
+            if (nativeMade == 0 && nativeMisses >= 3 && proxy == null) {
                 nativeOff = true
                 native = null
                 runCatching { reader.close() }
