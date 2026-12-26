@@ -47,7 +47,7 @@ class YoutubeChunkedDataSourceFactory(
                 .readTimeout(15, java.util.concurrent.TimeUnit.SECONDS).build())
         ).setDefaultRequestProperties(defaultRequestHeaders)
         val upstream = com.nuvio.vpn.android.VpnDataSources.route(upstreamFactory, protectedFactory).createDataSource()
-        return YoutubeChunkedDataSource(upstream, chunkSizeBytes)
+        return StaysEndedDataSource(YoutubeChunkedDataSource(upstream, chunkSizeBytes))
     }
 
     private class YoutubeChunkedDataSource(
