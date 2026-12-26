@@ -399,7 +399,8 @@ internal fun RecordingsScreen(
             )
         }
         if (offline.isEmpty() && schedules.isEmpty() && !hasSeries) {
-            Text(stringResource(Res.string.livetv_rec_empty), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s24))
+            // Locked recordings are still recordings: the line above is all there is to say.
+            if (everything.isEmpty()) Text(stringResource(Res.string.livetv_rec_empty), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted, modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s24))
             return@Column
         }
         // What's recording now: above the tabs, only while something records.
@@ -420,7 +421,9 @@ internal fun RecordingsScreen(
             Chip(label = tabLabel(stringResource(Res.string.livetv_rec_rules), series.size + repeats.size), selected = tab == TAB_SERIES, onClick = { pickedTab = TAB_SERIES })
         }
         when (tab) {
-            TAB_RECORDED -> if (recorded.isEmpty()) EmptyTab(stringResource(Res.string.livetv_rec_none_recorded)) else LazyVerticalGrid(
+            TAB_RECORDED -> if (recorded.isEmpty()) {
+                if (offline.size == everything.size) EmptyTab(stringResource(Res.string.livetv_rec_none_recorded))
+            } else LazyVerticalGrid(
                 columns = GridCells.Adaptive(POSTER_MIN_WIDTH),
                 state = recordedGridState,
                 modifier = Modifier.fillMaxSize(),
