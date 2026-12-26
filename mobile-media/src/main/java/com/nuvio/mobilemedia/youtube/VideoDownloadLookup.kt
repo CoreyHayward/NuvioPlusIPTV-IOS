@@ -8,6 +8,7 @@
 
 package com.nuvio.mobilemedia.youtube
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.content.Context
 import com.liskovsoft.mediaserviceinterfaces.data.MediaFormat
 import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
@@ -90,7 +91,7 @@ internal object VideoDownloadLookup {
             )
         } catch (_: TimeoutException) {
             report(tried + "timed out")
-            throw VideoDownloadRefused(context.getString(R.string.nutube_lookup_timeout))
+            throw VideoDownloadRefused(context.inAppLanguage().getString(R.string.nutube_lookup_timeout))
         }
         report(tried)
         if (info == null) throw VideoDownloadRefused(null)

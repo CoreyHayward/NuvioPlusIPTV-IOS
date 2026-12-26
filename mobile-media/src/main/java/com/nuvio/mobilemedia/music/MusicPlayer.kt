@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -567,14 +568,14 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             result.fold(
                 onSuccess = { songs ->
                     if (songs.isEmpty()) {
-                        _state.update { it.copy(error = appContext?.getString(R.string.music_player_no_radio) ?: "No radio tracks were found.") }
+                        _state.update { it.copy(error = appContext?.inAppLanguage()?.getString(R.string.music_player_no_radio) ?: "No radio tracks were found.") }
                     } else {
                         playQueue(songs, 0)
                     }
                 },
                 onFailure = { error ->
                     _state.update {
-                        it.copy(error = error.message ?: appContext?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio.")
+                        it.copy(error = error.message ?: appContext?.inAppLanguage()?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio.")
                     }
                 }
             )
@@ -986,7 +987,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 it.copy(
                     isPlaying = false,
                     isBuffering = false,
-                    error = appContext?.getString(R.string.music_player_playback_failed, error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName)
+                    error = appContext?.inAppLanguage()?.getString(R.string.music_player_playback_failed, error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName)
                         ?: "Playback failed: ${error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName}"
                 )
             }

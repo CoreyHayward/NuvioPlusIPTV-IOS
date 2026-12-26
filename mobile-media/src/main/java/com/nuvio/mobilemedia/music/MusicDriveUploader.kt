@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.content.Context
 import android.net.Uri
 import android.util.Base64
@@ -143,7 +144,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
             }.getOrElse {
                 _state.value = _state.value.copy(
                     busy = false,
-                    message = context.getString(R.string.music_drive_cant_reach_google)
+                    message = context.inAppLanguage().getString(R.string.music_drive_cant_reach_google)
                 )
                 return@launch
             }
@@ -153,7 +154,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
                 _state.value = _state.value.copy(
                     busy = false,
                     message = codes.optString("error_description")
-                        .ifBlank { context.getString(R.string.music_drive_signin_not_started) }
+                        .ifBlank { context.inAppLanguage().getString(R.string.music_drive_signin_not_started) }
                 )
                 return@launch
             }
@@ -193,7 +194,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
                         _state.value = _state.value.copy(
                             busy = false,
                             signIn = null,
-                            message = context.getString(R.string.music_drive_declined)
+                            message = context.inAppLanguage().getString(R.string.music_drive_declined)
                         )
                         return@launch
                     }
@@ -201,7 +202,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
                         _state.value = _state.value.copy(
                             busy = false,
                             signIn = null,
-                            message = context.getString(R.string.music_drive_code_expired)
+                            message = context.inAppLanguage().getString(R.string.music_drive_code_expired)
                         )
                         return@launch
                     }
@@ -210,7 +211,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
                             busy = false,
                             signIn = null,
                             message = token.optString("error_description")
-                                .ifBlank { context.getString(R.string.music_drive_signin_failed, error) }
+                                .ifBlank { context.inAppLanguage().getString(R.string.music_drive_signin_failed, error) }
                         )
                         return@launch
                     }
@@ -219,7 +220,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
             _state.value = _state.value.copy(
                 busy = false,
                 signIn = null,
-                message = context.getString(R.string.music_drive_code_expired)
+                message = context.inAppLanguage().getString(R.string.music_drive_code_expired)
             )
         }
     }
@@ -253,12 +254,12 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
         init(context)
         if (_state.value.busy) return
         if (!_state.value.connected) {
-            _state.value = _state.value.copy(message = context.getString(R.string.music_drive_connect_first))
+            _state.value = _state.value.copy(message = context.inAppLanguage().getString(R.string.music_drive_connect_first))
             return
         }
         val tracks = MusicDownloads.shareableSongs()
         if (tracks.isEmpty()) {
-            _state.value = _state.value.copy(message = context.getString(R.string.music_drive_no_local))
+            _state.value = _state.value.copy(message = context.inAppLanguage().getString(R.string.music_drive_no_local))
             return
         }
         scope.launch {
@@ -272,14 +273,14 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
             if (token == null) {
                 _state.value = _state.value.copy(
                     busy = false,
-                    message = context.getString(R.string.music_drive_expired)
+                    message = context.inAppLanguage().getString(R.string.music_drive_expired)
                 )
                 return@launch
             }
             val folderId = runCatching { ensureFolder(token) }.getOrElse {
                 _state.value = _state.value.copy(
                     busy = false,
-                    message = context.getString(R.string.music_drive_folder_failed)
+                    message = context.inAppLanguage().getString(R.string.music_drive_folder_failed)
                 )
                 return@launch
             }
@@ -312,9 +313,9 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
                 uploaded = done,
                 total = tracks.size,
                 message = when {
-                    failed > 0 -> context.getString(R.string.music_drive_upload_failed, done - skipped, failed)
-                    skipped > 0 -> context.getString(R.string.music_drive_already_there, skipped)
-                    else -> context.getString(R.string.music_drive_uploaded, done)
+                    failed > 0 -> context.inAppLanguage().getString(R.string.music_drive_upload_failed, done - skipped, failed)
+                    skipped > 0 -> context.inAppLanguage().getString(R.string.music_drive_already_there, skipped)
+                    else -> context.inAppLanguage().getString(R.string.music_drive_uploaded, done)
                 }
             )
         }
@@ -327,7 +328,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
             _state.value = _state.value.copy(
                 busy = false,
                 signIn = null,
-                message = app.getString(R.string.music_drive_no_refresh)
+                message = app.inAppLanguage().getString(R.string.music_drive_no_refresh)
             )
             return
         }
@@ -344,7 +345,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
             email = email,
             busy = false,
             signIn = null,
-            message = app.getString(R.string.music_p2_google_drive_connected)
+            message = app.inAppLanguage().getString(R.string.music_p2_google_drive_connected)
         )
     }
 
@@ -365,7 +366,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
                 )
             )
         }.getOrElse {
-            _state.value = _state.value.copy(message = app.getString(R.string.music_drive_cant_reach))
+            _state.value = _state.value.copy(message = app.inAppLanguage().getString(R.string.music_drive_cant_reach))
             return null
         }
         if (result.optString("error") == "invalid_grant") {
@@ -373,7 +374,7 @@ class MusicDriveUploaderStore internal constructor(private val library: MusicRun
             _state.value = _state.value.copy(
                 connected = false,
                 email = null,
-                message = app.getString(R.string.music_drive_removed)
+                message = app.inAppLanguage().getString(R.string.music_drive_removed)
             )
             return null
         }

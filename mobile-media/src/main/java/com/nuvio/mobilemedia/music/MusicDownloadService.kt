@@ -7,6 +7,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.Service
@@ -24,6 +25,8 @@ import kotlinx.coroutines.*
  * keyed by service class, which would carry the first profile's queue into the next. */
 @UnstableApi
 class MusicDownloadService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
     private var update: Job? = null
     override fun onBind(intent: Intent?): IBinder? = null
 

@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -40,6 +41,8 @@ import kotlinx.coroutines.launch
  */
 @UnstableApi
 class MusicPlaybackService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
     companion object {
         private const val CHANNEL_ID = "nuvio_music_playback"
         private const val NOTIFICATION_ID = 7301
