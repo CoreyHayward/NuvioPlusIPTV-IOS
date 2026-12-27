@@ -38,6 +38,8 @@ class VpnFullAppStartupLeakTest {
     @Before
     fun startApp() {
         val context = RuntimeEnvironment.getApplication()
+        // A gate left by an earlier test reads that test's app, so install a fresh one.
+        ProxySelector.setDefault(VpnStartupGate.deviceSelector())
         VpnInitializationProvider().attachInfo(context, ProviderInfo().apply {
             authority = "${context.packageName}.nuvio.vpn.init"
         })
