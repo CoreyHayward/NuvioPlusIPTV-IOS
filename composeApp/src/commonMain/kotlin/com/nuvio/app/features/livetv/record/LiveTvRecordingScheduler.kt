@@ -111,6 +111,9 @@ internal object LiveTvRecordingScheduler {
         LiveTvRecorder.ensureLoaded()
         scope.launch {
             load()
+            // Before the alarms: a show cut off part way goes on ahead of the one after it.
+            runCatching { resumeInterrupted() }
+                .onFailure { com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Couldn't carry on a cut off recording: ${it.message}") }
             armAll()
             expandRepeats()
             scope.launch { forgetDeletedPlaylists() }
@@ -123,6 +126,47 @@ internal object LiveTvRecordingScheduler {
     /** Anything set to record, or already recorded: the Recordings page is worth showing. */
     fun hasAnything(): Boolean = _schedules.value.isNotEmpty() || _series.value.isNotEmpty() || _repeats.value.isNotEmpty() ||
         LiveTvRecorder.recordings.value.isNotEmpty()
+
+    // ------------------------------------------------------------------ after a restart
+
+    /**
+     * Recordings cut off by the app closing or the phone turning off (the TV app's rule). A live
+     * one still in its time carries on as a second recording; what was saved stays as it is. A
+     * catch-up save is set to download again while the provider still keeps the show.
+     */
+    internal suspend fun resumeInterrupted() {
+        load()
+        for (cut in RecordingResumeNotes.takeInterrupted()) {
+            val rec = cut.recording
+            val now = LiveTvClock.nowMs()
+            if (rec.fromCatchup) saveAgain(cut.schedule ?: continue, now)
+            else if (rec.stopAtMs - now > MIN_RESUME_MS) {
+                // Before the channels have loaded, the group comes from the cut off recording.
+                val channel = freshChannel(cut.channel).let {
+                    if (it.groupId.isBlank()) it.copy(groupId = rec.groupId.orEmpty(), group = rec.group.orEmpty()) else it
+                }
+                LiveTvRecorder.start(channel, channel.url, rec.title, rec.episode, rec.description,
+                    rec.programStartMs, rec.programStopMs, rec.stopAtMs,
+                    onFinished = { rec.seriesId?.let { keepOnlyNewest(it) } }, seriesId = rec.seriesId)
+            }
+        }
+    }
+
+    private suspend fun saveAgain(s: RecordingSchedule, now: Long) {
+        // Cut off counts as a try, so a download that brings the app down doesn't go round for good.
+        if (s.attempts >= RecordingRules.MAX_TRIES) return
+        val days = (s.channel.catchup?.days ?: 1).coerceAtLeast(1)
+        if (s.stopMs + days * 24 * 60 * 60_000L <= now) return
+        val again = s.copy(attempts = s.attempts + 1, nextTryMs = now)
+        mutex.withLock {
+            if (_schedules.value.any { it.channel.key == again.channel.key && it.startMs == again.startMs }) return@withLock
+            _schedules.value = (_schedules.value + again).sortedBy { it.startMs }
+            save()
+        }
+    }
+
+    /** With less than this left, a cut off live recording isn't started again. */
+    private const val MIN_RESUME_MS = 60_000L
 
     // ------------------------------------------------------------------ setting recordings
 
@@ -931,7 +975,7 @@ internal object LiveTvRecordingScheduler {
                 if (!remove(s, required = pending.takeIf { matchKeyword })) return@withLock null
                 if (!matchKeyword) markSeen(s)
                 if (_repeats.value.any { it.id == s.seriesId }) scope.launch { expandRepeats() }
-            LiveTvRecorder.start(
+            val saving = LiveTvRecorder.start(
                 channel, url, s.title, s.episode, s.description, s.startMs, s.stopMs,
                 stopAtMs = now + (s.stopMs - s.startMs) * 3 + 30 * 60_000L,
                 finite = true,
@@ -986,6 +1030,8 @@ internal object LiveTvRecordingScheduler {
                     }
                 }
             )
+            RecordingResumeNotes.noteSchedule(saving.id, s)
+            saving
             }
             if (started == null) {
                 // Another download from this provider first: check again in a minute (not a try used up).

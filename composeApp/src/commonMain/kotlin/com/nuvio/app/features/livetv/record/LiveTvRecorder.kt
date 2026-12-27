@@ -357,6 +357,8 @@ internal object LiveTvRecorder {
             (if (finite) "Saving catch-up \"$title\" on ${channel.name}" else "Recording \"$title\" on ${channel.name} until ${com.nuvio.app.core.format.formatLocalTime(stopAtMs)}") +
                 (if (fallbacks.isNotEmpty()) " (${fallbacks.size} other link(s) to try)" else "")
         )
+        // Found still there at the next start, the app closed while this was recording.
+        RecordingResumeNotes.started(rec, ChannelSnapshot.of(channel))
         if (finite) synchronized(lock) { catchupSources[id] = channel.sourceId }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             var prepared = rec
@@ -406,6 +408,7 @@ internal object LiveTvRecorder {
             RecordingPlatform.keepAlive(true)
         }
         job.invokeOnCompletion {
+            RecordingResumeNotes.ended(id)
             synchronized(lock) { writers.remove(job); _writerCount.value = writers.size }
             stopServiceIfIdle()
         }
@@ -416,6 +419,8 @@ internal object LiveTvRecorder {
     /** Stops a recording now (what's recorded is kept). */
     fun stop(id: String) {
         val job = synchronized(lock) { stopRequested += id; jobs[id] }
+        // Stopped by hand: not one to carry on later, even if it takes a while to end.
+        RecordingResumeNotes.ended(id)
         _recordings.value.firstOrNull { it.id == id }?.let { RecordingDocumentCapturePlatform.stopWrites(it.dir) }
         _recordings.value.firstOrNull { it.id == id }?.let { com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${it.title}\": stopped by hand") }
         job?.cancel()
@@ -653,6 +658,7 @@ internal object LiveTvRecorder {
         val rec = _recordings.value.firstOrNull { it.id == id } ?: return
         val r = rec.copy(stopAtMs = stopAtMs)
         save(r); update(r)
+        RecordingResumeNotes.changed(r)
     }
 
     // ------------------------------------------------------------------ recording
