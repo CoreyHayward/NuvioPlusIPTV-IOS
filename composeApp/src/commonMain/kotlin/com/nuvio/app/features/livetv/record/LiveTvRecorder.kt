@@ -59,6 +59,7 @@ import nuvio.composeapp.generated.resources.livetv_rec_problem_link_unresolved
 import nuvio.composeapp.generated.resources.livetv_rec_problem_metadata_unfinalized
 import nuvio.composeapp.generated.resources.livetv_rec_problem_metadata_unprepared
 import nuvio.composeapp.generated.resources.livetv_rec_problem_no_video
+import nuvio.composeapp.generated.resources.livetv_rec_problem_no_answer
 import nuvio.composeapp.generated.resources.livetv_rec_problem_not_available
 import nuvio.composeapp.generated.resources.livetv_rec_problem_nothing_recorded
 import nuvio.composeapp.generated.resources.livetv_rec_problem_provider_disconnected
@@ -685,9 +686,7 @@ internal object LiveTvRecorder {
         suspend fun <T> firstAnswer(ask: suspend () -> T): T = askUntilAnswered(
             keepTrying = { waitMs -> !finite && scope.isActive && !stopping(rec.id) && LiveTvClock.nowMs() + waitMs < currentStop(rec.id) },
             onNoAnswer = { e ->
-                rec = noteProblem(rec, (if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected)
-                    else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error))) +
-                    getString(Res.string.livetv_rec_problem_reconnected))
+                rec = noteProblem(rec, getString(Res.string.livetv_rec_problem_no_answer, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)))
             },
             ask = ask,
         )
@@ -812,7 +811,7 @@ internal object LiveTvRecorder {
                         if (finite && links.isNotEmpty()) url = links.removeFirst()
                     } catch (e: Exception) {
                         recordedMs += LiveTvClock.nowMs() - segmentStart
-                        problem = if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) + getString(Res.string.livetv_rec_problem_reconnected) else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)) + getString(Res.string.livetv_rec_problem_reconnected)
+                        problem = interruptedNote(path, e, portal = refresh != null)
                         problemCode = if (refresh != null) null else RecordingProblemCode.OFFLINE
                         rec = noteProblem(rec, problem)
                     }
@@ -893,6 +892,15 @@ internal object LiveTvRecorder {
         if (headers.keys.any { it.equals("User-Agent", ignoreCase = true) }) headers else headers + ("User-Agent" to XtreamClient.DEFAULT_UA)
 
     private fun currentStop(id: String): Long = _recordings.value.firstOrNull { it.id == id }?.stopAtMs ?: 0L
+
+    /** What to say after a failure: nothing saved yet means the channel never answered, not a drop. */
+    private suspend fun interruptedNote(path: String, e: Exception, portal: Boolean): String {
+        val why = e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)
+        if (RecordingPlatform.fileSize(path) <= 0L) return getString(Res.string.livetv_rec_problem_no_answer, why)
+        val cut = if (portal) getString(Res.string.livetv_rec_problem_provider_disconnected)
+            else getString(Res.string.livetv_rec_problem_connection_dropped, why)
+        return cut + getString(Res.string.livetv_rec_problem_reconnected)
+    }
 
     /** Shows what's going wrong while it's still recording (Recordings shows it under the title). */
     private fun noteProblem(rec: LiveTvRecording, problem: String?): LiveTvRecording {
@@ -1079,7 +1087,7 @@ internal object LiveTvRecorder {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                problem = if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) + getString(Res.string.livetv_rec_problem_reconnected) else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)) + getString(Res.string.livetv_rec_problem_reconnected)
+                problem = interruptedNote(path, e, portal = refresh != null)
                 problemCode = if (refresh != null) null else RecordingProblemCode.OFFLINE
                 if (refresh != null) refreshNeeded = true
                 // A live channel's list moves on while it's away, so it starts again at the newest
