@@ -237,10 +237,10 @@
     <string name="livetv_epg_shift_description">再生中の内容とずれている番組情報のために、この番組表の番組情報を前後にずらします</string>
     <string name="livetv_clean_group_names">グループ名もクリーンアップ</string>
     <string name="livetv_clean_vod_group_names">オンデマンド のグループ名を整理</string>
-    <string name="livetv_clean_vod_group_names_description">映画とシリーズのグループにも同じChannel Name Cleanupの単語を使用します。単語はTVアプリで設定され、同期されます。名前を変更したグループはその名前を保持します。</string>
+    <string name="livetv_clean_vod_group_names_description">映画とシリーズのグループにも同じチャンネル名の整理の単語を使用します。単語はTVアプリで設定され、同期されます。名前を変更したグループはその名前を保持します。</string>
     <string name="livetv_hide_stray_entries">はぐれエントリを非表示</string>
     <string name="livetv_hide_stray_entries_description">一部のプロバイダーがプレイリストに追加する、単独グループに入った番組エピソードのような奇妙な残り物を除外します。実際のチャンネルが非表示になることはありません</string>
-    <string name="livetv_clean_group_names_description">グループ名からもChannel Name Cleanupの単語（TVアプリで設定）を削除します（例："| NL | Sports"）</string>
+    <string name="livetv_clean_group_names_description">グループ名からもチャンネル名の整理の単語（TVアプリで設定）を削除します（例："| NL | Sports"）</string>
     <string name="livetv_time_shifts_note">キャッチアップと番組表の時間シフトはプレイリストと番組表ごとに設定します：変更するには、プレイリストまたは番組表の下でタップしてください。</string>
     <string name="livetv_on_demand">オンデマンド</string>
     <string name="livetv_vod_movies">映画</string>

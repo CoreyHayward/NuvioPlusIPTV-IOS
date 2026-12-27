@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">Видео и HDR</string>
     <string name="sharing_sec_sources_autoplay">Източници, автоматично пускане и следващ епизод</string>
     <string name="sharing_sec_subtitle_look">Изглед на субтитрите</string>
+    <string name="sharing_page_subtitle">Профили, синхронизиране с другите ви устройства и резервни копия на едно място.</string>
+    <string name="sharing_section_profiles">Профили</string>
+    <string name="sharing_section_profiles_summary">Сменяйте профили и копирайте настройки между тях</string>
+    <string name="sharing_section_sync_summary">Еднакви плейлисти и настройки на телевизорите и телефоните</string>
+    <string name="sharing_section_backups">Резервни копия</string>
+    <string name="sharing_section_backups_summary">Запазване или възстановяване на резервно копие</string>
+    <string name="sharing_section_choices">Избор за всяка настройка</string>
+    <string name="sharing_section_choices_summary">Кои настройки профилите споделят и кои се синхронизират</string>
+    <string name="sharing_copy_choose_label">Настройки за копиране</string>
+    <string name="live_sync_shortcut_title">Синхронизиране и резервни копия</string>
+    <string name="live_sync_shortcut_on">Синхронизирането е включено</string>
+    <string name="live_sync_shortcut_off">Синхронизирането е изключено</string>
+    <string name="live_sync_shortcut_opens">Отваря Настройки › Профили и синхронизация</string>
 </resources>

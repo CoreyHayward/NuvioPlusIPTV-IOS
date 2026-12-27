@@ -59,6 +59,7 @@ import nuvio.composeapp.generated.resources.livetv_rec_problem_link_unresolved
 import nuvio.composeapp.generated.resources.livetv_rec_problem_metadata_unfinalized
 import nuvio.composeapp.generated.resources.livetv_rec_problem_metadata_unprepared
 import nuvio.composeapp.generated.resources.livetv_rec_problem_no_video
+import nuvio.composeapp.generated.resources.livetv_rec_problem_no_answer
 import nuvio.composeapp.generated.resources.livetv_rec_problem_not_available
 import nuvio.composeapp.generated.resources.livetv_rec_problem_nothing_recorded
 import nuvio.composeapp.generated.resources.livetv_rec_problem_provider_disconnected
@@ -356,6 +357,8 @@ internal object LiveTvRecorder {
             (if (finite) "Saving catch-up \"$title\" on ${channel.name}" else "Recording \"$title\" on ${channel.name} until ${com.nuvio.app.core.format.formatLocalTime(stopAtMs)}") +
                 (if (fallbacks.isNotEmpty()) " (${fallbacks.size} other link(s) to try)" else "")
         )
+        // Found still there at the next start, the app closed while this was recording.
+        RecordingResumeNotes.started(rec, ChannelSnapshot.of(channel))
         if (finite) synchronized(lock) { catchupSources[id] = channel.sourceId }
         val job = scope.launch(start = CoroutineStart.LAZY) {
             var prepared = rec
@@ -405,6 +408,7 @@ internal object LiveTvRecorder {
             RecordingPlatform.keepAlive(true)
         }
         job.invokeOnCompletion {
+            RecordingResumeNotes.ended(id)
             synchronized(lock) { writers.remove(job); _writerCount.value = writers.size }
             stopServiceIfIdle()
         }
@@ -415,6 +419,8 @@ internal object LiveTvRecorder {
     /** Stops a recording now (what's recorded is kept). */
     fun stop(id: String) {
         val job = synchronized(lock) { stopRequested += id; jobs[id] }
+        // Stopped by hand: not one to carry on later, even if it takes a while to end.
+        RecordingResumeNotes.ended(id)
         _recordings.value.firstOrNull { it.id == id }?.let { RecordingDocumentCapturePlatform.stopWrites(it.dir) }
         _recordings.value.firstOrNull { it.id == id }?.let { com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Recording \"${it.title}\": stopped by hand") }
         job?.cancel()
@@ -652,6 +658,7 @@ internal object LiveTvRecorder {
         val rec = _recordings.value.firstOrNull { it.id == id } ?: return
         val r = rec.copy(stopAtMs = stopAtMs)
         save(r); update(r)
+        RecordingResumeNotes.changed(r)
     }
 
     // ------------------------------------------------------------------ recording
@@ -685,9 +692,7 @@ internal object LiveTvRecorder {
         suspend fun <T> firstAnswer(ask: suspend () -> T): T = askUntilAnswered(
             keepTrying = { waitMs -> !finite && scope.isActive && !stopping(rec.id) && LiveTvClock.nowMs() + waitMs < currentStop(rec.id) },
             onNoAnswer = { e ->
-                rec = noteProblem(rec, (if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected)
-                    else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error))) +
-                    getString(Res.string.livetv_rec_problem_reconnected))
+                rec = noteProblem(rec, getString(Res.string.livetv_rec_problem_no_answer, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)))
             },
             ask = ask,
         )
@@ -812,7 +817,7 @@ internal object LiveTvRecorder {
                         if (finite && links.isNotEmpty()) url = links.removeFirst()
                     } catch (e: Exception) {
                         recordedMs += LiveTvClock.nowMs() - segmentStart
-                        problem = if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) + getString(Res.string.livetv_rec_problem_reconnected) else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)) + getString(Res.string.livetv_rec_problem_reconnected)
+                        problem = interruptedNote(path, e, portal = refresh != null)
                         problemCode = if (refresh != null) null else RecordingProblemCode.OFFLINE
                         rec = noteProblem(rec, problem)
                     }
@@ -893,6 +898,15 @@ internal object LiveTvRecorder {
         if (headers.keys.any { it.equals("User-Agent", ignoreCase = true) }) headers else headers + ("User-Agent" to XtreamClient.DEFAULT_UA)
 
     private fun currentStop(id: String): Long = _recordings.value.firstOrNull { it.id == id }?.stopAtMs ?: 0L
+
+    /** What to say after a failure: nothing saved yet means the channel never answered, not a drop. */
+    private suspend fun interruptedNote(path: String, e: Exception, portal: Boolean): String {
+        val why = e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)
+        if (RecordingPlatform.fileSize(path) <= 0L) return getString(Res.string.livetv_rec_problem_no_answer, why)
+        val cut = if (portal) getString(Res.string.livetv_rec_problem_provider_disconnected)
+            else getString(Res.string.livetv_rec_problem_connection_dropped, why)
+        return cut + getString(Res.string.livetv_rec_problem_reconnected)
+    }
 
     /** Shows what's going wrong while it's still recording (Recordings shows it under the title). */
     private fun noteProblem(rec: LiveTvRecording, problem: String?): LiveTvRecording {
@@ -1079,7 +1093,7 @@ internal object LiveTvRecorder {
             } catch (e: CancellationException) {
                 throw e
             } catch (e: Exception) {
-                problem = if (refresh != null) getString(Res.string.livetv_rec_problem_provider_disconnected) + getString(Res.string.livetv_rec_problem_reconnected) else getString(Res.string.livetv_rec_problem_connection_dropped, e.message ?: getString(Res.string.livetv_rec_problem_unknown_error)) + getString(Res.string.livetv_rec_problem_reconnected)
+                problem = interruptedNote(path, e, portal = refresh != null)
                 problemCode = if (refresh != null) null else RecordingProblemCode.OFFLINE
                 if (refresh != null) refreshNeeded = true
                 // A live channel's list moves on while it's away, so it starts again at the newest

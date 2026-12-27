@@ -239,10 +239,10 @@
     <string name="livetv_epg_shift_description">চলমান অনুষ্ঠানের সাথে তাল না মেলা অনুষ্ঠানসূচির জন্য এই গাইডের অনুষ্ঠানসূচি আগে বা পরে সরায়</string>
     <string name="livetv_clean_group_names">গ্রুপের নামও পরিষ্কার করুন</string>
     <string name="livetv_clean_vod_group_names">অন ডিমান্ড গ্রুপের নাম পরিষ্কার করুন</string>
-    <string name="livetv_clean_vod_group_names_description">মুভি ও সিরিজ গ্রুপের জন্য একই Channel Name Cleanup শব্দ ব্যবহার করুন। শব্দ TV অ্যাপে সেট করা হয় ও সিঙ্ক হয়। আপনার নাম বদলানো গ্রুপ তাদের নাম রাখে।</string>
+    <string name="livetv_clean_vod_group_names_description">মুভি ও সিরিজ গ্রুপের জন্য একই চ্যানেলের নাম ক্লিনআপ শব্দ ব্যবহার করুন। শব্দ TV অ্যাপে সেট করা হয় ও সিঙ্ক হয়। আপনার নাম বদলানো গ্রুপ তাদের নাম রাখে।</string>
     <string name="livetv_hide_stray_entries">বিচ্ছিন্ন এন্ট্রি লুকান</string>
     <string name="livetv_hide_stray_entries_description">কিছু প্রদানকারী তাদের প্লেলিস্টে যোগ করা অদ্ভুত অবশিষ্টাংশ বাদ দেয়, যেমন নিজের এক-আইটেম গ্রুপে থাকা শো পর্ব। আসল চ্যানেল কখনো লুকানো হয় না</string>
-    <string name="livetv_clean_group_names_description">গ্রুপের নাম থেকেও Channel Name Cleanup শব্দ (TV অ্যাপে সেট করা) সরান, যেমন "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">গ্রুপের নাম থেকেও চ্যানেলের নাম ক্লিনআপ শব্দ (TV অ্যাপে সেট করা) সরান, যেমন "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">প্রতিটি প্লেলিস্ট ও গাইডের জন্য ক্যাচ আপ ও গাইড সময় শিফট সেট করা হয়: বদলাতে প্লেলিস্ট বা গাইড-এর অধীনে একটিতে ট্যাপ করুন।</string>
     <string name="livetv_on_demand">অন ডিমান্ড</string>
     <string name="livetv_vod_movies">সিনেমা</string>

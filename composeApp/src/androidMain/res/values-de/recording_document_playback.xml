@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Wiedergabe gespeicherter Aufnahmen</string>
+    <string name="recording_document_playback_title">Gespeicherte Aufnahme wird abgespielt</string>
+    <string name="recording_document_playback_recording">Aufnahme</string>
+    <string name="recording_document_playback_stop">Stopp</string>
+</resources>

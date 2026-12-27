@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">将正在播放的内容和播放记录发送到 Navidrome</string>
+    <string name="music_code_star">加星标</string>
+    <string name="music_code_unstar">取消星标</string>
+    <string name="music_code_server_playlists">服务器播放列表</string>
+    <string name="music_code_more_albums">更多专辑</string>
+</resources>

@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">Video og HDR</string>
     <string name="sharing_sec_sources_autoplay">Kilder, autoavspilling og neste episode</string>
     <string name="sharing_sec_subtitle_look">Utseende på undertekster</string>
+    <string name="sharing_page_subtitle">Profiler, synkronisering med andre enheter og sikkerhetskopier, alt på ett sted.</string>
+    <string name="sharing_section_profiles">Profiler</string>
+    <string name="sharing_section_profiles_summary">Bytt profil og kopier innstillinger mellom dem</string>
+    <string name="sharing_section_sync_summary">Hold spillelister og innstillinger like på TV-er og telefoner</string>
+    <string name="sharing_section_backups">Sikkerhetskopier</string>
+    <string name="sharing_section_backups_summary">Lagre eller gjenopprett en sikkerhetskopi</string>
+    <string name="sharing_section_choices">Valg for hver innstilling</string>
+    <string name="sharing_section_choices_summary">Hvilke innstillinger profiler deler, og hvilke som synkroniseres</string>
+    <string name="sharing_copy_choose_label">Innstillinger som skal kopieres</string>
+    <string name="live_sync_shortcut_title">Synkronisering og sikkerhetskopier</string>
+    <string name="live_sync_shortcut_on">Synkronisering er på</string>
+    <string name="live_sync_shortcut_off">Synkronisering er av</string>
+    <string name="live_sync_shortcut_opens">Åpner Innstillinger › Profiler og synkronisering</string>
 </resources>

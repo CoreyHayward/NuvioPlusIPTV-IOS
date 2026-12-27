@@ -518,4 +518,17 @@
     <string name="sharing_sec_video_hdr">Video a HDR</string>
     <string name="sharing_sec_sources_autoplay">Zdroje, automatické přehrávání a další díl</string>
     <string name="sharing_sec_subtitle_look">Vzhled titulků</string>
+    <string name="sharing_page_subtitle">Profily, synchronizace s dalšími zařízeními a zálohy na jednom místě.</string>
+    <string name="sharing_section_profiles">Profily</string>
+    <string name="sharing_section_profiles_summary">Přepínejte profily a kopírujte mezi nimi nastavení</string>
+    <string name="sharing_section_sync_summary">Stejné playlisty a nastavení na televizorech i telefonech</string>
+    <string name="sharing_section_backups">Zálohy</string>
+    <string name="sharing_section_backups_summary">Uložit nebo obnovit záložní soubor</string>
+    <string name="sharing_section_choices">Volby pro každé nastavení</string>
+    <string name="sharing_section_choices_summary">Která nastavení profily sdílejí a která se synchronizují</string>
+    <string name="sharing_copy_choose_label">Nastavení ke zkopírování</string>
+    <string name="live_sync_shortcut_title">Synchronizace a zálohy</string>
+    <string name="live_sync_shortcut_on">Synchronizace je zapnutá</string>
+    <string name="live_sync_shortcut_off">Synchronizace je vypnutá</string>
+    <string name="live_sync_shortcut_opens">Otevře Nastavení › Profily a synchronizace</string>
 </resources>

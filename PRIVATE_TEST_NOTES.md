@@ -20,6 +20,7 @@ uses the box instead and leaves this file alone.
 - Several fixes to starting and keeping recordings. To test: record two shows in a row on one channel, tap Record during the first one's extra time, and delete a recording (it asks first).
 
 ## Faster and lighter
+- Live TV, Sports, NuTube and Music are prepared when the app is installed or updated. To test: open each one right after updating.
 - Guide updates use far less memory. To test: update a big guide, then check that it fills in and still opens straight away after a restart.
 
 ## Sports

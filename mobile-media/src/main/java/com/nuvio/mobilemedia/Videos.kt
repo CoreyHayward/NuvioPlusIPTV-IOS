@@ -137,13 +137,13 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
             else -> {
                 // The search box shows once the heading's Search is pressed (or while a search is shown).
                 if (ui.searchOpen || query.isNotEmpty()) {
-                    SearchBox(query, "Search NuTube", { query = it; searching = true; feed.suggest(it) }) { search(query) }
+                    SearchBox(query, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_search_nutube), { query = it; searching = true; feed.suggest(it) }) { search(query) }
                 }
                 if (searching) Strip { suggestions.forEach { Choice(it) { search(it) } } }
                 if (resolving != null || state.loading || state.loadingMore) LinearProgressIndicator(Modifier.fillMaxWidth())
                 val compact = LocalConfiguration.current.screenWidthDp < 600
                 val previews = YouTubeSettings.videoPreviews(app) && menu == null && !searching && resolving == null
-                if (feed.canGoBack) Choice("Back") { feed.back() }
+                if (feed.canGoBack) Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.nutube_subs_back)) { feed.back() }
                 state.subTitle?.let { Text(it, style = MaterialTheme.typography.titleMedium) }
                 // YouTube's filter chips over search results; picking one swaps the results in place.
                 state.search?.let { search ->
@@ -156,7 +156,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                     }
                 }
                 (error ?: state.error)?.let { Text(it) }
-                if (!account.signedIn && state.tab.needsSignIn) Choice("Sign in") { panel = "Account" }
+                if (!account.signedIn && state.tab.needsSignIn) Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_youtube_sign_in)) { panel = "Account" }
                 if (state.tab == YtTab.HOME && state.subTitle == null) Strip {
                     YouTubeSettings.pinnedPlaylists(app).forEach { (id, title) ->
                         Choice(title) { feed.openPlaylistById(id, title) }
@@ -190,7 +190,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
             var name by remember(item) { mutableStateOf("") }
             var deleting by remember(item) { mutableStateOf(false) }
             AlertDialog(onDismissRequest = feed::closeMenu, title = { Text(item.title, maxLines = 2) },
-                confirmButton = { TextButton(onClick = feed::closeMenu) { Text("Done") } },
+                confirmButton = { TextButton(onClick = feed::closeMenu) { Text(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.nutube_subs_done)) } },
                 text = {
                     Column(Modifier.verticalScroll(rememberScrollState())) {
                         if (m.busy || m.loadingPlaylists || m.loadingChannel) LinearProgressIndicator()
@@ -200,20 +200,20 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                             ClipActions(id, item.title, item.author.orEmpty(), item.isLive, save, download)
                         }
                         item.channelId?.let { id ->
-                            Choice("View channel") { feed.closeMenu(); feed.openChannel(id, item.author ?: item.title) }
-                            if (m.subscribed != null) Choice(if (m.subscribed) "Unsubscribe" else "Subscribe") { feed.menuToggleSubscribe() }
-                            Choice("Hide channel") { feed.menuBlockChannel() }
+                            Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.nutube_subs_view_channel)) { feed.closeMenu(); feed.openChannel(id, item.author ?: item.title) }
+                            if (m.subscribed != null) Choice(if (m.subscribed) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_unsubscribe) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_youtube_ui_subscribe)) { feed.menuToggleSubscribe() }
+                            Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_hide_channel)) { feed.menuBlockChannel() }
                         }
                         if (item.kind == YtKind.PLAYLIST) {
-                            Choice(if (m.pinned) "Unpin" else "Pin playlist") { feed.menuTogglePinned() }
-                            if (m.signedIn) Choice(if (deleting) "Confirm delete" else "Delete playlist") {
+                            Choice(if (m.pinned) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_unpin) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_pin_playlist)) { feed.menuTogglePinned() }
+                            if (m.signedIn) Choice(if (deleting) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_confirm_delete) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_music_ui_delete_playlist)) {
                                 if (deleting) feed.menuDeletePlaylist() else deleting = true
                             }
                         }
                         if (m.signedIn) {
-                            Choice("Not interested") { feed.menuNotInterested() }
+                            Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_not_interested)) { feed.menuNotInterested() }
                             m.playlists?.forEach { row -> Choice(row.title, row.contains) { feed.menuTogglePlaylist(row) } }
-                            if (m.playlists != null) SearchBox(name, "New playlist", { name = it }, "Create") {
+                            if (m.playlists != null) SearchBox(name, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_music_ui_new_playlist), { name = it }, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_create)) {
                                 if (name.isNotBlank()) { feed.menuCreatePlaylist(name.trim()); name = "" }
                             }
                         }
@@ -233,9 +233,9 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
 @Composable
 internal fun ClipActions(id: String, title: String, channel: String, live: Boolean, save: SaveClip, download: Download) {
     Strip {
-        if (!live) Choice("Download") { download(id, title, channel) }
-        Choice("Save") { save("saved", id, title, channel) }
-        Choice("Watch later") { save("later", id, title, channel) }
+        if (!live) Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_download)) { download(id, title, channel) }
+        Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_lib_save)) { save("saved", id, title, channel) }
+        Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_media_watch_later)) { save("later", id, title, channel) }
     }
 }
 

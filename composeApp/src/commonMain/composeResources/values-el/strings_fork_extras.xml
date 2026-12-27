@@ -239,10 +239,10 @@
     <string name="livetv_epg_shift_description">Μετακινεί τις καταχωρίσεις αυτού του οδηγού νωρίτερα ή αργότερα, για καταχωρίσεις εκτός συγχρονισμού με ό,τι παίζει</string>
     <string name="livetv_clean_group_names">Καθαρισμός και ονομάτων ομάδων</string>
     <string name="livetv_clean_vod_group_names">Καθαρισμός ονομάτων ομάδων Κατά παραγγελία</string>
-    <string name="livetv_clean_vod_group_names_description">Χρησιμοποιήστε τις ίδιες λέξεις Channel Name Cleanup για ομάδες ταινιών και σειρών. Οι λέξεις ορίζονται στην εφαρμογή TV και συγχρονίζονται. Οι μετονομασμένες ομάδες σας κρατούν τα ονόματά τους.</string>
+    <string name="livetv_clean_vod_group_names_description">Χρησιμοποιήστε τις ίδιες λέξεις Καθαρισμός ονομάτων καναλιών για ομάδες ταινιών και σειρών. Οι λέξεις ορίζονται στην εφαρμογή TV και συγχρονίζονται. Οι μετονομασμένες ομάδες σας κρατούν τα ονόματά τους.</string>
     <string name="livetv_hide_stray_entries">Απόκρυψη διάσπαρτων καταχωρίσεων</string>
     <string name="livetv_hide_stray_entries_description">Αφήνει έξω περίεργα υπολείμματα που ορισμένοι πάροχοι προσθέτουν στις λίστες τους, όπως ένα επεισόδιο εκπομπής σε δική του ομάδα ενός στοιχείου. Τα πραγματικά κανάλια δεν κρύβονται ποτέ</string>
-    <string name="livetv_clean_group_names_description">Αφαιρέστε τις λέξεις Channel Name Cleanup (που ορίζονται στην εφαρμογή TV) και από τα ονόματα ομάδων, όπως "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Αφαιρέστε τις λέξεις Καθαρισμός ονομάτων καναλιών (που ορίζονται στην εφαρμογή TV) και από τα ονόματα ομάδων, όπως "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">Οι μετατοπίσεις ώρας catch-up και οδηγού ορίζονται για κάθε λίστα και οδηγό: πατήστε μία στις Λίστες ή στους Οδηγούς για να την αλλάξετε.</string>
     <string name="livetv_on_demand">Κατά παραγγελία</string>
     <string name="livetv_vod_movies">Ταινίες</string>

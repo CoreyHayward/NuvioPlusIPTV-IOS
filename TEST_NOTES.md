@@ -14,7 +14,9 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## From Nuvio Mobile 1.1.0-beta.11
 
 ## Good to know
+- Live TV, Sports, NuTube and Music should feel quicker right after installing or updating the app.
 
 ## Fixed
 
 ## Thanks
+- bArKEr

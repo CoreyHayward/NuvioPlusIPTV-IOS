@@ -768,7 +768,9 @@ private fun GuideRow(
                                 }
                             }
                             if (w > 50.dp && (!settings.compactRows || fromSchedule)) {
-                                Text(
+                                if (!fromSchedule && w > 120.dp && isDayLong(p.startMs, p.stopMs)) {
+                                    DayLongBlockTimes(p.startMs, p.stopMs, MaterialTheme.typography.labelSmall, tokens.colors.textMuted)
+                                } else Text(
                                     text = when {
                                         fromSchedule -> stringResource(Res.string.livetv_guide_event_schedule)
                                         w > 120.dp -> programTimeSpan(p.startMs, p.stopMs)

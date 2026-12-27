@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Kezdőlapi csatornák előnézete hosszú nyomásra</string>
+    <string name="livetv_lc_preview_home_desc">Tartsa nyomva a csatornát az előnézethez. Ha ki van kapcsolva, használja a menüjében a „Csatorna előnézete” pontot.</string>
+    <string name="livetv_lc_preview_muted">Kezdőlapi előnézetek indítása némítva</string>
+    <string name="livetv_lc_preview_muted_desc">A hangot az előnézetben módosíthatja.</string>
+    <string name="livetv_lc_corner_card">Meccskártya a sarokban</string>
+    <string name="livetv_lc_corner_card_desc">Az aktuális meccs megjelenítése, amikor az élő TV vezérlői nyitva vannak.</string>
+    <string name="livetv_lc_pinned">Kitűzött eredmények</string>
+    <string name="livetv_lc_pinned_desc">Lejátszás közben legfeljebb három élő meccset tűzhet ki a meccsoldalukról.</string>
+    <string name="livetv_lc_preview_stop">Kezdőlapi előnézetek leállítása %1$d perc után</string>
+    <string name="livetv_lc_preview_no_timer">Kezdőlapi előnézetek · Nincs időzítő</string>
+    <string name="livetv_lc_shortcuts">Csatorna-parancsikonok</string>
+    <string name="livetv_lc_save">Mentés</string>
+    <string name="livetv_lc_cancel">Mégse</string>
+    <string name="livetv_lc_keep_open">A panel maradjon nyitva váltás után</string>
+    <string name="livetv_lc_selected_first">A kiválasztott csoportok kerüljenek előre</string>
+    <string name="livetv_lc_last_first">Az első helyett az utolsó parancsikon megnyitása</string>
+    <string name="livetv_lc_others">Minden más csoport elérhető marad.</string>
+    <string name="livetv_lc_move_up">Mozgatás felfelé</string>
+    <string name="livetv_lc_unmute">Némítás feloldása</string>
+    <string name="livetv_lc_mute">Némítás</string>
+    <string name="livetv_lc_unpin">Eredmény levétele</string>
+    <string name="livetv_lc_pin">Eredmény kitűzése lejátszás közben</string>
+    <string name="livetv_lc_preview_channel">Csatorna előnézete</string>
+</resources>

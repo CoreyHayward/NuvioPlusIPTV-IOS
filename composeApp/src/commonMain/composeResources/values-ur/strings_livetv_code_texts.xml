@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">دیر تک دبا کر ہوم چینلز کا پیش منظر</string>
+    <string name="livetv_lc_preview_home_desc">پیش منظر کے لیے چینل دبائے رکھیں۔ یہ بند ہو تو اس کے مینو میں ”چینل کا پیش منظر“ استعمال کریں۔</string>
+    <string name="livetv_lc_preview_muted">ہوم کے پیش منظر بغیر آواز شروع کریں</string>
+    <string name="livetv_lc_preview_muted_desc">آواز پیش منظر میں بدلی جا سکتی ہے۔</string>
+    <string name="livetv_lc_corner_card">کونے میں میچ کارڈ</string>
+    <string name="livetv_lc_corner_card_desc">لائیو TV کنٹرولز کھلے ہوں تو موجودہ میچ دکھائیں۔</string>
+    <string name="livetv_lc_pinned">پن شدہ اسکورز</string>
+    <string name="livetv_lc_pinned_desc">چلانے کے دوران میچ کے صفحات سے تین تک لائیو میچ پن کریں۔</string>
+    <string name="livetv_lc_preview_stop">%1$d منٹ بعد ہوم کے پیش منظر روکیں</string>
+    <string name="livetv_lc_preview_no_timer">ہوم کے پیش منظر · کوئی ٹائمر نہیں</string>
+    <string name="livetv_lc_shortcuts">چینل شارٹ کٹس</string>
+    <string name="livetv_lc_save">محفوظ کریں</string>
+    <string name="livetv_lc_cancel">منسوخ کریں</string>
+    <string name="livetv_lc_keep_open">چینل بدلنے کے بعد پینل کھلا رکھیں</string>
+    <string name="livetv_lc_selected_first">منتخب گروپ پہلے رکھیں</string>
+    <string name="livetv_lc_last_first">پہلے کے بجائے آخری شارٹ کٹ کھولیں</string>
+    <string name="livetv_lc_others">باقی تمام گروپ دستیاب رہتے ہیں۔</string>
+    <string name="livetv_lc_move_up">اوپر لے جائیں</string>
+    <string name="livetv_lc_unmute">آواز کھولیں</string>
+    <string name="livetv_lc_mute">آواز بند کریں</string>
+    <string name="livetv_lc_unpin">اسکور اَن پن کریں</string>
+    <string name="livetv_lc_pin">چلانے کے دوران اسکور پن کریں</string>
+    <string name="livetv_lc_preview_channel">چینل کا پیش منظر</string>
+</resources>

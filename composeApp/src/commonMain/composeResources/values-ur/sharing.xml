@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">ویڈیو اور HDR</string>
     <string name="sharing_sec_sources_autoplay">ذرائع، آٹو پلے اور اگلی قسط</string>
     <string name="sharing_sec_subtitle_look">سب ٹائٹل کی شکل</string>
+    <string name="sharing_page_subtitle">پروفائلز، دوسرے آلات سے سنک اور بیک اپ، سب ایک جگہ۔</string>
+    <string name="sharing_section_profiles">پروفائلز</string>
+    <string name="sharing_section_profiles_summary">پروفائل بدلیں اور ان کے درمیان ترتیبات کاپی کریں</string>
+    <string name="sharing_section_sync_summary">TV اور فون پر پلے لسٹس اور ترتیبات ایک جیسی رکھیں</string>
+    <string name="sharing_section_backups">بیک اپس</string>
+    <string name="sharing_section_backups_summary">بیک اپ فائل محفوظ یا بحال کریں</string>
+    <string name="sharing_section_choices">ہر ترتیب کے اختیارات</string>
+    <string name="sharing_section_choices_summary">پروفائلز کون سی ترتیبات شیئر کرتے ہیں اور کون سی سنک ہوتی ہیں</string>
+    <string name="sharing_copy_choose_label">کاپی کرنے کی ترتیبات</string>
+    <string name="live_sync_shortcut_title">سنک اور بیک اپ</string>
+    <string name="live_sync_shortcut_on">سنک آن ہے</string>
+    <string name="live_sync_shortcut_off">سنک بند ہے</string>
+    <string name="live_sync_shortcut_opens">ترتیبات › پروفائلز اور سنک کھولتا ہے</string>
 </resources>

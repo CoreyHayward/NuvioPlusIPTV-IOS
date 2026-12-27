@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">تشغيل التسجيلات المحفوظة</string>
+    <string name="recording_document_playback_title">جارٍ تشغيل تسجيل محفوظ</string>
+    <string name="recording_document_playback_recording">تسجيل</string>
+    <string name="recording_document_playback_stop">إيقاف</string>
+</resources>

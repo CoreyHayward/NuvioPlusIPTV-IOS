@@ -330,22 +330,19 @@ internal actual object RecordingPlatform {
         val context = appContext ?: return
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-            manager.createNotificationChannel(
-                NotificationChannel(CHANNEL_ID, LiveTvRecorder.text("Live TV recordings") { getString(Res.string.livetv_rec_channel_recordings) }, NotificationManager.IMPORTANCE_LOW).apply {
-                    description = LiveTvRecorder.text("Recordings starting, finishing or failing") { getString(Res.string.livetv_rec_channel_recordings_desc) }
-                    setShowBadge(false)
-                }
-            )
-        }
-        if (manager.getNotificationChannel(REMINDER_CHANNEL_ID) == null) {
-            manager.createNotificationChannel(
-                NotificationChannel(REMINDER_CHANNEL_ID, LiveTvRecorder.text("Live TV reminders") { getString(Res.string.livetv_rec_channel_reminders) }, NotificationManager.IMPORTANCE_HIGH).apply {
-                    description = LiveTvRecorder.text("Shows and games you asked to be reminded about, and scores for teams you follow") { getString(Res.string.livetv_rec_channel_reminders_desc) }
-                    setShowBadge(true)
-                }
-            )
-        }
+        // Every time: creating an existing channel updates its name to the current language and nothing the user set.
+        manager.createNotificationChannel(
+            NotificationChannel(CHANNEL_ID, LiveTvRecorder.text("Live TV recordings") { getString(Res.string.livetv_rec_channel_recordings) }, NotificationManager.IMPORTANCE_LOW).apply {
+                description = LiveTvRecorder.text("Recordings starting, finishing or failing") { getString(Res.string.livetv_rec_channel_recordings_desc) }
+                setShowBadge(false)
+            }
+        )
+        manager.createNotificationChannel(
+            NotificationChannel(REMINDER_CHANNEL_ID, LiveTvRecorder.text("Live TV reminders") { getString(Res.string.livetv_rec_channel_reminders) }, NotificationManager.IMPORTANCE_HIGH).apply {
+                description = LiveTvRecorder.text("Shows and games you asked to be reminded about, and scores for teams you follow") { getString(Res.string.livetv_rec_channel_reminders_desc) }
+                setShowBadge(true)
+            }
+        )
     }
 
     private fun notificationId(id: String): Int = 7400 + (id.hashCode() and 0xffff)

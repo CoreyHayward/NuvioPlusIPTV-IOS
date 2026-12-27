@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Преглед на каналите на началния екран с продължително натискане</string>
+    <string name="livetv_lc_preview_home_desc">Задръжте канал, за да го прегледате. Когато е изключено, използвайте „Преглед на канала“ от менюто му.</string>
+    <string name="livetv_lc_preview_muted">Пускай прегледите на началния екран без звук</string>
+    <string name="livetv_lc_preview_muted_desc">Можете да промените звука в прегледа.</string>
+    <string name="livetv_lc_corner_card">Карта на мача в ъгъла</string>
+    <string name="livetv_lc_corner_card_desc">Показвай текущия мач, когато контролите за телевизия на живо са отворени.</string>
+    <string name="livetv_lc_pinned">Закачени резултати</string>
+    <string name="livetv_lc_pinned_desc">Закачете до три мача на живо от страниците им по време на възпроизвеждане.</string>
+    <string name="livetv_lc_preview_stop">Спирай прегледите на началния екран след %1$d мин</string>
+    <string name="livetv_lc_preview_no_timer">Прегледи на началния екран · Без таймер</string>
+    <string name="livetv_lc_shortcuts">Преки пътища за канали</string>
+    <string name="livetv_lc_save">Запазване</string>
+    <string name="livetv_lc_cancel">Отказ</string>
+    <string name="livetv_lc_keep_open">Панелът да остава отворен след превключване</string>
+    <string name="livetv_lc_selected_first">Избраните групи да са първи</string>
+    <string name="livetv_lc_last_first">Отваряй последния пряк път вместо първия</string>
+    <string name="livetv_lc_others">Всички останали групи остават достъпни.</string>
+    <string name="livetv_lc_move_up">Преместване нагоре</string>
+    <string name="livetv_lc_unmute">Включване на звука</string>
+    <string name="livetv_lc_mute">Заглушаване</string>
+    <string name="livetv_lc_unpin">Откачи резултата</string>
+    <string name="livetv_lc_pin">Закачи резултата по време на възпроизвеждане</string>
+    <string name="livetv_lc_preview_channel">Преглед на канала</string>
+</resources>

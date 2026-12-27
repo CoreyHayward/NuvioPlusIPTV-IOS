@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Redarea înregistrărilor salvate</string>
+    <string name="recording_document_playback_title">Se redă o înregistrare salvată</string>
+    <string name="recording_document_playback_recording">Înregistrare</string>
+    <string name="recording_document_playback_stop">Oprește</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Mentett felvételek lejátszása</string>
+    <string name="recording_document_playback_title">Mentett felvétel lejátszása folyamatban</string>
+    <string name="recording_document_playback_recording">Felvétel</string>
+    <string name="recording_document_playback_stop">Leállítás</string>
+</resources>

@@ -51,4 +51,14 @@ class GuideLongShowsTest {
         assertEquals("4:30 – 4:30", span(day - 1))
         assertEquals("Mon 4:30 – Tue 4:30", span(day))
     }
+
+    @Test fun aNarrowBlockGetsAShorterWayToWriteADayLongShowsTimes() {
+        val day = 24L * 60 * 60 * 1000
+        val choices = dayLongTimeChoices(0, day, clock = { "6:00" },
+            day = { if (it == 0L) "Thu 24 Dec" else "Fri 25 Dec" }, weekday = { if (it == 0L) "Thu" else "Fri" })
+        assertEquals(listOf("Thu 24 Dec 6:00 – Fri 25 Dec 6:00", "Thu 6:00 – Fri 6:00", "6:00"), choices)
+        assertEquals(choices[0], longestThatFits(choices) { it.length <= 40 })
+        assertEquals(choices[1], longestThatFits(choices) { it.length <= 25 })
+        assertEquals(choices[2], longestThatFits(choices) { false })
+    }
 }

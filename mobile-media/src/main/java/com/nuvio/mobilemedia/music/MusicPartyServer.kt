@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.content.Context
 import android.os.Build
 import android.os.Handler
@@ -93,7 +94,7 @@ class MusicPartyManagerStore internal constructor(private val library: MusicRunt
             if (ip.isNullOrBlank()) {
                 _state.value = MusicPartyState(
                     running = true,
-                    error = app.getString(R.string.music_no_network)
+                    error = app.inAppLanguage().getString(R.string.music_no_network)
                 )
             } else {
                 val url = "http://$ip:${candidate.listeningPort}/party/$token/"

@@ -160,6 +160,7 @@
 <string name="livetv_rec_problem_no_video">The provider answered but sent no video. If you're watching this channel, your provider may allow only one connection at a time</string>
 <string name="livetv_rec_problem_http">The provider answered HTTP %1$d</string>
 <string name="livetv_rec_problem_provider_disconnected">The provider stream disconnected</string>
+<string name="livetv_rec_problem_no_answer">The channel hasn't answered yet (%1$s)</string>
 <string name="livetv_rec_problem_connection_dropped">The connection dropped (%1$s)</string>
 <string name="livetv_rec_problem_reconnected">; it reconnected where it could</string>
 <string name="livetv_rec_problem_stalker_unrecordable">The Stalker stream could not be recorded. Check the source and VPN settings.</string>

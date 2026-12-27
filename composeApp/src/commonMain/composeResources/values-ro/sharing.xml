@@ -517,4 +517,17 @@
     <string name="sharing_sec_video_hdr">Video și HDR</string>
     <string name="sharing_sec_sources_autoplay">Surse, redare automată și episodul următor</string>
     <string name="sharing_sec_subtitle_look">Aspectul subtitrărilor</string>
+    <string name="sharing_page_subtitle">Profiluri, sincronizare cu celelalte dispozitive și copii de rezervă, într-un singur loc.</string>
+    <string name="sharing_section_profiles">Profiluri</string>
+    <string name="sharing_section_profiles_summary">Schimbați profilul și copiați setările între profiluri</string>
+    <string name="sharing_section_sync_summary">Aceleași liste și setări pe televizoare și telefoane</string>
+    <string name="sharing_section_backups">Copii de rezervă</string>
+    <string name="sharing_section_backups_summary">Salvează sau restaurează un fișier de rezervă</string>
+    <string name="sharing_section_choices">Opțiuni pentru fiecare setare</string>
+    <string name="sharing_section_choices_summary">Ce setări împart profilurile și care se sincronizează</string>
+    <string name="sharing_copy_choose_label">Setări de copiat</string>
+    <string name="live_sync_shortcut_title">Sincronizare și copii de rezervă</string>
+    <string name="live_sync_shortcut_on">Sincronizarea este pornită</string>
+    <string name="live_sync_shortcut_off">Sincronizarea este oprită</string>
+    <string name="live_sync_shortcut_opens">Deschide Setări › Profiluri și sincronizare</string>
 </resources>

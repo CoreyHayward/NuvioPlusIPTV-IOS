@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Воспроизведение сохранённых записей</string>
+    <string name="recording_document_playback_title">Воспроизводится сохранённая запись</string>
+    <string name="recording_document_playback_recording">Запись</string>
+    <string name="recording_document_playback_stop">Стоп</string>
+</resources>

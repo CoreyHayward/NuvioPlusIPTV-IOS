@@ -239,10 +239,10 @@
     <string name="livetv_epg_shift_description">Flytter programlistene til denne guiden tidligere eller senere, for programlister som ikke stemmer med det som spilles</string>
     <string name="livetv_clean_group_names">Rydd også i gruppenavn</string>
     <string name="livetv_clean_vod_group_names">Rydd opp i On Demand-gruppenavn</string>
-    <string name="livetv_clean_vod_group_names_description">Bruk de samme ordene fra Channel Name Cleanup for film- og seriegrupper. Ordene settes i TV-appen og synkroniseres. Gruppene du har gitt nytt navn, beholder navnene sine.</string>
+    <string name="livetv_clean_vod_group_names_description">Bruk de samme ordene fra Opprydding i kanalnavn for film- og seriegrupper. Ordene settes i TV-appen og synkroniseres. Gruppene du har gitt nytt navn, beholder navnene sine.</string>
     <string name="livetv_hide_stray_entries">Skjul løse oppføringer</string>
     <string name="livetv_hide_stray_entries_description">Utelater rare rester noen leverandører legger til i spillelistene sine, som en episode som ligger i sin egen gruppe med bare ett element. Ekte kanaler skjules aldri</string>
-    <string name="livetv_clean_group_names_description">Fjern ordene fra Channel Name Cleanup (satt i TV-appen) fra gruppenavn også, som "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Fjern ordene fra Opprydding i kanalnavn (satt i TV-appen) fra gruppenavn også, som "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">Tidsforskyvning for catch-up og guide settes for hver spilleliste og guide: trykk på en under Spillelister eller Guider for å endre den.</string>
     <string name="livetv_on_demand">On Demand</string>
     <string name="livetv_vod_movies">Filmer</string>

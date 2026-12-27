@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">ভিডিও ও HDR</string>
     <string name="sharing_sec_sources_autoplay">সোর্স, অটোপ্লে ও পরের পর্ব</string>
     <string name="sharing_sec_subtitle_look">সাবটাইটেলের চেহারা</string>
+    <string name="sharing_page_subtitle">প্রোফাইল, অন্য ডিভাইসে সিঙ্ক ও ব্যাকআপ, সব এক জায়গায়।</string>
+    <string name="sharing_section_profiles">প্রোফাইল</string>
+    <string name="sharing_section_profiles_summary">প্রোফাইল বদলান ও এদের মধ্যে সেটিংস কপি করুন</string>
+    <string name="sharing_section_sync_summary">টিভি ও ফোনে প্লেলিস্ট ও সেটিংস একই রাখুন</string>
+    <string name="sharing_section_backups">ব্যাকআপ</string>
+    <string name="sharing_section_backups_summary">ব্যাকআপ ফাইল সেভ বা রিস্টোর করুন</string>
+    <string name="sharing_section_choices">প্রতিটি সেটিংয়ের পছন্দ</string>
+    <string name="sharing_section_choices_summary">প্রোফাইলগুলো কোন সেটিং শেয়ার করে আর কোনগুলো সিঙ্ক হয়</string>
+    <string name="sharing_copy_choose_label">কপি করার সেটিং</string>
+    <string name="live_sync_shortcut_title">সিঙ্ক ও ব্যাকআপ</string>
+    <string name="live_sync_shortcut_on">সিঙ্ক চালু</string>
+    <string name="live_sync_shortcut_off">সিঙ্ক বন্ধ</string>
+    <string name="live_sync_shortcut_opens">সেটিংস › প্রোফাইল ও সিঙ্ক খোলে</string>
 </resources>

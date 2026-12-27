@@ -515,4 +515,17 @@
     <string name="sharing_sec_video_hdr">影片和 HDR</string>
     <string name="sharing_sec_sources_autoplay">來源、自動播放和下一集</string>
     <string name="sharing_sec_subtitle_look">字幕外觀</string>
+    <string name="sharing_page_subtitle">個人檔案、與其他裝置同步和備份，都在同一個地方。</string>
+    <string name="sharing_section_profiles">個人資料</string>
+    <string name="sharing_section_profiles_summary">切換個人檔案並在彼此間複製設定</string>
+    <string name="sharing_section_sync_summary">讓電視和手機上的播放清單與設定保持一致</string>
+    <string name="sharing_section_backups">備份</string>
+    <string name="sharing_section_backups_summary">儲存或還原備份檔案</string>
+    <string name="sharing_section_choices">每項設定的選擇</string>
+    <string name="sharing_section_choices_summary">哪些設定在個人檔案間共用，哪些會同步</string>
+    <string name="sharing_copy_choose_label">要複製的設定</string>
+    <string name="live_sync_shortcut_title">同步和備份</string>
+    <string name="live_sync_shortcut_on">同步已開啟</string>
+    <string name="live_sync_shortcut_off">同步已關閉</string>
+    <string name="live_sync_shortcut_opens">開啟 設定 › 個人資料與同步</string>
 </resources>

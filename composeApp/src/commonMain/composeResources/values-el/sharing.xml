@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">Βίντεο και HDR</string>
     <string name="sharing_sec_sources_autoplay">Πηγές, αυτόματη αναπαραγωγή και επόμενο επεισόδιο</string>
     <string name="sharing_sec_subtitle_look">Εμφάνιση υποτίτλων</string>
+    <string name="sharing_page_subtitle">Προφίλ, συγχρονισμός με άλλες συσκευές και αντίγραφα ασφαλείας, όλα σε ένα μέρος.</string>
+    <string name="sharing_section_profiles">Προφίλ</string>
+    <string name="sharing_section_profiles_summary">Αλλάξτε προφίλ και αντιγράψτε ρυθμίσεις μεταξύ τους</string>
+    <string name="sharing_section_sync_summary">Ίδιες λίστες και ρυθμίσεις σε τηλεοράσεις και τηλέφωνα</string>
+    <string name="sharing_section_backups">Εφεδρικά αντίγραφα</string>
+    <string name="sharing_section_backups_summary">Αποθήκευση ή επαναφορά αρχείου αντιγράφου ασφαλείας</string>
+    <string name="sharing_section_choices">Επιλογές για κάθε ρύθμιση</string>
+    <string name="sharing_section_choices_summary">Ποιες ρυθμίσεις μοιράζονται τα προφίλ και ποιες συγχρονίζονται</string>
+    <string name="sharing_copy_choose_label">Ρυθμίσεις για αντιγραφή</string>
+    <string name="live_sync_shortcut_title">Συγχρονισμός και αντίγραφα ασφαλείας</string>
+    <string name="live_sync_shortcut_on">Ο συγχρονισμός είναι ενεργός</string>
+    <string name="live_sync_shortcut_off">Ο συγχρονισμός είναι ανενεργός</string>
+    <string name="live_sync_shortcut_opens">Ανοίγει Ρυθμίσεις › Προφίλ &amp; Συγχρονισμός</string>
 </resources>

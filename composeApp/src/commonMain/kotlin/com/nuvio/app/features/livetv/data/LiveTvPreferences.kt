@@ -1241,6 +1241,12 @@ internal open class LiveTvPreferencesStore {
     /** A playlist id (they are random UUIDs). */
     private val PLAYLIST_ID = Regex("""[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}""")
 
+    /** Saved choices about groups follow their new ids (see [groupIdMoves]). */
+    fun moveGroupIds(moves: Map<String, List<String>>) {
+        if (moves.isEmpty() || movedGroupEntries(_data.value, moves).isEmpty()) return
+        edit { p -> p.putAll(movedGroupEntries(p, moves)) }
+    }
+
     fun forgetDeletedPlaylists(existingIds: Set<String>): Int {
         var removed = 0
         fun deadOwner(owner: String) = owner.isNotEmpty() && owner !in existingIds && PLAYLIST_ID.matches(owner)

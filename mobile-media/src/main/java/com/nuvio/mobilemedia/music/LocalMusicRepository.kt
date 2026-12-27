@@ -145,7 +145,7 @@ class LocalMusicRepositoryStore internal constructor(private val library: MusicR
                         ?: "Unknown track"
                     val artist = cursor.getString(artistColumn)
                         ?.takeUnless { it.isBlank() || it == "<unknown>" }
-                        ?: "Unknown Artist"
+                        ?: context.getString(com.nuvio.mobilemedia.R.string.touch_music_ui_unknown_artist)
                     val album = cursor.getString(albumColumn)
                         ?.takeUnless { it.isBlank() || it == "<unknown>" }
                     val albumId = cursor.getLong(albumIdColumn)
@@ -261,7 +261,7 @@ class LocalMusicRepositoryStore internal constructor(private val library: MusicR
     private fun songFromFile(context: Context, file: File): Song {
         val uri = Uri.fromFile(file).toString()
         var title = file.nameWithoutExtension
-        var artist = "Unknown Artist"
+        var artist = context.getString(com.nuvio.mobilemedia.R.string.touch_music_ui_unknown_artist)
         var albumName: String? = null
         var durationText: String? = null
         var artwork: String? = null

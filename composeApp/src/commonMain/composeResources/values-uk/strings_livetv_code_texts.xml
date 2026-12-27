@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Перегляд каналів на Головній довгим натисканням</string>
+    <string name="livetv_lc_preview_home_desc">Утримуйте канал, щоб переглянути його. Якщо вимкнено, скористайтеся «Перегляд каналу» в його меню.</string>
+    <string name="livetv_lc_preview_muted">Починати перегляд на Головній без звуку</string>
+    <string name="livetv_lc_preview_muted_desc">Звук можна змінити у вікні перегляду.</string>
+    <string name="livetv_lc_corner_card">Картка матчу в кутку</string>
+    <string name="livetv_lc_corner_card_desc">Показувати поточний матч, коли відкрито керування телебаченням наживо.</string>
+    <string name="livetv_lc_pinned">Закріплені рахунки</string>
+    <string name="livetv_lc_pinned_desc">Закріплюйте до трьох матчів наживо з їхніх сторінок під час відтворення.</string>
+    <string name="livetv_lc_preview_stop">Зупиняти перегляд на Головній через %1$d хв</string>
+    <string name="livetv_lc_preview_no_timer">Перегляд на Головній · Без таймера</string>
+    <string name="livetv_lc_shortcuts">Ярлики каналів</string>
+    <string name="livetv_lc_save">Зберегти</string>
+    <string name="livetv_lc_cancel">Скасувати</string>
+    <string name="livetv_lc_keep_open">Залишати панель відкритою після перемикання</string>
+    <string name="livetv_lc_selected_first">Вибрані групи спочатку</string>
+    <string name="livetv_lc_last_first">Відкривати останній ярлик замість першого</string>
+    <string name="livetv_lc_others">Усі інші групи залишаються доступними.</string>
+    <string name="livetv_lc_move_up">Перемістити вгору</string>
+    <string name="livetv_lc_unmute">Увімкнути звук</string>
+    <string name="livetv_lc_mute">Вимкнути звук</string>
+    <string name="livetv_lc_unpin">Відкріпити рахунок</string>
+    <string name="livetv_lc_pin">Закріпити рахунок під час відтворення</string>
+    <string name="livetv_lc_preview_channel">Перегляд каналу</string>
+</resources>

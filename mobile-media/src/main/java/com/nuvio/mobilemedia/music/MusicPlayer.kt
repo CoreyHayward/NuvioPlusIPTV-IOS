@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.content.Context
 import android.content.Intent
 import android.media.AudioManager
@@ -567,14 +568,14 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             result.fold(
                 onSuccess = { songs ->
                     if (songs.isEmpty()) {
-                        _state.update { it.copy(error = appContext?.getString(R.string.music_player_no_radio) ?: "No radio tracks were found.") }
+                        _state.update { it.copy(error = appContext?.inAppLanguage()?.getString(R.string.music_player_no_radio) ?: "No radio tracks were found.") }
                     } else {
                         playQueue(songs, 0)
                     }
                 },
                 onFailure = { error ->
                     _state.update {
-                        it.copy(error = error.message ?: appContext?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio.")
+                        it.copy(error = error.message ?: appContext?.inAppLanguage()?.getString(R.string.music_player_radio_failed) ?: "Couldn't start the radio.")
                     }
                 }
             )
@@ -773,7 +774,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                         it.copy(
                             isBuffering = false,
                             isPlaying = false,
-                            error = error.message ?: "This track couldn't be played."
+                            error = error.message
+                                ?: appContext?.getString(com.nuvio.mobilemedia.R.string.mcode_this_track_couldn_t_be_played) ?: "This track couldn't be played."
                         )
                     }
                 }
@@ -794,7 +796,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         return when {
             id.startsWith("webdav:") -> "WebDAV"
             id.startsWith("navidrome:") -> "Navidrome"
-            id.startsWith("local:") || song.localUri != null -> "This device"
+            id.startsWith("local:") || song.localUri != null -> appContext?.getString(R.string.touch_live_tv_ui_this_device) ?: "This device"
             MusicAddonRegistry.isAddonTrack(id) -> MusicAddonRegistry.sourceName(id) ?: "Addon"
             else -> "YouTube"
         }
@@ -986,7 +988,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                 it.copy(
                     isPlaying = false,
                     isBuffering = false,
-                    error = appContext?.getString(R.string.music_player_playback_failed, error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName)
+                    error = appContext?.inAppLanguage()?.getString(R.string.music_player_playback_failed, error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName)
                         ?: "Playback failed: ${error.mediaHttpStatus()?.let { "HTTP $it" } ?: error.errorCodeName}"
                 )
             }

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.sports
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -65,6 +66,8 @@ internal actual object SportsLivePlatform {
  * so goal alerts arrive with the app closed. Stopped at full time, or with its Stop button.
  */
 class SportsLiveService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
 
     internal class Content(val title: String, val text: String, val openUrl: String?)
 
@@ -79,14 +82,12 @@ class SportsLiveService : Service() {
         private fun ensureChannel(context: Context) {
             if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
             val manager = context.getSystemService(Context.NOTIFICATION_SERVICE) as? NotificationManager ?: return
-            if (manager.getNotificationChannel(CHANNEL_ID) == null) {
-                manager.createNotificationChannel(
-                    NotificationChannel(CHANNEL_ID, LiveTvRecorder.text("Live scores") { getString(Res.string.livetv_sports_live_scores_channel) }, NotificationManager.IMPORTANCE_LOW).apply {
-                        description = LiveTvRecorder.text("The score while a team you follow is playing") { getString(Res.string.livetv_sports_live_scores_channel_desc) }
-                        setShowBadge(false)
-                    }
-                )
-            }
+            manager.createNotificationChannel(
+                NotificationChannel(CHANNEL_ID, LiveTvRecorder.text("Live scores") { getString(Res.string.livetv_sports_live_scores_channel) }, NotificationManager.IMPORTANCE_LOW).apply {
+                    description = LiveTvRecorder.text("The score while a team you follow is playing") { getString(Res.string.livetv_sports_live_scores_channel_desc) }
+                    setShowBadge(false)
+                }
+            )
         }
 
         internal fun build(context: Context): Notification {

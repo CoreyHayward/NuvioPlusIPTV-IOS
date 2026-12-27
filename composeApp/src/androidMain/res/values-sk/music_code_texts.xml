@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">Odosielať do Navidrome práve hranú skladbu a prehratia</string>
+    <string name="music_code_star">Pridať hviezdičku</string>
+    <string name="music_code_unstar">Odobrať hviezdičku</string>
+    <string name="music_code_server_playlists">Playlisty zo servera</string>
+    <string name="music_code_more_albums">Ďalšie albumy</string>
+</resources>

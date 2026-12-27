@@ -239,10 +239,10 @@
     <string name="livetv_epg_shift_description">இயங்குவதுடன் பொருந்தாத பட்டியல்களுக்காக, இந்த வழிகாட்டியின் பட்டியல்களை முன்னதாகவோ பின்னதாகவோ நகர்த்தும்</string>
     <string name="livetv_clean_group_names">குழுப் பெயர்களையும் சுத்தம் செய்யவும்</string>
     <string name="livetv_clean_vod_group_names">ஆன் டிமாண்ட் குழுப் பெயர்களைச் சுத்தம் செய்யவும்</string>
-    <string name="livetv_clean_vod_group_names_description">திரைப்பட மற்றும் தொடர் குழுக்களுக்கும் அதே Channel Name Cleanup சொற்களைப் பயன்படுத்தவும். சொற்கள் TV செயலியில் அமைக்கப்பட்டு ஒத்திசைக்கப்படும். நீங்கள் மறுபெயரிட்ட குழுக்கள் தங்கள் பெயர்களைத் தக்கவைக்கும்.</string>
+    <string name="livetv_clean_vod_group_names_description">திரைப்பட மற்றும் தொடர் குழுக்களுக்கும் அதே சேனல் பெயர் சுத்தம் சொற்களைப் பயன்படுத்தவும். சொற்கள் TV செயலியில் அமைக்கப்பட்டு ஒத்திசைக்கப்படும். நீங்கள் மறுபெயரிட்ட குழுக்கள் தங்கள் பெயர்களைத் தக்கவைக்கும்.</string>
     <string name="livetv_hide_stray_entries">தனித்த உள்ளீடுகளை மறைக்கவும்</string>
     <string name="livetv_hide_stray_entries_description">சில வழங்குநர்கள் தங்கள் பிளேலிஸ்ட்களில் சேர்க்கும் விசித்திரமான மீதிகளை விட்டுவிடும், எடுத்துக்காட்டாகத் தனது சொந்த ஒற்றை உருப்படி குழுவில் இருக்கும் ஒரு நிகழ்ச்சி அத்தியாயம். உண்மையான சேனல்கள் ஒருபோதும் மறைக்கப்படாது</string>
-    <string name="livetv_clean_group_names_description">Channel Name Cleanup சொற்களை (TV செயலியில் அமைக்கப்பட்டவை) குழுப் பெயர்களிலிருந்தும் நீக்கவும், எடுத்துக்காட்டாக "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">சேனல் பெயர் சுத்தம் சொற்களை (TV செயலியில் அமைக்கப்பட்டவை) குழுப் பெயர்களிலிருந்தும் நீக்கவும், எடுத்துக்காட்டாக "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">கேட்ச்-அப் மற்றும் வழிகாட்டி நேர மாற்றங்கள் ஒவ்வொரு பிளேலிஸ்டுக்கும் வழிகாட்டிக்கும் அமைக்கப்படும்: மாற்ற, பிளேலிஸ்ட்கள் அல்லது வழிகாட்டிகளின் கீழ் உள்ள ஒன்றைத் தட்டவும்.</string>
     <string name="livetv_on_demand">ஆன் டிமாண்ட்</string>
     <string name="livetv_vod_movies">திரைப்படங்கள்</string>

@@ -8,6 +8,8 @@
 
 package com.nuvio.app.features.livetv.ui.sports
 
+import nuvio.composeapp.generated.resources.livetv_lc_unpin
+import nuvio.composeapp.generated.resources.Res
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.*
@@ -35,7 +37,8 @@ internal fun PlaybackScores() {
     Column(Modifier.safeDrawingPadding().padding(12.dp), verticalArrangement = Arrangement.spacedBy(4.dp)) {
         for (id in visible) {
             val game = games.firstOrNull { it.id == id && it.state == GameState.LIVE } ?: continue
-            ScoreBadge(game, false, Modifier.clickable(onClickLabel = "Unpin score") {
+            val unpinLabel = org.jetbrains.compose.resources.stringResource(nuvio.composeapp.generated.resources.Res.string.livetv_lc_unpin)
+            ScoreBadge(game, false, Modifier.clickable(onClickLabel = unpinLabel) {
                 SportsLive.toggleScore(profile, id)
             })
         }

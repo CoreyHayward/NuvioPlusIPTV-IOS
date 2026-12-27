@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">محفوظ ریکارڈنگز کا پلے بیک</string>
+    <string name="recording_document_playback_title">محفوظ ریکارڈنگ چل رہی ہے</string>
+    <string name="recording_document_playback_recording">ریکارڈنگ</string>
+    <string name="recording_document_playback_stop">روکیں</string>
+</resources>

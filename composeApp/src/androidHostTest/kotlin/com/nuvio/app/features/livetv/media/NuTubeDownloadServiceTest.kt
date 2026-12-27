@@ -86,4 +86,32 @@ class NuTubeDownloadServiceTest {
         shadowOf(Looper.getMainLooper()).idle()
         assertSame(retry, NuTubeDownloads.status.value)
     }
+
+    @Test fun videosSavedByAnyProfileShowInEveryProfile() {
+        val old = java.io.File(app.noBackupFilesDir, "nutube/2").apply { mkdirs() }
+        java.io.File(old, "${clip.id}.mp4").writeBytes(byteArrayOf(4, 5))
+
+        assertEquals(listOf(clip.id), NuTubeDownloads.saved(app, 1).map { it.clip.id })
+        assertFalse(old.exists())
+        assertTrue(NuTubeDownloads.remove(app, 1, clip.id))
+        assertTrue(NuTubeDownloads.saved(app, 2).isEmpty())
+    }
+
+    @Test fun eachProfileKeepsItsOwnPlaceInASharedVideo() {
+        val old = java.io.File(app.noBackupFilesDir, "nutube/2").apply { mkdirs() }
+        java.io.File(old, "${clip.id}.mp4").writeBytes(byteArrayOf(4, 5))
+        java.io.File(old, "${clip.id}.position").writeText("9000")
+
+        assertEquals(9_000L, NuTubeDownloads.position(app, 2, clip.id))
+        assertEquals(0L, NuTubeDownloads.position(app, 1, clip.id))
+        NuTubeDownloads.notePosition(app, 1, clip.id, 20_000L, 100_000L, false)
+        assertEquals(20_000L, NuTubeDownloads.position(app, 1, clip.id))
+        assertEquals(9_000L, NuTubeDownloads.position(app, 2, clip.id))
+
+        NuTubeDownloads.forget(app, 2)
+        assertEquals(0L, NuTubeDownloads.position(app, 2, clip.id))
+        assertEquals(20_000L, NuTubeDownloads.position(app, 1, clip.id))
+        assertTrue(NuTubeDownloads.remove(app, 2, clip.id))
+        assertEquals(0L, NuTubeDownloads.position(app, 1, clip.id))
+    }
 }

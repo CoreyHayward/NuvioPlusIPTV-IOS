@@ -66,4 +66,5 @@
         <item quantity="two">העברת %1$d קבצים שהורדו</item>
         <item quantity="other">העברת %1$d קבצים שהורדו</item>
     </plurals>
+    <string name="music_dl_folder_music_short">מוזיקה › Nuvio + IPTV</string>
 </resources>

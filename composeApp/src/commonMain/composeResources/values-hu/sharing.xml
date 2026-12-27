@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">Videó és HDR</string>
     <string name="sharing_sec_sources_autoplay">Források, automatikus lejátszás és következő rész</string>
     <string name="sharing_sec_subtitle_look">Feliratok megjelenése</string>
+    <string name="sharing_page_subtitle">Profilok, szinkronizálás a többi eszközzel és biztonsági mentések egy helyen.</string>
+    <string name="sharing_section_profiles">Profilok</string>
+    <string name="sharing_section_profiles_summary">Válthat profilt és másolhat beállításokat közöttük</string>
+    <string name="sharing_section_sync_summary">Azonos lejátszási listák és beállítások a tévéken és telefonokon</string>
+    <string name="sharing_section_backups">Biztonsági mentések</string>
+    <string name="sharing_section_backups_summary">Biztonsági mentés fájl mentése vagy visszaállítása</string>
+    <string name="sharing_section_choices">Választás minden beállításhoz</string>
+    <string name="sharing_section_choices_summary">Mely beállításokon osztoznak a profilok, és melyek szinkronizálódnak</string>
+    <string name="sharing_copy_choose_label">Másolandó beállítások</string>
+    <string name="live_sync_shortcut_title">Szinkronizálás és biztonsági mentések</string>
+    <string name="live_sync_shortcut_on">A szinkronizálás be van kapcsolva</string>
+    <string name="live_sync_shortcut_off">A szinkronizálás ki van kapcsolva</string>
+    <string name="live_sync_shortcut_opens">Megnyitja: Beállítások › Profilok és szinkronizálás</string>
 </resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Phát bản ghi đã lưu</string>
+    <string name="recording_document_playback_title">Đang phát một bản ghi đã lưu</string>
+    <string name="recording_document_playback_recording">Đang ghi hình</string>
+    <string name="recording_document_playback_stop">Dừng</string>
+</resources>

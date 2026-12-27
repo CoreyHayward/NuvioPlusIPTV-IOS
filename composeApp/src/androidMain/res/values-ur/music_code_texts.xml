@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">چلتا گانا اور سننے کا ریکارڈ Navidrome کو بھیجیں</string>
+    <string name="music_code_star">ستارہ لگائیں</string>
+    <string name="music_code_unstar">ستارہ ہٹائیں</string>
+    <string name="music_code_server_playlists">سرور کی پلے لسٹس</string>
+    <string name="music_code_more_albums">مزید البمز</string>
+</resources>

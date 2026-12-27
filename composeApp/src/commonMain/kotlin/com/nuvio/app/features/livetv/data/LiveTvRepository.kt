@@ -1513,6 +1513,8 @@ internal object LiveTvRepository {
         // (it was already taken out of the guide, and this would have put it back).
         val stillOn = prefs.currentPlaylists().filter { it.liveEnabled }.mapTo(HashSet()) { it.id }
         val kept = if (out.all { it.sourceId in stillOn }) out else out.filter { it.sourceId in stillOn }
+        // Before the list shows: a lock or a hidden group mustn't be missing for a moment.
+        prefs.moveGroupIds(groupIdMoves(oldBySource.values.flatten(), kept, multi))
         _channels.value = kept
         saveChannelsIfChanged(segments, kept)
         if (read < playlists.size) REPORT.add("Channel list: read $read playlist(s), kept ${playlists.size - read} unchanged")
@@ -1800,10 +1802,41 @@ internal object LiveTvRepository {
             return@withContext
         }
         // Listings go to a scratch store on the device as they're read, not into memory.
-        val stage = EpgStore.openStage()
+        val stage = CheckedStage()
         try {
+            stage.open()
             matchAndStore(settings, targets, all, stage)
+        } catch (e: GuideStageFailed) {
+            guideNotStored(e)
         } finally { stage.close() }
+    }
+
+    private class GuideStageFailed(cause: Exception) : RuntimeException(cause.message, cause)
+
+    /**
+     * The scratch store, remembering that it failed (storage full, most likely). The guide reader
+     * takes anything thrown while it reads for a broken file and carries on, so it's asked for.
+     */
+    private class CheckedStage : GuideStage {
+        private var stage: GuideStage? = null
+        private var failure: GuideStageFailed? = null
+
+        private fun <T> checked(block: () -> T): T = try { block() } catch (e: Exception) {
+            if (e is kotlinx.coroutines.CancellationException) throw e
+            throw GuideStageFailed(e).also { failure = it }
+        }
+
+        fun open() = checked { stage = EpgStore.openStage() }
+        fun throwIfFailed() { failure?.let { throw it } }
+        override fun add(guide: Int, channel: String, programs: List<EpgProgram>) = checked { stage!!.add(guide, channel, programs) }
+        override fun read(guide: Int, channel: String): List<EpgProgram> = checked { stage!!.read(guide, channel) }
+        override fun close() { runCatching { stage?.close() } }
+    }
+
+    private suspend fun guideNotStored(e: Throwable) {
+        REPORT.add("Guide couldn't be stored (${e.message?.take(120) ?: e::class.simpleName}): the stored guide stays as it was until the next update")
+        // Storage full: say so (a failure always gets its own message), and keep the guide from before.
+        if (isStorageFull(e)) guideStoreError = getString(Res.string.livetv_repository_guide_update_storage_full)
     }
 
     /** What's known about one guide channel's listings without reading them back. */
@@ -1816,7 +1849,7 @@ internal object LiveTvRepository {
     }
 
     private suspend fun matchAndStore(
-        settings: LiveTvSettings, targets: List<EpgTarget>, all: List<LiveChannel>, stage: GuideStage,
+        settings: LiveTvSettings, targets: List<EpgTarget>, all: List<LiveChannel>, stage: CheckedStage,
     ) {
         val t0 = LiveTvClock.nowMs()
         // The same guide files that were just kept back (see "kept the stored guide" below):
@@ -2014,8 +2047,10 @@ internal object LiveTvRepository {
                 }
             }.onFailure { e ->
                 if (e is kotlinx.coroutines.CancellationException) throw e
+                stage.throwIfFailed()
                 REPORT.add("Guide \"${target.name}\" couldn't be read (${e.message?.take(140) ?: e::class.simpleName}); ${LiveTvFiles.size(LiveTvDirs.EPG, file) / 1024} KB")
             }.getOrNull() ?: continue
+            stage.throwIfFailed()
             // A guide file broken part-way (cut off, bad characters) is still used for what it has,
             // but not when the listings stored from it before reach further ahead: a short broken
             // copy then replaced a good one, leaving channels with empty guides for days.
@@ -2168,9 +2203,7 @@ internal object LiveTvRepository {
             }
         }.onFailure {
             if (it is kotlinx.coroutines.CancellationException) throw it
-            REPORT.add("Guide couldn't be stored (${it.message?.take(120) ?: it::class.simpleName}): the stored guide stays as it was until the next update")
-            // Storage full: say so (a failure always gets its own message), and keep the guide from before.
-            if (isStorageFull(it)) guideStoreError = getString(Res.string.livetv_repository_guide_update_storage_full)
+            guideNotStored(it)
         }
         if (carried > 0 && storedGuide.isSuccess) REPORT.add("Guide: kept $carried shows from before that the new guide no longer lists (within Past Shows Kept)")
         _autoMatches.value = auto

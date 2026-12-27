@@ -239,10 +239,10 @@
     <string name="livetv_epg_shift_description">Move as listas de programação deste guia para mais cedo ou mais tarde, para listas fora de sincronia com o que está sendo exibido</string>
     <string name="livetv_clean_group_names">Também limpar nomes de grupos</string>
     <string name="livetv_clean_vod_group_names">Limpar nomes de grupos do A pedido</string>
-    <string name="livetv_clean_vod_group_names_description">Use as mesmas palavras de Channel Name Cleanup para grupos de filmes e séries. As palavras são definidas no app de TV e sincronizadas. Seus grupos renomeados mantêm os nomes.</string>
+    <string name="livetv_clean_vod_group_names_description">Use as mesmas palavras de Limpeza dos nomes dos canais para grupos de filmes e séries. As palavras são definidas no app de TV e sincronizadas. Seus grupos renomeados mantêm os nomes.</string>
     <string name="livetv_hide_stray_entries">Ocultar entradas avulsas</string>
     <string name="livetv_hide_stray_entries_description">Deixa de fora sobras estranhas que alguns fornecedores adicionam às playlists, como um episódio de programa sozinho em seu próprio grupo de um item. Canais reais nunca são ocultados</string>
-    <string name="livetv_clean_group_names_description">Remova as palavras de Channel Name Cleanup (definidas no app de TV) também dos nomes de grupos, como "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Remova as palavras de Limpeza dos nomes dos canais (definidas no app de TV) também dos nomes de grupos, como "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">Os ajustes de horário de catch-up e guia são definidos para cada playlist e guia: toque em um em Playlists ou Guias para alterá-lo.</string>
     <string name="livetv_on_demand">A pedido</string>
     <string name="livetv_vod_movies">Filmes</string>

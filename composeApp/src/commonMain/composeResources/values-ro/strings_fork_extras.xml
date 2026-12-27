@@ -241,10 +241,10 @@
     <string name="livetv_epg_shift_description">Mută programele acestui ghid mai devreme sau mai târziu, pentru programe nealiniate cu ce se redă</string>
     <string name="livetv_clean_group_names">Curăță și numele grupurilor</string>
     <string name="livetv_clean_vod_group_names">Curăță numele grupurilor La cerere</string>
-    <string name="livetv_clean_vod_group_names_description">Folosiți aceleași cuvinte Channel Name Cleanup pentru grupurile de filme și seriale. Cuvintele sunt setate în aplicația TV și sincronizate. Grupurile redenumite își păstrează numele.</string>
+    <string name="livetv_clean_vod_group_names_description">Folosiți aceleași cuvinte Curățarea numelor canalelor pentru grupurile de filme și seriale. Cuvintele sunt setate în aplicația TV și sincronizate. Grupurile redenumite își păstrează numele.</string>
     <string name="livetv_hide_stray_entries">Ascunde intrările răzlețe</string>
     <string name="livetv_hide_stray_entries_description">Omite resturile ciudate pe care unii furnizori le adaugă în playlisturi, precum un episod de emisiune aflat în propriul grup cu un singur element. Canalele reale nu sunt niciodată ascunse</string>
-    <string name="livetv_clean_group_names_description">Elimină cuvintele Channel Name Cleanup (setate în aplicația TV) și din numele grupurilor, precum „| NL | Sports”</string>
+    <string name="livetv_clean_group_names_description">Elimină cuvintele Curățarea numelor canalelor (setate în aplicația TV) și din numele grupurilor, precum „| NL | Sports”</string>
     <string name="livetv_time_shifts_note">Decalajele de timp pentru reluare și ghid sunt setate pentru fiecare playlist și ghid: atingeți unul sub Playlisturi sau Ghiduri pentru a-l schimba.</string>
     <string name="livetv_on_demand">La cerere</string>
     <string name="livetv_vod_movies">Filme</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_split">Delt</string>
+    <string name="livetv_sports_design_gradient">Gradient</string>
+    <string name="livetv_sports_design_ghost">Gjennomsiktig</string>
+    <string name="livetv_sports_design_studio">Studio</string>
+</resources>

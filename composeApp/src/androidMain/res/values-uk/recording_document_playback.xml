@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Відтворення збережених записів</string>
+    <string name="recording_document_playback_title">Відтворюється збережений запис</string>
+    <string name="recording_document_playback_recording">Запис</string>
+    <string name="recording_document_playback_stop">Стоп</string>
+</resources>

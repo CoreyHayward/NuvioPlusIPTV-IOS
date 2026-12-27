@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">תצוגה מקדימה של ערוצי מסך הבית בלחיצה ארוכה</string>
+    <string name="livetv_lc_preview_home_desc">לחצו לחיצה ארוכה על ערוץ לתצוגה מקדימה. כשהאפשרות כבויה, השתמשו ב"תצוגה מקדימה של הערוץ" בתפריט שלו.</string>
+    <string name="livetv_lc_preview_muted">התחלת התצוגות המקדימות במסך הבית ללא קול</string>
+    <string name="livetv_lc_preview_muted_desc">אפשר לשנות את הקול בתצוגה המקדימה.</string>
+    <string name="livetv_lc_corner_card">כרטיס משחק בפינה</string>
+    <string name="livetv_lc_corner_card_desc">הצגת המשחק הנוכחי כשפקדי הטלוויזיה בשידור חי פתוחים.</string>
+    <string name="livetv_lc_pinned">תוצאות מוצמדות</string>
+    <string name="livetv_lc_pinned_desc">הצמידו עד שלושה משחקים חיים מדפי המשחקים שלהם בזמן ההפעלה.</string>
+    <string name="livetv_lc_preview_stop">עצירת התצוגות המקדימות במסך הבית אחרי %1$d דק׳</string>
+    <string name="livetv_lc_preview_no_timer">תצוגות מקדימות במסך הבית · ללא טיימר</string>
+    <string name="livetv_lc_shortcuts">קיצורי דרך לערוצים</string>
+    <string name="livetv_lc_save">שמירה</string>
+    <string name="livetv_lc_cancel">ביטול</string>
+    <string name="livetv_lc_keep_open">השארת הלוח פתוח אחרי החלפת ערוץ</string>
+    <string name="livetv_lc_selected_first">הצגת הקבוצות שנבחרו תחילה</string>
+    <string name="livetv_lc_last_first">פתיחת קיצור הדרך האחרון במקום הראשון</string>
+    <string name="livetv_lc_others">כל שאר הקבוצות נשארות זמינות.</string>
+    <string name="livetv_lc_move_up">הזזה למעלה</string>
+    <string name="livetv_lc_unmute">ביטול השתקה</string>
+    <string name="livetv_lc_mute">השתקה</string>
+    <string name="livetv_lc_unpin">ביטול הצמדת התוצאה</string>
+    <string name="livetv_lc_pin">הצמדת התוצאה בזמן ההפעלה</string>
+    <string name="livetv_lc_preview_channel">תצוגה מקדימה של הערוץ</string>
+</resources>

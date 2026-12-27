@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Riproduzione registrazioni salvate</string>
+    <string name="recording_document_playback_title">Riproduzione di una registrazione salvata</string>
+    <string name="recording_document_playback_recording">Registrazione</string>
+    <string name="recording_document_playback_stop">Interrompi</string>
+</resources>

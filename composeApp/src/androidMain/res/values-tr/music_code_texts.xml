@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">Çalan parçayı ve dinlemeleri Navidrome’a gönder</string>
+    <string name="music_code_star">Yıldızla</string>
+    <string name="music_code_unstar">Yıldızı kaldır</string>
+    <string name="music_code_server_playlists">Sunucu çalma listeleri</string>
+    <string name="music_code_more_albums">Daha fazla albüm</string>
+</resources>
