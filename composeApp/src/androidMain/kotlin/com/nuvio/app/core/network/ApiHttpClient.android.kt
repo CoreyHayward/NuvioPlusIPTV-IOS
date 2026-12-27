@@ -19,5 +19,7 @@ internal actual fun createApiHttpClient(): HttpClient = HttpClient(OkHttp) {
             retryOnConnectionFailure(false)
         }
         addInterceptor(NetworkErrorInterceptor())
+        // Live TV fork: public information goes around a Full app VPN that cannot load it.
+        addInterceptor(com.nuvio.app.features.livetv.sports.AroundVpn.interceptor(com.nuvio.app.features.livetv.sports.AroundVpn.SHARED_API + com.nuvio.app.features.livetv.sports.AroundVpn.ratingsHosts(), followRedirects = false))
     }
 }

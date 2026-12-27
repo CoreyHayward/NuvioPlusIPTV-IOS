@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="iptv_vpn_around">VPN سے باہر ایپ کی معلومات</string>
+    <string name="iptv_vpn_around_fails">ناکامی پر</string>
+    <string name="iptv_vpn_around_off">بند</string>
+    <string name="iptv_vpn_around_detail">پوری ایپ موڈ میں، اگر اسکور، شیڈول، تصاویر، ریٹنگز یا ٹریلر VPN کے ذریعے لوڈ نہ ہوں تو وہ آپ کے عام کنکشن سے لوڈ ہوتے ہیں۔ تب ان سائٹس کو آپ کے گھر کا پتہ اور تلاش کی جانے والی چیز نظر آتی ہے۔ چینلز، فلمیں، پلے لسٹس، گائیڈز اور ایڈ آنز VPN کے اندر رہتے ہیں۔</string>
+</resources>

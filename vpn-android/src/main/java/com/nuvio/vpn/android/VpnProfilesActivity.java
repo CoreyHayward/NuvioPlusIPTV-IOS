@@ -230,6 +230,15 @@ public final class VpnProfilesActivity extends Activity {
         });
         actions.add(allowLan);
         scopeCard.addView(allowLan);
+        ui.divider(scopeCard);
+        Button around = ui.action(aroundTitle(), getString(R.string.iptv_vpn_around_detail));
+        around.setOnClickListener(view -> {
+            if (busy) return;
+            AroundVpnSetting.setWhenItFails(!AroundVpnSetting.whenItFails());
+            ui.decorate(around, aroundTitle(), getString(R.string.iptv_vpn_around_detail));
+        });
+        actions.add(around);
+        scopeCard.addView(around);
         content.addView(scopeCard);
         ui.section(content, R.string.vpn_import_title);
         LinearLayout imports = ui.card();
@@ -554,6 +563,11 @@ public final class VpnProfilesActivity extends Activity {
             dialog.getButton(AlertDialog.BUTTON_POSITIVE).setTextColor(appearance.color(9));
         });
         dialog.show();
+    }
+
+    private String aroundTitle() {
+        return getString(R.string.iptv_vpn_around) + ": " + getString(AroundVpnSetting.whenItFails()
+                ? R.string.iptv_vpn_around_fails : R.string.iptv_vpn_around_off);
     }
 
     private Button button(int label, Runnable action) { return button(label, 0, action); }

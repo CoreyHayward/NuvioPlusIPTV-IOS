@@ -3,6 +3,7 @@ package com.nuvio.app.features.trailer
 import android.net.Uri
 import com.nuvio.app.core.network.IPv4FirstDns
 import com.nuvio.vpn.android.VpnHttpClient
+import kotlin.coroutines.coroutineContext
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -41,6 +42,8 @@ internal object TrailerExtractionPlatform {
         .followSslRedirects(true)
         .build()
 
+    suspend fun <T : Any> lookUpTrailer(lookup: suspend () -> T?): T? = TrailerVpnFallback.lookUp(lookup)
+
     suspend fun performRequest(
         url: String,
         method: String,
@@ -60,7 +63,8 @@ internal object TrailerExtractionPlatform {
         }
 
         // Looked up the way it is played: YouTube's video links only work from the address that asked.
-        VpnHttpClient.wrap(httpClient).routedClient().newBuilder()
+        val attempt = coroutineContext[TrailerVpnFallback.Lookup]
+        TrailerVpnFallback.client(attempt, httpClient) { VpnHttpClient.wrap(httpClient).routedClient() }.newBuilder()
             .connectTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
             .readTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
             .writeTimeout(timeoutMillis, TimeUnit.MILLISECONDS)
@@ -108,15 +112,17 @@ internal object TrailerExtractionPlatform {
     }
 
     private suspend fun resolveReachableUrlOrNull(url: String): String? {
+        // Read here: the probes below run in a scope of their own.
+        val attempt = coroutineContext[TrailerVpnFallback.Lookup]
         if (!url.contains("googlevideo.com")) return url
         val uri = Uri.parse(url)
         val mnParam = uri.getQueryParameter("mn") ?: return url
         val servers = mnParam.split(',').map { it.trim() }.filter { it.isNotBlank() }
         if (servers.size < 2) {
-            return if (isUrlReachable(url)) url else null
+            return if (isUrlReachable(url, attempt)) url else null
         }
 
-        val host = uri.host ?: return if (isUrlReachable(url)) url else null
+        val host = uri.host ?: return if (isUrlReachable(url, attempt)) url else null
         val candidates = mutableListOf(url)
         servers.forEachIndexed { index, server ->
             val altHost = host
@@ -128,14 +134,14 @@ internal object TrailerExtractionPlatform {
         }
 
         if (candidates.size == 1) {
-            return if (isUrlReachable(candidates[0])) candidates[0] else null
+            return if (isUrlReachable(candidates[0], attempt)) candidates[0] else null
         }
 
         val result = CompletableDeferred<String>()
         val probeScope = CoroutineScope(Dispatchers.IO)
         candidates.forEach { candidate ->
             probeScope.launch {
-                if (isUrlReachable(candidate)) {
+                if (isUrlReachable(candidate, attempt)) {
                     result.complete(candidate)
                 }
             }
@@ -148,7 +154,7 @@ internal object TrailerExtractionPlatform {
         }
     }
 
-    private fun isUrlReachable(url: String): Boolean {
+    private fun isUrlReachable(url: String, attempt: TrailerVpnFallback.Lookup?): Boolean {
         return runCatching {
             val request = Request.Builder()
                 .url(url)
@@ -157,7 +163,12 @@ internal object TrailerExtractionPlatform {
                 .headers(buildHeaders(defaultHeaders))
                 .build()
 
-            VpnHttpClient.wrap(probeClient).newCall(request).execute().use { response ->
+            val call = if (attempt?.outside == true) {
+                TrailerVpnFallback.client(attempt, probeClient) { probeClient }.newCall(request)
+            } else {
+                VpnHttpClient.wrap(probeClient).newCall(request)
+            }
+            call.execute().use { response ->
                 response.code in 200..299
             }
         }.getOrDefault(false)

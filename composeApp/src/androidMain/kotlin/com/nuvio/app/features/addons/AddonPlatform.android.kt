@@ -131,6 +131,8 @@ private fun buildAddonHttpClient(cache: Cache? = null): OkHttpClient =
         }
         .addInterceptor(NetworkErrorInterceptor())
         .addInterceptor(SentryNetworkBreadcrumbInterceptor())
+        // Live TV fork: TMDB goes around a Full app VPN that cannot load it.
+        .addInterceptor(com.nuvio.app.features.livetv.sports.AroundVpn.interceptor(com.nuvio.app.features.livetv.sports.AroundVpn.SHARED_ADDONS + com.nuvio.app.features.livetv.sports.AroundVpn.ratingsHosts()))
         // Direct, as before, but not past the Full app VPN's startup gate.
         .proxySelector(com.nuvio.vpn.android.VpnStartupGate.withoutDeviceProxy())
         .apply {
