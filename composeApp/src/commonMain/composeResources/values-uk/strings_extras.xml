@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Дивлюся</string>
     <string name="extras_sports_alerts">Нагадування</string>
     <string name="choice_whole_page">Уся сторінка діє для</string>
+    <string name="extras_group_order">Порядок груп</string>
+    <string name="extras_group_order_desc">Як сортується список груп. Ваш порядок відповідає «Змінити порядок груп»; те, що ви не переміщували, лишається в порядку плейлиста.</string>
+    <string name="extras_order_playlist">Порядок плейлиста</string>
+    <string name="extras_order_name">Назва (A–Z)</string>
+    <string name="extras_order_yours">Ваш порядок</string>
+    <string name="extras_order_number">Номер каналу</string>
+    <string name="extras_channel_order">Порядок каналів</string>
+    <string name="extras_channel_order_desc">Як сортуються канали в кожній групі, зокрема в обраному. Лише порядок плейлиста зберігає ваш власний порядок (переставлені канали, обране й ваші групи).</string>
+    <string name="extras_number_channels">Нумерувати канали 1, 2, 3… у кожній групі</string>
+    <string name="extras_number_channels_desc">Замінює номери плейлиста місцем каналу в групі: 20 обраних стають 1–20</string>
+    <string name="extras_by_playlist">Групувати за плейлистом</string>
+    <string name="extras_show_favorites">Показувати обране</string>
+    <string name="extras_show_favorites_desc">Група каналів, позначених як обрані</string>
+    <string name="extras_show_recent">Показувати нещодавно переглянуті</string>
+    <string name="extras_show_recent_desc">Група каналів, які ви дивилися останніми</string>
+    <string name="extras_show_posters">Показувати постери</string>
+    <string name="extras_other_settings">Інші налаштування</string>
+    <string name="extras_by_playlist_desc">Тримає групи кожного плейлиста разом, коли групи відсортовано за назвою.</string>
 </resources>

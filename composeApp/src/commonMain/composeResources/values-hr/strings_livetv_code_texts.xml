@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Pregled kanala na Početnoj dugim pritiskom</string>
     <string name="livetv_lc_preview_home_desc">Zadržite kanal za pregled. Kad je isključeno, upotrijebite „Pregled kanala“ u njegovu izborniku.</string>
-    <string name="livetv_lc_preview_muted">Pokreći preglede na Početnoj bez zvuka</string>
+    <string name="livetv_lc_preview_muted">Utišaj pregled na početnoj</string>
     <string name="livetv_lc_preview_muted_desc">Zvuk možete promijeniti u pregledu.</string>
     <string name="livetv_lc_corner_card">Kartica utakmice u kutu</string>
     <string name="livetv_lc_corner_card_desc">Prikaži trenutačnu utakmicu kad su otvorene kontrole TV-a uživo.</string>
-    <string name="livetv_lc_pinned">Pričvršćeni bodovi</string>
+    <string name="livetv_lc_pinned">Prikvačene tablice rezultata</string>
     <string name="livetv_lc_pinned_desc">Tijekom reprodukcije prikvačite do tri utakmice uživo s njihovih stranica.</string>
     <string name="livetv_lc_preview_stop">Zaustavi preglede na Početnoj nakon %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Pregledi na Početnoj · Bez mjerača</string>

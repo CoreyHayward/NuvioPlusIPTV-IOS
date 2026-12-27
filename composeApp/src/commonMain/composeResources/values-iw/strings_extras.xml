@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">בצפייה</string>
     <string name="extras_sports_alerts">תזכורות</string>
     <string name="choice_whole_page">כל הדף חל על</string>
+    <string name="extras_group_order">סדר הקבוצות</string>
+    <string name="extras_group_order_desc">איך רשימת הקבוצות ממוינת. הסדר שלך עוקב אחרי סידור הקבוצות מחדש; מה שלא הזזת נשאר בסדר רשימת ההשמעה.</string>
+    <string name="extras_order_playlist">סדר רשימת ההשמעה</string>
+    <string name="extras_order_name">שם (A–Z)</string>
+    <string name="extras_order_yours">הסדר שלך</string>
+    <string name="extras_order_number">מספר ערוץ</string>
+    <string name="extras_channel_order">סדר הערוצים</string>
+    <string name="extras_channel_order_desc">איך הערוצים ממוינים בכל קבוצה, כולל מועדפים. רק סדר רשימת ההשמעה שומר על הסדר שלך (סידור ערוצים מחדש, מועדפים והקבוצות שלך).</string>
+    <string name="extras_number_channels">מספור ערוצים 1, 2, 3… בכל קבוצה</string>
+    <string name="extras_number_channels_desc">מחליף את המספרים של רשימת ההשמעה במקום של כל ערוץ בקבוצה: 20 מועדפים הופכים ל-1 עד 20</string>
+    <string name="extras_by_playlist">קיבוץ לפי רשימת השמעה</string>
+    <string name="extras_show_favorites">הצגת מועדפים</string>
+    <string name="extras_show_favorites_desc">קבוצת הערוצים שסימנת כמועדפים</string>
+    <string name="extras_show_recent">הצגת נצפו לאחרונה</string>
+    <string name="extras_show_recent_desc">קבוצת הערוצים שצפית בהם לאחרונה</string>
+    <string name="extras_show_posters">הצגת פוסטרים</string>
+    <string name="extras_other_settings">הגדרות אחרות</string>
+    <string name="extras_by_playlist_desc">שומר את הקבוצות של כל פלייליסט יחד כשהקבוצות ממוינות לפי שם.</string>
 </resources>

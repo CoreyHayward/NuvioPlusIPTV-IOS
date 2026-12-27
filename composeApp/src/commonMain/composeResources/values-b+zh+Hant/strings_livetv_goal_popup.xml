@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">觀看時的進球提示</string>
+    <string name="livetv_goal_popups">你正在看的比賽進球</string>
     <string name="livetv_goal_popups_description">觀看的比賽得分時，角落會出現小卡片並顯示即時積分榜；點按即可開啟比賽面板</string>
     <string name="livetv_goal_title">進球 · %1$s</string>
     <string name="livetv_score_title">%1$s 得分！</string>

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">Doelpuntmeldingen tijdens het kijken</string>
+    <string name="livetv_goal_popups">Doelpunten in de wedstrijd die je kijkt</string>
     <string name="livetv_goal_popups_description">Een korte kaart in de hoek als de wedstrijd die je kijkt scoort, met de live stand; tik voor het wedstrijdpaneel</string>
     <string name="livetv_goal_title">Doelpunt · %1$s</string>
     <string name="livetv_score_title">%1$s scoort!</string>

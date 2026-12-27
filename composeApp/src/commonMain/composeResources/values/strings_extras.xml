@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Watching</string>
     <string name="extras_sports_alerts">Reminders</string>
     <string name="choice_whole_page">Whole page applies to</string>
+    <string name="extras_group_order">Group Order</string>
+    <string name="extras_group_order_desc">How the group list is sorted. Your order follows Reorder Groups; anything you haven't moved stays in playlist order.</string>
+    <string name="extras_order_playlist">Playlist order</string>
+    <string name="extras_order_name">Name (A–Z)</string>
+    <string name="extras_order_yours">Your order</string>
+    <string name="extras_order_number">Channel number</string>
+    <string name="extras_channel_order">Channel Order</string>
+    <string name="extras_channel_order_desc">How channels are sorted in every group, Favorites included. Only Playlist order keeps your own order (Reorder channels, Favorites and your groups).</string>
+    <string name="extras_number_channels">Number Channels 1, 2, 3… in Each Group</string>
+    <string name="extras_number_channels_desc">Replaces the playlist's numbers with each channel's place in the group: 20 favorites become 1 to 20</string>
+    <string name="extras_by_playlist">Group by Playlist</string>
+    <string name="extras_show_favorites">Show Favorites</string>
+    <string name="extras_show_favorites_desc">The group of channels you've marked as favorites</string>
+    <string name="extras_show_recent">Show Recently Watched</string>
+    <string name="extras_show_recent_desc">The group of channels you watched last</string>
+    <string name="extras_show_posters">Show Posters</string>
+    <string name="extras_other_settings">Other settings</string>
+    <string name="extras_by_playlist_desc">Keeps each playlist's groups together when groups are sorted by name.</string>
 </resources>

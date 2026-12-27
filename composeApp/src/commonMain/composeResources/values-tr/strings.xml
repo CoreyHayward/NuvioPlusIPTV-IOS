@@ -2719,11 +2719,11 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="livetv_guide_check_unchecked">Kontrol edilmedi</string>
     <string name="livetv_pause_rewind">Canlı TV'yi duraklat ve geri sar</string>
     <string name="livetv_pause_rewind_description">Duraklatınca canlı TV'yi bu telefona kaydeder. Yalnızca yerleşik Android oynatıcı; desteklenen yayınlar boş alan gerektirir.</string>
-    <string name="livetv_rewind_anytime">Açtığım andan itibaren geri sar</string>
+    <string name="livetv_rewind_anytime">İstediğin zaman geri sar</string>
     <string name="livetv_rewind_anytime_description">İzlerken sürekli yerel bir kopya tutar, böylece önce duraklatmadan geri sarabilirsiniz.</string>
     <string name="livetv_rewind_minutes">Saklama süresi</string>
     <string name="livetv_rewind_minutes_description">Kullanılabilir geri sarma süresi boş alana ve yayın boyutuna da bağlıdır.</string>
-    <string name="livetv_catchup_cache_local">Geriye dönük izlemeyi bu telefonda önbelleğe al</string>
+    <string name="livetv_catchup_cache_local">Catch-up’ta daha hızlı atlama</string>
     <string name="livetv_catchup_cache_local_description">Desteklenen geriye dönük yayınlar yerleşik Android oynatıcıyla oynatılırken geçici yerel kopya tutar.</string>
     <string name="livetv_player_go_live">Canlıya dön</string>
     <string name="livetv_player_buffer_starting">Canlı arabellek hazırlanıyor…</string>
@@ -2732,11 +2732,11 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="livetv_recording_commercial_cancel">Reklam aramasını iptal et</string>
     <string name="livetv_recording_commercial_progress">Reklamlar aranıyor: %1$d%%</string>
     <string name="livetv_recording_commercial_waiting">Uygulamanın açık, şarjda, serin ve boşta olması bekleniyor</string>
-    <string name="livetv_recording_commercial_show_title">«Reklamı atla»yı göster (BETA)</string>
+    <string name="livetv_recording_commercial_show_title">Reklamları atla düğmesini göster (BETA)</string>
     <string name="livetv_recording_commercial_show_description">Kaydedilmiş reklam işaretleri için «Reklamı atla»yı gösterir.</string>
     <string name="livetv_recording_commercial_auto_title">Reklamları otomatik atla (BETA)</string>
     <string name="livetv_recording_commercial_auto_description">İşaretli her arayı izleme başına bir kez atlar. İzlemek için geri sarın.</string>
-    <string name="livetv_recording_commercial_detect_title">Yeni kayıtlarda reklam bul (BETA)</string>
+    <string name="livetv_recording_commercial_detect_title">Bu cihazda reklamları algıla (BETA)</string>
     <string name="livetv_recording_commercial_detect_description">Bu cihazda başlatılan kayıtlar için. Uygulama açık, şarjda, serin ve boştayken çalışır. Kaydedilen video değişmez.</string>
     <string name="livetv_recording_open_failed">Bu kayıt açılamıyor. Depolamasını kontrol edip yeniden deneyin.</string>
     <string name="livetv_rec_document_choose">Bir klasör seç</string>

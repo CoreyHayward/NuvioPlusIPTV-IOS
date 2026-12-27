@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">In visione</string>
     <string name="extras_sports_alerts">Promemoria</string>
     <string name="choice_whole_page">Tutta la pagina si applica a</string>
+    <string name="extras_group_order">Ordine dei gruppi</string>
+    <string name="extras_group_order_desc">Come è ordinata la lista dei gruppi. Il tuo ordine segue Riordina gruppi; ciò che non hai spostato resta nell’ordine della playlist.</string>
+    <string name="extras_order_playlist">Ordine della playlist</string>
+    <string name="extras_order_name">Nome (A–Z)</string>
+    <string name="extras_order_yours">Il tuo ordine</string>
+    <string name="extras_order_number">Numero del canale</string>
+    <string name="extras_channel_order">Ordine dei canali</string>
+    <string name="extras_channel_order_desc">Come sono ordinati i canali in ogni gruppo, preferiti inclusi. Solo l’ordine della playlist mantiene il tuo ordine (canali riordinati, preferiti e i tuoi gruppi).</string>
+    <string name="extras_number_channels">Numera i canali 1, 2, 3… in ogni gruppo</string>
+    <string name="extras_number_channels_desc">Sostituisce i numeri della playlist con la posizione di ogni canale nel gruppo: 20 preferiti diventano da 1 a 20</string>
+    <string name="extras_by_playlist">Raggruppa per playlist</string>
+    <string name="extras_show_favorites">Mostra i preferiti</string>
+    <string name="extras_show_favorites_desc">Il gruppo dei canali che hai segnato come preferiti</string>
+    <string name="extras_show_recent">Mostra Visti di recente</string>
+    <string name="extras_show_recent_desc">Il gruppo degli ultimi canali che hai guardato</string>
+    <string name="extras_show_posters">Mostra le locandine</string>
+    <string name="extras_other_settings">Altre impostazioni</string>
+    <string name="extras_by_playlist_desc">Tiene insieme i gruppi di ogni playlist quando sono ordinati per nome.</string>
 </resources>

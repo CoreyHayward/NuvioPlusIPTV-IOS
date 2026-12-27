@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">Ειδοποιήσεις γκολ κατά την παρακολούθηση</string>
+    <string name="livetv_goal_popups">Γκολ στον αγώνα που παρακολουθείτε</string>
     <string name="livetv_goal_popups_description">Μια μικρή κάρτα στη γωνία όταν σκοράρει ο αγώνας που βλέπετε, με τη ζωντανή βαθμολογία· πατήστε για τον πίνακα αγώνα</string>
     <string name="livetv_goal_title">Γκολ · %1$s</string>
     <string name="livetv_score_title">Σκοράρει η %1$s!</string>

@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+
 internal val PlayerScreenRuntime.subtitleStyle: SubtitleStyleState
     get() = playerSettingsUiState.subtitleStyle.withLiveAppearance(liveSubtitleAppearance)
 
@@ -51,9 +53,32 @@ internal fun PlayerScreenRuntime.updateTrackPreference(
     PlayerTrackPreferenceStorage.save(id, update(current))
 }
 
+/**
+ * "Remember audio track" for Live TV. With it off, a pick still lasts while you stay on the channel
+ * (through a reconnect, for one), but isn't used again after switching away.
+ */
+private object LiveAudioPick {
+    private var channel: String? = null
+    private var pickedHere = false
+
+    fun picked(id: String) {
+        channel = id
+        pickedHere = true
+    }
+
+    fun usesSaved(id: String): Boolean {
+        if (channel != id) {
+            channel = id
+            pickedHere = false
+        }
+        return pickedHere || LiveTvPreferences.currentSettings().rememberAudioTrack
+    }
+}
+
 internal fun PlayerScreenRuntime.persistAudioPreference(track: AudioTrack?) {
     isUserExplicitAudioSelection = true
     preferredAudioSelectionApplied = true
+    if (isLiveTv) LiveAudioPick.picked(trackPreferenceId)
     updateTrackPreference { current ->
         current.copy(
             audioLanguage = track?.language,
@@ -108,7 +133,7 @@ internal fun PlayerScreenRuntime.restorePersistedTrackPreferenceIfNeeded(): Bool
         return true
     }
 
-    restorePersistedAudioPreference(preference)
+    if (!isLiveTv || LiveAudioPick.usesSaved(trackPreferenceId)) restorePersistedAudioPreference(preference)
 
     when (preference.subtitleType) {
         PersistedSubtitleSelectionType.DISABLED -> {

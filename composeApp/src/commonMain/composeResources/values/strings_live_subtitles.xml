@@ -7,6 +7,6 @@
     <string name="livetv_subtitle_position_description">Raise or lower Live TV subtitles</string>
     <string name="livetv_subtitle_player_default">Player default</string>
     <string name="livetv_subtitle_percent">%1$d%</string>
-    <string name="livetv_captions_by_default">Turn on closed captions automatically</string>
+    <string name="livetv_captions_by_default">Captions On by Default</string>
     <string name="livetv_captions_by_default_description">Enable closed captions when the channel provides them</string>
 </resources>

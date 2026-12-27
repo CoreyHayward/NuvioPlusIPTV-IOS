@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">プレビューを表示</string>
     <string name="sharing_f_live_show_program_details">番組の詳細を表示</string>
     <string name="sharing_f_live_show_program_times">番組の時刻を表示</string>
-    <string name="sharing_f_live_show_quality_badges">画質バッジを表示</string>
+    <string name="sharing_f_live_show_quality_badges">画質バッジ</string>
     <string name="sharing_f_live_show_recent_group">「最近視聴」グループを表示</string>
     <string name="sharing_f_live_small_header">小さいヘッダー</string>
     <string name="sharing_f_live_solid_highlight">単色ハイライト</string>

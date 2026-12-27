@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Otomatis (%1$d)</string>
     <string name="livetv_series_backup_off">Mati</string>
     <string name="livetv_series_backup_none">Tidak ditemukan</string>
-    <string name="livetv_series_backup_help">%1$s: jika catch-up gagal di %2$s setelah semua percobaan, episode disimpan dari salinan pertama di bawah yang berfungsi. Salinan ditemukan otomatis, sesuai Urutan saluran Anda. Hapus centang untuk melewati salah satunya.</string>
+    <string name="livetv_series_backup_help">%1$s: jika catch-up gagal di %2$s setelah semua percobaan, episode disimpan dari salinan pertama di bawah yang berfungsi. Salinan ditemukan otomatis. Hapus centang untuk melewati salah satunya.</string>
     <string name="livetv_series_backup_detail">Jika catch-up gagal, episode disimpan dari %1$s.</string>
     <string name="livetv_series_backup_detail_off">Saluran cadangan mati untuk serial ini.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · tanpa catch-up, tidak bisa dipakai</string>

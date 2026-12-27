@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Afficher l’aperçu</string>
     <string name="sharing_f_live_show_program_details">Afficher les détails des programmes</string>
     <string name="sharing_f_live_show_program_times">Afficher les horaires des programmes</string>
-    <string name="sharing_f_live_show_quality_badges">Afficher les badges de qualité</string>
+    <string name="sharing_f_live_show_quality_badges">Badges de qualité</string>
     <string name="sharing_f_live_show_recent_group">Afficher le groupe Regardées récemment</string>
     <string name="sharing_f_live_small_header">Petit en-tête</string>
     <string name="sharing_f_live_solid_highlight">Surbrillance pleine</string>

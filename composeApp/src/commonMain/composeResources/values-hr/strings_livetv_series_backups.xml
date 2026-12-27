@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automatski (%1$d)</string>
     <string name="livetv_series_backup_off">Isključeno</string>
     <string name="livetv_series_backup_none">Nije pronađeno</string>
-    <string name="livetv_series_backup_help">%1$s: ako snimanje iz arhive ne uspije na %2$s nakon svih pokušaja, epizoda se sprema s prve kopije ispod koja radi. Kopije se pronalaze automatski, prema vašem redoslijedu kanala. Poništite odabir kopije da je preskočite.</string>
+    <string name="livetv_series_backup_help">%1$s: ako snimanje iz arhive ne uspije na %2$s nakon svih pokušaja, epizoda se sprema s prve kopije ispod koja radi. Kopije se pronalaze automatski. Poništite odabir kopije da je preskočite.</string>
     <string name="livetv_series_backup_detail">Ako arhiva ne uspije, epizode se spremaju s %1$s.</string>
     <string name="livetv_series_backup_detail_off">Rezervni kanali isključeni su za ovu seriju.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · nema arhive, ne može se koristiti</string>

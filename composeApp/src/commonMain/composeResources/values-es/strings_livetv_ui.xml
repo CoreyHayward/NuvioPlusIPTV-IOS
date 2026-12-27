@@ -27,13 +27,13 @@
     <string name="livetv_ui_zone_us_central">EE. UU. Central (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">EE. UU. Montaña (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">EE. UU. Pacífico (Los Ángeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Fila de próximos en Inicio</string>
+    <string name="livetv_ui_cal_upcoming_row">Tus programas en la fila de próximos</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Los próximos episodios de tus series en la fila Próximamente de Inicio.</string>
-    <string name="livetv_ui_cal_new_cards">Tarjetas de episodios nuevos en Inicio</string>
+    <string name="livetv_ui_cal_new_cards">Tarjetas de episodios nuevos</string>
     <string name="livetv_ui_cal_new_cards_desc">Una tarjeta en Continuar viendo cuando una serie que sigues estrena un episodio nuevo.</string>
     <string name="livetv_ui_cal_hide_spoilers">Ocultar spoilers</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Oculta los títulos e imágenes de los episodios a los que aún no has llegado.</string>
-    <string name="livetv_ui_cal_games">Partidos en el Calendario</string>
+    <string name="livetv_ui_cal_games">Partidos de equipos que sigues</string>
     <string name="livetv_ui_cal_games_desc">Partidos de los equipos que sigues en Deportes.</string>
     <string name="livetv_ui_cal_saved_channels">Canales guardados del Calendario</string>
     <string name="livetv_ui_cal_nothing_saved">Todavía no hay nada guardado</string>

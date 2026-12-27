@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Vista previa de canales de Inicio con pulsación larga</string>
     <string name="livetv_lc_preview_home_desc">Mantén pulsado un canal para previsualizarlo. Si está desactivado, usa «Previsualizar canal» en su menú.</string>
-    <string name="livetv_lc_preview_muted">Iniciar las vistas previas de Inicio sin sonido</string>
+    <string name="livetv_lc_preview_muted">Silenciar la vista previa de Inicio</string>
     <string name="livetv_lc_preview_muted_desc">Puedes cambiar el sonido en la vista previa.</string>
     <string name="livetv_lc_corner_card">Tarjeta de partido en la esquina</string>
     <string name="livetv_lc_corner_card_desc">Mostrar el partido en curso cuando los controles de TV en directo estén abiertos.</string>
-    <string name="livetv_lc_pinned">Resultados fijados</string>
+    <string name="livetv_lc_pinned">Marcadores fijados</string>
     <string name="livetv_lc_pinned_desc">Fija hasta tres partidos en directo desde sus páginas durante la reproducción.</string>
     <string name="livetv_lc_preview_stop">Detener las vistas previas de Inicio tras %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Vistas previas de Inicio · Sin temporizador</string>

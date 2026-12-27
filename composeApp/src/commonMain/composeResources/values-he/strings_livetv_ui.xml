@@ -27,13 +27,13 @@
     <string name="livetv_ui_zone_us_central">מרכז ארה"ב (שיקגו)</string>
     <string name="livetv_ui_zone_us_mountain">אזור ההרים בארה"ב (דנוור)</string>
     <string name="livetv_ui_zone_us_pacific">מערב ארה"ב (לוס אנג'לס)</string>
-    <string name="livetv_ui_cal_upcoming_row">שורת הקרובים בבית</string>
+    <string name="livetv_ui_cal_upcoming_row">התוכניות שלכם בשורת הקרוב</string>
     <string name="livetv_ui_cal_upcoming_row_desc">הפרקים הבאים של התוכניות שלך בשורת 'הקרובים' בדף הבית.</string>
-    <string name="livetv_ui_cal_new_cards">כרטיסי פרקים חדשים בדף הבית</string>
+    <string name="livetv_ui_cal_new_cards">כרטיסי פרקים חדשים</string>
     <string name="livetv_ui_cal_new_cards_desc">כרטיס ב'המשך צפייה' כאשר לתוכנית במעקב יש פרק חדש.</string>
     <string name="livetv_ui_cal_hide_spoilers">הסתרת ספוילרים</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">הסתרת כותרות ותמונות של פרקים שטרם הגעת אליהם.</string>
-    <string name="livetv_ui_cal_games">משחקים בלוח השנה</string>
+    <string name="livetv_ui_cal_games">משחקים של קבוצות שאתם עוקבים אחריהן</string>
     <string name="livetv_ui_cal_games_desc">משחקים של הקבוצות שבמעקב ב-Sports.</string>
     <string name="livetv_ui_cal_saved_channels">ערוצים שמורים בלוח השנה</string>
     <string name="livetv_ui_cal_nothing_saved">עדיין לא נשמר דבר</string>

@@ -6,7 +6,7 @@
     <string name="livetv_subtitle_position">Posizione sottotitoli</string>
     <string name="livetv_subtitle_position_description">Alza o abbassa i sottotitoli della TV in diretta</string>
     <string name="livetv_subtitle_player_default">Predefinito del player</string>
-    <string name="livetv_captions_by_default">Attiva i sottotitoli automaticamente</string>
+    <string name="livetv_captions_by_default">Sottotitoli attivi per impostazione predefinita</string>
     <string name="livetv_captions_by_default_description">Attiva i sottotitoli quando il canale li offre</string>
     <string name="livetv_subtitle_percent">%1$d%</string>
 </resources>

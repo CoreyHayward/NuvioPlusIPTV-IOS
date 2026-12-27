@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Pratinjau saluran Beranda dengan tekan lama</string>
     <string name="livetv_lc_preview_home_desc">Tahan saluran untuk melihat pratinjau. Jika nonaktif, gunakan “Pratinjau saluran” di menunya.</string>
-    <string name="livetv_lc_preview_muted">Mulai pratinjau Beranda tanpa suara</string>
+    <string name="livetv_lc_preview_muted">Bisukan pratinjau Beranda</string>
     <string name="livetv_lc_preview_muted_desc">Anda dapat mengubah suara di pratinjau.</string>
     <string name="livetv_lc_corner_card">Kartu pertandingan di sudut</string>
     <string name="livetv_lc_corner_card_desc">Tampilkan pertandingan saat ini ketika kontrol TV Langsung terbuka.</string>
-    <string name="livetv_lc_pinned">Skor yang disematkan</string>
+    <string name="livetv_lc_pinned">Papan Skor yang Disematkan</string>
     <string name="livetv_lc_pinned_desc">Sematkan hingga tiga pertandingan langsung dari halaman pertandingannya saat pemutaran.</string>
     <string name="livetv_lc_preview_stop">Hentikan pratinjau Beranda setelah %1$d mnt</string>
     <string name="livetv_lc_preview_no_timer">Pratinjau Beranda · Tanpa timer</string>

@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">பார்த்துக்கொண்டிருக்கிறது</string>
     <string name="extras_sports_alerts">நினைவூட்டல்கள்</string>
     <string name="choice_whole_page">முழுப் பக்கமும் பொருந்துவது</string>
+    <string name="extras_group_order">குழு வரிசை</string>
+    <string name="extras_group_order_desc">குழு பட்டியல் எப்படி வரிசைப்படுத்தப்படுகிறது. உங்கள் வரிசை குழுக்களை மறுவரிசைப்படுத்துவதைப் பின்பற்றுகிறது; நீங்கள் நகர்த்தாத எதுவும் பிளேலிஸ்ட் வரிசையில் இருக்கும்.</string>
+    <string name="extras_order_playlist">பிளேலிஸ்ட் வரிசை</string>
+    <string name="extras_order_name">பெயர் (A–Z)</string>
+    <string name="extras_order_yours">உங்கள் வரிசை</string>
+    <string name="extras_order_number">சேனல் எண்</string>
+    <string name="extras_channel_order">சேனல் வரிசை</string>
+    <string name="extras_channel_order_desc">பிடித்தவை உட்பட ஒவ்வொரு குழுவிலும் சேனல்கள் எப்படி வரிசைப்படுத்தப்படுகின்றன. பிளேலிஸ்ட் வரிசை மட்டுமே உங்கள் சொந்த வரிசையை வைத்திருக்கிறது (சேனல்களை மறுவரிசைப்படுத்துதல், பிடித்தவை மற்றும் உங்கள் குழுக்கள்).</string>
+    <string name="extras_number_channels">ஒவ்வொரு குழுவிலும் சேனல்களை 1, 2, 3… என எண்ணவும்</string>
+    <string name="extras_number_channels_desc">பிளேலிஸ்ட் எண்களை ஒவ்வொரு சேனலின் குழுவில் உள்ள இடத்தால் மாற்றுகிறது: 20 பிடித்தவை 1 முதல் 20 ஆகின்றன</string>
+    <string name="extras_by_playlist">பிளேலிஸ்ட் வாரியாகக் குழுவாக்கவும்</string>
+    <string name="extras_show_favorites">பிடித்தவையைக் காட்டவும்</string>
+    <string name="extras_show_favorites_desc">நீங்கள் பிடித்தவையாகக் குறித்த சேனல்களின் குழு</string>
+    <string name="extras_show_recent">சமீபத்தில் பார்த்தவையைக் காட்டவும்</string>
+    <string name="extras_show_recent_desc">நீங்கள் கடைசியாகப் பார்த்த சேனல்களின் குழு</string>
+    <string name="extras_show_posters">போஸ்டர்களைக் காட்டவும்</string>
+    <string name="extras_other_settings">பிற அமைப்புகள்</string>
+    <string name="extras_by_playlist_desc">குழுக்கள் பெயர்படி வரிசைப்படுத்தப்படும்போது ஒவ்வொரு பிளேலிஸ்ட்டின் குழுக்களையும் ஒன்றாக வைக்கும்.</string>
 </resources>

@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">دیکھنا</string>
     <string name="extras_sports_alerts">یاد دہانیاں</string>
     <string name="choice_whole_page">پورا صفحہ لاگو ہوتا ہے</string>
+    <string name="extras_group_order">گروپس کی ترتیب</string>
+    <string name="extras_group_order_desc">گروپس کی فہرست کیسے ترتیب دی جائے۔ آپ کی ترتیب وہ ہے جو آپ نے خود رکھی؛ جو آپ نے نہیں بدلا وہ پلے لسٹ کی ترتیب میں رہتا ہے۔</string>
+    <string name="extras_order_playlist">پلے لسٹ کی ترتیب</string>
+    <string name="extras_order_name">نام (A–Z)</string>
+    <string name="extras_order_yours">آپ کی ترتیب</string>
+    <string name="extras_order_number">چینل نمبر</string>
+    <string name="extras_channel_order">چینلز کی ترتیب</string>
+    <string name="extras_channel_order_desc">ہر گروپ میں، پسندیدہ سمیت، چینلز کیسے ترتیب دیے جائیں۔ صرف پلے لسٹ کی ترتیب آپ کی اپنی ترتیب برقرار رکھتی ہے۔</string>
+    <string name="extras_number_channels">ہر گروپ میں چینلز کو 1، 2، 3… نمبر دیں</string>
+    <string name="extras_number_channels_desc">پلے لسٹ کے نمبروں کی جگہ گروپ میں چینل کا مقام: 20 پسندیدہ 1 سے 20 ہو جاتے ہیں</string>
+    <string name="extras_by_playlist">پلے لسٹ کے حساب سے گروپ کریں</string>
+    <string name="extras_show_favorites">پسندیدہ دکھائیں</string>
+    <string name="extras_show_favorites_desc">آپ کے پسندیدہ چینلز کا گروپ</string>
+    <string name="extras_show_recent">حال ہی میں دیکھے گئے دکھائیں</string>
+    <string name="extras_show_recent_desc">آپ کے آخری دیکھے گئے چینلز کا گروپ</string>
+    <string name="extras_show_posters">پوسٹرز دکھائیں</string>
+    <string name="extras_other_settings">دیگر سیٹنگز</string>
+    <string name="extras_by_playlist_desc">گروپس نام کے حساب سے ترتیب ہوں تو ہر پلے لسٹ کے گروپ ساتھ رکھتا ہے۔</string>
 </resources>

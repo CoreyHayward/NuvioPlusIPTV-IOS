@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Наблюдава се</string>
     <string name="extras_sports_alerts">Напомняния</string>
     <string name="choice_whole_page">Цялата страница важи за</string>
+    <string name="extras_group_order">Ред на групите</string>
+    <string name="extras_group_order_desc">Как се подрежда списъкът с групи. Вашият ред следва Пренареждане на групите; всичко, което не сте местили, остава в реда на плейлиста.</string>
+    <string name="extras_order_playlist">Ред на плейлиста</string>
+    <string name="extras_order_name">Име (А–Я)</string>
+    <string name="extras_order_yours">Вашият ред</string>
+    <string name="extras_order_number">Номер на канала</string>
+    <string name="extras_channel_order">Ред на каналите</string>
+    <string name="extras_channel_order_desc">Как се подреждат каналите във всяка група, включително Любими. Само Ред на плейлиста запазва вашия собствен ред (Пренареждане на канали, Любими и вашите групи).</string>
+    <string name="extras_number_channels">Номериране на каналите 1, 2, 3… във всяка група</string>
+    <string name="extras_number_channels_desc">Заменя номерата на плейлиста с мястото на всеки канал в групата: 20 любими стават от 1 до 20</string>
+    <string name="extras_by_playlist">Групиране по плейлист</string>
+    <string name="extras_show_favorites">Показване на любимите</string>
+    <string name="extras_show_favorites_desc">Групата с канали, които сте отбелязали като любими</string>
+    <string name="extras_show_recent">Показване на наскоро гледаните</string>
+    <string name="extras_show_recent_desc">Групата с канали, които сте гледали последно</string>
+    <string name="extras_show_posters">Показване на плакати</string>
+    <string name="extras_other_settings">Други настройки</string>
+    <string name="extras_by_playlist_desc">Държи групите от всеки плейлист заедно, когато групите са подредени по име.</string>
 </resources>

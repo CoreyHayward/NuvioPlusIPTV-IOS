@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">自動（%1$d）</string>
     <string name="livetv_series_backup_off">關閉</string>
     <string name="livetv_series_backup_none">找不到</string>
-    <string name="livetv_series_backup_help">%1$s：如果 %2$s 的回看在所有嘗試後仍失敗，會從下方第一個可用的副本儲存這一集。副本會依你的頻道順序自動找到。取消勾選即可略過某個副本。</string>
+    <string name="livetv_series_backup_help">%1$s：如果 %2$s 的回看在所有嘗試後仍失敗，會從下方第一個可用的副本儲存這一集。副本會自動找到。取消勾選即可略過某個副本。</string>
     <string name="livetv_series_backup_detail">如果回看失敗，會改從 %1$s 儲存劇集。</string>
     <string name="livetv_series_backup_detail_off">此影集的備用頻道已關閉。</string>
     <string name="livetv_series_backup_no_catchup">%1$s · 無回看，無法使用</string>

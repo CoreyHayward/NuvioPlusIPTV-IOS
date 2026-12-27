@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Aan het kijken</string>
     <string name="extras_sports_alerts">Herinneringen</string>
     <string name="choice_whole_page">Hele pagina geldt voor</string>
+    <string name="extras_group_order">Groepsvolgorde</string>
+    <string name="extras_group_order_desc">Hoe de groepenlijst is gesorteerd. Jouw volgorde volgt Groepen herschikken; wat je niet hebt verplaatst, blijft in playlistvolgorde.</string>
+    <string name="extras_order_playlist">Playlistvolgorde</string>
+    <string name="extras_order_name">Naam (A–Z)</string>
+    <string name="extras_order_yours">Jouw volgorde</string>
+    <string name="extras_order_number">Zendernummer</string>
+    <string name="extras_channel_order">Zendervolgorde</string>
+    <string name="extras_channel_order_desc">Hoe zenders in elke groep zijn gesorteerd, Favorieten inbegrepen. Alleen Playlistvolgorde houdt je eigen volgorde (verplaatste zenders, Favorieten en je groepen).</string>
+    <string name="extras_number_channels">Zenders 1, 2, 3… nummeren in elke groep</string>
+    <string name="extras_number_channels_desc">Vervangt de nummers van de playlist door de plek van elke zender in de groep: 20 favorieten worden 1 tot 20</string>
+    <string name="extras_by_playlist">Groeperen per playlist</string>
+    <string name="extras_show_favorites">Favorieten tonen</string>
+    <string name="extras_show_favorites_desc">De groep zenders die je als favoriet hebt gemarkeerd</string>
+    <string name="extras_show_recent">Onlangs bekeken tonen</string>
+    <string name="extras_show_recent_desc">De groep zenders die je het laatst hebt bekeken</string>
+    <string name="extras_show_posters">Posters tonen</string>
+    <string name="extras_other_settings">Overige instellingen</string>
+    <string name="extras_by_playlist_desc">Houdt de groepen van elke playlist bij elkaar als groepen op naam staan.</string>
 </resources>

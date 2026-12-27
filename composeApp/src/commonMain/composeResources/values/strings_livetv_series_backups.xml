@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automatic (%1$d)</string>
     <string name="livetv_series_backup_off">Off</string>
     <string name="livetv_series_backup_none">None found</string>
-    <string name="livetv_series_backup_help">%1$s: if catch-up fails on %2$s after its tries, the episode is saved from the first copy below that works. Copies are found automatically, in your Channel Order. Untick one to skip it.</string>
+    <string name="livetv_series_backup_help">%1$s: if catch-up fails on %2$s after its tries, the episode is saved from the first copy below that works. Copies are found automatically. Untick one to skip it.</string>
     <string name="livetv_series_backup_detail">If catch-up fails, episodes are saved from %1$s instead.</string>
     <string name="livetv_series_backup_detail_off">Backup channels are off for this series.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · no catch-up, can't be used</string>

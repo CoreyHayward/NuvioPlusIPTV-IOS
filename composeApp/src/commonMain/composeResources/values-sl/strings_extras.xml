@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Gledanje</string>
     <string name="extras_sports_alerts">Opomniki</string>
     <string name="choice_whole_page">Celotna stran velja za</string>
+    <string name="extras_group_order">Vrstni red skupin</string>
+    <string name="extras_group_order_desc">Kako je seznam skupin razvrščen. Vaš vrstni red sledi Preuredi skupine; kar niste premaknili, ostane v vrstnem redu seznama predvajanja.</string>
+    <string name="extras_order_playlist">Vrstni red seznama predvajanja</string>
+    <string name="extras_order_name">Ime (A–Z)</string>
+    <string name="extras_order_yours">Vaš vrstni red</string>
+    <string name="extras_order_number">Številka kanala</string>
+    <string name="extras_channel_order">Vrstni red kanalov</string>
+    <string name="extras_channel_order_desc">Kako so kanali razvrščeni v vsaki skupini, vključno s priljubljenimi. Le vrstni red seznama predvajanja ohrani vaš vrstni red (Preuredi kanale, priljubljene in vaše skupine).</string>
+    <string name="extras_number_channels">Oštevilčite kanale 1, 2, 3… v vsaki skupini</string>
+    <string name="extras_number_channels_desc">Zamenja številke seznama predvajanja z mestom vsakega kanala v skupini: 20 priljubljenih postane od 1 do 20</string>
+    <string name="extras_by_playlist">Združite po seznamu predvajanja</string>
+    <string name="extras_show_favorites">Pokažite priljubljene</string>
+    <string name="extras_show_favorites_desc">Skupina kanalov, ki ste jih označili kot priljubljene</string>
+    <string name="extras_show_recent">Pokažite nedavno gledano</string>
+    <string name="extras_show_recent_desc">Skupina kanalov, ki ste jih gledali nazadnje</string>
+    <string name="extras_show_posters">Pokažite plakate</string>
+    <string name="extras_other_settings">Druge nastavitve</string>
+    <string name="extras_by_playlist_desc">Ohrani skupine vsakega seznama skupaj, ko so skupine razvrščene po imenu.</string>
 </resources>

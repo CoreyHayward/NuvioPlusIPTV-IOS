@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automaticky (%1$d)</string>
     <string name="livetv_series_backup_off">Vypnuté</string>
     <string name="livetv_series_backup_none">Nič sa nenašlo</string>
-    <string name="livetv_series_backup_help">%1$s: ak sa záznam z archívu na %2$s nepodarí ani po všetkých pokusoch, diel sa uloží z prvej funkčnej kópie nižšie. Kópie sa hľadajú automaticky, podľa vášho poradia kanálov. Zrušením začiarknutia kópiu preskočíte.</string>
+    <string name="livetv_series_backup_help">%1$s: ak sa záznam z archívu na %2$s nepodarí ani po všetkých pokusoch, diel sa uloží z prvej funkčnej kópie nižšie. Kópie sa hľadajú automaticky. Zrušením začiarknutia kópiu preskočíte.</string>
     <string name="livetv_series_backup_detail">Ak archív zlyhá, diely sa uložia z %1$s.</string>
     <string name="livetv_series_backup_detail_off">Záložné kanály sú pre tento seriál vypnuté.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · bez archívu, nedá sa použiť</string>

@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Zobraziť náhľad</string>
     <string name="sharing_f_live_show_program_details">Zobraziť podrobnosti o programe</string>
     <string name="sharing_f_live_show_program_times">Zobraziť časy programov</string>
-    <string name="sharing_f_live_show_quality_badges">Zobraziť odznaky kvality</string>
+    <string name="sharing_f_live_show_quality_badges">Odznaky kvality</string>
     <string name="sharing_f_live_show_recent_group">Zobraziť skupinu Nedávno sledované</string>
     <string name="sharing_f_live_small_header">Malá hlavička</string>
     <string name="sharing_f_live_solid_highlight">Plné zvýraznenie</string>

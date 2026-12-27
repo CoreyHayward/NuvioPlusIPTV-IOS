@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Anteprima dei canali Home con pressione prolungata</string>
     <string name="livetv_lc_preview_home_desc">Tieni premuto un canale per l’anteprima. Se disattivato, usa «Anteprima canale» nel suo menu.</string>
-    <string name="livetv_lc_preview_muted">Avvia le anteprime Home senza audio</string>
+    <string name="livetv_lc_preview_muted">Silenzia l'anteprima nella Home</string>
     <string name="livetv_lc_preview_muted_desc">Puoi cambiare l’audio nell’anteprima.</string>
     <string name="livetv_lc_corner_card">Scheda partita nell’angolo</string>
     <string name="livetv_lc_corner_card_desc">Mostra la partita in corso quando i comandi della TV in diretta sono aperti.</string>
-    <string name="livetv_lc_pinned">Risultati fissati</string>
+    <string name="livetv_lc_pinned">Tabelloni fissati</string>
     <string name="livetv_lc_pinned_desc">Fissa fino a tre partite in diretta dalle loro pagine durante la riproduzione.</string>
     <string name="livetv_lc_preview_stop">Interrompi le anteprime Home dopo %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Anteprime Home · Senza timer</string>

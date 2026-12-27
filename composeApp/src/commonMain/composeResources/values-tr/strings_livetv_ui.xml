@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">ABD Merkez (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">ABD Dağ (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">ABD Pasifik (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Ana ekranda yaklaşanlar satırı</string>
+    <string name="livetv_ui_cal_upcoming_row">Yaklaşan Satırda Programların</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Dizilerinin sıradaki bölümleri Ana ekranın Yaklaşanlar satırında.</string>
-    <string name="livetv_ui_cal_new_cards">Ana ekranda yeni bölüm kartları</string>
+    <string name="livetv_ui_cal_new_cards">Yeni Bölüm Kartları</string>
     <string name="livetv_ui_cal_new_cards_desc">Takip edilen bir dizinin yeni bölümü çıktığında İzlemeye Devam Et'te bir kart.</string>
     <string name="livetv_ui_cal_hide_spoilers">Spoilerları gizle</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Henüz ulaşmadığın bölümlerin başlıklarını ve resimlerini gizle.</string>
-    <string name="livetv_ui_cal_games">Takvimdeki oyunlar</string>
+    <string name="livetv_ui_cal_games">Takip Ettiğin Takımların Maçları</string>
     <string name="livetv_ui_cal_games_desc">Sports'ta takip ettiğin takımların oyunları.</string>
     <string name="livetv_ui_cal_saved_channels">Takvime kaydedilen kanallar</string>
     <string name="livetv_ui_cal_nothing_saved">Henüz kaydedilen bir şey yok</string>

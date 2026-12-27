@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">En cours</string>
     <string name="extras_sports_alerts">Rappels</string>
     <string name="choice_whole_page">Toute la page s’applique à</string>
+    <string name="extras_group_order">Ordre des groupes</string>
+    <string name="extras_group_order_desc">Comment la liste des groupes est triée. Votre ordre suit « Réorganiser les groupes » ; ce que vous n’avez pas déplacé reste dans l’ordre de la playlist.</string>
+    <string name="extras_order_playlist">Ordre de la playlist</string>
+    <string name="extras_order_name">Nom (A–Z)</string>
+    <string name="extras_order_yours">Votre ordre</string>
+    <string name="extras_order_number">Numéro de chaîne</string>
+    <string name="extras_channel_order">Ordre des chaînes</string>
+    <string name="extras_channel_order_desc">Comment les chaînes sont triées dans chaque groupe, favoris compris. Seul l’ordre de la playlist garde votre propre ordre (chaînes réorganisées, favoris et vos groupes).</string>
+    <string name="extras_number_channels">Numéroter les chaînes 1, 2, 3… dans chaque groupe</string>
+    <string name="extras_number_channels_desc">Remplace les numéros de la playlist par la position de chaque chaîne dans le groupe : 20 favoris deviennent 1 à 20</string>
+    <string name="extras_by_playlist">Grouper par playlist</string>
+    <string name="extras_show_favorites">Afficher les favoris</string>
+    <string name="extras_show_favorites_desc">Le groupe des chaînes que vous avez mises en favoris</string>
+    <string name="extras_show_recent">Afficher « Regardées récemment »</string>
+    <string name="extras_show_recent_desc">Le groupe des dernières chaînes regardées</string>
+    <string name="extras_show_posters">Afficher les affiches</string>
+    <string name="extras_other_settings">Autres paramètres</string>
+    <string name="extras_by_playlist_desc">Garde ensemble les groupes de chaque playlist quand ils sont triés par nom.</string>
 </resources>

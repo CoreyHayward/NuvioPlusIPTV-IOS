@@ -278,6 +278,7 @@ internal object LiveTvKeys {
     const val panelRowOpens = "panel_row_opens"
     const val overlayKeepOpen = "overlay_keep_open"
     const val previewHomeChannels = "preview_home_channels"
+    const val rememberAudioTrack = "phone_remember_audio"
     const val muteHomePreview = "mute_home_preview"
     const val homePreviewMinutes = "home_preview_minutes"
     const val channelSurf = "channel_surf"
@@ -1521,6 +1522,7 @@ internal open class LiveTvPreferencesStore {
             panelRowOpens = p.str(LiveTvKeys.panelRowOpens) ?: d.panelRowOpens,
             overlayKeepOpen = p.bool(LiveTvKeys.overlayKeepOpen) ?: d.overlayKeepOpen,
             previewHomeChannels = p.bool(LiveTvKeys.previewHomeChannels) ?: d.previewHomeChannels,
+            rememberAudioTrack = p.bool(LiveTvKeys.rememberAudioTrack) ?: d.rememberAudioTrack,
             muteHomePreview = p.bool(LiveTvKeys.muteHomePreview) ?: d.muteHomePreview,
             homePreviewMinutes = p.int(LiveTvKeys.homePreviewMinutes) ?: d.homePreviewMinutes,
             channelSurf = p.bool(LiveTvKeys.channelSurf) ?: d.channelSurf,
@@ -1940,6 +1942,7 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.panelRowOpens] = s.panelRowOpens
         p[LiveTvKeys.overlayKeepOpen] = s.overlayKeepOpen
         p[LiveTvKeys.previewHomeChannels] = s.previewHomeChannels
+        p[LiveTvKeys.rememberAudioTrack] = s.rememberAudioTrack
         p[LiveTvKeys.muteHomePreview] = s.muteHomePreview
         p[LiveTvKeys.homePreviewMinutes] = s.homePreviewMinutes
         p[LiveTvKeys.channelSurf] = s.channelSurf

@@ -21,13 +21,13 @@
     <string name="livetv_ui_zone_us_central">米国中部（シカゴ）</string>
     <string name="livetv_ui_zone_us_mountain">米国山岳部（デンバー）</string>
     <string name="livetv_ui_zone_us_pacific">米国太平洋（ロサンゼルス）</string>
-    <string name="livetv_ui_cal_upcoming_row">ホームに今後の予定の行を表示</string>
+    <string name="livetv_ui_cal_upcoming_row">今後の行のあなたの番組</string>
     <string name="livetv_ui_cal_upcoming_row_desc">ホームの「今後の予定」行に、あなたの番組の次のエピソードを表示します。</string>
-    <string name="livetv_ui_cal_new_cards">ホームに新しいエピソードカードを表示</string>
+    <string name="livetv_ui_cal_new_cards">新エピソードカード</string>
     <string name="livetv_ui_cal_new_cards_desc">フォロー中の番組に新しいエピソードが出たとき、「視聴を続ける」にカードを表示します。</string>
     <string name="livetv_ui_cal_hide_spoilers">ネタバレを非表示</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">まだ視聴していないエピソードのタイトルと画像を非表示にします。</string>
-    <string name="livetv_ui_cal_games">カレンダーの試合</string>
+    <string name="livetv_ui_cal_games">フォロー中のチームの試合</string>
     <string name="livetv_ui_cal_games_desc">Sportsでフォローしているチームの試合です。</string>
     <string name="livetv_ui_cal_saved_channels">カレンダーの保存済みチャンネル</string>
     <string name="livetv_ui_cal_nothing_saved">まだ何も保存されていません</string>

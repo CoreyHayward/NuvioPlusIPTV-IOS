@@ -10,6 +10,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- New Live TV choices: how groups and channels are sorted, numbering channels 1, 2, 3… in each group, and showing or hiding Favorites and Recently Watched.
+- Settings that are also on the TV now have the same names there and here.
 - Everything this app adds to Nuvio now has its own place in Settings: **Live TV & extras**, with the same categories as the TV app. Live TV, Sports, On Demand, recordings, downloads, Music, NuTube, the menu, parental controls, VPN and sync are all there. Your choices stay as they were.
 - Under most of these settings you can see who it is for and which devices get it, and tap to change that.
 
@@ -19,6 +21,10 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Live TV, Sports, NuTube and Music should feel quicker right after installing or updating the app.
 
 ## Fixed
+- Goal pop-ups, live scores on channels and opening a game from its reminder no longer change what your TV does.
+- Music fades of 5, 8 and 10 seconds now work.
+- Remember audio track can be turned off.
+- Skipping commercials automatically also turns on finding them, and letting auto-play pick On Demand also puts its tab first.
 - Choosing which profiles a Nuvio setting is for no longer takes it off your Nuvio account's sync. If you change one on two phones or tablets, the one you shared it from wins.
 
 ## Thanks

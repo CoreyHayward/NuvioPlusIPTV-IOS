@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Sleduji</string>
     <string name="extras_sports_alerts">Připomenutí</string>
     <string name="choice_whole_page">Celá stránka platí pro</string>
+    <string name="extras_group_order">Pořadí skupin</string>
+    <string name="extras_group_order_desc">Jak je seznam skupin seřazen. Vaše pořadí se řídí Přeřadit skupiny; co jste nepřesunuli, zůstává v pořadí playlistu.</string>
+    <string name="extras_order_playlist">Pořadí playlistu</string>
+    <string name="extras_order_name">Název (A–Z)</string>
+    <string name="extras_order_yours">Vaše pořadí</string>
+    <string name="extras_order_number">Číslo kanálu</string>
+    <string name="extras_channel_order">Pořadí kanálů</string>
+    <string name="extras_channel_order_desc">Jak jsou kanály řazeny ve všech skupinách včetně Oblíbených. Jen pořadí playlistu zachová vaše vlastní pořadí (přeřazené kanály, Oblíbené a vaše skupiny).</string>
+    <string name="extras_number_channels">Číslovat kanály 1, 2, 3… v každé skupině</string>
+    <string name="extras_number_channels_desc">Nahradí čísla playlistu pořadím kanálu ve skupině: 20 oblíbených dostane čísla 1 až 20</string>
+    <string name="extras_by_playlist">Seskupit podle playlistu</string>
+    <string name="extras_show_favorites">Zobrazit Oblíbené</string>
+    <string name="extras_show_favorites_desc">Skupina kanálů, které jste označili jako oblíbené</string>
+    <string name="extras_show_recent">Zobrazit Naposledy sledované</string>
+    <string name="extras_show_recent_desc">Skupina kanálů, které jste sledovali naposledy</string>
+    <string name="extras_show_posters">Zobrazit plakáty</string>
+    <string name="extras_other_settings">Další nastavení</string>
+    <string name="extras_by_playlist_desc">Při řazení skupin podle názvu drží skupiny každého playlistu pohromadě.</string>
 </resources>

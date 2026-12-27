@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Ana sayfa kanallarını uzun basınca önizle</string>
     <string name="livetv_lc_preview_home_desc">Önizlemek için kanalı basılı tutun. Bu kapalıyken menüsündeki “Kanalı önizle” seçeneğini kullanın.</string>
-    <string name="livetv_lc_preview_muted">Ana sayfa önizlemelerini sessiz başlat</string>
+    <string name="livetv_lc_preview_muted">Ana Sayfa önizlemesinin sesini kapat</string>
     <string name="livetv_lc_preview_muted_desc">Sesi önizlemede değiştirebilirsiniz.</string>
     <string name="livetv_lc_corner_card">Köşede maç kartı</string>
     <string name="livetv_lc_corner_card_desc">Canlı TV kontrolleri açıkken mevcut maçı göster.</string>
-    <string name="livetv_lc_pinned">Sabitlenmiş skorlar</string>
+    <string name="livetv_lc_pinned">Sabitlenmiş Skor Tabloları</string>
     <string name="livetv_lc_pinned_desc">Oynatma sırasında maç sayfalarından en fazla üç canlı maç sabitleyin.</string>
     <string name="livetv_lc_preview_stop">Ana sayfa önizlemelerini %1$d dk sonra durdur</string>
     <string name="livetv_lc_preview_no_timer">Ana sayfa önizlemeleri · Zamanlayıcı yok</string>

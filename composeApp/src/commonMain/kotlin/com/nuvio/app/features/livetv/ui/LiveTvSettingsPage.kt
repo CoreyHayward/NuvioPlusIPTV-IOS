@@ -5,6 +5,7 @@ import nuvio.composeapp.generated.resources.livetv_sports_design_gradient
 import nuvio.composeapp.generated.resources.livetv_sports_design_split
 import nuvio.composeapp.generated.resources.livetv_sports_design_ghost
 import nuvio.composeapp.generated.resources.livetv_sports_design_studio
+import com.nuvio.app.features.livetv.model.ChannelSort
 import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.player.liveSubtitleValueLabel
 import nuvio.composeapp.generated.resources.livetv_account_banned
@@ -744,6 +745,8 @@ private sealed interface LiveDialog {
     data class EpgSourceShift(val source: EpgSource) : LiveDialog
     data object VodDefaultSort : LiveDialog
     data object VodTabPosition : LiveDialog
+    data object GroupSort : LiveDialog
+    data object ChannelSort : LiveDialog
     data object RecordPre : LiveDialog
     data object RecordPost : LiveDialog
     data object RecordKeep : LiveDialog
@@ -1058,6 +1061,24 @@ internal fun LiveTvSettingsBody(
                             onCheckedChange = { on -> update { it.copy(groupDuplicateChannels = on) } },
                         )
                     }
+                    row(Res.string.extras_channel_order, "live/channel_sort") {
+                        SettingsNavigationRow(
+                            title = stringResource(Res.string.extras_channel_order),
+                            description = stringResource(Res.string.extras_channel_order_desc),
+                            isTablet = isTablet,
+                            trailingContent = { ValueLabel(channelSortLabel(settings.channelSort)) },
+                            onClick = { dialog = LiveDialog.ChannelSort },
+                        )
+                    }
+                    row(Res.string.extras_number_channels, "live/sequential_numbers") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.extras_number_channels),
+                            description = stringResource(Res.string.extras_number_channels_desc),
+                            checked = settings.sequentialNumbers,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(sequentialNumbers = on) } },
+                        )
+                    }
                     row(Res.string.livetv_hide_stray_entries, "live/hide_stray_entries") {
                         SettingsSwitchRow(
                             title = stringResource(Res.string.livetv_hide_stray_entries),
@@ -1074,6 +1095,24 @@ internal fun LiveTvSettingsBody(
             }
             ExtrasHeading.Groups -> {
                 SettingsRows(null, isTablet) {
+                    row(Res.string.extras_show_favorites, "live/show_favorites_group") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.extras_show_favorites),
+                            description = stringResource(Res.string.extras_show_favorites_desc),
+                            checked = settings.showFavoritesGroup,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(showFavoritesGroup = on) } },
+                        )
+                    }
+                    row(Res.string.extras_show_recent, "live/show_recent_group") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.extras_show_recent),
+                            description = stringResource(Res.string.extras_show_recent_desc),
+                            checked = settings.showRecentGroup,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(showRecentGroup = on) } },
+                        )
+                    }
                     row(Res.string.mobile_show_group_counts, "live/show_group_counts") {
                         SettingsSwitchRow(
                             title = stringResource(Res.string.mobile_show_group_counts),
@@ -1099,6 +1138,24 @@ internal fun LiveTvSettingsBody(
                             checked = settings.showAllChannelsGroup,
                             isTablet = isTablet,
                             onCheckedChange = { on -> update { it.copy(showAllChannelsGroup = on) } },
+                        )
+                    }
+                    row(Res.string.extras_group_order, "live/group_sort") {
+                        SettingsNavigationRow(
+                            title = stringResource(Res.string.extras_group_order),
+                            description = stringResource(Res.string.extras_group_order_desc),
+                            isTablet = isTablet,
+                            trailingContent = { ValueLabel(groupSortLabel(settings.groupSort)) },
+                            onClick = { dialog = LiveDialog.GroupSort },
+                        )
+                    }
+                    if (settings.groupSort == "name" && playlists.size > 1) row(Res.string.extras_by_playlist, "live/group_playlist_headings") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.extras_by_playlist),
+                            description = stringResource(Res.string.extras_by_playlist_desc),
+                            checked = settings.groupPlaylistHeadings,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(groupPlaylistHeadings = on) } },
                         )
                     }
                 }
@@ -1272,14 +1329,13 @@ internal fun LiveTvSettingsBody(
                             onClick = { if (audioSynced > 0) LiveTvPreferences.clearChannelAudioSync() },
                         )
                     }
-                    row {
+                    row(Res.string.livetv_remember_audio, "live/phone_remember_audio") {
                         SettingsSwitchRow(
                             title = stringResource(Res.string.livetv_remember_audio),
                             description = stringResource(Res.string.livetv_remember_audio_description),
-                            checked = true,
-                            enabled = false,
+                            checked = settings.rememberAudioTrack,
                             isTablet = isTablet,
-                            onCheckedChange = {},
+                            onCheckedChange = { on -> update { it.copy(rememberAudioTrack = on) } },
                         )
                     }
                     if (!isIos) row(Res.string.livetv_pause_rewind, "live/phone_timeshift_enabled") {
@@ -1429,25 +1485,25 @@ internal fun LiveTvSettingsBody(
                             onClick = { dialog = LiveDialog.ScoreDelay },
                         )
                     }
-                    row(Res.string.livetv_sports_score_chip, "live/sports#scoreOnInfoBar") {
+                    row(Res.string.livetv_sports_score_chip, "live/sports#phoneChannelScores") {
                         SettingsSwitchRow(
                             title = stringResource(Res.string.livetv_sports_score_chip),
                             description = stringResource(Res.string.livetv_sports_score_chip_description),
-                            checked = sports.scoreOnInfoBar,
+                            checked = sports.scoresOnChannels,
                             isTablet = isTablet,
-                            onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(scoreOnInfoBar = on) } },
+                            onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(phoneChannelScores = on) } },
                         )
                     }
-                    if (!sports.hideScores) row(Res.string.livetv_goal_popups, "live/sports#goalPopups") {
+                    if (!sports.hideScores) row(Res.string.livetv_goal_popups, "live/sports#phoneGoalPopups") {
                         SettingsSwitchRow(
                             title = stringResource(Res.string.livetv_goal_popups),
                             description = stringResource(Res.string.livetv_goal_popups_description),
-                            checked = sports.goalPopups,
+                            checked = sports.goalsWhileWatching,
                             isTablet = isTablet,
-                            onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(goalPopups = on) } },
+                            onCheckedChange = { on -> SportsRepository.updateSettings { it.copy(phoneGoalPopups = on) } },
                         )
                     }
-                    row(Res.string.livetv_lc_corner_card, "live/sports#cornerCard") {
+                    if (sports.scoresOnChannels) row(Res.string.livetv_lc_corner_card, "live/sports#cornerCard") {
                         SettingsSwitchRow(
                             title = org.jetbrains.compose.resources.stringResource(nuvio.composeapp.generated.resources.Res.string.livetv_lc_corner_card),
                             description = org.jetbrains.compose.resources.stringResource(nuvio.composeapp.generated.resources.Res.string.livetv_lc_corner_card_desc),
@@ -1493,7 +1549,7 @@ internal fun LiveTvSettingsBody(
             }
             ExtrasHeading.SportsAlerts -> {
                 SettingsRows(null, isTablet) {
-                    row(Res.string.livetv_game_alerts, "live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#autoSwitch", "live/sports#scoringAlerts") {
+                    row(Res.string.livetv_game_alerts, "live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#phoneReminderPlays", "live/sports#scoringAlerts") {
                         GameAlertsRow(isTablet = isTablet, onClick = { showGameAlerts = true })
                     }
                 }
@@ -1631,7 +1687,7 @@ internal fun LiveTvSettingsBody(
                             description = stringResource(Res.string.livetv_vod_autoplay_description),
                             checked = settings.onDemandAutoPlay,
                             isTablet = isTablet,
-                            onCheckedChange = { on -> update { it.copy(onDemandAutoPlay = on) } },
+                            onCheckedChange = { on -> update { it.copy(onDemandAutoPlay = on, onDemandStreamsPosition = if (on) "FIRST" else it.onDemandStreamsPosition) } },
                         )
                     }
                 }
@@ -1742,7 +1798,7 @@ internal fun LiveTvSettingsBody(
                             title = stringResource(Res.string.livetv_recording_commercial_auto_title),
                             description = stringResource(Res.string.livetv_recording_commercial_auto_description),
                             checked = settings.autoSkipCommercials, isTablet = isTablet,
-                            onCheckedChange = { on -> update { it.copy(autoSkipCommercials = on) } },
+                            onCheckedChange = { on -> update { it.copy(autoSkipCommercials = on, detectCommercials = it.detectCommercials || on, showCommercialSkip = it.showCommercialSkip || on) } },
                         )
                     }
                     if (RecordingCommercialPlatform.available()) row(Res.string.livetv_recording_commercial_detect_title, "live/phone_commercial_detect_new") {
@@ -1750,7 +1806,15 @@ internal fun LiveTvSettingsBody(
                             title = stringResource(Res.string.livetv_recording_commercial_detect_title),
                             description = stringResource(Res.string.livetv_recording_commercial_detect_description),
                             checked = settings.detectCommercials, isTablet = isTablet,
-                            onCheckedChange = { on -> update { it.copy(detectCommercials = on) } },
+                            onCheckedChange = { on -> update { it.copy(detectCommercials = on, showCommercialSkip = it.showCommercialSkip || on) } },
+                        )
+                    }
+                    row(Res.string.extras_show_posters, "live/show_posters") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.extras_show_posters),
+                            checked = settings.showPosters,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(showPosters = on) } },
                         )
                     }
                     if (!exactAlarms) row {
@@ -2449,6 +2513,18 @@ internal fun LiveTvSettingsBody(
             selected = d.source.streamFormat,
             onDismiss = close,
         ) { v -> if (v != null) LiveTvRepository.setXtreamStreamFormat(v, onlyId = d.source.id) }
+        LiveDialog.GroupSort -> ChoiceDialog(
+            title = stringResource(Res.string.extras_group_order),
+            options = listOf("custom", "playlist", "name").map { it to groupSortLabel(it) },
+            selected = settings.groupSort,
+            onDismiss = close,
+        ) { v -> update { it.copy(groupSort = v) } }
+        LiveDialog.ChannelSort -> ChoiceDialog(
+            title = stringResource(Res.string.extras_channel_order),
+            options = ChannelSort.entries.map { it to channelSortLabel(it) },
+            selected = settings.channelSort,
+            onDismiss = close,
+        ) { v -> update { it.copy(channelSort = v) } }
         LiveDialog.VodTabPosition -> ChoiceDialog(
             title = stringResource(Res.string.livetv_vod_tab_position),
             options = listOf("FIRST", "AFTER_FIRST", "LAST").map { it to vodTabPositionLabel(it) },
@@ -2855,6 +2931,24 @@ private fun ConfirmDialog(title: String, message: String, confirm: String, destr
         }
     }
 }
+
+@Composable
+private fun groupSortLabel(sort: String): String = stringResource(
+    when (sort) {
+        "playlist" -> Res.string.extras_order_playlist
+        "name" -> Res.string.extras_order_name
+        else -> Res.string.extras_order_yours
+    },
+)
+
+@Composable
+private fun channelSortLabel(sort: ChannelSort): String = stringResource(
+    when (sort) {
+        ChannelSort.PLAYLIST -> Res.string.extras_order_playlist
+        ChannelSort.NUMBER -> Res.string.extras_order_number
+        ChannelSort.NAME -> Res.string.extras_order_name
+    },
+)
 
 @Composable
 private fun vodTabPositionLabel(v: String): String = stringResource(
@@ -3698,20 +3792,20 @@ private fun cardDesignLabel(design: String): String = stringResource(
 /** The saved choices behind each heading's rows, for its "Whole page" line. */
 internal val LIVE_HEADING_KEYS: Map<ExtrasHeading, List<String>> = mapOf(
     ExtrasHeading.Sources to listOf("live/playlist_refresh_hours", "live/epg_refresh_hours", "live/show_import_progress"),
-    ExtrasHeading.Channels to listOf("live/clean_channel_names", "live/name_removals", "live/clean_group_names", "live/phone_channel_logos", "live/phone_channel_names", "live/phone_channel_numbers", "live/group_duplicate_channels", "live/hide_stray_entries"),
-    ExtrasHeading.Groups to listOf("live/show_group_counts", "live/group_icons", "live/show_all_group"),
+    ExtrasHeading.Channels to listOf("live/clean_channel_names", "live/name_removals", "live/clean_group_names", "live/phone_channel_logos", "live/phone_channel_names", "live/phone_channel_numbers", "live/group_duplicate_channels", "live/channel_sort", "live/sequential_numbers", "live/hide_stray_entries"),
+    ExtrasHeading.Groups to listOf("live/show_favorites_group", "live/show_recent_group", "live/show_group_counts", "live/group_icons", "live/show_all_group", "live/group_sort", "live/group_playlist_headings"),
     ExtrasHeading.GuideLayout to listOf("live/compact_rows", "live/detailed_guide_rows", "live/two_line_channel_names", "live/show_episode_numbers", "live/show_program_times", "live/show_quality_badges", "live/show_now_line"),
     ExtrasHeading.GuideListings to listOf("live/epg_future_days", "live/epg_past_hours"),
     ExtrasHeading.Reminders to listOf("live/reminder_lead_minutes"),
     ExtrasHeading.ChangingChannels to listOf("live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order"),
-    ExtrasHeading.PictureSound to listOf("live/subtitle_size_percent", "live/subtitle_vertical_offset_percent", "live/captions_by_default", "live/phone_timeshift_enabled", "live/phone_rewind_always", "live/phone_timeshift_minutes", "live/adaptive_live_buffer", "live/auto_reconnect", "live/auto_backup_channel", "live/phone_catchup_cache", "live/catchup_prefer_hls"),
+    ExtrasHeading.PictureSound to listOf("live/subtitle_size_percent", "live/subtitle_vertical_offset_percent", "live/captions_by_default", "live/phone_remember_audio", "live/phone_timeshift_enabled", "live/phone_rewind_always", "live/phone_timeshift_minutes", "live/adaptive_live_buffer", "live/auto_reconnect", "live/auto_backup_channel", "live/phone_catchup_cache", "live/catchup_prefer_hls"),
     ExtrasHeading.SportsTeams to listOf("live/sports#region"),
-    ExtrasHeading.SportsWatching to listOf("live/sports#gameAutoplay", "live/sports#gameAutoplayChecks", "live/sports#hideScores", "live/sports#scoreDelaySeconds", "live/sports#scoreOnInfoBar", "live/sports#goalPopups", "live/sports#cornerCard", "live/sports#pinnedScores", "live/sports#cardDesign", "live/sports#onlyOnMyChannels", "live/sports#includeHiddenGroups", "live/sports#bestChannelFirst"),
-    ExtrasHeading.SportsAlerts to listOf("live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#autoSwitch", "live/sports#scoringAlerts"),
+    ExtrasHeading.SportsWatching to listOf("live/sports#gameAutoplay", "live/sports#gameAutoplayChecks", "live/sports#hideScores", "live/sports#scoreDelaySeconds", "live/sports#phoneChannelScores", "live/sports#phoneGoalPopups", "live/sports#cornerCard", "live/sports#pinnedScores", "live/sports#cardDesign", "live/sports#onlyOnMyChannels", "live/sports#includeHiddenGroups", "live/sports#bestChannelFirst"),
+    ExtrasHeading.SportsAlerts to listOf("live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#phoneReminderPlays", "live/sports#scoringAlerts"),
     ExtrasHeading.SportsChannels to listOf("live/sports#channelRegion", "live/sports#preferredGroups", "live/sports#autoCheckChannels", "live/sports#checkChannelsDuringPlayback"),
     ExtrasHeading.SportsReplays to listOf("live/sports#showHighlights", "live/sports#showCondensed"),
     ExtrasHeading.OnDemand to listOf("live/vod_default_sort", "live/vod_merge_duplicates", "live/vod_hide_non_english", "live/clean_vod_group_names", "live/on_demand_in_streams", "live/on_demand_streams_position", "live/on_demand_auto_play"),
-    ExtrasHeading.Recordings to listOf("live/phone_recording_storage", "live/network_folder", "live/record_pre_minutes", "live/record_post_minutes", "live/record_series_keep", "live/phone_recording_keep_days", "live/recording_space_rule", "live/recording_optimization", "live/phone_commercial_show_skip", "live/phone_commercial_auto_skip", "live/phone_commercial_detect_new"),
+    ExtrasHeading.Recordings to listOf("live/phone_recording_storage", "live/network_folder", "live/record_pre_minutes", "live/record_post_minutes", "live/record_series_keep", "live/phone_recording_keep_days", "live/recording_space_rule", "live/recording_optimization", "live/phone_commercial_show_skip", "live/phone_commercial_auto_skip", "live/phone_commercial_detect_new", "live/show_posters"),
     ExtrasHeading.WhenLiveOpens to listOf("live/remember_group"),
     ExtrasHeading.LiveInNuvio to listOf("live/search_order", "live/preview_home_channels", "live/mute_home_preview"),
     ExtrasHeading.Clock to listOf("live/clock_24h"),

@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">Upozornenia na góly pri sledovaní</string>
+    <string name="livetv_goal_popups">Góly v zápase, ktorý sledujete</string>
     <string name="livetv_goal_popups_description">Krátka karta v rohu, keď sledovaný zápas skóruje, so živou tabuľkou; ťuknutím otvoríte panel zápasu</string>
     <string name="livetv_goal_title">Gól · %1$s</string>
     <string name="livetv_score_title">%1$s skóruje!</string>

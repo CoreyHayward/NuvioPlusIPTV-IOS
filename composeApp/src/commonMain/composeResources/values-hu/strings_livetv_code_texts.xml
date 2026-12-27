@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Kezdőlapi csatornák előnézete hosszú nyomásra</string>
     <string name="livetv_lc_preview_home_desc">Tartsa nyomva a csatornát az előnézethez. Ha ki van kapcsolva, használja a menüjében a „Csatorna előnézete” pontot.</string>
-    <string name="livetv_lc_preview_muted">Kezdőlapi előnézetek indítása némítva</string>
+    <string name="livetv_lc_preview_muted">Kezdőlapi előnézet némítása</string>
     <string name="livetv_lc_preview_muted_desc">A hangot az előnézetben módosíthatja.</string>
     <string name="livetv_lc_corner_card">Meccskártya a sarokban</string>
     <string name="livetv_lc_corner_card_desc">Az aktuális meccs megjelenítése, amikor az élő TV vezérlői nyitva vannak.</string>
-    <string name="livetv_lc_pinned">Kitűzött eredmények</string>
+    <string name="livetv_lc_pinned">Kitűzött eredményjelzők</string>
     <string name="livetv_lc_pinned_desc">Lejátszás közben legfeljebb három élő meccset tűzhet ki a meccsoldalukról.</string>
     <string name="livetv_lc_preview_stop">Kezdőlapi előnézetek leállítása %1$d perc után</string>
     <string name="livetv_lc_preview_no_timer">Kezdőlapi előnézetek · Nincs időzítő</string>

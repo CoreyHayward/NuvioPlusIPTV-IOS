@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Ser på</string>
     <string name="extras_sports_alerts">Påminnelser</string>
     <string name="choice_whole_page">Hele siden gjelder for</string>
+    <string name="extras_group_order">Grupperekkefølge</string>
+    <string name="extras_group_order_desc">Hvordan gruppelisten sorteres. Din rekkefølge følger Endre rekkefølge på grupper; alt du ikke har flyttet, blir i spillelisterekkefølge.</string>
+    <string name="extras_order_playlist">Spillelisterekkefølge</string>
+    <string name="extras_order_name">Navn (A–Å)</string>
+    <string name="extras_order_yours">Din rekkefølge</string>
+    <string name="extras_order_number">Kanalnummer</string>
+    <string name="extras_channel_order">Kanalrekkefølge</string>
+    <string name="extras_channel_order_desc">Hvordan kanaler sorteres i alle grupper, også Favoritter. Bare Spillelisterekkefølge beholder din egen rekkefølge (Endre rekkefølge på kanaler, Favoritter og gruppene dine).</string>
+    <string name="extras_number_channels">Nummerer kanaler 1, 2, 3… i hver gruppe</string>
+    <string name="extras_number_channels_desc">Erstatter spillelistens numre med hver kanals plass i gruppen: 20 favoritter blir 1 til 20</string>
+    <string name="extras_by_playlist">Grupper etter spilleliste</string>
+    <string name="extras_show_favorites">Vis Favoritter</string>
+    <string name="extras_show_favorites_desc">Gruppen med kanaler du har markert som favoritter</string>
+    <string name="extras_show_recent">Vis Nylig sett</string>
+    <string name="extras_show_recent_desc">Gruppen med kanaler du så sist</string>
+    <string name="extras_show_posters">Vis plakater</string>
+    <string name="extras_other_settings">Andre innstillinger</string>
+    <string name="extras_by_playlist_desc">Holder gruppene i hver spilleliste samlet når grupper sorteres etter navn.</string>
 </resources>

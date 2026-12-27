@@ -27,13 +27,13 @@
     <string name="livetv_ui_zone_us_central">SUA Centru (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">SUA Munte (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">SUA Pacific (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Rând Viitoare pe Acasă</string>
+    <string name="livetv_ui_cal_upcoming_row">Emisiunile tale în rândul Viitoare</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Episoadele următoare ale serialelor dvs. în rândul Upcoming din Acasă.</string>
-    <string name="livetv_ui_cal_new_cards">Carduri de episoade noi în Acasă</string>
+    <string name="livetv_ui_cal_new_cards">Carduri cu episoade noi</string>
     <string name="livetv_ui_cal_new_cards_desc">Un card în Continuă vizionarea când un serial urmărit are un episod nou.</string>
     <string name="livetv_ui_cal_hide_spoilers">Ascunde spoilerele</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Ascunde titlurile și imaginile episoadelor la care nu ați ajuns încă.</string>
-    <string name="livetv_ui_cal_games">Meciuri în Calendar</string>
+    <string name="livetv_ui_cal_games">Meciuri pentru echipele pe care le urmărești</string>
     <string name="livetv_ui_cal_games_desc">Meciuri pentru echipele pe care le urmăriți în Sports.</string>
     <string name="livetv_ui_cal_saved_channels">Canale salvate în Calendar</string>
     <string name="livetv_ui_cal_nothing_saved">Nimic salvat încă</string>

@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">تلقائي (%1$d)</string>
     <string name="livetv_series_backup_off">إيقاف</string>
     <string name="livetv_series_backup_none">لم يُعثر على شيء</string>
-    <string name="livetv_series_backup_help">%1$s: إذا فشل التسجيل من الأرشيف على %2$s بعد كل المحاولات، تُحفظ الحلقة من أول نسخة تعمل أدناه. يتم العثور على النسخ تلقائيًا، حسب ترتيب القنوات لديك. ألغِ تحديد نسخة لتخطيها.</string>
+    <string name="livetv_series_backup_help">%1$s: إذا فشل التسجيل من الأرشيف على %2$s بعد كل المحاولات، تُحفظ الحلقة من أول نسخة تعمل أدناه. يتم العثور على النسخ تلقائيًا. ألغِ تحديد نسخة لتخطيها.</string>
     <string name="livetv_series_backup_detail">إذا فشل الأرشيف، تُحفظ الحلقات من %1$s بدلاً من ذلك.</string>
     <string name="livetv_series_backup_detail_off">القنوات الاحتياطية متوقفة لهذا المسلسل.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · لا يوجد أرشيف، لا يمكن استخدامها</string>

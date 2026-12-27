@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Nézem</string>
     <string name="extras_sports_alerts">Emlékeztetők</string>
     <string name="choice_whole_page">Az egész oldal erre vonatkozik</string>
+    <string name="extras_group_order">Csoportsorrend</string>
+    <string name="extras_group_order_desc">Hogyan van rendezve a csoportlista. A saját sorrended a Csoportok átrendezése beállítást követi; amit nem mozgattál, az lejátszási lista sorrendben marad.</string>
+    <string name="extras_order_playlist">Lejátszási lista sorrendje</string>
+    <string name="extras_order_name">Név (A–Z)</string>
+    <string name="extras_order_yours">Saját sorrend</string>
+    <string name="extras_order_number">Csatornaszám</string>
+    <string name="extras_channel_order">Csatornasorrend</string>
+    <string name="extras_channel_order_desc">Hogyan vannak rendezve a csatornák minden csoportban, a kedvenceket is beleértve. Csak a Lejátszási lista sorrendje tartja meg a saját sorrendedet (csatornák átrendezése, kedvencek és saját csoportok).</string>
+    <string name="extras_number_channels">Csatornák számozása 1, 2, 3… minden csoportban</string>
+    <string name="extras_number_channels_desc">A lejátszási lista számait a csatorna csoportbeli helyére cseréli: 20 kedvencből 1–20 lesz</string>
+    <string name="extras_by_playlist">Csoportosítás lejátszási lista szerint</string>
+    <string name="extras_show_favorites">Kedvencek megjelenítése</string>
+    <string name="extras_show_favorites_desc">A kedvencként megjelölt csatornáid csoportja</string>
+    <string name="extras_show_recent">Legutóbb nézett megjelenítése</string>
+    <string name="extras_show_recent_desc">A legutóbb nézett csatornáid csoportja</string>
+    <string name="extras_show_posters">Borítóképek megjelenítése</string>
+    <string name="extras_other_settings">Egyéb beállítások</string>
+    <string name="extras_by_playlist_desc">Név szerinti rendezéskor együtt tartja az egyes lejátszási listák csoportjait.</string>
 </resources>

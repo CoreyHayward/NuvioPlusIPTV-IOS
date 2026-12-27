@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Предпросмотр каналов на Главной по долгому нажатию</string>
     <string name="livetv_lc_preview_home_desc">Удерживайте канал, чтобы посмотреть его. Если выключено, используйте «Предпросмотр канала» в его меню.</string>
-    <string name="livetv_lc_preview_muted">Запускать предпросмотр на Главной без звука</string>
+    <string name="livetv_lc_preview_muted">Выключать звук предпросмотра на главном экране</string>
     <string name="livetv_lc_preview_muted_desc">Звук можно изменить в окне предпросмотра.</string>
     <string name="livetv_lc_corner_card">Карточка матча в углу</string>
     <string name="livetv_lc_corner_card_desc">Показывать текущий матч, когда открыто управление прямым эфиром.</string>
-    <string name="livetv_lc_pinned">Закреплённый счёт</string>
+    <string name="livetv_lc_pinned">Закреплённые табло</string>
     <string name="livetv_lc_pinned_desc">Закрепляйте до трёх прямых трансляций матчей с их страниц во время воспроизведения.</string>
     <string name="livetv_lc_preview_stop">Останавливать предпросмотр на Главной через %1$d мин</string>
     <string name="livetv_lc_preview_no_timer">Предпросмотр на Главной · Без таймера</string>

@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Aperçu des chaînes de l’accueil par appui long</string>
     <string name="livetv_lc_preview_home_desc">Maintenez une chaîne pour en voir l’aperçu. Si l’option est désactivée, utilisez « Aperçu de la chaîne » dans son menu.</string>
-    <string name="livetv_lc_preview_muted">Démarrer les aperçus de l’accueil sans le son</string>
+    <string name="livetv_lc_preview_muted">Couper le son de l’aperçu sur l’accueil</string>
     <string name="livetv_lc_preview_muted_desc">Vous pouvez changer le son dans l’aperçu.</string>
     <string name="livetv_lc_corner_card">Carte de match en coin</string>
     <string name="livetv_lc_corner_card_desc">Afficher le match en cours quand les commandes de TV en direct sont ouvertes.</string>
-    <string name="livetv_lc_pinned">Scores épinglés</string>
+    <string name="livetv_lc_pinned">Tableaux de score épinglés</string>
     <string name="livetv_lc_pinned_desc">Épinglez jusqu’à trois matchs en direct depuis leur page pendant la lecture.</string>
     <string name="livetv_lc_preview_stop">Arrêter les aperçus de l’accueil après %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Aperçus de l’accueil · Sans minuteur</string>

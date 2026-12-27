@@ -21,13 +21,13 @@
     <string name="livetv_ui_zone_us_central">AS Tengah (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">AS Mountain (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">AS Pasifik (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Baris Akan Datang di Beranda</string>
+    <string name="livetv_ui_cal_upcoming_row">Acaramu di Baris Mendatang</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Episode berikutnya dari acara Anda di baris Upcoming Beranda.</string>
-    <string name="livetv_ui_cal_new_cards">Kartu episode baru di Beranda</string>
+    <string name="livetv_ui_cal_new_cards">Kartu Episode Baru</string>
     <string name="livetv_ui_cal_new_cards_desc">Kartu di Lanjutkan Menonton saat acara yang diikuti memiliki episode baru.</string>
     <string name="livetv_ui_cal_hide_spoilers">Sembunyikan spoiler</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Sembunyikan judul dan gambar episode yang belum Anda capai.</string>
-    <string name="livetv_ui_cal_games">Pertandingan di Kalender</string>
+    <string name="livetv_ui_cal_games">Pertandingan Tim yang Kamu Ikuti</string>
     <string name="livetv_ui_cal_games_desc">Pertandingan untuk tim yang Anda ikuti di Sports.</string>
     <string name="livetv_ui_cal_saved_channels">Saluran tersimpan Kalender</string>
     <string name="livetv_ui_cal_nothing_saved">Belum ada yang tersimpan</string>

@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">視聴中</string>
     <string name="extras_sports_alerts">リマインダー</string>
     <string name="choice_whole_page">ページ全体の適用先</string>
+    <string name="extras_group_order">グループの順序</string>
+    <string name="extras_group_order_desc">グループ一覧の並べ方。「自分の順序」は「グループの並べ替え」に従い、動かしていないものはプレイリストの順のままです。</string>
+    <string name="extras_order_playlist">プレイリストの順</string>
+    <string name="extras_order_name">名前（A–Z）</string>
+    <string name="extras_order_yours">自分の順序</string>
+    <string name="extras_order_number">チャンネル番号</string>
+    <string name="extras_channel_order">チャンネルの順序</string>
+    <string name="extras_channel_order_desc">各グループ（お気に入りを含む）でのチャンネルの並べ方。自分で決めた順序（並べ替えたチャンネル、お気に入り、マイグループ）が保たれるのは「プレイリストの順」だけです。</string>
+    <string name="extras_number_channels">グループごとに 1、2、3… と番号を付ける</string>
+    <string name="extras_number_channels_desc">プレイリストの番号を、グループ内の位置に置き換えます: お気に入り 20 件は 1 から 20 になります</string>
+    <string name="extras_by_playlist">プレイリストごとにまとめる</string>
+    <string name="extras_show_favorites">お気に入りを表示</string>
+    <string name="extras_show_favorites_desc">お気に入りにしたチャンネルのグループ</string>
+    <string name="extras_show_recent">最近視聴を表示</string>
+    <string name="extras_show_recent_desc">最近視聴したチャンネルのグループ</string>
+    <string name="extras_show_posters">ポスターを表示</string>
+    <string name="extras_other_settings">その他の設定</string>
+    <string name="extras_by_playlist_desc">グループを名前順に並べるとき、プレイリストごとにまとめます。</string>
 </resources>

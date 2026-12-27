@@ -36,13 +36,13 @@
     <string name="livetv_ui_zone_us_central">وسط الولايات المتحدة (شيكاغو)</string>
     <string name="livetv_ui_zone_us_mountain">جبال الولايات المتحدة (دنفر)</string>
     <string name="livetv_ui_zone_us_pacific">المحيط الهادئ الأمريكي (لوس أنجلوس)</string>
-    <string name="livetv_ui_cal_upcoming_row">صف القادم في الرئيسية</string>
+    <string name="livetv_ui_cal_upcoming_row">عروضك في صف «قادم»</string>
     <string name="livetv_ui_cal_upcoming_row_desc">الحلقات التالية لعروضك في صف القادم في الصفحة الرئيسية.</string>
-    <string name="livetv_ui_cal_new_cards">بطاقات حلقات جديدة في الصفحة الرئيسية</string>
+    <string name="livetv_ui_cal_new_cards">بطاقات الحلقات الجديدة</string>
     <string name="livetv_ui_cal_new_cards_desc">بطاقة في متابعة المشاهدة عندما تكون لعرض تتابعه حلقة جديدة صادرة.</string>
     <string name="livetv_ui_cal_hide_spoilers">إخفاء الحرق</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">إخفاء عناوين وصور الحلقات التي لم تصل إليها بعد.</string>
-    <string name="livetv_ui_cal_games">المباريات في التقويم</string>
+    <string name="livetv_ui_cal_games">مباريات الفرق التي تتابعها</string>
     <string name="livetv_ui_cal_games_desc">مباريات الفرق التي تتابعها في Sports.</string>
     <string name="livetv_ui_cal_saved_channels">القنوات المحفوظة في التقويم</string>
     <string name="livetv_ui_cal_nothing_saved">لا شيء محفوظ بعد</string>

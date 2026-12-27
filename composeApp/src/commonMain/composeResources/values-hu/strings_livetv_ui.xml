@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">USA középső (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">USA hegyvidéki (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">USA csendes-óceáni (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Közelgő sor a kezdőlapon</string>
+    <string name="livetv_ui_cal_upcoming_row">A műsoraid a Következő sorban</string>
     <string name="livetv_ui_cal_upcoming_row_desc">A műsoraid következő epizódjai a Kezdőlap Közelgő sorában.</string>
-    <string name="livetv_ui_cal_new_cards">Új epizód kártyák a Kezdőlapon</string>
+    <string name="livetv_ui_cal_new_cards">Új rész kártyák</string>
     <string name="livetv_ui_cal_new_cards_desc">Egy kártya a Folytatásban, amikor egy követett műsornak új epizódja jelent meg.</string>
     <string name="livetv_ui_cal_hide_spoilers">Spoilerek elrejtése</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Rejtsd el azoknak az epizódoknak a címét és képét, amelyekhez még nem értél el.</string>
-    <string name="livetv_ui_cal_games">Meccsek a Naptárban</string>
+    <string name="livetv_ui_cal_games">Meccsek a követett csapataidhoz</string>
     <string name="livetv_ui_cal_games_desc">Meccsek a Sportsban követett csapataidhoz.</string>
     <string name="livetv_ui_cal_saved_channels">Naptárba mentett csatornák</string>
     <string name="livetv_ui_cal_nothing_saved">Még semmi nincs mentve</string>

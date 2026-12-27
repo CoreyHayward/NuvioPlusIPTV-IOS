@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automat (%1$d)</string>
     <string name="livetv_series_backup_off">Oprit</string>
     <string name="livetv_series_backup_none">Niciunul găsit</string>
-    <string name="livetv_series_backup_help">%1$s: dacă înregistrarea din arhivă eșuează pe %2$s după toate încercările, episodul este salvat de pe prima copie de mai jos care funcționează. Copiile sunt găsite automat, în ordinea canalelor tale. Debifează una ca s-o sari.</string>
+    <string name="livetv_series_backup_help">%1$s: dacă înregistrarea din arhivă eșuează pe %2$s după toate încercările, episodul este salvat de pe prima copie de mai jos care funcționează. Copiile sunt găsite automat. Debifează una ca s-o sari.</string>
     <string name="livetv_series_backup_detail">Dacă arhiva eșuează, episoadele sunt salvate de pe %1$s.</string>
     <string name="livetv_series_backup_detail_off">Canalele de rezervă sunt oprite pentru acest serial.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · fără arhivă, nu poate fi folosit</string>

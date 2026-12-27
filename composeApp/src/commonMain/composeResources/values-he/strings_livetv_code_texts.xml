@@ -2,7 +2,7 @@
 <resources>
     <string name="livetv_lc_preview_home">תצוגה מקדימה של ערוצי מסך הבית בלחיצה ארוכה</string>
     <string name="livetv_lc_preview_home_desc">לחצו לחיצה ארוכה על ערוץ לתצוגה מקדימה. כשהאפשרות כבויה, השתמשו ב"תצוגה מקדימה של הערוץ" בתפריט שלו.</string>
-    <string name="livetv_lc_preview_muted">התחלת התצוגות המקדימות במסך הבית ללא קול</string>
+    <string name="livetv_lc_preview_muted">השתקת התצוגה המקדימה במסך הבית</string>
     <string name="livetv_lc_preview_muted_desc">אפשר לשנות את הקול בתצוגה המקדימה.</string>
     <string name="livetv_lc_corner_card">כרטיס משחק בפינה</string>
     <string name="livetv_lc_corner_card_desc">הצגת המשחק הנוכחי כשפקדי הטלוויזיה בשידור חי פתוחים.</string>

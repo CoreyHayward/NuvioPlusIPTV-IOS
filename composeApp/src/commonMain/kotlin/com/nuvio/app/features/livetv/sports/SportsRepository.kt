@@ -920,7 +920,7 @@ internal object SportsRepository {
                 force -> age > 15_000
                 viewing && (live || nearNow) -> age > (if (live) 30_000 else 5 * MINUTE)
                 viewing && fastLeague(l) -> age > (if (live) 30_000 else 5 * MINUTE)
-                l.id in pinnedLeagues || (l.id in playingLeagues && s.scoreOnInfoBar) -> age > 60_000
+                l.id in pinnedLeagues || (l.id in playingLeagues && s.scoresOnChannels) -> age > 60_000
                 mine && live -> age > (if (s.scoringAlerts || l.id in alertLeagueIds(f)) 45_000 else 90_000)
                 mine -> age > 30 * MINUTE
                 d == null -> age > 6 * HOUR
@@ -2629,7 +2629,7 @@ internal object SportsRepository {
 
     /** Whether [ev]'s reminder opens the game by itself: its own choice, else the setting. */
     fun switchesFor(ev: SportsEvent): Boolean =
-        follows.value.reminders.firstOrNull { it.eventId == ev.id }?.autoSwitch ?: settings.value.autoSwitch
+        follows.value.reminders.firstOrNull { it.eventId == ev.id }?.autoSwitch ?: settings.value.reminderPlaysGame
 
     fun dropReminder(eventId: String) = updateFollows { f -> f.copy(reminders = f.reminders.filterNot { it.eventId == eventId }) }
 

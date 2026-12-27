@@ -30,13 +30,13 @@
     <string name="livetv_ui_zone_us_central">Центр США (Чикаго)</string>
     <string name="livetv_ui_zone_us_mountain">Горные штаты США (Денвер)</string>
     <string name="livetv_ui_zone_us_pacific">Тихоокеанское побережье США (Лос-Анджелес)</string>
-    <string name="livetv_ui_cal_upcoming_row">Ряд «Скоро» на главном экране</string>
+    <string name="livetv_ui_cal_upcoming_row">«Ваши шоу в строке «Скоро»»</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Следующие серии ваших сериалов в ряду «Скоро» на главном экране.</string>
-    <string name="livetv_ui_cal_new_cards">Карточки новых серий на главном экране</string>
+    <string name="livetv_ui_cal_new_cards">Карточки новых серий</string>
     <string name="livetv_ui_cal_new_cards_desc">Карточка в «Продолжить просмотр», когда у отслеживаемого сериала выходит новая серия.</string>
     <string name="livetv_ui_cal_hide_spoilers">Скрывать спойлеры</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Скрывать названия и кадры серий, до которых вы еще не дошли.</string>
-    <string name="livetv_ui_cal_games">Игры в календаре</string>
+    <string name="livetv_ui_cal_games">Игры команд, которые вы отслеживаете</string>
     <string name="livetv_ui_cal_games_desc">Игры команд, за которыми вы следите в спорте.</string>
     <string name="livetv_ui_cal_saved_channels">Сохраненные каналы календаря</string>
     <string name="livetv_ui_cal_nothing_saved">Пока ничего не сохранено</string>

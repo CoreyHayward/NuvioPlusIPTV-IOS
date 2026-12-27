@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">Avisos de gol enquanto assiste</string>
+    <string name="livetv_goal_popups">Gols do jogo que você está vendo</string>
     <string name="livetv_goal_popups_description">Um cartão curto no canto quando o jogo que você assiste marca, com a tabela ao vivo; toque para o painel do jogo</string>
     <string name="livetv_goal_title">Gol · %1$s</string>
     <string name="livetv_score_title">%1$s pontua!</string>

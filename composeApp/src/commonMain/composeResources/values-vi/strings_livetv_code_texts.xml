@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Xem trước kênh ở Trang chủ khi nhấn giữ</string>
     <string name="livetv_lc_preview_home_desc">Nhấn giữ một kênh để xem trước. Khi tắt, hãy dùng “Xem trước kênh” trong menu của kênh.</string>
-    <string name="livetv_lc_preview_muted">Bắt đầu xem trước ở Trang chủ không có tiếng</string>
+    <string name="livetv_lc_preview_muted">Tắt tiếng xem trước Trang chủ</string>
     <string name="livetv_lc_preview_muted_desc">Bạn có thể đổi âm thanh trong khung xem trước.</string>
     <string name="livetv_lc_corner_card">Thẻ trận đấu ở góc</string>
     <string name="livetv_lc_corner_card_desc">Hiện trận đấu hiện tại khi đang mở điều khiển TV trực tiếp.</string>
-    <string name="livetv_lc_pinned">Tỷ số đã ghim</string>
+    <string name="livetv_lc_pinned">Bảng tỉ số đã ghim</string>
     <string name="livetv_lc_pinned_desc">Ghim tối đa ba trận trực tiếp từ trang trận đấu trong khi phát.</string>
     <string name="livetv_lc_preview_stop">Dừng xem trước ở Trang chủ sau %1$d phút</string>
     <string name="livetv_lc_preview_no_timer">Xem trước ở Trang chủ · Không hẹn giờ</string>

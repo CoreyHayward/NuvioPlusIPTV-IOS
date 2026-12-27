@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">স্বয়ংক্রিয় (%1$d)</string>
     <string name="livetv_series_backup_off">বন্ধ</string>
     <string name="livetv_series_backup_none">কিছু পাওয়া যায়নি</string>
-    <string name="livetv_series_backup_help">%1$s: সব চেষ্টার পরও %2$s-এ ক্যাচ-আপ ব্যর্থ হলে, নিচের প্রথম কাজ করা কপি থেকে পর্বটি সংরক্ষণ করা হয়। কপিগুলো আপনার চ্যানেলের ক্রম অনুযায়ী স্বয়ংক্রিয়ভাবে খুঁজে নেওয়া হয়। কোনো কপি বাদ দিতে টিক তুলে দিন।</string>
+    <string name="livetv_series_backup_help">%1$s: সব চেষ্টার পরও %2$s-এ ক্যাচ-আপ ব্যর্থ হলে, নিচের প্রথম কাজ করা কপি থেকে পর্বটি সংরক্ষণ করা হয়। কপিগুলো স্বয়ংক্রিয়ভাবে খুঁজে নেওয়া হয়। কোনো কপি বাদ দিতে টিক তুলে দিন।</string>
     <string name="livetv_series_backup_detail">ক্যাচ-আপ ব্যর্থ হলে পর্বগুলো %1$s থেকে সংরক্ষণ করা হয়।</string>
     <string name="livetv_series_backup_detail_off">এই সিরিজের জন্য ব্যাকআপ চ্যানেল বন্ধ।</string>
     <string name="livetv_series_backup_no_catchup">%1$s · ক্যাচ-আপ নেই, ব্যবহার করা যাবে না</string>

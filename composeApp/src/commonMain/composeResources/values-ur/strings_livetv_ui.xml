@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">US وسطی (شکاگو)</string>
     <string name="livetv_ui_zone_us_mountain">US ماؤنٹین (ڈینور)</string>
     <string name="livetv_ui_zone_us_pacific">US پیسیفک (لاس اینجلس)</string>
-    <string name="livetv_ui_cal_upcoming_row">ہوم پر آنے والی قطار</string>
+    <string name="livetv_ui_cal_upcoming_row">آنے والی قطار میں آپ کے شوز</string>
     <string name="livetv_ui_cal_upcoming_row_desc">آپ کے شوز کی اگلی اقساط ہوم کی آنے والی قطار میں۔</string>
-    <string name="livetv_ui_cal_new_cards">ہوم پر نئی قسط کے کارڈز</string>
+    <string name="livetv_ui_cal_new_cards">نئی قسط کے کارڈز</string>
     <string name="livetv_ui_cal_new_cards_desc">جب فالو کیے گئے شو کی نئی قسط آئے تو Continue Watching میں ایک کارڈ۔</string>
     <string name="livetv_ui_cal_hide_spoilers">اسپوئلر چھپائیں</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">ان اقساط کے عنوانات اور تصاویر چھپائیں جن تک آپ ابھی نہیں پہنچے۔</string>
-    <string name="livetv_ui_cal_games">کیلنڈر پر میچز</string>
+    <string name="livetv_ui_cal_games">آپ کی ٹیموں کے میچز</string>
     <string name="livetv_ui_cal_games_desc">اسپورٹس میں آپ کی فالو کی گئی ٹیموں کے میچز۔</string>
     <string name="livetv_ui_cal_saved_channels">کیلنڈر کے محفوظ چینلز</string>
     <string name="livetv_ui_cal_nothing_saved">ابھی کچھ محفوظ نہیں</string>

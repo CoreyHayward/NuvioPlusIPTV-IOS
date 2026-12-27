@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Home-zenders bekijken bij lang indrukken</string>
     <string name="livetv_lc_preview_home_desc">Houd een zender ingedrukt voor een voorbeeld. Staat dit uit, gebruik dan ‘Zendervoorbeeld’ in het menu.</string>
-    <string name="livetv_lc_preview_muted">Home-voorbeelden zonder geluid starten</string>
+    <string name="livetv_lc_preview_muted">Voorbeeld op Home dempen</string>
     <string name="livetv_lc_preview_muted_desc">Je kunt het geluid in het voorbeeld aanpassen.</string>
     <string name="livetv_lc_corner_card">Wedstrijdkaart in de hoek</string>
     <string name="livetv_lc_corner_card_desc">Toon de huidige wedstrijd wanneer de live-tv-bediening open is.</string>
-    <string name="livetv_lc_pinned">Vastgezette scores</string>
+    <string name="livetv_lc_pinned">Vastgepinde scoreborden</string>
     <string name="livetv_lc_pinned_desc">Zet tijdens het afspelen tot drie livewedstrijden vast vanaf hun wedstrijdpagina.</string>
     <string name="livetv_lc_preview_stop">Home-voorbeelden na %1$d min stoppen</string>
     <string name="livetv_lc_preview_no_timer">Home-voorbeelden · Geen timer</string>

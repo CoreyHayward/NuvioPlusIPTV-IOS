@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Forhåndsvis Hjem-kanaler med langt trykk</string>
     <string name="livetv_lc_preview_home_desc">Hold på en kanal for å forhåndsvise den. Når dette er av, bruk «Forhåndsvis kanal» i menyen.</string>
-    <string name="livetv_lc_preview_muted">Start forhåndsvisninger på Hjem uten lyd</string>
+    <string name="livetv_lc_preview_muted">Demp forhåndsvisningen på Hjem</string>
     <string name="livetv_lc_preview_muted_desc">Du kan endre lyden i forhåndsvisningen.</string>
     <string name="livetv_lc_corner_card">Kampkort i hjørnet</string>
     <string name="livetv_lc_corner_card_desc">Vis pågående kamp når kontrollene for direkte-TV er åpne.</string>
-    <string name="livetv_lc_pinned">Festede resultater</string>
+    <string name="livetv_lc_pinned">Festede resultattavler</string>
     <string name="livetv_lc_pinned_desc">Fest opptil tre direktekamper fra kampsidene mens du spiller av.</string>
     <string name="livetv_lc_preview_stop">Stopp forhåndsvisninger på Hjem etter %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Forhåndsvisninger på Hjem · Ingen tidsur</string>

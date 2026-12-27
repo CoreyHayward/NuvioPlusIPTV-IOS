@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Tự động (%1$d)</string>
     <string name="livetv_series_backup_off">Tắt</string>
     <string name="livetv_series_backup_none">Không tìm thấy</string>
-    <string name="livetv_series_backup_help">%1$s: nếu xem lại thất bại trên %2$s sau mọi lần thử, tập sẽ được lưu từ bản sao đầu tiên bên dưới còn hoạt động. Bản sao được tìm tự động, theo Thứ tự kênh của bạn. Bỏ chọn để bỏ qua một bản.</string>
+    <string name="livetv_series_backup_help">%1$s: nếu xem lại thất bại trên %2$s sau mọi lần thử, tập sẽ được lưu từ bản sao đầu tiên bên dưới còn hoạt động. Bản sao được tìm tự động. Bỏ chọn để bỏ qua một bản.</string>
     <string name="livetv_series_backup_detail">Nếu xem lại thất bại, các tập sẽ được lưu từ %1$s.</string>
     <string name="livetv_series_backup_detail_off">Kênh dự phòng đang tắt cho bộ phim này.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · không có xem lại, không dùng được</string>

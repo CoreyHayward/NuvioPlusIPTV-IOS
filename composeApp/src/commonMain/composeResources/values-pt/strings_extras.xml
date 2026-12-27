@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">A ver</string>
     <string name="extras_sports_alerts">Lembretes</string>
     <string name="choice_whole_page">Toda a página aplica-se a</string>
+    <string name="extras_group_order">Ordem dos grupos</string>
+    <string name="extras_group_order_desc">Como a lista de grupos é ordenada. Sua ordem segue Reordenar grupos; o que você não moveu fica na ordem da playlist.</string>
+    <string name="extras_order_playlist">Ordem da playlist</string>
+    <string name="extras_order_name">Nome (A–Z)</string>
+    <string name="extras_order_yours">Sua ordem</string>
+    <string name="extras_order_number">Número do canal</string>
+    <string name="extras_channel_order">Ordem dos canais</string>
+    <string name="extras_channel_order_desc">Como os canais são ordenados em cada grupo, favoritos incluídos. Só a ordem da playlist mantém a sua própria ordem (canais reordenados, favoritos e os seus grupos).</string>
+    <string name="extras_number_channels">Numerar canais 1, 2, 3… em cada grupo</string>
+    <string name="extras_number_channels_desc">Troca os números da playlist pela posição de cada canal no grupo: 20 favoritos viram 1 a 20</string>
+    <string name="extras_by_playlist">Agrupar por playlist</string>
+    <string name="extras_show_favorites">Mostrar favoritos</string>
+    <string name="extras_show_favorites_desc">O grupo de canais que você marcou como favoritos</string>
+    <string name="extras_show_recent">Mostrar assistidos recentemente</string>
+    <string name="extras_show_recent_desc">O grupo dos últimos canais que você assistiu</string>
+    <string name="extras_show_posters">Mostrar pôsteres</string>
+    <string name="extras_other_settings">Outras definições</string>
+    <string name="extras_by_playlist_desc">Mantém juntos os grupos de cada playlist quando são ordenados por nome.</string>
 </resources>

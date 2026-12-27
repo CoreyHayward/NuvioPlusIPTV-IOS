@@ -184,7 +184,7 @@
     <string name="sharing_f_live_show_preview">顯示預覽</string>
     <string name="sharing_f_live_show_program_details">顯示節目詳情</string>
     <string name="sharing_f_live_show_program_times">顯示節目時間</string>
-    <string name="sharing_f_live_show_quality_badges">顯示畫質徽章</string>
+    <string name="sharing_f_live_show_quality_badges">畫質標記</string>
     <string name="sharing_f_live_show_recent_group">顯示最近觀看分組</string>
     <string name="sharing_f_live_small_header">小標題欄</string>
     <string name="sharing_f_live_solid_highlight">實心高亮</string>

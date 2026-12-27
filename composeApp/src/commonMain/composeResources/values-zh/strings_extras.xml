@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">观看中</string>
     <string name="extras_sports_alerts">提醒</string>
     <string name="choice_whole_page">整页适用于</string>
+    <string name="extras_group_order">分组顺序</string>
+    <string name="extras_group_order_desc">分组列表的排序方式。“你的顺序”跟随“重新排列分组”；未移动的保持播放列表顺序。</string>
+    <string name="extras_order_playlist">播放列表顺序</string>
+    <string name="extras_order_name">名称（A–Z）</string>
+    <string name="extras_order_yours">你的顺序</string>
+    <string name="extras_order_number">频道编号</string>
+    <string name="extras_channel_order">频道顺序</string>
+    <string name="extras_channel_order_desc">每个分组（包括收藏）中频道的排序方式。只有“播放列表顺序”会保留你自己的顺序（重新排列的频道、收藏和自建分组）。</string>
+    <string name="extras_number_channels">在每个分组中按 1、2、3… 编号</string>
+    <string name="extras_number_channels_desc">用频道在分组中的位置替换播放列表的编号：20 个收藏变为 1 到 20</string>
+    <string name="extras_by_playlist">按播放列表分组</string>
+    <string name="extras_show_favorites">显示收藏</string>
+    <string name="extras_show_favorites_desc">你标记为收藏的频道分组</string>
+    <string name="extras_show_recent">显示最近观看</string>
+    <string name="extras_show_recent_desc">你最近观看的频道分组</string>
+    <string name="extras_show_posters">显示海报</string>
+    <string name="extras_other_settings">其他设置</string>
+    <string name="extras_by_playlist_desc">按名称排序分组时，让每个播放列表的分组保持在一起。</string>
 </resources>

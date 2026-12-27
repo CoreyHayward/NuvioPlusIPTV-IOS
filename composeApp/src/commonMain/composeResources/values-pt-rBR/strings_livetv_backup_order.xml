@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Complemento</string>
     <string name="livetv_backups_playlist_tag">Playlist</string>
     <string name="livetv_backups_quality_other">Outra qualidade</string>
-    <string name="livetv_backup_order_title">Ordem dos canais</string>
+    <string name="livetv_backup_order_title">Ordem dos canais reserva</string>
     <string name="livetv_backup_order_row_subtitle">Agrupar backups e definir a ordem de playlists e complementos para os canais de jogos do Sports Hub</string>
     <string name="livetv_backup_order_group_by">Agrupar por</string>
     <string name="livetv_backup_order_group_by_hint">Dentro de cada título, os canais seguem a outra ordem abaixo</string>

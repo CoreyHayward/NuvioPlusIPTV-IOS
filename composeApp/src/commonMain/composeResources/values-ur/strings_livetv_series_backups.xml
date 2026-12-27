@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">خودکار (%1$d)</string>
     <string name="livetv_series_backup_off">بند</string>
     <string name="livetv_series_backup_none">کوئی نہیں ملا</string>
-    <string name="livetv_series_backup_help">%1$s: اگر تمام کوششوں کے بعد بھی %2$s پر کیچ اپ ناکام ہو جائے تو قسط نیچے دی گئی پہلی کام کرنے والی کاپی سے محفوظ کی جاتی ہے۔ کاپیاں آپ کی چینل ترتیب کے مطابق خودکار طور پر ملتی ہیں۔ کسی کاپی کو چھوڑنے کے لیے اس کا نشان ہٹائیں۔</string>
+    <string name="livetv_series_backup_help">%1$s: اگر تمام کوششوں کے بعد بھی %2$s پر کیچ اپ ناکام ہو جائے تو قسط نیچے دی گئی پہلی کام کرنے والی کاپی سے محفوظ کی جاتی ہے۔ کاپیاں خودکار طور پر ملتی ہیں۔ کسی کاپی کو چھوڑنے کے لیے اس کا نشان ہٹائیں۔</string>
     <string name="livetv_series_backup_detail">اگر کیچ اپ ناکام ہو تو اقساط %1$s سے محفوظ کی جاتی ہیں۔</string>
     <string name="livetv_series_backup_detail_off">اس سیریز کے لیے بیک اپ چینلز بند ہیں۔</string>
     <string name="livetv_series_backup_no_catchup">%1$s · کیچ اپ نہیں، استعمال نہیں ہو سکتا</string>

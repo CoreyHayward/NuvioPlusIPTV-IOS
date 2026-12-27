@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Voorbeeld tonen</string>
     <string name="sharing_f_live_show_program_details">Programmadetails tonen</string>
     <string name="sharing_f_live_show_program_times">Programmatijden tonen</string>
-    <string name="sharing_f_live_show_quality_badges">Kwaliteitsbadges tonen</string>
+    <string name="sharing_f_live_show_quality_badges">Kwaliteitslabels</string>
     <string name="sharing_f_live_show_recent_group">Groep Onlangs bekeken tonen</string>
     <string name="sharing_f_live_small_header">Kleine kop</string>
     <string name="sharing_f_live_solid_highlight">Massieve markering</string>

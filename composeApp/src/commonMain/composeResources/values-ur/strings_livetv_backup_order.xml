@@ -4,7 +4,7 @@
     <string name="livetv_backups_addon_tag">Add-on</string>
     <string name="livetv_backups_playlist_tag">پلے لسٹ</string>
     <string name="livetv_backups_quality_other">دیگر معیار</string>
-    <string name="livetv_backup_order_title">چینلز کی ترتیب</string>
+    <string name="livetv_backup_order_title">بیک اپ کی ترتیب</string>
     <string name="livetv_backup_order_row_subtitle">بیک اپس کو گروپ کریں اور Sports Hub کے میچ چینلز کے لیے پلے لسٹ اور add-on کی ترتیب مقرر کریں</string>
     <string name="livetv_backup_order_group_by">اس کے مطابق گروپ کریں</string>
     <string name="livetv_backup_order_group_by_hint">ہر عنوان کے اندر چینلز نیچے والی دوسری ترتیب پر چلتے ہیں</string>

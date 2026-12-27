@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">אוטומטי (%1$d)</string>
     <string name="livetv_series_backup_off">כבוי</string>
     <string name="livetv_series_backup_none">לא נמצאו</string>
-    <string name="livetv_series_backup_help">%1$s: אם ההקלטה מהארכיון נכשלת ב-%2$s אחרי כל הניסיונות, הפרק נשמר מהעותק הראשון למטה שעובד. העותקים נמצאים אוטומטית, לפי סדר הערוצים שלך. בטל סימון כדי לדלג על עותק.</string>
+    <string name="livetv_series_backup_help">%1$s: אם ההקלטה מהארכיון נכשלת ב-%2$s אחרי כל הניסיונות, הפרק נשמר מהעותק הראשון למטה שעובד. העותקים נמצאים אוטומטית. בטל סימון כדי לדלג על עותק.</string>
     <string name="livetv_series_backup_detail">אם הארכיון נכשל, הפרקים נשמרים מ-%1$s במקום.</string>
     <string name="livetv_series_backup_detail_off">ערוצי הגיבוי כבויים לסדרה הזו.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · אין ארכיון, לא ניתן להשתמש</string>

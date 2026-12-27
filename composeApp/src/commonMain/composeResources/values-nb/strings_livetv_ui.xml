@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">USA sentral (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">USA Mountain (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">USA Pacific (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Kommende-rad på hjemmet</string>
+    <string name="livetv_ui_cal_upcoming_row">Dine programmer i raden Kommende</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Neste episoder av seriene dine i raden Kommende på Hjem.</string>
-    <string name="livetv_ui_cal_new_cards">Kort for nye episoder på Hjem</string>
+    <string name="livetv_ui_cal_new_cards">Kort med nye episoder</string>
     <string name="livetv_ui_cal_new_cards_desc">Et kort i Fortsett å se når en serie du følger har en ny episode ute.</string>
     <string name="livetv_ui_cal_hide_spoilers">Skjul spoilere</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Skjul titler og bilder for episoder du ikke har kommet til ennå.</string>
-    <string name="livetv_ui_cal_games">Kamper i Kalenderen</string>
+    <string name="livetv_ui_cal_games">Kamper for lag du følger</string>
     <string name="livetv_ui_cal_games_desc">Kamper for lagene du følger i Sports.</string>
     <string name="livetv_ui_cal_saved_channels">Lagrede kanaler for Kalender</string>
     <string name="livetv_ui_cal_nothing_saved">Ingenting lagret ennå</string>

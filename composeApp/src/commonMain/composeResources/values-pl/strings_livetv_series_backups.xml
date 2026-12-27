@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automatycznie (%1$d)</string>
     <string name="livetv_series_backup_off">Wyłączone</string>
     <string name="livetv_series_backup_none">Nie znaleziono</string>
-    <string name="livetv_series_backup_help">%1$s: jeśli nagranie z archiwum na %2$s nie uda się po wszystkich próbach, odcinek zostanie zapisany z pierwszej działającej kopii poniżej. Kopie są wyszukiwane automatycznie, według Twojej kolejności kanałów. Odznacz kopię, aby ją pominąć.</string>
+    <string name="livetv_series_backup_help">%1$s: jeśli nagranie z archiwum na %2$s nie uda się po wszystkich próbach, odcinek zostanie zapisany z pierwszej działającej kopii poniżej. Kopie są wyszukiwane automatycznie. Odznacz kopię, aby ją pominąć.</string>
     <string name="livetv_series_backup_detail">Jeśli archiwum zawiedzie, odcinki są zapisywane z %1$s.</string>
     <string name="livetv_series_backup_detail_off">Kanały zapasowe są wyłączone dla tego serialu.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · brak archiwum, nie można użyć</string>

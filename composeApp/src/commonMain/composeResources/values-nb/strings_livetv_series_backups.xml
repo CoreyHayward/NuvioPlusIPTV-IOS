@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automatisk (%1$d)</string>
     <string name="livetv_series_backup_off">Av</string>
     <string name="livetv_series_backup_none">Ingen funnet</string>
-    <string name="livetv_series_backup_help">%1$s: hvis catch-up feiler på %2$s etter alle forsøk, lagres episoden fra den første kopien nedenfor som virker. Kopier finnes automatisk, i kanalrekkefølgen din. Fjern haken for å hoppe over en.</string>
+    <string name="livetv_series_backup_help">%1$s: hvis catch-up feiler på %2$s etter alle forsøk, lagres episoden fra den første kopien nedenfor som virker. Kopier finnes automatisk. Fjern haken for å hoppe over en.</string>
     <string name="livetv_series_backup_detail">Hvis catch-up feiler, lagres episoder fra %1$s i stedet.</string>
     <string name="livetv_series_backup_detail_off">Reservekanaler er slått av for denne serien.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · ingen catch-up, kan ikke brukes</string>

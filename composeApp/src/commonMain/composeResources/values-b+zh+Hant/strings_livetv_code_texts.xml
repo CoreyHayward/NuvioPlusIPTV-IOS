@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">長按預覽首頁頻道</string>
     <string name="livetv_lc_preview_home_desc">長按頻道即可預覽。關閉後，請使用頻道選單中的「預覽頻道」。</string>
-    <string name="livetv_lc_preview_muted">首頁預覽靜音開始</string>
+    <string name="livetv_lc_preview_muted">將首頁預覽靜音</string>
     <string name="livetv_lc_preview_muted_desc">可以在預覽中變更聲音。</string>
     <string name="livetv_lc_corner_card">角落比賽卡片</string>
     <string name="livetv_lc_corner_card_desc">開啟直播電視控制列時顯示目前比賽。</string>
-    <string name="livetv_lc_pinned">置頂比分</string>
+    <string name="livetv_lc_pinned">固定比分牌</string>
     <string name="livetv_lc_pinned_desc">播放時可從比賽頁面釘選最多三場直播比賽。</string>
     <string name="livetv_lc_preview_stop">%1$d 分鐘後停止首頁預覽</string>
     <string name="livetv_lc_preview_no_timer">首頁預覽 · 不計時</string>

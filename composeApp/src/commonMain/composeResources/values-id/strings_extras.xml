@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Sedang Ditonton</string>
     <string name="extras_sports_alerts">Pengingat</string>
     <string name="choice_whole_page">Seluruh halaman berlaku untuk</string>
+    <string name="extras_group_order">Urutan Grup</string>
+    <string name="extras_group_order_desc">Cara daftar grup diurutkan. Urutan Anda mengikuti Atur Ulang Grup; yang belum Anda pindahkan tetap sesuai urutan playlist.</string>
+    <string name="extras_order_playlist">Urutan playlist</string>
+    <string name="extras_order_name">Nama (A–Z)</string>
+    <string name="extras_order_yours">Urutan Anda</string>
+    <string name="extras_order_number">Nomor saluran</string>
+    <string name="extras_channel_order">Urutan Saluran</string>
+    <string name="extras_channel_order_desc">Cara saluran diurutkan di setiap grup, termasuk Favorit. Hanya urutan playlist yang mempertahankan urutan Anda sendiri (saluran yang Anda susun ulang, Favorit, dan grup Anda).</string>
+    <string name="extras_number_channels">Nomori Saluran 1, 2, 3… di Setiap Grup</string>
+    <string name="extras_number_channels_desc">Mengganti nomor playlist dengan posisi setiap saluran di grup: 20 favorit menjadi 1 sampai 20</string>
+    <string name="extras_by_playlist">Kelompokkan per Playlist</string>
+    <string name="extras_show_favorites">Tampilkan Favorit</string>
+    <string name="extras_show_favorites_desc">Grup saluran yang Anda tandai sebagai favorit</string>
+    <string name="extras_show_recent">Tampilkan Baru Ditonton</string>
+    <string name="extras_show_recent_desc">Grup saluran yang terakhir Anda tonton</string>
+    <string name="extras_show_posters">Tampilkan Poster</string>
+    <string name="extras_other_settings">Setelan lain</string>
+    <string name="extras_by_playlist_desc">Menjaga grup tiap playlist tetap bersama saat grup diurutkan menurut nama.</string>
 </resources>

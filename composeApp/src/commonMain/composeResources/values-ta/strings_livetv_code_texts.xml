@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">நீண்ட அழுத்தத்தில் முகப்புச் சேனல்களை முன்னோட்டமிடு</string>
     <string name="livetv_lc_preview_home_desc">முன்னோட்டம் காணச் சேனலை அழுத்திப் பிடிக்கவும். இது அணைந்திருந்தால், அதன் மெனுவில் “சேனல் முன்னோட்டம்” பயன்படுத்தவும்.</string>
-    <string name="livetv_lc_preview_muted">முகப்பு முன்னோட்டங்களை ஒலியின்றித் தொடங்கு</string>
+    <string name="livetv_lc_preview_muted">முகப்பு முன்னோட்டத்தை மௌனமாக்கு</string>
     <string name="livetv_lc_preview_muted_desc">ஒலியை முன்னோட்டத்தில் மாற்றலாம்.</string>
     <string name="livetv_lc_corner_card">மூலையில் போட்டி அட்டை</string>
     <string name="livetv_lc_corner_card_desc">நேரலை டிவி கட்டுப்பாடுகள் திறந்திருக்கும்போது தற்போதைய போட்டியைக் காட்டு.</string>
-    <string name="livetv_lc_pinned">பின் செய்யப்பட்ட மதிப்பெண்கள்</string>
+    <string name="livetv_lc_pinned">பின் செய்யப்பட்ட மதிப்பெண் பலகைகள்</string>
     <string name="livetv_lc_pinned_desc">இயக்கத்தின்போது போட்டிப் பக்கங்களிலிருந்து மூன்று நேரலைப் போட்டிகள் வரை பின் செய்யலாம்.</string>
     <string name="livetv_lc_preview_stop">%1$d நிமிடத்திற்குப் பின் முகப்பு முன்னோட்டங்களை நிறுத்து</string>
     <string name="livetv_lc_preview_no_timer">முகப்பு முன்னோட்டங்கள் · டைமர் இல்லை</string>

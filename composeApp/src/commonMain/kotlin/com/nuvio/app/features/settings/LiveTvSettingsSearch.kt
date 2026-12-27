@@ -86,9 +86,14 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     row(Res.string.livetv_phone_names, Res.string.livetv_phone_names_description)
     row(Res.string.livetv_phone_numbers, Res.string.livetv_phone_numbers_description)
     row(Res.string.livetv_group_duplicate_channels, Res.string.livetv_group_duplicate_channels_description)
+    row(Res.string.extras_channel_order, Res.string.extras_channel_order_desc)
+    row(Res.string.extras_number_channels, Res.string.extras_number_channels_desc)
     row(Res.string.livetv_hide_stray_entries, Res.string.livetv_hide_stray_entries_description)
 
     heading = ExtrasHeading.Groups
+    row(Res.string.extras_show_favorites, Res.string.extras_show_favorites_desc)
+    row(Res.string.extras_show_recent, Res.string.extras_show_recent_desc)
+    row(Res.string.extras_group_order, Res.string.extras_group_order_desc)
     row(Res.string.mobile_show_group_counts, Res.string.mobile_show_group_counts_desc)
     row(Res.string.mobile_group_icons, Res.string.mobile_group_icons_desc)
     row(Res.string.mobile_show_all_channels_group, Res.string.mobile_show_all_channels_group_desc)
@@ -139,7 +144,7 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     if (!sports.hideScores) row(Res.string.livetv_sports_score_delay, Res.string.livetv_sports_score_delay_description)
     row(Res.string.livetv_sports_score_chip, Res.string.livetv_sports_score_chip_description)
     if (!sports.hideScores) row(Res.string.livetv_goal_popups, Res.string.livetv_goal_popups_description)
-    row(Res.string.livetv_lc_corner_card, Res.string.livetv_lc_corner_card_desc)
+    if (sports.scoresOnChannels) row(Res.string.livetv_lc_corner_card, Res.string.livetv_lc_corner_card_desc)
     row(Res.string.livetv_lc_pinned, Res.string.livetv_lc_pinned_desc)
     row(Res.string.mobile_card_design, Res.string.mobile_card_design_desc)
     row(Res.string.livetv_sports_only_my_channels, Res.string.livetv_sports_only_my_channels_description)
@@ -196,6 +201,8 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     if (RecordingCommercialPlatform.available()) row(Res.string.livetv_recording_commercial_detect_title, Res.string.livetv_recording_commercial_detect_description)
     if (!RecordingPlatform.canScheduleExact()) row(Res.string.livetv_rec_exact_alarms, Res.string.livetv_rec_exact_alarms_description)
     if (!RecordingPlatform.notificationsAllowed()) row(Res.string.livetv_rec_notifications, Res.string.livetv_rec_notifications_description)
+
+    row(Res.string.extras_show_posters)
 
     heading = ExtrasHeading.Downloads
     row(Res.string.dlp_movies, Res.string.dlp_movies_desc)

@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">VS Centraal (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">VS Mountain (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">VS Pacific (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Rij Binnenkort op Home</string>
+    <string name="livetv_ui_cal_upcoming_row">Je programma's in de rij Binnenkort</string>
     <string name="livetv_ui_cal_upcoming_row_desc">De volgende afleveringen van je series in de rij Binnenkort op Home.</string>
-    <string name="livetv_ui_cal_new_cards">Nieuwe afleveringkaarten op Home</string>
+    <string name="livetv_ui_cal_new_cards">Kaarten met nieuwe afleveringen</string>
     <string name="livetv_ui_cal_new_cards_desc">Een kaart in Verder kijken als een gevolgde serie een nieuwe aflevering heeft.</string>
     <string name="livetv_ui_cal_hide_spoilers">Verberg spoilers</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Verberg titels en afbeeldingen van afleveringen die je nog niet hebt bereikt.</string>
-    <string name="livetv_ui_cal_games">Wedstrijden op de Kalender</string>
+    <string name="livetv_ui_cal_games">Wedstrijden van teams die je volgt</string>
     <string name="livetv_ui_cal_games_desc">Wedstrijden voor de teams die je volgt in Sports.</string>
     <string name="livetv_ui_cal_saved_channels">Opgeslagen zenders in Kalender</string>
     <string name="livetv_ui_cal_nothing_saved">Nog niets opgeslagen</string>

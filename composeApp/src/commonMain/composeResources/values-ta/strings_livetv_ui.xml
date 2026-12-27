@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">US மத்திய (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">US மவுண்டன் (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">US பசிபிக் (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">முகப்பில் வரவிருக்கும் வரிசை</string>
+    <string name="livetv_ui_cal_upcoming_row">வரவிருக்கும் வரிசையில் உங்கள் நிகழ்ச்சிகள்</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Home இன் வரவிருக்கும் வரிசையில் உங்கள் நிகழ்ச்சிகளின் அடுத்த எபிசோடுகள்.</string>
-    <string name="livetv_ui_cal_new_cards">Home இல் புதிய எபிசோடு கார்டுகள்</string>
+    <string name="livetv_ui_cal_new_cards">புதிய அத்தியாய அட்டைகள்</string>
     <string name="livetv_ui_cal_new_cards_desc">பின்தொடரும் நிகழ்ச்சியில் புதிய எபிசோடு வெளிவரும்போது தொடர்ந்து பார்ப்பதில் ஒரு கார்டு.</string>
     <string name="livetv_ui_cal_hide_spoilers">ஸ்பாய்லர்களை மறை</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">நீங்கள் இன்னும் பார்க்காத எபிசோடுகளின் தலைப்புகளையும் படங்களையும் மறைக்கவும்.</string>
-    <string name="livetv_ui_cal_games">Calendar இல் விளையாட்டுகள்</string>
+    <string name="livetv_ui_cal_games">நீங்கள் பின்தொடரும் அணிகளுக்கான விளையாட்டுகள்</string>
     <string name="livetv_ui_cal_games_desc">Sports இல் நீங்கள் பின்தொடரும் அணிகளுக்கான விளையாட்டுகள்.</string>
     <string name="livetv_ui_cal_saved_channels">Calendar சேமித்த சேனல்கள்</string>
     <string name="livetv_ui_cal_nothing_saved">இன்னும் எதுவும் சேமிக்கப்படவில்லை</string>

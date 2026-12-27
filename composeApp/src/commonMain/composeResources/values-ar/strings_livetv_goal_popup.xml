@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">نوافذ الأهداف أثناء المشاهدة</string>
+    <string name="livetv_goal_popups">أهداف المباراة التي تشاهدها</string>
     <string name="livetv_goal_popups_description">بطاقة قصيرة في الزاوية عندما تسجل المباراة التي تشاهدها، مع الجدول المباشر؛ اضغط عليها لفتح لوحة المباراة</string>
     <string name="livetv_goal_title">هدف · %1$s</string>
     <string name="livetv_score_title">%1$s يسجل!</string>

@@ -21,13 +21,13 @@
     <string name="livetv_ui_zone_us_central">Miền Trung Hoa Kỳ (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">Miền Núi Hoa Kỳ (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">Thái Bình Dương Hoa Kỳ (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Hàng Sắp tới trên Trang chủ</string>
+    <string name="livetv_ui_cal_upcoming_row">Chương trình của bạn trong hàng Sắp tới</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Các tập tiếp theo của chương trình của bạn trong hàng Sắp tới ở Trang chủ.</string>
-    <string name="livetv_ui_cal_new_cards">Thẻ tập mới trên Trang chủ</string>
+    <string name="livetv_ui_cal_new_cards">Thẻ tập mới</string>
     <string name="livetv_ui_cal_new_cards_desc">Một thẻ trong Tiếp tục xem khi chương trình bạn theo dõi có tập mới.</string>
     <string name="livetv_ui_cal_hide_spoilers">Ẩn nội dung tiết lộ</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Ẩn tiêu đề và hình ảnh của các tập bạn chưa xem tới.</string>
-    <string name="livetv_ui_cal_games">Trận đấu trên Lịch</string>
+    <string name="livetv_ui_cal_games">Trận đấu của đội bạn theo dõi</string>
     <string name="livetv_ui_cal_games_desc">Các trận đấu của các đội bạn theo dõi trong Thể thao.</string>
     <string name="livetv_ui_cal_saved_channels">Kênh đã lưu trong Lịch</string>
     <string name="livetv_ui_cal_nothing_saved">Chưa lưu gì</string>

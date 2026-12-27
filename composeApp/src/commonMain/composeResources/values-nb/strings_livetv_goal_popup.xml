@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">Mål-varsler mens du ser</string>
+    <string name="livetv_goal_popups">Mål i kampen du ser på</string>
     <string name="livetv_goal_popups_description">Et lite kort i hjørnet når kampen du ser scorer, med live-tabellen; trykk for kamppanelet</string>
     <string name="livetv_goal_title">Mål · %1$s</string>
     <string name="livetv_score_title">%1$s scorer!</string>

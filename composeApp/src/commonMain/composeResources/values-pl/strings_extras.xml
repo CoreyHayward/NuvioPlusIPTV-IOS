@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Oglądane</string>
     <string name="extras_sports_alerts">Przypomnienia</string>
     <string name="choice_whole_page">Cała strona dotyczy</string>
+    <string name="extras_group_order">Kolejność grup</string>
+    <string name="extras_group_order_desc">Jak sortowana jest lista grup. Twoja kolejność odpowiada Zmień kolejność grup; czego nie przeniesiesz, zostaje w kolejności playlisty.</string>
+    <string name="extras_order_playlist">Kolejność playlisty</string>
+    <string name="extras_order_name">Nazwa (A–Z)</string>
+    <string name="extras_order_yours">Twoja kolejność</string>
+    <string name="extras_order_number">Numer kanału</string>
+    <string name="extras_channel_order">Kolejność kanałów</string>
+    <string name="extras_channel_order_desc">Jak sortowane są kanały w każdej grupie, łącznie z ulubionymi. Tylko kolejność playlisty zachowuje twoją własną kolejność (przestawione kanały, ulubione i twoje grupy).</string>
+    <string name="extras_number_channels">Numeruj kanały 1, 2, 3… w każdej grupie</string>
+    <string name="extras_number_channels_desc">Zastępuje numery z playlisty pozycją kanału w grupie: 20 ulubionych dostaje numery od 1 do 20</string>
+    <string name="extras_by_playlist">Grupuj według playlisty</string>
+    <string name="extras_show_favorites">Pokazuj ulubione</string>
+    <string name="extras_show_favorites_desc">Grupa kanałów oznaczonych jako ulubione</string>
+    <string name="extras_show_recent">Pokazuj ostatnio oglądane</string>
+    <string name="extras_show_recent_desc">Grupa kanałów oglądanych ostatnio</string>
+    <string name="extras_show_posters">Pokazuj plakaty</string>
+    <string name="extras_other_settings">Inne ustawienia</string>
+    <string name="extras_by_playlist_desc">Trzyma razem grupy z każdej playlisty, gdy grupy są sortowane według nazwy.</string>
 </resources>

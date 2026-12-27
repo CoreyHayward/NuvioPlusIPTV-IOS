@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Podgląd kanałów na Głównej po przytrzymaniu</string>
     <string name="livetv_lc_preview_home_desc">Przytrzymaj kanał, aby zobaczyć podgląd. Gdy opcja jest wyłączona, użyj „Podgląd kanału” w jego menu.</string>
-    <string name="livetv_lc_preview_muted">Uruchamiaj podglądy na Głównej bez dźwięku</string>
+    <string name="livetv_lc_preview_muted">Wycisz podgląd na ekranie głównym</string>
     <string name="livetv_lc_preview_muted_desc">Dźwięk można zmienić w podglądzie.</string>
     <string name="livetv_lc_corner_card">Karta meczu w rogu</string>
     <string name="livetv_lc_corner_card_desc">Pokazuj trwający mecz, gdy otwarte są elementy sterujące TV na żywo.</string>
-    <string name="livetv_lc_pinned">Przypięte wyniki</string>
+    <string name="livetv_lc_pinned">Przypięte tablice wyników</string>
     <string name="livetv_lc_pinned_desc">Przypnij do trzech meczów na żywo z ich stron podczas odtwarzania.</string>
     <string name="livetv_lc_preview_stop">Zatrzymuj podglądy na Głównej po %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Podglądy na Głównej · Bez limitu czasu</string>

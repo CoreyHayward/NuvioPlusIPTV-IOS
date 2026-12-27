@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Otomatik (%1$d)</string>
     <string name="livetv_series_backup_off">Kapalı</string>
     <string name="livetv_series_backup_none">Bulunamadı</string>
-    <string name="livetv_series_backup_help">%1$s: %2$s üzerinde tüm denemelerden sonra catch-up başarısız olursa, bölüm aşağıdaki ilk çalışan kopyadan kaydedilir. Kopyalar kanal sıranıza göre otomatik bulunur. Birini atlamak için işaretini kaldırın.</string>
+    <string name="livetv_series_backup_help">%1$s: %2$s üzerinde tüm denemelerden sonra catch-up başarısız olursa, bölüm aşağıdaki ilk çalışan kopyadan kaydedilir. Kopyalar otomatik bulunur. Birini atlamak için işaretini kaldırın.</string>
     <string name="livetv_series_backup_detail">Catch-up başarısız olursa bölümler %1$s üzerinden kaydedilir.</string>
     <string name="livetv_series_backup_detail_off">Bu dizi için yedek kanallar kapalı.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · catch-up yok, kullanılamaz</string>

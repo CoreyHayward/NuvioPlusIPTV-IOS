@@ -2,7 +2,7 @@
 <resources>
     <string name="livetv_lc_preview_home">Pré-visualizar canais do Início ao premir longamente</string>
     <string name="livetv_lc_preview_home_desc">Mantenha premido um canal para o pré-visualizar. Com isto desativado, use «Pré-visualizar canal» no menu.</string>
-    <string name="livetv_lc_preview_muted">Iniciar as pré-visualizações do Início sem som</string>
+    <string name="livetv_lc_preview_muted">Silenciar a prévia do Início</string>
     <string name="livetv_lc_preview_muted_desc">Pode alterar o som na pré-visualização.</string>
     <string name="livetv_lc_corner_card">Cartão do jogo no canto</string>
     <string name="livetv_lc_corner_card_desc">Mostrar o jogo atual quando os controlos da TV em direto estão abertos.</string>

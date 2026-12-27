@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">În vizionare</string>
     <string name="extras_sports_alerts">Mementouri</string>
     <string name="choice_whole_page">Toată pagina se aplică la</string>
+    <string name="extras_group_order">Ordinea grupurilor</string>
+    <string name="extras_group_order_desc">Cum este sortată lista de grupuri. Ordinea ta urmează Reordonează grupurile; tot ce nu ai mutat rămâne în ordinea playlistului.</string>
+    <string name="extras_order_playlist">Ordinea playlistului</string>
+    <string name="extras_order_name">Nume (A–Z)</string>
+    <string name="extras_order_yours">Ordinea ta</string>
+    <string name="extras_order_number">Numărul canalului</string>
+    <string name="extras_channel_order">Ordinea canalelor</string>
+    <string name="extras_channel_order_desc">Cum sunt sortate canalele în fiecare grup, inclusiv în Favorite. Doar ordinea playlistului păstrează ordinea ta (Reordonează canalele, Favorite și grupurile tale).</string>
+    <string name="extras_number_channels">Numerotează canalele 1, 2, 3… în fiecare grup</string>
+    <string name="extras_number_channels_desc">Înlocuiește numerele playlistului cu locul fiecărui canal în grup: 20 de favorite devin de la 1 la 20</string>
+    <string name="extras_by_playlist">Grupează după playlist</string>
+    <string name="extras_show_favorites">Afișează Favorite</string>
+    <string name="extras_show_favorites_desc">Grupul de canale marcate de tine ca favorite</string>
+    <string name="extras_show_recent">Afișează Vizionate recent</string>
+    <string name="extras_show_recent_desc">Grupul de canale vizionate ultima dată</string>
+    <string name="extras_show_posters">Afișează posterele</string>
+    <string name="extras_other_settings">Alte setări</string>
+    <string name="extras_by_playlist_desc">Ține împreună grupurile fiecărui playlist când sunt sortate după nume.</string>
 </resources>

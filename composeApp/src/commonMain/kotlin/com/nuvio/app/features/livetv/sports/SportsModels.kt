@@ -376,7 +376,7 @@ data class SportsSettings(
     /** Score Delay: scores, clocks and results show this many seconds late, to match an IPTV stream's delay (0 = off). */
     val scoreDelaySeconds: Int = 30,
     val scoreOnInfoBar: Boolean = true,
-    /** A short card when the game being watched scores (same key as the TV app, so it syncs). */
+    /** The TV app's: goals in other games. See [goalsWhileWatching] for the phone's. */
     val goalPopups: Boolean = true,
     val bestChannelFirst: Boolean = true,
     /** Game Autoplay (same keys as the TV app): only set once someone picks a mode, so it syncs only then. */
@@ -425,7 +425,19 @@ data class SportsSettings(
     val cornerCard: Boolean? = null,
     val pinnedScores: Boolean? = null,
     val tsdbKey: String? = null,
+    // The TV app uses goalPopups, scoreOnInfoBar and autoSwitch for something else (goals in other games, its
+    // info bar, changing channel by itself), so the phone keeps its own. Null: not chosen here yet, as before.
+    val phoneGoalPopups: Boolean? = null,
+    val phoneChannelScores: Boolean? = null,
+    val phoneReminderPlays: Boolean? = null,
 ) {
+    /** A short card when the game being watched scores. */
+    val goalsWhileWatching: Boolean get() = phoneGoalPopups ?: goalPopups
+    /** The live score on a channel's row in the list. */
+    val scoresOnChannels: Boolean get() = phoneChannelScores ?: scoreOnInfoBar
+    /** Tapping a reminder plays the game straight away. */
+    val reminderPlaysGame: Boolean get() = phoneReminderPlays ?: autoSwitch
+
     /** What tapping a live game does: open its page until a mode is picked. */
     val gameAutoplay: SportsAutoplayMode get() = gameAutoplayChoice ?: SportsAutoplayMode.OFF
 
@@ -440,6 +452,9 @@ data class SportsSettings(
             cornerCard?.let { put("cornerCard", it) }
             pinnedScores?.let { put("pinnedScores", it) }
             tsdbKey?.let { put("tsdbKey", it) }
+            phoneGoalPopups?.let { put("phoneGoalPopups", it) }
+            phoneChannelScores?.let { put("phoneChannelScores", it) }
+            phoneReminderPlays?.let { put("phoneReminderPlays", it) }
         }
         .put("goalPopups", goalPopups)
         .put("bestChannelFirst", bestChannelFirst)
@@ -484,6 +499,9 @@ data class SportsSettings(
                     cornerCard = if (o.has("cornerCard")) o.optBoolean("cornerCard", true) else null,
                     pinnedScores = if (o.has("pinnedScores")) o.optBoolean("pinnedScores", true) else null,
                     tsdbKey = if (o.has("tsdbKey")) o.optString("tsdbKey", "") else null,
+                    phoneGoalPopups = if (o.has("phoneGoalPopups")) o.optBoolean("phoneGoalPopups", true) else null,
+                    phoneChannelScores = if (o.has("phoneChannelScores")) o.optBoolean("phoneChannelScores", true) else null,
+                    phoneReminderPlays = if (o.has("phoneReminderPlays")) o.optBoolean("phoneReminderPlays", true) else null,
                     goalPopups = o.optBoolean("goalPopups", d.goalPopups),
                     bestChannelFirst = o.optBoolean("bestChannelFirst", d.bestChannelFirst),
                     gameAutoplayChoice = SportsAutoplayMode.entries.firstOrNull { it.name == o.optString("gameAutoplay") },

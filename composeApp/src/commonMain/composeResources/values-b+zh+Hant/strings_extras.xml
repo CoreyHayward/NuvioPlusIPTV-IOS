@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">觀看中</string>
     <string name="extras_sports_alerts">提醒</string>
     <string name="choice_whole_page">整頁適用於</string>
+    <string name="extras_group_order">分組順序</string>
+    <string name="extras_group_order_desc">分組列表的排序方式。“你的順序”跟隨“重新排列分組”；未移動的保持播放清單順序。</string>
+    <string name="extras_order_playlist">播放清單順序</string>
+    <string name="extras_order_name">名稱（A–Z）</string>
+    <string name="extras_order_yours">你的順序</string>
+    <string name="extras_order_number">頻道編號</string>
+    <string name="extras_channel_order">頻道順序</string>
+    <string name="extras_channel_order_desc">每個分組（包括收藏）中頻道的排序方式。只有“播放清單順序”會保留你自己的順序（重新排列的頻道、收藏和自建分組）。</string>
+    <string name="extras_number_channels">在每個分組中按 1、2、3… 編號</string>
+    <string name="extras_number_channels_desc">用頻道在分組中的位置替換播放清單的編號：20 個收藏變為 1 到 20</string>
+    <string name="extras_by_playlist">按播放清單分組</string>
+    <string name="extras_show_favorites">顯示收藏</string>
+    <string name="extras_show_favorites_desc">你標記為收藏的頻道分組</string>
+    <string name="extras_show_recent">顯示最近觀看</string>
+    <string name="extras_show_recent_desc">你最近觀看的頻道分組</string>
+    <string name="extras_show_posters">顯示海報</string>
+    <string name="extras_other_settings">其他設定</string>
+    <string name="extras_by_playlist_desc">依名稱排序群組時，讓每個播放清單的群組保持在一起。</string>
 </resources>

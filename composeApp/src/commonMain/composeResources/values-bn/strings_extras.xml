@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">দেখছি</string>
     <string name="extras_sports_alerts">রিমাইন্ডার</string>
     <string name="choice_whole_page">পুরো পৃষ্ঠাটি প্রযোজ্য</string>
+    <string name="extras_group_order">গ্রুপের ক্রম</string>
+    <string name="extras_group_order_desc">গ্রুপ তালিকা কীভাবে সাজানো হয়। আপনার ক্রম গ্রুপ নতুন করে সাজানো অনুসরণ করে; আপনি যা সরাননি তা প্লেলিস্টের ক্রমেই থাকে।</string>
+    <string name="extras_order_playlist">প্লেলিস্টের ক্রম</string>
+    <string name="extras_order_name">নাম (A–Z)</string>
+    <string name="extras_order_yours">আপনার ক্রম</string>
+    <string name="extras_order_number">চ্যানেল নম্বর</string>
+    <string name="extras_channel_order">চ্যানেলের ক্রম</string>
+    <string name="extras_channel_order_desc">প্রতিটি গ্রুপে চ্যানেল কীভাবে সাজানো হয়, প্রিয়সহ। শুধু প্লেলিস্টের ক্রমই আপনার নিজের ক্রম রাখে (চ্যানেল নতুন করে সাজানো, প্রিয় ও আপনার গ্রুপ)।</string>
+    <string name="extras_number_channels">প্রতিটি গ্রুপে চ্যানেলগুলোকে ১, ২, ৩… নম্বর দিন</string>
+    <string name="extras_number_channels_desc">প্লেলিস্টের নম্বরের বদলে গ্রুপে প্রতিটি চ্যানেলের অবস্থান বসায়: ২০টি প্রিয় ১ থেকে ২০ হয়</string>
+    <string name="extras_by_playlist">প্লেলিস্ট অনুযায়ী গ্রুপ করুন</string>
+    <string name="extras_show_favorites">প্রিয় দেখান</string>
+    <string name="extras_show_favorites_desc">আপনি যেসব চ্যানেল প্রিয় হিসেবে মার্ক করেছেন, সেগুলোর গ্রুপ</string>
+    <string name="extras_show_recent">সম্প্রতি দেখা দেখান</string>
+    <string name="extras_show_recent_desc">আপনি সবশেষে যেসব চ্যানেল দেখেছেন, সেগুলোর গ্রুপ</string>
+    <string name="extras_show_posters">পোস্টার দেখান</string>
+    <string name="extras_other_settings">অন্যান্য সেটিংস</string>
+    <string name="extras_by_playlist_desc">গ্রুপ নাম অনুযায়ী সাজানো হলে প্রতিটি প্লেলিস্টের গ্রুপগুলো একসঙ্গে রাখে।</string>
 </resources>

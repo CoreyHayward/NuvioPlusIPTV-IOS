@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">观看时的进球提示</string>
+    <string name="livetv_goal_popups">你正在看的比赛进球</string>
     <string name="livetv_goal_popups_description">观看的比赛得分时，角落会出现小卡片并显示实时积分榜；点按即可打开比赛面板</string>
     <string name="livetv_goal_title">进球 · %1$s</string>
     <string name="livetv_score_title">%1$s 得分！</string>

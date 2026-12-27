@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Đang xem</string>
     <string name="extras_sports_alerts">Lời nhắc</string>
     <string name="choice_whole_page">Toàn bộ trang áp dụng cho</string>
+    <string name="extras_group_order">Thứ tự nhóm</string>
+    <string name="extras_group_order_desc">Cách sắp xếp danh sách nhóm. Thứ tự của bạn theo Sắp xếp lại nhóm; nhóm nào bạn chưa di chuyển giữ thứ tự danh sách phát.</string>
+    <string name="extras_order_playlist">Thứ tự danh sách phát</string>
+    <string name="extras_order_name">Tên (A–Z)</string>
+    <string name="extras_order_yours">Thứ tự của bạn</string>
+    <string name="extras_order_number">Số kênh</string>
+    <string name="extras_channel_order">Thứ tự kênh</string>
+    <string name="extras_channel_order_desc">Cách sắp xếp kênh trong mọi nhóm, kể cả Yêu thích. Chỉ thứ tự danh sách phát giữ thứ tự riêng của bạn (kênh bạn đã sắp xếp lại, Yêu thích và nhóm của bạn).</string>
+    <string name="extras_number_channels">Đánh số kênh 1, 2, 3… trong mỗi nhóm</string>
+    <string name="extras_number_channels_desc">Thay số của danh sách phát bằng vị trí của từng kênh trong nhóm: 20 kênh yêu thích thành 1 đến 20</string>
+    <string name="extras_by_playlist">Nhóm theo danh sách phát</string>
+    <string name="extras_show_favorites">Hiện Yêu thích</string>
+    <string name="extras_show_favorites_desc">Nhóm các kênh bạn đánh dấu yêu thích</string>
+    <string name="extras_show_recent">Hiện Đã xem gần đây</string>
+    <string name="extras_show_recent_desc">Nhóm các kênh bạn xem gần nhất</string>
+    <string name="extras_show_posters">Hiện ảnh bìa</string>
+    <string name="extras_other_settings">Cài đặt khác</string>
+    <string name="extras_by_playlist_desc">Giữ các nhóm của mỗi danh sách phát cạnh nhau khi nhóm được sắp xếp theo tên.</string>
 </resources>

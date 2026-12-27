@@ -27,13 +27,13 @@
     <string name="livetv_ui_zone_us_central">Središnji SAD (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">SAD Mountain (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">SAD Pacifik (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Red nadolazećeg na početnoj</string>
+    <string name="livetv_ui_cal_upcoming_row">Tvoje serije u nadolazećem retku</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Sljedeće epizode vaših serija u retku Nadolazeće na početnoj stranici.</string>
-    <string name="livetv_ui_cal_new_cards">Kartice novih epizoda na početnoj stranici</string>
+    <string name="livetv_ui_cal_new_cards">Kartice novih epizoda</string>
     <string name="livetv_ui_cal_new_cards_desc">Kartica u Nastavi gledati kada praćena emisija ima novu epizodu.</string>
     <string name="livetv_ui_cal_hide_spoilers">Sakrijte spojlere</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Sakrijte naslove i slike epizoda do kojih još niste došli.</string>
-    <string name="livetv_ui_cal_games">Utakmice na kalendaru</string>
+    <string name="livetv_ui_cal_games">Utakmice za momčadi koje pratiš</string>
     <string name="livetv_ui_cal_games_desc">Utakmice timova koje pratite u odjeljku Sports.</string>
     <string name="livetv_ui_cal_saved_channels">Spremljeni kanali u kalendaru</string>
     <string name="livetv_ui_cal_nothing_saved">Još ništa nije spremljeno</string>

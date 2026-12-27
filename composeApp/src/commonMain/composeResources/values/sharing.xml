@@ -227,7 +227,7 @@
     <string name="sharing_f_live_show_preview">Show preview</string>
     <string name="sharing_f_live_show_program_details">Show program details</string>
     <string name="sharing_f_live_show_program_times">Show program times</string>
-    <string name="sharing_f_live_show_quality_badges">Show quality badges</string>
+    <string name="sharing_f_live_show_quality_badges">Quality Badges</string>
     <string name="sharing_f_live_show_recent_group">Show Recently Watched group</string>
     <string name="sharing_f_live_small_header">Small header</string>
     <string name="sharing_f_live_solid_highlight">Solid highlight</string>

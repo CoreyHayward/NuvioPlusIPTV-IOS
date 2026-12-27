@@ -714,7 +714,7 @@ internal fun ChannelRow(
     val current = nowNext?.now
     val liveGames by SportsLive.byChannel.collectAsStateWithLifecycle()
     val sportsSettings by SportsRepository.settings.collectAsStateWithLifecycle()
-    val game = liveGames[channel.key]?.takeIf { it.state == GameState.LIVE && !sportsSettings.hideScores && sportsSettings.scoreOnInfoBar }
+    val game = liveGames[channel.key]?.takeIf { it.state == GameState.LIVE && !sportsSettings.hideScores && sportsSettings.scoresOnChannels }
     Row(
         modifier = modifier
             .fillMaxWidth()

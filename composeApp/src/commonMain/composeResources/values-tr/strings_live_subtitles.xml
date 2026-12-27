@@ -6,7 +6,7 @@
     <string name="livetv_subtitle_position">Altyazı konumu</string>
     <string name="livetv_subtitle_position_description">Canlı TV altyazılarını yukarı veya aşağı al</string>
     <string name="livetv_subtitle_player_default">Oynatıcı varsayılanı</string>
-    <string name="livetv_captions_by_default">Altyazıları otomatik aç</string>
+    <string name="livetv_captions_by_default">Altyazılar varsayılan olarak açık</string>
     <string name="livetv_captions_by_default_description">Kanal sunduğunda altyazıları aç</string>
     <string name="livetv_subtitle_percent">%1$d%</string>
 </resources>

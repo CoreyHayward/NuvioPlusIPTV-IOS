@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">Κεντρικές ΗΠΑ (Σικάγο)</string>
     <string name="livetv_ui_zone_us_mountain">Ορεινές ΗΠΑ (Ντένβερ)</string>
     <string name="livetv_ui_zone_us_pacific">Ειρηνικές ΗΠΑ (Λος Άντζελες)</string>
-    <string name="livetv_ui_cal_upcoming_row">Σειρά επερχόμενων στην Αρχική</string>
+    <string name="livetv_ui_cal_upcoming_row">Οι σειρές σας στη σειρά Επερχόμενα</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Τα επόμενα επεισόδια των σειρών σας στη σειρά «Προσεχώς» της αρχικής.</string>
-    <string name="livetv_ui_cal_new_cards">Κάρτες νέων επεισοδίων στην αρχική</string>
+    <string name="livetv_ui_cal_new_cards">Κάρτες νέων επεισοδίων</string>
     <string name="livetv_ui_cal_new_cards_desc">Μια κάρτα στη Συνέχιση παρακολούθησης όταν μια σειρά που ακολουθείτε έχει νέο επεισόδιο.</string>
     <string name="livetv_ui_cal_hide_spoilers">Απόκρυψη spoiler</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Απόκρυψη τίτλων και εικόνων επεισοδίων στα οποία δεν έχετε φτάσει ακόμη.</string>
-    <string name="livetv_ui_cal_games">Αγώνες στο Ημερολόγιο</string>
+    <string name="livetv_ui_cal_games">Αγώνες για ομάδες που ακολουθείτε</string>
     <string name="livetv_ui_cal_games_desc">Αγώνες για τις ομάδες που ακολουθείτε στο Sports.</string>
     <string name="livetv_ui_cal_saved_channels">Αποθηκευμένα κανάλια Ημερολογίου</string>
     <string name="livetv_ui_cal_nothing_saved">Δεν έχει αποθηκευτεί τίποτα ακόμη</string>

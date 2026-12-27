@@ -30,13 +30,13 @@
     <string name="livetv_ui_zone_us_central">USA Centralne (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">USA Górskie (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">USA Pacyficzne (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Wiersz Nadchodzące na ekranie głównym</string>
+    <string name="livetv_ui_cal_upcoming_row">Twoje programy w wierszu Nadchodzące</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Następne odcinki Twoich seriali w rzędzie Nadchodzące na Stronie głównej.</string>
-    <string name="livetv_ui_cal_new_cards">Karty nowych odcinków na Stronie głównej</string>
+    <string name="livetv_ui_cal_new_cards">Karty nowych odcinków</string>
     <string name="livetv_ui_cal_new_cards_desc">Karta w Kontynuuj oglądanie, gdy obserwowany serial ma nowy odcinek.</string>
     <string name="livetv_ui_cal_hide_spoilers">Ukryj spoilery</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Ukryj tytuły i obrazy odcinków, do których jeszcze nie doszedłeś.</string>
-    <string name="livetv_ui_cal_games">Mecze w Kalendarzu</string>
+    <string name="livetv_ui_cal_games">Mecze obserwowanych drużyn</string>
     <string name="livetv_ui_cal_games_desc">Mecze drużyn, które obserwujesz w Sporcie.</string>
     <string name="livetv_ui_cal_saved_channels">Kanały zapisane w Kalendarzu</string>
     <string name="livetv_ui_cal_nothing_saved">Nic jeszcze nie zapisano</string>

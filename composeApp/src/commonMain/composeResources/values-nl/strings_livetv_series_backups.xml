@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automatisch (%1$d)</string>
     <string name="livetv_series_backup_off">Uit</string>
     <string name="livetv_series_backup_none">Geen gevonden</string>
-    <string name="livetv_series_backup_help">%1$s: als terugkijken op %2$s na alle pogingen mislukt, wordt de aflevering opgeslagen vanaf de eerste werkende kopie hieronder. Kopieën worden automatisch gevonden, in je kanaalvolgorde. Haal het vinkje weg om er een over te slaan.</string>
+    <string name="livetv_series_backup_help">%1$s: als terugkijken op %2$s na alle pogingen mislukt, wordt de aflevering opgeslagen vanaf de eerste werkende kopie hieronder. Kopieën worden automatisch gevonden. Haal het vinkje weg om er een over te slaan.</string>
     <string name="livetv_series_backup_detail">Als terugkijken mislukt, worden afleveringen opgeslagen vanaf %1$s.</string>
     <string name="livetv_series_backup_detail_off">Reservekanalen staan uit voor deze serie.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · geen terugkijken, niet bruikbaar</string>

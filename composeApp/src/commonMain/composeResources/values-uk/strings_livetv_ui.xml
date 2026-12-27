@@ -30,13 +30,13 @@
     <string name="livetv_ui_zone_us_central">Центр США (Чикаго)</string>
     <string name="livetv_ui_zone_us_mountain">Гірський регіон США (Денвер)</string>
     <string name="livetv_ui_zone_us_pacific">Тихоокеанський регіон США (Лос-Анджелес)</string>
-    <string name="livetv_ui_cal_upcoming_row">Рядок майбутнього на головному екрані</string>
+    <string name="livetv_ui_cal_upcoming_row">Ваші шоу в рядку «Найближчі»</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Наступні серії ваших передач у рядку «Майбутнє» на головному екрані.</string>
-    <string name="livetv_ui_cal_new_cards">Картки нових серій на головному екрані</string>
+    <string name="livetv_ui_cal_new_cards">Картки нових серій</string>
     <string name="livetv_ui_cal_new_cards_desc">Картка в розділі «Продовжити перегляд», коли у передачі, за якою ви стежите, виходить нова серія.</string>
     <string name="livetv_ui_cal_hide_spoilers">Приховувати спойлери</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Приховувати назви та зображення серій, до яких ви ще не дійшли.</string>
-    <string name="livetv_ui_cal_games">Ігри в Календарі</string>
+    <string name="livetv_ui_cal_games">Ігри команд, за якими ви стежите</string>
     <string name="livetv_ui_cal_games_desc">Ігри команд, за якими ви стежите в розділі Спорт.</string>
     <string name="livetv_ui_cal_saved_channels">Збережені канали Календаря</string>
     <string name="livetv_ui_cal_nothing_saved">Ще нічого не збережено</string>

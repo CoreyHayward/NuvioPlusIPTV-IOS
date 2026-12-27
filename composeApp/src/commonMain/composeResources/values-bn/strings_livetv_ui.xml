@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">US সেন্ট্রাল (শিকাগো)</string>
     <string name="livetv_ui_zone_us_mountain">US মাউন্টেন (ডেনভার)</string>
     <string name="livetv_ui_zone_us_pacific">US প্যাসিফিক (লস অ্যাঞ্জেলেস)</string>
-    <string name="livetv_ui_cal_upcoming_row">হোমে আপকামিং রো</string>
+    <string name="livetv_ui_cal_upcoming_row">আসন্ন সারিতে আপনার শো</string>
     <string name="livetv_ui_cal_upcoming_row_desc">হোমের আপকামিং সারিতে আপনার শোর পরবর্তী পর্ব।</string>
-    <string name="livetv_ui_cal_new_cards">হোমে নতুন পর্বের কার্ড</string>
+    <string name="livetv_ui_cal_new_cards">নতুন পর্বের কার্ড</string>
     <string name="livetv_ui_cal_new_cards_desc">ফলো করা শোর নতুন পর্ব এলে দেখা চালিয়ে যান-এ একটি কার্ড।</string>
     <string name="livetv_ui_cal_hide_spoilers">স্পয়লার লুকান</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">আপনি এখনো পৌঁছাননি এমন পর্বের শিরোনাম ও ছবি লুকান।</string>
-    <string name="livetv_ui_cal_games">ক্যালেন্ডারে গেম</string>
+    <string name="livetv_ui_cal_games">আপনি যেসব টিম ফলো করেন তাদের খেলা</string>
     <string name="livetv_ui_cal_games_desc">স্পোর্টসে আপনি যে টিমগুলো ফলো করেন তাদের গেম।</string>
     <string name="livetv_ui_cal_saved_channels">ক্যালেন্ডারে সেভ করা চ্যানেল</string>
     <string name="livetv_ui_cal_nothing_saved">এখনো কিছু সেভ করা হয়নি</string>

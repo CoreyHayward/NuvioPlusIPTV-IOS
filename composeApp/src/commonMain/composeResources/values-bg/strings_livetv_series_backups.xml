@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Автоматично (%1$d)</string>
     <string name="livetv_series_backup_off">Изключено</string>
     <string name="livetv_series_backup_none">Няма намерени</string>
-    <string name="livetv_series_backup_help">%1$s: ако записът от архива се провали в %2$s след всички опити, епизодът се записва от първото работещо копие по-долу. Копията се намират автоматично, според реда на каналите ви. Махнете отметката, за да пропуснете копие.</string>
+    <string name="livetv_series_backup_help">%1$s: ако записът от архива се провали в %2$s след всички опити, епизодът се записва от първото работещо копие по-долу. Копията се намират автоматично. Махнете отметката, за да пропуснете копие.</string>
     <string name="livetv_series_backup_detail">Ако архивът се провали, епизодите се записват от %1$s.</string>
     <string name="livetv_series_backup_detail_off">Резервните канали са изключени за този сериал.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · няма архив, не може да се използва</string>

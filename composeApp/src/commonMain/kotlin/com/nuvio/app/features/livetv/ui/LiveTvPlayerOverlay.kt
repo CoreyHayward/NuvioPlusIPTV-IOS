@@ -285,7 +285,7 @@ internal fun LiveTvPlayerOverlay(
         // The first look at a game (just tuned in) is no goal.
         if (before == null || before.first != g.id || scores.size != 2) return@LaunchedEffect
         val scorer = g.sides.firstOrNull { (scores[it.team.id] ?: 0.0) > (before.second[it.team.id] ?: Double.MAX_VALUE) } ?: return@LaunchedEffect
-        if (!sportsSettings.goalPopups || sportsSettings.hideScores || g.state != GameState.LIVE || !enabled || panelOpen) return@LaunchedEffect
+        if (!sportsSettings.goalsWhileWatching || sportsSettings.hideScores || g.state != GameState.LIVE || !enabled || panelOpen) return@LaunchedEffect
         // Only sports where a score is an event: in basketball it would pop up every few seconds.
         if (SportsCatalog.league(g.leagueId)?.sport?.fewScores != true) return@LaunchedEffect
         goalNote = GoalNote(g, scorer.team, null)
@@ -329,7 +329,7 @@ internal fun LiveTvPlayerOverlay(
         val guide = showGuide ?: tablet
 
         if (enabled && controlsVisible && !panelOpen && goalNote == null &&
-            sportsSettings.showInSidebar && sportsSettings.scoreOnInfoBar && sportsSettings.cornerCard != false) {
+            sportsSettings.showInSidebar && sportsSettings.scoresOnChannels && sportsSettings.cornerCard != false) {
             val picked by SportsLive.picked.collectAsStateWithLifecycle()
             // Backup candidates can include a likely network or a fixture about to start.
             // Only identify the currently playing game from a pick or unambiguous evidence.

@@ -857,10 +857,14 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         }
         p.volume = 0f
         fadeJob = scope.launch {
-            val steps = seconds * 20
-            for (step in 0..steps) {
-                player?.volume = step / steps.toFloat()
+            var steps = seconds * 20
+            var step = 0
+            while (step <= steps) {
+                // The length is known only once it has loaded: a short song fades in over a third of it at most.
+                player?.duration?.takeIf { it > 0L }?.let { steps = minOf(steps, (it / 3 / 50).toInt().coerceAtLeast(1)) }
+                player?.volume = (step / steps.toFloat()).coerceAtMost(1f)
                 delay(50L)
+                step++
             }
             player?.volume = 1f
         }
@@ -874,7 +878,9 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         val duration = p.duration
         if (duration <= 0L) return
         val remaining = duration - p.currentPosition
-        val window = seconds * 1000L
+        // No more than a third of the song, and counted in listening time when it plays faster or slower.
+        val speed = p.playbackParameters.speed.coerceAtLeast(0.1f)
+        val window = (seconds * 1000L * speed).toLong().coerceAtMost(duration / 3)
         if (fadeOutStarted && remaining > window) {
             fadeOutStarted = false
             fadeJob?.cancel()
@@ -885,7 +891,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             fadeOutStarted = true
             fadeJob?.cancel()
             fadeJob = scope.launch {
-                val steps = (remaining / 50L).toInt().coerceAtLeast(1)
+                val steps = (remaining / speed / 50f).toInt().coerceAtLeast(1)
                 for (step in steps downTo 0) {
                     player?.volume = step / steps.toFloat()
                     delay(50L)

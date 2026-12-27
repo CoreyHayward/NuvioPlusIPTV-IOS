@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">自動（%1$d）</string>
     <string name="livetv_series_backup_off">オフ</string>
     <string name="livetv_series_backup_none">見つかりません</string>
-    <string name="livetv_series_backup_help">%1$s: %2$s でのキャッチアップがすべての試行後も失敗した場合、下の一覧で最初に使えるコピーからエピソードを保存します。コピーはチャンネルの順番に従って自動で見つかります。スキップするにはチェックを外してください。</string>
+    <string name="livetv_series_backup_help">%1$s: %2$s でのキャッチアップがすべての試行後も失敗した場合、下の一覧で最初に使えるコピーからエピソードを保存します。コピーは自動で見つかります。スキップするにはチェックを外してください。</string>
     <string name="livetv_series_backup_detail">キャッチアップが失敗した場合、エピソードは %1$s から保存されます。</string>
     <string name="livetv_series_backup_detail_off">このシリーズのバックアップチャンネルはオフです。</string>
     <string name="livetv_series_backup_no_catchup">%1$s · キャッチアップなし、使用できません</string>

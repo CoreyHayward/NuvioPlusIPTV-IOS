@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automático (%1$d)</string>
     <string name="livetv_series_backup_off">Desligado</string>
     <string name="livetv_series_backup_none">Nenhum encontrado</string>
-    <string name="livetv_series_backup_help">%1$s: se o catch-up falhar em %2$s depois de todas as tentativas, o episódio é guardado a partir da primeira cópia abaixo que funcione. As cópias são encontradas automaticamente, pela sua Ordem dos canais. Desmarque uma para a ignorar.</string>
+    <string name="livetv_series_backup_help">%1$s: se o catch-up falhar em %2$s depois de todas as tentativas, o episódio é guardado a partir da primeira cópia abaixo que funcione. As cópias são encontradas automaticamente. Desmarque uma para a ignorar.</string>
     <string name="livetv_series_backup_detail">Se o catch-up falhar, os episódios são guardados a partir de %1$s.</string>
     <string name="livetv_series_backup_detail_off">Os canais de reserva estão desligados para esta série.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · sem catch-up, não pode ser usado</string>

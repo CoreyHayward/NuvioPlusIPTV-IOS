@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Preview Home channels on long press</string>
     <string name="livetv_lc_preview_home_desc">Hold a channel to preview it. With this off, use Preview channel in its menu.</string>
-    <string name="livetv_lc_preview_muted">Start Home previews muted</string>
+    <string name="livetv_lc_preview_muted">Mute the Home preview</string>
     <string name="livetv_lc_preview_muted_desc">You can change the sound in the preview.</string>
     <string name="livetv_lc_corner_card">Game corner card</string>
     <string name="livetv_lc_corner_card_desc">Show the current game when Live TV controls are open.</string>
-    <string name="livetv_lc_pinned">Pinned scores</string>
+    <string name="livetv_lc_pinned">Pinned Scoreboards</string>
     <string name="livetv_lc_pinned_desc">Pin up to three live games from their game pages during playback.</string>
     <string name="livetv_lc_preview_stop">Stop Home previews after %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Home previews · No timer</string>

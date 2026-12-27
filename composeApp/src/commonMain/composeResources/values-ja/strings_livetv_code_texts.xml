@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">長押しでホームのチャンネルをプレビュー</string>
     <string name="livetv_lc_preview_home_desc">チャンネルを長押しするとプレビューします。オフの場合はメニューの「チャンネルをプレビュー」を使います。</string>
-    <string name="livetv_lc_preview_muted">ホームのプレビューをミュートで開始</string>
+    <string name="livetv_lc_preview_muted">ホームのプレビューをミュート</string>
     <string name="livetv_lc_preview_muted_desc">音声はプレビュー内で変更できます。</string>
     <string name="livetv_lc_corner_card">コーナーの試合カード</string>
     <string name="livetv_lc_corner_card_desc">ライブTVの操作画面を開いているときに現在の試合を表示します。</string>
-    <string name="livetv_lc_pinned">固定したスコア</string>
+    <string name="livetv_lc_pinned">ピン留めスコアボード</string>
     <string name="livetv_lc_pinned_desc">再生中に、試合ページから最大3つのライブ試合をピン留めできます。</string>
     <string name="livetv_lc_preview_stop">%1$d分後にホームのプレビューを停止</string>
     <string name="livetv_lc_preview_no_timer">ホームのプレビュー · タイマーなし</string>

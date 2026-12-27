@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">دیکھتے وقت گول پاپ اپ</string>
+    <string name="livetv_goal_popups">آپ جو میچ دیکھ رہے ہیں اس کے گول</string>
     <string name="livetv_goal_popups_description">جو میچ آپ دیکھ رہے ہیں اس میں گول ہونے پر کونے میں لائیو ٹیبل کے ساتھ ایک چھوٹا کارڈ؛ میچ پینل کے لیے ٹیپ کریں</string>
     <string name="livetv_goal_title">گول · %1$s</string>
     <string name="livetv_score_title">%1$s نے اسکور کیا!</string>

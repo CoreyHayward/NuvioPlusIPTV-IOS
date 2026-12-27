@@ -723,6 +723,8 @@ data class LiveTvSettings(
     val panelRowOpens: String = "last",
     val overlayKeepOpen: Boolean = true,
     val previewHomeChannels: Boolean = false,
+    /** The audio track picked on a channel is used again the next time it plays. */
+    val rememberAudioTrack: Boolean = true,
     val muteHomePreview: Boolean = true,
     val homePreviewMinutes: Int = 0,
     /** Channel surfing: Up / Down show other channels on the info bar; OK switches. */

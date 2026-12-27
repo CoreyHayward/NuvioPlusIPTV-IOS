@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">US-Zentral (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">US-Bergregion (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">US-Pazifik (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Reihe „Demnächst“ auf der Startseite</string>
+    <string name="livetv_ui_cal_upcoming_row">Deine Sendungen in der Zeile „Demnächst“</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Die nächsten Folgen deiner Sendungen in der Reihe Demnächst auf der Startseite.</string>
-    <string name="livetv_ui_cal_new_cards">Karten für neue Folgen auf der Startseite</string>
+    <string name="livetv_ui_cal_new_cards">Karten zu neuen Folgen</string>
     <string name="livetv_ui_cal_new_cards_desc">Eine Karte in Weiterschauen, wenn eine gefolgte Sendung eine neue Folge hat.</string>
     <string name="livetv_ui_cal_hide_spoilers">Spoiler ausblenden</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Titel und Bilder von Folgen ausblenden, die du noch nicht erreicht hast.</string>
-    <string name="livetv_ui_cal_games">Spiele im Kalender</string>
+    <string name="livetv_ui_cal_games">Spiele für Teams, denen du folgst</string>
     <string name="livetv_ui_cal_games_desc">Spiele für die Teams, denen du in Sports folgst.</string>
     <string name="livetv_ui_cal_saved_channels">Im Kalender gespeicherte Sender</string>
     <string name="livetv_ui_cal_nothing_saved">Noch nichts gespeichert</string>

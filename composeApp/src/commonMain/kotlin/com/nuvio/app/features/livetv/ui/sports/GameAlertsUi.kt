@@ -188,9 +188,9 @@ internal fun GameAlertsSheet(onDismiss: () -> Unit) {
                 SettingsSwitchRow(
                     title = stringResource(Res.string.livetv_sports_switch_auto),
                     description = stringResource(Res.string.livetv_sports_switch_auto_description),
-                    checked = settings.autoSwitch,
+                    checked = settings.reminderPlaysGame,
                     isTablet = false,
-                    onCheckedChange = { on -> update { it.copy(autoSwitch = on) } },
+                    onCheckedChange = { on -> update { it.copy(phoneReminderPlays = on) } },
                 )
                 SettingsGroupDivider(isTablet = false)
                 SettingsSwitchRow(

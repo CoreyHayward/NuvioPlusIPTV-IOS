@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Παρακολουθώ</string>
     <string name="extras_sports_alerts">Υπενθυμίσεις</string>
     <string name="choice_whole_page">Όλη η σελίδα ισχύει για</string>
+    <string name="extras_group_order">Σειρά ομάδων</string>
+    <string name="extras_group_order_desc">Πώς ταξινομείται η λίστα ομάδων. Η σειρά σας ακολουθεί την Αναδιάταξη ομάδων· ό,τι δεν έχετε μετακινήσει παραμένει σε σειρά λίστας αναπαραγωγής.</string>
+    <string name="extras_order_playlist">Σειρά λίστας αναπαραγωγής</string>
+    <string name="extras_order_name">Όνομα (A–Z)</string>
+    <string name="extras_order_yours">Η σειρά σας</string>
+    <string name="extras_order_number">Αριθμός καναλιού</string>
+    <string name="extras_channel_order">Σειρά καναλιών</string>
+    <string name="extras_channel_order_desc">Πώς ταξινομούνται τα κανάλια σε κάθε ομάδα, συμπεριλαμβανομένων των Αγαπημένων. Μόνο η σειρά λίστας αναπαραγωγής διατηρεί τη δική σας σειρά (Αναδιάταξη καναλιών, Αγαπημένα και οι ομάδες σας).</string>
+    <string name="extras_number_channels">Αρίθμηση καναλιών 1, 2, 3… σε κάθε ομάδα</string>
+    <string name="extras_number_channels_desc">Αντικαθιστά τους αριθμούς της λίστας αναπαραγωγής με τη θέση κάθε καναλιού στην ομάδα: 20 αγαπημένα γίνονται 1 έως 20</string>
+    <string name="extras_by_playlist">Ομαδοποίηση ανά λίστα αναπαραγωγής</string>
+    <string name="extras_show_favorites">Εμφάνιση αγαπημένων</string>
+    <string name="extras_show_favorites_desc">Η ομάδα καναλιών που έχετε σημειώσει ως αγαπημένα</string>
+    <string name="extras_show_recent">Εμφάνιση Πρόσφατα παρακολουθημένων</string>
+    <string name="extras_show_recent_desc">Η ομάδα καναλιών που παρακολουθήσατε τελευταία</string>
+    <string name="extras_show_posters">Εμφάνιση αφισών</string>
+    <string name="extras_other_settings">Άλλες ρυθμίσεις</string>
+    <string name="extras_by_playlist_desc">Κρατά μαζί τις ομάδες κάθε λίστας όταν οι ομάδες ταξινομούνται κατά όνομα.</string>
 </resources>

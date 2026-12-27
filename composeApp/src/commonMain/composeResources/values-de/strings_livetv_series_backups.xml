@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automatisch (%1$d)</string>
     <string name="livetv_series_backup_off">Aus</string>
     <string name="livetv_series_backup_none">Keine gefunden</string>
-    <string name="livetv_series_backup_help">%1$s: Wenn Catch-up bei %2$s nach allen Versuchen fehlschlägt, wird die Folge von der ersten funktionierenden Kopie unten gespeichert. Kopien werden automatisch gefunden, in deiner Senderreihenfolge. Entferne den Haken, um eine zu überspringen.</string>
+    <string name="livetv_series_backup_help">%1$s: Wenn Catch-up bei %2$s nach allen Versuchen fehlschlägt, wird die Folge von der ersten funktionierenden Kopie unten gespeichert. Kopien werden automatisch gefunden. Entferne den Haken, um eine zu überspringen.</string>
     <string name="livetv_series_backup_detail">Wenn Catch-up fehlschlägt, werden Folgen stattdessen von %1$s gespeichert.</string>
     <string name="livetv_series_backup_detail_off">Ersatzsender sind für diese Serie aus.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · kein Catch-up, nicht nutzbar</string>

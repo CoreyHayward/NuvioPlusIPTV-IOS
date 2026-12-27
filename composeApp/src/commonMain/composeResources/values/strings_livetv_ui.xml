@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">US Central (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">US Mountain (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">US Pacific (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Upcoming row on Home</string>
+    <string name="livetv_ui_cal_upcoming_row">Your Shows in the Upcoming Row</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Your shows' next episodes in Home's Upcoming row.</string>
-    <string name="livetv_ui_cal_new_cards">New episode cards on Home</string>
+    <string name="livetv_ui_cal_new_cards">New Episode Cards</string>
     <string name="livetv_ui_cal_new_cards_desc">A card in Continue Watching when a followed show has a new episode out.</string>
     <string name="livetv_ui_cal_hide_spoilers">Hide spoilers</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Hide titles and pictures of episodes you haven't reached yet.</string>
-    <string name="livetv_ui_cal_games">Games on the Calendar</string>
+    <string name="livetv_ui_cal_games">Games for Teams You Follow</string>
     <string name="livetv_ui_cal_games_desc">Games for the teams you follow in Sports.</string>
     <string name="livetv_ui_cal_saved_channels">Calendar saved channels</string>
     <string name="livetv_ui_cal_nothing_saved">Nothing saved yet</string>

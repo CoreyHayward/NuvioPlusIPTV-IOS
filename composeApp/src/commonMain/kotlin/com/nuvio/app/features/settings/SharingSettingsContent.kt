@@ -23,6 +23,7 @@ import com.nuvio.app.core.ui.DialogSurface
 import com.nuvio.app.core.ui.NuvioSectionLabel
 import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.nuvio
+import com.nuvio.app.features.livetv.ui.LIVE_HEADING_KEYS
 import com.nuvio.app.features.livetv.sync.SyncParts
 import com.nuvio.app.features.livetv.ui.LiveTvSettingsBody
 import com.nuvio.app.features.livetv.ui.syncPartLabel
@@ -198,16 +199,16 @@ internal fun LazyListScope.sharingSettingsContent(s:SharingUiState,isTablet:Bool
     ExpandHeader(stringResource(Res.string.sharing_section_backups),stringResource(Res.string.sharing_section_backups_summary),isOpen,isTablet,Icons.Default.Backup) {s.toggle(SHARING_BACKUPS)}
    }}
    if(SHARING_BACKUPS in s.open) item("backups-body") {LiveTvSettingsBody(isTablet,onlyBackups=true)}
-   // ------------------------------------------------ Choices for each setting
+   // ------------------------------------------------ Other settings
    if(!SharingPlatform.available) return
    item("choices") {SettingsGroup(isTablet) {
     val isOpen=SHARING_CHOICES in s.open
-    ExpandHeader(stringResource(Res.string.sharing_section_choices),stringResource(Res.string.sharing_section_choices_summary),isOpen,isTablet,Icons.Default.Tune) {s.toggle(SHARING_CHOICES)}
+    ExpandHeader(stringResource(Res.string.extras_other_settings),stringResource(Res.string.sharing_section_choices_summary),isOpen,isTablet,Icons.Default.Tune) {s.toggle(SHARING_CHOICES)}
    }}
-   if(SHARING_CHOICES in s.open) SharingOrder.categories.filter {c->SharingCatalog.fields.any {it.category==c}}.forEach {c->
+   if(SHARING_CHOICES in s.open) SharingOrder.categories.filter {otherSettings(it).isNotEmpty()}.forEach {c->
     item("cat-${c.name}") {SettingsGroup(isTablet,modifier=Modifier.padding(start=12.dp)) {
      val isOpen=c in s.openCategories
-     val all=SharingOrder.fields(c)
+     val all=otherSettings(c)
      ExpandHeader(stringResource(SharingStrings.category(c)),count(all.count(SharingOrder::shown)),isOpen,isTablet) {s.openCategories=if(isOpen) s.openCategories-c else s.openCategories+c}
      if(isOpen) {
       val currentRules by SharingController.rules.collectAsState()
@@ -230,6 +231,11 @@ internal fun LazyListScope.sharingSettingsContent(s:SharingUiState,isTablet:Bool
  }
 }
 
+/** Settings with an "Applies to" line of their own in Live TV & extras aren't listed again. */
+private val SETTINGS_WITH_A_LINE:Set<String> by lazy {LIVE_HEADING_KEYS.values.flatten().toSet()}
+private fun otherSettings(c:SharingCategory):List<SharingField> =
+ SharingOrder.fields(c).filter {it.id !in SETTINGS_WITH_A_LINE}.takeIf {l->l.any(SharingOrder::shown)}.orEmpty()
+
 /** "All settings in this group": the same two choices as one setting, applied to the whole group. */
 @Composable
 private fun GroupChoicesDialog(s:SharingUiState,c:SharingCategory) {
@@ -237,7 +243,7 @@ private fun GroupChoicesDialog(s:SharingUiState,c:SharingCategory) {
  val rules by SharingController.rules.collectAsState()
  val busy by SharingController.busy.collectAsState()
  val partsRevision by SyncParts.revision.collectAsState()
- val all=SharingOrder.fields(c);val scoped=all.filter {it.canCopy}
+ val all=otherSettings(c);val scoped=all.filter {it.canCopy}
  val current=remember(partsRevision,rules) {scoped.map {rules.scope(it,active)}.toSet().singleOrNull()}
  val syncs=remember(partsRevision,rules) {groupSyncs(all,rules,active)}
  DialogSurface(onDismissRequest={s.group=null},title=stringResource(Res.string.sharing_group_all),message=stringResource(SharingStrings.category(c))+"\n"+stringResource(Res.string.sharing_group_all_note)) {

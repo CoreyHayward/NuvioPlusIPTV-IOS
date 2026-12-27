@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">İzleniyor</string>
     <string name="extras_sports_alerts">Hatırlatıcılar</string>
     <string name="choice_whole_page">Tüm sayfa şunlar için geçerli</string>
+    <string name="extras_group_order">Grup sırası</string>
+    <string name="extras_group_order_desc">Grup listesinin nasıl sıralandığı. Senin sıran Grupları yeniden sırala’yı izler; taşımadığın her şey oynatma listesi sırasında kalır.</string>
+    <string name="extras_order_playlist">Oynatma listesi sırası</string>
+    <string name="extras_order_name">Ad (A–Z)</string>
+    <string name="extras_order_yours">Senin sıran</string>
+    <string name="extras_order_number">Kanal numarası</string>
+    <string name="extras_channel_order">Kanal sırası</string>
+    <string name="extras_channel_order_desc">Favoriler dahil her gruptaki kanalların nasıl sıralandığı. Kendi sıranı (yeniden sıraladığın kanallar, favoriler ve grupların) yalnızca oynatma listesi sırası korur.</string>
+    <string name="extras_number_channels">Her grupta kanalları 1, 2, 3… diye numarala</string>
+    <string name="extras_number_channels_desc">Oynatma listesinin numaralarını her kanalın gruptaki yeriyle değiştirir: 20 favori 1’den 20’ye olur</string>
+    <string name="extras_by_playlist">Oynatma listesine göre grupla</string>
+    <string name="extras_show_favorites">Favorileri göster</string>
+    <string name="extras_show_favorites_desc">Favori olarak işaretlediğin kanalların grubu</string>
+    <string name="extras_show_recent">Son izlenenleri göster</string>
+    <string name="extras_show_recent_desc">En son izlediğin kanalların grubu</string>
+    <string name="extras_show_posters">Afişleri göster</string>
+    <string name="extras_other_settings">Diğer ayarlar</string>
+    <string name="extras_by_playlist_desc">Gruplar ada göre sıralandığında her listenin gruplarını bir arada tutar.</string>
 </resources>

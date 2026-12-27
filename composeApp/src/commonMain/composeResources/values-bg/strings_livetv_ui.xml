@@ -24,13 +24,13 @@
     <string name="livetv_ui_zone_us_central">Централно САЩ (Чикаго)</string>
     <string name="livetv_ui_zone_us_mountain">САЩ Планинско време (Денвър)</string>
     <string name="livetv_ui_zone_us_pacific">Тихоокеанско време на САЩ (Лос Анджелис)</string>
-    <string name="livetv_ui_cal_upcoming_row">Ред „Предстоящи“ на началния екран</string>
+    <string name="livetv_ui_cal_upcoming_row">Вашите предавания в реда Предстоящи</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Следващите епизоди на Вашите предавания в реда „Предстоящи“ на Начало.</string>
-    <string name="livetv_ui_cal_new_cards">Нови карти за епизоди в Начало</string>
+    <string name="livetv_ui_cal_new_cards">Карти за нови епизоди</string>
     <string name="livetv_ui_cal_new_cards_desc">Карта в „Продължи гледането“, когато следван сериал има нов епизод.</string>
     <string name="livetv_ui_cal_hide_spoilers">Скриване на спойлери</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Скривайте заглавията и снимките на епизоди, до които още не сте стигнали.</string>
-    <string name="livetv_ui_cal_games">Мачове в Календара</string>
+    <string name="livetv_ui_cal_games">Мачове на отборите, които следвате</string>
     <string name="livetv_ui_cal_games_desc">Игри за отборите, които следвате в Sports.</string>
     <string name="livetv_ui_cal_saved_channels">Запазени канали в календара</string>
     <string name="livetv_ui_cal_nothing_saved">Все още нищо не е запазено</string>

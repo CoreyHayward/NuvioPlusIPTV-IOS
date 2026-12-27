@@ -2,7 +2,7 @@
 <resources>
     <string name="livetv_lc_preview_home">Преглед на каналите на началния екран с продължително натискане</string>
     <string name="livetv_lc_preview_home_desc">Задръжте канал, за да го прегледате. Когато е изключено, използвайте „Преглед на канала“ от менюто му.</string>
-    <string name="livetv_lc_preview_muted">Пускай прегледите на началния екран без звук</string>
+    <string name="livetv_lc_preview_muted">Заглушаване на прегледа на началния екран</string>
     <string name="livetv_lc_preview_muted_desc">Можете да промените звука в прегледа.</string>
     <string name="livetv_lc_corner_card">Карта на мача в ъгъла</string>
     <string name="livetv_lc_corner_card_desc">Показвай текущия мач, когато контролите за телевизия на живо са отворени.</string>

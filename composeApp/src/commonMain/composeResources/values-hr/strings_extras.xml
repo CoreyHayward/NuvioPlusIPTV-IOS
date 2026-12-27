@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Gledam</string>
     <string name="extras_sports_alerts">Podsjetnici</string>
     <string name="choice_whole_page">Cijela stranica vrijedi za</string>
+    <string name="extras_group_order">Redoslijed grupa</string>
+    <string name="extras_group_order_desc">Kako se popis grupa sortira. Tvoj redoslijed prati promjenu redoslijeda grupa; sve što nisi pomaknuo ostaje u redoslijedu popisa.</string>
+    <string name="extras_order_playlist">Redoslijed popisa</string>
+    <string name="extras_order_name">Naziv (A–Ž)</string>
+    <string name="extras_order_yours">Tvoj redoslijed</string>
+    <string name="extras_order_number">Broj kanala</string>
+    <string name="extras_channel_order">Redoslijed kanala</string>
+    <string name="extras_channel_order_desc">Kako se kanali sortiraju u svakoj grupi, uključujući Omiljeno. Samo redoslijed popisa čuva tvoj vlastiti redoslijed (promjena redoslijeda kanala, Omiljeno i tvoje grupe).</string>
+    <string name="extras_number_channels">Numeriraj kanale 1, 2, 3… u svakoj grupi</string>
+    <string name="extras_number_channels_desc">Zamjenjuje brojeve iz popisa mjestom svakog kanala u grupi: 20 omiljenih postaju 1 do 20</string>
+    <string name="extras_by_playlist">Grupiraj po popisu</string>
+    <string name="extras_show_favorites">Prikaži Omiljeno</string>
+    <string name="extras_show_favorites_desc">Grupa kanala koje si označio kao omiljene</string>
+    <string name="extras_show_recent">Prikaži Nedavno gledano</string>
+    <string name="extras_show_recent_desc">Grupa kanala koje si zadnje gledao</string>
+    <string name="extras_show_posters">Prikaži postere</string>
+    <string name="extras_other_settings">Ostale postavke</string>
+    <string name="extras_by_playlist_desc">Drži grupe svakog popisa zajedno kad su grupe poredane po nazivu.</string>
 </resources>

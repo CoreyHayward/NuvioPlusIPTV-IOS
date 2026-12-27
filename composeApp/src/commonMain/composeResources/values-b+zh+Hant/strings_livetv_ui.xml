@@ -2,7 +2,7 @@
 <resources>
     <string name="livetv_ui_none">無</string>
     <string name="livetv_ui_zone_india">印度</string>
-    <string name="livetv_ui_cal_upcoming_row">主頁上的即將播出行</string>
+    <string name="livetv_ui_cal_upcoming_row">即將播出行的你的節目</string>
     <string name="livetv_ui_off">關閉</string>
     <string name="livetv_ui_expires_in">將在 %1$s 後過期</string>
     <string name="livetv_ui_connected">已連接</string>
@@ -49,11 +49,11 @@
     <string name="livetv_ui_zone_us_mountain">美國山地（丹佛）</string>
     <string name="livetv_ui_zone_us_pacific">美國太平洋（洛杉磯）</string>
     <string name="livetv_ui_cal_upcoming_row_desc">在主頁的“即將播出”行中顯示你所關注節目的下一集。</string>
-    <string name="livetv_ui_cal_new_cards">主頁上的新集卡片</string>
+    <string name="livetv_ui_cal_new_cards">新劇集卡片</string>
     <string name="livetv_ui_cal_new_cards_desc">當你關注的節目有新一集上線時，在“繼續觀看”中顯示一張卡片。</string>
     <string name="livetv_ui_cal_hide_spoilers">隱藏劇透</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">隱藏你尚未看到的劇集的標題和圖片。</string>
-    <string name="livetv_ui_cal_games">日曆上的比賽</string>
+    <string name="livetv_ui_cal_games">你關注球隊的比賽</string>
     <string name="livetv_ui_cal_games_desc">你在體育中關注的球隊的比賽。</string>
     <string name="livetv_ui_cal_saved_channels">日曆中儲存的頻道</string>
     <string name="livetv_ui_cal_nothing_saved">尚未儲存任何內容</string>

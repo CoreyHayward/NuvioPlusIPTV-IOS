@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Αυτόματα (%1$d)</string>
     <string name="livetv_series_backup_off">Ανενεργό</string>
     <string name="livetv_series_backup_none">Δεν βρέθηκαν</string>
-    <string name="livetv_series_backup_help">%1$s: αν το catch-up αποτύχει στο %2$s μετά από όλες τις προσπάθειες, το επεισόδιο αποθηκεύεται από το πρώτο αντίγραφο παρακάτω που λειτουργεί. Τα αντίγραφα βρίσκονται αυτόματα, με τη σειρά καναλιών σας. Καταργήστε την επιλογή για να παραλείψετε ένα.</string>
+    <string name="livetv_series_backup_help">%1$s: αν το catch-up αποτύχει στο %2$s μετά από όλες τις προσπάθειες, το επεισόδιο αποθηκεύεται από το πρώτο αντίγραφο παρακάτω που λειτουργεί. Τα αντίγραφα βρίσκονται αυτόματα. Καταργήστε την επιλογή για να παραλείψετε ένα.</string>
     <string name="livetv_series_backup_detail">Αν το catch-up αποτύχει, τα επεισόδια αποθηκεύονται από το %1$s.</string>
     <string name="livetv_series_backup_detail_off">Τα εφεδρικά κανάλια είναι απενεργοποιημένα για αυτή τη σειρά.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · χωρίς catch-up, δεν μπορεί να χρησιμοποιηθεί</string>

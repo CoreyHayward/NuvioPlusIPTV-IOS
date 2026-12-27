@@ -84,7 +84,7 @@ internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true) {
         Text(s(R.string.mopt_speed))
         Strip { listOf(.5f, .75f, 1f, 1.25f, 1.5f, 2f).forEach { Choice("$it×", it == speed) { player.setPlaybackSpeed(it) } } }
         Text(s(R.string.mopt_fade))
-        Strip { listOf(0, 1, 2, 3, 5, 8, 10).forEach { Choice(stringResource(R.string.mopt_seconds, it), it == fade) { player.setFadeSeconds(it) } } }
+        Strip { listOf(0, 1, 2, 3, 4, 5, 8, 10).forEach { Choice(stringResource(R.string.mopt_seconds, it), it == fade) { player.setFadeSeconds(it) } } }
         Text(s(R.string.mopt_equalizer))
         Strip { MusicEqualizerPreset.entries.forEach { Choice(s(it.labelRes), it == equalizer) { player.setEqualizerPreset(it) } } }
         Text(s(R.string.mopt_music_addons), style = MaterialTheme.typography.titleMedium)

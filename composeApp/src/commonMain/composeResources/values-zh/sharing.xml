@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">显示预览</string>
     <string name="sharing_f_live_show_program_details">显示节目详情</string>
     <string name="sharing_f_live_show_program_times">显示节目时间</string>
-    <string name="sharing_f_live_show_quality_badges">显示画质徽章</string>
+    <string name="sharing_f_live_show_quality_badges">画质标记</string>
     <string name="sharing_f_live_show_recent_group">显示最近观看分组</string>
     <string name="sharing_f_live_small_header">小标题栏</string>
     <string name="sharing_f_live_solid_highlight">实心高亮</string>

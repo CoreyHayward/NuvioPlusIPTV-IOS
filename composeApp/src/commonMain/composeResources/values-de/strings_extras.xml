@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">Wird angesehen</string>
     <string name="extras_sports_alerts">Erinnerungen</string>
     <string name="choice_whole_page">Ganze Seite gilt für</string>
+    <string name="extras_group_order">Gruppenreihenfolge</string>
+    <string name="extras_group_order_desc">Wie die Gruppenliste sortiert ist. Deine Reihenfolge folgt „Gruppen neu anordnen“; alles, was du nicht verschoben hast, bleibt in Playlist-Reihenfolge.</string>
+    <string name="extras_order_playlist">Playlist-Reihenfolge</string>
+    <string name="extras_order_name">Name (A–Z)</string>
+    <string name="extras_order_yours">Deine Reihenfolge</string>
+    <string name="extras_order_number">Sendernummer</string>
+    <string name="extras_channel_order">Senderreihenfolge</string>
+    <string name="extras_channel_order_desc">Wie die Sender in jeder Gruppe sortiert sind, Favoriten eingeschlossen. Nur die Playlist-Reihenfolge behält deine eigene Reihenfolge (umsortierte Sender, Favoriten und deine Gruppen).</string>
+    <string name="extras_number_channels">Sender in jeder Gruppe 1, 2, 3… nummerieren</string>
+    <string name="extras_number_channels_desc">Ersetzt die Nummern der Playlist durch die Position jedes Senders in der Gruppe: 20 Favoriten werden zu 1 bis 20</string>
+    <string name="extras_by_playlist">Nach Playlist gruppieren</string>
+    <string name="extras_show_favorites">Favoriten anzeigen</string>
+    <string name="extras_show_favorites_desc">Die Gruppe der Sender, die du als Favoriten markiert hast</string>
+    <string name="extras_show_recent">„Zuletzt gesehen“ anzeigen</string>
+    <string name="extras_show_recent_desc">Die Gruppe der Sender, die du zuletzt gesehen hast</string>
+    <string name="extras_show_posters">Poster anzeigen</string>
+    <string name="extras_other_settings">Weitere Einstellungen</string>
+    <string name="extras_by_playlist_desc">Hält die Gruppen jeder Playlist zusammen, wenn Gruppen nach Namen sortiert sind.</string>
 </resources>

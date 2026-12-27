@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">İzlerken gol bildirimleri</string>
+    <string name="livetv_goal_popups">İzlediğiniz maçtaki goller</string>
     <string name="livetv_goal_popups_description">İzlediğiniz maçta gol olunca köşede canlı puan tablosuyla kısa bir kart; maç paneli için dokunun</string>
     <string name="livetv_goal_title">Gol · %1$s</string>
     <string name="livetv_score_title">%1$s sayı buldu!</string>

@@ -42,4 +42,22 @@
     <string name="extras_sports_watching">أشاهده الآن</string>
     <string name="extras_sports_alerts">التذكيرات</string>
     <string name="choice_whole_page">تنطبق الصفحة كلها على</string>
+    <string name="extras_group_order">ترتيب المجموعات</string>
+    <string name="extras_group_order_desc">كيف تُرتَّب قائمة المجموعات. ترتيبك يتبع إعادة ترتيب المجموعات؛ وما لم تنقله يبقى بترتيب قائمة التشغيل.</string>
+    <string name="extras_order_playlist">ترتيب قائمة التشغيل</string>
+    <string name="extras_order_name">الاسم (أ–ي)</string>
+    <string name="extras_order_yours">ترتيبك</string>
+    <string name="extras_order_number">رقم القناة</string>
+    <string name="extras_channel_order">ترتيب القنوات</string>
+    <string name="extras_channel_order_desc">كيف تُرتَّب القنوات في كل مجموعة، ومنها المفضلة. ترتيب قائمة التشغيل وحده يحافظ على ترتيبك (القنوات التي أعدت ترتيبها والمفضلة ومجموعاتك).</string>
+    <string name="extras_number_channels">ترقيم القنوات 1، 2، 3… في كل مجموعة</string>
+    <string name="extras_number_channels_desc">يستبدل أرقام قائمة التشغيل بمكان كل قناة في المجموعة: 20 قناة مفضلة تصبح من 1 إلى 20</string>
+    <string name="extras_by_playlist">التجميع حسب قائمة التشغيل</string>
+    <string name="extras_show_favorites">إظهار المفضلة</string>
+    <string name="extras_show_favorites_desc">مجموعة القنوات التي وضعتها في المفضلة</string>
+    <string name="extras_show_recent">إظهار ما شوهد مؤخرًا</string>
+    <string name="extras_show_recent_desc">مجموعة القنوات التي شاهدتها أخيرًا</string>
+    <string name="extras_show_posters">إظهار الملصقات</string>
+    <string name="extras_other_settings">إعدادات أخرى</string>
+    <string name="extras_by_playlist_desc">يُبقي مجموعات كل قائمة تشغيل معًا عند ترتيب المجموعات حسب الاسم.</string>
 </resources>

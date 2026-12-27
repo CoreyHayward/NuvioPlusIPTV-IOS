@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Перегляд каналів на Головній довгим натисканням</string>
     <string name="livetv_lc_preview_home_desc">Утримуйте канал, щоб переглянути його. Якщо вимкнено, скористайтеся «Перегляд каналу» в його меню.</string>
-    <string name="livetv_lc_preview_muted">Починати перегляд на Головній без звуку</string>
+    <string name="livetv_lc_preview_muted">Вимкнути звук прев'ю на головному екрані</string>
     <string name="livetv_lc_preview_muted_desc">Звук можна змінити у вікні перегляду.</string>
     <string name="livetv_lc_corner_card">Картка матчу в кутку</string>
     <string name="livetv_lc_corner_card_desc">Показувати поточний матч, коли відкрито керування телебаченням наживо.</string>
-    <string name="livetv_lc_pinned">Закріплені рахунки</string>
+    <string name="livetv_lc_pinned">Закріплені табло</string>
     <string name="livetv_lc_pinned_desc">Закріплюйте до трьох матчів наживо з їхніх сторінок під час відтворення.</string>
     <string name="livetv_lc_preview_stop">Зупиняти перегляд на Головній через %1$d хв</string>
     <string name="livetv_lc_preview_no_timer">Перегляд на Головній · Без таймера</string>

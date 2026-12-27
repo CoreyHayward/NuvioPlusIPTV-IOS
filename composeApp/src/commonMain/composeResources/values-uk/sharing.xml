@@ -228,7 +228,7 @@
     <string name="sharing_f_live_show_preview">Показувати попередній перегляд</string>
     <string name="sharing_f_live_show_program_details">Показувати деталі передач</string>
     <string name="sharing_f_live_show_program_times">Показувати час передач</string>
-    <string name="sharing_f_live_show_quality_badges">Показувати значки якості</string>
+    <string name="sharing_f_live_show_quality_badges">Значки якості</string>
     <string name="sharing_f_live_show_recent_group">Показувати групу «Нещодавно переглянуте»</string>
     <string name="sharing_f_live_small_header">Малий заголовок</string>
     <string name="sharing_f_live_solid_highlight">Суцільне виділення</string>

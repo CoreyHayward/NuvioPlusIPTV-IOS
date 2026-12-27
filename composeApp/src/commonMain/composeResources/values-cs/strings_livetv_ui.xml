@@ -30,13 +30,13 @@
     <string name="livetv_ui_zone_us_central">USA střed (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">USA horské (Denver)</string>
     <string name="livetv_ui_zone_us_pacific">Tichomořský čas USA (Los Angeles)</string>
-    <string name="livetv_ui_cal_upcoming_row">Řádek Nadcházející na Domů</string>
+    <string name="livetv_ui_cal_upcoming_row">Vaše pořady v řádku Nadcházející</string>
     <string name="livetv_ui_cal_upcoming_row_desc">Další díly vašich pořadů v řádku Nadcházející na Domů.</string>
-    <string name="livetv_ui_cal_new_cards">Karty nových dílů na Domů</string>
+    <string name="livetv_ui_cal_new_cards">Karty nových epizod</string>
     <string name="livetv_ui_cal_new_cards_desc">Karta v sekci Pokračovat ve sledování, když má sledovaný pořad nový díl.</string>
     <string name="livetv_ui_cal_hide_spoilers">Skrýt spoilery</string>
     <string name="livetv_ui_cal_hide_spoilers_desc">Skrýt názvy a obrázky dílů, ke kterým jste se ještě nedostali.</string>
-    <string name="livetv_ui_cal_games">Zápasy v kalendáři</string>
+    <string name="livetv_ui_cal_games">Zápasy týmů, které sledujete</string>
     <string name="livetv_ui_cal_games_desc">Zápasy týmů, které sledujete ve Sportech.</string>
     <string name="livetv_ui_cal_saved_channels">Kanály uložené v kalendáři</string>
     <string name="livetv_ui_cal_nothing_saved">Zatím není nic uloženo</string>

@@ -2,7 +2,7 @@
 <resources>
     <string name="livetv_lc_preview_home">Prévia dos canais do Início ao tocar e segurar</string>
     <string name="livetv_lc_preview_home_desc">Toque e segure um canal para ver a prévia. Com isto desativado, use “Prévia do canal” no menu.</string>
-    <string name="livetv_lc_preview_muted">Iniciar as prévias do Início sem som</string>
+    <string name="livetv_lc_preview_muted">Silenciar a prévia do Início</string>
     <string name="livetv_lc_preview_muted_desc">Você pode mudar o som na prévia.</string>
     <string name="livetv_lc_corner_card">Cartão do jogo no canto</string>
     <string name="livetv_lc_corner_card_desc">Mostrar o jogo atual quando os controles da TV ao vivo estiverem abertos.</string>

@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Náhľad kanálov na Domov podržaním</string>
     <string name="livetv_lc_preview_home_desc">Podržaním kanála zobrazíte náhľad. Keď je voľba vypnutá, použite v ponuke kanála „Náhľad kanála“.</string>
-    <string name="livetv_lc_preview_muted">Spúšťať náhľady na Domov bez zvuku</string>
+    <string name="livetv_lc_preview_muted">Stlmiť náhľad na Domove</string>
     <string name="livetv_lc_preview_muted_desc">Zvuk môžete zmeniť v náhľade.</string>
     <string name="livetv_lc_corner_card">Karta zápasu v rohu</string>
     <string name="livetv_lc_corner_card_desc">Zobraziť aktuálny zápas, keď je otvorené ovládanie živej TV.</string>
-    <string name="livetv_lc_pinned">Pripnuté skóre</string>
+    <string name="livetv_lc_pinned">Pripnuté tabuľky so skóre</string>
     <string name="livetv_lc_pinned_desc">Počas prehrávania si zo stránok zápasov pripnite až tri živé zápasy.</string>
     <string name="livetv_lc_preview_stop">Zastaviť náhľady na Domov po %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Náhľady na Domov · Bez časovača</string>

@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">معاينة قنوات الرئيسية بالضغط المطوّل</string>
     <string name="livetv_lc_preview_home_desc">اضغط مطوّلاً على قناة لمعاينتها. عند إيقاف هذا، استخدم «معاينة القناة» من قائمتها.</string>
-    <string name="livetv_lc_preview_muted">بدء معاينات الرئيسية بلا صوت</string>
+    <string name="livetv_lc_preview_muted">كتم صوت معاينة الرئيسية</string>
     <string name="livetv_lc_preview_muted_desc">يمكنك تغيير الصوت من المعاينة.</string>
     <string name="livetv_lc_corner_card">بطاقة المباراة في الزاوية</string>
     <string name="livetv_lc_corner_card_desc">عرض المباراة الحالية عند فتح عناصر تحكم البث المباشر.</string>
-    <string name="livetv_lc_pinned">النتائج المثبّتة</string>
+    <string name="livetv_lc_pinned">لوحات النتائج المثبّتة</string>
     <string name="livetv_lc_pinned_desc">ثبّت حتى ثلاث مباريات مباشرة من صفحاتها أثناء التشغيل.</string>
     <string name="livetv_lc_preview_stop">إيقاف معاينات الرئيسية بعد %1$d دقيقة</string>
     <string name="livetv_lc_preview_no_timer">معاينات الرئيسية · بلا مؤقت</string>

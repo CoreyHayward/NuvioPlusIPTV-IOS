@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_goal_popups">Thông báo bàn thắng khi xem</string>
+    <string name="livetv_goal_popups">Bàn thắng trong trận bạn đang xem</string>
     <string name="livetv_goal_popups_description">Thẻ nhỏ ở góc khi trận bạn xem có bàn thắng, kèm bảng xếp hạng trực tiếp; chạm để mở bảng trận đấu</string>
     <string name="livetv_goal_title">Bàn thắng · %1$s</string>
     <string name="livetv_score_title">%1$s ghi điểm!</string>

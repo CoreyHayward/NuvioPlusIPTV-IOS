@@ -2,7 +2,7 @@
 <resources>
     <string name="livetv_lc_preview_home">Startseiten-Sender bei langem Drücken anzeigen</string>
     <string name="livetv_lc_preview_home_desc">Halte einen Sender gedrückt, um die Vorschau zu sehen. Ist dies aus, nutze „Sendervorschau“ in seinem Menü.</string>
-    <string name="livetv_lc_preview_muted">Startseiten-Vorschauen stumm starten</string>
+    <string name="livetv_lc_preview_muted">Vorschau auf der Startseite stummschalten</string>
     <string name="livetv_lc_preview_muted_desc">Den Ton kannst du in der Vorschau ändern.</string>
     <string name="livetv_lc_corner_card">Spielkarte in der Ecke</string>
     <string name="livetv_lc_corner_card_desc">Das laufende Spiel anzeigen, wenn die Live-TV-Steuerung geöffnet ist.</string>

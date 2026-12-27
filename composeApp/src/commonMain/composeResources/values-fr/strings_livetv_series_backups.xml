@@ -7,7 +7,7 @@
     <string name="livetv_series_backup_automatic_count">Automatique (%1$d)</string>
     <string name="livetv_series_backup_off">Désactivé</string>
     <string name="livetv_series_backup_none">Aucune trouvée</string>
-    <string name="livetv_series_backup_help">%1$s : si le replay échoue sur %2$s après tous les essais, l'épisode est enregistré depuis la première copie ci-dessous qui fonctionne. Les copies sont trouvées automatiquement, dans votre ordre des chaînes. Décochez-en une pour l'ignorer.</string>
+    <string name="livetv_series_backup_help">%1$s : si le replay échoue sur %2$s après tous les essais, l'épisode est enregistré depuis la première copie ci-dessous qui fonctionne. Les copies sont trouvées automatiquement. Décochez-en une pour l'ignorer.</string>
     <string name="livetv_series_backup_detail">Si le replay échoue, les épisodes sont enregistrés depuis %1$s.</string>
     <string name="livetv_series_backup_detail_off">Les chaînes de secours sont désactivées pour cette série.</string>
     <string name="livetv_series_backup_no_catchup">%1$s · pas de replay, inutilisable</string>

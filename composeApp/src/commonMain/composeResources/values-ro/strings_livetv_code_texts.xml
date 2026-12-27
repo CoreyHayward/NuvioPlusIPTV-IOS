@@ -2,11 +2,11 @@
 <resources>
     <string name="livetv_lc_preview_home">Previzualizează canalele din Acasă prin apăsare lungă</string>
     <string name="livetv_lc_preview_home_desc">Țineți apăsat un canal pentru previzualizare. Când opțiunea e oprită, folosiți „Previzualizare canal” din meniul lui.</string>
-    <string name="livetv_lc_preview_muted">Pornește previzualizările din Acasă fără sunet</string>
+    <string name="livetv_lc_preview_muted">Oprește sunetul previzualizării de pe Acasă</string>
     <string name="livetv_lc_preview_muted_desc">Puteți schimba sunetul în previzualizare.</string>
     <string name="livetv_lc_corner_card">Card de meci în colț</string>
     <string name="livetv_lc_corner_card_desc">Afișează meciul curent când comenzile TV live sunt deschise.</string>
-    <string name="livetv_lc_pinned">Scoruri fixate</string>
+    <string name="livetv_lc_pinned">Tablouri de scor fixate</string>
     <string name="livetv_lc_pinned_desc">Fixați până la trei meciuri în direct din paginile lor în timpul redării.</string>
     <string name="livetv_lc_preview_stop">Oprește previzualizările din Acasă după %1$d min</string>
     <string name="livetv_lc_preview_no_timer">Previzualizări în Acasă · Fără cronometru</string>
