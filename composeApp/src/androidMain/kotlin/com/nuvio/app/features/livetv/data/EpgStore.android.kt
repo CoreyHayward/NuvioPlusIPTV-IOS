@@ -11,8 +11,11 @@ internal actual object EpgStore {
     private const val DB_NAME = "livetv_guide.db"
     private const val DB_VERSION = 4
 
-    /** The longest a single show is taken to run, for reading "what's on now" by start time. */
-    private const val MAX_SHOW_MS = 8L * 60 * 60 * 1000
+    /**
+     * The longest a single show is taken to run, for reading a stretch of the guide by start time.
+     * Past a whole day: guides use day-long blocks.
+     */
+    private const val MAX_SHOW_MS = 26L * 60 * 60 * 1000
 
     private var helper: Helper? = null
     private var context: Context? = null
