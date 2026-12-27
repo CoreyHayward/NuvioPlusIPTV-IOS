@@ -10,6 +10,7 @@ import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.withContext
 import okhttp3.ConnectionPool
+import okhttp3.Interceptor
 import okhttp3.OkHttpClient
 import java.io.IOException
 import java.util.concurrent.TimeUnit
@@ -25,7 +26,7 @@ import kotlin.coroutines.coroutineContext
  */
 internal object TrailerVpnFallback {
     /** One lookup: which way it goes, and whether YouTube could not be reached on it. */
-    class Lookup(val outside: Boolean) : AbstractCoroutineContextElement(Key) {
+    class Lookup(val outside: Boolean, val watched: Boolean = false) : AbstractCoroutineContextElement(Key) {
         @Volatile var failed = false
 
         companion object Key : CoroutineContext.Key<Lookup>
@@ -55,7 +56,7 @@ internal object TrailerVpnFallback {
                 startTunnel(YOUTUBE)
                 fallBack()
             } else if (state == Tunnel.UP || state == Tunnel.DOWN) {
-                val first = Lookup(outside = false)
+                val first = Lookup(outside = false, watched = true)
                 val found = withContext(first) { block() }
                 if (found != null || !first.failed) return found
                 fallBack()
@@ -83,15 +84,17 @@ internal object TrailerVpnFallback {
     fun client(lookup: Lookup?, base: OkHttpClient, inside: () -> OkHttpClient): OkHttpClient {
         if (lookup?.outside == true) return outsideClient(base)
         val client = inside()
-        if (lookup == null) return client
-        return client.newBuilder().addInterceptor { chain ->
+        if (lookup == null || !lookup.watched) return client
+        val watch = Interceptor { chain ->
             try {
                 chain.proceed(chain.request()).also { if (it.code in TURNED_AWAY) lookup.failed = true }
             } catch (e: IOException) {
                 if (!chain.call().isCanceled()) lookup.failed = true
                 throw e
             }
-        }.build()
+        }
+        // First, so it also sees what the client's own steps turn down.
+        return client.newBuilder().apply { interceptors().add(0, watch) }.build()
     }
 
     /** For the trailer player while outside. */
