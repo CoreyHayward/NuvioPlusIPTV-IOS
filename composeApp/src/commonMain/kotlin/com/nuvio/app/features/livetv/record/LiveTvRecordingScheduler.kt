@@ -20,6 +20,7 @@ import com.nuvio.app.features.livetv.calendar.CalendarPlanCommitResult
 import com.nuvio.app.features.livetv.calendar.CalendarPlanRejection
 import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.profiles.ProfileRepository
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.currentCoroutineContext
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.CoroutineScope
@@ -174,6 +175,22 @@ internal object LiveTvRecordingScheduler {
     fun padding(): Pair<Long, Long> {
         val s = LiveTvPreferences.currentSettings()
         return s.recordPreMinutes.coerceAtLeast(0) * 60_000L to s.recordPostMinutes.coerceAtLeast(0) * 60_000L
+    }
+
+    /**
+     * [running] is an earlier show that holds [next]'s channel. If it only holds it for the extra
+     * time after its own end, it ends when [next] needs the channel, and never before its own
+     * show is over. Any other stop time is left alone. Returns the new stop time, or null if
+     * nothing changed.
+     */
+    private fun giveWay(running: LiveTvRecording, next: RecordingSchedule): Long? {
+        if (running.fromCatchup || running.programStopMs <= 0L || running.programStartMs >= next.startMs) return null
+        val extra = running.stopAtMs - running.programStopMs
+        if (extra != paddingFor(running.seriesId).second && extra != next.post) return null
+        val needed = maxOf(running.programStopMs, next.startMs, LiveTvClock.nowMs())
+        if (needed >= running.stopAtMs) return null
+        LiveTvRecorder.extend(running.id, needed)
+        return needed
     }
 
     /** Extra time for an episode of series [seriesId]: its own times, else the Recordings setting. */
@@ -435,7 +452,10 @@ internal object LiveTvRecordingScheduler {
             // scheduled recording does.
             val active = LiveTvRecorder.activeFor(channel.key)
             if (active != null && active.programStartMs != program.startMs) {
-                val retryAt = minOf(program.stopMs, maxOf(active.stopAtMs, now + QUEUE_WAIT_MS))
+                val shortened = giveWay(active, s)
+                val retryAt = minOf(program.stopMs,
+                    if (shortened != null) maxOf(shortened, now) + AFTER_STOP_MS
+                    else maxOf(active.stopAtMs, now + QUEUE_WAIT_MS))
                 val whenText = com.nuvio.app.core.format.formatLocalDateTime(program.startMs)
                 return s.copy(nextTryMs = retryAt) to LiveTvRecorder.text("Set to record \"$title\" ($whenText)") {
                     getString(Res.string.livetv_rec_schedule_set, title, whenText)
@@ -870,6 +890,22 @@ internal object LiveTvRecordingScheduler {
         _schedules.value.filter { RecordingRules.fireTime(it) < now - 60_000L }.forEach { fire(it.id) }
     }
 
+    /** Starts [waiting] the moment the recording [earlierId] ends. Its own retry stays set in case. */
+    private fun startWhenEnded(earlierId: String, waiting: RecordingSchedule) {
+        scope.launch {
+            LiveTvRecorder.recordings.first { list -> list.none { it.id == earlierId && it.isRecording } }
+            val due = mutex.withLock {
+                // Gone or changed since: started by its retry, edited or cancelled.
+                if (waiting !in _schedules.value) return@withLock false
+                val ready = waiting.copy(nextTryMs = LiveTvClock.nowMs())
+                _schedules.value = _schedules.value.map { if (it == waiting) ready else it }
+                save()
+                true
+            }
+            if (due) fire(waiting.id)
+        }
+    }
+
     private fun arm(s: RecordingSchedule) {
         val at = RecordingRules.fireTime(s)
         if (at <= LiveTvClock.nowMs()) { fire(s.id); return }
@@ -914,12 +950,19 @@ internal object LiveTvRecordingScheduler {
                     // using it. Keep this one and try again while it can still be recorded.
                     val retry = if (recording.isRecording && recording.programStartMs != s.startMs) {
                         // Just after it stops, not at that moment: it is still closing then.
-                        val retryAt = minOf(s.stopMs, maxOf(recording.stopAtMs, LiveTvClock.nowMs()) + AFTER_STOP_MS)
+                        val stopAt = giveWay(recording, s) ?: recording.stopAtMs
+                        val retryAt = minOf(s.stopMs, maxOf(stopAt, LiveTvClock.nowMs()) + AFTER_STOP_MS)
                         s.copy(nextTryMs = retryAt)
                     } else null
                     _schedules.value = _schedules.value.mapNotNull { if (it == pending) retry else it }
                     save()
-                    retry?.let(::arm)
+                    retry?.let {
+                        arm(it)
+                        // Don't sit out the retry's margin: start this one as the earlier one ends.
+                        if (LiveTvRecorder.recordings.value.any { r -> r.id == recording.id && r.isRecording }) {
+                            startWhenEnded(recording.id, it)
+                        }
+                    }
                     retry == null
                 }
                 if (!started) { LiveTvRecorder.stopServiceIfIdle(); return@launch }

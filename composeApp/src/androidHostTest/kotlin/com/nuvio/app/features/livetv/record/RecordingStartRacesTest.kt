@@ -64,6 +64,19 @@ class RecordingStartRacesTest {
         assertEquals(listOf("Next"), schedules.value.map { it.title })
     }
 
+    @Test fun recordNowTakesOverFromAnEarlierShowsExtraTime() {
+        every { LiveTvRecorder.activeFor(any()) } returns LiveTvRecording(id = "earlier", channelKey = "ch",
+            channelName = "Channel", channelLogo = null, title = "Earlier", programStartMs = now - 3_600_000,
+            programStopMs = now - 60_000, startedAtMs = now - 3_600_000, stopAtMs = now + 240_000,
+            status = RecordingStatus.RECORDING, dir = "earlier")
+        every { LiveTvRecorder.extend(any(), any()) } just Runs
+
+        LiveTvRecordingScheduler.add(channel, EpgProgram(startMs = now - 60_000, stopMs = now + 3_600_000, title = "Next"))
+
+        verify(timeout = 5_000) { RecordingPlatform.scheduleAlarm(any(), now + 5_000) }
+        verify(exactly = 1) { LiveTvRecorder.extend("earlier", now) }
+    }
+
     @Test fun anAlarmWaitsWhileTheSchedulesAreStillBeingRead() {
         field("loadedOnce").set(LiveTvRecordingScheduler, false)
         val reading = CountDownLatch(1)
