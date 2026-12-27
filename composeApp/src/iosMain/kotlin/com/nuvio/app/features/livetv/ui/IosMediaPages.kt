@@ -92,6 +92,7 @@ import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.core.ui.LocalVerticalBarWidth
 import com.nuvio.app.features.streams.StreamItem
+import com.nuvio.app.features.streams.StreamSubtitle
 import com.nuvio.app.features.streams.StreamBehaviorHints
 import com.nuvio.app.features.streams.StreamProxyHeaders
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
