@@ -567,7 +567,7 @@ public final class VpnProfilesActivity extends Activity {
 
     private String aroundTitle() {
         return getString(R.string.iptv_vpn_around) + ": " + getString(AroundVpnSetting.whenItFails()
-                ? R.string.iptv_vpn_around_fails : R.string.iptv_vpn_around_never);
+                ? R.string.iptv_vpn_around_fails : R.string.iptv_vpn_around_off);
     }
 
     private Button button(int label, Runnable action) { return button(label, 0, action); }

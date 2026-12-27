@@ -6,7 +6,7 @@ import java.util.List;
 import java.util.concurrent.CopyOnWriteArrayList;
 
 /**
- * "App information around the VPN": "When it fails" (the default) or "Never", per Nuvio profile and
+ * "App information around the VPN": "Off" (the default) or "When it fails", per Nuvio profile and
  * kept on this device only. What it allows is decided by the app; this only keeps the choice.
  */
 public final class AroundVpnSetting {
@@ -15,19 +15,19 @@ public final class AroundVpnSetting {
 
     private AroundVpnSetting() {}
 
-    /** Before the profile is known, one profile's "Never" is enough to hold everyone back. */
+    /** Off until this profile turns it on, and until the saved settings and the profile are known. */
     public static boolean whenItFails() {
-        SharedPreferences saved = prefs();
-        if (saved == null) return true;
-        int profile = VpnPlaybackProtection.activeUserProfile();
-        if (profile > 0) return !saved.getBoolean("never_" + profile, false);
-        return !saved.getAll().containsValue(Boolean.TRUE);
+        return isOn(prefs(), VpnPlaybackProtection.activeUserProfile());
+    }
+
+    public static boolean isOn(SharedPreferences saved, int profile) {
+        return saved != null && profile > 0 && saved.getBoolean("on_" + profile, false);
     }
 
     public static void setWhenItFails(boolean value) {
         SharedPreferences saved = prefs();
         if (saved == null) return;
-        saved.edit().putBoolean("never_" + VpnPlaybackProtection.activeUserProfile(), !value).apply();
+        saved.edit().putBoolean("on_" + VpnPlaybackProtection.activeUserProfile(), value).apply();
         for (Runnable listener : listeners) listener.run();
     }
 

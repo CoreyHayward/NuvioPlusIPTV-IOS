@@ -108,7 +108,7 @@ internal object TrailerVpnFallback {
 
     /** A first load that fails inside sends the next try, lookup and all, outside. */
     @androidx.annotation.OptIn(UnstableApi::class)
-    fun watched(source: HttpDataSource): HttpDataSource = object : HttpDataSource by source {
+    fun watched(source: HttpDataSource): HttpDataSource = if (!allowed()) source else object : HttpDataSource by source {
         override fun open(dataSpec: DataSpec): Long = try {
             source.open(dataSpec)
         } catch (e: HttpDataSource.HttpDataSourceException) {

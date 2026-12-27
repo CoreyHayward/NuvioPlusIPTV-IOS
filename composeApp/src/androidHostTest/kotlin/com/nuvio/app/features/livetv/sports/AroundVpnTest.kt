@@ -138,7 +138,7 @@ class AroundVpnTest {
     }
 
     @Test
-    fun `Never keeps everything inside`() {
+    fun `with the option off everything stays where it was`() {
         allowed = false
         tunnel = Tunnel.DOWN
         insideAnswer = { answer(it, 403) }

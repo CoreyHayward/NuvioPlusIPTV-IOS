@@ -25,8 +25,8 @@ import java.util.concurrent.TimeUnit
  * to, only reading, and never with a login, cookie or personal key.
  *
  * Channels, films, playlists, guides, add-ons, subtitles and signed-in services never use this.
- * "Never" (per Nuvio profile, kept on this device only) keeps everything inside, and with it Sports
- * scores and trailers, which otherwise have their own way around.
+ * Off unless turned on (per Nuvio profile, kept on this device only). Off changes nothing: Sports
+ * scores go around the VPN as they do on their own.
  */
 object AroundVpn {
     val SPORTS: Set<String> = setOf(
@@ -55,7 +55,7 @@ object AroundVpn {
         "raw.githubusercontent.com"
     )
 
-    /** True for "When it fails" (the default), false for "Never" (vpn-android keeps the choice). */
+    /** True once "When it fails" is turned on; "Off" is the default (vpn-android keeps the choice). */
     fun whenItFails(): Boolean = AroundVpnSetting.whenItFails()
 
     /** Sites that only answered around the VPN a moment ago, and until when to go straight there. */

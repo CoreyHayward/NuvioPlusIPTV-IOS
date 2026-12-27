@@ -68,13 +68,20 @@ class TrailerVpnFallbackTest {
     }
 
     @Test
-    fun neverAndSportsHighlightsStayInside() = runBlocking {
+    fun withTheOptionOffAndForSportsHighlightsTrailersStayInside() = runBlocking {
         val ways = mutableListOf<Boolean>()
         withContext(TrailerInsideOnly) { TrailerVpnFallback.lookUp { lookup(ways) } }
         TrailerVpnFallback.allowed = { false }
         TrailerVpnFallback.lookUp { lookup(ways) }
         assertEquals(listOf(false, false), ways)
         assertFalse(TrailerVpnFallback.outsideVpn())
+    }
+
+    @Test
+    fun withTheOptionOffThePlayersSourceIsLeftAsItIs() {
+        TrailerVpnFallback.allowed = { false }
+        val source = io.mockk.mockk<androidx.media3.datasource.HttpDataSource>()
+        org.junit.Assert.assertSame(source, TrailerVpnFallback.watched(source))
     }
 
     @Test
