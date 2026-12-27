@@ -142,4 +142,136 @@ class SettingsSharingTest {
   assertEquals(listOf(2),r.privateSyncOverrides(portable,setOf(1,2,3)))
   assertTrue(r.withScope(portable,2,SharingScope.THIS_PROFILE).privateSyncOverrides(portable,setOf(1,2,3)).isEmpty())
  }
+
+ /** One phone or tablet: its sharing choices and stored values. The account keeps one value per setting. */
+ private class Phone(var rules:SharingRules=SharingRules(),val values:MutableMap<String,JsonElement> = mutableMapOf())
+ private var account=buildJsonObject {}
+ private val shadow=SharingCatalog.byId.getValue("native:nuvio_player_settings/decoder_priority")
+ private val silence=SharingCatalog.fields.first {it.coreFeature=="player_settings" && it.nuvioSynced && it.defaultSync}
+ private fun value(f:SharingField)=(account[f.coreFeature!!] as? JsonObject)?.get(f.key)
+ private fun Phone.view(fields:Array<out SharingField>)=JsonObject(fields.groupBy {it.coreFeature!!}.mapValues {(_,all)->JsonObject(all.mapNotNull {f->values[f.key]?.let {f.key to it}}.toMap())})
+ private fun Phone.push(vararg fields:SharingField) {install(rules);account=SharingTransfer.core(view(fields),account,1,preserveUnknown=true)}
+ /** The same steps as ProfileSettingsSync.pull: keep what must be kept, take the rest, send if something was kept. */
+ private fun Phone.pull(vararg fields:SharingField) {
+  install(rules)
+  val waiting=rules.waiting(1);val keep=SharingTransfer.keepOnce(1)
+  val merged=SharingTransfer.core(account,view(fields),1,keep=keep)
+  for(f in fields) (merged[f.coreFeature!!] as? JsonObject)?.get(f.key)?.let {values[f.key]=it} ?: values.remove(f.key)
+  if(keep.isNotEmpty()) push(*fields)
+  SharingTransfer.handedBack(1,waiting)
+  rules=SharingPolicy.current
+ }
+ private fun hears(from:Phone,to:Phone) {to.rules=AccountSwitches.receive(to.rules,AccountSwitches.read(AccountSwitches.encode(from.rules)))}
+
+ @Test fun aSettingNuviosAccountCarriesStaysWithItAfterApplyingItToAProfile() {
+  val applied=SharingRules().withSync(silence,1,true).manage(silence,1)
+  assertTrue(applied.handledByNuvio(silence,1));install(applied)
+  assertEquals(raw("mine"),SharingTransfer.core(JsonObject(mapOf("player_settings" to JsonObject(mapOf(silence.key to raw("mine"))))),buildJsonObject {},1,true).getValue("player_settings").jsonObject[silence.key])
+  assertFalse(SharingRules().withScope(silence,1,SharingScope.ALL_PROFILES).handledByNuvio(silence,1))
+  // Not part of Nuvio's own sync: ours keeps carrying these.
+  for(key in listOf("vod_cache_enabled","use_legacy_player_layout")) assertFalse(SharingCatalog.byId.getValue("native:nuvio_player_settings/"+key).nuvioSynced)
+  assertFalse(SharingCatalog.byId.getValue("native:torrent_settings/p2p_enabled").nuvioSynced)
+ }
+
+ @Test fun whatDependsOnThePhoneStaysOnItUntilItIsShared() {
+  assertFalse(SharingRules().canSync(shadow,1));assertFalse(SharingRules().manage(shadow,1).heldBefore(shadow,1))
+  assertTrue(SharingRules().withSync(shadow,1,true).manage(shadow,1).heldBefore(shadow,1))
+  assertFalse(SharingRules().withSync(shadow,1,true).manage(shadow,1).handBack(1).heldBefore(shadow,1))
+ }
+
+ @Test fun oneSettingInsideASavedGroupIsKeptWithoutItsNeighbours() {
+  val group=SharingCatalog.fields.filter {it.coreFeature=="poster_card_style_settings_payload"}
+  val mine=group[0];val other=group[1]
+  fun payload(a:String,b:String)=buildJsonObject {put(mine.coreFeature!!,buildJsonObject {put(mine.path.single(),a);put(other.path.single(),b)}.toString())}
+  fun read(data:JsonObject,f:SharingField)=Json.parseToJsonElement(data.getValue(f.coreFeature!!).jsonPrimitive.content).jsonObject[f.path.single()]?.jsonPrimitive?.content
+  install(AccountSwitches.choose(SharingRules().handBack(1),mine,1,true))
+  val pulled=SharingTransfer.core(payload("old","account"),payload("mine","local"),1,keep=SharingTransfer.keepOnce(1))
+  assertEquals("mine",read(pulled,mine));assertEquals("account",read(pulled,other))
+  install(SharingRules().handBack(1).withSync(mine,1,true).manage(mine,1).fetchingFor(mine,1))
+  val pushed=SharingTransfer.core(payload("stale","local"),payload("account","account"),1,preserveUnknown=true)
+  assertEquals("account",read(pushed,mine));assertEquals("local",read(pushed,other))
+ }
+
+ @Test fun theDeviceThatSharesASettingWinsOverAnothersOldValue() {
+  val a=Phone(SharingRules().handBack(1),mutableMapOf(shadow.key to raw("A")));val b=Phone(SharingRules().handBack(1),mutableMapOf(shadow.key to raw("B")))
+  a.rules=AccountSwitches.choose(a.rules,shadow,1,true)
+  a.pull(shadow)
+  assertEquals(raw("A"),value(shadow))
+  hears(a,b)
+  // B saves something else before it has fetched the setting, and its choice is confirmed meanwhile.
+  b.rules=AccountSwitches.acknowledge(b.rules,AccountSwitches.read(AccountSwitches.encode(a.rules)))
+  b.push(shadow)
+  assertEquals(raw("A"),value(shadow))
+  b.pull(shadow)
+  assertEquals(raw("A"),b.values[shadow.key]);assertTrue(b.rules.waiting(1).isEmpty())
+  // From here on either TV can change it.
+  b.values[shadow.key]=raw("new");b.push(shadow);a.pull(shadow)
+  assertEquals(raw("new"),a.values[shadow.key])
+ }
+
+ @Test fun aDeviceThatMissedTheOffDoesNotSendItsOldValue() {
+  for(updated in listOf(true,false)) {
+   account=buildJsonObject {}
+   val start=if(updated) SharingRules() else SharingRules().handBack(1)
+   val a=Phone(SharingRules().handBack(1),mutableMapOf(silence.key to raw("A")));val b=Phone(start,mutableMapOf(silence.key to raw("B")))
+   a.rules=AccountSwitches.choose(AccountSwitches.choose(a.rules,silence,1,false),silence,1,true)
+   // Not announced before the value is there to fetch.
+   hears(a,b);assertTrue(b.rules.waiting(1).isEmpty())
+   a.pull(silence);hears(a,b)
+   b.push(silence);assertEquals(raw("A"),value(silence))
+   b.pull(silence);assertEquals(raw("A"),b.values[silence.key]);assertEquals(raw("A"),value(silence))
+  }
+ }
+
+ @Test fun whoASettingIsForFollowsOnTheOtherDeviceBothWays() {
+  for(field in listOf(silence,shadow)) {
+   account=buildJsonObject {}
+   val shared=SharingRules().handBack(1).withSync(field,1,true).withScope(field,1,SharingScope.ALL_PROFILES).manage(field,1)
+   val a=Phone(shared,mutableMapOf(field.key to raw("same")));val b=Phone(shared,mutableMapOf(field.key to raw("same")))
+   a.rules=AccountSwitches.chooseScope(a.rules,field,1,SharingScope.THIS_PROFILE);a.values[field.key]=raw("A")
+   a.pull(field);hears(a,b);b.pull(field)
+   assertEquals(SharingScope.THIS_PROFILE,b.rules.scope(field,1));assertEquals(raw("A"),b.values[field.key])
+   assertTrue(b.rules.waiting(1).isEmpty());assertEquals(SharingScope.ALL_PROFILES,b.rules.scope(field,2))
+   a.rules=AccountSwitches.chooseScope(a.rules,field,1,SharingScope.ALL_PROFILES);hears(a,b)
+   assertEquals(SharingScope.ALL_PROFILES,b.rules.scope(field,1))
+  }
+ }
+
+ @Test fun aDeviceThatKeepsASettingAlsoKeepsWhoItIsFor() {
+  val a=AccountSwitches.chooseScope(SharingRules().withScope(silence,1,SharingScope.ALL_PROFILES),silence,1,SharingScope.THIS_PROFILE).copy(toSend=emptySet())
+  val b=SharingRules().withScope(silence,1,SharingScope.ALL_PROFILES).withSync(silence,1,false)
+  val heard=AccountSwitches.receive(b,AccountSwitches.read(AccountSwitches.encode(a)))
+  assertEquals(SharingScope.ALL_PROFILES,heard.scope(silence,1));assertFalse(heard.canSync(silence,1))
+ }
+
+ @Test fun sharingAnUnchangedSettingDoesNotBringBackAnOldValue() {
+  account=buildJsonObject {put("player_settings",buildJsonObject {put(shadow.key,raw("old"))})}
+  val a=Phone(SharingRules().handBack(1))
+  a.rules=AccountSwitches.choose(a.rules,shadow,1,true)
+  a.pull(shadow)
+  assertNull(a.values[shadow.key]);assertNull(value(shadow))
+ }
+
+ @Test fun aValueChangedWhileForAllProfilesOrOffStays() {
+  account=buildJsonObject {put("player_settings",buildJsonObject {put(silence.key,raw("before"))})}
+  val a=Phone(SharingRules().handBack(1),mutableMapOf(silence.key to raw("before")))
+  a.rules=a.rules.withScope(silence,1,SharingScope.ALL_PROFILES).manage(silence,1)
+  a.values[silence.key]=raw("after");a.push(silence)
+  assertEquals(raw("before"),value(silence))
+  a.rules=a.rules.withScope(silence,1,SharingScope.THIS_PROFILE).manage(silence,1)
+  a.pull(silence)
+  assertEquals(raw("after"),a.values[silence.key]);assertEquals(raw("after"),value(silence))
+  a.rules=AccountSwitches.choose(a.rules,silence,1,false)
+  a.values[silence.key]=raw("mine");a.push(silence);a.pull(silence)
+  assertEquals(raw("mine"),a.values[silence.key]);assertEquals(raw("after"),value(silence))
+  a.rules=AccountSwitches.choose(a.rules,silence,1,true);a.pull(silence)
+  assertEquals(raw("mine"),value(silence))
+ }
+
+ @Test fun whatIsStillToBeExchangedIsRememberedPerProfile() {
+  val r=AccountSwitches.choose(SharingRules(),shadow,2,true)
+  assertEquals(setOf(shadow.id+"@2"),SharingRules.decode(r.encode()).toSend)
+  assertTrue(r.waiting(1).isEmpty());assertTrue(r.withoutProfile(2).waiting(2).isEmpty())
+  assertTrue(AccountSwitches.choose(r,shadow,2,false).waiting(2).isEmpty())
+ }
 }

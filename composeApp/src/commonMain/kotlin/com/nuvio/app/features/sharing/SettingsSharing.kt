@@ -37,7 +37,26 @@ internal data class SharingField(
     val defaultSync: Boolean get() = !performance && deviceOnly == null && !ownerManaged
     val canCopy: Boolean get() = profiled && !ownerManaged
     val canBridge: Boolean get() = !ownerManaged && deviceOnly == null && !(owner == "live" && !profiled && key!="remote_buttons_v1")
+    /** Signing in to a Nuvio account already carries this one, per profile. */
+    val nuvioSynced: Boolean get() = owner.startsWith("native:") && coreFeature in NUVIO_FEATURES && key !in NOT_IN_NUVIO
 }
+
+/** The groups of settings in Nuvio's own settings sync (ProfileSettingsSync). */
+private val NUVIO_FEATURES = setOf(
+    "theme_settings", "poster_card_style_settings_payload", "custom_poster_url_pattern", "custom_poster_enabled_screens",
+    "card_depth_style_settings_payload", "player_settings", "stream_badge_settings", "debrid_settings", "tmdb_settings",
+    "mdblist_settings", "meta_screen_settings_payload", "collection_mobile_settings_payload",
+    "continue_watching_settings_payload", "trakt_settings_payload", "trakt_comments_settings", "notifications_settings",
+)
+
+/** Settings of those groups that Nuvio's sync leaves out (see each storage's exportToSyncPayload), so ours carries them. */
+private val NOT_IN_NUVIO = setOf(
+    "adaptive_vod_buffer_enabled", "back_buffer_duration_ms", "buffer_engine_enabled", "buffer_for_playback_after_rebuffer_ms",
+    "buffer_for_playback_ms", "exo_native_memory_enabled", "intro_submit_enabled", "introdb_api_key", "libass_render_mode",
+    "libass_render_scale", "max_buffer_ms", "min_buffer_ms", "target_buffer_size_mb", "use_legacy_player_layout",
+    "vod_cache_enabled", "vod_cache_size_mb", "vod_cache_size_mode", "selected_app_language", "debrid_stream_badge_rules",
+    "show_addon_logo", "debrid_real_debrid_api_key", "debrid_torbox_api_key", "tmdb_api_key",
+)
 
 internal enum class SharingScope { THIS_PROFILE, ALL_PROFILES }
 
@@ -49,6 +68,12 @@ internal data class SharingRules(
     val revision: Long = 0,
     val managed: Set<String> = emptySet(),
     val switches: Map<String, String> = emptyMap(),
+    /** Profiles whose held-back values have already gone to the Nuvio account once. */
+    val handedBack: Set<String> = emptySet(),
+    /** Settings shared from this device whose value has yet to reach the Nuvio account: this device's value wins. */
+    val toSend: Set<String> = emptySet(),
+    /** Settings another device shared whose value has yet to be fetched: this device's old value must not go up. */
+    val toFetch: Set<String> = emptySet(),
 ) {
     private fun own(field: SharingField, profile: Int) = "${field.id}@${if(field.profiled) profile else 1}"
     fun scope(field: SharingField, profile: Int): SharingScope = when {
@@ -65,6 +90,12 @@ internal data class SharingRules(
         sync[if (scope(field, profile) == SharingScope.ALL_PROFILES) field.id else own(field, profile)]
     fun canSync(field: SharingField, profile: Int, legacy: Boolean? = null): Boolean =
         (!field.ownerManaged && field.deviceOnly == null && (syncChoice(field, profile) ?: SharingPolicy.legacyChoice(field) ?: legacy ?: field.defaultSync))
+    /**
+     * Nuvio's account carries it, so this app's sync leaves it alone. A value picked for all profiles is
+     * the exception: Nuvio keeps one per profile, and another profile's copy would overwrite it.
+     */
+    fun handledByNuvio(field: SharingField, profile: Int): Boolean =
+        field.nuvioSynced && scope(field, profile) == SharingScope.THIS_PROFILE
     fun canSyncShared(field:SharingField,legacy:Boolean?=null):Boolean = (!field.ownerManaged && field.deviceOnly==null && (sync[field.id] ?: SharingPolicy.legacyChoice(field) ?: legacy ?: field.defaultSync))
     fun withSync(field: SharingField, profile: Int, on: Boolean): SharingRules {
         require(!field.ownerManaged && field.deviceOnly == null)
@@ -75,10 +106,33 @@ internal data class SharingRules(
         require(field.canCopy)
         return when (scope) {
             SharingScope.THIS_PROFILE -> copy(individual = individual + own(field, profile), sync=sync+(own(field,profile) to (sync[own(field,profile)] ?: canSync(field,profile))), revision = revision + 1)
+                .sendingFrom(field, profile)
             SharingScope.ALL_PROFILES -> copy(allProfiles = allProfiles + field.id,
                 individual = individual - own(field,profile), sync=sync+(field.id to (sync[field.id] ?: canSync(field,profile))), revision = revision + 1)
+                .settled(setOf(own(field, profile)))
         }
     }
+
+    /** After a choice made on this device: its value goes up to the Nuvio account, if that is what carries it. */
+    fun sendingFrom(field: SharingField, profile: Int): SharingRules {
+        val id = own(field, profile)
+        return if (handledByNuvio(field, profile) && canSync(field, profile)) copy(toSend = toSend + id, toFetch = toFetch - id)
+        else settled(setOf(id))
+    }
+    /**
+     * After another device's choice arrived. Also when this one shared the setting already: it may have missed
+     * that the other one held it back meanwhile, so its own value can be the old one.
+     */
+    fun fetchingFor(field: SharingField, profile: Int): SharingRules {
+        val id = own(field, profile)
+        return if (handledByNuvio(field, profile) && canSync(field, profile)) copy(toFetch = toFetch + id, toSend = toSend - id)
+        else settled(setOf(id))
+    }
+    fun mustSend(field: SharingField, profile: Int): Boolean = own(field, profile) in toSend
+    fun mustFetch(field: SharingField, profile: Int): Boolean = own(field, profile) in toFetch
+    /** What [profile] has yet to exchange with the Nuvio account. */
+    fun waiting(profile: Int): Set<String> = (toSend + toFetch).filterTo(HashSet()) { it.endsWith("@$profile") }
+    fun settled(ids: Set<String>): SharingRules = copy(toSend = toSend - ids, toFetch = toFetch - ids)
     fun privateSyncOverrides(field:SharingField,profiles:Set<Int>):List<Int> = profiles.sorted().filter {
         field.canCopy && scope(field,it)==SharingScope.THIS_PROFILE && !isExplicit(field,it) && own(field,it) in sync
     }
@@ -86,7 +140,20 @@ internal data class SharingRules(
         switches = switches.filterKeys { !it.endsWith("@$profile") },
         sync = sync.filterKeys { !it.endsWith("@$profile") },
         individual = individual.filterNot { it.endsWith("@$profile") }.toSet(),
-        managed = managed.filterNot { it.endsWith("@$profile") }.toSet(), revision = revision + 1)
+        managed = managed.filterNot { it.endsWith("@$profile") }.toSet(),
+        handedBack = handedBack - "$profile",
+        toSend = toSend.filterNot { it.endsWith("@$profile") }.toSet(),
+        toFetch = toFetch.filterNot { it.endsWith("@$profile") }.toSet(), revision = revision + 1)
+
+    /**
+     * Held off the Nuvio account until now, because someone had made a choice for it, so what the account has
+     * is old: this device's own value wins the first time and is sent up.
+     */
+    fun heldBefore(field: SharingField, profile: Int): Boolean =
+        "$profile" !in handedBack && !mustFetch(field, profile) && handledByNuvio(field, profile) &&
+            canSync(field, profile) && isManaged(field, profile)
+    fun handBack(profile: Int): SharingRules =
+        if ("$profile" in handedBack) this else copy(handedBack = handedBack + "$profile", revision = revision + 1)
 
     fun encode(): String = buildJsonObject {
         put("version", 1)
@@ -95,6 +162,9 @@ internal data class SharingRules(
         put("all", JsonArray(allProfiles.sorted().map(::JsonPrimitive)))
         put("individual", JsonArray(individual.sorted().map(::JsonPrimitive)))
         put("managed", JsonArray(managed.sorted().map(::JsonPrimitive)))
+        if (handedBack.isNotEmpty()) put("back", JsonArray(handedBack.sorted().map(::JsonPrimitive)))
+        if (toSend.isNotEmpty()) put("send", JsonArray(toSend.sorted().map(::JsonPrimitive)))
+        if (toFetch.isNotEmpty()) put("fetch", JsonArray(toFetch.sorted().map(::JsonPrimitive)))
     }.toString()
 
     companion object {
@@ -110,7 +180,7 @@ internal data class SharingRules(
                 (value as? JsonPrimitive)?.booleanOrNull?.let { key to it }
             }.toMap()
             SharingRules(choices, keys("all"), keys("individual"), managed = keys("managed"),
-                switches = AccountSwitches.decode(root["switches"], local = true))
+                switches = AccountSwitches.decode(root["switches"], local = true), handedBack = keys("back"), toSend = keys("send"), toFetch = keys("fetch"))
         }.getOrDefault(SharingRules())
     }
 }
@@ -187,7 +257,7 @@ internal class SharingCopy(private val values: SharingValues) {
             "Destination settings changed. Review the copy again."
         }
         var next = rules
-        for (target in preview.targets) for (field in preview.fields) next = next.withScope(field, target.id, SharingScope.THIS_PROFILE).manage(field, target.id)
+        for (target in preview.targets) for (field in preview.fields) next = AccountSwitches.chooseScope(next, field, target.id, SharingScope.THIS_PROFILE)
         // Detach just the selected settings, not unrelated choices in a legacy matched group.
         saveRules(next)
         val written = ArrayList<SharingProfile>()

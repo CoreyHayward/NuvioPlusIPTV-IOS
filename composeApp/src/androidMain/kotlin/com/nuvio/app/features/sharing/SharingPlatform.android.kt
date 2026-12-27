@@ -92,6 +92,7 @@ internal actual object SharingPlatform {
         if (!available) return@buildJsonObject
         for(profile in ProfileRepository.state.value.profiles.map { it.profileIndex }.ifEmpty { listOf(1) }) {
             val fields=SharingCatalog.fields.filter { (it.profiled || profile==1) && (if(backup) !it.ownerManaged && (it.owner!="live" || it.profiled) else it.canBridge) && (backup || SharingPolicy.current.canSync(it,profile)) &&
+                (backup || !SharingPolicy.current.handledByNuvio(it,profile)) &&
                 (backup || SharingPolicy.current.isManaged(it,profile) || (it.owner.startsWith("native:") && it.coreFeature in setOf("home_catalog_settings","library_display_settings","torrent_settings","discover_selection","sentry","profile_preferences"))) }
             val values=read(profile,fields.filter { it.owner!="live" })+LiveTvPreferences.sharingRead(profile,fields.filter { it.owner=="live" })
             for(field in fields) put(SharingTransfer.wire(field,profile),SharingTransfer.entry(field,profile,values[field.id],if(field.profiled && SharingPolicy.current.scope(field,profile)!=SharingScope.ALL_PROFILES) ProfileRepository.state.value.profiles.firstOrNull {it.profileIndex==profile}?.id else null))

@@ -28,6 +28,9 @@ uses the box instead and leaves this file alone.
 - Fixed: Sports no longer says it couldn't reach the scores service when only one league has a problem (ESPN dropped rugby's Nations Championship). A league that fails is also asked less often. Please leave Sports open for a while and check that the red message stays away, and that it does appear after a few minutes offline.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 
+## Settings
+- Settings your Nuvio account syncs stay with it after you change who they are for, and the phone you shared a setting from always wins. To test on two phones or tablets with the same account: in Profiles & Sync › Choices for each setting, set Decoder priority to sync on phone A, wait a minute, open phone B and check it took A's value; then change it on B and check A follows. Also switch a setting between This profile and All profiles and check it keeps its value after a restart.
+
 ## Other
 - Updated to Nuvio Mobile 1.1.0-beta.11. To test: next episode with auto-play on, seeking and resuming a movie, the Trakt lists, switching profiles with debrid or plugins set up, and that a Live TV channel or a replay still reconnects after the connection drops.
 - Episodes with embedded streams now also search your add-ons, on the streams page and in the player. Auto-play picks an add-on stream first. To test: a title with embedded streams, with auto-play off and on, and the next episode.

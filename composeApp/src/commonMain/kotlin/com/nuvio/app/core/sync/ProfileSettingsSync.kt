@@ -31,6 +31,8 @@ import com.nuvio.app.core.poster.CustomPosterUrlRepository
 import com.nuvio.app.core.poster.CustomPosterUrlStorage
 import com.nuvio.app.core.ui.PosterCardStyleStorage
 import com.nuvio.app.features.settings.ThemeSettingsStorage
+import com.nuvio.app.features.sharing.SharingPolicy
+import com.nuvio.app.features.sharing.SharingTransfer
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.streams.StreamBadgeSettingsRepository
 import com.nuvio.app.features.streams.StreamBadgeSettingsStorage
@@ -50,8 +52,11 @@ import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.FlowPreview
 import kotlinx.coroutines.Job
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
 import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.collectLatest
 import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.debounce
 import kotlinx.coroutines.flow.distinctUntilChanged
@@ -61,6 +66,7 @@ import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.encodeToString
@@ -73,6 +79,7 @@ import kotlinx.serialization.json.put
 
 private const val PUSH_DEBOUNCE_MS = 1500L
 private const val MIRROR_DEBOUNCE_MS = 4000L
+private const val SHARED_SETTING_RETRY_MAX_MS = 10 * 60_000L
 
 object ProfileSettingsSync {
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Default)
@@ -96,6 +103,8 @@ object ProfileSettingsSync {
 
     private var mirrorJob: Job? = null
 
+    private var sharedSettingsJob: Job? = null
+
     fun startObserving() {
         if (observeJob?.isActive == true) return
         ensureRepositoriesLoaded()
@@ -103,6 +112,7 @@ object ProfileSettingsSync {
         MediaServerSync.startObserving()
         observeLocalChangesAndPush()
         startMatchMirroring()
+        exchangeSharedSettings()
     }
 
     fun clearAccountState() {
@@ -110,6 +120,8 @@ object ProfileSettingsSync {
         observeJob = null
         mirrorJob?.cancel()
         mirrorJob = null
+        sharedSettingsJob?.cancel()
+        sharedSettingsJob = null
         skipNextPushSignature = null
         ProviderCredentialSync.clearAccountState()
         MediaServerSync.clearAccountState()
@@ -130,6 +142,7 @@ object ProfileSettingsSync {
             }
             isServerSyncInFlight = true
             try {
+                val waiting = SharingPolicy.current.waiting(profileId)
                 val localBlob = exportSettingsBlob()
                 if (ProfileRepository.activeProfileId != profileId) return@withLock false
                 val localSignature = buildSignature(localBlob)
@@ -145,6 +158,10 @@ object ProfileSettingsSync {
 
                 if (remoteJson == null) {
                     log.i { "pull(profileId=$profileId) — no remote settings blob found" }
+                    if (waiting.isNotEmpty()) {
+                        pushToRemoteLocked(profileId, localBlob)
+                        SharingTransfer.handedBack(profileId, waiting)
+                    }
                     return@withLock false
                 }
 
@@ -159,11 +176,20 @@ object ProfileSettingsSync {
                     val remoteSignature = buildSignature(remoteBlob)
                     if (remoteSignature == localSignature) {
                         log.d { "pull(profileId=$profileId) — remote matches local" }
+                        SharingTransfer.handedBack(profileId, waiting)
                         return@withLock false
                     }
 
                     if (ProfileRepository.activeProfileId != profileId) return@withLock false
-                    applyRemoteBlob(remoteBlob)
+                    // This device's own value stays for what was just shared from it, and goes up after the rest is in.
+                    val keep = SharingTransfer.keepOnce(profileId)
+                    applyRemoteBlob(remoteBlob, keep)
+                    if (keep.isNotEmpty()) {
+                        val updated = exportSettingsBlob()
+                        if (ProfileRepository.activeProfileId != profileId) return@withLock false
+                        pushToRemoteLocked(profileId, updated)
+                    }
+                    SharingTransfer.handedBack(profileId, waiting)
                     skipNextPushSignature = currentObservedStateSignature()
                 } finally {
                     isApplyingRemoteBlob = false
@@ -187,7 +213,9 @@ object ProfileSettingsSync {
                 val profileId = ProfileRepository.activeProfileId
                 val blob = exportSettingsBlob()
                 if (ProfileRepository.activeProfileId != profileId) return@runCatching false
+                val sending = SharingPolicy.current.toSend.filterTo(HashSet()) { it.endsWith("@$profileId") }
                 pushToRemoteLocked(profileId, blob)
+                SharingTransfer.sent(sending)
                 true
             }.onFailure { error ->
                 log.e(error) { "pushCurrentProfileToRemote() — FAILED" }
@@ -588,6 +616,31 @@ object ProfileSettingsSync {
         }
     }
 
+    /**
+     * A setting was shared, here or on another device: fetch what the account has first, then send this
+     * device's value if it was shared from here. Tried again until it went through.
+     */
+    private fun exchangeSharedSettings() {
+        if (sharedSettingsJob?.isActive == true) return
+        sharedSettingsJob = scope.launch {
+            combine(ProfileRepository.state, SharingPolicy.state, AuthRepository.state) { _, rules, auth ->
+                val profileId = ProfileRepository.activeProfileId
+                profileId to if (auth is AuthState.Authenticated && !auth.isAnonymous) rules.waiting(profileId) else emptySet()
+            }
+                .distinctUntilChanged()
+                .collectLatest { (profileId, waiting) ->
+                    if (waiting.isEmpty()) return@collectLatest
+                    var pause = PUSH_DEBOUNCE_MS
+                    while (true) {
+                        delay(pause)
+                        if (ProfileRepository.activeProfileId != profileId || SharingPolicy.current.waiting(profileId).isEmpty()) break
+                        withContext(NonCancellable) { pull(profileId) }
+                        pause = (pause * 4).coerceAtMost(SHARED_SETTING_RETRY_MAX_MS)
+                    }
+                }
+        }
+    }
+
     private suspend fun pushToRemoteLocked(profileId: Int, blob: MobileProfileSettingsBlob,matchSource:Int?=null) {
         val sharingStamp=com.nuvio.app.features.sharing.SharingTransactions.snapshot()
         val policyRevision=com.nuvio.app.features.sharing.SharingPolicy.current.revision
@@ -647,13 +700,13 @@ object ProfileSettingsSync {
         )
     }
 
-    private fun applyRemoteBlob(incoming: MobileProfileSettingsBlob) {
+    private fun applyRemoteBlob(incoming: MobileProfileSettingsBlob, keep: Set<String> = emptySet()) {
         val sharingTransaction=com.nuvio.app.features.sharing.SharingTransactions.begin()
         try {
 
         val current=json.encodeToJsonElement(MobileProfileSettingsBlob.serializer(),exportSettingsBlob()).jsonObject
         val remote=json.encodeToJsonElement(MobileProfileSettingsBlob.serializer(),incoming).jsonObject
-        val filtered=JsonObject(remote+ ("features" to com.nuvio.app.features.sharing.SharingTransfer.core(remote.getValue("features").jsonObject,current.getValue("features").jsonObject,ProfileRepository.activeProfileId)))
+        val filtered=JsonObject(remote+ ("features" to com.nuvio.app.features.sharing.SharingTransfer.core(remote.getValue("features").jsonObject,current.getValue("features").jsonObject,ProfileRepository.activeProfileId,keep=keep)))
         val blob=json.decodeFromJsonElement(MobileProfileSettingsBlob.serializer(),filtered)
         ThemeSettingsStorage.replaceFromSyncPayload(blob.features.themeSettings)
         ThemeSettingsRepository.onProfileChanged()

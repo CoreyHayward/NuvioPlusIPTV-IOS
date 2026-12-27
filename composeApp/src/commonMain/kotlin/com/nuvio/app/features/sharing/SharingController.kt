@@ -79,14 +79,14 @@ internal object SharingController: SharingValues {
         val before=SharingPolicy.current
         if(scope==SharingScope.ALL_PROFILES && activeProfile!=1) {
             check(accountIdentity()==account && activeProfile==profile) {"The profile changed. Try again."}
-            SharingPolicy.save(before.join(field,profile),before.revision)
+            SharingPolicy.save(AccountSwitches.chooseScope(before,field,profile,scope,joining=true),before.revision)
             reloadActive();return
         }
         val values=read(activeProfile,listOf(field))
         val guard={check(accountIdentity()==account && activeProfile==profile) { "The profile changed. Try again." }}
         if(field.owner=="live") LiveTvPreferences.sharingWrite(profile,listOf(field),values,guard,scope==SharingScope.ALL_PROFILES)
         else SharingPlatform.write(profile,listOf(field),values,guard,scope==SharingScope.ALL_PROFILES)
-        SharingPolicy.save(before.withScope(field,activeProfile,scope).manage(field,activeProfile),before.revision)
+        SharingPolicy.save(AccountSwitches.chooseScope(before,field,profile,scope),before.revision)
         reloadActive()
     }
     suspend fun setSync(field:SharingField,on:Boolean) {
@@ -101,7 +101,7 @@ internal object SharingController: SharingValues {
         val todo=fields.filter {it.canCopy && before.scope(it,profile)!=scope && (scope==SharingScope.THIS_PROFILE || profile==1 || it.id in before.allProfiles)}
         if(todo.isEmpty()) return
         if(scope==SharingScope.ALL_PROFILES && profile!=1) {
-            SharingPolicy.save(todo.fold(before) {r,f->r.join(f,profile)},before.revision)
+            SharingPolicy.save(todo.fold(before) {r,f->AccountSwitches.chooseScope(r,f,profile,scope,joining=true)},before.revision)
             reloadActive();return
         }
         val values=read(profile,todo)
@@ -109,7 +109,7 @@ internal object SharingController: SharingValues {
         val all=scope==SharingScope.ALL_PROFILES
         todo.filter {it.owner=="live"}.takeIf {it.isNotEmpty()}?.let {LiveTvPreferences.sharingWrite(profile,it,values,guard,all)}
         todo.filter {it.owner!="live"}.takeIf {it.isNotEmpty()}?.let {SharingPlatform.write(profile,it,values,guard,all)}
-        SharingPolicy.save(todo.fold(before) {r,f->r.withScope(f,profile,scope).manage(f,profile)},before.revision)
+        SharingPolicy.save(todo.fold(before) {r,f->AccountSwitches.chooseScope(r,f,profile,scope)},before.revision)
         reloadActive()
     }
     suspend fun setSyncAll(fields:List<SharingField>,on:Boolean) {

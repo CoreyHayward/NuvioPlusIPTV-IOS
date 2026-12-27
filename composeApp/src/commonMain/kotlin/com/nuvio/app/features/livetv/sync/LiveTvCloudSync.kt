@@ -49,7 +49,9 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.debounce
+import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -149,6 +151,12 @@ internal object LiveTvCloudSync {
         if (!available) return
         // A sign-in during this session, or an account that was already signed in when the app opened.
         scope.launch { AuthRepository.state.collect { onAuthState(it) } }
+        // A setting shared from here is announced once its value reached the Nuvio account (AccountSwitches.encode).
+        scope.launch {
+            SharingPolicy.state.map { it.toSend }.distinctUntilChanged().drop(1).debounce(1_500).collect {
+                if (!applying && isOn()) syncIfChanged()
+            }
+        }
         // Live TV settings changed: sync shortly after (not for per-device things like the last
         // channel watched, which aren't part of the setup).
         scope.launch {

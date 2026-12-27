@@ -17,6 +17,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Live TV, Sports, NuTube and Music should feel quicker right after installing or updating the app.
 
 ## Fixed
+- Choosing which profiles a Nuvio setting is for no longer takes it off your Nuvio account's sync. If you change one on two phones or tablets, the one you shared it from wins.
 
 ## Thanks
 - bArKEr
