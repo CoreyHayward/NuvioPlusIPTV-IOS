@@ -1,6 +1,8 @@
 package com.nuvio.app.features.livetv.sports
 
 import android.net.VpnService
+import com.nuvio.vpn.android.VpnStartupGate
+import okhttp3.OkHttpClient
 import java.net.InetAddress
 import java.net.InetSocketAddress
 import java.net.Socket
@@ -22,7 +24,12 @@ internal object OutsideVpn {
 
     private val plain: SocketFactory = SocketFactory.getDefault()
 
-    val socketFactory: SocketFactory = object : SocketFactory() {
+    /** Sends [builder]'s client around the app's VPN: its sockets, and past the Full app startup gate. */
+    fun skipVpn(builder: OkHttpClient.Builder): OkHttpClient.Builder = builder
+        .socketFactory(socketFactory)
+        .proxySelector(VpnStartupGate.deviceSelector())
+
+    private val socketFactory: SocketFactory = object : SocketFactory() {
         override fun createSocket(): Socket = outside(plain.createSocket())
 
         override fun createSocket(host: String?, port: Int): Socket =

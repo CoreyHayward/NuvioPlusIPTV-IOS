@@ -13,7 +13,7 @@ import java.util.concurrent.TimeUnit
 
 internal actual object SportsPlatform {
     private val http: OkHttpClient by lazy {
-        OkHttpClient.Builder()
+        OutsideVpn.skipVpn(OkHttpClient.Builder())
             .connectTimeout(12, TimeUnit.SECONDS)
             .readTimeout(20, TimeUnit.SECONDS)
             .callTimeout(40, TimeUnit.SECONDS)
@@ -22,7 +22,6 @@ internal actual object SportsPlatform {
             .followSslRedirects(true)
             .retryOnConnectionFailure(true)
             // Outside the app's VPN: ESPN turns many VPN addresses away (HTTP 403), and scores aren't private.
-            .socketFactory(OutsideVpn.socketFactory)
             .build()
     }
 
