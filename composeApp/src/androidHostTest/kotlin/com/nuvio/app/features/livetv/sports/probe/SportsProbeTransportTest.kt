@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.sports.probe
 
+import com.nuvio.app.features.player.PlayerPlaybackNetworking
 import java.io.IOException
 import java.util.concurrent.TimeUnit
 import java.util.concurrent.atomic.AtomicBoolean
@@ -10,6 +11,7 @@ import okhttp3.mockwebserver.MockWebServer
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
+import org.junit.Assert.assertTrue
 import org.junit.Test
 import org.junit.runner.RunWith
 import org.robolectric.RobolectricTestRunner
@@ -48,6 +50,34 @@ class SportsProbeTransportTest {
                 assertNull(asset.getHeader("Cookie"))
                 assertNull(asset.getHeader("X-Provider-Token"))
                 assertEquals("bytes=1024-", asset.getHeader("Range"))
+            }
+        }
+    }
+
+    @Test fun `a refused browser name is tried again as the player does, through a redirect`() {
+        MockWebServer().use { provider ->
+            MockWebServer().use { cdn ->
+                provider.enqueue(MockResponse().setResponseCode(403))
+                provider.enqueue(MockResponse().setResponseCode(302).setHeader("Location", cdn.url("/media.ts")))
+                cdn.enqueue(MockResponse().setBody("video"))
+                val client = sportsProbeClientBuilder().build()
+                assertTrue(client.followSslRedirects)
+                val url = provider.url("/start")
+                try {
+                    SportsProbeHttpSession(client, headerScope = ProbeHeaderScope(url, setOf("User-Agent"))).use { session ->
+                        val request = Request.Builder().url(url)
+                            .header("User-Agent", PlayerPlaybackNetworking.DEFAULT_USER_AGENT).build()
+                        session.newCall(request).execute().use { assertEquals(200, it.code) }
+                    }
+                    provider.takeRequest(1, TimeUnit.SECONDS)
+                    val second = checkNotNull(provider.takeRequest(1, TimeUnit.SECONDS))
+                    assertEquals(PlayerPlaybackNetworking.FALLBACK_USER_AGENT, second.getHeader("User-Agent"))
+                    val redirected = checkNotNull(cdn.takeRequest(1, TimeUnit.SECONDS))
+                    assertEquals(PlayerPlaybackNetworking.FALLBACK_USER_AGENT, redirected.getHeader("User-Agent"))
+                } finally {
+                    // The host is remembered app-wide; other tests share it.
+                    PlayerPlaybackNetworking.forgetFallbackUserAgentHost(url.toString())
+                }
             }
         }
     }

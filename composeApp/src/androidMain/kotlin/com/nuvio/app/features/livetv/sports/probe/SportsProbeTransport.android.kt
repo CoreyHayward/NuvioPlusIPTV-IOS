@@ -105,26 +105,32 @@ internal class ProbeHeaderScope(
         if (!routeCurrent()) throw SportsProbeTransportChanged()
         val target = request.url
         if (target.scheme == origin.scheme && target.host == origin.host && target.port == origin.port) return request
+        // The second name a server is tried with after it refuses the first stays through a redirect.
+        val secondName = request.header("User-Agent") == PlayerPlaybackNetworking.FALLBACK_USER_AGENT
         return request.newBuilder().apply {
             names.forEach(::removeHeader)
-            header("User-Agent", PlayerPlaybackNetworking.DEFAULT_USER_AGENT)
+            header("User-Agent", if (secondName) PlayerPlaybackNetworking.FALLBACK_USER_AGENT
+                else PlayerPlaybackNetworking.DEFAULT_USER_AGENT)
         }.build()
     }
 }
 
 // Media3 uses only this VPN-wrapped client or the Stalker policy. Probe traffic has no URL breadcrumbs.
 private val directProbeCalls by lazy {
-    VpnHttpClient.wrap(
-        OkHttpClient.Builder().dns(IPv4FirstDns(ForkDns.playback))
-            .connectTimeout(10, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS)
-            .followSslRedirects(false).retryOnConnectionFailure(false)
-            .addNetworkInterceptor { chain ->
-                val request = chain.request()
-                val scope = request.tag(ProbeHeaderScope::class.java)
-                chain.proceed(scope?.apply(request) ?: request)
-            }.build(),
-    )
+    VpnHttpClient.wrap(sportsProbeClientBuilder().dns(IPv4FirstDns(ForkDns.playback)).build())
 }
+
+/** Connects as the player does, so a channel that plays isn't reported as not working: redirects
+ * between http and https are followed, and a refused browser name is tried once more. */
+internal fun sportsProbeClientBuilder(): OkHttpClient.Builder = OkHttpClient.Builder()
+    .connectTimeout(10, TimeUnit.SECONDS).readTimeout(10, TimeUnit.SECONDS)
+    .followSslRedirects(true).retryOnConnectionFailure(false)
+    .addInterceptor(PlayerPlaybackNetworking.userAgentFallbackInterceptor)
+    .addNetworkInterceptor { chain ->
+        val request = chain.request()
+        val scope = request.tag(ProbeHeaderScope::class.java)
+        chain.proceed(scope?.apply(request) ?: request)
+    }
 
 private fun probeHeaders(headers: Map<String, String>): Map<String, String> = headers.mapNotNull { (name, value) ->
     val key = name.trim()
