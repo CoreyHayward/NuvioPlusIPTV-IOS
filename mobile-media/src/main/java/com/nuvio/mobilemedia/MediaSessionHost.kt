@@ -320,7 +320,6 @@ internal fun Accounts(accounts: YouTubeAccountViewModel, name: String) {
     LazyColumn {
         item {
             Text("$name account", style = MaterialTheme.typography.titleLarge)
-            Text("This sign-in is specific to $name and the current profile.")
             if (!state.checked) LinearProgressIndicator()
             state.error?.let { Text(it) }
         }
@@ -353,6 +352,10 @@ internal fun Accounts(accounts: YouTubeAccountViewModel, name: String) {
                 Choice(if (state.signedIn) "Add account" else "Sign in") { accounts.startSignIn() }
                 if (state.signedIn) Choice("Sign out") { accounts.signOut() }
                 Choice("Refresh") { if (state.signedIn) accounts.refreshAccountInfo() else accounts.refresh() }
+            }
+            if (code == null && state.signedIn && state.canShare) {
+                val who = stringResource(if (state.shared) R.string.sharing_all_profiles else R.string.sharing_this_profile)
+                Entry(stringResource(R.string.account_applies_to), who) { accounts.setShared(!state.shared) }
             }
         }
     }

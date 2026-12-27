@@ -70,7 +70,7 @@ internal data class SongFile(
 /**
  * Songs downloaded as real files (Artist - Album - Title), one at a time, in pieces so a stopped
  * download carries on where it was. Files go to the phone's Music folder, the app's download folder
- * or a picked folder; the list of them is kept per profile.
+ * or a picked folder; every profile sees the same list of them.
  */
 internal class SongFileStore(private val library: MusicRuntime, private val scope: CoroutineScope) {
     private val _files = MutableStateFlow<List<SongFile>>(emptyList())
@@ -100,7 +100,7 @@ internal class SongFileStore(private val library: MusicRuntime, private val scop
             .readTimeout(30, java.util.concurrent.TimeUnit.SECONDS).build()
     }
 
-    private fun listFile(context: Context) = File(context.filesDir, library.name("music_song_files") + ".json")
+    private fun listFile(context: Context) = songListFile(context.filesDir)
     private fun prefs(context: Context) =
         context.getSharedPreferences(library.name("nuvio_music_settings"), Context.MODE_PRIVATE)
 
