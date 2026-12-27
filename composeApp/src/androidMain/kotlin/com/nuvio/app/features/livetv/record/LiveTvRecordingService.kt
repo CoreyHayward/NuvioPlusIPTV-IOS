@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.record
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.Notification
 import android.app.Service
 import android.content.Context
@@ -22,6 +23,8 @@ import org.jetbrains.compose.resources.getString
  * when a recording starts, stopped when none are left.
  */
 class LiveTvRecordingService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
 
     companion object {
         private const val NOTIFICATION_ID = 7341

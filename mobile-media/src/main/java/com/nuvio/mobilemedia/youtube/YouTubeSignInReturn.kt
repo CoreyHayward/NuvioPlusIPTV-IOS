@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.youtube
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -131,6 +132,8 @@ object YouTubeSignInReturn {
  * the app as in the background and holds back its network, so the approval isn't noticed until you return.
  */
 class YouTubeSignInKeepAlive : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
     private val handler = Handler(Looper.getMainLooper())
 
     override fun onBind(intent: Intent?): IBinder? = null

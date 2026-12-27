@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.record.documents
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -58,6 +59,8 @@ internal object RecordingDocumentPlaybackService {
 
 /** Serves no provider itself. It only retains already-prepared, bounded recording read leases. */
 class RecordingDocumentReadService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
     private val owner = Any()
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var promoted = false

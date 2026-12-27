@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.sports
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -65,6 +66,8 @@ internal actual object SportsLivePlatform {
  * so goal alerts arrive with the app closed. Stopped at full time, or with its Stop button.
  */
 class SportsLiveService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
 
     internal class Content(val title: String, val text: String, val openUrl: String?)
 

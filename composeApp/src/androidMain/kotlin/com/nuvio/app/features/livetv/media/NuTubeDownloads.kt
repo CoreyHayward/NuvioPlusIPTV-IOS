@@ -10,6 +10,7 @@
 
 package com.nuvio.app.features.livetv.media
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -438,7 +439,7 @@ object NuTubeDownloads {
             }
         }
         val source = resolve(clip.watch)
-            ?: throw (problem ?: VideoDownloadProblem(context.getString(R.string.nt_download_no_link)))
+            ?: throw (problem ?: VideoDownloadProblem(context.inAppLanguage().getString(R.string.nt_download_no_link)))
         return downloadQualities(context, source)
     }
 
@@ -525,6 +526,8 @@ object NuTubeDownloads {
 }
 
 internal class VideoDownloadService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
     private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main.immediate)
     private var running: Job? = null
     private var owner: String? = null

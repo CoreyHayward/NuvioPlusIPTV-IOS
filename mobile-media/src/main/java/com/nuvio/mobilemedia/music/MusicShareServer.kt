@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.content.Context
 import com.nuvio.mobilemedia.R
 import android.net.Uri
@@ -58,7 +59,7 @@ class MusicShareServerManagerStore internal constructor(private val library: Mus
                 _state.value = MusicShareState(
                     running = true,
                     url = null,
-                    error = app.getString(R.string.music_share_no_network)
+                    error = app.inAppLanguage().getString(R.string.music_share_no_network)
                 )
             } else {
                 _state.value = MusicShareState(
@@ -69,7 +70,7 @@ class MusicShareServerManagerStore internal constructor(private val library: Mus
         }.onFailure {
             Log.w("MusicShare", "Could not start share server: ${it.message}")
             runCatching { candidate.stop() }
-            _state.value = MusicShareState(error = it.message ?: app.getString(R.string.music_share_start_failed))
+            _state.value = MusicShareState(error = it.message ?: app.inAppLanguage().getString(R.string.music_share_start_failed))
         }
     }
 
@@ -117,13 +118,13 @@ private class MusicShareServer(
             newFixedLengthResponse(
                 Response.Status.INTERNAL_ERROR,
                 "text/plain; charset=utf-8",
-                context.getString(R.string.music_share_read_failed)
+                context.inAppLanguage().getString(R.string.music_share_read_failed)
             )
         }
     }
 
     private fun webPlayerPage(tracks: List<Song>): Response {
-        val res = context
+        val res = context.inAppLanguage()
         val deviceName = Build.MODEL?.takeIf { it.isNotBlank() }
             ?: res.getString(R.string.music_share_this_device)
         val trackCount = res.resources.getQuantityString(
