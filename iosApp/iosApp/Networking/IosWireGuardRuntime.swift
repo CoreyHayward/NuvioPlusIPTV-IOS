@@ -467,6 +467,12 @@ final class IosWireGuardRuntime {
         if oldHandle != 0 { goNuvioStop(oldHandle) }
     }
 
+    // Music is a separate bounded playback owner. Keep the proxy alive while
+    // background audio is requested; release on pause, stop or foreground.
+    func setMusicBackgroundPlayback(_ owner: UUID, active: Bool) {
+        setPictureInPicturePlayback(owner, active: active)
+    }
+
     // Caller holds the runtime lock. Preserve the requested protection flag
     // so subsequent protected requests cannot silently use the direct route.
     private func suspendTunnelLocked() -> Int64 {

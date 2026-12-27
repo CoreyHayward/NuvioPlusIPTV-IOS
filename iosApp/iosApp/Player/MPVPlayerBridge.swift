@@ -6,7 +6,7 @@ import ComposeApp
 
 // MARK: - Player Bridge Implementation (Kotlin protocol conformance)
 
-final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
+final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge, NuvioMusicPlayerBridge {
 
     private var playerVC: MPVPlayerViewController?
 
@@ -19,6 +19,14 @@ final class MPVPlayerBridgeImpl: NSObject, NuvioPlayerBridge {
         let vc = MPVPlayerViewController()
         self.playerVC = vc
         return vc
+    }
+
+    func prepareMusicPlayback(backgroundAllowed: Bool) {
+        ensurePlayerViewController().prepareMusicPlayback(backgroundAllowed: backgroundAllowed)
+    }
+
+    func setMusicBackgroundAllowed(allowed: Bool) {
+        playerVC?.setMusicBackgroundAllowed(allowed)
     }
 
     func loadFile(url: String) { ensurePlayerViewController().loadFile(url) }
@@ -337,6 +345,12 @@ final class MPVPlayerViewController: UIViewController {
     private var pendingLoadRequest: PendingLoadRequest?
     private var startupSubtitles: [PluginSubtitle] = []
     private var playbackProxyURL: String?
+    private(set) var isMusicAudioOnly = false
+    private var musicBackgroundAllowed = false
+    private let musicVpnPlaybackOwner = UUID()
+    private static weak var activeMusicPlayer: MPVPlayerViewController?
+    private var musicBackgroundRequested = false
+    private var musicWantsPlayback = false
     private var musicFadeBaseVolume: Double?
     private var musicFadeMultiplier = 1.0
     private var outputVolumeMultiplier = 1.0
@@ -349,9 +363,9 @@ final class MPVPlayerViewController: UIViewController {
     private var pendingLoadRetryWorkItem: DispatchWorkItem?
     private var mpv: OpaquePointer?
     private var cachedNowPlayingMetadata: CachedNowPlayingMetadata?
-    private lazy var nowPlayingController = PlayerNowPlayingController(owner: self)
+    private lazy var nowPlayingController = PlayerNowPlayingController(owner: self, musicAudioOnly: isMusicAudioOnly)
     private lazy var audioSessionController: PlayerAudioSessionController = {
-        let controller = PlayerAudioSessionController()
+        let controller = PlayerAudioSessionController(musicAudioOnly: isMusicAudioOnly)
         controller.onConfigurationChanged = { [weak self] in
             guard let self, self.mpv != nil else { return }
             self.publishCachedNowPlayingInfoIfNeeded()
@@ -409,6 +423,32 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     // MARK: - Lifecycle
+
+    /// A dedicated audio engine, independent of video viewport, native tab lifetime,
+    /// fullscreen status bar, and automatic picture-in-picture.
+    func prepareMusicPlayback(backgroundAllowed: Bool) {
+        guard mpv == nil, !isViewLoaded else { return }
+        isMusicAudioOnly = true
+        musicBackgroundAllowed = backgroundAllowed
+        setupMpv()
+        setupNotifications()
+    }
+
+    func setMusicBackgroundAllowed(_ allowed: Bool) {
+        musicBackgroundAllowed = allowed
+        if !allowed && musicBackgroundRequested {
+            requestSystemPlaying(false)
+        }
+        updateMusicBackgroundLease()
+    }
+
+    private func updateMusicBackgroundLease() {
+        guard isMusicAudioOnly else { return }
+        IosWireGuardRuntime.shared.setMusicBackgroundPlayback(
+            musicVpnPlaybackOwner,
+            active: musicBackgroundRequested && musicBackgroundAllowed && musicWantsPlayback
+        )
+    }
 
     override func viewDidLoad() {
         super.viewDidLoad()
@@ -553,6 +593,7 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     private func layoutMetalLayer() {
+        guard !isMusicAudioOnly else { return }
         let bounds = CGRect(origin: .zero, size: externallyManagedViewSize ?? view.bounds.size)
         guard bounds.width > 1, bounds.height > 1 else { return }
 
@@ -591,12 +632,19 @@ final class MPVPlayerViewController: UIViewController {
 
         checkError(mpv_request_log_messages(mpv, "warn"))
 
-        var layerPointer = Int64(Int(bitPattern: Unmanaged.passUnretained(metalLayer).toOpaque()))
-        checkError(mpv_set_option(mpv, "wid", MPV_FORMAT_INT64, &layerPointer))
-        checkError(mpv_set_option_string(mpv, "vo", "gpu-next"))
-        checkError(mpv_set_option_string(mpv, "gpu-api", "vulkan"))
-        checkError(mpv_set_option_string(mpv, "gpu-context", "moltenvk"))
-        checkError(mpv_set_option_string(mpv, "hwdec", "videotoolbox"))
+        if isMusicAudioOnly {
+            checkError(mpv_set_option_string(mpv, "vid", "no"))
+            checkError(mpv_set_option_string(mpv, "vo", "null"))
+            checkError(mpv_set_option_string(mpv, "audio-display", "no"))
+            checkError(mpv_set_option_string(mpv, "pause", "yes"))
+        } else {
+            var layerPointer = Int64(Int(bitPattern: Unmanaged.passUnretained(metalLayer).toOpaque()))
+            checkError(mpv_set_option(mpv, "wid", MPV_FORMAT_INT64, &layerPointer))
+            checkError(mpv_set_option_string(mpv, "vo", "gpu-next"))
+            checkError(mpv_set_option_string(mpv, "gpu-api", "vulkan"))
+            checkError(mpv_set_option_string(mpv, "gpu-context", "moltenvk"))
+            checkError(mpv_set_option_string(mpv, "hwdec", "videotoolbox"))
+        }
         // iOS can invalidate the VideoToolbox session (e.g. Notification Center during PiP).
         // FFmpeg recreates it at the next frames; keep hardware decoding meanwhile.
         checkError(mpv_set_option_string(mpv, "hwdec-software-fallback", "300"))
@@ -676,11 +724,23 @@ final class MPVPlayerViewController: UIViewController {
 
     @objc private func prepareForBackground() {
         guard mpv != nil else { return }
+        if isMusicAudioOnly {
+            musicBackgroundRequested = true
+            if !musicBackgroundAllowed { requestSystemPlaying(false) }
+            updateMusicBackgroundLease()
+            return
+        }
         _ = pictureInPictureController?.enteredBackground()
     }
 
     @objc private func enterBackground() {
         guard mpv != nil else { return }
+        if isMusicAudioOnly {
+            musicBackgroundRequested = true
+            if !musicBackgroundAllowed { requestSystemPlaying(false) }
+            updateMusicBackgroundLease()
+            return
+        }
         if pictureInPictureController?.enteredBackground() == true { return }
         pauseBackgroundPlayback()
     }
@@ -698,6 +758,11 @@ final class MPVPlayerViewController: UIViewController {
         guard mpv != nil else { return }
         // AVKit can release the PiP lease before SwiftUI reports .active.
         IosWireGuardRuntime.shared.applicationWillEnterForeground()
+        if isMusicAudioOnly {
+            musicBackgroundRequested = false
+            updateMusicBackgroundLease()
+            return // Never resume deliberately paused music on foreground.
+        }
         let wasInPictureInPicture = pictureInPictureController?.enteredForeground() == true
         if wasInPictureInPicture { return }
         restoreBackgroundVideo()
@@ -739,7 +804,7 @@ final class MPVPlayerViewController: UIViewController {
         guard let request = pendingLoadRequest else { return }
         guard mpv != nil else { return }
         layoutMetalLayer()
-        guard isViewportReadyForPlayback(queuedAtUptime: request.queuedAtUptime) else {
+        guard isMusicAudioOnly || isViewportReadyForPlayback(queuedAtUptime: request.queuedAtUptime) else {
             schedulePendingLoadRetry()
             return
         }
@@ -899,6 +964,14 @@ final class MPVPlayerViewController: UIViewController {
 
     func playPlayback() {
         guard mpv != nil else { return }
+        if isMusicAudioOnly {
+            if musicBackgroundRequested && !musicBackgroundAllowed { return }
+            Self.activeMusicPlayer = self
+            musicWantsPlayback = true
+            updateMusicBackgroundLease()
+        } else if let music = Self.activeMusicPlayer, music.musicWantsPlayback {
+            music.requestSystemPlaying(false)
+        }
         publishNowPlayingForPlaybackSession()
         setFlag("pause", false)
         isPlayerPlaying = true
@@ -907,6 +980,10 @@ final class MPVPlayerViewController: UIViewController {
 
     func pausePlayback() {
         guard mpv != nil else { return }
+        if isMusicAudioOnly {
+            musicWantsPlayback = false
+            updateMusicBackgroundLease()
+        }
         setFlag("pause", true)
         isPlayerPlaying = false
         syncNowPlayingPlaybackState(isPlaying: false)
@@ -1297,10 +1374,18 @@ final class MPVPlayerViewController: UIViewController {
         ProcessMemory.shared.record("player-close")
         pictureInPictureController?.invalidate()
         pictureInPictureController = nil
-        SystemUI.shared.playerDidBecomeHidden(self)
+        if isMusicAudioOnly {
+            musicWantsPlayback = false
+            updateMusicBackgroundLease()
+            if Self.activeMusicPlayer === self { Self.activeMusicPlayer = nil }
+        } else {
+            SystemUI.shared.playerDidBecomeHidden(self)
+        }
         NotificationCenter.default.removeObserver(self)
-        UIApplication.shared.endReceivingRemoteControlEvents()
-        resignFirstResponder()
+        if !isMusicAudioOnly {
+            UIApplication.shared.endReceivingRemoteControlEvents()
+            resignFirstResponder()
+        }
         pendingLoadRetryWorkItem?.cancel()
         pendingLoadRetryWorkItem = nil
         pendingSurfaceLayoutWorkItems.forEach { $0.cancel() }
@@ -1457,7 +1542,9 @@ final class MPVPlayerViewController: UIViewController {
     }
 
     private func publishNowPlayingForPlaybackSession() {
+        guard mpv != nil, !isMusicAudioOnly || musicWantsPlayback else { return }
         activateAudioSessionForPlayback()
+        nowPlayingController.activate()
         if isViewLoaded, view.window != nil {
             becomeFirstResponder()
         }
@@ -1633,6 +1720,7 @@ final class MPVPlayerViewController: UIViewController {
                     }
                 case MPV_EVENT_FILE_LOADED:
                     DispatchQueue.main.async {
+                        guard self.mpv != nil else { return }
                         self.clearPlaybackError()
                         self.isPlayerLoading = false
                         self.isFileLoaded = true
@@ -1650,6 +1738,7 @@ final class MPVPlayerViewController: UIViewController {
                     }
                 case MPV_EVENT_PLAYBACK_RESTART:
                     DispatchQueue.main.async {
+                        guard self.mpv != nil else { return }
                         self.updateState()
                         self.publishNowPlayingForPlaybackSession()
                         self.syncNowPlayingPlaybackState(isPlaying: self.isPlayerPlaying, force: true)

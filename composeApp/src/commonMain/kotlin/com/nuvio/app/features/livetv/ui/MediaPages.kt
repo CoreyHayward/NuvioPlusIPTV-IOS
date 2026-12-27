@@ -103,7 +103,10 @@ internal object MediaPages {
  * Settings). Put once near the top of the app.
  */
 @Composable
-internal fun MediaPagesHost(includeBackgroundContent: Boolean = true) {
+internal fun MediaPagesHost(
+    includeBackgroundContent: Boolean = true,
+    includeMiniPlayer: Boolean = includeBackgroundContent,
+) {
     if (includeBackgroundContent) MediaPages.backgroundContent?.invoke()
     val showing by MediaPages.showing.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -129,7 +132,7 @@ internal fun MediaPagesHost(includeBackgroundContent: Boolean = true) {
             }, null, false)
         }
     }
-    if (includeBackgroundContent) MediaPages.miniPlayerContent?.invoke()
+    if (includeMiniPlayer) MediaPages.miniPlayerContent?.invoke()
 }
 
 /** Renders the media page inside its own native tab destination on iOS. */

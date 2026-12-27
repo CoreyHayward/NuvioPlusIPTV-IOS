@@ -392,7 +392,16 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         query: Map<String, String> = emptyMap(),
         retryUnauthorized: Boolean = true,
     ): JsonElement {
-        val auth = accounts.auth() ?: error("Sign in to YouTube Music to browse this account.")
+        val selectedAccount = accounts.selected()?.id
+        val auth = accounts.auth()
+        val browseId = (payload["browseId"] as? JsonPrimitive)?.content.orEmpty()
+        val accountOnly = endpoint.startsWith("like/") || endpoint.startsWith("playlist/") ||
+            endpoint == "browse/edit_playlist" || browseId in setOf(
+                "VLLM", "FEmusic_liked_videos", "FEmusic_liked_playlists", "FEmusic_history"
+            )
+        require(auth != null || (selectedAccount == null && !accountOnly)) {
+            "Sign in to YouTube Music to browse or change this account."
+        }
         loadClientConfig()
         val key = apiKey?.takeIf(String::isNotBlank) ?: error("YouTube Music did not provide its API key.")
         val version = clientVersion?.takeIf(String::isNotBlank) ?: error("YouTube Music did not provide its client version.")
@@ -409,18 +418,20 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
                     put("hl", "en")
                     put("gl", "US")
                 }
-                if (auth.dataSyncId.isNotBlank()) {
-                    putJsonObject("user") { put("onBehalfOfUser", auth.dataSyncId) }
+                auth?.dataSyncId?.takeIf(String::isNotBlank)?.let { dataSyncId ->
+                    putJsonObject("user") { put("onBehalfOfUser", dataSyncId) }
                 }
             }
             payload.forEach { (name, value) -> put(name, value) }
         }
         val response = client.post(url) {
-            header("Authorization", "Bearer " + auth.accessToken)
             header("X-YouTube-Client-Name", "67")
             header("X-YouTube-Client-Version", version)
-            header("X-Goog-AuthUser", "0")
-            if (auth.pageIdToken.isNotBlank()) header("X-Goog-PageId", auth.pageIdToken)
+            if (auth != null) {
+                header("Authorization", "Bearer " + auth.accessToken)
+                header("X-Goog-AuthUser", "0")
+                if (auth.pageIdToken.isNotBlank()) header("X-Goog-PageId", auth.pageIdToken)
+            }
             header("Origin", "https://music.youtube.com")
             header("Accept-Language", "en-US,en;q=0.9")
             contentType(ContentType.Application.Json)
@@ -428,7 +439,8 @@ internal class IosYouTubeMusicApi(private val accounts: IosYouTubeAccounts) {
         }
         val raw = response.bodyAsText()
         require(raw.length <= 12 * 1024 * 1024) { "YouTube Music returned an oversized response." }
-        if (response.status.value == 401 && retryUnauthorized) {
+        check(accounts.selected()?.id == selectedAccount) { "The YouTube Music account changed. Please retry." }
+        if (response.status.value == 401 && retryUnauthorized && auth != null) {
             accounts.invalidateAccessToken(auth.accessToken)
             return request(endpoint, payload, query, retryUnauthorized = false)
         }

@@ -13,6 +13,35 @@ internal const val DownloadTextSeparator = " • "
 internal val DownloadItem.sizeOnDiskBytes: Long
     get() = if (status == DownloadStatus.Completed) totalBytes ?: downloadedBytes else downloadedBytes
 
+// Native iOS videos and songs use the regular durable DownloadsRepository rather than the
+// Android media module. They still belong in their own category on the shared Downloads page.
+internal val DownloadItem.nativeMediaKind: MediaDownloadKind?
+    get() = when {
+        contentType.equals("music", ignoreCase = true) -> MediaDownloadKind.Song
+        parentMetaId.startsWith("youtube:") -> MediaDownloadKind.Video
+        else -> null
+    }
+
+internal fun DownloadItem.asNativeMedia(): MediaDownload = MediaDownload(
+    key = id,
+    kind = requireNotNull(nativeMediaKind),
+    title = title,
+    detail = listOfNotNull(
+        streamTitle.takeIf { it.isNotBlank() },
+        streamSubtitle?.takeIf { it.isNotBlank() },
+    ).joinToString(DownloadTextSeparator),
+    artwork = landscapeArtwork(),
+    bytes = sizeOnDiskBytes,
+    total = totalBytes ?: 0,
+    state = when (status) {
+        DownloadStatus.Downloading -> MediaDownloadState.Downloading
+        DownloadStatus.Paused -> MediaDownloadState.Paused
+        DownloadStatus.Completed -> MediaDownloadState.Done
+        DownloadStatus.Failed -> MediaDownloadState.Failed
+    },
+    problem = errorMessage,
+)
+
 internal val DownloadItem.hasKnownSize: Boolean
     get() = (totalBytes ?: 0L) > 0L
 

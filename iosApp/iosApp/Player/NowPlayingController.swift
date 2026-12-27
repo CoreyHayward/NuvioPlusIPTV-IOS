@@ -23,6 +23,9 @@ final class PlayerNowPlayingController {
     }
 
     private weak var owner: MPVPlayerViewController?
+    // MPRemoteCommandCenter and MPNowPlayingInfoCenter are process-wide.
+    private static weak var active: PlayerNowPlayingController?
+    private let musicAudioOnly: Bool
     private var metadata = Metadata()
     private var playbackState = PlaybackState()
     private var publishedPlaybackState = PlaybackState()
@@ -32,13 +35,23 @@ final class PlayerNowPlayingController {
     private var remoteTargets: [RemoteCommandTarget] = []
     private let artworkCache = NSCache<NSString, UIImage>()
 
-    init(owner: MPVPlayerViewController) {
+    init(owner: MPVPlayerViewController, musicAudioOnly: Bool = false) {
         self.owner = owner
-        configureRemoteCommands()
+        self.musicAudioOnly = musicAudioOnly
     }
 
     deinit {
         invalidate()
+    }
+
+    /// Claim system playback controls when this owner actually starts playback.
+    func activate() {
+        if Self.active !== self {
+            Self.active?.removeRemoteCommandTargets()
+            Self.active = self
+            configureRemoteCommands()
+        }
+        applyNowPlayingInfo()
     }
 
     func updateMetadata(
@@ -132,8 +145,13 @@ final class PlayerNowPlayingController {
         metadata = Metadata()
         playbackState = PlaybackState()
         publishedPlaybackState = PlaybackState()
-        DispatchQueue.main.async {
-            MPNowPlayingInfoCenter.default().nowPlayingInfo = nil
+        if Self.active === self {
+            Self.active = nil
+            removeRemoteCommandTargets()
+            // Another engine may claim system controls before this block runs.
+            DispatchQueue.main.async {
+                if Self.active == nil { MPNowPlayingInfoCenter.default().nowPlayingInfo = nil }
+            }
         }
     }
 
@@ -146,9 +164,10 @@ final class PlayerNowPlayingController {
         guard let title = metadata.title, !title.isEmpty else { return }
 
         let buildInfo = {
+            guard Self.active === self else { return }
             var info: [String: Any] = [:]
             info[MPMediaItemPropertyTitle] = title
-            info[MPNowPlayingInfoPropertyMediaType] = MPNowPlayingInfoMediaType.video.rawValue
+            info[MPNowPlayingInfoPropertyMediaType] = (self.musicAudioOnly ? MPNowPlayingInfoMediaType.audio : MPNowPlayingInfoMediaType.video).rawValue
             if let subtitle = self.metadata.subtitle, !subtitle.isEmpty {
                 info[MPMediaItemPropertyArtist] = subtitle
             }
@@ -265,6 +284,7 @@ final class PlayerNowPlayingController {
         }
         remoteTargets.removeAll(keepingCapacity: false)
 
+        guard Self.active == nil || Self.active === self else { return }
         let center = MPRemoteCommandCenter.shared()
         center.playCommand.isEnabled = false
         center.pauseCommand.isEnabled = false

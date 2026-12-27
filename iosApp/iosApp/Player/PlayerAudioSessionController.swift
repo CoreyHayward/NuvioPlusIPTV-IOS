@@ -4,11 +4,19 @@ import CallKit
 /// Keeps normal playback eligible for Now Playing without taking audio away from calls.
 final class PlayerAudioSessionController: NSObject, CXCallObserverDelegate {
     private let callObserver = CXCallObserver()
+    private let musicAudioOnly: Bool
+    private static weak var sessionOwner: PlayerAudioSessionController?
+
+    init(musicAudioOnly: Bool = false) {
+        self.musicAudioOnly = musicAudioOnly
+        super.init()
+    }
     private var isActive = false
     private var interruptionObserver: NSObjectProtocol?
     var onConfigurationChanged: (() -> Void)?
 
     func activate() {
+        Self.sessionOwner = self
         if !isActive {
             isActive = true
             callObserver.setDelegate(self, queue: .main)
@@ -33,6 +41,9 @@ final class PlayerAudioSessionController: NSObject, CXCallObserverDelegate {
             NotificationCenter.default.removeObserver(interruptionObserver)
             self.interruptionObserver = nil
         }
+        // A disposed audio engine must not deactivate another active video session.
+        guard Self.sessionOwner === self else { return }
+        Self.sessionOwner = nil
         do {
             try AVAudioSession.sharedInstance().setActive(false, options: .notifyOthersOnDeactivation)
         } catch {
@@ -54,12 +65,14 @@ final class PlayerAudioSessionController: NSObject, CXCallObserverDelegate {
         let session = AVAudioSession.sharedInstance()
         let mixing = hasCall ?? callObserver.calls.contains { !$0.hasEnded }
         let options: AVAudioSession.CategoryOptions = mixing ? [.mixWithOthers] : []
-        // Declare video so iOS does not present playback as music; long-form policies cannot mix.
-        let policy: AVAudioSession.RouteSharingPolicy = mixing ? .default : .longFormVideo
+        guard Self.sessionOwner === self else { return }
+        // The audio-only music engine uses the music route policy and default mode.
+        let policy: AVAudioSession.RouteSharingPolicy = mixing ? .default : (musicAudioOnly ? .longFormAudio : .longFormVideo)
+        let mode: AVAudioSession.Mode = musicAudioOnly ? .default : .moviePlayback
         do {
-            if session.category != .playback || session.mode != .moviePlayback ||
+            if session.category != .playback || session.mode != mode ||
                 session.categoryOptions != options || session.routeSharingPolicy != policy {
-                try session.setCategory(.playback, mode: .moviePlayback, policy: policy, options: options)
+                try session.setCategory(.playback, mode: mode, policy: policy, options: options)
             }
             try session.setActive(true)
             onConfigurationChanged?()

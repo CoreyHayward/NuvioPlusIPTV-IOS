@@ -7,6 +7,19 @@ import ComposeApp
 final class SubtitlePlaybackTests: XCTestCase {
     private let factory = RecordingPlayerFactory()
 
+    func testMusicAudioLoadsWithoutAWindowOrViewport() async throws {
+        let bridge = MPVPlayerBridgeImpl()
+        // Use the repository's local fixture only. Never resolve external music in CI.
+        let fixture = try XCTUnwrap(Bundle(for: Self.self).url(forResource: "video", withExtension: "mp4"))
+        bridge.prepareMusicPlayback(backgroundAllowed: false)
+        defer { bridge.destroy() }
+        bridge.setPlaybackProxy(proxyUrl: nil, protectionRequired: false)
+        bridge.loadFile(url: fixture.absoluteString)
+        try await until { !bridge.getIsOpening() }
+        XCTAssertFalse(bridge.supportsManualPictureInPicture())
+        XCTAssertEqual(bridge.getProperty(name: "vid"), "no")
+    }
+
     func testTextStylingTracksSeekDelayAndReset() async throws {
         NuvioPlayerBridgeFactory.shared.registerFactory(creator: factory)
         let settings = PlayerSettingsRepository.shared

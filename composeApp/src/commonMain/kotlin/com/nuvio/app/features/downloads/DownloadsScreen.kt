@@ -88,7 +88,7 @@ fun DownloadsScreen(
     onBackFromShow: (() -> Unit)? = null,
     onOpenSettings: (() -> Unit)? = null,
 ) {
-    // NuTube videos and Music songs (Android): one Downloads page for everything.
+    // NuTube videos and Music songs: one Downloads page for everything.
     val media = MediaDownloads.source
     val noMedia = remember { kotlinx.coroutines.flow.MutableStateFlow(emptyList<MediaDownload>()) }
     val mediaItems by (media?.items ?: noMedia).collectAsStateWithLifecycle()
@@ -98,6 +98,14 @@ fun DownloadsScreen(
         DownloadsRepository.ensureLoaded()
         DownloadsRepository.shownState
     }.collectAsStateWithLifecycle()
+    LaunchedEffect(uiState.items, mediaItems, filter) {
+        val hasVideos = uiState.items.any { it.nativeMediaKind == MediaDownloadKind.Video } ||
+            mediaItems.any { it.kind == MediaDownloadKind.Video }
+        val hasMusic = uiState.items.any { it.nativeMediaKind == MediaDownloadKind.Song } ||
+            mediaItems.any { it.kind == MediaDownloadKind.Song }
+        if ((filter == DownloadFilter.Videos && !hasVideos) ||
+            (filter == DownloadFilter.Music && !hasMusic)) filter = DownloadFilter.All
+    }
     val watchProgressState by remember {
         WatchProgressRepository.ensureLoaded()
         WatchProgressRepository.uiState
@@ -250,33 +258,45 @@ private fun LazyListScope.downloadsRootContent(
         return
     }
 
-    val entries = items.downloadedEntries()
+    val movieItems = items.filter { it.nativeMediaKind == null }
+    val nativeVideos = items.filter { it.nativeMediaKind == MediaDownloadKind.Video }
+    val nativeSongs = items.filter { it.nativeMediaKind == MediaDownloadKind.Song }
+    val doneNativeVideos = nativeVideos.filter { it.status == DownloadStatus.Completed }
+    val doneNativeSongs = nativeSongs.filter { it.status == DownloadStatus.Completed }
+    val hasMedia = videos.isNotEmpty() || songs.isNotEmpty() || nativeVideos.isNotEmpty() || nativeSongs.isNotEmpty()
+    val entries = movieItems.downloadedEntries()
     val doneVideos = videos.filter { !it.active }
     val doneSongs = songs.filter { !it.active }
     val showMovies = filter == DownloadFilter.All || filter == DownloadFilter.Movies
     val showVideos = filter == DownloadFilter.All || filter == DownloadFilter.Videos
     val showMusic = filter == DownloadFilter.All || filter == DownloadFilter.Music
-    val activeItems = if (showMovies) items.filter { it.status != DownloadStatus.Completed } else emptyList()
+    val activeItems = items.filter {
+        it.status != DownloadStatus.Completed && when (it.nativeMediaKind) {
+            MediaDownloadKind.Video -> showVideos
+            MediaDownloadKind.Song -> showMusic
+            null -> showMovies
+        }
+    }
     val activeMedia = media.filter {
         it.active && ((it.kind == MediaDownloadKind.Video && showVideos) || (it.kind == MediaDownloadKind.Song && showMusic))
     }
 
     item(key = "storage") {
         StorageBar(
-            movies = items.sumOf { it.sizeOnDiskBytes },
-            videos = doneVideos.sumOf { it.bytes },
-            music = doneSongs.sumOf { it.bytes },
+            movies = movieItems.sumOf { it.sizeOnDiskBytes },
+            videos = doneVideos.sumOf { it.bytes } + nativeVideos.sumOf { it.sizeOnDiskBytes },
+            music = doneSongs.sumOf { it.bytes } + nativeSongs.sumOf { it.sizeOnDiskBytes },
             free = source?.freeBytes(),
-            mediaShown = source != null && media.isNotEmpty(),
+            mediaShown = hasMedia,
         )
     }
     // Filter chips only when there's more than films and shows to tell apart.
-    if (source != null && media.isNotEmpty()) item(key = "filters") {
+    if (hasMedia) item(key = "filters") {
         DownloadFilterChips(
             selected = filter,
             movies = entries.size,
-            videos = doneVideos.size.takeIf { videos.isNotEmpty() },
-            music = doneSongs.size.takeIf { songs.isNotEmpty() },
+            videos = (doneVideos.size + doneNativeVideos.size).takeIf { videos.isNotEmpty() || nativeVideos.isNotEmpty() },
+            music = (doneSongs.size + doneNativeSongs.size).takeIf { songs.isNotEmpty() || nativeSongs.isNotEmpty() },
             onSelect = onFilter,
         )
     }
@@ -336,7 +356,7 @@ private fun LazyListScope.downloadsRootContent(
 
     if (showMovies && entries.isNotEmpty()) {
         item(key = "downloaded_header") {
-            SectionHeader(title = stringResource(if (source != null && media.isNotEmpty()) Res.string.dlp_movies else Res.string.downloads_section_downloaded))
+            SectionHeader(title = stringResource(if (hasMedia) Res.string.dlp_movies else Res.string.downloads_section_downloaded))
         }
         items(items = entries, key = { it.key }) { entry ->
             when (entry) {
@@ -357,8 +377,11 @@ private fun LazyListScope.downloadsRootContent(
         }
     }
 
-    if (showVideos && doneVideos.isNotEmpty()) {
+    if (showVideos && (doneVideos.isNotEmpty() || doneNativeVideos.isNotEmpty())) {
         item(key = "videos_header") { SectionHeader(title = stringResource(Res.string.dlp_videos)) }
+        items(items = doneNativeVideos, key = { "native-video:" + it.id }) { item ->
+            DownloadedVideoRow(item.asNativeMedia(), onPlay = { onPlay(item) }, onOpenActions = { onOpenActions(item) })
+        }
         items(items = doneVideos, key = { "video:" + it.key }) { video ->
             DownloadedVideoRow(
                 item = video,
@@ -368,15 +391,19 @@ private fun LazyListScope.downloadsRootContent(
         }
     }
 
-    if (showMusic && doneSongs.isNotEmpty()) {
+    if (showMusic && (doneSongs.isNotEmpty() || doneNativeSongs.isNotEmpty())) {
         item(key = "music_header") {
             SectionHeader(
                 title = stringResource(Res.string.dlp_music),
-                actionText = stringResource(Res.string.dlp_open_music),
+                actionText = if (source != null) stringResource(Res.string.dlp_open_music) else null,
                 onAction = { source?.openMusic() },
             )
         }
+        items(items = doneNativeSongs, key = { "native-song:" + it.id }) { item ->
+            DownloadedNativeSongRow(item.asNativeMedia(), onPlay = { onPlay(item) }, onOpenActions = { onOpenActions(item) })
+        }
         val albums = doneSongs.groupBy { it.albumKey ?: ("song:" + it.key) }.values.toList()
+        if (albums.isEmpty()) return
         if (filter == DownloadFilter.Music) {
             items(items = albums, key = { "album:" + (it.first().albumKey ?: it.first().key) }) { songsOfAlbum ->
                 DownloadedAlbumRow(songs = songsOfAlbum, onOpen = { source?.openMusic() })

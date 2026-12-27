@@ -28,10 +28,8 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
@@ -39,7 +37,6 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.snapshotFlow
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.text.style.TextOverflow
@@ -49,33 +46,51 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.downloads.DownloadsRepository
-import com.nuvio.app.features.player.PlatformPlayerSurface
+import com.nuvio.app.features.player.NuvioMusicPlayerBridge
+import com.nuvio.app.features.player.NuvioPlayerBridgeFactory
+import com.nuvio.app.features.player.NuvioPlayerBridge
+import com.nuvio.app.features.player.PlayerEngineController
+import com.nuvio.app.features.player.PlayerSystemControlHandler
+import com.nuvio.app.features.player.PlayerPlaybackSnapshot
+import com.nuvio.app.features.player.AudioTrack
+import com.nuvio.app.features.player.SubtitleTrack
+import com.nuvio.app.features.player.mpvMediaInfo
+import com.nuvio.app.features.player.sanitizePlaybackHeaders
+import com.nuvio.app.features.settings.currentIosPlaybackRoute
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.SupervisorJob
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.combine
+import kotlinx.serialization.encodeToString
+import kotlinx.serialization.json.Json
 import com.nuvio.app.core.ui.LocalVerticalBarPadding
 import com.nuvio.app.features.player.PlayerNowPlayingInfo
-import com.nuvio.app.features.player.PlayerResizeMode
 import com.nuvio.app.features.trailer.TrailerPlaybackSource
 import com.nuvio.app.features.trailer.TrailerPlaybackState
 import com.nuvio.app.features.trailer.TrailerPlaybackResolver
-import platform.Foundation.NSNotificationCenter
-import platform.UIKit.UIApplicationDidEnterBackgroundNotification
 import kotlinx.coroutines.flow.collect
-import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.withTimeout
-import kotlinx.coroutines.withTimeoutOrNull
 import kotlin.random.Random
 import kotlin.time.Duration.Companion.milliseconds
 import kotlin.time.TimeMark
 import kotlin.time.TimeSource
 
-private suspend fun resolveYouTubeMusicStream(videoId: String, profileId: Int): String? {
+private suspend fun resolveYouTubeMusicStream(videoId: String, profileId: Int): TrailerPlaybackSource? {
     val watchUrl = "https://www.youtube.com/watch?v=$videoId"
     val maxKbps = IosMediaStorage.readIntPreference(profileId, "music", "stream_quality_kbps", 320)
         .coerceIn(96, 320)
     val resolved = TrailerPlaybackResolver.resolveFromYouTubeUrl(watchUrl, maxKbps)
-    return resolved?.audioUrl?.takeIf(String::isNotBlank)
-        ?: resolved?.videoUrl?.takeIf(String::isNotBlank)
-        ?: TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(watchUrl)
+    if (resolved != null) {
+        val url = resolved.audioUrl?.takeIf(String::isNotBlank)
+            ?: resolved.videoUrl.takeIf(String::isNotBlank)
+        if (url != null) return TrailerPlaybackSource(videoUrl = url, headers = resolved.headers)
+    }
+    return TrailerPlaybackResolver.resolveSingleUrlFromYouTubeUrl(watchUrl)
+        ?.let { TrailerPlaybackSource(videoUrl = it) }
 }
 
 /** The iOS engine belongs to the app host so Music keeps playing across page navigation. */
@@ -98,14 +113,187 @@ internal object IosMusicPlayback {
     var fadeSeconds by mutableIntStateOf(0)
     var nowPlayingRequested by mutableStateOf(false)
         private set
+    private val scope = CoroutineScope(SupervisorJob() + Dispatchers.Main)
+    private var settingsJob: Job? = null
+    private var audioJob: Job? = null
+    private var nativeBridge: NuvioPlayerBridge? = null
+    private var musicBridge: NuvioMusicPlayerBridge? = null
     private var sleepTimerEndMark: TimeMark? = null
     private var playbackGeneration = 0
     private var recordedListenSession = -1
     private var streamRecoveryTriedFor: String? = null
-    private var pendingRecoverySeek: Pair<String, Long>? = null
     var sleepTimerRemainingMs by mutableStateOf<Long?>(null)
         private set
     val current get() = if (source == null) null else queue.getOrNull(index)
+
+    /** Independent of a Music or Home view/controller: native tabs can be recreated. */
+    fun install() {
+        if (settingsJob != null) return
+        settingsJob = scope.launch {
+            combine(LiveTvPreferences.settings, LiveTvPreferences.activeProfile) { settings, owner ->
+                settings to owner
+            }.collect { (settings, owner) ->
+                if (!MediaPages.featurePagesEnabled || !settings.musicEnabled ||
+                    (profile != null && profile != owner)
+                ) {
+                    stop(preserveSavedQueue = true)
+                } else {
+                    musicBridge?.setMusicBackgroundAllowed(settings.musicBackgroundPlay)
+                }
+                if (!settings.musicEnabled) {
+                    IosMusicPartyManager.stop()
+                    IosMusicShareManager.stop()
+                } else {
+                    IosMusicPartyManager.stopUnlessProfile(owner)
+                    IosMusicShareManager.stopUnlessProfile(owner)
+                }
+            }
+        }
+    }
+
+    private fun disposeAudioEngine() {
+        audioJob?.cancel()
+        audioJob = null
+        nativeBridge?.setSystemControlHandler(null)
+        nativeBridge?.destroy()
+        nativeBridge = null
+        musicBridge = null
+        state.controller = null
+    }
+
+    /**
+     * The old hidden 1dp video surface waited forever for a visible viewport on
+     * native tabs. A separate MPV audio-only mode needs no Compose or UIKit view.
+     */
+    private fun loadAudioEngine(profileId: Int, track: IosMusicTrack, resolved: TrailerPlaybackSource, positionMs: Long = 0L): Boolean {
+        // Reuse the native audio engine between tracks, including while playing
+        // in the background. Tearing it down between songs drops the VPN lease.
+        audioJob?.cancel()
+        audioJob = null
+        val previous = nativeBridge
+        val native = previous ?: NuvioPlayerBridgeFactory.create()
+        val audio = native as? NuvioMusicPlayerBridge
+        if (native == null || audio == null) {
+            native?.destroy()
+            state.error = "The native music engine is not available in this build."
+            state.snapshot = PlayerPlaybackSnapshot(isLoading = false, isOpening = false)
+            return false
+        }
+        nativeBridge = native
+        musicBridge = audio
+        val route = currentIosPlaybackRoute()
+        val local = resolved.videoUrl.startsWith("file:") || resolved.videoUrl.startsWith("/")
+        if (!local && route.protectionRequired && route.proxyUrl == null) {
+            disposeAudioEngine()
+            state.error = "VPN protection is not ready. Connect the selected profile and retry."
+            state.snapshot = PlayerPlaybackSnapshot(isLoading = false, isOpening = false)
+            return false
+        }
+        if (previous == null) audio.prepareMusicPlayback(LiveTvPreferences.currentSettings().musicBackgroundPlay)
+        else audio.setMusicBackgroundAllowed(LiveTvPreferences.currentSettings().musicBackgroundPlay)
+        val controller = IosMusicAudioController(native)
+        state.controller = controller
+        native.setSystemControlHandler(object : PlayerSystemControlHandler {
+            override fun handleSetPlaying(playing: Boolean): Boolean {
+                if (nativeBridge !== native) return false
+                if (playing) state.play() else pause()
+                return true
+            }
+            override fun handleSeekTo(positionMs: Long): Boolean {
+                if (nativeBridge !== native) return false
+                state.seekTo(positionMs)
+                return true
+            }
+            override fun handleSeekBy(offsetMs: Long): Boolean {
+                if (nativeBridge !== native) return false
+                state.seekTo(state.snapshot.positionMs + offsetMs)
+                return true
+            }
+        })
+        val headers = sanitizePlaybackHeaders(resolved.headers)
+        // File URIs are local bytes, never sent through the protected network route.
+        native.setPlaybackProxy(if (local) null else route.proxyUrl, !local && route.protectionRequired)
+        native.loadFileWithAudio(
+            videoUrl = resolved.videoUrl,
+            audioUrl = null,
+            headersJson = headers.takeIf { it.isNotEmpty() }?.let { Json.encodeToString(it) },
+        )
+        controller.setPlaybackSpeed(IosMediaStorage.readFloatPreference(profileId, "music", "playback_speed", 1f).coerceIn(0.5f, 2f))
+        updateAudioEffects(profileId)
+        controller.setMusicFadeVolume(if (fadeSeconds > 0 && positionMs == 0L) 0f else 1f)
+        controller.updateNowPlayingMetadata(PlayerNowPlayingInfo(track.title, track.artist, track.thumbnailUrl.takeIf(String::isNotBlank)))
+        state.play()
+        audioJob = scope.launch {
+            var pendingSeek = positionMs
+            var previousError: String? = null
+            while (isActive && nativeBridge === native) {
+                if (profile != profileId || LiveTvPreferences.currentSettings().musicEnabled.not()) {
+                    stop()
+                    break
+                }
+                // Do not reuse a stale, disconnected, or changed protected remote route,
+                // or silently resume over the direct connection after VPN is turned off.
+                if (!local && currentIosPlaybackRoute() != route) {
+                    state.pause()
+                    disposeAudioEngine()
+                    state.snapshot = state.snapshot.copy(isLoading = false, isOpening = false, isPlaying = false)
+                    state.error = "The playback network route changed. Reconnect VPN if needed and retry."
+                    break
+                }
+                val snapshot = PlayerPlaybackSnapshot(
+                    isLoading = native.getIsLoading(),
+                    isOpening = native.getIsOpening(),
+                    isPlaying = native.getIsPlaying(),
+                    isEnded = native.getIsEnded(),
+                    durationMs = native.getDurationMs(),
+                    positionMs = native.getPositionMs(),
+                    bufferedPositionMs = native.getBufferedMs(),
+                    playbackSpeed = native.getPlaybackSpeed(),
+                    isSeekable = native.getDurationMs() > 0L,
+                )
+                state.snapshot = snapshot
+                if (pendingSeek > 0L && !snapshot.isOpening && !snapshot.isLoading && snapshot.durationMs > 0L) {
+                    state.seekTo(pendingSeek)
+                    pendingSeek = 0L
+                }
+                val error = native.getErrorMessage().takeIf(String::isNotBlank)
+                if (error != null && error != previousError) {
+                    state.error = error
+                    // Expired YouTube recovery uses playback intent; leave it to the
+                    // recovery handler, but ordinary permanent errors stop the engine.
+                    val mayRecover = error.contains(Regex("\\b(403|410|416)\\b")) &&
+                        track.uri.startsWith("youtube:") && snapshot.positionMs > 0L
+                    if (!mayRecover) {
+                        state.pause()
+                        state.snapshot = snapshot.copy(isLoading = false, isOpening = false, isPlaying = false)
+                    }
+                }
+                previousError = error
+                applyMusicFade(snapshot)
+                updateSleepTimer()
+                if (snapshot.isEnded && !snapshot.isOpening && state.playWhenReady) {
+                    // Keep the background playback lease through the next track's
+                    // resolution. Release it if autoplay is disabled or no track follows.
+                    if (IosMediaStorage.readBoolPreference(profileId, "music", "autoplay_next", true)) {
+                        val generation = playbackGeneration
+                        scope.launch {
+                            if (generation != playbackGeneration || !state.playWhenReady) return@launch
+                            try {
+                                next(IosMusicSources(profileId), automatic = true)
+                            } finally {
+                                if (generation == playbackGeneration && nativeBridge === native) state.pause()
+                            }
+                        }
+                    } else {
+                        state.pause()
+                    }
+                    break
+                }
+                delay(250L)
+            }
+        }
+        return true
+    }
 
     fun hasRecordedListen(session: Int): Boolean = recordedListenSession == session
 
@@ -164,14 +352,12 @@ internal object IosMusicPlayback {
     }
 
     suspend fun play(profileId: Int, tracks: List<IosMusicTrack>, start: Int, sources: IosMusicSources) {
-        if (!MediaPages.available) return
-        if (start !in tracks.indices) return
+        if (!MediaPages.available || !LiveTvPreferences.currentSettings().musicEnabled) return
+        if (LiveTvPreferences.activeProfile.value != profileId || start !in tracks.indices) return
         val generation = ++playbackGeneration
         state.controller?.setMusicFadeVolume(1f)
         streamRecoveryTriedFor = current?.id
-        pendingRecoverySeek = null
         state.error = null
-        val wasReady = state.playWhenReady
         val track = tracks[start]
         var resolvedSourceName = track.sourceName ?: when {
             track.uri.startsWith("youtube:") -> "YouTube Music"
@@ -182,6 +368,7 @@ internal object IosMusicPlayback {
             track.uri.startsWith("download:") -> "Downloads"
             else -> "Music source"
         }
+        var streamHeaders: Map<String, String> = emptyMap()
         val uri = try {
             when {
                 track.uri.startsWith("navidrome:") -> sources.streamUrl(track)
@@ -214,6 +401,7 @@ internal object IosMusicPlayback {
                             requireNotNull(
                                 resolveYouTubeMusicStream(videoId, profileId),
                             ) { "YouTube Music could not resolve a playable audio stream on this build." }
+                                .also { streamHeaders = it.headers }.videoUrl
                         }
                     }
                 }
@@ -223,14 +411,14 @@ internal object IosMusicPlayback {
             throw cancelled
         } catch (failure: Exception) {
             if (generation != playbackGeneration) return
-            state.controller?.pause()
+            state.pause()
             state.error = failure.message ?: "This track could not be played."
             state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = false, isEnded = false)
             return
         }
-        if (generation != playbackGeneration) return
-        val headers = if (track.uri.startsWith("webdav:")) sources.webDavHeaders(uri) else emptyMap()
-        state.controller?.pause()
+        if (generation != playbackGeneration || LiveTvPreferences.activeProfile.value != profileId ||
+            !LiveTvPreferences.currentSettings().musicEnabled) return
+        val headers = if (track.uri.startsWith("webdav:")) sources.webDavHeaders(uri) else streamHeaders
         profile = profileId
         fadeSeconds = IosMediaStorage.readIntPreference(profileId, "music", "fade_seconds", 0).coerceIn(0, 10)
         queue = tracks
@@ -239,12 +427,13 @@ internal object IosMusicPlayback {
         recordedListenSession = -1
         activeSourceName = resolvedSourceName
         IosMediaStorage.writeMusicShelf(profileId, "queue", tracks)
-        state.changePresentation()
-        if (!wasReady) state.togglePlayback()
+        state.changePresentation(pauseCurrent = false)
+        state.snapshot = PlayerPlaybackSnapshot()
         state.error = null
-        source = TrailerPlaybackSource(videoUrl = uri, headers = headers)
+        val resolved = TrailerPlaybackSource(videoUrl = uri, headers = headers)
+        source = resolved
         streamRecoveryTriedFor = null
-        IosMediaStorage.addMusicHistory(profileId, track)
+        if (loadAudioEngine(profileId, track, resolved)) IosMediaStorage.addMusicHistory(profileId, track)
     }
 
     /** Refresh an expired YouTube Music URL once and resume at the point playback stopped. */
@@ -272,27 +461,27 @@ internal object IosMusicPlayback {
         state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = true, isEnded = false)
         return try {
             val videoId = track.uri.removePrefix("youtube:")
-            val freshUrl = withTimeout(15_000L) {
+            val resolved = withTimeout(15_000L) {
                 resolveYouTubeMusicStream(videoId, profileId)
             } ?: error("YouTube Music did not return a replacement playback stream.")
             if (generation != playbackGeneration || profile != profileId || current?.id != track.id) return true
 
-            state.controller?.pause()
-            state.changePresentation()
+            state.changePresentation(pauseCurrent = false)
             state.snapshot = state.snapshot.copy(
                 positionMs = resumePosition,
                 isPlaying = false,
                 isLoading = true,
                 isEnded = false,
             )
-            pendingRecoverySeek = track.id to resumePosition
             activeSourceName = "YouTube Music"
-            source = TrailerPlaybackSource(videoUrl = freshUrl)
+            source = resolved
+            loadAudioEngine(profileId, track, resolved, resumePosition)
             true
         } catch (cancelled: kotlinx.coroutines.CancellationException) {
             throw cancelled
         } catch (_: Exception) {
             if (generation == playbackGeneration && profile == profileId && current?.id == track.id) {
+                state.pause()
                 state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = false, isEnded = false)
                 state.error = "The YouTube Music playback URL expired. Retry to look up a fresh stream."
             }
@@ -301,14 +490,20 @@ internal object IosMusicPlayback {
     }
 
     fun pause() {
-        if (state.snapshot.isEnded) return
-        if (state.playWhenReady) state.togglePlayback()
-        state.controller?.pause()
+        playbackGeneration++
+        state.pause()
     }
 
     fun toggle() {
         if (!MediaPages.available) return
-        state.togglePlayback()
+        if (nativeBridge == null || state.snapshot.isEnded || state.error != null) {
+            val owner = profile ?: return
+            if (index in queue.indices) scope.launch { play(owner, queue, index, IosMusicSources(owner)) }
+        } else if (state.playWhenReady) {
+            pause()
+        } else {
+            state.play()
+        }
     }
 
     fun setSleepTimer(minutes: Int?) {
@@ -336,7 +531,7 @@ internal object IosMusicPlayback {
 
     suspend fun enqueue(profileId: Int, track: IosMusicTrack, sources: IosMusicSources) {
         if (!MediaPages.available) return
-        if (queue.isEmpty() || profile != profileId) {
+        if (source == null || queue.isEmpty() || profile != profileId) {
             play(profileId, listOf(track), 0, sources)
         } else {
             queue = queue + track
@@ -353,8 +548,26 @@ internal object IosMusicPlayback {
             play(owner, queue, choices[Random.nextInt(choices.size)], sources)
         } else if (index + 1 in queue.indices) {
             play(owner, queue, index + 1, sources)
-        } else if (repeatMode == 1 && queue.isNotEmpty()) {
+        } else if ((repeatMode == 1 || !automatic) && queue.isNotEmpty()) {
             play(owner, queue, 0, sources)
+        } else if (automatic) {
+            val seed = current ?: return
+            if (seed.uri.startsWith("youtube:") &&
+                IosMediaStorage.readBoolPreference(owner, "music", "autoplay_next", true)
+            ) {
+                val generation = playbackGeneration
+                try {
+                    val station = IosYouTubeMusicApi(IosYouTubeAccounts(owner, "music"))
+                        .radio(seed.uri.removePrefix("youtube:"))
+                    if (generation == playbackGeneration && profile == owner && station.isNotEmpty()) {
+                        play(owner, station, 0, sources)
+                    }
+                } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                    throw cancelled
+                } catch (_: Exception) {
+                    // The finished song remains available; automatic radio is optional.
+                }
+            }
         }
     }
 
@@ -363,6 +576,8 @@ internal object IosMusicPlayback {
             state.seekTo(0L)
         } else if (index > 0) {
             play(profile ?: return, queue, index - 1, sources)
+        } else {
+            state.seekTo(0L)
         }
     }
 
@@ -393,13 +608,13 @@ internal object IosMusicPlayback {
     fun stop(preserveSavedQueue: Boolean = true) {
         playbackGeneration++
         streamRecoveryTriedFor = null
-        pendingRecoverySeek = null
         setSleepTimer(null)
         if (!preserveSavedQueue) profile?.let { IosMediaStorage.writeMusicShelf(it, "queue", emptyList()) }
         state.controller?.setMusicFadeVolume(1f)
         state.controller?.pause()
         state.controller?.clearNowPlayingInfo()
-        state.controller = null
+        disposeAudioEngine()
+        state.pause()
         fadeSeconds = 0
         source = null
         activeSourceName = null
@@ -407,15 +622,10 @@ internal object IosMusicPlayback {
         index = -1
         profile = null
         state.error = null
-        state.snapshot = state.snapshot.copy(isPlaying = false, isLoading = false)
+        state.snapshot = PlayerPlaybackSnapshot(isPlaying = false, isLoading = false, isOpening = false)
     }
 
-    fun pendingRecoveryPosition(trackId: String): Long? =
-        pendingRecoverySeek?.takeIf { it.first == trackId }?.second
 
-    fun clearPendingRecoveryPosition(trackId: String) {
-        if (pendingRecoverySeek?.first == trackId) pendingRecoverySeek = null
-    }
 }
 
 @Composable
@@ -424,26 +634,13 @@ internal fun IosMusicPlaybackHost() {
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
     val state = IosMusicPlayback.state
     val musicEnabled = MediaPages.available && settings.musicEnabled
-    LaunchedEffect(musicEnabled, profile) {
-        if (musicEnabled) {
-            IosMusicPartyManager.stopUnlessProfile(profile)
-            IosMusicShareManager.stopUnlessProfile(profile)
-            if (IosMusicPlayback.profile != null && IosMusicPlayback.profile != profile) {
-                IosMusicPlayback.stop(preserveSavedQueue = true)
-            }
-        } else {
-            IosMusicPartyManager.stop()
-            IosMusicShareManager.stop()
-            IosMusicPlayback.stop(preserveSavedQueue = true)
-        }
-    }
     if (IosMusicPlayback.profile != null && IosMusicPlayback.profile != profile) {
         return
     }
     if (!musicEnabled) {
         return
     }
-    val source = IosMusicPlayback.source ?: return
+    if (IosMusicPlayback.source == null) return
     val sources = remember(profile) { IosMusicSources(profile) }
     val lastFm = remember(profile) { IosLastFmScrobbler(profile) }
     val track = IosMusicPlayback.current
@@ -468,13 +665,13 @@ internal fun IosMusicPlaybackHost() {
             }
         }
     }
-    LaunchedEffect(track?.id) {
+    LaunchedEffect(track?.id, listenSession) {
         val currentTrack = track ?: return@LaunchedEffect
         if (!currentTrack.uri.startsWith("navidrome:")) return@LaunchedEffect
         var listenedMs = 0L
         var announced = false
         var submitted = false
-        while (IosMusicPlayback.current?.id == currentTrack.id) {
+        while (IosMusicPlayback.current?.id == currentTrack.id && IosMusicPlayback.listenSession == listenSession) {
             if (state.snapshot.isPlaying) {
                 if (!announced) {
                     announced = true
@@ -512,79 +709,20 @@ internal fun IosMusicPlaybackHost() {
             lastTick = TimeSource.Monotonic.markNow()
         }
     }
-    LaunchedEffect(state.snapshot.isEnded, state.presentationId) {
-        if (state.snapshot.isEnded && IosMediaStorage.readBoolPreference(profile, "music", "autoplay_next", true)) {
-            try {
-                IosMusicPlayback.next(sources, automatic = true)
-            } catch (cancelled: kotlinx.coroutines.CancellationException) {
-                throw cancelled
-            } catch (failure: Exception) {
-                state.error = failure.message ?: "The next track could not be played."
-            }
-        }
-    }
-    LaunchedEffect(profile) {
-        while (true) {
-            kotlinx.coroutines.delay(1_000L)
-            IosMusicPlayback.updateSleepTimer()
-        }
-    }
     LaunchedEffect(profile, track?.id) {
         snapshotFlow { state.error }.collect { message ->
             if (!message.isNullOrBlank()) IosMusicPlayback.recoverExpiredYouTubeStream(profile, message)
         }
     }
-    LaunchedEffect(profile, track?.id, state.presentationId) {
-        val currentTrack = track ?: return@LaunchedEffect
-        val resumePosition = IosMusicPlayback.pendingRecoveryPosition(currentTrack.id) ?: return@LaunchedEffect
-        val readySnapshot = withTimeoutOrNull(15_000L) {
-            snapshotFlow { state.snapshot }.first { it.durationMs > 0L && !it.isLoading }
-        }
-        if (IosMusicPlayback.profile != profile || IosMusicPlayback.current?.id != currentTrack.id) return@LaunchedEffect
-        IosMusicPlayback.clearPendingRecoveryPosition(currentTrack.id)
-        if (readySnapshot == null) {
-            state.error = "The YouTube Music stream refreshed, but playback could not resume at the previous position."
-        } else {
-            state.seekTo(resumePosition.coerceAtMost(readySnapshot.durationMs))
-        }
-    }
-    LaunchedEffect(profile, track?.id, state.presentationId, IosMusicPlayback.fadeSeconds) {
-        snapshotFlow { state.snapshot }.collect(IosMusicPlayback::applyMusicFade)
-    }
-    DisposableEffect(settings.musicBackgroundPlay) {
-        val observer = NSNotificationCenter.defaultCenter.addObserverForName(
-            name = UIApplicationDidEnterBackgroundNotification,
-            `object` = null,
-            queue = null,
-        ) { if (!settings.musicBackgroundPlay) IosMusicPlayback.pause() }
-        onDispose { NSNotificationCenter.defaultCenter.removeObserver(observer) }
-    }
-    key(state.presentationId) {
-        PlatformPlayerSurface(
-            sourceUrl = source.videoUrl,
-            sourceHeaders = source.headers,
-            modifier = Modifier.size(1.dp).alpha(0.01f),
-            playWhenReady = state.playWhenReady,
-            resizeMode = PlayerResizeMode.Fit,
-            useNativeController = false,
-            onControllerReady = { controller ->
-                state.controller = controller
-                controller.setPlaybackSpeed(IosMediaStorage.readFloatPreference(profile, "music", "playback_speed", 1f).coerceIn(0.5f, 2f))
-                IosMusicPlayback.updateAudioEffects(profile)
-                controller.setMusicFadeVolume(if (IosMusicPlayback.fadeSeconds > 0) 0f else 1f)
-                state.currentTrackMetadata()?.let(controller::updateNowPlayingMetadata)
-            },
-            onSnapshot = { snapshot -> state.snapshot = snapshot },
-            onError = { state.error = it },
-        )
-    }
+
 }
 
 @Composable
 internal fun IosMusicMiniPlayer() {
     val profile by LiveTvPreferences.activeProfile.collectAsStateWithLifecycle()
     val track = IosMusicPlayback.current ?: return
-    if (profile != IosMusicPlayback.profile) return
+    val showing by MediaPages.showing.collectAsStateWithLifecycle()
+    if (profile != IosMusicPlayback.profile || showing == MediaPages.MUSIC) return
     val state = IosMusicPlayback.state
     val snapshot = state.snapshot
     val sources = remember(profile) { IosMusicSources(profile) }
@@ -667,13 +805,33 @@ internal fun IosMusicMiniPlayer() {
 }
 
 internal fun parseMusicDurationMs(value: String): Long {
-    val parts = value.split(':').mapNotNull(String::toLongOrNull)
-    if (parts.isEmpty()) return 0L
-    val seconds = parts.fold(0L) { total, part -> total * 60L + part }
-    return seconds * 1_000L
+    val parts = value.split(':').map { it.trim().toLongOrNull() ?: return 0L }
+    if (parts.isEmpty() || parts.size > 3 || parts.any { it < 0L } ||
+        parts.drop(1).any { it >= 60L } || parts.first() > 1_000_000L) return 0L
+    return parts.fold(0L) { total, part -> total * 60L + part } * 1_000L
 }
 
-private fun TrailerPlaybackState.currentTrackMetadata(): PlayerNowPlayingInfo? {
-    val track = IosMusicPlayback.current ?: return null
-    return PlayerNowPlayingInfo(title = track.title, subtitle = track.artist)
+/** The music UI uses only audio controls, metadata and signal-path inspection. */
+private class IosMusicAudioController(private val bridge: NuvioPlayerBridge) : PlayerEngineController {
+    override fun play() = bridge.play()
+    override fun pause() = bridge.pause()
+    override fun seekTo(positionMs: Long) = bridge.seekTo(positionMs)
+    override fun seekBy(offsetMs: Long) = bridge.seekBy(offsetMs)
+    override fun retry() = bridge.retry()
+    override fun setPlaybackSpeed(speed: Float) = bridge.setPlaybackSpeed(speed)
+    override fun setMusicFadeVolume(multiplier: Float) = bridge.setMusicFadeVolume(multiplier)
+    override fun configureMusicAudioEffects(skipSilence: Boolean, equalizerPreset: String) =
+        bridge.configureMusicAudioEffects(skipSilence, equalizerPreset)
+    override fun getAudioTracks(): List<AudioTrack> = emptyList()
+    override fun getSubtitleTracks(): List<SubtitleTrack> = emptyList()
+    override fun applyAudioLanguagePreferences(languages: List<String>) = Unit
+    override fun selectAudioTrack(index: Int) = Unit
+    override fun selectSubtitleTrack(index: Int) = Unit
+    override fun setSubtitleUri(url: String) = Unit
+    override fun clearExternalSubtitle() = Unit
+    override fun clearExternalSubtitleAndSelect(trackIndex: Int) = Unit
+    override fun updateNowPlayingMetadata(info: PlayerNowPlayingInfo) =
+        bridge.updateNowPlayingMetadata(info.title, info.subtitle, info.artworkUrl)
+    override fun clearNowPlayingInfo() = bridge.clearNowPlayingInfo()
+    override suspend fun getMediaInfo() = mpvMediaInfo { bridge.getProperty(it).ifBlank { null } }
 }

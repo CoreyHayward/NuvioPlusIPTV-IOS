@@ -101,7 +101,7 @@ internal fun DownloadActionSheet(
                     onClick = { dismissAfter(onToggleTransfer) },
                 )
             }
-            if (!item.contentType.equals("music", ignoreCase = true)) {
+            if (item.nativeMediaKind == null) {
                 NuvioBottomSheetActionRow(
                     icon = Icons.Rounded.Info,
                     title = stringResource(Res.string.cw_action_go_to_details),

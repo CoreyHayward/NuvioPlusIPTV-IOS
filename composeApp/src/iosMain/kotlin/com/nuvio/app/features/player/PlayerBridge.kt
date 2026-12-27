@@ -110,6 +110,12 @@ interface NuvioPlayerBridge {
     fun destroy()
 }
 
+/** Optional native audio-only mode. Music does not need a mounted UIKit/Metal video surface. */
+interface NuvioMusicPlayerBridge {
+    fun prepareMusicPlayback(backgroundAllowed: Boolean)
+    fun setMusicBackgroundAllowed(allowed: Boolean)
+}
+
 fun interface SubtitleTextHandler {
     fun onTextChanged(text: String)
 }

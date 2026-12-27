@@ -19,6 +19,8 @@ import kotlinx.coroutines.awaitAll
 import kotlinx.coroutines.supervisorScope
 import kotlinx.coroutines.withContext
 import com.nuvio.app.features.player.PlayerSettingsStorage
+import com.nuvio.app.features.player.PlayerChapter
+import com.nuvio.app.features.player.PlayerChapters
 import com.nuvio.app.features.streams.StreamSubtitle
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonArray
@@ -130,6 +132,11 @@ internal enum class IosYouTubeSearchFilter(
     CHANNELS(Res.string.touch_youtube_search_channels, "EgIQAg=="),
     LIVE(Res.string.touch_youtube_search_live, "EgJAAQ=="),
 }
+internal data class IosYouTubeCaptionTrack(
+    val subtitle: StreamSubtitle,
+    val automatic: Boolean,
+)
+
 internal data class IosYouTubeComment(
     val id: String,
     val author: String,
@@ -161,6 +168,25 @@ private const val YOUTUBE_HISTORY_REPORT_INTERVAL_MS = 20_000L
 private const val YOUTUBE_HISTORY_RECORD_RENEW_MS = 30 * 60_000L
 private const val YOUTUBE_HISTORY_START_THRESHOLD_MS = 3 * 60_000L
 
+/** Search and browse continuations use distinct endpoints, even when the filter is All. */
+internal fun iosYouTubeContinuationEndpoint(search: Boolean): String = if (search) "search" else "browse"
+
+internal fun iosYouTubeRefusalMessage(status: String, reason: String, signedIn: Boolean): String? {
+    if (status.isBlank() || status == "OK") return null
+    val text = reason.lowercase()
+    return when {
+        "age" in text || "inappropriate" in text -> if (signedIn) "This account cannot access the age-restricted video." else "YouTube requires an eligible signed-in account for this video."
+        "country" in text || "region" in text || "location" in text -> "This video is unavailable in your region."
+        "private" in text -> "This video is private."
+        "member" in text || "join this channel" in text -> "This video is restricted to channel members."
+        "premiere" in text || "will begin" in text || "live event" in text -> "This event has not started yet."
+        "copyright" in text -> "The video is unavailable because of a copyright restriction."
+        "removed" in text || "terminated" in text || "no longer available" in text -> "This video is no longer available."
+        "sign in" in text || status == "LOGIN_REQUIRED" -> "YouTube requires sign-in for this video."
+        else -> "YouTube did not make this video available."
+    }
+}
+
 private const val IOS_YOUTUBE_TV_USER_AGENT =
     "Mozilla/5.0 (ChromiumStylePlatform) Cobalt/25.lts.30.1034943-gold (unlike Gecko), Unknown_TV_Unknown_0/Unknown (Unknown, Unknown)"
 
@@ -186,13 +212,17 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         return videos("search", buildJsonObject { put("query", query.trim().take(250)) })
     }
 
-    suspend fun searchPage(query: String, filter: IosYouTubeSearchFilter = IosYouTubeSearchFilter.ALL): IosYouTubeVideoPage {
+    suspend fun searchPage(
+        query: String,
+        filter: IosYouTubeSearchFilter = IosYouTubeSearchFilter.ALL,
+        requireSignIn: Boolean = accounts.selected() != null,
+    ): IosYouTubeVideoPage {
         require(query.isNotBlank()) { "Enter a search term." }
         val body = buildJsonObject {
             put("query", query.trim().take(250))
             filter.innerTubeParams?.let { put("params", it) }
         }
-        return videoPage("search", body, requireSignIn = true, includeChannels = filter == IosYouTubeSearchFilter.CHANNELS)
+        return videoPage("search", body, requireSignIn = requireSignIn, includeChannels = filter == IosYouTubeSearchFilter.CHANNELS)
     }
 
     suspend fun homePage(): IosYouTubeVideoPage =
@@ -230,23 +260,59 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         return IosYouTubeStoryboard(baseTemplate, level)
     }
 
-    /** Resolve one YouTube caption track in the user's preferred subtitle language. */
-    suspend fun preferredCaptionTrack(videoId: String): StreamSubtitle? {
-        if (!Regex("^[A-Za-z0-9_-]{11}$").matches(videoId)) return null
+    suspend fun chapters(videoId: String): List<PlayerChapter> {
+        if (!IosVideoLibrary.isVideoId(videoId)) return emptyList()
+        return parseChapters(request("next", buildJsonObject { put("videoId", videoId) }, requireSignIn = false))
+    }
+
+    /** Explicit chapters on the watch page, not incidental timestamps in comments or related videos. */
+    internal fun parseChapters(root: JsonElement): List<PlayerChapter> {
+        val chapters = mutableListOf<PlayerChapter>()
+        fun visit(element: JsonElement, depth: Int) {
+            if (depth > 32 || chapters.size >= 200) return
+            when (element) {
+                is JsonArray -> element.forEach { visit(it, depth + 1) }
+                is JsonObject -> {
+                    val renderer = element.obj("chapterRenderer") ?: element.obj("macroMarkersListItemRenderer")
+                    if (renderer != null) {
+                        val title = renderer.label("title").takeIf(String::isNotBlank)
+                        val start = renderer.string("timeRangeStartMillis").toLongOrNull()
+                            ?: renderer.findString("startTimeSeconds")?.toLongOrNull()
+                                ?.takeIf { it in 0L..(Long.MAX_VALUE / 1000L) }?.times(1000L)
+                        if (title != null && start != null && start >= 0L) chapters += PlayerChapter(start, title)
+                    } else element.values.forEach { visit(it, depth + 1) }
+                }
+                else -> Unit
+            }
+        }
+        visit(root, 0)
+        return PlayerChapters.normalize(chapters)
+    }
+
+    /** Caption tracks exposed by the source. No caption content is fetched here. */
+    suspend fun captionTracks(videoId: String): List<IosYouTubeCaptionTrack> {
+        if (!IosVideoLibrary.isVideoId(videoId)) return emptyList()
         val player = request("player", buildJsonObject { put("videoId", videoId) }, requireSignIn = false) as? JsonObject
-            ?: return null
+            ?: return emptyList()
         val rows = player.obj("captions")?.obj("playerCaptionsTracklistRenderer")
-            ?.get("captionTracks") as? JsonArray ?: return null
-        data class Candidate(val language: String, val name: String, val kind: String, val url: String)
-        val candidates = rows.mapNotNull { item ->
+            ?.get("captionTracks") as? JsonArray ?: return emptyList()
+        return rows.mapNotNull { item ->
             val row = item as? JsonObject ?: return@mapNotNull null
             val baseUrl = row.string("baseUrl").takeIf { it.startsWith("https://", ignoreCase = true) }
                 ?: return@mapNotNull null
             val language = row.string("languageCode").trim().lowercase().takeIf(String::isNotBlank)
                 ?: return@mapNotNull null
             val url = URLBuilder(baseUrl).apply { parameters.append("fmt", "vtt") }.buildString()
-            Candidate(language, row.label("name").ifBlank { language }, row.string("kind"), url)
-        }
+            IosYouTubeCaptionTrack(
+                StreamSubtitle(url, language, row.label("name").ifBlank { language }),
+                automatic = row.string("kind") == "asr",
+            )
+        }.distinctBy { it.subtitle.url }
+    }
+
+    /** Resolve one YouTube caption track in the user's preferred subtitle language. */
+    suspend fun preferredCaptionTrack(videoId: String): StreamSubtitle? {
+        val candidates = captionTracks(videoId)
         if (candidates.isEmpty()) return null
         val languages = listOf(
             PlayerSettingsStorage.loadPreferredSubtitleLanguage(),
@@ -256,11 +322,12 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                 ?.takeIf { it.isNotBlank() && it !in setOf("none", "device", "forced") }
         }
         val selected = languages.firstNotNullOfOrNull { preferred ->
-            candidates.firstOrNull { it.language.substringBefore('-') == preferred }
-        } ?: candidates.firstOrNull { it.kind != "asr" }
-            ?: candidates.firstOrNull { it.language == "en" }
+            candidates.filter { it.subtitle.language.substringBefore('-') == preferred }
+                .minByOrNull { if (it.automatic) 1 else 0 }
+        } ?: candidates.firstOrNull { !it.automatic }
+            ?: candidates.firstOrNull { it.subtitle.language == "en" }
             ?: candidates.first()
-        return StreamSubtitle(selected.url, selected.language, selected.name)
+        return selected.subtitle
     }
 
     /**
@@ -551,8 +618,9 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
         token: String,
         requireSignIn: Boolean = true,
         filter: IosYouTubeSearchFilter = IosYouTubeSearchFilter.ALL,
+        searchContinuation: Boolean = false,
     ): IosYouTubeVideoPage = videoPage(
-        "browse",
+        iosYouTubeContinuationEndpoint(searchContinuation),
         buildJsonObject { put("continuation", token) },
         requireSignIn = requireSignIn,
         includeChannels = filter == IosYouTubeSearchFilter.CHANNELS,
@@ -830,6 +898,20 @@ internal class IosYouTubeApi(private val accounts: IosYouTubeAccounts, private v
                 })
             })
         })
+    }
+
+    /** A reason from the source when the direct MP4 lookup cannot provide a download. */
+    suspend fun videoUnavailabilityReason(videoId: String): String? {
+        if (!IosVideoLibrary.isVideoId(videoId)) return null
+        return try {
+            val player = request("player", buildJsonObject { put("videoId", videoId) }, requireSignIn = false) as? JsonObject
+            val playability = player?.obj("playabilityStatus") ?: return null
+            iosYouTubeRefusalMessage(playability.string("status"), playability.string("reason"), accounts.selected() != null)
+        } catch (cancelled: kotlinx.coroutines.CancellationException) {
+            throw cancelled
+        } catch (_: Exception) {
+            null
+        }
     }
 
     private suspend fun videos(endpoint: String, body: JsonObject): List<IosVideoClip> =

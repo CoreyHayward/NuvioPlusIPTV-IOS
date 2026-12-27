@@ -246,6 +246,25 @@ internal fun DownloadedVideoRow(item: MediaDownload, onPlay: () -> Unit, onOpenA
     )
 }
 
+/** Native downloaded song remains playable and manageable from the unified list. */
+@Composable
+internal fun DownloadedNativeSongRow(item: MediaDownload, onPlay: () -> Unit, onOpenActions: () -> Unit) {
+    DownloadRow(
+        artwork = { Cover(item.artwork, 56) },
+        title = item.title,
+        subtitle = listOfNotNull(item.detail.takeIf { it.isNotBlank() }, formatBytes(item.bytes).takeIf { item.bytes > 0 })
+            .joinToString(DownloadTextSeparator),
+        onClick = onPlay,
+        onLongClick = onOpenActions,
+        trailing = {
+            IconButton(onClick = onOpenActions) {
+                Icon(Icons.Rounded.MoreVert, stringResource(Res.string.details_actions_menu_label),
+                    tint = MaterialTheme.nuvio.colors.textSecondary)
+            }
+        },
+    )
+}
+
 /** Music filter: one row per album of downloaded songs (cover, album, artist · songs · size). */
 @Composable
 internal fun DownloadedAlbumRow(songs: List<MediaDownload>, onOpen: () -> Unit) {
