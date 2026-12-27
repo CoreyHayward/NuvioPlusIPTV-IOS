@@ -140,7 +140,7 @@ class YouTubeSignInKeepAlive : Service() {
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
         val manager = getSystemService(NotificationManager::class.java)
-        if (Build.VERSION.SDK_INT >= 26 && manager.getNotificationChannel(CHANNEL) == null) {
+        if (Build.VERSION.SDK_INT >= 26) {
             manager.createNotificationChannel(
                 NotificationChannel(CHANNEL, getString(R.string.nutube_sign_in_channel), NotificationManager.IMPORTANCE_LOW)
             )
