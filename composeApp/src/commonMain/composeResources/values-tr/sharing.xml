@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">Video ve HDR</string>
     <string name="sharing_sec_sources_autoplay">Kaynaklar, otomatik oynatma ve sonraki bölüm</string>
     <string name="sharing_sec_subtitle_look">Altyazı görünümü</string>
+    <string name="sharing_page_subtitle">Profiller, diğer cihazlarınızla eşitleme ve yedekler tek bir yerde.</string>
+    <string name="sharing_section_profiles">Profiller</string>
+    <string name="sharing_section_profiles_summary">Profil değiştirin ve ayarları aralarında kopyalayın</string>
+    <string name="sharing_section_sync_summary">TV’lerinizde ve telefonlarınızda listeler ve ayarlar aynı kalsın</string>
+    <string name="sharing_section_backups">Yedekler</string>
+    <string name="sharing_section_backups_summary">Yedek dosyası kaydet veya geri yükle</string>
+    <string name="sharing_section_choices">Her ayar için seçimler</string>
+    <string name="sharing_section_choices_summary">Profillerin hangi ayarları paylaştığı ve hangilerinin senkronize edildiği</string>
+    <string name="sharing_copy_choose_label">Kopyalanacak ayarlar</string>
+    <string name="live_sync_shortcut_title">Senkronizasyon ve yedekler</string>
+    <string name="live_sync_shortcut_on">Senkronizasyon açık</string>
+    <string name="live_sync_shortcut_off">Senkronizasyon kapalı</string>
+    <string name="live_sync_shortcut_opens">Ayarlar › Profiller ve Senkronizasyon açılır</string>
 </resources>

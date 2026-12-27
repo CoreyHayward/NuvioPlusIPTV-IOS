@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.ui.sports
 
+import nuvio.composeapp.generated.resources.livetv_lc_mute
+import nuvio.composeapp.generated.resources.livetv_lc_unmute
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -251,7 +253,7 @@ internal fun SportsChannelPreview(
                     overflow = TextOverflow.Ellipsis,
                 )
                 if (onMuteToggle != null) {
-                    TextButton(onClick = onMuteToggle) { Text(if (muted) "Unmute" else "Mute") }
+                    TextButton(onClick = onMuteToggle) { Text(if (muted) org.jetbrains.compose.resources.stringResource(nuvio.composeapp.generated.resources.Res.string.livetv_lc_unmute) else org.jetbrains.compose.resources.stringResource(nuvio.composeapp.generated.resources.Res.string.livetv_lc_mute)) }
                 }
                 TextButton(onClick = { session.exit.complete(PreviewExit.FULLSCREEN) }) {
                     Text(stringResource(Res.string.sports_channel_preview_fullscreen))

@@ -5,6 +5,7 @@
 
 package com.nuvio.mobilemedia.music
 
+import androidx.compose.ui.graphics.graphicsLayer
 import android.graphics.Color as AndroidColor
 import android.content.Context
 import android.os.SystemClock
@@ -944,7 +945,10 @@ private fun VideoCircleButton(
                 active -> MusicPalette.accent
                 else -> Color.White
             },
-            modifier = Modifier.size(if (size < 48.dp) 21.dp else 23.dp)
+            modifier = Modifier.size(if (size < 48.dp) 21.dp else 23.dp).graphicsLayer(
+                scaleX = if (androidx.compose.ui.platform.LocalLayoutDirection.current == androidx.compose.ui.unit.LayoutDirection.Rtl &&
+                    (icon == Icons.Default.SkipPrevious || icon == Icons.Default.SkipNext)) -1f else 1f
+            )
         )
     }
 }

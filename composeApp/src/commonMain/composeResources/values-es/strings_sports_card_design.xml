@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">Degradado</string>
+    <string name="livetv_sports_design_split">Dividida</string>
+    <string name="livetv_sports_design_ghost">Fantasma</string>
+    <string name="livetv_sports_design_studio">Estudio</string>
+</resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Xem trước kênh ở Trang chủ khi nhấn giữ</string>
+    <string name="livetv_lc_preview_home_desc">Nhấn giữ một kênh để xem trước. Khi tắt, hãy dùng “Xem trước kênh” trong menu của kênh.</string>
+    <string name="livetv_lc_preview_muted">Bắt đầu xem trước ở Trang chủ không có tiếng</string>
+    <string name="livetv_lc_preview_muted_desc">Bạn có thể đổi âm thanh trong khung xem trước.</string>
+    <string name="livetv_lc_corner_card">Thẻ trận đấu ở góc</string>
+    <string name="livetv_lc_corner_card_desc">Hiện trận đấu hiện tại khi đang mở điều khiển TV trực tiếp.</string>
+    <string name="livetv_lc_pinned">Tỷ số đã ghim</string>
+    <string name="livetv_lc_pinned_desc">Ghim tối đa ba trận trực tiếp từ trang trận đấu trong khi phát.</string>
+    <string name="livetv_lc_preview_stop">Dừng xem trước ở Trang chủ sau %1$d phút</string>
+    <string name="livetv_lc_preview_no_timer">Xem trước ở Trang chủ · Không hẹn giờ</string>
+    <string name="livetv_lc_shortcuts">Lối tắt kênh</string>
+    <string name="livetv_lc_save">Lưu</string>
+    <string name="livetv_lc_cancel">Hủy</string>
+    <string name="livetv_lc_keep_open">Giữ bảng mở sau khi chuyển kênh</string>
+    <string name="livetv_lc_selected_first">Đưa các nhóm đã chọn lên đầu</string>
+    <string name="livetv_lc_last_first">Mở lối tắt gần nhất thay vì lối tắt đầu tiên</string>
+    <string name="livetv_lc_others">Mọi nhóm khác vẫn dùng được.</string>
+    <string name="livetv_lc_move_up">Di chuyển lên</string>
+    <string name="livetv_lc_unmute">Bật tiếng</string>
+    <string name="livetv_lc_mute">Tắt tiếng</string>
+    <string name="livetv_lc_unpin">Bỏ ghim tỷ số</string>
+    <string name="livetv_lc_pin">Ghim tỷ số trong khi phát</string>
+    <string name="livetv_lc_preview_channel">Xem trước kênh</string>
+</resources>

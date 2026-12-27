@@ -515,4 +515,17 @@
     <string name="sharing_sec_video_hdr">视频和 HDR</string>
     <string name="sharing_sec_sources_autoplay">来源、自动播放和下一集</string>
     <string name="sharing_sec_subtitle_look">字幕外观</string>
+    <string name="sharing_page_subtitle">个人资料、与其他设备同步和备份，都在一个地方。</string>
+    <string name="sharing_section_profiles">个人资料</string>
+    <string name="sharing_section_profiles_summary">切换个人资料并在它们之间复制设置</string>
+    <string name="sharing_section_sync_summary">让电视和手机上的播放列表与设置保持一致</string>
+    <string name="sharing_section_backups">备份</string>
+    <string name="sharing_section_backups_summary">保存或恢复备份文件</string>
+    <string name="sharing_section_choices">每项设置的选择</string>
+    <string name="sharing_section_choices_summary">哪些设置在个人资料间共享，哪些会同步</string>
+    <string name="sharing_copy_choose_label">要复制的设置</string>
+    <string name="live_sync_shortcut_title">同步和备份</string>
+    <string name="live_sync_shortcut_on">同步已开启</string>
+    <string name="live_sync_shortcut_off">同步已关闭</string>
+    <string name="live_sync_shortcut_opens">打开 设置 › 个人资料与同步</string>
 </resources>

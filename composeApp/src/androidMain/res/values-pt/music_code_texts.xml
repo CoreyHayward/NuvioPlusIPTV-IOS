@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">Enviar para o Navidrome o que está a tocar e as reproduções</string>
+    <string name="music_code_star">Marcar com estrela</string>
+    <string name="music_code_unstar">Remover estrela</string>
+    <string name="music_code_server_playlists">Listas do servidor</string>
+    <string name="music_code_more_albums">Mais álbuns</string>
+</resources>

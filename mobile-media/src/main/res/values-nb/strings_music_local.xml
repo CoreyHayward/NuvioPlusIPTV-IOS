@@ -64,4 +64,5 @@
         <item quantity="one">Flytt %1$d nedlastet fil</item>
         <item quantity="other">Flytt %1$d nedlastede filer</item>
     </plurals>
+    <string name="music_dl_folder_music_short">Musikk › Nuvio + IPTV</string>
 </resources>

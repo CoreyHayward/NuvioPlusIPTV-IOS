@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">再生中の曲と再生履歴をNavidromeに送信</string>
+    <string name="music_code_star">スターを付ける</string>
+    <string name="music_code_unstar">スターを外す</string>
+    <string name="music_code_server_playlists">サーバーのプレイリスト</string>
+    <string name="music_code_more_albums">他のアルバム</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Reprodução de gravações salvas</string>
+    <string name="recording_document_playback_title">Reproduzindo uma gravação salva</string>
+    <string name="recording_document_playback_recording">Gravando</string>
+    <string name="recording_document_playback_stop">Parar</string>
+</resources>

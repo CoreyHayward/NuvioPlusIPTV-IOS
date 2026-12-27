@@ -1047,7 +1047,7 @@ class YouTubeViewModel(
                 } else {
                     current.copy(
                         busy = false,
-                        message = if (ok) "Saved to $trimmed" else "Couldn't create the playlist."
+                        message = if (ok) text(com.nuvio.mobilemedia.R.string.nutube_saved_to, trimmed) else text(com.nuvio.mobilemedia.R.string.mcode_couldn_t_create_the_playlist)
                     )
                 }
             }

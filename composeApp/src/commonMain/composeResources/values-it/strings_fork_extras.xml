@@ -239,10 +239,10 @@
     <string name="livetv_epg_shift_description">Sposta prima o dopo i palinsesti di questa guida, per palinsesti non allineati con ciò che è in onda</string>
     <string name="livetv_clean_group_names">Pulisci anche i nomi dei gruppi</string>
     <string name="livetv_clean_vod_group_names">Pulisci nomi gruppi On Demand</string>
-    <string name="livetv_clean_vod_group_names_description">Usa le stesse parole di Channel Name Cleanup per i gruppi di film e serie. Le parole sono impostate nell'app TV e sincronizzate. I gruppi rinominati mantengono i loro nomi.</string>
+    <string name="livetv_clean_vod_group_names_description">Usa le stesse parole di Pulizia dei nomi dei canali per i gruppi di film e serie. Le parole sono impostate nell'app TV e sincronizzate. I gruppi rinominati mantengono i loro nomi.</string>
     <string name="livetv_hide_stray_entries">Nascondi voci spurie</string>
     <string name="livetv_hide_stray_entries_description">Esclude gli avanzi strani che alcuni provider aggiungono alle loro playlist, come un episodio di una serie in un suo gruppo da un solo elemento. I canali veri non vengono mai nascosti</string>
-    <string name="livetv_clean_group_names_description">Rimuovi le parole di Channel Name Cleanup (impostate nell'app TV) anche dai nomi dei gruppi, come "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Rimuovi le parole di Pulizia dei nomi dei canali (impostate nell'app TV) anche dai nomi dei gruppi, come "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">Gli spostamenti orari di catch-up e guida sono impostati per ogni playlist e guida: toccane una in Playlist o Guide per modificarlo.</string>
     <string name="livetv_on_demand">On Demand</string>
     <string name="livetv_vod_movies">Film</string>

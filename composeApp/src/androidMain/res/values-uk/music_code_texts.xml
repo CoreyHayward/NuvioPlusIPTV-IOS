@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">Надсилати в Navidrome поточний трек і прослуховування</string>
+    <string name="music_code_star">Позначити зіркою</string>
+    <string name="music_code_unstar">Прибрати зірку</string>
+    <string name="music_code_server_playlists">Плейлисти сервера</string>
+    <string name="music_code_more_albums">Більше альбомів</string>
+</resources>

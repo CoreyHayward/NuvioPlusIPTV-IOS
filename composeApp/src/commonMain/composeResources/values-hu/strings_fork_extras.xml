@@ -239,10 +239,10 @@
     <string name="livetv_epg_shift_description">Korábbra vagy későbbre tolja ennek a műsornak a műsoradatait, ha azok nincsenek összhangban a lejátszott tartalommal</string>
     <string name="livetv_clean_group_names">Csoportnevek tisztítása is</string>
     <string name="livetv_clean_vod_group_names">Igény szerint-csoportnevek tisztítása</string>
-    <string name="livetv_clean_vod_group_names_description">Használd ugyanazokat a Channel Name Cleanup szavakat a film- és sorozatcsoportokhoz. A szavak a TV-alkalmazásban vannak beállítva és szinkronizálódnak. Az átnevezett csoportjaid megtartják a nevüket.</string>
+    <string name="livetv_clean_vod_group_names_description">Használd ugyanazokat a Csatornanevek tisztítása szavakat a film- és sorozatcsoportokhoz. A szavak a TV-alkalmazásban vannak beállítva és szinkronizálódnak. Az átnevezett csoportjaid megtartják a nevüket.</string>
     <string name="livetv_hide_stray_entries">Szórt bejegyzések elrejtése</string>
     <string name="livetv_hide_stray_entries_description">Kihagyja a furcsa maradékokat, amelyeket egyes szolgáltatók hozzáadnak a lejátszási listáikhoz, például egy saját, egyelemes csoportban lévő műsorepizódot. A valódi csatornák soha nem rejtődnek el</string>
-    <string name="livetv_clean_group_names_description">A Channel Name Cleanup szavakat (a TV-alkalmazásban beállítva) vedd le a csoportnevekről is, például "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">A Csatornanevek tisztítása szavakat (a TV-alkalmazásban beállítva) vedd le a csoportnevekről is, például "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">A visszanézés és a műsor időeltolását minden lejátszási listánál és műsornál külön állíthatod be: koppints egyre a Lejátszási listák vagy a Műsorok alatt a módosításhoz.</string>
     <string name="livetv_on_demand">Igény szerint</string>
     <string name="livetv_vod_movies">Filmek</string>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Odtwarzanie zapisanych nagrań</string>
+    <string name="recording_document_playback_title">Odtwarzanie zapisanego nagrania</string>
+    <string name="recording_document_playback_recording">Nagrywanie</string>
+    <string name="recording_document_playback_stop">Zatrzymaj</string>
+</resources>

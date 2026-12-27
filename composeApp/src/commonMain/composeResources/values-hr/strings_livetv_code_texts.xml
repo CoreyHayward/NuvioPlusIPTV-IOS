@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Pregled kanala na Početnoj dugim pritiskom</string>
+    <string name="livetv_lc_preview_home_desc">Zadržite kanal za pregled. Kad je isključeno, upotrijebite „Pregled kanala“ u njegovu izborniku.</string>
+    <string name="livetv_lc_preview_muted">Pokreći preglede na Početnoj bez zvuka</string>
+    <string name="livetv_lc_preview_muted_desc">Zvuk možete promijeniti u pregledu.</string>
+    <string name="livetv_lc_corner_card">Kartica utakmice u kutu</string>
+    <string name="livetv_lc_corner_card_desc">Prikaži trenutačnu utakmicu kad su otvorene kontrole TV-a uživo.</string>
+    <string name="livetv_lc_pinned">Pričvršćeni bodovi</string>
+    <string name="livetv_lc_pinned_desc">Tijekom reprodukcije prikvačite do tri utakmice uživo s njihovih stranica.</string>
+    <string name="livetv_lc_preview_stop">Zaustavi preglede na Početnoj nakon %1$d min</string>
+    <string name="livetv_lc_preview_no_timer">Pregledi na Početnoj · Bez mjerača</string>
+    <string name="livetv_lc_shortcuts">Prečaci kanala</string>
+    <string name="livetv_lc_save">Spremi</string>
+    <string name="livetv_lc_cancel">Odustani</string>
+    <string name="livetv_lc_keep_open">Ostavi ploču otvorenu nakon prebacivanja</string>
+    <string name="livetv_lc_selected_first">Odabrane grupe stavi na početak</string>
+    <string name="livetv_lc_last_first">Otvori zadnji prečac umjesto prvog</string>
+    <string name="livetv_lc_others">Sve ostale grupe ostaju dostupne.</string>
+    <string name="livetv_lc_move_up">Pomakni gore</string>
+    <string name="livetv_lc_unmute">Uključi zvuk</string>
+    <string name="livetv_lc_mute">Isključi zvuk</string>
+    <string name="livetv_lc_unpin">Otkvači rezultat</string>
+    <string name="livetv_lc_pin">Prikvači rezultat tijekom reprodukcije</string>
+    <string name="livetv_lc_preview_channel">Pregled kanala</string>
+</resources>

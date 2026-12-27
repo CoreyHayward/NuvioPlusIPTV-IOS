@@ -47,7 +47,7 @@
     <string name="settings_trakt_approval_loopback">Bestätige die App bei Trakt in deinem Browser und komm dann hierher zurück.</string>
     <string name="updates_checksum_mismatch">Das heruntergeladene Update stimmte nicht mit seiner Prüfsumme überein und wurde verworfen. Bitte versuch es noch mal.</string>
     <string name="livetv_title">Live-TV</string>
-    <string name="livetv_guide">TV-Programm</string>
+    <string name="livetv_guide">Programm</string>
     <string name="livetv_header_search">Suchen</string>
     <string name="livetv_header_guide">Programmführer</string>
     <string name="livetv_header_settings">Optionen</string>

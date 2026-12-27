@@ -243,10 +243,10 @@
     <string name="livetv_epg_shift_description">Przesuwa programy tego przewodnika wcześniej lub później, dla programów niezgodnych z tym, co jest odtwarzane</string>
     <string name="livetv_clean_group_names">Czyść też nazwy grup</string>
     <string name="livetv_clean_vod_group_names">Czyść nazwy grup Na żądanie</string>
-    <string name="livetv_clean_vod_group_names_description">Używaj tych samych słów Channel Name Cleanup dla grup filmów i seriali. Słowa są ustawiane w aplikacji TV i synchronizowane. Twoje zmienione nazwy grup zachowują swoje nazwy.</string>
+    <string name="livetv_clean_vod_group_names_description">Używaj tych samych słów Czyszczenie nazw kanałów dla grup filmów i seriali. Słowa są ustawiane w aplikacji TV i synchronizowane. Twoje zmienione nazwy grup zachowują swoje nazwy.</string>
     <string name="livetv_hide_stray_entries">Ukryj zbędne wpisy</string>
     <string name="livetv_hide_stray_entries_description">Pomija dziwne pozostałości, które niektórzy dostawcy dodają do playlist, jak odcinek serialu w osobnej jednoelementowej grupie. Prawdziwe kanały nigdy nie są ukrywane</string>
-    <string name="livetv_clean_group_names_description">Usuń słowa Channel Name Cleanup (ustawione w aplikacji TV) także z nazw grup, jak "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Usuń słowa Czyszczenie nazw kanałów (ustawione w aplikacji TV) także z nazw grup, jak "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">Przesunięcia czasu archiwum i przewodnika są ustawiane dla każdej playlisty i przewodnika: dotknij pozycji pod Playlisty lub Przewodniki, aby je zmienić.</string>
     <string name="livetv_on_demand">Na żądanie</string>
     <string name="livetv_vod_movies">Filmy</string>

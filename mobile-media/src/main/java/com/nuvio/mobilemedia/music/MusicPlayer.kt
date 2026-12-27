@@ -774,7 +774,8 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                         it.copy(
                             isBuffering = false,
                             isPlaying = false,
-                            error = error.message ?: "This track couldn't be played."
+                            error = error.message
+                                ?: appContext?.getString(com.nuvio.mobilemedia.R.string.mcode_this_track_couldn_t_be_played) ?: "This track couldn't be played."
                         )
                     }
                 }
@@ -795,7 +796,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         return when {
             id.startsWith("webdav:") -> "WebDAV"
             id.startsWith("navidrome:") -> "Navidrome"
-            id.startsWith("local:") || song.localUri != null -> "This device"
+            id.startsWith("local:") || song.localUri != null -> appContext?.getString(R.string.touch_live_tv_ui_this_device) ?: "This device"
             MusicAddonRegistry.isAddonTrack(id) -> MusicAddonRegistry.sourceName(id) ?: "Addon"
             else -> "YouTube"
         }

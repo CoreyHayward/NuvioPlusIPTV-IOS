@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">Dải màu chuyển tiếp</string>
+    <string name="livetv_sports_design_split">Chia đôi</string>
+    <string name="livetv_sports_design_ghost">Mờ ảo</string>
+    <string name="livetv_sports_design_studio">Trường quay</string>
+</resources>

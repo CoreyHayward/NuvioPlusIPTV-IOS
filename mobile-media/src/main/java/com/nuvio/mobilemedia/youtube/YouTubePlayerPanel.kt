@@ -190,7 +190,7 @@ private fun Main(state: YtPlayerState, vm: YouTubePlayerViewModel, player: andro
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Action(
-                label = if (info?.likeCount != null) "Like  ${info.likeCount}" else stringResource(R.string.touch_music_ui_like),
+                label = if (info?.likeCount != null) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_like_x, info.likeCount.toString()) else stringResource(R.string.touch_music_ui_like),
                 highlighted = info?.liked == true,
                 modifier = Modifier.weight(1f),
                 onClick = vm::toggleLike,
@@ -378,7 +378,8 @@ private fun CommentRow(c: YtComment, onLike: () -> Unit, onReplies: ((String) ->
         }
         val key = c.replyKey
         if (key != null && onReplies != null) {
-            val label = c.replyCount?.let { if (it.any(Char::isLetter)) it else "$it replies" } ?: stringResource(R.string.touch_youtube_ui_replies)
+            val repliesText = androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_x_replies)
+            val label = c.replyCount?.let { if (it.any(Char::isLetter)) it else repliesText.format(it) } ?: stringResource(R.string.touch_youtube_ui_replies)
             TextButton(onClick = { onReplies(key) }) { Text(label) }
         }
     }

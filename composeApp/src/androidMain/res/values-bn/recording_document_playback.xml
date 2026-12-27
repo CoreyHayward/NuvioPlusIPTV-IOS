@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">সেভ করা রেকর্ডিং চালানো</string>
+    <string name="recording_document_playback_title">সেভ করা রেকর্ডিং চলছে</string>
+    <string name="recording_document_playback_recording">রেকর্ড হচ্ছে</string>
+    <string name="recording_document_playback_stop">থামান</string>
+</resources>

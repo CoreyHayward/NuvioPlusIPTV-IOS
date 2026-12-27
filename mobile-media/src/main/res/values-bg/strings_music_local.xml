@@ -64,4 +64,5 @@
         <item quantity="one">Преместване на %1$d изтеглен файл</item>
         <item quantity="other">Преместване на %1$d изтеглени файла</item>
     </plurals>
+    <string name="music_dl_folder_music_short">Музика › Nuvio + IPTV</string>
 </resources>

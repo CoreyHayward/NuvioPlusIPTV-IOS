@@ -96,15 +96,15 @@ internal fun MusicLifecycle() {
 private data class LibraryPage(val title: String, val kind: String, val id: String = "")
 private data class MusicListing(val pages: List<LibraryPage> = emptyList(), val tracks: List<Song> = emptyList())
 
-private fun MusicSession.browse(page: LibraryPage): MusicListing = when (page.kind) {
+private fun MusicSession.browse(context: Context, page: LibraryPage): MusicListing = when (page.kind) {
     "server" -> {
         val offset = page.id.toIntOrNull() ?: 0
         val server = navidrome()
         val albums = server.albums(offset).getOrThrow()
         MusicListing(buildList {
-            if (offset == 0) add(LibraryPage("Server playlists", "playlists"))
+            if (offset == 0) add(LibraryPage(context.getString(R.string.music_code_server_playlists), "playlists"))
             albums.forEach { add(LibraryPage(it.name + "  ·  " + it.artist, "album", it.id)) }
-            if (albums.size == 60) add(LibraryPage("More albums", "server", (offset + 60).toString()))
+            if (albums.size == 60) add(LibraryPage(context.getString(R.string.music_code_more_albums), "server", (offset + 60).toString()))
         })
     }
     "playlists" -> MusicListing(navidrome().playlists().getOrThrow().map { LibraryPage(it.name, "playlist", it.id) })
@@ -170,7 +170,7 @@ internal fun ColumnScope.MusicPage(profile: Int) {
                 "queue" -> MusicListing(tracks = session.queue)
                 "collection" -> MusicListing(tracks = session.collections[page.id].orEmpty())
                 "device" -> withContext(Dispatchers.IO) { MusicListing(tracks = LocalMusicRepository.scan(context)) }
-                else -> withContext(Dispatchers.IO) { session.browse(page) }
+                else -> withContext(Dispatchers.IO) { session.browse(context, page) }
             }
         } catch (cancelled: CancellationException) {
             throw cancelled
@@ -196,7 +196,7 @@ internal fun ColumnScope.MusicPage(profile: Int) {
     }
     if (page?.kind == "server" && page.id.isBlank()) {
         Row(Modifier.fillMaxWidth(), verticalAlignment = Alignment.CenterVertically) {
-            Text("Send now playing and plays to Navidrome", Modifier.weight(1f))
+            Text(stringResource(R.string.music_code_send_plays), Modifier.weight(1f))
             Switch(checked = session.reportPlays, onCheckedChange = session::reportNavidromePlays)
         }
     }
@@ -245,7 +245,7 @@ internal fun ColumnScope.MusicPage(profile: Int) {
                             if (result.isSuccess) starred = value else failed = true
                             busy = false
                         }
-                    }) { Text(if (starred) "Unstar" else "Star") }
+                    }) { Text(stringResource(if (starred) R.string.music_code_unstar else R.string.music_code_star)) }
                 }
                 if (page?.kind == "collection") TextButton(onClick = {
                     session.save(page.id, listing.tracks.toMutableList().also { it.remove(song) })

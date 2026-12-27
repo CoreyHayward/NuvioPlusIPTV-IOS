@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Αναπαραγωγή αποθηκευμένων εγγραφών</string>
+    <string name="recording_document_playback_title">Αναπαράγεται αποθηκευμένη εγγραφή</string>
+    <string name="recording_document_playback_recording">Εγγραφή</string>
+    <string name="recording_document_playback_stop">Διακοπή</string>
+</resources>

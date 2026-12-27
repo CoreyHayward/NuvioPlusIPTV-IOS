@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Opgeslagen opnames afspelen</string>
+    <string name="recording_document_playback_title">Opgeslagen opname wordt afgespeeld</string>
+    <string name="recording_document_playback_recording">Opnemen</string>
+    <string name="recording_document_playback_stop">Stoppen</string>
+</resources>

@@ -239,10 +239,10 @@
     <string name="livetv_epg_shift_description">Премества програмите на този програмен водач по-рано или по-късно, за програми, които не съвпадат с излъчваното</string>
     <string name="livetv_clean_group_names">Почистване и на имената на групите</string>
     <string name="livetv_clean_vod_group_names">Почистване на имената на групите в По заявка</string>
-    <string name="livetv_clean_vod_group_names_description">Използвайте същите думи от „Channel Name Cleanup“ за групите с филми и сериали. Думите се задават в телевизионното приложение и се синхронизират. Преименуваните Ви групи запазват имената си.</string>
+    <string name="livetv_clean_vod_group_names_description">Използвайте същите думи от „Почистване на имената на каналите“ за групите с филми и сериали. Думите се задават в телевизионното приложение и се синхронизират. Преименуваните Ви групи запазват имената си.</string>
     <string name="livetv_hide_stray_entries">Скриване на случайни записи</string>
     <string name="livetv_hide_stray_entries_description">Оставя странни остатъци, които някои доставчици добавят към плейлистите си, като епизод на сериал в собствена група с един елемент. Истинските канали никога не се скриват</string>
-    <string name="livetv_clean_group_names_description">Премахнете думите от Channel Name Cleanup (зададени в телевизионното приложение) и от имената на групите, като „| NL | Sports“</string>
+    <string name="livetv_clean_group_names_description">Премахнете думите от Почистване на имената на каналите (зададени в телевизионното приложение) и от имената на групите, като „| NL | Sports“</string>
     <string name="livetv_time_shifts_note">Изместванията на времето за наваксване и програмния водач се задават за всеки плейлист и програмен водач: докоснете един в „Плейлисти“ или „Програмни водачи“, за да го промените.</string>
     <string name="livetv_on_demand">По заявка</string>
     <string name="livetv_vod_movies">Филми</string>

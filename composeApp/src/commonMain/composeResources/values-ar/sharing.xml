@@ -520,4 +520,17 @@
     <string name="sharing_sec_video_hdr">الفيديو وHDR</string>
     <string name="sharing_sec_sources_autoplay">المصادر والتشغيل التلقائي والحلقة التالية</string>
     <string name="sharing_sec_subtitle_look">شكل الترجمة</string>
+    <string name="sharing_page_subtitle">الملفات الشخصية والمزامنة مع أجهزتك الأخرى والنسخ الاحتياطية، كلها في مكان واحد.</string>
+    <string name="sharing_section_profiles">الملفات الشخصية</string>
+    <string name="sharing_section_profiles_summary">بدّل بين الملفات الشخصية وانسخ الإعدادات بينها</string>
+    <string name="sharing_section_sync_summary">أبقِ قوائم التشغيل والإعدادات متطابقة على أجهزة التلفاز والهواتف</string>
+    <string name="sharing_section_backups">النسخ الاحتياطية</string>
+    <string name="sharing_section_backups_summary">حفظ ملف نسخة احتياطية أو استعادته</string>
+    <string name="sharing_section_choices">خيارات كل إعداد</string>
+    <string name="sharing_section_choices_summary">الإعدادات التي تتشاركها الملفات الشخصية والتي تتم مزامنتها</string>
+    <string name="sharing_copy_choose_label">الإعدادات المراد نسخها</string>
+    <string name="live_sync_shortcut_title">المزامنة والنسخ الاحتياطية</string>
+    <string name="live_sync_shortcut_on">المزامنة تعمل</string>
+    <string name="live_sync_shortcut_off">المزامنة متوقفة</string>
+    <string name="live_sync_shortcut_opens">يفتح الإعدادات › الملفات الشخصية والمزامنة</string>
 </resources>

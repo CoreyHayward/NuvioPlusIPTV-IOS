@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">Διαβάθμιση</string>
+    <string name="livetv_sports_design_split">Διαιρεμένη</string>
+    <string name="livetv_sports_design_ghost">Διάφανο</string>
+    <string name="livetv_sports_design_studio">Στούντιο</string>
+</resources>

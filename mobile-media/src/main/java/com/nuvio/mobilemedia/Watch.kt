@@ -196,7 +196,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         val none = {
             waiting = false
             if (active && short) {
-                val message = if (previous) "No previous Short" else "Couldn’t load another Short"
+                val message = context.getString(if (previous) com.nuvio.mobilemedia.R.string.mcode_no_previous_short else com.nuvio.mobilemedia.R.string.mcode_couldn_t_load_another_short)
                 android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
             }
         }

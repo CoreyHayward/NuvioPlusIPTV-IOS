@@ -92,7 +92,7 @@ internal fun GuideStationChecksContent(title: String, checks: GuideStationChecks
                     null -> Res.string.livetv_guide_check_unchecked
                 })
                 val measured = result?.takeIf { it.width > 0 && it.height > 0 }?.let {
-                    "${it.width}×${it.height}" + if (it.frameRate > 0) " · ${it.frameRate.roundToInt()} fps" else ""
+                    "\u2066${it.width}×${it.height}\u2069" + if (it.frameRate > 0) " · ${it.frameRate.roundToInt()} fps" else ""
                 }
                 DialogOption(text = row.channel.name, description = listOfNotNull(row.channel.sourceName.takeIf(String::isNotBlank), status, measured).joinToString(" · "),
                     selected = false, enabled = !selecting && !state.deferred && result?.status == SportsProbeStatus.WORKING,

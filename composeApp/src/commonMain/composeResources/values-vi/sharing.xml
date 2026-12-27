@@ -515,4 +515,17 @@
     <string name="sharing_sec_video_hdr">Video và HDR</string>
     <string name="sharing_sec_sources_autoplay">Nguồn, tự phát và tập tiếp theo</string>
     <string name="sharing_sec_subtitle_look">Giao diện phụ đề</string>
+    <string name="sharing_page_subtitle">Hồ sơ, đồng bộ với thiết bị khác và bản sao lưu, tất cả ở một nơi.</string>
+    <string name="sharing_section_profiles">Hồ sơ</string>
+    <string name="sharing_section_profiles_summary">Chuyển hồ sơ và sao chép cài đặt giữa các hồ sơ</string>
+    <string name="sharing_section_sync_summary">Giữ danh sách phát và cài đặt giống nhau trên TV và điện thoại</string>
+    <string name="sharing_section_backups">Bản sao lưu</string>
+    <string name="sharing_section_backups_summary">Lưu hoặc khôi phục tệp sao lưu</string>
+    <string name="sharing_section_choices">Lựa chọn cho từng cài đặt</string>
+    <string name="sharing_section_choices_summary">Cài đặt nào các hồ sơ dùng chung và cài đặt nào được đồng bộ</string>
+    <string name="sharing_copy_choose_label">Cài đặt cần sao chép</string>
+    <string name="live_sync_shortcut_title">Đồng bộ và bản sao lưu</string>
+    <string name="live_sync_shortcut_on">Đồng bộ đang bật</string>
+    <string name="live_sync_shortcut_off">Đồng bộ đang tắt</string>
+    <string name="live_sync_shortcut_opens">Mở Cài đặt › Hồ sơ &amp; Đồng bộ</string>
 </resources>

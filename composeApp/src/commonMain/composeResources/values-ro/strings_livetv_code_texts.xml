@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Previzualizează canalele din Acasă prin apăsare lungă</string>
+    <string name="livetv_lc_preview_home_desc">Țineți apăsat un canal pentru previzualizare. Când opțiunea e oprită, folosiți „Previzualizare canal” din meniul lui.</string>
+    <string name="livetv_lc_preview_muted">Pornește previzualizările din Acasă fără sunet</string>
+    <string name="livetv_lc_preview_muted_desc">Puteți schimba sunetul în previzualizare.</string>
+    <string name="livetv_lc_corner_card">Card de meci în colț</string>
+    <string name="livetv_lc_corner_card_desc">Afișează meciul curent când comenzile TV live sunt deschise.</string>
+    <string name="livetv_lc_pinned">Scoruri fixate</string>
+    <string name="livetv_lc_pinned_desc">Fixați până la trei meciuri în direct din paginile lor în timpul redării.</string>
+    <string name="livetv_lc_preview_stop">Oprește previzualizările din Acasă după %1$d min</string>
+    <string name="livetv_lc_preview_no_timer">Previzualizări în Acasă · Fără cronometru</string>
+    <string name="livetv_lc_shortcuts">Scurtături de canale</string>
+    <string name="livetv_lc_save">Salvează</string>
+    <string name="livetv_lc_cancel">Anulează</string>
+    <string name="livetv_lc_keep_open">Lasă panoul deschis după schimbarea canalului</string>
+    <string name="livetv_lc_selected_first">Pune grupurile selectate primele</string>
+    <string name="livetv_lc_last_first">Deschide ultima scurtătură în loc de prima</string>
+    <string name="livetv_lc_others">Toate celelalte grupuri rămân disponibile.</string>
+    <string name="livetv_lc_move_up">Mută în sus</string>
+    <string name="livetv_lc_unmute">Activează sunetul</string>
+    <string name="livetv_lc_mute">Dezactivează sunetul</string>
+    <string name="livetv_lc_unpin">Anulează fixarea scorului</string>
+    <string name="livetv_lc_pin">Fixează scorul în timpul redării</string>
+    <string name="livetv_lc_preview_channel">Previzualizare canal</string>
+</resources>

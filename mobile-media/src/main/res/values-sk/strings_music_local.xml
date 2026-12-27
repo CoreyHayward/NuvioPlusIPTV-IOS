@@ -68,4 +68,5 @@
         <item quantity="many">Presunúť %1$d stiahnutého súboru</item>
         <item quantity="other">Presunúť %1$d stiahnutých súborov</item>
     </plurals>
+    <string name="music_dl_folder_music_short">Hudba › Nuvio + IPTV</string>
 </resources>

@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Pré-visualizar canais do Início ao premir longamente</string>
+    <string name="livetv_lc_preview_home_desc">Mantenha premido um canal para o pré-visualizar. Com isto desativado, use «Pré-visualizar canal» no menu.</string>
+    <string name="livetv_lc_preview_muted">Iniciar as pré-visualizações do Início sem som</string>
+    <string name="livetv_lc_preview_muted_desc">Pode alterar o som na pré-visualização.</string>
+    <string name="livetv_lc_corner_card">Cartão do jogo no canto</string>
+    <string name="livetv_lc_corner_card_desc">Mostrar o jogo atual quando os controlos da TV em direto estão abertos.</string>
+    <string name="livetv_lc_pinned">Placares fixados</string>
+    <string name="livetv_lc_pinned_desc">Afixe até três jogos em direto a partir das respetivas páginas durante a reprodução.</string>
+    <string name="livetv_lc_preview_stop">Parar as pré-visualizações do Início após %1$d min</string>
+    <string name="livetv_lc_preview_no_timer">Pré-visualizações do Início · Sem temporizador</string>
+    <string name="livetv_lc_shortcuts">Atalhos de canais</string>
+    <string name="livetv_lc_save">Guardar</string>
+    <string name="livetv_lc_cancel">Cancelar</string>
+    <string name="livetv_lc_keep_open">Manter o painel aberto depois de sintonizar</string>
+    <string name="livetv_lc_selected_first">Colocar primeiro os grupos selecionados</string>
+    <string name="livetv_lc_last_first">Abrir o último atalho em vez do primeiro</string>
+    <string name="livetv_lc_others">Todos os outros grupos continuam disponíveis.</string>
+    <string name="livetv_lc_move_up">Mover para cima</string>
+    <string name="livetv_lc_unmute">Ativar som</string>
+    <string name="livetv_lc_mute">Silenciar</string>
+    <string name="livetv_lc_unpin">Desafixar resultado</string>
+    <string name="livetv_lc_pin">Afixar resultado durante a reprodução</string>
+    <string name="livetv_lc_preview_channel">Pré-visualizar canal</string>
+</resources>

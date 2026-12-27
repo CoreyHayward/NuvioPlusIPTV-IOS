@@ -515,4 +515,17 @@
     <string name="sharing_sec_video_hdr">映像とHDR</string>
     <string name="sharing_sec_sources_autoplay">ソース・自動再生・次のエピソード</string>
     <string name="sharing_sec_subtitle_look">字幕の表示</string>
+    <string name="sharing_page_subtitle">プロフィール、他の端末との同期、バックアップを1か所にまとめています。</string>
+    <string name="sharing_section_profiles">プロフィール</string>
+    <string name="sharing_section_profiles_summary">プロフィールを切り替え、設定をコピー</string>
+    <string name="sharing_section_sync_summary">テレビとスマホでプレイリストと設定をそろえる</string>
+    <string name="sharing_section_backups">バックアップ</string>
+    <string name="sharing_section_backups_summary">バックアップファイルを保存または復元</string>
+    <string name="sharing_section_choices">各設定の選択</string>
+    <string name="sharing_section_choices_summary">プロフィール間で共有する設定と同期する設定</string>
+    <string name="sharing_copy_choose_label">コピーする設定</string>
+    <string name="live_sync_shortcut_title">同期とバックアップ</string>
+    <string name="live_sync_shortcut_on">同期はオンです</string>
+    <string name="live_sync_shortcut_off">同期はオフです</string>
+    <string name="live_sync_shortcut_opens">設定 › プロフィールと同期 を開きます</string>
 </resources>

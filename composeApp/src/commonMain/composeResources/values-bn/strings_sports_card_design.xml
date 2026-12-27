@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">গ্রেডিয়েন্ট</string>
+    <string name="livetv_sports_design_split">স্প্লিট</string>
+    <string name="livetv_sports_design_ghost">আবছা</string>
+    <string name="livetv_sports_design_studio">স্টুডিও</string>
+</resources>

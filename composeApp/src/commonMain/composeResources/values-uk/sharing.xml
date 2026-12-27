@@ -518,4 +518,17 @@
     <string name="sharing_sec_video_hdr">Відео і HDR</string>
     <string name="sharing_sec_sources_autoplay">Джерела, автовідтворення і наступна серія</string>
     <string name="sharing_sec_subtitle_look">Вигляд субтитрів</string>
+    <string name="sharing_page_subtitle">Профілі, синхронізація з іншими пристроями та резервні копії в одному місці.</string>
+    <string name="sharing_section_profiles">Профілі</string>
+    <string name="sharing_section_profiles_summary">Перемикайте профілі та копіюйте налаштування між ними</string>
+    <string name="sharing_section_sync_summary">Однакові плейлисти й налаштування на телевізорах і телефонах</string>
+    <string name="sharing_section_backups">Резервні копії</string>
+    <string name="sharing_section_backups_summary">Зберегти або відновити файл резервної копії</string>
+    <string name="sharing_section_choices">Вибір для кожного налаштування</string>
+    <string name="sharing_section_choices_summary">Які налаштування спільні для профілів і які синхронізуються</string>
+    <string name="sharing_copy_choose_label">Налаштування для копіювання</string>
+    <string name="live_sync_shortcut_title">Синхронізація і резервні копії</string>
+    <string name="live_sync_shortcut_on">Синхронізацію ввімкнено</string>
+    <string name="live_sync_shortcut_off">Синхронізацію вимкнено</string>
+    <string name="live_sync_shortcut_opens">Відкриває Налаштування › Профілі та синхронізація</string>
 </resources>

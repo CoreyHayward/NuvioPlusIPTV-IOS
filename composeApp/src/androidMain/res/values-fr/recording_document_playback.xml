@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Lecture d’un enregistrement</string>
+    <string name="recording_document_playback_title">Lecture d’un programme enregistré</string>
+    <string name="recording_document_playback_recording">Enregistrement</string>
+    <string name="recording_document_playback_stop">Arrêter</string>
+</resources>

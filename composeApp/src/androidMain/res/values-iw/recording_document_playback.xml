@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">הפעלת הקלטות שמורות</string>
+    <string name="recording_document_playback_title">מופעלת הקלטה שמורה</string>
+    <string name="recording_document_playback_recording">מקליט</string>
+    <string name="recording_document_playback_stop">עצירה</string>
+</resources>

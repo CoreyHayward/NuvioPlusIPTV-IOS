@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="livetv_epg_choose_file">أو اختر ملف دليل (‎.xml أو ‎.xml.gz)</string>
+    <string name="livetv_epg_choose_file">أو اختر ملف دليل (‎⁦.xml⁩ أو ‎⁦.xml.gz⁩)</string>
     <string name="livetv_epg_choose_newer_file">اختر ملف دليل أحدث</string>
     <string name="livetv_epg_file_ready">ملف الدليل جاهز: احفظ لاستخدامه</string>
     <string name="livetv_epg_file_failed">هذا الملف ليس دليل تلفاز (XMLTV) أو تعذرت قراءته كاملًا</string>

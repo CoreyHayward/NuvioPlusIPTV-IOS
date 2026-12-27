@@ -517,4 +517,17 @@
     <string name="sharing_sec_video_hdr">Video e HDR</string>
     <string name="sharing_sec_sources_autoplay">Fonti, riproduzione automatica ed episodio successivo</string>
     <string name="sharing_sec_subtitle_look">Aspetto dei sottotitoli</string>
+    <string name="sharing_page_subtitle">Profili, sincronizzazione con gli altri dispositivi e backup, tutto in un unico posto.</string>
+    <string name="sharing_section_profiles">Profili</string>
+    <string name="sharing_section_profiles_summary">Cambia profilo e copia le impostazioni tra i profili</string>
+    <string name="sharing_section_sync_summary">Mantieni uguali playlist e impostazioni su TV e telefoni</string>
+    <string name="sharing_section_backups">Backup</string>
+    <string name="sharing_section_backups_summary">Salva o ripristina un file di backup</string>
+    <string name="sharing_section_choices">Scelte per ogni impostazione</string>
+    <string name="sharing_section_choices_summary">Quali impostazioni condividono i profili e quali si sincronizzano</string>
+    <string name="sharing_copy_choose_label">Impostazioni da copiare</string>
+    <string name="live_sync_shortcut_title">Sincronizzazione e backup</string>
+    <string name="live_sync_shortcut_on">La sincronizzazione è attiva</string>
+    <string name="live_sync_shortcut_off">La sincronizzazione è disattivata</string>
+    <string name="live_sync_shortcut_opens">Apre Impostazioni › Profili e sincronizzazione</string>
 </resources>

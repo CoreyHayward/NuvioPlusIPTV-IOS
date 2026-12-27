@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">グラデーション</string>
+    <string name="livetv_sports_design_split">スプリット</string>
+    <string name="livetv_sports_design_ghost">ゴースト</string>
+    <string name="livetv_sports_design_studio">スタジオ</string>
+</resources>
