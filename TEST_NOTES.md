@@ -14,6 +14,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Settings that are also on the TV now have the same names there and here.
 - Everything this app adds to Nuvio now has its own place in Settings: **Live TV & extras**, with the same categories as the TV app. Live TV, Sports, On Demand, recordings, downloads, Music, NuTube, the menu, parental controls, VPN and sync are all there. Your choices stay as they were.
 - Under most of these settings you can see who it is for and which devices get it, and tap to change that.
+- New VPN choice, **App information around the VPN**: when scores, artwork, ratings or trailers don't load through a Full app VPN, they can load over your normal connection. Those sites then see your home address. It's off unless you turn it on, and channels, playlists and add-ons always stay in the VPN.
 
 ## From Nuvio Mobile 1.1.0-beta.11
 
@@ -26,6 +27,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Remember audio track can be turned off.
 - Skipping commercials automatically also turns on finding them, and letting auto-play pick On Demand also puts its tab first.
 - Choosing which profiles a Nuvio setting is for no longer takes it off your Nuvio account's sync. If you change one on two phones or tablets, the one you shared it from wins.
+- Trailers that YouTube sends as a stream play again.
 
 ## Thanks
 - bArKEr

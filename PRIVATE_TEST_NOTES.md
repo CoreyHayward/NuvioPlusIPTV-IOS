@@ -29,6 +29,7 @@ uses the box instead and leaves this file alone.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 
 ## Settings
+- New VPN choice, **App information around the VPN**: when scores, artwork, ratings or trailers don't load through a Full app VPN, they can load over your normal connection. Off unless turned on (#226). To test, setting off: trailers, posters and channel logos load normally, with and without the VPN. Setting on, with a VPN server that doesn't work: scores, artwork and a trailer load, while channels and add-ons stay blocked. Must pass before a Stable release.
 - New under Channels & playlists: Channel Order, Number Channels 1, 2, 3…, Group Order, Show Favorites and Show Recently Watched. Group by Playlist shows when groups are sorted by name and you have more than one playlist. To test: change each one and check the Live TV list and the guide follow.
 - Many settings were renamed to match the TV (Start Recording Early, Past Shows Kept, Backup order and so on). What they do is the same.
 - Goals in the game you're watching, Live scores on channels and Open the game from the reminder are now the phone's own. To test with a TV on the same setup: change each on the phone and check the TV's Goal Pop-ups, Score on the Info Bar and Switch to the Game Automatically stay as they were.
@@ -41,6 +42,7 @@ uses the box instead and leaves this file alone.
 - Settings your Nuvio account syncs stay with it after you change who they are for, and the phone you shared a setting from always wins. To test on two phones or tablets with the same account: in Profiles & Sync › Choices for each setting, set Decoder priority to sync on phone A, wait a minute, open phone B and check it took A's value; then change it on B and check A follows. Also switch a setting between This profile and All profiles and check it keeps its value after a restart.
 
 ## Other
+- Trailers that YouTube sends as a stream play again (#225). To test: play trailers of several movies.
 - Updated to Nuvio Mobile 1.1.0-beta.11. To test: next episode with auto-play on, seeking and resuming a movie, the Trakt lists, switching profiles with debrid or plugins set up, and that a Live TV channel or a replay still reconnects after the connection drops.
 - Episodes with embedded streams now also search your add-ons, on the streams page and in the player. Auto-play picks an add-on stream first. To test: a title with embedded streams, with auto-play off and on, and the next episode.
 - Downloaded NuTube videos play in the main player instead of the small one. To test: play one from Downloads, change the picture size, leave halfway and open it again (it should carry on), then play one with an external player turned on. Try a video saved in the app and one saved to a folder. They should not show up in Continue Watching.
