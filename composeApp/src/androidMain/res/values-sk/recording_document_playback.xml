@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Prehrávanie uložených nahrávok</string>
+    <string name="recording_document_playback_title">Prehráva sa uložená nahrávka</string>
+    <string name="recording_document_playback_recording">Nahráva sa</string>
+    <string name="recording_document_playback_stop">Zastaviť</string>
+</resources>

@@ -89,6 +89,7 @@ import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.profiles.ProfileRepository
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_lc_preview_channel
 import nuvio.composeapp.generated.resources.home_hero_min_left
 import nuvio.composeapp.generated.resources.cw_action_go_to_details
 import nuvio.composeapp.generated.resources.home_rows_hold_edit
@@ -286,7 +287,7 @@ private fun ChannelHoldSheet(entry: HomeChannelEntry, favorite: Boolean, onDismi
             return@NuvioModalBottomSheet
         }
         if (mayPreview) {
-            NuvioBottomSheetActionRow("Preview channel", icon = Icons.Filled.LiveTv, onClick = { preview = true })
+            NuvioBottomSheetActionRow(stringResource(Res.string.livetv_lc_preview_channel), icon = Icons.Filled.LiveTv, onClick = { preview = true })
         }
         NuvioBottomSheetActionRow(stringResource(Res.string.home_rows_hold_play), icon = Icons.Filled.PlayArrow,
             onClick = { close { HomeLiveRowActions.playChannel?.invoke(entry.channel, entry.now?.title) } })

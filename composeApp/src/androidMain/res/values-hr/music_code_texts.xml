@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">Šalji u Navidrome trenutačnu pjesmu i slušanja</string>
+    <string name="music_code_star">Dodaj zvjezdicu</string>
+    <string name="music_code_unstar">Ukloni zvjezdicu</string>
+    <string name="music_code_server_playlists">Popisi s poslužitelja</string>
+    <string name="music_code_more_albums">Više albuma</string>
+</resources>

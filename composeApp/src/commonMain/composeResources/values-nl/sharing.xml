@@ -516,4 +516,17 @@
     <string name="sharing_sec_video_hdr">Video &amp; HDR</string>
     <string name="sharing_sec_sources_autoplay">Bronnen, automatisch afspelen &amp; volgende aflevering</string>
     <string name="sharing_sec_subtitle_look">Uiterlijk van ondertitels</string>
+    <string name="sharing_page_subtitle">Profielen, synchroniseren met je andere apparaten en back-ups, allemaal op één plek.</string>
+    <string name="sharing_section_profiles">Profielen</string>
+    <string name="sharing_section_profiles_summary">Wissel van profiel en kopieer instellingen ertussen</string>
+    <string name="sharing_section_sync_summary">Houd afspeellijsten en instellingen gelijk op je tv’s en telefoons</string>
+    <string name="sharing_section_backups">Back-ups</string>
+    <string name="sharing_section_backups_summary">Een back-upbestand opslaan of terugzetten</string>
+    <string name="sharing_section_choices">Keuzes per instelling</string>
+    <string name="sharing_section_choices_summary">Welke instellingen profielen delen en welke synchroniseren</string>
+    <string name="sharing_copy_choose_label">Te kopiëren instellingen</string>
+    <string name="live_sync_shortcut_title">Synchronisatie &amp; back-ups</string>
+    <string name="live_sync_shortcut_on">Synchronisatie is aan</string>
+    <string name="live_sync_shortcut_off">Synchronisatie is uit</string>
+    <string name="live_sync_shortcut_opens">Opent Instellingen › Profielen &amp; synchronisatie</string>
 </resources>

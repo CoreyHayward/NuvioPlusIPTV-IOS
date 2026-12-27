@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Avspilling av lagrede opptak</string>
+    <string name="recording_document_playback_title">Spiller av et lagret opptak</string>
+    <string name="recording_document_playback_recording">Opptak</string>
+    <string name="recording_document_playback_stop">Stopp</string>
+</resources>

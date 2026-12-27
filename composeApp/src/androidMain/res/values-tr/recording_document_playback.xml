@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Kayıtlı kayıtları oynatma</string>
+    <string name="recording_document_playback_title">Kayıtlı bir kayıt oynatılıyor</string>
+    <string name="recording_document_playback_recording">Kayıt</string>
+    <string name="recording_document_playback_stop">Durdur</string>
+</resources>

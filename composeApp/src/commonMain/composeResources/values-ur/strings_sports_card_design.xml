@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">گریڈینٹ</string>
+    <string name="livetv_sports_design_split">منقسم</string>
+    <string name="livetv_sports_design_ghost">دھندلا</string>
+    <string name="livetv_sports_design_studio">اسٹوڈیو</string>
+</resources>

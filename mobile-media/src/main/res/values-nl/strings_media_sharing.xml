@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_applies_to">Geldt voor</string>
+    <string name="sharing_all_profiles">Alle profielen</string>
+    <string name="sharing_this_profile">Dit profiel</string>
+</resources>

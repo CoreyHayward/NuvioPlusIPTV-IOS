@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">நிறச் சாய்வு</string>
+    <string name="livetv_sports_design_split">பிளவு</string>
+    <string name="livetv_sports_design_ghost">மங்கலான</string>
+    <string name="livetv_sports_design_studio">ஸ்டுடியோ</string>
+</resources>

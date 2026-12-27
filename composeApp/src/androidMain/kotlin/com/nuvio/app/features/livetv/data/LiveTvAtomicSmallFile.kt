@@ -101,7 +101,7 @@ internal class LiveTvAtomicSmallFile(private val filesRoot: File) {
     companion object {
         private val lock = Any()
         private const val MAX_BYTES = 4 * 1024 * 1024
-        private val NAMES = setOf("recording_schedules.json", "calendar_phone_plans_v1.json")
+        private val NAMES = setOf("recording_schedules.json", "calendar_phone_plans_v1.json", "recording_resume.json")
     }
 }
 

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">إرسال المقطع الحالي ومرات التشغيل إلى Navidrome</string>
+    <string name="music_code_star">تمييز بنجمة</string>
+    <string name="music_code_unstar">إزالة النجمة</string>
+    <string name="music_code_server_playlists">قوائم تشغيل الخادم</string>
+    <string name="music_code_more_albums">المزيد من الألبومات</string>
+</resources>

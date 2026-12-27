@@ -189,7 +189,7 @@ internal fun MusicLocalPlaylistScreen(
                 )
                 Spacer(Modifier.height(4.dp))
                 Text(
-                    text = "${songs.size} track" + if (songs.size == 1) "" else "s",
+                    text = androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_tracks_n, songs.size),
                     color = MusicPalette.textMuted,
                     fontSize = 13.sp
                 )
@@ -246,7 +246,7 @@ internal fun MusicLocalPlaylistScreen(
                     onClick = { onPlay(index) },
                     modifier = Modifier.padding(horizontal = 26.dp)
                 )
-                com.nuvio.mobilemedia.Choice("Remove from playlist") {
+                com.nuvio.mobilemedia.Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_remove_from_playlist)) {
                     MusicLibrary.removeFromPlaylist(playlist.id, song.videoId)
                 }
             }

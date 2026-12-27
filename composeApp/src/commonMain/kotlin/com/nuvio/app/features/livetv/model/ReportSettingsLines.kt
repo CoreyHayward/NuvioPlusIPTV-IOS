@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.model
 
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.ui.PlaylistFilter
 import com.nuvio.app.features.profiles.ProfileRepository
 
@@ -35,7 +36,14 @@ internal object ReportSettingsLines {
         val onDemandLine = "On Demand view: Tidy View ${onOff(user.vodTidy)} · Hide Non-English Titles ${onOff(settings.vodHideNonEnglish)}" +
             " · playlist picker: $pickedText · hidden groups: ${user.vodHiddenCategories.size}"
 
-        listOf("Profile: $profile", playlistLine, onDemandLine)
+        val sports = SportsRepository.settings.value
+        val checks = when {
+            !sports.autoCheckChannels -> "off"
+            sports.checkChannelsDuringPlayback -> "allowed with preview"
+            else -> "only when idle"
+        }
+
+        listOf("Profile: $profile", playlistLine, onDemandLine, "Sports automatic channel checks: $checks")
     }.getOrElse { listOf("Settings: couldn't be read (${it::class.simpleName})") }
 
     private fun onOff(on: Boolean) = if (on) "on" else "off"

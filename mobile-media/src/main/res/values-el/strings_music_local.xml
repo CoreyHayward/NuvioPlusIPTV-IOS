@@ -64,4 +64,5 @@
         <item quantity="one">Μετακίνηση %1$d αρχείου λήψης</item>
         <item quantity="other">Μετακίνηση %1$d αρχείων λήψης</item>
     </plurals>
+    <string name="music_dl_folder_music_short">Μουσική › Nuvio + IPTV</string>
 </resources>

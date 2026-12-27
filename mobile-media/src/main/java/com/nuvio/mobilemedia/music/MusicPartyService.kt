@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
@@ -25,6 +26,8 @@ import com.nuvio.mobilemedia.R
  * the app when the viewer switches screens and the phone page would stop responding.
  */
 class MusicPartyService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
     companion object {
         private const val CHANNEL_ID = "music_party"
         private const val NOTIFICATION_ID = 7303
@@ -64,7 +67,6 @@ class MusicPartyService : Service() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.music_party_channel_name),

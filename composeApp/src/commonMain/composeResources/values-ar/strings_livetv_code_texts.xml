@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">معاينة قنوات الرئيسية بالضغط المطوّل</string>
+    <string name="livetv_lc_preview_home_desc">اضغط مطوّلاً على قناة لمعاينتها. عند إيقاف هذا، استخدم «معاينة القناة» من قائمتها.</string>
+    <string name="livetv_lc_preview_muted">بدء معاينات الرئيسية بلا صوت</string>
+    <string name="livetv_lc_preview_muted_desc">يمكنك تغيير الصوت من المعاينة.</string>
+    <string name="livetv_lc_corner_card">بطاقة المباراة في الزاوية</string>
+    <string name="livetv_lc_corner_card_desc">عرض المباراة الحالية عند فتح عناصر تحكم البث المباشر.</string>
+    <string name="livetv_lc_pinned">النتائج المثبّتة</string>
+    <string name="livetv_lc_pinned_desc">ثبّت حتى ثلاث مباريات مباشرة من صفحاتها أثناء التشغيل.</string>
+    <string name="livetv_lc_preview_stop">إيقاف معاينات الرئيسية بعد %1$d دقيقة</string>
+    <string name="livetv_lc_preview_no_timer">معاينات الرئيسية · بلا مؤقت</string>
+    <string name="livetv_lc_shortcuts">اختصارات القنوات</string>
+    <string name="livetv_lc_save">حفظ</string>
+    <string name="livetv_lc_cancel">إلغاء</string>
+    <string name="livetv_lc_keep_open">إبقاء اللوحة مفتوحة بعد تغيير القناة</string>
+    <string name="livetv_lc_selected_first">وضع المجموعات المحددة أولاً</string>
+    <string name="livetv_lc_last_first">فتح آخر اختصار بدلاً من الأول</string>
+    <string name="livetv_lc_others">تبقى كل المجموعات الأخرى متاحة.</string>
+    <string name="livetv_lc_move_up">نقل لأعلى</string>
+    <string name="livetv_lc_unmute">إلغاء كتم الصوت</string>
+    <string name="livetv_lc_mute">كتم الصوت</string>
+    <string name="livetv_lc_unpin">إلغاء تثبيت النتيجة</string>
+    <string name="livetv_lc_pin">تثبيت النتيجة أثناء التشغيل</string>
+    <string name="livetv_lc_preview_channel">معاينة القناة</string>
+</resources>

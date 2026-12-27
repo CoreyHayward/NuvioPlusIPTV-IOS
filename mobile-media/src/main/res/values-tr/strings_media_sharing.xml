@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_applies_to">Geçerli olduğu yer</string>
+    <string name="sharing_all_profiles">Tüm profiller</string>
+    <string name="sharing_this_profile">Bu profil</string>
+</resources>

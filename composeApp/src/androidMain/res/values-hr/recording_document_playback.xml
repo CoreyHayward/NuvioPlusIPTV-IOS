@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Reprodukcija spremljenih snimki</string>
+    <string name="recording_document_playback_title">Reproducira se spremljena snimka</string>
+    <string name="recording_document_playback_recording">Snimanje</string>
+    <string name="recording_document_playback_stop">Zaustavi</string>
+</resources>

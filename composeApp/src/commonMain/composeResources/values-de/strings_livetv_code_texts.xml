@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Startseiten-Sender bei langem Drücken anzeigen</string>
+    <string name="livetv_lc_preview_home_desc">Halte einen Sender gedrückt, um die Vorschau zu sehen. Ist dies aus, nutze „Sendervorschau“ in seinem Menü.</string>
+    <string name="livetv_lc_preview_muted">Startseiten-Vorschauen stumm starten</string>
+    <string name="livetv_lc_preview_muted_desc">Den Ton kannst du in der Vorschau ändern.</string>
+    <string name="livetv_lc_corner_card">Spielkarte in der Ecke</string>
+    <string name="livetv_lc_corner_card_desc">Das laufende Spiel anzeigen, wenn die Live-TV-Steuerung geöffnet ist.</string>
+    <string name="livetv_lc_pinned">Angeheftete Spielstände</string>
+    <string name="livetv_lc_pinned_desc">Bis zu drei Live-Spiele während der Wiedergabe von ihrer Spielseite anheften.</string>
+    <string name="livetv_lc_preview_stop">Startseiten-Vorschauen nach %1$d Min. beenden</string>
+    <string name="livetv_lc_preview_no_timer">Startseiten-Vorschauen · Kein Timer</string>
+    <string name="livetv_lc_shortcuts">Sender-Kurzwahlen</string>
+    <string name="livetv_lc_save">Speichern</string>
+    <string name="livetv_lc_cancel">Abbrechen</string>
+    <string name="livetv_lc_keep_open">Leiste nach dem Umschalten offen lassen</string>
+    <string name="livetv_lc_selected_first">Ausgewählte Gruppen zuerst</string>
+    <string name="livetv_lc_last_first">Letzte Kurzwahl statt der ersten öffnen</string>
+    <string name="livetv_lc_others">Alle anderen Gruppen bleiben verfügbar.</string>
+    <string name="livetv_lc_move_up">Nach oben</string>
+    <string name="livetv_lc_unmute">Ton an</string>
+    <string name="livetv_lc_mute">Stumm</string>
+    <string name="livetv_lc_unpin">Ergebnis lösen</string>
+    <string name="livetv_lc_pin">Ergebnis während der Wiedergabe anheften</string>
+    <string name="livetv_lc_preview_channel">Sendervorschau</string>
+</resources>

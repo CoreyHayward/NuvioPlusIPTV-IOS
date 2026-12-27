@@ -152,21 +152,21 @@ internal fun Party() {
     val party by manager.state.collectAsState()
     LazyColumn {
         item {
-            Text("Party", style = MaterialTheme.typography.titleLarge)
-            Text("Let guests on your local network request songs. Only share the link with people you trust.")
+            Text(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.media_party), style = MaterialTheme.typography.titleLarge)
+            Text(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_let_guests_on_your_local_network_request))
             party.error?.let { Text(it) }
             if (party.running) {
                 Text(party.url.orEmpty())
                 Toggle("Lock queue", party.locked, manager::setLocked)
                 Toggle("Approve requests", party.requireApproval, manager::setRequireApproval)
-                Choice("End party") { manager.stop() }
-            } else Choice("Start party") { manager.start(app) }
+                Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_end_party)) { manager.stop() }
+            } else Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_start_party)) { manager.start(app) }
         }
         items(party.pending) { request ->
             Text("${request.guestName} · ${request.song.title}")
             Strip {
-                Choice("Approve") { manager.approvePending(request.id) }
-                Choice("Decline") { manager.rejectPending(request.id) }
+                Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_approve)) { manager.approvePending(request.id) }
+                Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_decline)) { manager.rejectPending(request.id) }
             }
         }
     }

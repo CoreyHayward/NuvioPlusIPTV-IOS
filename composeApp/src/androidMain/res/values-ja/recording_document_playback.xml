@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">保存した録画の再生</string>
+    <string name="recording_document_playback_title">保存した録画を再生中</string>
+    <string name="recording_document_playback_recording">録画中</string>
+    <string name="recording_document_playback_stop">停止</string>
+</resources>

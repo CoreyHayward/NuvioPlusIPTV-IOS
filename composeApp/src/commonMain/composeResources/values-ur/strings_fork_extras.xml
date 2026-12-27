@@ -148,7 +148,7 @@
     <string name="livetv_file_error_import">درآمد ناکام: %1$s</string>
     <string name="livetv_drive_subsection">Google Drive</string>
     <string name="livetv_add_m3u">M3U پلے لسٹ شامل کریں</string>
-    <string name="livetv_add_m3u_description">آپ کے فراہم کنندہ سے پلے لسٹ لنک (.m3u یا .m3u8)</string>
+    <string name="livetv_add_m3u_description">آپ کے فراہم کنندہ سے پلے لسٹ لنک (⁦.m3u⁩ یا ⁦.m3u8⁩)</string>
     <string name="livetv_add_xtream">Xtream لاگ اِن شامل کریں</string>
     <string name="livetv_add_xtream_description">اپنے فراہم کنندہ کے سرور، صارف نام اور پاس ورڈ سے سائن اِن کریں۔ اس کی ٹی وی گائیڈ ساتھ آتی ہے۔</string>
     <string name="livetv_xtream_include_channels">ٹی وی چینلز شامل کریں</string>
@@ -156,7 +156,7 @@
     <string name="livetv_xtream_movies_only">صرف فلمیں اور سیریز (ٹی وی چینلز بند)</string>
     <string name="livetv_xtream_nothing_included">کچھ شامل نہیں: ترمیم کے تحت ٹی وی چینلز یا فلمیں اور سیریز آن کریں</string>
     <string name="livetv_add_epg">EPG ذریعہ شامل کریں</string>
-    <string name="livetv_add_epg_description">XMLTV لنک (.xml یا .xml.gz پر ختم) سے اضافی ٹی وی فہرستیں۔ آپ کی پلے لسٹس میں منسلک گائیڈز خود لوڈ ہو جاتی ہیں۔</string>
+    <string name="livetv_add_epg_description">XMLTV لنک (⁦.xml⁩ یا ⁦.xml.gz⁩ پر ختم) سے اضافی ٹی وی فہرستیں۔ آپ کی پلے لسٹس میں منسلک گائیڈز خود لوڈ ہو جاتی ہیں۔</string>
     <string name="livetv_days_ahead">آگے کے دن</string>
     <string name="livetv_days_ahead_description">گائیڈ مستقبل میں کتنی دور تک کے پروگرام رکھتی ہے</string>
     <string name="livetv_update_all">سب کچھ ابھی اپ ڈیٹ کریں</string>
@@ -242,7 +242,7 @@
     <string name="livetv_clean_vod_group_names_description">فلم اور سیریز گروپس کے لیے وہی Channel Name Cleanup الفاظ استعمال کریں۔ الفاظ TV ایپ میں رکھے جاتے ہیں اور ہم وقت ہوتے ہیں۔ آپ کے بدلے ہوئے گروپس کے نام برقرار رہتے ہیں۔</string>
     <string name="livetv_hide_stray_entries">بکھری اندراجات چھپائیں</string>
     <string name="livetv_hide_stray_entries_description">کچھ فراہم کنندگان کی پلے لسٹس میں شامل عجیب بچے کھچے اندراجات چھوڑ دیتا ہے، جیسے کوئی قسط اپنے اکیلے ایک آئٹم والے گروپ میں۔ اصل چینلز کبھی نہیں چھپائے جاتے</string>
-    <string name="livetv_clean_group_names_description">Channel Name Cleanup الفاظ (TV ایپ میں رکھے گئے) گروپ کے ناموں سے بھی ہٹا دیں، جیسے "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Channel Name Cleanup الفاظ (TV ایپ میں رکھے گئے) گروپ کے ناموں سے بھی ہٹا دیں، جیسے ⁦"| NL | Sports"⁩</string>
     <string name="livetv_time_shifts_note">کیچ اپ اور گائیڈ وقت کی تبدیلیاں ہر پلے لسٹ اور گائیڈ کے لیے رکھی جاتی ہیں: بدلنے کے لیے پلے لسٹس یا گائیڈز کے تحت کسی پر ٹیپ کریں۔</string>
     <string name="livetv_on_demand">آن ڈیمانڈ</string>
     <string name="livetv_vod_movies">فلمیں</string>

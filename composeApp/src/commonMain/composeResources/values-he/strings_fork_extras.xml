@@ -150,7 +150,7 @@
     <string name="livetv_file_error_import">הייבוא נכשל: %1$s</string>
     <string name="livetv_drive_subsection">Google Drive</string>
     <string name="livetv_add_m3u">הוספת רשימת השמעה M3U</string>
-    <string name="livetv_add_m3u_description">קישור לרשימת השמעה מהספק שלכם (.m3u או .m3u8)</string>
+    <string name="livetv_add_m3u_description">קישור לרשימת השמעה מהספק שלכם (⁦.m3u⁩ או ⁦.m3u8⁩)</string>
     <string name="livetv_add_xtream">הוספת התחברות Xtream</string>
     <string name="livetv_add_xtream_description">יש להתחבר עם השרת, שם המשתמש והסיסמה מהספק שלכם. מדריך הטלוויזיה שלו מגיע איתו.</string>
     <string name="livetv_xtream_include_channels">לכלול ערוצי טלוויזיה</string>
@@ -158,7 +158,7 @@
     <string name="livetv_xtream_movies_only">סרטים וסדרות בלבד (ערוצי טלוויזיה כבויים)</string>
     <string name="livetv_xtream_nothing_included">לא נכלל דבר: יש להפעיל ערוצי טלוויזיה או סרטים וסדרות תחת עריכה</string>
     <string name="livetv_add_epg">הוספת מקור EPG</string>
-    <string name="livetv_add_epg_description">רישומי טלוויזיה נוספים מקישור XMLTV (המסתיים ב-.xml או .xml.gz). מדריכים המקושרים ברשימות ההשמעה שלכם נטענים מעצמם.</string>
+    <string name="livetv_add_epg_description">רישומי טלוויזיה נוספים מקישור XMLTV (המסתיים ב-⁦.xml⁩ או ⁦.xml.gz⁩). מדריכים המקושרים ברשימות ההשמעה שלכם נטענים מעצמם.</string>
     <string name="livetv_days_ahead">ימים קדימה</string>
     <string name="livetv_days_ahead_description">עד כמה רחוק בעתיד המדריך שומר תוכניות</string>
     <string name="livetv_update_all">עדכון הכול כעת</string>
@@ -244,7 +244,7 @@
     <string name="livetv_clean_vod_group_names_description">שימוש באותן מילות ניקוי שם ערוץ עבור קבוצות סרטים וסדרות. המילים מוגדרות באפליקציית הטלוויזיה ומסונכרנות. הקבוצות ששמן שונה שומרות על שמן.</string>
     <string name="livetv_hide_stray_entries">הסתרת רשומות חורגות</string>
     <string name="livetv_hide_stray_entries_description">משאיר בחוץ שאריות מוזרות שחלק מהספקים מוסיפים לרשימות ההשמעה שלהם, כמו פרק תוכנית הנמצא בקבוצה משלו בעלת פריט אחד. ערוצים אמיתיים לעולם אינם מוסתרים</string>
-    <string name="livetv_clean_group_names_description">הסרת מילות ניקוי שם ערוץ (המוגדרות באפליקציית הטלוויזיה) גם משמות קבוצות, כמו "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">הסרת מילות ניקוי שם ערוץ (המוגדרות באפליקציית הטלוויזיה) גם משמות קבוצות, כמו ⁦"| NL | Sports"⁩</string>
     <string name="livetv_time_shifts_note">הזזות זמן לצפייה בדיעבד ולמדריך מוגדרות עבור כל רשימת השמעה ומדריך: יש להקיש על אחת תחת רשימות השמעה או מדריכים כדי לשנות אותה.</string>
     <string name="livetv_on_demand">לפי דרישה</string>
     <string name="livetv_vod_movies">סרטים</string>

@@ -86,7 +86,7 @@ class SponsorBlockSession(context: Context, private val videoId: String) {
         skipped += hit.startMs
         if (YouTubeSettings.sponsorNotice(app)) {
             Handler(Looper.getMainLooper()).post {
-                Toast.makeText(app, "Skipped: ${labelOf(hit)}", Toast.LENGTH_SHORT).show()
+                Toast.makeText(app, app.getString(com.nuvio.mobilemedia.R.string.mcode_skipped_x, labelOf(hit)), Toast.LENGTH_SHORT).show()
             }
         }
         seek(hit.endMs)

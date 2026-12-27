@@ -246,7 +246,7 @@
     <string name="livetv_clean_vod_group_names_description">Používat stejná slova pro čištění názvů kanálů i pro skupiny filmů a seriálů. Slova se nastavují v TV aplikaci a synchronizují se. Vaše přejmenované skupiny si ponechají své názvy.</string>
     <string name="livetv_hide_stray_entries">Skrýt osamocené položky</string>
     <string name="livetv_hide_stray_entries_description">Vynechává podivné zbytky, které někteří poskytovatelé přidávají do svých playlistů, například díl pořadu ve vlastní skupině s jednou položkou. Skutečné kanály se nikdy neskrývají</string>
-    <string name="livetv_clean_group_names_description">Odstraňovat slova z funkce Channel Name Cleanup (nastavené v aplikaci pro TV) také z názvů skupin, například "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Odstraňovat slova z funkce Čištění názvů kanálů (nastavené v aplikaci pro TV) také z názvů skupin, například "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">Archiv a časové posuny průvodce se nastavují pro každý playlist a průvodce zvlášť: klepnutím na jeden v části Playlisty nebo Průvodci je změníte.</string>
     <string name="livetv_on_demand">Na vyžádání</string>
     <string name="livetv_vod_movies">Filmy</string>

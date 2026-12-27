@@ -243,10 +243,10 @@
     <string name="livetv_epg_shift_description">Зсуває програми передач цього телегіда раніше або пізніше, для програм, що не збігаються з тим, що зараз відтворюється</string>
     <string name="livetv_clean_group_names">Також очищувати назви груп</string>
     <string name="livetv_clean_vod_group_names">Очищати назви груп «На замовлення»</string>
-    <string name="livetv_clean_vod_group_names_description">Використовувати ті самі слова Channel Name Cleanup для груп фільмів і серіалів. Слова задаються в застосунку для ТВ і синхронізуються. Ваші перейменовані групи зберігають свої назви.</string>
+    <string name="livetv_clean_vod_group_names_description">Використовувати ті самі слова Очищення назв каналів для груп фільмів і серіалів. Слова задаються в застосунку для ТВ і синхронізуються. Ваші перейменовані групи зберігають свої назви.</string>
     <string name="livetv_hide_stray_entries">Приховувати зайві записи</string>
     <string name="livetv_hide_stray_entries_description">Виключає дивні залишки, які деякі провайдери додають до своїх плейлистів, як-от серію передачі в окремій групі з одного елемента. Справжні канали ніколи не приховуються</string>
-    <string name="livetv_clean_group_names_description">Також прибирати слова Channel Name Cleanup (задані в застосунку для ТВ) з назв груп, як-от "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Також прибирати слова Очищення назв каналів (задані в застосунку для ТВ) з назв груп, як-от "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">Зсуви часу архіву й телегіда задаються для кожного плейлиста й телегіда: торкніться одного в розділах «Плейлисти» або «Телегіди», щоб змінити його.</string>
     <string name="livetv_on_demand">На замовлення</string>
     <string name="livetv_vod_movies">Фільми</string>

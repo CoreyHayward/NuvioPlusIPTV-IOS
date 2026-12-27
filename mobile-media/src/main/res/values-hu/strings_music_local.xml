@@ -64,4 +64,5 @@
         <item quantity="one">%1$d letöltött fájl áthelyezése</item>
         <item quantity="other">%1$d letöltött fájl áthelyezése</item>
     </plurals>
+    <string name="music_dl_folder_music_short">Zene › Nuvio + IPTV</string>
 </resources>

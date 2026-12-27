@@ -29,6 +29,7 @@ import com.nuvio.mobilemedia.music.SongFolderSheet
 import com.nuvio.mobilemedia.music.byTrack
 import com.nuvio.mobilemedia.music.decodeFolders
 import com.nuvio.mobilemedia.music.songFromData
+import com.nuvio.mobilemedia.music.songListFile
 import kotlinx.coroutines.ExperimentalCoroutinesApi
 import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.combine
@@ -74,7 +75,7 @@ data class SongDownloadInfo(
 /** Music's downloads for the app's Downloads page and Settings › Downloads. */
 object SongDownloads {
     /**
-     * The profile's song downloads: live from Music while it's open for this profile, else read once from the
+     * The phone's song downloads: live from Music while it's open for this profile, else read once from the
      * list Music keeps (songs can't be downloading then).
      */
     @OptIn(ExperimentalCoroutinesApi::class)
@@ -104,7 +105,7 @@ object SongDownloads {
 
     /** The songs in Music's saved list (files only; the older in-app ones need Music open to read). */
     private fun saved(app: Context, profile: Int): List<SongDownloadInfo> = runCatching {
-        val file = File(app.filesDir, "music_song_files_p$profile.json")
+        val file = songListFile(app.filesDir)
         if (!file.isFile) return@runCatching emptyList()
         val array = JSONArray(file.readText())
         val folders = decodeFolders(array.optJSONObject(array.length() - 1)?.optString("folders").orEmpty()).byTrack()

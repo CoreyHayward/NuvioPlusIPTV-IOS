@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">சேமித்த பதிவுகளின் இயக்கம்</string>
+    <string name="recording_document_playback_title">சேமித்த பதிவு இயங்குகிறது</string>
+    <string name="recording_document_playback_recording">பதிவு செய்கிறது</string>
+    <string name="recording_document_playback_stop">நிறுத்து</string>
+</resources>

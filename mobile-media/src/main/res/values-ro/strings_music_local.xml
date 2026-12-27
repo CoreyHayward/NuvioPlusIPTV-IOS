@@ -66,4 +66,5 @@
         <item quantity="few">Mută %1$d fișiere descărcate</item>
         <item quantity="other">Mută %1$d de fișiere descărcate</item>
     </plurals>
+    <string name="music_dl_folder_music_short">Muzică › Nuvio + IPTV</string>
 </resources>

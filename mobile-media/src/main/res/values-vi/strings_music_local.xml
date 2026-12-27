@@ -62,4 +62,5 @@
     <plurals name="music_dl_move_files">
         <item quantity="other">Chuyển %1$d tệp đã tải</item>
     </plurals>
+    <string name="music_dl_folder_music_short">Nhạc › Nuvio + IPTV</string>
 </resources>

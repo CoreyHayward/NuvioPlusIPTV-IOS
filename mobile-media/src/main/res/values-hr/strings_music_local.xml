@@ -66,4 +66,5 @@
         <item quantity="few">Premjesti %1$d preuzete datoteke</item>
         <item quantity="other">Premjesti %1$d preuzetih datoteka</item>
     </plurals>
+    <string name="music_dl_folder_music_short">Glazba › Nuvio + IPTV</string>
 </resources>

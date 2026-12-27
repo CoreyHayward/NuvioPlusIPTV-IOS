@@ -237,10 +237,10 @@
     <string name="livetv_epg_shift_description">Memindahkan daftar acara panduan ini lebih awal atau lebih akhir, untuk daftar acara yang tidak selaras dengan yang sedang diputar</string>
     <string name="livetv_clean_group_names">Bersihkan juga nama grup</string>
     <string name="livetv_clean_vod_group_names">Bersihkan nama grup Sesuai Permintaan</string>
-    <string name="livetv_clean_vod_group_names_description">Gunakan kata Channel Name Cleanup yang sama untuk grup film dan serial. Kata diatur di aplikasi TV dan disinkronkan. Grup Anda yang diganti namanya tetap mempertahankan namanya.</string>
+    <string name="livetv_clean_vod_group_names_description">Gunakan kata Pembersihan Nama Saluran yang sama untuk grup film dan serial. Kata diatur di aplikasi TV dan disinkronkan. Grup Anda yang diganti namanya tetap mempertahankan namanya.</string>
     <string name="livetv_hide_stray_entries">Sembunyikan Entri Menyimpang</string>
     <string name="livetv_hide_stray_entries_description">Menghilangkan sisa-sisa aneh yang ditambahkan beberapa penyedia ke playlist mereka, seperti episode acara yang berada di grup satu item tersendiri. Saluran asli tidak pernah disembunyikan</string>
-    <string name="livetv_clean_group_names_description">Hapus juga kata Channel Name Cleanup (diatur di aplikasi TV) dari nama grup, seperti "| NL | Sports"</string>
+    <string name="livetv_clean_group_names_description">Hapus juga kata Pembersihan Nama Saluran (diatur di aplikasi TV) dari nama grup, seperti "| NL | Sports"</string>
     <string name="livetv_time_shifts_note">Pergeseran waktu tonton ulang dan panduan diatur untuk setiap playlist dan panduan: ketuk salah satu di Playlist atau Panduan untuk mengubahnya.</string>
     <string name="livetv_on_demand">Sesuai Permintaan</string>
     <string name="livetv_vod_movies">Film</string>

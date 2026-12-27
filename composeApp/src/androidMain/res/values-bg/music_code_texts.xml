@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">Изпращай към Navidrome текущата песен и слушанията</string>
+    <string name="music_code_star">Отбележи със звезда</string>
+    <string name="music_code_unstar">Премахни звездата</string>
+    <string name="music_code_server_playlists">Плейлисти от сървъра</string>
+    <string name="music_code_more_albums">Още албуми</string>
+</resources>

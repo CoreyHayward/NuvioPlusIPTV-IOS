@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Prévia dos canais do Início ao tocar e segurar</string>
+    <string name="livetv_lc_preview_home_desc">Toque e segure um canal para ver a prévia. Com isto desativado, use “Prévia do canal” no menu.</string>
+    <string name="livetv_lc_preview_muted">Iniciar as prévias do Início sem som</string>
+    <string name="livetv_lc_preview_muted_desc">Você pode mudar o som na prévia.</string>
+    <string name="livetv_lc_corner_card">Cartão do jogo no canto</string>
+    <string name="livetv_lc_corner_card_desc">Mostrar o jogo atual quando os controles da TV ao vivo estiverem abertos.</string>
+    <string name="livetv_lc_pinned">Placares fixados</string>
+    <string name="livetv_lc_pinned_desc">Fixe até três jogos ao vivo pelas páginas deles durante a reprodução.</string>
+    <string name="livetv_lc_preview_stop">Parar as prévias do Início após %1$d min</string>
+    <string name="livetv_lc_preview_no_timer">Prévias do Início · Sem timer</string>
+    <string name="livetv_lc_shortcuts">Atalhos de canais</string>
+    <string name="livetv_lc_save">Salvar</string>
+    <string name="livetv_lc_cancel">Cancelar</string>
+    <string name="livetv_lc_keep_open">Manter o painel aberto depois de sintonizar</string>
+    <string name="livetv_lc_selected_first">Colocar os grupos selecionados primeiro</string>
+    <string name="livetv_lc_last_first">Abrir o último atalho em vez do primeiro</string>
+    <string name="livetv_lc_others">Todos os outros grupos continuam disponíveis.</string>
+    <string name="livetv_lc_move_up">Mover para cima</string>
+    <string name="livetv_lc_unmute">Ativar som</string>
+    <string name="livetv_lc_mute">Silenciar</string>
+    <string name="livetv_lc_unpin">Desafixar placar</string>
+    <string name="livetv_lc_pin">Fixar placar durante a reprodução</string>
+    <string name="livetv_lc_preview_channel">Prévia do canal</string>
+</resources>

@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">播放已儲存的錄影</string>
+    <string name="recording_document_playback_title">正在播放已儲存的錄影</string>
+    <string name="recording_document_playback_recording">錄製</string>
+    <string name="recording_document_playback_stop">停止</string>
+</resources>

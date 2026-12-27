@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Aperçu des chaînes de l’accueil par appui long</string>
+    <string name="livetv_lc_preview_home_desc">Maintenez une chaîne pour en voir l’aperçu. Si l’option est désactivée, utilisez « Aperçu de la chaîne » dans son menu.</string>
+    <string name="livetv_lc_preview_muted">Démarrer les aperçus de l’accueil sans le son</string>
+    <string name="livetv_lc_preview_muted_desc">Vous pouvez changer le son dans l’aperçu.</string>
+    <string name="livetv_lc_corner_card">Carte de match en coin</string>
+    <string name="livetv_lc_corner_card_desc">Afficher le match en cours quand les commandes de TV en direct sont ouvertes.</string>
+    <string name="livetv_lc_pinned">Scores épinglés</string>
+    <string name="livetv_lc_pinned_desc">Épinglez jusqu’à trois matchs en direct depuis leur page pendant la lecture.</string>
+    <string name="livetv_lc_preview_stop">Arrêter les aperçus de l’accueil après %1$d min</string>
+    <string name="livetv_lc_preview_no_timer">Aperçus de l’accueil · Sans minuteur</string>
+    <string name="livetv_lc_shortcuts">Raccourcis de chaînes</string>
+    <string name="livetv_lc_save">Enregistrer</string>
+    <string name="livetv_lc_cancel">Annuler</string>
+    <string name="livetv_lc_keep_open">Garder le panneau ouvert après le changement de chaîne</string>
+    <string name="livetv_lc_selected_first">Placer les groupes sélectionnés en premier</string>
+    <string name="livetv_lc_last_first">Ouvrir le dernier raccourci plutôt que le premier</string>
+    <string name="livetv_lc_others">Tous les autres groupes restent disponibles.</string>
+    <string name="livetv_lc_move_up">Monter</string>
+    <string name="livetv_lc_unmute">Rétablir le son</string>
+    <string name="livetv_lc_mute">Couper le son</string>
+    <string name="livetv_lc_unpin">Détacher le score</string>
+    <string name="livetv_lc_pin">Épingler le score pendant la lecture</string>
+    <string name="livetv_lc_preview_channel">Aperçu de la chaîne</string>
+</resources>

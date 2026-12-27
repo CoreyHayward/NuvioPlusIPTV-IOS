@@ -210,8 +210,8 @@ object YouTubeSettings {
         prefs(context).edit().putInt(KEY_VOLUME_OFFSET_DB, db.coerceIn(-12, 6)).apply()
 
     fun volumeOffsetLabel(db: Int): String = when {
-        db > 0 -> "+$db dB"
-        else -> "$db dB"
+        db > 0 -> "\u2066+$db\u00A0dB\u2069"
+        else -> "\u2066$db\u00A0dB\u2069"
     }
 
     fun setLastTab(context: Context, tab: YtTab) = prefs(context).edit().putString(KEY_LAST_TAB, tab.name).apply()

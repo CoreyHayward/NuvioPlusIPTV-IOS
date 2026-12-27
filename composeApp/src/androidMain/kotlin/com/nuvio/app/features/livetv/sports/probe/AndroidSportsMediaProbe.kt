@@ -107,6 +107,8 @@ internal suspend fun probeSportsMediaSource(
     maxReadBytes: Long = SPORTS_PROBE_MAX_READ_BYTES,
     beforeClose: () -> Unit = {},
     onVerified: (SportsProbeResult) -> Unit = {},
+    report: String = "",
+    onReported: () -> Unit = {},
     createSource: ((HttpDataSource.Factory) -> HttpDataSource.Factory) -> MediaSource,
 ): SportsProbeResult {
     val thread = HandlerThread("SportsChannelCheck").apply { start() }
@@ -279,7 +281,11 @@ internal suspend fun probeSportsMediaSource(
                 allocations.reset()
             }
         }.also { observed ->
-            LiveTvLoadReport.add("Sports channel check: ${observed.status}; $protocol; ${observed.width}x${observed.height}; ${budget.bytes.get()} bytes; ${SystemClock.elapsedRealtime() - started} ms")
+            // The reason and the kind of reply say why a check failed; neither holds an address.
+            val why = if (observed.status == SportsProbeStatus.WORKING) "" else
+                observed.detail?.let { "; $it" }.orEmpty() + budget.replyType?.let { "; reply $it" }.orEmpty()
+            onReported()
+            LiveTvLoadReport.add("Sports channel check$report: ${observed.status}; $protocol; ${observed.width}x${observed.height}; ${budget.bytes.get()} bytes; ${SystemClock.elapsedRealtime() - started} ms$why")
         }
     } finally {
         thread.quitSafely()
@@ -299,11 +305,20 @@ internal fun sportsProbeFailure(failure: Exception): SportsProbeResult {
         http != null -> sportsProbeResult(SportsProbeStatus.UNAVAILABLE, "HTTP ${http.responseCode}")
         causes.any { it is ProbeBudgetExceeded || it is SocketTimeoutException } -> sportsProbeResult(SportsProbeStatus.UNVERIFIED, "Check limit reached")
         causes.any { it is androidx.media3.exoplayer.source.UnrecognizedInputFormatException ||
-            (it is androidx.media3.common.ParserException && it.message?.contains("ontainer", true) == true) } ->
+            (it is androidx.media3.common.ParserException && (it.message?.contains("ontainer", true) == true ||
+                // Read as a plain TS stream (the only reader, so nothing sniffs it first), a
+                // playlist or a message just ends without any video in it.
+                it.message?.contains("before preparation is complete", true) == true)) } ->
             sportsProbeResult(SportsProbeStatus.UNVERIFIED, SPORTS_PROBE_UNKNOWN_FORMAT)
         else -> sportsProbeResult(SportsProbeStatus.UNVERIFIED)
     }
 }
+
+/** A reply's content type ("text/html"), or null; anything that isn't a plain type is left out. */
+internal fun sportsReplyType(headers: Map<String, List<String>>): String? =
+    headers.entries.firstOrNull { it.key.equals("Content-Type", ignoreCase = true) }?.value?.firstOrNull()
+        ?.substringBefore(';')?.trim()?.lowercase()
+        ?.takeIf { it.length <= 60 && Regex("[a-z0-9.+-]+/[a-z0-9.+-]+").matches(it) }
 
 internal class ProbeBudgetExceeded : IOException("Channel check budget reached")
 
@@ -326,6 +341,8 @@ private class ProbeAllocator(private val limit: Int) : Allocator {
 private class ProbeRequestBudget(private val maxBytes: Long) : AutoCloseable {
     val bytes = AtomicLong()
     val failure = AtomicReference<IOException?>()
+    @Volatile var replyType: String? = null
+        private set
     private val active = HashSet<HttpDataSource>()
     @Volatile private var closed = false
 
@@ -343,7 +360,10 @@ private class ProbeRequestBudget(private val maxBytes: Long) : AutoCloseable {
                         if (bytes.get() >= maxBytes) throw limitReached()
                         active += upstream
                     }
-                    return upstream.open(dataSpec).also { checkOpen() }
+                    return upstream.open(dataSpec).also {
+                        replyType = sportsReplyType(upstream.responseHeaders)
+                        checkOpen()
+                    }
                 }
                 override fun read(buffer: ByteArray, offset: Int, length: Int): Int {
                     checkOpen()

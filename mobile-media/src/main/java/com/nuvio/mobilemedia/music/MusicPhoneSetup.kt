@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -51,7 +52,7 @@ class MusicPhoneSetupStore internal constructor() {
         if (server != null) {
             closeServer()
             _state.update {
-                it.copy(running = false, error = appContext?.getString(R.string.music_link_expired))
+                it.copy(running = false, error = appContext?.inAppLanguage()?.getString(R.string.music_link_expired))
             }
         }
     }
@@ -74,7 +75,7 @@ class MusicPhoneSetupStore internal constructor() {
                 server = null
                 _state.value = MusicPhoneSetupState(
                     target = target,
-                    error = app.getString(R.string.music_no_network)
+                    error = app.inAppLanguage().getString(R.string.music_no_network)
                 )
             } else {
                 _state.value = MusicPhoneSetupState(
@@ -89,7 +90,7 @@ class MusicPhoneSetupStore internal constructor() {
             server = null
             _state.value = MusicPhoneSetupState(
                 target = target,
-                error = it.message ?: app.getString(R.string.music_phone_setup_failed)
+                error = it.message ?: app.inAppLanguage().getString(R.string.music_phone_setup_failed)
             )
         }
         return _state.value
@@ -128,10 +129,10 @@ class MusicPhoneSetupStore internal constructor() {
                 result.map {
                     val url = MusicWebDav.config.value.url
                     _state.update {
-                        it.copy(connected = true, message = app.getString(R.string.music_phone_connected_to, url))
+                        it.copy(connected = true, message = app.inAppLanguage().getString(R.string.music_phone_connected_to, url))
                     }
                     handler.postDelayed({ closeServer() }, 1_500L)
-                    app.getString(R.string.music_phone_connected_to, url)
+                    app.inAppLanguage().getString(R.string.music_phone_connected_to, url)
                 }
             }
             MusicPhoneTarget.LASTFM -> {
@@ -143,10 +144,10 @@ class MusicPhoneSetupStore internal constructor() {
                     )
                 }.map { account ->
                     _state.update {
-                        it.copy(connected = true, message = app.getString(R.string.music_phone_lastfm_signed_in, account))
+                        it.copy(connected = true, message = app.inAppLanguage().getString(R.string.music_phone_lastfm_signed_in, account))
                     }
                     handler.postDelayed({ closeServer() }, 1_500L)
-                    app.getString(R.string.music_phone_lastfm_signed_in, account)
+                    app.inAppLanguage().getString(R.string.music_phone_lastfm_signed_in, account)
                 }
             }
         }

@@ -60,6 +60,53 @@ class RecordingQueueAndKeepTest {
             programStartMs = startMs, startedAtMs = startMs, stopAtMs = now + 240_000, status = status,
             dir = id, seriesId = "series", keepForever = keep)
 
+    /** An earlier show recording on the channel, with the usual 5 extra minutes unless [stopAt] says otherwise. */
+    private fun startWithEarlierShow(programStop: Long, stopAt: Long = programStop + 300_000) {
+        every { LiveTvRecorder.extend(any(), any()) } just Runs
+        every { LiveTvRecorder.start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            recording("earlier", now - 3_600_000, RecordingStatus.RECORDING).copy(programStopMs = programStop, stopAtMs = stopAt)
+    }
+
+    @Test fun anEarlierShowInItsExtraTimeEndsItForTheNextShow() {
+        schedules.value = listOf(RecordingSchedule("late", snapshot, "Next", null, null, now - 30_000, now + 3_600_000, false))
+        startWithEarlierShow(programStop = now - 30_000)
+
+        LiveTvRecordingScheduler.fire("late")
+
+        verify(timeout = 5_000) { RecordingPlatform.scheduleAlarm("late", now + 5_000) }
+        verify(exactly = 1) { LiveTvRecorder.extend("earlier", now) }
+    }
+
+    @Test fun anEarlierShowStillOnKeepsAllOfItself() {
+        schedules.value = listOf(RecordingSchedule("early", snapshot, "Next", null, null, now + 60_000, now + 3_600_000, false))
+        startWithEarlierShow(programStop = now + 60_000)
+
+        LiveTvRecordingScheduler.fire("early")
+
+        verify(timeout = 5_000) { RecordingPlatform.scheduleAlarm("early", now + 65_000) }
+        verify(exactly = 1) { LiveTvRecorder.extend("earlier", now + 60_000) }
+    }
+
+    @Test fun anEarlierShowKeepsTheExtraTimeTheNextOneDoesNotNeed() {
+        schedules.value = listOf(RecordingSchedule("gap", snapshot, "Next", null, null, now + 90_000, now + 3_600_000, false))
+        startWithEarlierShow(programStop = now - 100_000)
+
+        LiveTvRecordingScheduler.fire("gap")
+
+        verify(timeout = 5_000) { RecordingPlatform.scheduleAlarm("gap", now + 95_000) }
+        verify(exactly = 1) { LiveTvRecorder.extend("earlier", now + 90_000) }
+    }
+
+    @Test fun anotherStopTimeThanTheExtraTimeIsLeftAlone() {
+        schedules.value = listOf(RecordingSchedule("kept", snapshot, "Next", null, null, now - 30_000, now + 3_600_000, false))
+        startWithEarlierShow(programStop = now - 30_000, stopAt = now + 1_800_000)
+
+        LiveTvRecordingScheduler.fire("kept")
+
+        verify(timeout = 5_000) { RecordingPlatform.scheduleAlarm("kept", now + 1_805_000) }
+        verify(exactly = 0) { LiveTvRecorder.extend(any(), any()) }
+    }
+
     @Test fun aShowWaitsWhileTheEarlierOneIsStillRecordingItsExtraTime() {
         val next = RecordingSchedule("next", snapshot, "Next", null, null, now + 60_000, now + 3_600_000, false)
         schedules.value = listOf(next)
@@ -82,6 +129,26 @@ class RecordingQueueAndKeepTest {
         LiveTvRecordingScheduler.fire("closing")
 
         verify(timeout = 5_000) { RecordingPlatform.scheduleAlarm("closing", now + 5_000) }
+    }
+
+    @Test fun theNextShowStartsAsTheEarlierOneEndsNotAtTheRetry() {
+        val next = RecordingSchedule("handover", snapshot, "Next", null, null, now, now + 3_600_000, false)
+        schedules.value = listOf(next)
+        val earlier = recording("earlier", now - 3_600_000, RecordingStatus.RECORDING).copy(stopAtMs = now)
+        val list = MutableStateFlow(listOf(earlier))
+        every { LiveTvRecorder.recordings } returns list
+        every { LiveTvRecorder.start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns earlier
+
+        LiveTvRecordingScheduler.fire("handover")
+        verify(timeout = 5_000) { RecordingPlatform.scheduleAlarm("handover", now + 5_000) }
+
+        // The earlier one has closed: the channel is free.
+        every { LiveTvRecorder.start(any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any(), any()) } returns
+            recording("second", now, RecordingStatus.RECORDING)
+        list.value = emptyList()
+
+        verify(timeout = 4_000) { RecordingNotices.show(any()) }
+        assertTrue(schedules.value.isEmpty())
     }
 
     @Test fun aStartThatFailsIsNotAnnouncedAsRecording() {

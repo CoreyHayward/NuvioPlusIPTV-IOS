@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Προεπισκόπηση καναλιών της Αρχικής με παρατεταμένο πάτημα</string>
+    <string name="livetv_lc_preview_home_desc">Κρατήστε πατημένο ένα κανάλι για προεπισκόπηση. Αν είναι ανενεργό, χρησιμοποιήστε την «Προεπισκόπηση καναλιού» στο μενού του.</string>
+    <string name="livetv_lc_preview_muted">Έναρξη προεπισκοπήσεων της Αρχικής χωρίς ήχο</string>
+    <string name="livetv_lc_preview_muted_desc">Μπορείτε να αλλάξετε τον ήχο στην προεπισκόπηση.</string>
+    <string name="livetv_lc_corner_card">Κάρτα αγώνα στη γωνία</string>
+    <string name="livetv_lc_corner_card_desc">Εμφάνιση του τρέχοντος αγώνα όταν είναι ανοιχτά τα χειριστήρια της ζωντανής TV.</string>
+    <string name="livetv_lc_pinned">Καρφιτσωμένα σκορ</string>
+    <string name="livetv_lc_pinned_desc">Καρφιτσώστε έως τρεις ζωντανούς αγώνες από τις σελίδες τους κατά την αναπαραγωγή.</string>
+    <string name="livetv_lc_preview_stop">Διακοπή προεπισκοπήσεων της Αρχικής μετά από %1$d λεπτά</string>
+    <string name="livetv_lc_preview_no_timer">Προεπισκοπήσεις Αρχικής · Χωρίς χρονοδιακόπτη</string>
+    <string name="livetv_lc_shortcuts">Συντομεύσεις καναλιών</string>
+    <string name="livetv_lc_save">Αποθήκευση</string>
+    <string name="livetv_lc_cancel">Ακύρωση</string>
+    <string name="livetv_lc_keep_open">Ο πίνακας να μένει ανοιχτός μετά την αλλαγή καναλιού</string>
+    <string name="livetv_lc_selected_first">Πρώτα οι επιλεγμένες ομάδες</string>
+    <string name="livetv_lc_last_first">Άνοιγμα της τελευταίας συντόμευσης αντί της πρώτης</string>
+    <string name="livetv_lc_others">Όλες οι άλλες ομάδες παραμένουν διαθέσιμες.</string>
+    <string name="livetv_lc_move_up">Μετακίνηση πάνω</string>
+    <string name="livetv_lc_unmute">Ενεργοποίηση ήχου</string>
+    <string name="livetv_lc_mute">Σίγαση</string>
+    <string name="livetv_lc_unpin">Ξεκαρφίτσωμα σκορ</string>
+    <string name="livetv_lc_pin">Καρφίτσωμα σκορ κατά την αναπαραγωγή</string>
+    <string name="livetv_lc_preview_channel">Προεπισκόπηση καναλιού</string>
+</resources>

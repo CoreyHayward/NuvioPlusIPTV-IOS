@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">מעבר צבעים</string>
+    <string name="livetv_sports_design_split">מפוצל</string>
+    <string name="livetv_sports_design_ghost">רוח רפאים</string>
+    <string name="livetv_sports_design_studio">אולפן</string>
+</resources>

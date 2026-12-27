@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="recording_document_playback_channel">Pemutaran rekaman tersimpan</string>
+    <string name="recording_document_playback_title">Memutar rekaman tersimpan</string>
+    <string name="recording_document_playback_recording">Merekam</string>
+    <string name="recording_document_playback_stop">Berhenti</string>
+</resources>

@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.content.Context
 import android.os.Handler
 import android.os.Looper
@@ -55,7 +56,7 @@ class MusicNavidromeSetupStore internal constructor(private val library: MusicRu
         val candidate = NavidromeSetupServer(app, token) { signedInAs ->
             _state.value = _state.value.copy(
                 connected = true,
-                message = app.getString(R.string.music_navidrome_connected_as, signedInAs)
+                message = app.inAppLanguage().getString(R.string.music_navidrome_connected_as, signedInAs)
             )
             handler.postDelayed({
                 runCatching { server?.stop() }
@@ -71,7 +72,7 @@ class MusicNavidromeSetupStore internal constructor(private val library: MusicRu
                 candidate.stop()
                 server = null
                 _state.value = NavidromeSetupState(
-                    error = app.getString(R.string.music_no_network)
+                    error = app.inAppLanguage().getString(R.string.music_no_network)
                 )
             } else {
                 _state.value = NavidromeSetupState(
@@ -86,7 +87,7 @@ class MusicNavidromeSetupStore internal constructor(private val library: MusicRu
             runCatching { candidate.stop() }
             server = null
             _state.value = NavidromeSetupState(
-                error = it.message ?: app.getString(R.string.music_phone_setup_failed)
+                error = it.message ?: app.inAppLanguage().getString(R.string.music_phone_setup_failed)
             )
             _state.value
         }
@@ -98,7 +99,7 @@ class MusicNavidromeSetupStore internal constructor(private val library: MusicRu
         runCatching { server?.stop() }
         server = null
         _state.value = if (expired) {
-            NavidromeSetupState(error = appContext?.getString(R.string.music_link_expired))
+            NavidromeSetupState(error = appContext?.inAppLanguage()?.getString(R.string.music_link_expired))
         } else {
             NavidromeSetupState()
         }

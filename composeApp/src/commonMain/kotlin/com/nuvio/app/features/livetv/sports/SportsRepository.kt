@@ -570,19 +570,11 @@ internal object SportsRepository {
      */
     private fun nextChannelForGame(failedKey: String, tried: Set<String>): LiveChannel? {
         if (!backupOn.value) return null
-        val now = LiveTvClock.nowMs()
-        val evs = events.value.associateBy { it.id }
-        val list = matches.value.entries.firstOrNull { (id, l) ->
-            val ev = evs[id] ?: return@firstOrNull false
-            val on = ev.state == GameState.LIVE || (ev.state == GameState.PRE && ev.startMs - now < 15 * MINUTE)
-            on && l.any { it.channel.key == failedKey && (it.sure || it.score >= 150) }
-        }?.value ?: return null
-        val failed = list.first { it.channel.key == failedKey }
-        val copyKey = SportsMatcher.copyKey(failed.channel)
-        val left = list.filter { it.channel.key != failedKey && it.channel.key !in tried }
-        val copies = left.filter { SportsMatcher.copyKey(it.channel) == copyKey }
-        val others = left.filter { (it.sure || it.score >= 150) && it !in copies }
-        return (copies + others).firstOrNull()?.channel
+        val all = matches.value
+        val picked = SportsLive.picked.value?.takeIf { it.first == failedKey }?.second
+        val game = backupGame(failedKey, events.value, all, picked, LiveTvClock.nowMs()) ?: return null
+        // The switched-to channel carries the game on, so a second failure stays with it.
+        return sameGameBackup(game, failedKey, all, tried)?.also { SportsLive.picked.value = it.key to game.id }
     }
 
     /**
@@ -595,16 +587,10 @@ internal object SportsRepository {
         val evs = events.value.associateBy { it.id }
         val all = matches.value
         fun strong(list: List<ChannelMatch>) = list.filter { it.sure || it.score >= 150 }
-        // The game you started this channel from on its game page (any stream, guide or not).
-        SportsLive.picked.value?.takeIf { it.first == channelKey }?.let { (_, id) ->
-            evs[id]?.takeIf { it.state == GameState.LIVE }?.let { return SportsWatchGame(it, strong(all[id].orEmpty())) }
-        }
-        for ((id, list) in all) {
-            val ev = evs[id] ?: continue
-            val on = ev.state == GameState.LIVE || (ev.state == GameState.PRE && ev.startMs - now < 15 * MINUTE)
-            if (!on || list.none { it.channel.key == channelKey && (it.sure || it.score >= 150) }) continue
-            return SportsWatchGame(ev, strong(list))
-        }
+        // The game you started this channel from on its game page (any stream, guide or not), else
+        // the one on now that it is showing: the same game "won't play" switches within.
+        val picked = SportsLive.picked.value?.takeIf { it.first == channelKey }?.second
+        backupGame(channelKey, events.value, all, picked, now)?.let { return SportsWatchGame(it, strong(all[it.id].orEmpty())) }
         // A channel the Sports page lists under only one live game (no guide to be sure of).
         SportsLive.cardByChannel.value[channelKey]?.takeIf { it.state == GameState.LIVE }?.let { ev ->
             return SportsWatchGame(ev, strong(all[ev.id].orEmpty()))

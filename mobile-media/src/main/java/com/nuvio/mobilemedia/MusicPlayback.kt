@@ -29,7 +29,7 @@ internal fun Queue(state: MusicPlayerStore.State, select: (Song) -> Unit) {
     val current = state.song
     LazyColumn {
         item {
-            if (current == null) Text("Choose a track to start a queue.")
+            if (current == null) Text(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_choose_a_track_to_start_a_queue))
             else {
                 Entry(current.title, listOfNotNull(current.artist, state.playbackSource).joinToString(" · "), current.thumbnailUrl) {
                     select(current)
@@ -37,14 +37,14 @@ internal fun Queue(state: MusicPlayerStore.State, select: (Song) -> Unit) {
                 if (state.durationMs > 0) Slider(state.positionMs.toFloat().coerceIn(0f, state.durationMs.toFloat()),
                     { player.seekTo(it.toLong()) }, valueRange = 0f..state.durationMs.toFloat())
                 Strip {
-                    Choice("Shuffle", state.shuffle) { player.setShuffle(!state.shuffle) }
-                    Choice("Repeat ${state.repeatMode}") { player.cycleRepeat() }
-                    Choice("Save queue") { MusicLibrary.importPlaylist(current.title, state.queue) }
-                    Choice("Clear upcoming") { player.clearUpcoming(); MusicPartyManager.clearAdditions() }
+                    Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_shuffle), state.shuffle) { player.setShuffle(!state.shuffle) }
+                    Choice(androidx.compose.ui.res.stringResource(when (state.repeatMode) { com.nuvio.mobilemedia.music.RepeatMode.OFF -> com.nuvio.mobilemedia.R.string.music_share_repeat_off; com.nuvio.mobilemedia.music.RepeatMode.ALL -> com.nuvio.mobilemedia.R.string.touch_music_ui_repeat_all; else -> com.nuvio.mobilemedia.R.string.touch_music_ui_repeat_one })) { player.cycleRepeat() }
+                    Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_save_queue)) { MusicLibrary.importPlaylist(current.title, state.queue) }
+                    Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_clear_upcoming)) { player.clearUpcoming(); MusicPartyManager.clearAdditions() }
                 }
-                Text("Sleep timer")
+                Text(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_sleep_timer))
                 Strip { listOf(0, 15, 30, 45, 60, 90).forEach {
-                    Choice(if (it == 0) "Off" else "$it min", (state.sleepTimerMinutes ?: 0) == it) {
+                    Choice(if (it == 0) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mopt_off) else androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_n_min, it), (state.sleepTimerMinutes ?: 0) == it) {
                         player.setSleepTimer(it.takeIf { value -> value != 0 })
                     }
                 } }
@@ -52,9 +52,10 @@ internal fun Queue(state: MusicPlayerStore.State, select: (Song) -> Unit) {
         }
         itemsIndexed(state.queue) { i, song ->
             val guest = MusicPartyManager.addedBy(song.videoId)
-            val detail = listOfNotNull(if (i == state.index) "Playing" else song.artist, guest?.let { "Added by $it" })
+            val addedBy = androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_added_by_x)
+            val detail = listOfNotNull(if (i == state.index) androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_playing) else song.artist, guest?.let { addedBy.format(it) })
             Entry(song.title, detail.joinToString(" · "), song.thumbnailUrl, { select(song) }) { player.jumpTo(i) }
-            if (i > state.index) Choice("Remove") {
+            if (i > state.index) Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_remove)) {
                 if (player.removeUpcoming(song.videoId)) MusicPartyManager.forgetAddition(song.videoId)
             }
         }
@@ -75,22 +76,22 @@ internal fun MusicDrivePage() {
             if (!credentials.ready) {
                 ClientForm(true)
             } else {
-                if (!cloud.busy && !cloud.connected && cloud.signIn == null) Confirm("Remove Drive client") {
+                if (!cloud.busy && !cloud.connected && cloud.signIn == null) Confirm(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_remove_drive_client)) {
                     drive.resetClient()
                     clients.store(true, "", "")
                 }
                 cloud.message?.let { Text(it) }
                 cloud.signIn?.let {
-                    Text("Enter ${it.userCode} at ${it.url}")
-                    Choice("Cancel") { drive.cancelSignIn() }
+                    Text(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_enter_x_at_y, it.userCode.toString(), it.url.toString()))
+                    Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.music_dl_cancel)) { drive.cancelSignIn() }
                 }
                 if (cloud.busy) LinearProgressIndicator()
                 else if (cloud.connected) {
                     Strip {
-                        Confirm("Upload all downloads to Drive") { drive.uploadAll(context) }
-                        Choice("Disconnect Drive") { drive.disconnect() }
+                        Confirm(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_upload_all_downloads_to_drive)) { drive.uploadAll(context) }
+                        Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_disconnect_drive)) { drive.disconnect() }
                     }
-                } else Choice("Connect Drive") { drive.connect(context) }
+                } else Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_connect_drive)) { drive.connect(context) }
             }
         }
     }

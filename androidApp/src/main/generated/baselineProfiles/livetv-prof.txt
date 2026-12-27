@@ -1,0 +1,14 @@
+Lcom/nuvio/app/features/livetv/**;
+HSPLcom/nuvio/app/features/livetv/**;->**(**)**
+Lcom/nuvio/mobilemedia/**;
+HSPLcom/nuvio/mobilemedia/**;->**(**)**
+Lcom/music/bitchord/**;
+HSPLcom/music/bitchord/**;->**(**)**
+Lcom/liskovsoft/youtubeapi/**;
+HSPLcom/liskovsoft/youtubeapi/**;->**(**)**
+Lcom/liskovsoft/mediaserviceinterfaces/**;
+HSPLcom/liskovsoft/mediaserviceinterfaces/**;->**(**)**
+Lcom/liskovsoft/sharedutils/**;
+HSPLcom/liskovsoft/sharedutils/**;->**(**)**
+Lcom/liskovsoft/googlecommon/**;
+HSPLcom/liskovsoft/googlecommon/**;->**(**)**

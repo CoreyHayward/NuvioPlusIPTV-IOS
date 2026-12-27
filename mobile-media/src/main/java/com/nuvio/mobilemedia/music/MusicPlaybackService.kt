@@ -6,6 +6,7 @@
  */
 package com.nuvio.mobilemedia.music
 
+import com.nuvio.mobilemedia.inAppLanguage
 import android.app.Notification
 import android.app.NotificationChannel
 import android.app.NotificationManager
@@ -40,6 +41,8 @@ import kotlinx.coroutines.launch
  */
 @UnstableApi
 class MusicPlaybackService : Service() {
+    override fun attachBaseContext(newBase: android.content.Context) = super.attachBaseContext(newBase.inAppLanguage())
+
     companion object {
         private const val CHANNEL_ID = "nuvio_music_playback"
         private const val NOTIFICATION_ID = 7301
@@ -125,7 +128,6 @@ class MusicPlaybackService : Service() {
     private fun createChannel() {
         if (Build.VERSION.SDK_INT < Build.VERSION_CODES.O) return
         val manager = getSystemService(NotificationManager::class.java) ?: return
-        if (manager.getNotificationChannel(CHANNEL_ID) != null) return
         val channel = NotificationChannel(
             CHANNEL_ID,
             getString(R.string.music_playback_channel_name),
@@ -144,7 +146,7 @@ class MusicPlaybackService : Service() {
         val builder = NotificationCompat.Builder(this, CHANNEL_ID)
             .setSmallIcon(R.drawable.ic_music_notification)
             .setContentTitle(state.song?.title ?: "Nuvio Music")
-            .setContentText(state.song?.artist ?: "Ready to play")
+            .setContentText(state.song?.artist ?: getString(com.nuvio.mobilemedia.R.string.mcode_ready_to_play))
             .setContentIntent(openAppIntent())
             .setDeleteIntent(serviceIntent(ACTION_STOP, 4))
             .setVisibility(NotificationCompat.VISIBILITY_PUBLIC)
@@ -158,7 +160,7 @@ class MusicPlaybackService : Service() {
             .addAction(
                 if (state.isPlaying) android.R.drawable.ic_media_pause
                 else android.R.drawable.ic_media_play,
-                if (state.isPlaying) "Pause" else "Play",
+                getString(if (state.isPlaying) com.nuvio.mobilemedia.R.string.music_dl_pause else com.nuvio.mobilemedia.R.string.music_dl_play),
                 serviceIntent(ACTION_TOGGLE, 2)
             )
             .addAction(

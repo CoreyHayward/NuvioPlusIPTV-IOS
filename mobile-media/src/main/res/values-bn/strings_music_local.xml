@@ -64,4 +64,5 @@
         <item quantity="one">%1$dটি ডাউনলোড করা ফাইল সরান</item>
         <item quantity="other">%1$dটি ডাউনলোড করা ফাইল সরান</item>
     </plurals>
+    <string name="music_dl_folder_music_short">মিউজিক › Nuvio + IPTV</string>
 </resources>

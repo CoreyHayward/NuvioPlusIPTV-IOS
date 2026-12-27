@@ -517,4 +517,17 @@
     <string name="sharing_sec_video_hdr">Video i HDR</string>
     <string name="sharing_sec_sources_autoplay">Izvori, automatska reprodukcija i sljedeća epizoda</string>
     <string name="sharing_sec_subtitle_look">Izgled titlova</string>
+    <string name="sharing_page_subtitle">Profili, sinkronizacija s drugim uređajima i sigurnosne kopije na jednom mjestu.</string>
+    <string name="sharing_section_profiles">Profili</string>
+    <string name="sharing_section_profiles_summary">Mijenjajte profile i kopirajte postavke među njima</string>
+    <string name="sharing_section_sync_summary">Iste popise i postavke imajte na televizorima i telefonima</string>
+    <string name="sharing_section_backups">Sigurnosne kopije</string>
+    <string name="sharing_section_backups_summary">Spremi ili vrati datoteku sigurnosne kopije</string>
+    <string name="sharing_section_choices">Izbori za svaku postavku</string>
+    <string name="sharing_section_choices_summary">Koje postavke profili dijele, a koje se sinkroniziraju</string>
+    <string name="sharing_copy_choose_label">Postavke za kopiranje</string>
+    <string name="live_sync_shortcut_title">Sinkronizacija i sigurnosne kopije</string>
+    <string name="live_sync_shortcut_on">Sinkronizacija je uključena</string>
+    <string name="live_sync_shortcut_off">Sinkronizacija je isključena</string>
+    <string name="live_sync_shortcut_opens">Otvara Postavke › Profili i sinkronizacija</string>
 </resources>

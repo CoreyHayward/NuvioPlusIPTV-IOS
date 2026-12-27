@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">Trimite la Navidrome piesa redată și redările</string>
+    <string name="music_code_star">Adaugă stea</string>
+    <string name="music_code_unstar">Elimină steaua</string>
+    <string name="music_code_server_playlists">Liste de pe server</string>
+    <string name="music_code_more_albums">Mai multe albume</string>
+</resources>
