@@ -17,6 +17,11 @@ internal fun LazyListScope.settingsRootContent(
     category: SettingsCategory? = null,
 ) {
     SettingsCategory.entries.filter { category == null || it == category }.forEach { group ->
+        // On a tablet its place in the side list opens the categories straight away.
+        if (group == SettingsCategory.Extras && category != null) {
+            extrasHubContent(isTablet, onPageClick)
+            return@forEach
+        }
         item(key = group.name) {
             SettingsGroup(isTablet = isTablet) {
                 when (group) {
@@ -27,10 +32,6 @@ internal fun LazyListScope.settingsRootContent(
                             isTablet = isTablet,
                             onPageClick = onPageClick,
                         )
-                        if(com.nuvio.app.features.sharing.SharingPlatform.available) {
-                            SettingsGroupDivider(isTablet=isTablet)
-                            SettingsPageRow(page=SettingsPage.Sharing,description=Res.string.settings_sharing_description,isTablet=isTablet,onPageClick=onPageClick)
-                        }
                         if (onSwitchProfileClick != null) {
                             SettingsGroupDivider(isTablet = isTablet)
                             SettingsNavigationRow(
@@ -66,15 +67,6 @@ internal fun LazyListScope.settingsRootContent(
                             isTablet = isTablet,
                             onPageClick = onPageClick,
                         )
-                        if (com.nuvio.app.PhoneMenu.supported) {
-                            SettingsGroupDivider(isTablet = isTablet)
-                            SettingsPageRow(
-                                page = SettingsPage.PhoneMenu,
-                                description = Res.string.phone_menu_description,
-                                isTablet = isTablet,
-                                onPageClick = onPageClick,
-                            )
-                        }
                     }
                     SettingsCategory.Watch -> {
                         SettingsPageRow(
@@ -90,41 +82,13 @@ internal fun LazyListScope.settingsRootContent(
                             isTablet = isTablet,
                             onPageClick = onPageClick,
                         )
-                        SettingsGroupDivider(isTablet = isTablet)
-                        SettingsPageRow(
-                            page = SettingsPage.LiveTv,
-                            description = Res.string.compose_settings_root_livetv_description,
-                            isTablet = isTablet,
-                            onPageClick = onPageClick,
-                        )
-                        if (com.nuvio.app.features.livetv.ui.MediaPages.videosAvailable) {
-                            SettingsGroupDivider(isTablet = isTablet)
-                            SettingsPageRow(
-                                page = SettingsPage.NuTube,
-                                description = Res.string.settings_root_nutube_description,
-                                isTablet = isTablet,
-                                onPageClick = onPageClick,
-                            )
-                        }
-                        if (com.nuvio.app.features.livetv.ui.MediaPages.available) {
-                            SettingsGroupDivider(isTablet = isTablet)
-                            SettingsPageRow(
-                                page = SettingsPage.Music,
-                                description = Res.string.settings_root_music_description,
-                                isTablet = isTablet,
-                                onPageClick = onPageClick,
-                            )
-                        }
-                        if (!com.nuvio.app.isIos) {
-                            SettingsGroupDivider(isTablet = isTablet)
-                            SettingsPageRow(
-                                page = SettingsPage.Downloads,
-                                description = Res.string.dlp_settings_desc,
-                                isTablet = isTablet,
-                                onPageClick = onPageClick,
-                            )
-                        }
                     }
+                    SettingsCategory.Extras -> SettingsPageRow(
+                        page = SettingsPage.LiveTv,
+                        description = Res.string.extras_subtitle,
+                        isTablet = isTablet,
+                        onPageClick = onPageClick,
+                    )
                     SettingsCategory.Services -> {
                         SettingsPageRow(
                             page = SettingsPage.Integrations,
@@ -154,7 +118,6 @@ internal fun LazyListScope.settingsRootContent(
                             isTablet = isTablet,
                             onPageClick = onPageClick,
                         )
-                        PlatformVpnProfilesRow(isTablet)
                         SettingsGroupDivider(isTablet = isTablet)
                         SettingsPageRow(
                             page = SettingsPage.About,

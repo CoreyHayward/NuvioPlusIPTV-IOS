@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">Canlı TV +</string>
+    <string name="extras_subtitle">Nuvio'ya eklenen her şey tek yerde</string>
+    <string name="extras_channels">Kanallar ve oynatma listeleri</string>
+    <string name="extras_guide">TV rehberi</string>
+    <string name="extras_watching">İzleme</string>
+    <string name="extras_movies">Filmler ve diziler</string>
+    <string name="extras_recordings">Kayıtlar ve indirmeler</string>
+    <string name="extras_media">Müzik ve NuTube</string>
+    <string name="extras_home">Ana sayfa ve menü</string>
+    <string name="extras_parental">Ebeveyn kilidi</string>
+    <string name="extras_internet">İnternet ve uygulama</string>
+    <string name="extras_sync">Profiller, eşitleme ve yedek</string>
+    <string name="extras_connection_help">Bağlantı ve yardım</string>
+    <string name="extras_replays">Tekrarlar</string>
+    <string name="extras_sources">Kaynaklar</string>
+    <string name="extras_when_live_opens">Canlı TV açıldığında</string>
+    <string name="extras_clock">Saat</string>
+    <string name="extras_changing_channels">Kanal değiştirme</string>
+    <string name="extras_live_in_nuvio">Nuvio genelinde Canlı TV</string>
+    <string name="choice_only_profile">Yalnızca %1$s</string>
+    <string name="choice_profiles_differ">Profillere göre farklı</string>
+    <string name="choice_profiles_usual">Bazıları profile göre</string>
+    <string name="choice_all_devices">Tüm cihazlar</string>
+    <string name="choice_devices_differ">Cihazlara göre farklı</string>
+    <string name="choice_who">Kimin için?</string>
+    <string name="choice_which_devices">Hangi cihazlar?</string>
+    <string name="choice_applies_to">Geçerli olduğu yer</string>
+    <string name="choice_change">%1$s kimin için olacağını değiştir</string>
+    <string name="choice_sync_setup">Cihazlar arası eşitleme açıkken geçerli olur. Bkz. Profiller, eşitleme ve yedek.</string>
+    <string name="choice_main_profile_only">Tüm profiller seçeneğini yalnızca ana profil seçebilir.</string>
+    <string name="choice_always">her zaman</string>
+    <string name="extras_playlists_guides">Oynatma listeleri ve rehberler</string>
+    <string name="extras_channel_list">Kanallar</string>
+    <string name="extras_groups">Gruplar</string>
+    <string name="extras_guide_layout">Rehber düzeni</string>
+    <string name="extras_guide_listings">Rehber yayın akışı</string>
+    <string name="extras_picture_sound">Görüntü ve ses</string>
+    <string name="extras_sports">Spor</string>
+    <string name="extras_your_teams">Takımların</string>
+    <string name="extras_sports_watching">İzleniyor</string>
+    <string name="extras_sports_alerts">Hatırlatıcılar</string>
+    <string name="choice_whole_page">Tüm sayfa şunlar için geçerli</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">Élő TV és extrák</string>
+    <string name="extras_subtitle">Minden, ami a Nuvióhoz került, egy helyen</string>
+    <string name="extras_channels">Csatornák és lejátszási listák</string>
+    <string name="extras_guide">TV-műsor</string>
+    <string name="extras_watching">Nézés</string>
+    <string name="extras_movies">Filmek és sorozatok</string>
+    <string name="extras_recordings">Felvételek és letöltések</string>
+    <string name="extras_media">Zene és NuTube</string>
+    <string name="extras_home">Kezdőlap és menü</string>
+    <string name="extras_parental">Szülői zár</string>
+    <string name="extras_internet">Internet és alkalmazás</string>
+    <string name="extras_sync">Profilok, szinkron és mentés</string>
+    <string name="extras_connection_help">Kapcsolat és súgó</string>
+    <string name="extras_replays">Ismétlések</string>
+    <string name="extras_sources">Források</string>
+    <string name="extras_when_live_opens">Az Élő TV megnyitásakor</string>
+    <string name="extras_clock">Óra</string>
+    <string name="extras_changing_channels">Csatornaváltás</string>
+    <string name="extras_live_in_nuvio">Élő TV a Nuvio egészében</string>
+    <string name="choice_only_profile">Csak %1$s</string>
+    <string name="choice_profiles_differ">Profilonként eltér</string>
+    <string name="choice_profiles_usual">Néhány profilonként</string>
+    <string name="choice_all_devices">Minden eszköz</string>
+    <string name="choice_devices_differ">Eszközönként eltér</string>
+    <string name="choice_who">Kinek szól?</string>
+    <string name="choice_which_devices">Mely eszközök?</string>
+    <string name="choice_applies_to">Érvényes</string>
+    <string name="choice_change">Módosítás: kire vonatkozzon (%1$s)</string>
+    <string name="choice_sync_setup">Akkor érvényes, ha az eszközök közötti szinkronizálás be van kapcsolva. Lásd: Profilok, szinkron és mentés.</string>
+    <string name="choice_main_profile_only">A Minden profil lehetőséget csak a fő profil választhatja.</string>
+    <string name="choice_always">mindig</string>
+    <string name="extras_playlists_guides">Lejátszási listák és műsorújságok</string>
+    <string name="extras_channel_list">Csatornák</string>
+    <string name="extras_groups">Csoportok</string>
+    <string name="extras_guide_layout">Műsorújság elrendezése</string>
+    <string name="extras_guide_listings">Műsorlista</string>
+    <string name="extras_picture_sound">Kép és hang</string>
+    <string name="extras_sports">Sport</string>
+    <string name="extras_your_teams">A csapataid</string>
+    <string name="extras_sports_watching">Nézem</string>
+    <string name="extras_sports_alerts">Emlékeztetők</string>
+    <string name="choice_whole_page">Az egész oldal erre vonatkozik</string>
+</resources>

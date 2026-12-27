@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">TV live și extra</string>
+    <string name="extras_subtitle">Tot ce s-a adăugat în Nuvio, într-un singur loc</string>
+    <string name="extras_channels">Canale și playlisturi</string>
+    <string name="extras_guide">Ghid TV</string>
+    <string name="extras_watching">Vizionare</string>
+    <string name="extras_movies">Filme și seriale</string>
+    <string name="extras_recordings">Înregistrări și descărcări</string>
+    <string name="extras_media">Muzică și NuTube</string>
+    <string name="extras_home">Acasă și meniu</string>
+    <string name="extras_parental">Control parental</string>
+    <string name="extras_internet">Internet și aplicație</string>
+    <string name="extras_sync">Profiluri, sincronizare și copie</string>
+    <string name="extras_connection_help">Conexiune și ajutor</string>
+    <string name="extras_replays">Reluări</string>
+    <string name="extras_sources">Surse</string>
+    <string name="extras_when_live_opens">La deschiderea TV live</string>
+    <string name="extras_clock">Ceas</string>
+    <string name="extras_changing_channels">Schimbarea canalelor</string>
+    <string name="extras_live_in_nuvio">TV live în tot Nuvio</string>
+    <string name="choice_only_profile">Doar %1$s</string>
+    <string name="choice_profiles_differ">Diferă între profiluri</string>
+    <string name="choice_profiles_usual">Unele pe profil</string>
+    <string name="choice_all_devices">Toate dispozitivele</string>
+    <string name="choice_devices_differ">Diferă între dispozitive</string>
+    <string name="choice_who">Pentru cine este?</string>
+    <string name="choice_which_devices">Ce dispozitive?</string>
+    <string name="choice_applies_to">Se aplică la</string>
+    <string name="choice_change">Schimbă pentru cine este %1$s</string>
+    <string name="choice_sync_setup">Se aplică atunci când sincronizarea între dispozitive este activată. Vezi Profiluri, sincronizare și copie.</string>
+    <string name="choice_main_profile_only">Doar profilul principal poate alege Toate profilurile.</string>
+    <string name="choice_always">mereu</string>
+    <string name="extras_playlists_guides">Playlisturi și ghiduri</string>
+    <string name="extras_channel_list">Canale</string>
+    <string name="extras_groups">Grupuri</string>
+    <string name="extras_guide_layout">Aranjamentul ghidului</string>
+    <string name="extras_guide_listings">Program în ghid</string>
+    <string name="extras_picture_sound">Imagine și sunet</string>
+    <string name="extras_sports">Sport</string>
+    <string name="extras_your_teams">Echipele mele</string>
+    <string name="extras_sports_watching">În vizionare</string>
+    <string name="extras_sports_alerts">Mementouri</string>
+    <string name="choice_whole_page">Toată pagina se aplică la</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">நேரலை TV +</string>
+    <string name="extras_subtitle">Nuvio-வில் சேர்த்த அனைத்தும் ஒரே இடத்தில்</string>
+    <string name="extras_channels">சேனல்கள் &amp; பிளேலிஸ்ட்கள்</string>
+    <string name="extras_guide">TV வழிகாட்டி</string>
+    <string name="extras_watching">பார்த்தல்</string>
+    <string name="extras_movies">திரைப்படங்கள் &amp; தொடர்கள்</string>
+    <string name="extras_recordings">பதிவுகள் &amp; பதிவிறக்கங்கள்</string>
+    <string name="extras_media">இசை &amp; NuTube</string>
+    <string name="extras_home">முகப்பு &amp; மெனு</string>
+    <string name="extras_parental">பெற்றோர் பூட்டு</string>
+    <string name="extras_internet">இணையம் &amp; ஆப்</string>
+    <string name="extras_sync">சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு</string>
+    <string name="extras_connection_help">இணைப்பு &amp; உதவி</string>
+    <string name="extras_replays">மறுஒளிபரப்புகள்</string>
+    <string name="extras_sources">மூலங்கள்</string>
+    <string name="extras_when_live_opens">நேரலை TV திறக்கும்போது</string>
+    <string name="extras_clock">கடிகாரம்</string>
+    <string name="extras_changing_channels">சேனல் மாற்றுதல்</string>
+    <string name="extras_live_in_nuvio">Nuvio முழுவதும் நேரலை TV</string>
+    <string name="choice_only_profile">%1$s மட்டும்</string>
+    <string name="choice_profiles_differ">சுயவிவரங்களுக்கு இடையே வேறுபடுகிறது</string>
+    <string name="choice_profiles_usual">சில ஒவ்வொரு சுயவிவரத்துக்கும்</string>
+    <string name="choice_all_devices">எல்லா சாதனங்களும்</string>
+    <string name="choice_devices_differ">சாதனங்களுக்கு இடையே வேறுபடுகிறது</string>
+    <string name="choice_who">இது யாருக்கு?</string>
+    <string name="choice_which_devices">எந்த சாதனங்கள்?</string>
+    <string name="choice_applies_to">பொருந்தும் இடம்</string>
+    <string name="choice_change">%1$s யாருக்கு என்பதை மாற்று</string>
+    <string name="choice_sync_setup">சாதனங்களுக்கிடையே ஒத்திசைவு இயக்கத்தில் இருக்கும்போது செயல்படும். சுயவிவரங்கள், ஒத்திசைவு &amp; காப்பு பார்க்கவும்.</string>
+    <string name="choice_main_profile_only">எல்லா சுயவிவரங்களையும் முதன்மைச் சுயவிவரம் மட்டுமே தேர்வு செய்ய முடியும்.</string>
+    <string name="choice_always">எப்போதும்</string>
+    <string name="extras_playlists_guides">பிளேலிஸ்ட்கள் &amp; வழிகாட்டிகள்</string>
+    <string name="extras_channel_list">சேனல்கள்</string>
+    <string name="extras_groups">குழுக்கள்</string>
+    <string name="extras_guide_layout">வழிகாட்டி தளவமைப்பு</string>
+    <string name="extras_guide_listings">வழிகாட்டி பட்டியல்கள்</string>
+    <string name="extras_picture_sound">படம் &amp; ஒலி</string>
+    <string name="extras_sports">விளையாட்டு</string>
+    <string name="extras_your_teams">உங்கள் அணிகள்</string>
+    <string name="extras_sports_watching">பார்த்துக்கொண்டிருக்கிறது</string>
+    <string name="extras_sports_alerts">நினைவூட்டல்கள்</string>
+    <string name="choice_whole_page">முழுப் பக்கமும் பொருந்துவது</string>
+</resources>

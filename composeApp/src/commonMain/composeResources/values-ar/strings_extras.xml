@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">البث المباشر +</string>
+    <string name="extras_subtitle">كل ما أضيف إلى Nuvio في مكان واحد</string>
+    <string name="extras_channels">القنوات وقوائم التشغيل</string>
+    <string name="extras_guide">دليل التلفاز</string>
+    <string name="extras_watching">المشاهدة</string>
+    <string name="extras_movies">الأفلام والمسلسلات</string>
+    <string name="extras_recordings">التسجيلات والتنزيلات</string>
+    <string name="extras_media">الموسيقى وNuTube</string>
+    <string name="extras_home">الرئيسية والقائمة</string>
+    <string name="extras_parental">القفل الأبوي</string>
+    <string name="extras_internet">الإنترنت والتطبيق</string>
+    <string name="extras_sync">الملفات والمزامنة والنسخ</string>
+    <string name="extras_connection_help">الاتصال والمساعدة</string>
+    <string name="extras_replays">الإعادات</string>
+    <string name="extras_sources">المصادر</string>
+    <string name="extras_when_live_opens">عند فتح البث المباشر</string>
+    <string name="extras_clock">الساعة</string>
+    <string name="extras_changing_channels">تغيير القنوات</string>
+    <string name="extras_live_in_nuvio">البث المباشر في أنحاء Nuvio</string>
+    <string name="choice_only_profile">%1$s فقط</string>
+    <string name="choice_profiles_differ">يختلف بين الملفات الشخصية</string>
+    <string name="choice_profiles_usual">بعضها لكل ملف شخصي</string>
+    <string name="choice_all_devices">كل الأجهزة</string>
+    <string name="choice_devices_differ">يختلف بين الأجهزة</string>
+    <string name="choice_who">لمن هذا؟</string>
+    <string name="choice_which_devices">أي الأجهزة؟</string>
+    <string name="choice_applies_to">ينطبق على</string>
+    <string name="choice_change">تغيير لمن يكون %1$s</string>
+    <string name="choice_sync_setup">يسري عند تشغيل المزامنة بين الأجهزة. راجع الملفات والمزامنة والنسخ.</string>
+    <string name="choice_main_profile_only">يمكن للملف الرئيسي فقط اختيار كل الملفات الشخصية.</string>
+    <string name="choice_always">دائمًا</string>
+    <string name="extras_playlists_guides">قوائم التشغيل والأدلة</string>
+    <string name="extras_channel_list">القنوات</string>
+    <string name="extras_groups">المجموعات</string>
+    <string name="extras_guide_layout">تخطيط الدليل</string>
+    <string name="extras_guide_listings">جداول الدليل</string>
+    <string name="extras_picture_sound">الصورة والصوت</string>
+    <string name="extras_sports">الرياضة</string>
+    <string name="extras_your_teams">فرقك</string>
+    <string name="extras_sports_watching">أشاهده الآن</string>
+    <string name="extras_sports_alerts">التذكيرات</string>
+    <string name="choice_whole_page">تنطبق الصفحة كلها على</string>
+</resources>

@@ -28,7 +28,6 @@ internal actual fun PlatformVpnProfilesRow(isTablet: Boolean) {
         .typography(type.headlineLarge.fontSize.value, type.bodyLarge.fontSize.value, type.bodyMedium.fontSize.value)
         .corners(NuvioTokens.Radius.card.value, NuvioTokens.Radius.compactCard.value)
         .fontAsset("composeResources/nuvio.composeapp.generated.resources/font/jetbrains_sans_regular.ttf")
-    SettingsGroupDivider(isTablet = isTablet)
     SettingsNavigationRow(
         title = stringResource(VpnR.string.vpn_profiles_title),
         description = stringResource(VpnR.string.vpn_profiles_description),

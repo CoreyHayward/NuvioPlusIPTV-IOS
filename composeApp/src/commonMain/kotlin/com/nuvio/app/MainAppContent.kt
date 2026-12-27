@@ -452,7 +452,8 @@ internal fun MainAppContent(
     val detailsFallbackTitle = stringResource(Res.string.meta_section_details_title)
     val watchPartyTitle = stringResource(Res.string.party_title)
     val liveTvGuideTitle = stringResource(Res.string.livetv_guide)
-    val liveTvSettingsTitle = stringResource(Res.string.compose_settings_page_livetv)
+    val liveTvSettingsTitle = stringResource(Res.string.extras_title)
+    val channelsSettingsTitle = stringResource(Res.string.extras_channels)
     val liveTvCatchupUnavailable = stringResource(Res.string.livetv_catchup_unavailable)
     val liveTvOnDemandTitle = stringResource(Res.string.livetv_on_demand)
     val liveTvRecordingsTitle = stringResource(Res.string.livetv_recordings)
@@ -2001,7 +2002,7 @@ internal fun MainAppContent(
                                     }
                                 },
                                 onEditMenuClick = {
-                                    requestedSettingsPageName = "PhoneMenu"
+                                    requestedSettingsPageName = "ExtrasHome"
                                     activateTab(AppScreenTab.Settings)
                                 },
                                 onLiveTvSettingsClick = {
@@ -2010,6 +2011,15 @@ internal fun MainAppContent(
                                         navController.navigate(SettingsPageRoute(pageName = "LiveTv", title = liveTvSettingsTitle))
                                     } else {
                                         requestedSettingsPageName = "LiveTv"
+                                        activateTab(AppScreenTab.Settings)
+                                    }
+                                },
+                                onLiveTvAddPlaylistClick = {
+                                    if (useNativeNavigation && !isTabletLayout) {
+                                        activateTab(AppScreenTab.Settings)
+                                        navController.navigate(SettingsPageRoute(pageName = "ExtrasChannels", title = channelsSettingsTitle))
+                                    } else {
+                                        requestedSettingsPageName = "ExtrasChannels"
                                         activateTab(AppScreenTab.Settings)
                                     }
                                 },

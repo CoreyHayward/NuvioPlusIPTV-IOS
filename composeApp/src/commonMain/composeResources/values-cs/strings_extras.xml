@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">Živá TV +</string>
+    <string name="extras_subtitle">Vše přidané do Nuvia na jednom místě</string>
+    <string name="extras_channels">Kanály a playlisty</string>
+    <string name="extras_guide">TV program</string>
+    <string name="extras_watching">Sledování</string>
+    <string name="extras_movies">Filmy a seriály</string>
+    <string name="extras_recordings">Nahrávky a stahování</string>
+    <string name="extras_media">Hudba a NuTube</string>
+    <string name="extras_home">Domů a nabídka</string>
+    <string name="extras_parental">Rodičovský zámek</string>
+    <string name="extras_internet">Internet a aplikace</string>
+    <string name="extras_sync">Profily, synchronizace a záloha</string>
+    <string name="extras_connection_help">Připojení a nápověda</string>
+    <string name="extras_replays">Reprízy</string>
+    <string name="extras_sources">Zdroje</string>
+    <string name="extras_when_live_opens">Při otevření Živé TV</string>
+    <string name="extras_clock">Hodiny</string>
+    <string name="extras_changing_channels">Přepínání kanálů</string>
+    <string name="extras_live_in_nuvio">Živá TV napříč Nuviem</string>
+    <string name="choice_only_profile">Jen %1$s</string>
+    <string name="choice_profiles_differ">V profilech se liší</string>
+    <string name="choice_profiles_usual">Něco podle profilu</string>
+    <string name="choice_all_devices">Všechna zařízení</string>
+    <string name="choice_devices_differ">V zařízeních se liší</string>
+    <string name="choice_who">Pro koho to je?</string>
+    <string name="choice_which_devices">Která zařízení?</string>
+    <string name="choice_applies_to">Platí pro</string>
+    <string name="choice_change">Změnit, pro koho platí %1$s</string>
+    <string name="choice_sync_setup">Platí, když je zapnutá synchronizace mezi zařízeními. Viz Profily, synchronizace a záloha.</string>
+    <string name="choice_main_profile_only">Možnost Všechny profily může zvolit jen hlavní profil.</string>
+    <string name="choice_always">vždy</string>
+    <string name="extras_playlists_guides">Playlisty a průvodci</string>
+    <string name="extras_channel_list">Kanály</string>
+    <string name="extras_groups">Skupiny</string>
+    <string name="extras_guide_layout">Rozvržení průvodce</string>
+    <string name="extras_guide_listings">Program průvodce</string>
+    <string name="extras_picture_sound">Obraz a zvuk</string>
+    <string name="extras_sports">Sport</string>
+    <string name="extras_your_teams">Vaše týmy</string>
+    <string name="extras_sports_watching">Sleduji</string>
+    <string name="extras_sports_alerts">Připomenutí</string>
+    <string name="choice_whole_page">Celá stránka platí pro</string>
+</resources>

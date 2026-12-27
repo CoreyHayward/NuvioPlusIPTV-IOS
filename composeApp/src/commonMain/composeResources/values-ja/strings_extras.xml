@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">ライブTV +</string>
+    <string name="extras_subtitle">Nuvio に追加されたすべてを 1 か所に</string>
+    <string name="extras_channels">チャンネルとプレイリスト</string>
+    <string name="extras_guide">番組表</string>
+    <string name="extras_watching">視聴</string>
+    <string name="extras_movies">映画とドラマ</string>
+    <string name="extras_recordings">録画とダウンロード</string>
+    <string name="extras_media">音楽と NuTube</string>
+    <string name="extras_home">ホームとメニュー</string>
+    <string name="extras_parental">ペアレンタルロック</string>
+    <string name="extras_internet">インターネットとアプリ</string>
+    <string name="extras_sync">プロフィール・同期・バックアップ</string>
+    <string name="extras_connection_help">接続とヘルプ</string>
+    <string name="extras_replays">見逃し再生</string>
+    <string name="extras_sources">ソース</string>
+    <string name="extras_when_live_opens">ライブTVを開いたとき</string>
+    <string name="extras_clock">時計</string>
+    <string name="extras_changing_channels">チャンネルの切り替え</string>
+    <string name="extras_live_in_nuvio">Nuvio 全体の ライブTV</string>
+    <string name="choice_only_profile">%1$s のみ</string>
+    <string name="choice_profiles_differ">プロフィールごとに異なる</string>
+    <string name="choice_profiles_usual">一部はプロフィールごと</string>
+    <string name="choice_all_devices">すべてのデバイス</string>
+    <string name="choice_devices_differ">デバイスごとに異なる</string>
+    <string name="choice_who">誰向けですか？</string>
+    <string name="choice_which_devices">どのデバイス？</string>
+    <string name="choice_applies_to">適用先</string>
+    <string name="choice_change">%1$s の対象を変更</string>
+    <string name="choice_sync_setup">デバイス間の同期がオンのときに適用されます。「プロフィール・同期・バックアップ」を参照してください。</string>
+    <string name="choice_main_profile_only">「すべてのプロフィール」はメインプロフィールのみ選択できます。</string>
+    <string name="choice_always">常に</string>
+    <string name="extras_playlists_guides">プレイリストと番組表</string>
+    <string name="extras_channel_list">チャンネル</string>
+    <string name="extras_groups">グループ</string>
+    <string name="extras_guide_layout">番組表のレイアウト</string>
+    <string name="extras_guide_listings">番組表の内容</string>
+    <string name="extras_picture_sound">映像と音声</string>
+    <string name="extras_sports">スポーツ</string>
+    <string name="extras_your_teams">あなたのチーム</string>
+    <string name="extras_sports_watching">視聴中</string>
+    <string name="extras_sports_alerts">リマインダー</string>
+    <string name="choice_whole_page">ページ全体の適用先</string>
+</resources>

@@ -112,10 +112,6 @@ private fun AccountSettingsBody(
             }
         }
 
-        if (authState is AuthState.Authenticated) {
-            WatchStatsSettingsRow(isTablet = isTablet)
-        }
-
         NuvioPrimaryButton(
             modifier = Modifier.settingsSearchRow(stringResource(Res.string.settings_account_sign_out)),
             text = stringResource(Res.string.settings_account_sign_out),

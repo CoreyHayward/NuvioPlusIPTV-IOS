@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">لائیو ٹی وی اور اضافی</string>
+    <string name="extras_subtitle">Nuvio میں شامل کی گئی ہر چیز، ایک جگہ</string>
+    <string name="extras_channels">چینلز اور پلے لسٹس</string>
+    <string name="extras_guide">ٹی وی گائیڈ</string>
+    <string name="extras_watching">دیکھنا</string>
+    <string name="extras_movies">فلمیں اور شوز</string>
+    <string name="extras_recordings">ریکارڈنگز اور ڈاؤن لوڈز</string>
+    <string name="extras_media">موسیقی اور NuTube</string>
+    <string name="extras_home">ہوم اور مینو</string>
+    <string name="extras_parental">پیرنٹل لاک</string>
+    <string name="extras_internet">انٹرنیٹ اور ایپ</string>
+    <string name="extras_sync">پروفائلز، سنک اور بیک اپ</string>
+    <string name="extras_connection_help">کنکشن اور مدد</string>
+    <string name="extras_replays">ری پلے</string>
+    <string name="extras_sources">ذرائع</string>
+    <string name="extras_when_live_opens">جب لائیو ٹی وی کھلے</string>
+    <string name="extras_clock">گھڑی</string>
+    <string name="extras_changing_channels">چینل بدلنا</string>
+    <string name="extras_live_in_nuvio">Nuvio میں لائیو ٹی وی</string>
+    <string name="choice_only_profile">صرف %1$s</string>
+    <string name="choice_profiles_differ">پروفائلز میں فرق ہے</string>
+    <string name="choice_profiles_usual">کچھ ہر پروفائل کے لیے الگ</string>
+    <string name="choice_all_devices">تمام آلات</string>
+    <string name="choice_devices_differ">آلات میں فرق ہے</string>
+    <string name="choice_who">یہ کس کے لیے ہے؟</string>
+    <string name="choice_which_devices">کون سے آلات؟</string>
+    <string name="choice_applies_to">لاگو ہوتا ہے</string>
+    <string name="choice_change">تبدیل کریں کہ %1$s کس کے لیے ہے</string>
+    <string name="choice_sync_setup">یہ تب کام کرتا ہے جب آلات کے درمیان سنک آن ہو۔ پروفائلز، سنک اور بیک اپ دیکھیں۔</string>
+    <string name="choice_main_profile_only">صرف مرکزی پروفائل تمام پروفائلز منتخب کر سکتا ہے۔</string>
+    <string name="choice_always">ہمیشہ</string>
+    <string name="extras_playlists_guides">پلے لسٹس اور گائیڈز</string>
+    <string name="extras_channel_list">چینلز</string>
+    <string name="extras_groups">گروپس</string>
+    <string name="extras_guide_layout">گائیڈ کی ترتیب</string>
+    <string name="extras_guide_listings">گائیڈ کے پروگرام</string>
+    <string name="extras_picture_sound">تصویر اور آواز</string>
+    <string name="extras_sports">کھیل</string>
+    <string name="extras_your_teams">آپ کی ٹیمیں</string>
+    <string name="extras_sports_watching">دیکھنا</string>
+    <string name="extras_sports_alerts">یاد دہانیاں</string>
+    <string name="choice_whole_page">پورا صفحہ لاگو ہوتا ہے</string>
+</resources>

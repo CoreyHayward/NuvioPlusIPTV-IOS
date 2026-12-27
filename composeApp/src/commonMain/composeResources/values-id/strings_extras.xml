@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">TV Langsung +</string>
+    <string name="extras_subtitle">Semua yang ditambahkan ke Nuvio, di satu tempat</string>
+    <string name="extras_channels">Saluran &amp; daftar putar</string>
+    <string name="extras_guide">Panduan TV</string>
+    <string name="extras_watching">Menonton</string>
+    <string name="extras_movies">Film &amp; serial</string>
+    <string name="extras_recordings">Rekaman &amp; unduhan</string>
+    <string name="extras_media">Musik &amp; NuTube</string>
+    <string name="extras_home">Beranda &amp; menu</string>
+    <string name="extras_parental">Kunci orang tua</string>
+    <string name="extras_internet">Internet &amp; aplikasi</string>
+    <string name="extras_sync">Profil, sinkronisasi &amp; cadangan</string>
+    <string name="extras_connection_help">Koneksi &amp; bantuan</string>
+    <string name="extras_replays">Siaran ulang</string>
+    <string name="extras_sources">Sumber</string>
+    <string name="extras_when_live_opens">Saat TV Langsung dibuka</string>
+    <string name="extras_clock">Jam</string>
+    <string name="extras_changing_channels">Pergantian saluran</string>
+    <string name="extras_live_in_nuvio">TV Langsung di seluruh Nuvio</string>
+    <string name="choice_only_profile">Hanya %1$s</string>
+    <string name="choice_profiles_differ">Berbeda antarprofil</string>
+    <string name="choice_profiles_usual">Sebagian per profil</string>
+    <string name="choice_all_devices">Semua perangkat</string>
+    <string name="choice_devices_differ">Berbeda antarperangkat</string>
+    <string name="choice_who">Untuk siapa?</string>
+    <string name="choice_which_devices">Perangkat yang mana?</string>
+    <string name="choice_applies_to">Berlaku untuk</string>
+    <string name="choice_change">Ubah untuk siapa %1$s</string>
+    <string name="choice_sync_setup">Berlaku saat sinkronisasi antarperangkat aktif. Lihat Profil, sinkronisasi &amp; cadangan.</string>
+    <string name="choice_main_profile_only">Hanya profil utama yang bisa memilih Semua profil.</string>
+    <string name="choice_always">selalu</string>
+    <string name="extras_playlists_guides">Playlist &amp; Panduan</string>
+    <string name="extras_channel_list">Saluran</string>
+    <string name="extras_groups">Grup</string>
+    <string name="extras_guide_layout">Tata Letak Panduan</string>
+    <string name="extras_guide_listings">Jadwal Panduan</string>
+    <string name="extras_picture_sound">Gambar &amp; Suara</string>
+    <string name="extras_sports">Olahraga</string>
+    <string name="extras_your_teams">Tim-timmu</string>
+    <string name="extras_sports_watching">Sedang Ditonton</string>
+    <string name="extras_sports_alerts">Pengingat</string>
+    <string name="choice_whole_page">Seluruh halaman berlaku untuk</string>
+</resources>

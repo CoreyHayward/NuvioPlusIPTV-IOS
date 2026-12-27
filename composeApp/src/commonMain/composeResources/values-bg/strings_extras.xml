@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">ТВ на живо +</string>
+    <string name="extras_subtitle">Всичко добавено към Nuvio, на едно място</string>
+    <string name="extras_channels">Канали и плейлисти</string>
+    <string name="extras_guide">ТВ програма</string>
+    <string name="extras_watching">Гледане</string>
+    <string name="extras_movies">Филми и сериали</string>
+    <string name="extras_recordings">Записи и изтегляния</string>
+    <string name="extras_media">Музика и NuTube</string>
+    <string name="extras_home">Начало и меню</string>
+    <string name="extras_parental">Родителска защита</string>
+    <string name="extras_internet">Интернет и приложение</string>
+    <string name="extras_sync">Профили, синхронизация и копия</string>
+    <string name="extras_connection_help">Връзка и помощ</string>
+    <string name="extras_replays">Повторения</string>
+    <string name="extras_sources">Източници</string>
+    <string name="extras_when_live_opens">При отваряне на Телевизия на живо</string>
+    <string name="extras_clock">Часовник</string>
+    <string name="extras_changing_channels">Смяна на канали</string>
+    <string name="extras_live_in_nuvio">Телевизия на живо из целия Nuvio</string>
+    <string name="choice_only_profile">Само %1$s</string>
+    <string name="choice_profiles_differ">Различно в профилите</string>
+    <string name="choice_profiles_usual">Някои за всеки профил</string>
+    <string name="choice_all_devices">Всички устройства</string>
+    <string name="choice_devices_differ">Различно на устройствата</string>
+    <string name="choice_who">За кого е?</string>
+    <string name="choice_which_devices">Кои устройства?</string>
+    <string name="choice_applies_to">Важи за</string>
+    <string name="choice_change">Промяна за кого е %1$s</string>
+    <string name="choice_sync_setup">Важи, когато синхронизирането между устройства е включено. Вижте Профили, синхронизация и копия.</string>
+    <string name="choice_main_profile_only">Само основният профил може да избере „Всички профили“.</string>
+    <string name="choice_always">винаги</string>
+    <string name="extras_playlists_guides">Плейлисти и програмни водачи</string>
+    <string name="extras_channel_list">Канали</string>
+    <string name="extras_groups">Групи</string>
+    <string name="extras_guide_layout">Оформление на програмния водач</string>
+    <string name="extras_guide_listings">Програми на програмния водач</string>
+    <string name="extras_picture_sound">Картина и звук</string>
+    <string name="extras_sports">Спорт</string>
+    <string name="extras_your_teams">Моите отбори</string>
+    <string name="extras_sports_watching">Наблюдава се</string>
+    <string name="extras_sports_alerts">Напомняния</string>
+    <string name="choice_whole_page">Цялата страница важи за</string>
+</resources>

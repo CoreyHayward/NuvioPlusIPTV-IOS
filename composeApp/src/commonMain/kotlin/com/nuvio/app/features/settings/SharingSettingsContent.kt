@@ -61,7 +61,7 @@ internal class SharingUiState(val scope:CoroutineScope) {
   picker=="targets"->stringResource(Res.string.sharing_copy_to)
   preview!=null->stringResource(Res.string.sharing_review_title)
   copy->stringResource(Res.string.sharing_copy_title)
-  else->stringResource(Res.string.settings_sharing_title)
+  else->stringResource(Res.string.extras_sync)
  }
  val canBack get()=picker!=null || preview!=null || copy
  fun back() { when {picker!=null->picker=null;preview!=null->preview=null;copy->copy=false} }
@@ -182,8 +182,8 @@ internal fun LazyListScope.sharingSettingsContent(s:SharingUiState,isTablet:Bool
       SettingsGroupDivider(isTablet)
       SettingsNavigationRow(stringResource(Res.string.compose_settings_root_switch_profile_title),stringResource(Res.string.compose_settings_root_switch_profile_description),isTablet=isTablet,onClick=onSwitchProfile)
      }
-     SettingsGroupDivider(isTablet)
-     SettingsNavigationRow(stringResource(Res.string.sharing_copy_title),stringResource(if(active==1) Res.string.sharing_copy_row_summary else Res.string.sharing_copy_main_only),isTablet=isTablet,enabled=active==1 && !s.busy,onClick={s.startCopy()})
+     if(SharingPlatform.available) SettingsGroupDivider(isTablet)
+     if(SharingPlatform.available) SettingsNavigationRow(stringResource(Res.string.sharing_copy_title),stringResource(if(active==1) Res.string.sharing_copy_row_summary else Res.string.sharing_copy_main_only),isTablet=isTablet,enabled=active==1 && !s.busy,onClick={s.startCopy()})
     }
    }}
    // ------------------------------------------------ Sync to your other devices
@@ -199,7 +199,7 @@ internal fun LazyListScope.sharingSettingsContent(s:SharingUiState,isTablet:Bool
    }}
    if(SHARING_BACKUPS in s.open) item("backups-body") {LiveTvSettingsBody(isTablet,onlyBackups=true)}
    // ------------------------------------------------ Choices for each setting
-   if(!SharingPlatform.available) {row("unsupported",{stringResource(Res.string.sharing_section_choices)},{stringResource(Res.string.sharing_unsupported)}) {};return}
+   if(!SharingPlatform.available) return
    item("choices") {SettingsGroup(isTablet) {
     val isOpen=SHARING_CHOICES in s.open
     ExpandHeader(stringResource(Res.string.sharing_section_choices),stringResource(Res.string.sharing_section_choices_summary),isOpen,isTablet,Icons.Default.Tune) {s.toggle(SHARING_CHOICES)}

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">Прямой эфир +</string>
+    <string name="extras_subtitle">Всё, что добавлено в Nuvio, в одном месте</string>
+    <string name="extras_channels">Каналы и плейлисты</string>
+    <string name="extras_guide">Телепрограмма</string>
+    <string name="extras_watching">Просмотр</string>
+    <string name="extras_movies">Фильмы и сериалы</string>
+    <string name="extras_recordings">Записи и загрузки</string>
+    <string name="extras_media">Музыка и NuTube</string>
+    <string name="extras_home">Главная и меню</string>
+    <string name="extras_parental">Родительский контроль</string>
+    <string name="extras_internet">Интернет и приложение</string>
+    <string name="extras_sync">Профили, синхронизация и копии</string>
+    <string name="extras_connection_help">Подключение и помощь</string>
+    <string name="extras_replays">Повторы</string>
+    <string name="extras_sources">Источники</string>
+    <string name="extras_when_live_opens">При открытии Прямого эфира</string>
+    <string name="extras_clock">Часы</string>
+    <string name="extras_changing_channels">Переключение каналов</string>
+    <string name="extras_live_in_nuvio">Прямой эфир по всему Nuvio</string>
+    <string name="choice_only_profile">Только %1$s</string>
+    <string name="choice_profiles_differ">Различается по профилям</string>
+    <string name="choice_profiles_usual">Часть для каждого профиля</string>
+    <string name="choice_all_devices">Все устройства</string>
+    <string name="choice_devices_differ">Различается по устройствам</string>
+    <string name="choice_who">Для кого это?</string>
+    <string name="choice_which_devices">Какие устройства?</string>
+    <string name="choice_applies_to">Применяется к</string>
+    <string name="choice_change">Изменить, для кого %1$s</string>
+    <string name="choice_sync_setup">Действует, когда включена синхронизация между устройствами. См. Профили, синхронизация и копии.</string>
+    <string name="choice_main_profile_only">Только основной профиль может выбрать «Все профили».</string>
+    <string name="choice_always">всегда</string>
+    <string name="extras_playlists_guides">Плейлисты и телегиды</string>
+    <string name="extras_channel_list">Каналы</string>
+    <string name="extras_groups">Группы</string>
+    <string name="extras_guide_layout">Вид телегида</string>
+    <string name="extras_guide_listings">Программа телегида</string>
+    <string name="extras_picture_sound">Изображение и звук</string>
+    <string name="extras_sports">Спорт</string>
+    <string name="extras_your_teams">Ваши команды</string>
+    <string name="extras_sports_watching">Смотрю</string>
+    <string name="extras_sports_alerts">Напоминания</string>
+    <string name="choice_whole_page">Вся страница действует для</string>
+</resources>

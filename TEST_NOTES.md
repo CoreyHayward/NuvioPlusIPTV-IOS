@@ -10,6 +10,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- Everything this app adds to Nuvio now has its own place in Settings: **Live TV & extras**, with the same categories as the TV app. Live TV, Sports, On Demand, recordings, downloads, Music, NuTube, the menu, parental controls, VPN and sync are all there. Your choices stay as they were.
+- Under most of these settings you can see who it is for and which devices get it, and tap to change that.
 
 ## From Nuvio Mobile 1.1.0-beta.11
 

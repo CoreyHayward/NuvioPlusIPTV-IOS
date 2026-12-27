@@ -165,6 +165,7 @@ fun LiveTvScreen(
     onPlayChannel: (LiveChannel, nowTitle: String?) -> Unit,
     onOpenGuide: () -> Unit,
     onOpenSettings: () -> Unit,
+    onAddPlaylist: () -> Unit,
     /** Replay the show on now from its beginning (catch-up). */
     onPlayCatchup: (LiveChannel, EpgProgram) -> Unit = { _, _ -> },
     /** Opens On Demand (your providers' movies and series). */
@@ -379,7 +380,7 @@ fun LiveTvScreen(
             val guideSearchSources = liveTvSearchSources(settings, LiveTvSearchOrigin.GUIDE)
             val nonLiveSearch = searching && query.isNotBlank() && guideSearchSources.any { it != LiveTvSearchSource.LIVE }
             if (!state.hasSources && !nonLiveSearch) {
-                item { EmptyLiveTv(onOpenSettings) }
+                item { EmptyLiveTv(onAddPlaylist) }
             } else if (searching && query.isNotBlank()) {
                 guideSearchSources.forEach { source ->
                     when (source) {
@@ -512,7 +513,7 @@ fun LiveTvScreen(
 }
 
 @Composable
-private fun EmptyLiveTv(onOpenSettings: () -> Unit) {
+private fun EmptyLiveTv(onAddPlaylist: () -> Unit) {
     val tokens = MaterialTheme.nuvio
     Column(
         modifier = Modifier.fillMaxWidth().padding(vertical = NuvioTokens.Space.s48, horizontal = NuvioTokens.Space.s16),
@@ -523,7 +524,7 @@ private fun EmptyLiveTv(onOpenSettings: () -> Unit) {
         Text(stringResource(Res.string.livetv_empty_title), style = MaterialTheme.typography.titleLarge, color = tokens.colors.textPrimary)
         Text(stringResource(Res.string.livetv_empty_body), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted)
         Spacer(Modifier.height(NuvioTokens.Space.s8))
-        NuvioPrimaryButton(text = stringResource(Res.string.livetv_add_playlist), onClick = onOpenSettings)
+        NuvioPrimaryButton(text = stringResource(Res.string.livetv_add_playlist), onClick = onAddPlaylist)
     }
 }
 

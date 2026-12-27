@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">שידור חי +</string>
+    <string name="extras_subtitle">כל מה שנוסף ל-Nuvio, במקום אחד</string>
+    <string name="extras_channels">ערוצים ורשימות השמעה</string>
+    <string name="extras_guide">מדריך שידורים</string>
+    <string name="extras_watching">צפייה</string>
+    <string name="extras_movies">סרטים וסדרות</string>
+    <string name="extras_recordings">הקלטות והורדות</string>
+    <string name="extras_media">מוזיקה ו-NuTube</string>
+    <string name="extras_home">בית ותפריט</string>
+    <string name="extras_parental">נעילת הורים</string>
+    <string name="extras_internet">אינטרנט ואפליקציה</string>
+    <string name="extras_sync">פרופילים, סנכרון וגיבוי</string>
+    <string name="extras_connection_help">חיבור ועזרה</string>
+    <string name="extras_replays">שידורים חוזרים</string>
+    <string name="extras_sources">מקורות</string>
+    <string name="extras_when_live_opens">כשנפתח טלוויזיה בשידור חי</string>
+    <string name="extras_clock">שעון</string>
+    <string name="extras_changing_channels">החלפת ערוצים</string>
+    <string name="extras_live_in_nuvio">טלוויזיה בשידור חי ברחבי Nuvio</string>
+    <string name="choice_only_profile">%1$s בלבד</string>
+    <string name="choice_profiles_differ">שונה בין הפרופילים</string>
+    <string name="choice_profiles_usual">חלק לפי פרופיל</string>
+    <string name="choice_all_devices">כל המכשירים</string>
+    <string name="choice_devices_differ">שונה בין המכשירים</string>
+    <string name="choice_who">בשביל מי זה?</string>
+    <string name="choice_which_devices">אילו מכשירים?</string>
+    <string name="choice_applies_to">חל על</string>
+    <string name="choice_change">שינוי עבור מי %1$s</string>
+    <string name="choice_sync_setup">נכנס לתוקף כשהסנכרון בין מכשירים פעיל. ראו פרופילים, סנכרון וגיבוי.</string>
+    <string name="choice_main_profile_only">רק הפרופיל הראשי יכול לבחור בכל הפרופילים.</string>
+    <string name="choice_always">תמיד</string>
+    <string name="extras_playlists_guides">רשימות השמעה ומדריכים</string>
+    <string name="extras_channel_list">ערוצים</string>
+    <string name="extras_groups">קבוצות</string>
+    <string name="extras_guide_layout">פריסת המדריך</string>
+    <string name="extras_guide_listings">לוחות השידורים</string>
+    <string name="extras_picture_sound">תמונה וצליל</string>
+    <string name="extras_sports">ספורט</string>
+    <string name="extras_your_teams">הקבוצות שלכם</string>
+    <string name="extras_sports_watching">בצפייה</string>
+    <string name="extras_sports_alerts">תזכורות</string>
+    <string name="choice_whole_page">כל הדף חל על</string>
+</resources>

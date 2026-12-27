@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">TV uživo +</string>
+    <string name="extras_subtitle">Sve što je dodano u Nuvio, na jednom mjestu</string>
+    <string name="extras_channels">Kanali i popisi</string>
+    <string name="extras_guide">TV vodič</string>
+    <string name="extras_watching">Gledanje</string>
+    <string name="extras_movies">Filmovi i serije</string>
+    <string name="extras_recordings">Snimke i preuzimanja</string>
+    <string name="extras_media">Glazba i NuTube</string>
+    <string name="extras_home">Početna i izbornik</string>
+    <string name="extras_parental">Roditeljska zaštita</string>
+    <string name="extras_internet">Internet i aplikacija</string>
+    <string name="extras_sync">Profili, sinkronizacija i kopija</string>
+    <string name="extras_connection_help">Veza i pomoć</string>
+    <string name="extras_replays">Reprize</string>
+    <string name="extras_sources">Izvori</string>
+    <string name="extras_when_live_opens">Kad se otvori TV uživo</string>
+    <string name="extras_clock">Sat</string>
+    <string name="extras_changing_channels">Promjena kanala</string>
+    <string name="extras_live_in_nuvio">TV uživo diljem Nuvija</string>
+    <string name="choice_only_profile">Samo %1$s</string>
+    <string name="choice_profiles_differ">Razlikuje se po profilima</string>
+    <string name="choice_profiles_usual">Nešto po profilu</string>
+    <string name="choice_all_devices">Svi uređaji</string>
+    <string name="choice_devices_differ">Razlikuje se po uređajima</string>
+    <string name="choice_who">Za koga je?</string>
+    <string name="choice_which_devices">Koji uređaji?</string>
+    <string name="choice_applies_to">Primjenjuje se na</string>
+    <string name="choice_change">Promijeni za koga je %1$s</string>
+    <string name="choice_sync_setup">Primjenjuje se kad je uključena sinkronizacija među uređajima. Pogledajte Profili, sinkronizacija i kopija.</string>
+    <string name="choice_main_profile_only">Samo glavni profil može odabrati Svi profili.</string>
+    <string name="choice_always">uvijek</string>
+    <string name="extras_playlists_guides">Popisi i vodiči</string>
+    <string name="extras_channel_list">Kanali</string>
+    <string name="extras_groups">Grupe</string>
+    <string name="extras_guide_layout">Izgled vodiča</string>
+    <string name="extras_guide_listings">Program vodiča</string>
+    <string name="extras_picture_sound">Slika i zvuk</string>
+    <string name="extras_sports">Sport</string>
+    <string name="extras_your_teams">Tvoje momčadi</string>
+    <string name="extras_sports_watching">Gledam</string>
+    <string name="extras_sports_alerts">Podsjetnici</string>
+    <string name="choice_whole_page">Cijela stranica vrijedi za</string>
+</resources>

@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">TV trực tiếp +</string>
+    <string name="extras_subtitle">Mọi thứ được thêm vào Nuvio, ở một nơi</string>
+    <string name="extras_channels">Kênh và danh sách phát</string>
+    <string name="extras_guide">Lịch phát sóng</string>
+    <string name="extras_watching">Xem</string>
+    <string name="extras_movies">Phim lẻ và phim bộ</string>
+    <string name="extras_recordings">Bản ghi và tải xuống</string>
+    <string name="extras_media">Nhạc và NuTube</string>
+    <string name="extras_home">Trang chủ và menu</string>
+    <string name="extras_parental">Khóa trẻ em</string>
+    <string name="extras_internet">Internet và ứng dụng</string>
+    <string name="extras_sync">Hồ sơ, đồng bộ và sao lưu</string>
+    <string name="extras_connection_help">Kết nối và trợ giúp</string>
+    <string name="extras_replays">Phát lại</string>
+    <string name="extras_sources">Nguồn</string>
+    <string name="extras_when_live_opens">Khi mở TV trực tiếp</string>
+    <string name="extras_clock">Đồng hồ</string>
+    <string name="extras_changing_channels">Chuyển kênh</string>
+    <string name="extras_live_in_nuvio">TV trực tiếp khắp Nuvio</string>
+    <string name="choice_only_profile">Chỉ %1$s</string>
+    <string name="choice_profiles_differ">Khác nhau giữa các hồ sơ</string>
+    <string name="choice_profiles_usual">Một số theo hồ sơ</string>
+    <string name="choice_all_devices">Mọi thiết bị</string>
+    <string name="choice_devices_differ">Khác nhau giữa các thiết bị</string>
+    <string name="choice_who">Dành cho ai?</string>
+    <string name="choice_which_devices">Thiết bị nào?</string>
+    <string name="choice_applies_to">Áp dụng cho</string>
+    <string name="choice_change">Đổi đối tượng của %1$s</string>
+    <string name="choice_sync_setup">Có hiệu lực khi bật đồng bộ giữa các thiết bị. Xem Hồ sơ, đồng bộ và sao lưu.</string>
+    <string name="choice_main_profile_only">Chỉ hồ sơ chính mới chọn được Mọi hồ sơ.</string>
+    <string name="choice_always">luôn luôn</string>
+    <string name="extras_playlists_guides">Danh sách phát và lịch</string>
+    <string name="extras_channel_list">Kênh</string>
+    <string name="extras_groups">Nhóm</string>
+    <string name="extras_guide_layout">Bố cục lịch</string>
+    <string name="extras_guide_listings">Lịch phát sóng</string>
+    <string name="extras_picture_sound">Hình ảnh và âm thanh</string>
+    <string name="extras_sports">Thể thao</string>
+    <string name="extras_your_teams">Đội của bạn</string>
+    <string name="extras_sports_watching">Đang xem</string>
+    <string name="extras_sports_alerts">Lời nhắc</string>
+    <string name="choice_whole_page">Toàn bộ trang áp dụng cho</string>
+</resources>

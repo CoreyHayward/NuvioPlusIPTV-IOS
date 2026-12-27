@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">Ζωντανή TV +</string>
+    <string name="extras_subtitle">Όλα όσα προστέθηκαν στο Nuvio, σε ένα μέρος</string>
+    <string name="extras_channels">Κανάλια και λίστες</string>
+    <string name="extras_guide">Οδηγός TV</string>
+    <string name="extras_watching">Παρακολούθηση</string>
+    <string name="extras_movies">Ταινίες και σειρές</string>
+    <string name="extras_recordings">Εγγραφές και λήψεις</string>
+    <string name="extras_media">Μουσική και NuTube</string>
+    <string name="extras_home">Αρχική και μενού</string>
+    <string name="extras_parental">Γονικός έλεγχος</string>
+    <string name="extras_internet">Διαδίκτυο και εφαρμογή</string>
+    <string name="extras_sync">Προφίλ, συγχρονισμός και αντίγραφα</string>
+    <string name="extras_connection_help">Σύνδεση και βοήθεια</string>
+    <string name="extras_replays">Επαναλήψεις</string>
+    <string name="extras_sources">Πηγές</string>
+    <string name="extras_when_live_opens">Όταν ανοίγει η Ζωντανή TV</string>
+    <string name="extras_clock">Ρολόι</string>
+    <string name="extras_changing_channels">Αλλαγή καναλιών</string>
+    <string name="extras_live_in_nuvio">Ζωντανή TV σε όλο το Nuvio</string>
+    <string name="choice_only_profile">Μόνο %1$s</string>
+    <string name="choice_profiles_differ">Διαφέρει ανά προφίλ</string>
+    <string name="choice_profiles_usual">Μερικά ανά προφίλ</string>
+    <string name="choice_all_devices">Όλες οι συσκευές</string>
+    <string name="choice_devices_differ">Διαφέρει ανά συσκευή</string>
+    <string name="choice_who">Για ποιον είναι;</string>
+    <string name="choice_which_devices">Ποιες συσκευές;</string>
+    <string name="choice_applies_to">Ισχύει για</string>
+    <string name="choice_change">Αλλαγή για ποιον είναι: %1$s</string>
+    <string name="choice_sync_setup">Ισχύει όταν είναι ενεργός ο συγχρονισμός μεταξύ συσκευών. Δείτε Προφίλ, συγχρονισμός και αντίγραφα.</string>
+    <string name="choice_main_profile_only">Μόνο το κύριο προφίλ μπορεί να επιλέξει Όλα τα προφίλ.</string>
+    <string name="choice_always">πάντα</string>
+    <string name="extras_playlists_guides">Λίστες αναπαραγωγής &amp; Οδηγοί</string>
+    <string name="extras_channel_list">Κανάλια</string>
+    <string name="extras_groups">Ομάδες</string>
+    <string name="extras_guide_layout">Διάταξη οδηγού</string>
+    <string name="extras_guide_listings">Καταχωρίσεις οδηγού</string>
+    <string name="extras_picture_sound">Εικόνα &amp; ήχος</string>
+    <string name="extras_sports">Αθλητικά</string>
+    <string name="extras_your_teams">Οι ομάδες μου</string>
+    <string name="extras_sports_watching">Παρακολουθώ</string>
+    <string name="extras_sports_alerts">Υπενθυμίσεις</string>
+    <string name="choice_whole_page">Όλη η σελίδα ισχύει για</string>
+</resources>

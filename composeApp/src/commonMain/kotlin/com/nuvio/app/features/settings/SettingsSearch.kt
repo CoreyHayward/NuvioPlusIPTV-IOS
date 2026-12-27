@@ -70,6 +70,8 @@ internal data class SettingsSearchEntry(
     val category: String,
     val icon: ImageVector,
     val target: SettingsSearchTarget,
+    /** Where in Live TV & extras the setting is. */
+    val extrasHeading: ExtrasHeading? = null,
 ) {
     val searchableText: String = listOf(title, description, page, section, category)
         .joinToString(separator = " ")

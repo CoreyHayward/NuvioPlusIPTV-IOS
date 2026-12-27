@@ -29,6 +29,8 @@ uses the box instead and leaves this file alone.
 - Games are found in guides in other alphabets. To test: check that your normal English games still find the same channels.
 
 ## Settings
+- New **Live TV & extras** in Settings, laid out like the TV app: 11 categories, each with headings to tap across the top. Live TV, Menu & Features, NuTube, Music, Downloads, VPN and Profiles & Sync moved here, and so did Quality Rules and Sort Sources (from Playback › Stream selection), Seek thumbnails (from Playback) and Watch Stats (from Account). To test: open every category and heading and check that your choices are as you left them, on a phone and on a tablet. Search Settings for "days ahead", "parental" and "quality rules": each should open on the right heading. With no playlist, "Add playlist" on the Live TV page should open Channels & playlists.
+- Under most Live TV settings a line says who it is for and which devices get it ("All profiles · All devices"). Tap it to change that; it turns colored when it is limited. "Whole page applies to" does all the settings under a heading at once. To test: set one to only this profile, switch profiles and check the other one kept its own.
 - Settings your Nuvio account syncs stay with it after you change who they are for, and the phone you shared a setting from always wins. To test on two phones or tablets with the same account: in Profiles & Sync › Choices for each setting, set Decoder priority to sync on phone A, wait a minute, open phone B and check it took A's value; then change it on B and check A follows. Also switch a setting between This profile and All profiles and check it keeps its value after a restart.
 
 ## Other

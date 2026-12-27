@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">Live-tv +</string>
+    <string name="extras_subtitle">Alles wat aan Nuvio is toegevoegd, op één plek</string>
+    <string name="extras_channels">Zenders en afspeellijsten</string>
+    <string name="extras_guide">Tv-gids</string>
+    <string name="extras_watching">Kijken</string>
+    <string name="extras_movies">Films en series</string>
+    <string name="extras_recordings">Opnamen en downloads</string>
+    <string name="extras_media">Muziek en NuTube</string>
+    <string name="extras_home">Start en menu</string>
+    <string name="extras_parental">Ouderlijk slot</string>
+    <string name="extras_internet">Internet en app</string>
+    <string name="extras_sync">Profielen, synchronisatie en back-up</string>
+    <string name="extras_connection_help">Verbinding en hulp</string>
+    <string name="extras_replays">Herhalingen</string>
+    <string name="extras_sources">Bronnen</string>
+    <string name="extras_when_live_opens">Bij het openen van Live-tv</string>
+    <string name="extras_clock">Klok</string>
+    <string name="extras_changing_channels">Van zender wisselen</string>
+    <string name="extras_live_in_nuvio">Live-tv in heel Nuvio</string>
+    <string name="choice_only_profile">Alleen %1$s</string>
+    <string name="choice_profiles_differ">Verschilt per profiel</string>
+    <string name="choice_profiles_usual">Sommige per profiel</string>
+    <string name="choice_all_devices">Alle apparaten</string>
+    <string name="choice_devices_differ">Verschilt per apparaat</string>
+    <string name="choice_who">Voor wie is het?</string>
+    <string name="choice_which_devices">Welke apparaten?</string>
+    <string name="choice_applies_to">Geldt voor</string>
+    <string name="choice_change">Wijzigen voor wie %1$s geldt</string>
+    <string name="choice_sync_setup">Dit geldt wanneer synchroniseren tussen apparaten aan staat. Zie Profielen, synchronisatie en back-up.</string>
+    <string name="choice_main_profile_only">Alleen het hoofdprofiel kan Alle profielen kiezen.</string>
+    <string name="choice_always">altijd</string>
+    <string name="extras_playlists_guides">Playlists en gidsen</string>
+    <string name="extras_channel_list">Zenders</string>
+    <string name="extras_groups">Groepen</string>
+    <string name="extras_guide_layout">Indeling van de gids</string>
+    <string name="extras_guide_listings">Programmagegevens</string>
+    <string name="extras_picture_sound">Beeld en geluid</string>
+    <string name="extras_sports">Sport</string>
+    <string name="extras_your_teams">Je teams</string>
+    <string name="extras_sports_watching">Aan het kijken</string>
+    <string name="extras_sports_alerts">Herinneringen</string>
+    <string name="choice_whole_page">Hele pagina geldt voor</string>
+</resources>

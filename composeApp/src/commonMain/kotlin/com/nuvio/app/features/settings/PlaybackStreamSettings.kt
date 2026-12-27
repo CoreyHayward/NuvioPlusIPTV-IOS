@@ -104,9 +104,6 @@ internal fun PlaybackStreamSettings(
                     isTablet = isTablet,
                     onClick = { showAutoPlayModeDialog = true },
                 )
-                // Best quality's rules and the source list order (where Nuvio Arc and the TV app keep them).
-                SettingsGroupDivider(isTablet = isTablet)
-                QualityRulesRows(isTablet = isTablet)
                 if (settings.streamAutoPlayMode == StreamAutoPlayMode.REGEX_MATCH) {
                     SettingsGroupDivider(isTablet = isTablet)
                     val notSetLabel = stringResource(Res.string.settings_playback_not_set)

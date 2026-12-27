@@ -1,7 +1,6 @@
 package com.nuvio.app.features.settings
 
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.automirrored.filled.PlaylistPlay
 import androidx.compose.material.icons.automirrored.filled.ViewList
 import androidx.compose.material.icons.automirrored.filled.VolumeUp
@@ -20,7 +19,10 @@ import androidx.compose.material.icons.filled.Info
 import androidx.compose.material.icons.filled.Layers
 import androidx.compose.material.icons.filled.Link
 import androidx.compose.material.icons.filled.LiveTv
-import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Home
+import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material.icons.filled.SportsSoccer
+import androidx.compose.material.icons.filled.Wifi
 import androidx.compose.material.icons.filled.Download
 import androidx.compose.material.icons.filled.MusicNote
 import androidx.compose.material.icons.filled.OndemandVideo
@@ -49,6 +51,7 @@ internal enum class SettingsCategory(
     You(Res.string.settings_group_you, Icons.Default.Person),
     Look(Res.string.settings_group_look, Icons.Default.Palette),
     Watch(Res.string.settings_group_watch, Icons.Rounded.PlayArrow),
+    Extras(Res.string.extras_title, Icons.Default.LiveTv),
     Services(Res.string.settings_group_services, Icons.Default.Link),
     System(Res.string.settings_group_system, Icons.Rounded.Settings),
 }
@@ -63,7 +66,6 @@ internal enum class SettingsPage(
         category = SettingsCategory.Look,
         parentPage = null,
     ),
-    Sharing(Res.string.settings_sharing_title, SettingsCategory.You, Root),
     Layout(
         titleRes = Res.string.compose_settings_page_layout,
         category = SettingsCategory.Look,
@@ -259,31 +261,19 @@ internal enum class SettingsPage(
         category = SettingsCategory.Services,
         parentPage = Root,
     ),
-    LiveTv(
-        titleRes = Res.string.compose_settings_page_livetv,
-        category = SettingsCategory.Watch,
-        parentPage = Root,
-    ),
-    NuTube(
-        titleRes = Res.string.mobile_videos_enabled,
-        category = SettingsCategory.Watch,
-        parentPage = Root,
-    ),
-    Music(
-        titleRes = Res.string.mobile_music_enabled,
-        category = SettingsCategory.Watch,
-        parentPage = Root,
-    ),
-    Downloads(
-        titleRes = Res.string.compose_settings_root_downloads_title,
-        category = SettingsCategory.Watch,
-        parentPage = Root,
-    ),
-    PhoneMenu(
-        titleRes = Res.string.phone_menu_title,
-        category = SettingsCategory.Look,
-        parentPage = Root,
-    ),
+    // Live TV & extras: the list, and one page for each of its categories (ExtrasSettings.kt).
+    LiveTv(Res.string.extras_title, SettingsCategory.Extras, Root),
+    ExtrasChannels(Res.string.extras_channels, SettingsCategory.Extras, LiveTv),
+    ExtrasGuide(Res.string.extras_guide, SettingsCategory.Extras, LiveTv),
+    ExtrasWatching(Res.string.extras_watching, SettingsCategory.Extras, LiveTv),
+    ExtrasSports(Res.string.extras_sports, SettingsCategory.Extras, LiveTv),
+    ExtrasMovies(Res.string.extras_movies, SettingsCategory.Extras, LiveTv),
+    ExtrasRecordings(Res.string.extras_recordings, SettingsCategory.Extras, LiveTv),
+    ExtrasMedia(Res.string.extras_media, SettingsCategory.Extras, LiveTv),
+    ExtrasHome(Res.string.extras_home, SettingsCategory.Extras, LiveTv),
+    ExtrasParental(Res.string.extras_parental, SettingsCategory.Extras, LiveTv),
+    ExtrasInternet(Res.string.extras_internet, SettingsCategory.Extras, LiveTv),
+    Sharing(Res.string.extras_sync, SettingsCategory.Extras, LiveTv),
 }
 
 internal val SettingsPage.opensInlineOnTablet: Boolean
@@ -300,7 +290,7 @@ internal fun settingsCategoryForName(name: String): SettingsCategory = when (nam
 
 internal val SettingsPage.icon: ImageVector
     get() = when (this) {
-        SettingsPage.Sharing -> Icons.Default.People
+        SettingsPage.Sharing -> Icons.Default.Sync
         SettingsPage.Root -> Icons.Rounded.Settings
         SettingsPage.Account -> Icons.Default.Person
         SettingsPage.SupportersContributors -> Icons.Default.Favorite
@@ -342,8 +332,14 @@ internal val SettingsPage.icon: ImageVector
         SettingsPage.PlaybackBuffer -> Icons.Default.NetworkCheck
         SettingsPage.PlaybackP2p -> Icons.Default.Hub
         SettingsPage.LiveTv -> Icons.Default.LiveTv
-        SettingsPage.NuTube -> Icons.Default.OndemandVideo
-        SettingsPage.Music -> Icons.Default.MusicNote
-        SettingsPage.PhoneMenu -> Icons.Default.Edit
-        SettingsPage.Downloads -> Icons.Default.Download
+        SettingsPage.ExtrasChannels -> Icons.AutoMirrored.Filled.PlaylistPlay
+        SettingsPage.ExtrasGuide -> Icons.Default.ViewModule
+        SettingsPage.ExtrasWatching -> Icons.Rounded.PlayArrow
+        SettingsPage.ExtrasSports -> Icons.Default.SportsSoccer
+        SettingsPage.ExtrasMovies -> Icons.Default.OndemandVideo
+        SettingsPage.ExtrasRecordings -> Icons.Default.Download
+        SettingsPage.ExtrasMedia -> Icons.Default.MusicNote
+        SettingsPage.ExtrasHome -> Icons.Default.Home
+        SettingsPage.ExtrasParental -> Icons.Default.Lock
+        SettingsPage.ExtrasInternet -> Icons.Default.Wifi
     }

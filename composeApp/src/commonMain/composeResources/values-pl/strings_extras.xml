@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">TV na żywo +</string>
+    <string name="extras_subtitle">Wszystko dodane do Nuvio w jednym miejscu</string>
+    <string name="extras_channels">Kanały i playlisty</string>
+    <string name="extras_guide">Program TV</string>
+    <string name="extras_watching">Oglądanie</string>
+    <string name="extras_movies">Filmy i seriale</string>
+    <string name="extras_recordings">Nagrania i pobrane</string>
+    <string name="extras_media">Muzyka i NuTube</string>
+    <string name="extras_home">Ekran główny i menu</string>
+    <string name="extras_parental">Kontrola rodzicielska</string>
+    <string name="extras_internet">Internet i aplikacja</string>
+    <string name="extras_sync">Profile, synchronizacja i kopia</string>
+    <string name="extras_connection_help">Połączenie i pomoc</string>
+    <string name="extras_replays">Powtórki</string>
+    <string name="extras_sources">Źródła</string>
+    <string name="extras_when_live_opens">Po otwarciu TV na żywo</string>
+    <string name="extras_clock">Zegar</string>
+    <string name="extras_changing_channels">Zmiana kanałów</string>
+    <string name="extras_live_in_nuvio">TV na żywo w całym Nuvio</string>
+    <string name="choice_only_profile">Tylko %1$s</string>
+    <string name="choice_profiles_differ">Różne w profilach</string>
+    <string name="choice_profiles_usual">Część osobno dla profili</string>
+    <string name="choice_all_devices">Wszystkie urządzenia</string>
+    <string name="choice_devices_differ">Różne na urządzeniach</string>
+    <string name="choice_who">Dla kogo to jest?</string>
+    <string name="choice_which_devices">Które urządzenia?</string>
+    <string name="choice_applies_to">Dotyczy</string>
+    <string name="choice_change">Zmień, kogo dotyczy %1$s</string>
+    <string name="choice_sync_setup">Działa, gdy włączona jest synchronizacja między urządzeniami. Zobacz Profile, synchronizacja i kopia.</string>
+    <string name="choice_main_profile_only">Tylko profil główny może wybrać Wszystkie profile.</string>
+    <string name="choice_always">zawsze</string>
+    <string name="extras_playlists_guides">Playlisty i przewodniki</string>
+    <string name="extras_channel_list">Kanały</string>
+    <string name="extras_groups">Grupy</string>
+    <string name="extras_guide_layout">Układ przewodnika</string>
+    <string name="extras_guide_listings">Program w przewodniku</string>
+    <string name="extras_picture_sound">Obraz i dźwięk</string>
+    <string name="extras_sports">Sport</string>
+    <string name="extras_your_teams">Twoje drużyny</string>
+    <string name="extras_sports_watching">Oglądane</string>
+    <string name="extras_sports_alerts">Przypomnienia</string>
+    <string name="choice_whole_page">Cała strona dotyczy</string>
+</resources>

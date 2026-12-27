@@ -1,0 +1,45 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="extras_title">電視直播 +</string>
+    <string name="extras_subtitle">Nuvio 新增的一切，集中在一處</string>
+    <string name="extras_channels">頻道與播放清單</string>
+    <string name="extras_guide">節目表</string>
+    <string name="extras_watching">觀看</string>
+    <string name="extras_movies">電影與影集</string>
+    <string name="extras_recordings">錄影與下載</string>
+    <string name="extras_media">音樂與 NuTube</string>
+    <string name="extras_home">首頁與選單</string>
+    <string name="extras_parental">家長鎖</string>
+    <string name="extras_internet">網路與應用程式</string>
+    <string name="extras_sync">個人資料、同步與備份</string>
+    <string name="extras_connection_help">連線與說明</string>
+    <string name="extras_replays">重播</string>
+    <string name="extras_sources">來源</string>
+    <string name="extras_when_live_opens">開啟電視直播時</string>
+    <string name="extras_clock">時鐘</string>
+    <string name="extras_changing_channels">切換頻道</string>
+    <string name="extras_live_in_nuvio">Nuvio 各處的 電視直播</string>
+    <string name="choice_only_profile">僅 %1$s</string>
+    <string name="choice_profiles_differ">各個人資料不同</string>
+    <string name="choice_profiles_usual">部分依個人資料</string>
+    <string name="choice_all_devices">所有裝置</string>
+    <string name="choice_devices_differ">各裝置不同</string>
+    <string name="choice_who">適用於誰？</string>
+    <string name="choice_which_devices">哪些裝置？</string>
+    <string name="choice_applies_to">套用至</string>
+    <string name="choice_change">變更 %1$s 的適用對象</string>
+    <string name="choice_sync_setup">開啟裝置間同步後生效。請參閱「個人資料、同步與備份」。</string>
+    <string name="choice_main_profile_only">只有主要個人資料可以選擇「所有個人資料」。</string>
+    <string name="choice_always">一律</string>
+    <string name="extras_playlists_guides">播放清單和節目指南</string>
+    <string name="extras_channel_list">頻道</string>
+    <string name="extras_groups">分組</string>
+    <string name="extras_guide_layout">節目指南佈局</string>
+    <string name="extras_guide_listings">節目表</string>
+    <string name="extras_picture_sound">畫面和聲音</string>
+    <string name="extras_sports">體育</string>
+    <string name="extras_your_teams">你的球隊</string>
+    <string name="extras_sports_watching">觀看中</string>
+    <string name="extras_sports_alerts">提醒</string>
+    <string name="choice_whole_page">整頁適用於</string>
+</resources>
