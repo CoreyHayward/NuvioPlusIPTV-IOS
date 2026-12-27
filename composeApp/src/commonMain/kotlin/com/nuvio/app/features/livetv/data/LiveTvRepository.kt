@@ -1513,6 +1513,8 @@ internal object LiveTvRepository {
         // (it was already taken out of the guide, and this would have put it back).
         val stillOn = prefs.currentPlaylists().filter { it.liveEnabled }.mapTo(HashSet()) { it.id }
         val kept = if (out.all { it.sourceId in stillOn }) out else out.filter { it.sourceId in stillOn }
+        // Before the list shows: a lock or a hidden group mustn't be missing for a moment.
+        prefs.moveGroupIds(groupIdMoves(oldBySource.values.flatten(), kept, multi))
         _channels.value = kept
         saveChannelsIfChanged(segments, kept)
         if (read < playlists.size) REPORT.add("Channel list: read $read playlist(s), kept ${playlists.size - read} unchanged")
