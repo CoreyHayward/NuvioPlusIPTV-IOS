@@ -107,6 +107,8 @@ internal suspend fun probeSportsMediaSource(
     maxReadBytes: Long = SPORTS_PROBE_MAX_READ_BYTES,
     beforeClose: () -> Unit = {},
     onVerified: (SportsProbeResult) -> Unit = {},
+    report: String = "",
+    onReported: () -> Unit = {},
     createSource: ((HttpDataSource.Factory) -> HttpDataSource.Factory) -> MediaSource,
 ): SportsProbeResult {
     val thread = HandlerThread("SportsChannelCheck").apply { start() }
@@ -282,7 +284,8 @@ internal suspend fun probeSportsMediaSource(
             // The reason and the kind of reply say why a check failed; neither holds an address.
             val why = if (observed.status == SportsProbeStatus.WORKING) "" else
                 observed.detail?.let { "; $it" }.orEmpty() + budget.replyType?.let { "; reply $it" }.orEmpty()
-            LiveTvLoadReport.add("Sports channel check: ${observed.status}; $protocol; ${observed.width}x${observed.height}; ${budget.bytes.get()} bytes; ${SystemClock.elapsedRealtime() - started} ms$why")
+            onReported()
+            LiveTvLoadReport.add("Sports channel check$report: ${observed.status}; $protocol; ${observed.width}x${observed.height}; ${budget.bytes.get()} bytes; ${SystemClock.elapsedRealtime() - started} ms$why")
         }
     } finally {
         thread.quitSafely()

@@ -22,6 +22,8 @@ internal data class SportsProbeSource(
     val streamType: String?,
     val stalkerMediaPolicy: StalkerMediaPolicy? = null,
     val checkTimeoutMs: Long = SPORTS_PROBE_TIMEOUT_MS,
+    /** Which channel and try this is in the problem report (" 2, retry as HLS"); never a name. */
+    val report: String = "",
 ) {
     override fun toString(): String = "SportsProbeSource(<redacted>)"
 }
