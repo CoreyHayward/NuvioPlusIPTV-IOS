@@ -43,9 +43,18 @@ class OnDemandArtworkPolicyTest {
             meta("series", type = "series"), meta("file", poster = "file:///private/image"), meta("tmdb:999"))))
     }
 
-    @Test fun missingOrFutureSourceValuesKeepTheExistingTmdbDefault() {
-        assertEquals(OnDemandArtworkSource.TMDB, OnDemandArtworkSource.of(null))
-        assertEquals(OnDemandArtworkSource.TMDB, OnDemandArtworkSource.of("future"))
+    @Test fun theHighestAddonsPosterWinsForTheSameTitleUnderAnotherId() {
+        val higher = meta("tt12345")
+        val lower = meta("tmdb:123")
+        assertEquals(higher, OnDemandArtworkPolicy.choose(item(), OnDemandArtworkIdentity(null), listOf(higher, lower)))
+        assertEquals(lower, OnDemandArtworkPolicy.choose(item(), OnDemandArtworkIdentity(null), listOf(lower, higher)))
+    }
+
+    @Test fun withoutAPickPostersFollowTheAddonList() {
+        assertEquals(OnDemandArtworkSource.ADDONS, OnDemandArtworkSource.of(null))
+        assertEquals(OnDemandArtworkSource.ADDONS, OnDemandArtworkSource.of("future"))
+        assertEquals(OnDemandArtworkSource.ADDONS, OnDemandArtworkSource.of("TMDB"), "The old default was saved for everyone")
+        assertEquals(OnDemandArtworkSource.TMDB, OnDemandArtworkSource.of("TMDB_PICKED"))
         assertEquals(OnDemandArtworkSource.ADDONS, OnDemandArtworkSource.of("ADDONS"))
         assertEquals(OnDemandArtworkSource.PROVIDER, OnDemandArtworkSource.of("PROVIDER"))
     }

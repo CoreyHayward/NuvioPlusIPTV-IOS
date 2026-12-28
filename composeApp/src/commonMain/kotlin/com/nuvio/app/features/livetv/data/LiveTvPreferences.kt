@@ -225,7 +225,7 @@ internal object LiveTvKeys {
     const val vodDefaultSort = "vod_default_sort"
     const val onDemandPlayDirect = "on_demand_play_direct"
     const val onDemandArtworkSource = "phone_ondemand_artwork_source"
-    val ARTWORK_SOURCES = setOf("TMDB", "ADDONS", "PROVIDER")
+    val ARTWORK_SOURCES = setOf("TMDB", "TMDB_PICKED", "ADDONS", "PROVIDER")
     const val recordingStorage = "phone_recording_storage"
     const val recordingSpaceRule = "recording_space_rule"
     const val recordingOptimization = "recording_optimization"

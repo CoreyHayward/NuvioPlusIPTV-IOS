@@ -29,7 +29,7 @@ internal fun OnDemandArtworkOptionsContent() {
                 OnDemandArtworkSource.ADDONS -> Res.string.livetv_vod_artwork_addons_description
                 OnDemandArtworkSource.PROVIDER -> Res.string.livetv_vod_artwork_provider_description
             }), selected = source == selected, onClick = {
-                LiveTvPreferences.updateSettings { it.copy(onDemandArtworkSource = source.name) }
+                LiveTvPreferences.updateSettings { it.copy(onDemandArtworkSource = source.saved) }
                 open = false
             })
         }

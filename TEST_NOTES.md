@@ -10,6 +10,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- **Posters match the rest of the app** in On Demand and Calendar: your poster service if you set one in Nuvio, otherwise the poster from the add-on highest in your list. TMDB's plain posters are only used when no add-on has the title.
 - **On Demand opens with Home's banner** of titles you have, with Tidy View on or off. Tap one to open it. The playlist menu now sits next to Movies and Series.
 - Settings › Downloads: NuTube videos can be kept **inside the app**, out of your gallery, and a folder picked for Movies & TV can be cleared again. Videos you already downloaded can move along, and Downloads has **Move all to…** for them.
 

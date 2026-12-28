@@ -32,7 +32,7 @@ class OnDemandArtworkOptionsTest {
     @After fun cleanup(){unmockkObject(LiveTvPreferences)}
 
     @Test fun nativeOptionsSelectAllThreeModesAndKeepTheSelectedSource(){
-        for((label,source) in listOf("My addons" to "ADDONS","Provider" to "PROVIDER","TMDB" to "TMDB")){
+        for((label,source) in listOf("My addons" to "ADDONS","Provider" to "PROVIDER","TMDB" to "TMDB_PICKED")){
             compose.onNodeWithText("Artwork").performClick()
             compose.onNode(hasText(label) and hasAnyAncestor(isDialog())).performClick()
             compose.runOnIdle{assertEquals(source,settings.value.onDemandArtworkSource)}

@@ -70,12 +70,13 @@ internal object OnDemandArtworkDisk : OnDemandArtworkFiles {
         val owned = LiveTvFiles.list(LiveTvDirs.STATE).filter(namePattern::matches)
             .sortedBy { LiveTvFiles.lastModified(LiveTvDirs.STATE, it) }.toMutableList()
         var bytes = owned.sumOf { LiveTvFiles.size(LiveTvDirs.STATE, it) }
-        while (owned.size > OnDemandArtworkCache.MAX_MEMORY || bytes > MAX_DISK_BYTES) {
+        while (owned.size > MAX_FILES || bytes > MAX_DISK_BYTES) {
             val victim = owned.removeAt(0)
             bytes -= LiveTvFiles.size(LiveTvDirs.STATE, victim)
             LiveTvFiles.delete(LiveTvDirs.STATE, victim)
         }
     } }
 
+    private const val MAX_FILES = 400
     private const val MAX_DISK_BYTES = 2L * 1024 * 1024
 }

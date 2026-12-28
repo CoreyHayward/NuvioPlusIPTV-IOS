@@ -64,7 +64,11 @@ internal object OnDemandArtworkRepository {
         currentCoroutineContext().ensureActive()
         if (!admitted()) return null
         // A deliberate Fix match always wins, as it did before artwork-source selection.
-        if (identity.manual) return identity.match
+        if (identity.manual) {
+            val pick = identity.match
+            val own = if (request.visibility.source == OnDemandArtworkSource.ADDONS) pick?.tmdbId?.let { addonPoster(request.item, it) } else null
+            return (if (own == null) pick else pick?.copy(poster = own)).takeIf { admitted() }
+        }
         if (request.visibility.source == OnDemandArtworkSource.PROVIDER)
             return providerMatch(request.item, identity.match)
         val category = category(request)?.takeIf {
@@ -72,12 +76,25 @@ internal object OnDemandArtworkRepository {
                 !ParentalControls.isLocked("vod:${it.uid}", it.name, LiveTvPreferences.currentSettings(), request.visibility.locked)
         } ?: return providerMatch(request.item, identity.match).takeIf { admitted() }
         if (!admitted() || category.uid in request.visibility.hidden) return null
+        // Which title it is on TMDB (looked up once and saved), so its page opens whatever add-on the poster is from.
+        val title = if (identity.match?.tmdbId != null) identity
+            else identity.copy(match = OnDemandRepository.match(request.item)?.takeIf { it.found } ?: identity.match)
+        if (!admitted()) return null
         val match = cache.get(request.key, { current(request) }) {
-            catalogs.find(request.item, identity, request.addons, LiveTvClock.nowMs()) { current(request) }
+            val found = catalogs.find(request.item, title, request.addons, LiveTvClock.nowMs()) { current(request) }
+            // Not found by name: your add-ons are asked for that exact title, before TMDB's own poster is used.
+            val own = if (found.match != null) null else title.match?.tmdbId?.let { addonPoster(request.item, it) }
+            if (own == null) found
+            else OnDemandArtworkLookup(VodMatch(own, title.match?.title, title.match?.tmdbId, LiveTvClock.nowMs()), true)
         }
         currentCoroutineContext().ensureActive()
-        return (match ?: identity.match ?: providerMatch(request.item, null)).takeIf { admitted() }
+        if (match != null) return match.takeIf { admitted() }
+        val plain = title.match?.takeIf { it.poster.isNotBlank() } ?: OnDemandRepository.match(request.item)?.takeIf { it.poster.isNotBlank() }
+        return (plain ?: title.match ?: providerMatch(request.item, null)).takeIf { admitted() }
     }
+
+    private suspend fun addonPoster(item: VodItem, tmdbId: String): String? =
+        OnDemandArtworkPolicy.image(com.nuvio.app.features.livetv.data.AddonPosters.exact("tmdb:$tmdbId", if (item.kind == VodKind.SERIES) "series" else "movie"))
 
     private suspend fun category(request: OnDemandArtworkRequest): VodCategory? = categoryLock.withLock {
         val key = Triple(request.profile, request.version, request.item.kind)
@@ -113,6 +130,12 @@ internal object OnDemandArtworkRepository {
 }
 
 internal object OnDemandArtworkFingerprint {
+    /** The add-on list's own part, kept while the list stays the same object (every card on a page asks for it). */
+    private var addonsPart: Pair<List<ManagedAddon>, String>? = null
+    private fun addonsField(addons: List<ManagedAddon>): String =
+        addonsPart?.takeIf { it.first === addons }?.second
+            ?: ProfilePinCrypto.sha256Hex(addons.toString()).also { addonsPart = addons to it }
+
     fun key(profile: Int, version: Int, provider: PlaylistSource, item: VodItem, addons: List<ManagedAddon>,
         visibility: OnDemandArtworkVisibility): String = ProfilePinCrypto.sha256Hex(buildString {
         fun field(value: String) { append(value.length).append(':').append(value) }
@@ -121,6 +144,6 @@ internal object OnDemandArtworkFingerprint {
         field(LiveTvCodec.encodePlaylists(listOf(provider)))
         field(if (provider.isStalker) StalkerGateway.sourceIdentity(provider) else "")
         field(item.toString()); field(item.stalker?.encode().orEmpty())
-        field(addons.toString()); field(visibility.toString())
+        field(addonsField(addons)); field(visibility.toString())
     })
 }

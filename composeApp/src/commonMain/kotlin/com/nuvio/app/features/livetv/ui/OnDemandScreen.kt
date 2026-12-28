@@ -433,9 +433,13 @@ private fun VodRow(
 @Composable
 internal fun rememberVodMatch(item: VodItem): VodMatch? {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
-    return if (com.nuvio.app.features.livetv.ondemand.OnDemandArtworkSource.of(settings.onDemandArtworkSource) ==
-        com.nuvio.app.features.livetv.ondemand.OnDemandArtworkSource.TMDB) rememberLegacyVodMatch(item)
-    else rememberOnDemandArtwork(item)
+    val source = com.nuvio.app.features.livetv.ondemand.OnDemandArtworkSource.of(settings.onDemandArtworkSource)
+    return when {
+        source == com.nuvio.app.features.livetv.ondemand.OnDemandArtworkSource.PROVIDER -> rememberOnDemandArtwork(item)
+        rememberPosterService().isNotBlank() -> rememberServicePoster(item, rememberLegacyVodMatch(item))
+        source == com.nuvio.app.features.livetv.ondemand.OnDemandArtworkSource.TMDB -> rememberLegacyVodMatch(item)
+        else -> rememberOnDemandArtwork(item) ?: rememberSavedVodMatch(item)
+    }
 }
 
 @Composable
