@@ -25,4 +25,12 @@
     <string name="dl_move_to">Áthelyezés ide…</string>
     <string name="dl_remove_q">Eltávolítod: %1$s?</string>
     <string name="dl_remove_body">A videófájl törlődik erről a telefonról.</string>
+    <string name="dl_move_all">Összes áthelyezése ide…</string>
+    <string name="dl_moving">Áthelyezés: %1$d / %2$d</string>
+    <string name="dl_move_existing_q">A letöltött videók is kerüljenek oda?</string>
+    <string name="dl_move_existing_count">Már letöltve: %1$d</string>
+    <string name="dl_move">Áthelyezés</string>
+    <string name="dl_leave">Maradjanak</string>
+    <string name="dl_moved">Videók áthelyezve</string>
+    <string name="dl_move_failed">Nem sikerült áthelyezni: %1$d. A helyükön maradnak.</string>
 </resources>

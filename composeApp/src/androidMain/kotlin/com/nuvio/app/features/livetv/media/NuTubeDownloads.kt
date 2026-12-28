@@ -498,30 +498,85 @@ object NuTubeDownloads {
         return target
     }
 
-    /** Moves finished videos into [tree] (a folder of their own or the downloads folder); null = inside the app. */
-    internal suspend fun move(context: Context, profile: Int, ids: Collection<String>, tree: String?) = withContext(Dispatchers.IO) {
-        val dir = directory(context, profile)
-        for (video in saved(context, profile).filter { it.clip.id in ids }) {
-            runCatching {
-                val id = video.clip.id
-                val temp = File(dir, "$id.move")
+    /** True when [video] is already in [tree] (null: inside the app). */
+    private fun isIn(video: SavedVideo, tree: String?): Boolean =
+        if (tree == null) video.private
+        else !video.private && runCatching {
+            val folder = Uri.parse(tree)
+            video.uri.authority == folder.authority &&
+                DocumentsContract.getTreeDocumentId(video.uri) == DocumentsContract.getTreeDocumentId(folder)
+        }.getOrDefault(false)
+
+    /** The finished videos that aren't in [tree] (null: inside the app). */
+    internal fun elsewhere(context: Context, profile: Int, tree: String?): List<String> =
+        saved(context, profile).filterNot { isIn(it, tree) }.map { it.clip.id }
+
+    /** How far a move of finished videos has got: this video of so many. */
+    internal data class Moving(val number: Int, val total: Int)
+
+    private val _moving = MutableStateFlow<Moving?>(null)
+    /** The move going on now, or null. */
+    internal val moving: StateFlow<Moving?> = _moving.asStateFlow()
+    private val oneMove = kotlinx.coroutines.sync.Mutex()
+
+    /**
+     * Moves finished videos into [tree] (a folder of their own or the downloads folder); null = inside the app.
+     * One that can't be moved stays where it was. Returns how many couldn't.
+     */
+    internal suspend fun move(context: Context, profile: Int, ids: Collection<String>, tree: String?): Int = withContext(Dispatchers.IO) {
+        oneMove.lock()
+        try {
+            val dir = directory(context, profile)
+            // Left behind when the app was closed halfway through a move.
+            dir.listFiles().orEmpty().filter { it.extension == "move" }.forEach { it.delete() }
+            val videos = saved(context, profile).filter { it.clip.id in ids && !isIn(it, tree) }
+            var failed = 0
+            videos.forEachIndexed { index, video ->
+                ensureActive()
+                _moving.value = Moving(index + 1, videos.size)
+                runCatching { moveOne(context, dir, video, tree) }.onFailure {
+                    failed++
+                    report(video.clip, "couldn't be moved: ${describe(it)}")
+                }
+                revision.update { it + 1 }
+            }
+            failed
+        } finally {
+            _moving.value = null
+            oneMove.unlock()
+        }
+    }
+
+    /** The new copy is finished and noted down before the old one is deleted. */
+    private fun moveOne(context: Context, dir: File, video: SavedVideo, tree: String?) {
+        val id = video.clip.id
+        val own = File(dir, "$id.mp4")
+        val temp = File(dir, "$id.move")
+        try {
+            if (!video.private) {
+                check(dir.usableSpace > video.bytes + MOVE_ROOM) { "Not enough free space." }
                 context.contentResolver.openInputStream(video.uri).use { input ->
                     temp.outputStream().use { checkNotNull(input).copyTo(it, 256 * 1024) }
                 }
-                if (tree == null) {
-                    check(temp.renameTo(File(dir, "$id.mp4")))
-                    if (!video.private) runCatching { DocumentsContract.deleteDocument(context.contentResolver, video.uri) }
-                    writeInfo(dir, id, null, video.height, video.savedAt)
-                } else {
-                    val target = try { copyOut(context, Uri.parse(tree), temp, video.clip) } finally { temp.delete() }
-                    if (video.private) File(dir, "$id.mp4").delete()
-                    else runCatching { DocumentsContract.deleteDocument(context.contentResolver, video.uri) }
-                    writeInfo(dir, id, target.toString(), video.height, video.savedAt)
-                }
+                check(temp.length() > 0) { "The video is empty." }
             }
+            if (tree == null) {
+                temp.setLastModified(video.savedAt)
+                check(temp.renameTo(own))
+                writeInfo(dir, id, null, video.height, video.savedAt)
+            } else {
+                val target = copyOut(context, Uri.parse(tree), if (video.private) own else temp, video.clip)
+                writeInfo(dir, id, target.toString(), video.height, video.savedAt)
+            }
+            if (!video.private) runCatching { DocumentsContract.deleteDocument(context.contentResolver, video.uri) }
+            else own.delete()
+        } finally {
+            temp.delete()
         }
-        revision.update { it + 1 }
     }
+
+    /** Free space always left on the phone by a move. */
+    private const val MOVE_ROOM = 32L * 1024 * 1024
 
     internal fun writeInfo(dir: File, id: String, uri: String?, height: Int?, saved: Long) {
         info(dir, id).writeText(JSONObject().apply {

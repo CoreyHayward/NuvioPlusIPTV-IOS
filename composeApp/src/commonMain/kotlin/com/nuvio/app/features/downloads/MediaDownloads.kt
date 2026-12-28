@@ -53,6 +53,12 @@ interface MediaDownloadSource {
     @Composable fun Host()
     /** The ⋯ menu of a downloaded video. */
     fun openMenu(item: MediaDownload)
+    /** Asks where all downloaded videos should go, then moves them. */
+    fun openMoveAll()
+    /** The words for [openMoveAll]. */
+    @Composable fun moveAllLabel(): String
+    /** How far a move of downloaded videos has got, in words, or null when none is going on. */
+    @Composable fun movingLabel(): String?
 }
 
 /** Hooks the Android app fills in; the Downloads page and Settings › Downloads read them. */

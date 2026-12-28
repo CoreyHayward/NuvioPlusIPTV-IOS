@@ -25,4 +25,12 @@
     <string name="dl_move_to">Flytt til…</string>
     <string name="dl_remove_q">Fjerne %1$s?</string>
     <string name="dl_remove_body">Videofilen slettes fra denne telefonen.</string>
+    <string name="dl_move_all">Flytt alle til…</string>
+    <string name="dl_moving">Flytter %1$d av %2$d</string>
+    <string name="dl_move_existing_q">Flytte de nedlastede videoene dit også?</string>
+    <string name="dl_move_existing_count">Allerede lastet ned: %1$d</string>
+    <string name="dl_move">Flytt</string>
+    <string name="dl_leave">La dem være</string>
+    <string name="dl_moved">Videoene er flyttet</string>
+    <string name="dl_move_failed">Kunne ikke flyttes: %1$d. De blir der de var.</string>
 </resources>

@@ -25,4 +25,12 @@
     <string name="dl_move_to">移到…</string>
     <string name="dl_remove_q">要移除 %1$s 嗎？</string>
     <string name="dl_remove_body">影片檔會從這支手機刪除。</string>
+    <string name="dl_move_all">全部移至…</string>
+    <string name="dl_moving">正在移動第 %1$d 個，共 %2$d 個</string>
+    <string name="dl_move_existing_q">也要將已下載的影片移到那裡嗎？</string>
+    <string name="dl_move_existing_count">已下載：%1$d</string>
+    <string name="dl_move">移動</string>
+    <string name="dl_leave">保留原處</string>
+    <string name="dl_moved">影片已移動</string>
+    <string name="dl_move_failed">無法移動：%1$d。這些影片仍在原處。</string>
 </resources>

@@ -358,7 +358,15 @@ private fun LazyListScope.downloadsRootContent(
     }
 
     if (showVideos && doneVideos.isNotEmpty()) {
-        item(key = "videos_header") { SectionHeader(title = stringResource(Res.string.dlp_videos)) }
+        item(key = "videos_header") {
+            val moving = source?.movingLabel()
+            SectionHeader(
+                title = stringResource(Res.string.dlp_videos),
+                detail = moving,
+                actionText = if (moving == null) source?.moveAllLabel() else null,
+                onAction = { source?.openMoveAll() },
+            )
+        }
         items(items = doneVideos, key = { "video:" + it.key }) { video ->
             DownloadedVideoRow(
                 item = video,

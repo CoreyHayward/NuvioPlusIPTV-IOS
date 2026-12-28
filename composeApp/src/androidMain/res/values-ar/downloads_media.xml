@@ -25,4 +25,12 @@
     <string name="dl_move_to">نقل إلى…</string>
     <string name="dl_remove_q">إزالة %1$s؟</string>
     <string name="dl_remove_body">يُحذف ملف الفيديو من هذا الهاتف.</string>
+    <string name="dl_move_all">نقل الكل إلى…</string>
+    <string name="dl_moving">جارٍ النقل: %1$d من %2$d</string>
+    <string name="dl_move_existing_q">هل تريد نقل الفيديوهات المنزّلة إلى هناك أيضًا؟</string>
+    <string name="dl_move_existing_count">المنزّلة بالفعل: %1$d</string>
+    <string name="dl_move">نقل</string>
+    <string name="dl_leave">تركها</string>
+    <string name="dl_moved">تم نقل الفيديوهات</string>
+    <string name="dl_move_failed">تعذّر نقل: %1$d. بقيت في مكانها.</string>
 </resources>

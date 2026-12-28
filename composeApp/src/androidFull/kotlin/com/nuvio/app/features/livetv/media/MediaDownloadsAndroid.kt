@@ -10,6 +10,7 @@ package com.nuvio.app.features.livetv.media
 
 import android.content.Context
 import android.content.Intent
+import android.content.SharedPreferences
 import android.net.Uri
 import android.os.StatFs
 import android.provider.DocumentsContract
@@ -22,6 +23,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -44,6 +46,7 @@ import com.nuvio.app.features.settings.SettingsNavigationRow
 import com.nuvio.mobilemedia.SongDownloadInfo
 import com.nuvio.mobilemedia.SongDownloads
 import com.nuvio.mobilemedia.SongFolderChooser
+import com.nuvio.mobilemedia.inAppLanguage
 import com.nuvio.mobilemedia.rememberMusicDownloadSettings
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -211,6 +214,43 @@ internal class AndroidMediaDownloads(private val app: Context) : MediaDownloadSo
     override fun Host() {
         val opened by menu.collectAsState()
         opened?.let { item -> VideoMenu(item) { menu.value = null } }
+        val moveAll by movingAll.collectAsState()
+        if (moveAll) VideoFolderDialog(
+            title = stringResource(R.string.dl_move_all),
+            current = null,
+            moving = true,
+            close = { movingAll.value = false },
+        ) { tree -> moveVideos(tree) }
+    }
+
+    private val movingAll = MutableStateFlow(false)
+
+    override fun openMoveAll() { movingAll.value = true }
+
+    @Composable
+    override fun moveAllLabel(): String = stringResource(R.string.dl_move_all)
+
+    @Composable
+    override fun movingLabel(): String? {
+        val now by NuTubeDownloads.moving.collectAsState()
+        return now?.let { stringResource(R.string.dl_moving, it.number, it.total) }
+    }
+
+    /**
+     * Moves downloaded videos ([ids]; null = all) into [tree] (null = inside the app) and says how it went.
+     * Goes on when the page is left.
+     */
+    fun moveVideos(tree: String?, ids: List<String>? = null) {
+        val p = profile
+        scope.launch {
+            val failed = NuTubeDownloads.move(app, p,
+                ids ?: withContext(Dispatchers.IO) { NuTubeDownloads.elsewhere(app, p, tree) }, tree)
+            withContext(Dispatchers.Main) {
+                val words = app.inAppLanguage()
+                Toast.makeText(app, if (failed == 0) words.getString(R.string.dl_moved)
+                    else words.getString(R.string.dl_move_failed, failed), Toast.LENGTH_LONG).show()
+            }
+        }
     }
 
     /** ⋯ on a downloaded video: Play, Move to…, Remove. */
@@ -224,13 +264,7 @@ internal class AndroidMediaDownloads(private val app: Context) : MediaDownloadSo
                 current = null,
                 moving = true,
                 close = close,
-            ) { tree ->
-                val p = profile
-                scope.launch {
-                    NuTubeDownloads.move(app, p, listOf(item.key.drop(2)), tree)
-                    reread.value++
-                }
-            }
+            ) { tree -> moveVideos(tree, listOf(item.key.drop(2))) }
             confirm -> AlertDialog(
                 onDismissRequest = close,
                 title = { Text(stringResource(R.string.dl_remove_q, item.title)) },
@@ -332,9 +366,46 @@ private fun folderLabel(context: Context, uri: String): String = runCatching {
     }
 }.getOrNull() ?: Uri.parse(uri).lastPathSegment?.substringAfterLast(':').orEmpty()
 
+/**
+ * Watches where NuTube videos save (their own setting, or the Movies & TV folder they follow) and offers to move
+ * the ones already downloaded when that changes.
+ */
+@Composable
+private fun OfferToMoveVideos(app: Context, source: AndroidMediaDownloads, profile: Int, revision: Int) {
+    var moviesChanged by remember { mutableIntStateOf(0) }
+    DisposableEffect(app) {
+        val prefs = app.getSharedPreferences("playlist_download_folders", Context.MODE_PRIVATE)
+        val listener = SharedPreferences.OnSharedPreferenceChangeListener { _, _ -> moviesChanged++ }
+        prefs.registerOnSharedPreferenceChangeListener(listener)
+        onDispose { prefs.unregisterOnSharedPreferenceChangeListener(listener) }
+    }
+    val place = remember(revision, moviesChanged, profile) {
+        NuTubeDownloads.destination(app) ?: NuTubeDownloadSettings.INSIDE_APP
+    }
+    // Kept while the system's folder picker is open, even if Android restarts the page meanwhile.
+    var known by rememberSaveable(profile) { mutableStateOf(place) }
+    var videos by remember(profile) { mutableStateOf(emptyList<String>()) }
+    val tree = place.takeIf { it != NuTubeDownloadSettings.INSIDE_APP }
+    LaunchedEffect(place, profile) {
+        if (place == known) return@LaunchedEffect
+        videos = withContext(Dispatchers.IO) { NuTubeDownloads.elsewhere(app, profile, tree) }
+        known = place
+    }
+    if (videos.isNotEmpty()) AlertDialog(
+        onDismissRequest = { videos = emptyList() },
+        title = { Text(stringResource(R.string.dl_move_existing_q)) },
+        text = { Text(stringResource(R.string.dl_move_existing_count, videos.size)) },
+        confirmButton = {
+            TextButton({ source.moveVideos(tree, videos); videos = emptyList() }) { Text(stringResource(R.string.dl_move)) }
+        },
+        dismissButton = { TextButton({ videos = emptyList() }) { Text(stringResource(R.string.dl_leave)) } },
+    )
+}
+
 /** Fills the Downloads page and Settings › Downloads with NuTube's and Music's parts. */
 internal fun installMediaDownloads(app: Context) {
-    MediaDownloads.source = AndroidMediaDownloads(app)
+    val source = AndroidMediaDownloads(app)
+    MediaDownloads.source = source
     DownloadRules.onWifiChanged = SongDownloads::wifiChanged
     DownloadRules.onHold = SongDownloads::hold
     MediaDownloads.whereRows = { isTablet ->
@@ -348,7 +419,7 @@ internal fun installMediaDownloads(app: Context) {
             var choosing by remember { mutableStateOf(false) }
             SettingsNavigationRow(
                 title = stringResource(R.string.dl_videos),
-                description = stringResource(R.string.dl_videos_desc),
+                description = source.movingLabel() ?: stringResource(R.string.dl_videos_desc),
                 isTablet = isTablet,
                 trailingContent = {
                     DownloadSettingValue(when {
@@ -362,6 +433,7 @@ internal fun installMediaDownloads(app: Context) {
             if (choosing) VideoFolderDialog(stringResource(R.string.dl_videos), folder?.first, moving = false, { choosing = false }) { tree ->
                 NuTubeDownloadSettings.setFolder(app, tree, tree?.takeIf { it.isNotEmpty() }?.let { folderLabel(app, it) })
             }
+            OfferToMoveVideos(app, source, profile, revision)
         }
         if (settings.musicEnabled) {
             val music = rememberMusicDownloadSettings(profile)

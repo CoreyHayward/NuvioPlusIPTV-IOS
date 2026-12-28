@@ -25,4 +25,12 @@
     <string name="dl_move_to">Przenieś do…</string>
     <string name="dl_remove_q">Usunąć %1$s?</string>
     <string name="dl_remove_body">Plik wideo zostanie usunięty z tego telefonu.</string>
+    <string name="dl_move_all">Przenieś wszystko do…</string>
+    <string name="dl_moving">Przenoszenie %1$d z %2$d</string>
+    <string name="dl_move_existing_q">Przenieść tam też pobrane filmy?</string>
+    <string name="dl_move_existing_count">Już pobrane: %1$d</string>
+    <string name="dl_move">Przenieś</string>
+    <string name="dl_leave">Zostaw</string>
+    <string name="dl_moved">Filmy przeniesione</string>
+    <string name="dl_move_failed">Nie udało się przenieść: %1$d. Pozostają na swoim miejscu.</string>
 </resources>

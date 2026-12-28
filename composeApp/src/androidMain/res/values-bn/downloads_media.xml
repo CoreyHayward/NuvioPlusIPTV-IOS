@@ -25,4 +25,12 @@
     <string name="dl_move_to">সরিয়ে নিন…</string>
     <string name="dl_remove_q">%1$s সরাবেন?</string>
     <string name="dl_remove_body">ভিডিও ফাইলটি এই ফোন থেকে মুছে যাবে।</string>
+    <string name="dl_move_all">সব সরান…</string>
+    <string name="dl_moving">সরানো হচ্ছে: %2$d-এর মধ্যে %1$d</string>
+    <string name="dl_move_existing_q">ডাউনলোড করা ভিডিওগুলোও কি সেখানে সরাবেন?</string>
+    <string name="dl_move_existing_count">আগে ডাউনলোড করা: %1$d</string>
+    <string name="dl_move">সরান</string>
+    <string name="dl_leave">যেখানে আছে থাক</string>
+    <string name="dl_moved">ভিডিও সরানো হয়েছে</string>
+    <string name="dl_move_failed">সরানো যায়নি: %1$d। সেগুলো আগের জায়গাতেই আছে।</string>
 </resources>

@@ -25,4 +25,12 @@
     <string name="dl_move_to">Premjesti u…</string>
     <string name="dl_remove_q">Ukloniti %1$s?</string>
     <string name="dl_remove_body">Videodatoteka se briše s ovog telefona.</string>
+    <string name="dl_move_all">Premjesti sve u…</string>
+    <string name="dl_moving">Premještanje %1$d od %2$d</string>
+    <string name="dl_move_existing_q">Premjestiti onamo i preuzete videozapise?</string>
+    <string name="dl_move_existing_count">Već preuzeto: %1$d</string>
+    <string name="dl_move">Premjesti</string>
+    <string name="dl_leave">Ostavi ih</string>
+    <string name="dl_moved">Videozapisi premješteni</string>
+    <string name="dl_move_failed">Nije premješteno: %1$d. Ostaju gdje su bili.</string>
 </resources>

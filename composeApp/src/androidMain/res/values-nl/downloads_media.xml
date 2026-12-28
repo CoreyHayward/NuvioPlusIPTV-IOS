@@ -25,4 +25,12 @@
     <string name="dl_move_to">Verplaatsen naar…</string>
     <string name="dl_remove_q">%1$s verwijderen?</string>
     <string name="dl_remove_body">Het videobestand wordt van deze telefoon verwijderd.</string>
+    <string name="dl_move_all">Alles verplaatsen naar…</string>
+    <string name="dl_moving">%1$d van %2$d verplaatsen</string>
+    <string name="dl_move_existing_q">Je gedownloade video’s daar ook naartoe verplaatsen?</string>
+    <string name="dl_move_existing_count">Al gedownload: %1$d</string>
+    <string name="dl_move">Verplaatsen</string>
+    <string name="dl_leave">Laten staan</string>
+    <string name="dl_moved">Video’s verplaatst</string>
+    <string name="dl_move_failed">Niet verplaatst: %1$d. Ze blijven waar ze waren.</string>
 </resources>

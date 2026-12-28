@@ -25,4 +25,12 @@
     <string name="dl_move_to">இங்கே நகர்த்து…</string>
     <string name="dl_remove_q">%1$s ஐ அகற்றவா?</string>
     <string name="dl_remove_body">வீடியோ கோப்பு இந்த போனிலிருந்து நீக்கப்படும்.</string>
+    <string name="dl_move_all">அனைத்தையும் நகர்த்து…</string>
+    <string name="dl_moving">நகர்த்துகிறது: %2$d இல் %1$d</string>
+    <string name="dl_move_existing_q">பதிவிறக்கிய வீடியோக்களையும் அங்கு நகர்த்தவா?</string>
+    <string name="dl_move_existing_count">ஏற்கனவே பதிவிறக்கியவை: %1$d</string>
+    <string name="dl_move">நகர்த்து</string>
+    <string name="dl_leave">அப்படியே விடு</string>
+    <string name="dl_moved">வீடியோக்கள் நகர்த்தப்பட்டன</string>
+    <string name="dl_move_failed">நகர்த்த முடியாதவை: %1$d. அவை இருந்த இடத்திலேயே உள்ளன.</string>
 </resources>

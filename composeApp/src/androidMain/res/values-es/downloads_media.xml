@@ -25,4 +25,12 @@
     <string name="dl_move_to">Mover a…</string>
     <string name="dl_remove_q">¿Quitar %1$s?</string>
     <string name="dl_remove_body">El archivo de vídeo se borra de este teléfono.</string>
+    <string name="dl_move_all">Mover todo a…</string>
+    <string name="dl_moving">Moviendo %1$d de %2$d</string>
+    <string name="dl_move_existing_q">¿Mover también allí los vídeos descargados?</string>
+    <string name="dl_move_existing_count">Ya descargados: %1$d</string>
+    <string name="dl_move">Mover</string>
+    <string name="dl_leave">Dejarlos</string>
+    <string name="dl_moved">Vídeos movidos</string>
+    <string name="dl_move_failed">No se pudieron mover: %1$d. Siguen donde estaban.</string>
 </resources>

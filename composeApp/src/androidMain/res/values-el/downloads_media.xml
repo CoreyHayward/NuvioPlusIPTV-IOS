@@ -25,4 +25,12 @@
     <string name="dl_move_to">Μετακίνηση σε…</string>
     <string name="dl_remove_q">Αφαίρεση %1$s;</string>
     <string name="dl_remove_body">Το αρχείο βίντεο διαγράφεται από αυτό το τηλέφωνο.</string>
+    <string name="dl_move_all">Μετακίνηση όλων σε…</string>
+    <string name="dl_moving">Μετακίνηση %1$d από %2$d</string>
+    <string name="dl_move_existing_q">Να μετακινηθούν εκεί και τα ληφθέντα βίντεο;</string>
+    <string name="dl_move_existing_count">Ήδη ληφθέντα: %1$d</string>
+    <string name="dl_move">Μετακίνηση</string>
+    <string name="dl_leave">Να μείνουν</string>
+    <string name="dl_moved">Τα βίντεο μετακινήθηκαν</string>
+    <string name="dl_move_failed">Δεν μετακινήθηκαν: %1$d. Παραμένουν εκεί που ήταν.</string>
 </resources>

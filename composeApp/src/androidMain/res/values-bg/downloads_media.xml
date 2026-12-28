@@ -25,4 +25,12 @@
     <string name="dl_move_to">Премести в…</string>
     <string name="dl_remove_q">Да се премахне ли %1$s?</string>
     <string name="dl_remove_body">Видеофайлът се изтрива от този телефон.</string>
+    <string name="dl_move_all">Премести всички в…</string>
+    <string name="dl_moving">Преместване: %1$d от %2$d</string>
+    <string name="dl_move_existing_q">Да се преместят ли там и изтеглените видеоклипове?</string>
+    <string name="dl_move_existing_count">Вече изтеглени: %1$d</string>
+    <string name="dl_move">Премести</string>
+    <string name="dl_leave">Остави ги</string>
+    <string name="dl_moved">Видеоклиповете са преместени</string>
+    <string name="dl_move_failed">Не можаха да се преместят: %1$d. Остават на старото си място.</string>
 </resources>

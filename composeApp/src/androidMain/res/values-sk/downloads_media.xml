@@ -25,4 +25,12 @@
     <string name="dl_move_to">Presunúť do…</string>
     <string name="dl_remove_q">Odstrániť %1$s?</string>
     <string name="dl_remove_body">Súbor videa sa z tohto telefónu vymaže.</string>
+    <string name="dl_move_all">Presunúť všetko do…</string>
+    <string name="dl_moving">Presúva sa %1$d z %2$d</string>
+    <string name="dl_move_existing_q">Presunúť tam aj stiahnuté videá?</string>
+    <string name="dl_move_existing_count">Už stiahnuté: %1$d</string>
+    <string name="dl_move">Presunúť</string>
+    <string name="dl_leave">Nechať</string>
+    <string name="dl_moved">Videá presunuté</string>
+    <string name="dl_move_failed">Nepodarilo sa presunúť: %1$d. Zostávajú na pôvodnom mieste.</string>
 </resources>

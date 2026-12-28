@@ -11,7 +11,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## New
 - **On Demand opens with Home's banner** of titles you have, with Tidy View on or off. Tap one to open it. The playlist menu now sits next to Movies and Series.
-- Settings › Downloads: NuTube videos can be kept **inside the app**, out of your gallery, and a folder picked for Movies & TV can be cleared again.
+- Settings › Downloads: NuTube videos can be kept **inside the app**, out of your gallery, and a folder picked for Movies & TV can be cleared again. Videos you already downloaded can move along, and Downloads has **Move all to…** for them.
 
 ## From Nuvio Mobile 1.1.0-beta.12
 - Automatic subtitle sync is faster and more reliable, also for versions with cuts.
