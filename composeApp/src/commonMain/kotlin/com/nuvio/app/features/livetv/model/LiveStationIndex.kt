@@ -15,8 +15,11 @@ internal class LiveStationIndex private constructor(
     private val families: Map<String, List<Member>>,
     private val stationByFeed: Map<String, String>,
 ) {
-    /** [country] is "" when it can't be told; [east] marks an East feed. */
-    private class Member(val key: String, val country: String, val east: Boolean, val guideId: String)
+    /**
+     * [country] is "" when it can't be told; [east] marks an East feed; [language] is set only
+     * for a copy in the country's other language (French in Canada).
+     */
+    private class Member(val key: String, val country: String, val east: Boolean, val language: String)
 
     val isEmpty: Boolean get() = families.isEmpty()
 
@@ -28,18 +31,25 @@ internal class LiveStationIndex private constructor(
     /** The country of [key], or "" when it can't be told or it has no copies. */
     fun country(key: String): String = member(ChannelPlacement.baseKeyOf(key))?.country.orEmpty()
 
+    /** Whether [a] and [b] air the same listings: one country and one language. */
+    fun sameAirings(a: String, b: String): Boolean {
+        val first = member(ChannelPlacement.baseKeyOf(a))
+        val second = member(ChannelPlacement.baseKeyOf(b))
+        return first?.country.orEmpty() == second?.country.orEmpty() && first?.language == second?.language
+    }
+
     /** [key] and its copies: the same country first, then other countries, then unknown ones. */
     fun copiesFor(key: String): List<String> {
         val base = ChannelPlacement.baseKeyOf(key)
-        val me = member(base) ?: return emptyList()
+        if (member(base) == null) return emptyList()
+        // East and unmarked copies go together: providers' guide ids for one station rarely agree.
         return families.getValue(base)
-            .filter { it === me || it.east == me.east || sameGuide(me.guideId, it.guideId) }
             .map { it.key }
             .sortedBy { listRank(base, it) }
     }
 
-    /** Orders copies in a list: the same country, other countries by code, unknown; same feed first. */
-    fun listRank(from: String, candidate: String): Int = rank(from, candidate) { mine, theirs ->
+    /** Orders copies in a list: the same country, other countries by code, unknown; same language and feed first. */
+    fun listRank(from: String, candidate: String): Int = rank(from, candidate, otherLanguage = 2) { mine, theirs ->
         when {
             theirs == mine -> 0
             theirs.isEmpty() -> 999
@@ -47,8 +57,11 @@ internal class LiveStationIndex private constructor(
         }
     }
 
-    /** The order automatic switching tries: the same country, then unknown ones, then the rest. */
-    fun automaticRank(from: String, candidate: String): Int = rank(from, candidate) { mine, theirs ->
+    /**
+     * The order automatic switching tries: the same country, then unknown ones, then the rest,
+     * and copies in another language after all of those.
+     */
+    fun automaticRank(from: String, candidate: String): Int = rank(from, candidate, otherLanguage = 1_000_000) { mine, theirs ->
         when {
             theirs == mine -> 0
             theirs.isEmpty() -> 1
@@ -56,22 +69,15 @@ internal class LiveStationIndex private constructor(
         }
     }
 
-    private inline fun rank(from: String, candidate: String, countryRank: (String, String) -> Int): Int {
+    private inline fun rank(from: String, candidate: String, otherLanguage: Int, countryRank: (String, String) -> Int): Int {
         val me = member(ChannelPlacement.baseKeyOf(from)) ?: return Int.MAX_VALUE
         val other = member(ChannelPlacement.baseKeyOf(candidate)) ?: return Int.MAX_VALUE
-        return countryRank(me.country, other.country) * 2 + if (other.east == me.east) 0 else 1
+        val language = if (other.language == me.language) 0 else otherLanguage
+        return language + countryRank(me.country, other.country) * 4 + if (other.east == me.east) 0 else 1
     }
 
     fun maySwitchTo(from: String, candidate: String): Boolean =
         SWITCH_TO_OTHER_COUNTRIES || country(candidate).isEmpty() || country(candidate) == country(from)
-
-    /** East and unmarked copies go together unless their guide ids name different channels. */
-    private fun sameGuide(a: String, b: String): Boolean {
-        fun plain(id: String) = id.filter { it.isLetterOrDigit() }.replace("east", "")
-        val left = plain(a)
-        val right = plain(b)
-        return left.isEmpty() || right.isEmpty() || left == right
-    }
 
     companion object {
         private val lock = SynchronizedObject()
@@ -103,11 +109,11 @@ internal class LiveStationIndex private constructor(
                 for (feed in distinct) {
                     if (feed.guideId.isNotEmpty() && feed.country != null) byGuide.getOrPut(feed.guideId) { feed.country }
                 }
-                val family = distinct.map { Member(it.key, it.country ?: byGuide[it.guideId].orEmpty(), it.east, it.guideId) }
+                val family = distinct.map { Member(it.key, it.country ?: byGuide[it.guideId].orEmpty(), it.east, it.language) }
                 for (member in family) families[member.key] = family
                 // A copy with no known country joins the only known one.
                 val only = family.map { it.country }.filter { it.isNotEmpty() }.distinct().singleOrNull().orEmpty()
-                for (row in family.groupBy { it.country.ifEmpty { only } to it.east }.values) {
+                for (row in family.groupBy { Triple(it.country.ifEmpty { only }, it.east, it.language) }.values) {
                     if (row.size > 1) row.forEach { stationByFeed[it.key] = row.first().key }
                 }
             }
@@ -130,6 +136,7 @@ private class Identified(
     val country: String?,
     val east: Boolean,
     val guideId: String,
+    val language: String = "",
 )
 
 /** What a group's title says, read once per title. */
@@ -159,6 +166,8 @@ private val countrySuffix = Regex("""(?:[\[(]\s*(us|usa|uk|gb|ca|au|nz|ie)\s*[\]
 private val languageSuffix = Regex("""[\[(]\s*(fr|french|français|francais|es|spanish|español|espanol)\s*[\])]""")
 private val eastNote = Regex("""[\[(]\s*(?:e|east)\s*[\])]""")
 private val beforeDirection = setOf("middle", "far", "big", "north", "south", "mid")
+/** An accent on a Latin letter: "Écran" and "Ecran" are one word. */
+private val latinAccents = Regex("""([a-z])[\u0300-\u036f]+""")
 // "01" is 1; a longer run ("001") numbers a slot and stays.
 private val leadingZeros = Regex("""\b0(?=\d\b)""")
 private val timeWord = Regex("""\b(?:east|west|pacific|mountain|central)\b""")
@@ -173,6 +182,11 @@ private val genericLocal = setOf("abc", "cbs", "nbc", "fox", "pbs", "cw", "the c
 
 private fun cleanStationText(text: String): String =
     nonStationChars.replace(presentation.replace(sound.replace(text, " "), " "), " ").trim()
+
+private fun unaccented(text: String): String {
+    if (text.all { it.code < 128 }) return text
+    return stationCompatibilityText(latinAccents.replace(stationDecomposedText(text), "$1"))
+}
 
 private fun fold(text: String): String = stationCompatibilityText(text).lowercase().trim()
 
@@ -287,7 +301,9 @@ private fun identify(channel: LiveChannel, groups: HashMap<String, GroupFacts>):
         words.removeAt(words.lastIndex)
     }
     if (words.size > 1 && words[0] == "the" && words[1] != "cw") words.removeAt(0)
-    var label = leadingZeros.replace(words.joinToString(" "), "")
+    // "Comedy Channel" is "Comedy"; a one-word name ("Golf Channel") needs the word.
+    if (words.size > 2 && words.last() == "channel") words.removeAt(words.lastIndex)
+    var label = leadingZeros.replace(unaccented(words.joinToString(" ")), "")
     val suffixCountry = trailing ?: "us".takeIf { label in explicitUsName }
     if (suffixCountry != null) {
         if (country != null && country != suffixCountry) return null
@@ -314,13 +330,21 @@ private fun identify(channel: LiveChannel, groups: HashMap<String, GroupFacts>):
     }
     if (label.length < 2 || numbered.matches(label)) return null
     val localId = if (label in genericLocal || label.all { it.isDigit() }) id.ifBlank { channel.key } else null
-    // "Sports1" and "Sports 1" are one name. "(FR)" on a French channel says nothing new.
+    // "Sports1" and "Sports 1" are one name. "(FR)" on a French channel says nothing new. In
+    // Canada it is a copy to try last (many channels there are only French, and providers mark
+    // just some copies). Elsewhere it is another feed.
     var station = label.replace(" ", "")
-    if (language != null && language != mainLanguage(country)) station = "$station $language~"
-    return Identified(channel.key, StationName(station, notes, timeFeed, delay, localId), country, east, id)
+    val other = language?.takeIf { it != mainLanguage(country) }
+    val canadianFrench = country == "ca" && other == "fr"
+    if (other != null && !canadianFrench) station = "$station $other~"
+    return Identified(channel.key, StationName(station, notes, timeFeed, delay, localId), country, east, id,
+        if (canadianFrench) "fr" else "")
 }
 
 internal expect fun stationCompatibilityText(text: String): String
+
+/** Letters and their accents as separate characters. */
+internal expect fun stationDecomposedText(text: String): String
 
 /** A two-letter country code as its name in the device's language. */
 internal expect fun stationCountryName(code: String): String

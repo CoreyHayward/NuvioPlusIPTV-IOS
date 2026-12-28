@@ -114,6 +114,36 @@ class LiveStationIndexTest {
     }
 
     @Test
+    fun everyCopyListsTheOthersWhateverTheGuideIdsAndSpelling() {
+        val ctv = listOf("CA: CTV Comedy East", "CA: CTV Comedy", "CA - CTV COMEDY EAST HD", "CTV Comedy Channel",
+            "CA| CTV COMEDY CHANNEL HD", "CA - CTV COMEDY CHANNEL HD")
+        val ids = listOf("ctvcomedyeast.ca", "CTVComedy.ca", null, "ctvcomedychannel.ca", "I123.guide.ca", null)
+        val ecran = listOf("QC: SUPER \u00c9CRAN 1", "CA: SUPER \u00c9CRAN 1", "PRIME| SUPER \u00c9CRAN 1 (RAW)",
+            "Super Ecran 1", "CA| SUPER ECRAN 1 HD", "CAFR - SUPER ECRAN 1 HEVC", "CAFR - SUPER ECRAN 1 HD")
+        val channels = ctv.mapIndexed { i, name -> feed("c$i", name, ids[i], group = "General") } +
+            ecran.mapIndexed { i, name -> feed("e$i", name, null, group = "General") }
+        val index = LiveStationIndex.build(channels)
+        ctv.indices.forEach { assertEquals(ctv.size, index.copiesFor("c$it").size, ctv[it]) }
+        ecran.indices.forEach { assertEquals(ecran.size, index.copiesFor("e$it").size, ecran[it]) }
+    }
+
+    @Test
+    fun aFrenchCanadianCopyIsTriedAfterEveryOtherCopy() {
+        fun peak(key: String, name: String, group: String = "General") = feed(key, name, null, group = group)
+        val index = LiveStationIndex.build(listOf(
+            peak("english", "CA: Peak"), peak("french", "CAFR - Peak"), peak("american", "US: Peak"),
+            peak("group", "Peak", "CA FR| SPORTS"),
+        ))
+        assertEquals(listOf("american", "group", "french").toSet(),
+            (index.copiesFor("english") - "english").toSet())
+        assertEquals("american", (index.copiesFor("english") - "english").minByOrNull { index.automaticRank("english", it) })
+        assertEquals(false, index.sameAirings("english", "french"))
+        assertEquals(true, index.sameAirings("french", "group"))
+        assertNull(index.stationFor("english"))
+        assertEquals(index.stationFor("french"), index.stationFor("group"))
+    }
+
+    @Test
     fun otherCountriesAreCopiesButNotTheSameGuideRow() {
         fun summit(key: String, name: String) = feed(key, name, null, group = "General")
         val index = LiveStationIndex.build(listOf(
