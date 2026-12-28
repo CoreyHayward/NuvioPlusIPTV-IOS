@@ -244,6 +244,8 @@ internal fun PlayerScreenRuntime.BindPlayerRuntimeEffects() {
     LaunchedEffect(p2pStreamingState, activeTorrentInfoHash) {
         val state = p2pStreamingState
         if (activeTorrentInfoHash != null && state is P2pStreamingState.Error) {
+            // The snapshot is cleared below, and the next source has to go on from here.
+            continueFrom(reachedPositionMs())
             p2pResolvedSourceUrl = null
             playerController = null
             playerControllerSourceUrl = null
@@ -1172,7 +1174,7 @@ internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String
 private fun PlayerScreenRuntime.retryOnDemandPortalAfterError(message: String?): Boolean {
     if (credentialRefreshJob?.isActive == true) return true
     val failedUrl = activeSourceUrl
-    val position = playbackSnapshot.positionMs.coerceAtLeast(0)
+    val reachedPositionMs = reachedPositionMs()
     credentialRefreshJob = scope.launch {
         try {
             val request = com.nuvio.app.features.livetv.ondemand.OnDemandPlayback.fallbackFor(failedUrl)
@@ -1186,8 +1188,7 @@ private fun PlayerScreenRuntime.retryOnDemandPortalAfterError(message: String?):
             activeStalkerMediaPolicy = request.mediaPolicy
             activeStreamType = request.streamType
             activeStreamFilename = sourceFilenameFromUrl(request.url)
-            activeInitialPositionMs = position
-            activeInitialProgressFraction = null
+            continueFrom(reachedPositionMs)
             errorMessage = null
         } catch (cancelled: kotlinx.coroutines.CancellationException) { throw cancelled }
         catch (_: Exception) { errorMessage = getString(Res.string.livetv_error_renew) }
@@ -1321,7 +1322,7 @@ private fun PlayerScreenRuntime.retryServerSourceAfterError(message: String?): B
     val failedUrl = activeSourceUrl
     if (credentialRefreshAttemptedSourceUrl == failedUrl) return false
     credentialRefreshAttemptedSourceUrl = failedUrl
-    val savedPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)
+    val reachedPositionMs = reachedPositionMs()
     errorMessage = null
     credentialRefreshJob = scope.launch {
         val playback = ServerPlayback.fallback(failedUrl)
@@ -1334,8 +1335,7 @@ private fun PlayerScreenRuntime.retryServerSourceAfterError(message: String?): B
         activeSourceUrl = playback.url
         activeSourceHeaders = playback.headers
         activeStalkerMediaPolicy = null
-        activeInitialPositionMs = savedPositionMs
-        activeInitialProgressFraction = null
+        continueFrom(reachedPositionMs)
     }
     return true
 }

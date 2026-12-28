@@ -11,7 +11,13 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## New
 
-## From Nuvio Mobile 1.1.0-beta.11
+## From Nuvio Mobile 1.1.0-beta.12
+- Automatic subtitle sync is faster and more reliable, also for versions with cuts.
+- Built-in Usenet: new filters, sort priority and search modes for each indexer, and results can be filtered by indexer.
+- Your place is kept when a source changes, fails or a torrent stops, also when it hadn't started playing yet.
+- Your audio track is kept when subtitles reload the player.
+- Add-ons you add, remove or move are no longer undone by an older synced list.
+- More add-ons can be installed, and skip intro tries again after a failed lookup.
 
 ## Good to know
 

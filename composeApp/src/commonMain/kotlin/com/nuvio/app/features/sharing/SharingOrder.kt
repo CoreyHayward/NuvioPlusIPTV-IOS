@@ -25,6 +25,8 @@ internal object SharingOrder {
         "profile:player_settings/enable_buffer_logs",
         "global:diagnostic_preferences/sync_code_features_enabled",
         "global:diagnostic_preferences/account_tab_enabled",
+        // Nuvio Mobile 1.1.0-beta.12 took this setting out.
+        "native:nuvio_autosync_settings/auto_sync_aggressive_mode",
     )
 
     fun shown(field: SharingField): Boolean = field.id !in hiddenKeys
