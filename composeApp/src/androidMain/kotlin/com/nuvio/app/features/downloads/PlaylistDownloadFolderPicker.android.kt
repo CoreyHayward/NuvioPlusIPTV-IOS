@@ -84,7 +84,14 @@ internal actual fun rememberPlaylistDownloadFolderPicker(
             } finally { grantOwner?.close() }
         }
     }
-    return PlaylistDownloadFolderPicker(folder) {
+    return PlaylistDownloadFolderPicker(
+        folder = folder,
+        // The folder's permission stays, so what was already saved there still plays.
+        clear = {
+            prefs.edit().remove("uri_$profileId").remove("label_$profileId").apply()
+            folder = null
+        },
+    ) {
         requestingProfile = profileId
         try {
             launcher.launch(folder?.treeUri?.let(Uri::parse))

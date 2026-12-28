@@ -8,6 +8,7 @@
     <string name="dlp_backup">Back-up</string>
     <string name="dlp_movies">Films &amp; series</string>
     <string name="dlp_movies_desc">On Demand-downloads komen hier; add-ons en debrid blijven in de app</string>
+    <string name="dlp_movies_ask">Vragen bij downloaden</string>
     <string name="dlp_videos">Video’s</string>
     <string name="dlp_music">Muziek</string>
     <string name="dlp_open_music">Openen in Muziek</string>

@@ -222,6 +222,7 @@ internal class AndroidMediaDownloads(private val app: Context) : MediaDownloadSo
             moving -> VideoFolderDialog(
                 title = stringResource(R.string.dl_move_to),
                 current = null,
+                moving = true,
                 close = close,
             ) { tree ->
                 val p = profile
@@ -262,10 +263,17 @@ private fun MenuLine(label: String, onClick: () -> Unit) {
 
 /**
  * Where NuTube videos go: with the other downloads (the films and shows folder, else inside the app), inside the
- * app, or a folder you pick. [current] marks today's choice ("" = with the other downloads); null to just pick.
+ * app, or a folder you pick. For the setting, [current] marks today's choice (null = with the other downloads)
+ * and [pick] gets null for that or [NuTubeDownloadSettings.INSIDE_APP]. When [moving] a video, null = inside the app.
  */
 @Composable
-private fun VideoFolderDialog(title: String, current: String?, close: () -> Unit, pick: (String?) -> Unit) {
+private fun VideoFolderDialog(
+    title: String,
+    current: String?,
+    moving: Boolean,
+    close: () -> Unit,
+    pick: (String?) -> Unit,
+) {
     val context = LocalContext.current
     val movies = remember {
         context.getSharedPreferences("playlist_download_folders", Context.MODE_PRIVATE)
@@ -296,12 +304,17 @@ private fun VideoFolderDialog(title: String, current: String?, close: () -> Unit
                         Text(label)
                     }
                 }
-                if (current != null) Choice(stringResource(R.string.dl_same_as_movies), current.isEmpty()) { pick(null); close() }
-                else {
+                if (!moving) {
+                    Choice(stringResource(R.string.dl_same_as_movies), current == null) { pick(null); close() }
+                    Choice(stringResource(R.string.dl_inside_app), current == NuTubeDownloadSettings.INSIDE_APP) {
+                        pick(NuTubeDownloadSettings.INSIDE_APP)
+                        close()
+                    }
+                } else {
                     Choice(stringResource(R.string.dl_with_downloads), false, enabled = movies != null) { pick(movies); close() }
                     Choice(stringResource(R.string.dl_inside_app), false) { pick(null); close() }
                 }
-                Choice(stringResource(R.string.dl_pick_folder), current?.isNotEmpty() == true) {
+                Choice(stringResource(R.string.dl_pick_folder), !moving && !current.isNullOrEmpty()) {
                     runCatching { launcher.launch(null) }.onFailure { close() }
                 }
             }
@@ -338,13 +351,16 @@ internal fun installMediaDownloads(app: Context) {
                 description = stringResource(R.string.dl_videos_desc),
                 isTablet = isTablet,
                 trailingContent = {
-                    DownloadSettingValue(folder?.second?.ifBlank { null } ?: if (folder != null) stringResource(R.string.dl_pick_folder)
-                        else stringResource(R.string.dl_same_as_movies))
+                    DownloadSettingValue(when {
+                        folder == null -> stringResource(R.string.dl_same_as_movies)
+                        folder.first == NuTubeDownloadSettings.INSIDE_APP -> stringResource(R.string.dl_inside_app)
+                        else -> folder.second.ifBlank { stringResource(R.string.dl_pick_folder) }
+                    })
                 },
                 onClick = { choosing = true },
             )
-            if (choosing) VideoFolderDialog(stringResource(R.string.dl_videos), folder?.first.orEmpty(), { choosing = false }) { tree ->
-                NuTubeDownloadSettings.setFolder(app, tree, tree?.let { folderLabel(app, it) })
+            if (choosing) VideoFolderDialog(stringResource(R.string.dl_videos), folder?.first, moving = false, { choosing = false }) { tree ->
+                NuTubeDownloadSettings.setFolder(app, tree, tree?.takeIf { it.isNotEmpty() }?.let { folderLabel(app, it) })
             }
         }
         if (settings.musicEnabled) {

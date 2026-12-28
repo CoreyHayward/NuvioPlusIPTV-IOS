@@ -2,7 +2,12 @@ package com.nuvio.app.features.downloads
 
 import androidx.compose.runtime.Composable
 
-internal class PlaylistDownloadFolderPicker(val folder: DownloadFolder?, val choose: () -> Unit)
+/** [choose] opens the system's folder picker, [clear] forgets the picked folder. */
+internal class PlaylistDownloadFolderPicker(
+    val folder: DownloadFolder?,
+    val clear: () -> Unit,
+    val choose: () -> Unit,
+)
 
 @Composable
 internal expect fun rememberPlaylistDownloadFolderPicker(

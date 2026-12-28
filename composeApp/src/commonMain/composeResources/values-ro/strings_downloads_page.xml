@@ -8,6 +8,7 @@
     <string name="dlp_backup">Backup</string>
     <string name="dlp_movies">Filme și seriale</string>
     <string name="dlp_movies_desc">Descărcările La cerere se salvează aici; add-on-urile și debrid rămân în aplicație</string>
+    <string name="dlp_movies_ask">Întreabă la descărcare</string>
     <string name="dlp_videos">Videoclipuri</string>
     <string name="dlp_music">Muzică</string>
     <string name="dlp_open_music">Deschide în Muzică</string>

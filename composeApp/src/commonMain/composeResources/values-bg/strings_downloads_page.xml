@@ -8,6 +8,7 @@
     <string name="dlp_backup">Резервно копие</string>
     <string name="dlp_movies">Филми и сериали</string>
     <string name="dlp_movies_desc">Изтеглянията По заявка се записват тук; добавките и debrid остават в приложението</string>
+    <string name="dlp_movies_ask">Питай при изтегляне</string>
     <string name="dlp_videos">Видеа</string>
     <string name="dlp_music">Музика</string>
     <string name="dlp_open_music">Отвори в Музика</string>

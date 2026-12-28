@@ -8,6 +8,7 @@
     <string name="dlp_backup">Sikkerhetskopi</string>
     <string name="dlp_movies">Filmer og serier</string>
     <string name="dlp_movies_desc">On Demand-nedlastinger lagres her; tillegg og debrid blir i appen</string>
+    <string name="dlp_movies_ask">Spør ved nedlasting</string>
     <string name="dlp_videos">Videoer</string>
     <string name="dlp_music">Musikk</string>
     <string name="dlp_open_music">Åpne i Musikk</string>

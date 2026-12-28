@@ -83,7 +83,13 @@ internal data class SavedVideo(
 internal object NuTubeDownloadSettings {
     private fun prefs(context: Context) = context.getSharedPreferences("nutube_downloads", Context.MODE_PRIVATE)
 
-    /** A folder of their own for videos, or null to save them with the other downloads (Movies & TV). */
+    /** Saved instead of a folder: videos stay inside the app, whatever folder Movies & TV has. */
+    const val INSIDE_APP = ""
+
+    /**
+     * A folder of their own for videos ([INSIDE_APP] = kept inside the app), or null to save them with the
+     * other downloads (Movies & TV).
+     */
     fun folder(context: Context): Pair<String, String>? {
         val p = prefs(context)
         val uri = p.getString("folder_uri", null) ?: return null
@@ -463,13 +469,14 @@ object NuTubeDownloads {
     }
 
     /**
-     * Where a finished video goes: its own picked folder, else the folder the profile's films and shows
-     * download to, else (no folder picked) inside the app like before.
+     * Where a finished video goes: its own picked folder or inside the app when that was chosen, else the
+     * folder the profile's films and shows download to, else (no folder picked) inside the app. Null = inside.
      */
     internal fun destination(context: Context): String? =
-        NuTubeDownloadSettings.folder(context)?.first
+        (NuTubeDownloadSettings.folder(context)?.first
             ?: context.getSharedPreferences("playlist_download_folders", Context.MODE_PRIVATE)
-                .getString("uri_${com.nuvio.app.features.profiles.ProfileRepository.activeProfileId}", null)
+                .getString("uri_${com.nuvio.app.features.profiles.ProfileRepository.activeProfileId}", null))
+            ?.takeIf { it != NuTubeDownloadSettings.INSIDE_APP }
 
     /** Copies [part] into the folder [tree] as "Title - id.mp4"; returns the new file. */
     internal fun copyOut(context: Context, tree: Uri, part: File, clip: Clip): Uri {

@@ -8,6 +8,7 @@
     <string name="dlp_backup">Backup</string>
     <string name="dlp_movies">Movies &amp; TV</string>
     <string name="dlp_movies_desc">On Demand downloads save here; add-ons and debrid stay in the app</string>
+    <string name="dlp_movies_ask">Ask when I download</string>
     <string name="dlp_videos">Videos</string>
     <string name="dlp_music">Music</string>
     <string name="dlp_open_music">Open in Music</string>

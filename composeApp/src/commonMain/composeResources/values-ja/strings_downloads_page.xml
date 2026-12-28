@@ -8,6 +8,7 @@
     <string name="dlp_backup">バックアップ</string>
     <string name="dlp_movies">映画とドラマ</string>
     <string name="dlp_movies_desc">オンデマンドのダウンロードはここに保存。アドオンと debrid はアプリ内</string>
+    <string name="dlp_movies_ask">ダウンロード時に確認</string>
     <string name="dlp_videos">動画</string>
     <string name="dlp_music">ミュージック</string>
     <string name="dlp_open_music">ミュージックで開く</string>

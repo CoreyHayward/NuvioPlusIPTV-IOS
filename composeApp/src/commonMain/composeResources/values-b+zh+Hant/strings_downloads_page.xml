@@ -8,6 +8,7 @@
     <string name="dlp_backup">備份</string>
     <string name="dlp_movies">電影和影集</string>
     <string name="dlp_movies_desc">隨選下載儲存在這裡；外掛和 debrid 下載留在 App 內</string>
+    <string name="dlp_movies_ask">下載時詢問</string>
     <string name="dlp_videos">影片</string>
     <string name="dlp_music">音樂</string>
     <string name="dlp_open_music">在音樂中開啟</string>

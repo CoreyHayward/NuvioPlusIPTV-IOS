@@ -8,6 +8,7 @@
     <string name="dlp_backup">بیک اپ</string>
     <string name="dlp_movies">فلمیں اور ٹی وی</string>
     <string name="dlp_movies_desc">آن ڈیمانڈ ڈاؤن لوڈز یہاں محفوظ ہوتے ہیں؛ ایڈ آنز اور debrid ایپ میں رہتے ہیں</string>
+    <string name="dlp_movies_ask">ڈاؤن لوڈ کرتے وقت پوچھیں</string>
     <string name="dlp_videos">ویڈیوز</string>
     <string name="dlp_music">موسیقی</string>
     <string name="dlp_open_music">موسیقی میں کھولیں</string>

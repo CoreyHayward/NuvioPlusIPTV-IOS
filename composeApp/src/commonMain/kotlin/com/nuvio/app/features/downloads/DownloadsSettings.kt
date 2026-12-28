@@ -37,6 +37,7 @@ import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.compose_settings_root_downloads_title
 import nuvio.composeapp.generated.resources.dlp_backup
 import nuvio.composeapp.generated.resources.dlp_movies
+import nuvio.composeapp.generated.resources.dlp_movies_ask
 import nuvio.composeapp.generated.resources.dlp_movies_desc
 import nuvio.composeapp.generated.resources.dlp_quality
 import nuvio.composeapp.generated.resources.dlp_show_button
@@ -56,13 +57,29 @@ internal fun LazyListScope.downloadsSettingsContent(isTablet: Boolean) {
             SettingsGroup(isTablet = isTablet) {
                 val picker = rememberPlaylistDownloadFolderPicker(ProfileRepository.activeProfileId)
                 if (picker != null) {
+                    var choosing by remember { mutableStateOf(false) }
                     SettingsNavigationRow(
                         title = stringResource(Res.string.dlp_movies),
                         description = stringResource(Res.string.dlp_movies_desc),
                         isTablet = isTablet,
                         trailingContent = { DownloadSettingValue(picker.folder?.label ?: stringResource(Res.string.playlist_download_choose)) },
-                        onClick = picker.choose,
+                        onClick = { if (picker.folder == null) picker.choose() else choosing = true },
                     )
+                    if (choosing) DownloadChoiceDialog(
+                        title = stringResource(Res.string.dlp_movies),
+                        choices = listOf(
+                            stringResource(Res.string.dlp_movies_ask),
+                            picker.folder?.label ?: stringResource(Res.string.playlist_download_choose),
+                            stringResource(Res.string.playlist_download_choose),
+                        ),
+                        selected = 1,
+                        close = { choosing = false },
+                    ) { picked ->
+                        when (picked) {
+                            0 -> picker.clear()
+                            2 -> picker.choose()
+                        }
+                    }
                 }
                 MediaDownloads.whereRows?.let { rows ->
                     if (picker != null) SettingsGroupDivider(isTablet = isTablet)
@@ -154,23 +171,35 @@ internal fun DownloadChoiceRow(
         trailingContent = { DownloadSettingValue(choices.getOrNull(selected).orEmpty()) },
         onClick = { showing = true },
     )
-    if (showing) AlertDialog(
-        onDismissRequest = { showing = false },
+    if (showing) DownloadChoiceDialog(title, choices, selected, { showing = false }, onPick)
+}
+
+/** The small dialog with a few choices behind a Settings › Downloads row. */
+@Composable
+private fun DownloadChoiceDialog(
+    title: String,
+    choices: List<String>,
+    selected: Int,
+    close: () -> Unit,
+    onPick: (Int) -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = close,
         title = { Text(title) },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 choices.forEachIndexed { index, label ->
                     Row(
-                        Modifier.fillMaxWidth().clickable { showing = false; onPick(index) }.padding(vertical = 4.dp),
+                        Modifier.fillMaxWidth().clickable { close(); onPick(index) }.padding(vertical = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = index == selected, onClick = { showing = false; onPick(index) })
+                        RadioButton(selected = index == selected, onClick = { close(); onPick(index) })
                         Text(label)
                     }
                 }
             }
         },
         confirmButton = {},
-        dismissButton = { TextButton(onClick = { showing = false }) { Text(stringResource(Res.string.action_cancel)) } },
+        dismissButton = { TextButton(onClick = close) { Text(stringResource(Res.string.action_cancel)) } },
     )
 }

@@ -8,6 +8,7 @@
     <string name="dlp_backup">备份</string>
     <string name="dlp_movies">电影和剧集</string>
     <string name="dlp_movies_desc">点播下载保存在这里；插件和 debrid 下载保留在应用内</string>
+    <string name="dlp_movies_ask">下载时询问</string>
     <string name="dlp_videos">视频</string>
     <string name="dlp_music">音乐</string>
     <string name="dlp_open_music">在音乐中打开</string>

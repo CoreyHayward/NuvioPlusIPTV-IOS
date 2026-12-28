@@ -8,6 +8,7 @@
     <string name="dlp_backup">Yedek</string>
     <string name="dlp_movies">Filmler ve diziler</string>
     <string name="dlp_movies_desc">İsteğe Bağlı indirmeleri buraya kaydedilir; eklentiler ve debrid uygulamada kalır</string>
+    <string name="dlp_movies_ask">İndirirken sor</string>
     <string name="dlp_videos">Videolar</string>
     <string name="dlp_music">Müzik</string>
     <string name="dlp_open_music">Müzik'te aç</string>
