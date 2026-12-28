@@ -9,6 +9,7 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- **Backups** finds more copies of a channel: East and plain versions, names with or without "Channel" at the end or accents, and French Canadian copies. When a stream fails, copies in the other language are tried last. To test (#230): open Backups on a few channels that have East, French or "Channel" copies and check that none are missing and none are a different channel; check the Backup Channels of a series recording.
 - Paused TV: changing channel while live TV is paused or behind live now asks first, so you don't lose your place by accident. To test: pause a channel, then swipe to another one, pick one in the channel panel and pick a backup. Each should ask. At live nothing asks.
 - Big add-on lists are added much faster. To test: add or refresh a PenguPlay and an AIOStreams list, and open channels from it while it is still loading.
 - Backup channels follow the TV's new rule. To test: open Backups on channels you know have copies.
