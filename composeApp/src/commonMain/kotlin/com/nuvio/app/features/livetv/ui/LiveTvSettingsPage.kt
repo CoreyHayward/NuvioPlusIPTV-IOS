@@ -178,6 +178,7 @@ import nuvio.composeapp.generated.resources.livetv_stalker_device_options
 import nuvio.composeapp.generated.resources.livetv_stalker_device_options_description
 import nuvio.composeapp.generated.resources.livetv_stalker_serial
 import nuvio.composeapp.generated.resources.livetv_stalker_device_id
+import nuvio.composeapp.generated.resources.livetv_stalker_box_type
 import nuvio.composeapp.generated.resources.livetv_stalker_device_id2
 import nuvio.composeapp.generated.resources.livetv_stalker_signature
 import nuvio.composeapp.generated.resources.livetv_stalker_timezone
@@ -3187,6 +3188,8 @@ private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
     var device by remember { mutableStateOf(original?.deviceId.orEmpty()) }
     var device2 by remember { mutableStateOf(original?.deviceId2.orEmpty()) }
     var signature by remember { mutableStateOf(original?.signature.orEmpty()) }
+    var box by remember { mutableStateOf(original?.boxType ?: com.nuvio.stalker.StalkerBoxTypes.DEFAULT) }
+    var boxPicker by remember { mutableStateOf(false) }
     var timezone by remember { mutableStateOf(original?.timezone ?: "UTC") }
     var language by remember { mutableStateOf(original?.language ?: "en") }
     val ua = existing?.userAgent.orEmpty()
@@ -3205,11 +3208,6 @@ private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
             NuvioInputField(portal, { portal = it }, stringResource(Res.string.livetv_stalker_portal))
             NuvioInputField(mac, { mac = it }, stringResource(Res.string.livetv_stalker_mac))
             Text(stringResource(Res.string.livetv_stalker_device_binding), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary)
-            Text(stringResource(Res.string.livetv_stalker_playback_limits), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary)
-            if (existing == null) NuvioInputField(guideLink, { guideLink = it }, stringResource(Res.string.livetv_field_guide_link))
-            SettingsSwitchRow(title = stringResource(Res.string.livetv_stalker_load_guide), checked = embedded, isTablet = false, horizontalPadding = 0.dp, onCheckedChange = { embedded = it })
-            SettingsSwitchRow(title = stringResource(Res.string.livetv_xtream_include_channels), checked = includeLive, isTablet = false, horizontalPadding = 0.dp, onCheckedChange = { includeLive = it })
-            SettingsSwitchRow(title = stringResource(Res.string.livetv_xtream_include_vod), checked = includeVod, isTablet = false, horizontalPadding = 0.dp, onCheckedChange = { includeVod = it })
             SettingsNavigationRow(title = stringResource(Res.string.livetv_stalker_device_options),
                 description = stringResource(Res.string.livetv_stalker_device_options_description), isTablet = false,
                 onClick = { advanced = !advanced })
@@ -3217,6 +3215,8 @@ private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
                 Text(stringResource(Res.string.livetv_stalker_optional_login), style = MaterialTheme.typography.bodySmall)
                 NuvioInputField(user, { user = it }, stringResource(Res.string.livetv_field_username))
                 StalkerSecretField(password, { password = it }, stringResource(Res.string.livetv_field_password))
+                SettingsNavigationRow(title = stringResource(Res.string.livetv_stalker_box_type), description = box,
+                    isTablet = false, onClick = { boxPicker = true })
                 NuvioInputField(serial, { serial = it }, stringResource(Res.string.livetv_stalker_serial))
                 StalkerSecretField(device, { device = it }, stringResource(Res.string.livetv_stalker_device_id))
                 StalkerSecretField(device2, { device2 = it }, stringResource(Res.string.livetv_stalker_device_id2))
@@ -3224,6 +3224,11 @@ private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
                 NuvioInputField(timezone, { timezone = it }, stringResource(Res.string.livetv_stalker_timezone))
                 NuvioInputField(language, { language = it }, stringResource(Res.string.livetv_stalker_language))
             }
+            Text(stringResource(Res.string.livetv_stalker_playback_limits), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textSecondary)
+            if (existing == null) NuvioInputField(guideLink, { guideLink = it }, stringResource(Res.string.livetv_field_guide_link))
+            SettingsSwitchRow(title = stringResource(Res.string.livetv_stalker_load_guide), checked = embedded, isTablet = false, horizontalPadding = 0.dp, onCheckedChange = { embedded = it })
+            SettingsSwitchRow(title = stringResource(Res.string.livetv_xtream_include_channels), checked = includeLive, isTablet = false, horizontalPadding = 0.dp, onCheckedChange = { includeLive = it })
+            SettingsSwitchRow(title = stringResource(Res.string.livetv_xtream_include_vod), checked = includeVod, isTablet = false, horizontalPadding = 0.dp, onCheckedChange = { includeVod = it })
         }
         DialogButtons {
             DialogButton(text = stringResource(Res.string.action_cancel), onClick = onDismiss)
@@ -3232,7 +3237,7 @@ private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
                     val config = StalkerConfig(portalUrl = portal.trim(), mac = normalizedMac,
                         username = user.trim(), password = password, serialNumber = serial.trim(), deviceId = device.trim(),
                         deviceId2 = device2.trim(), signature = signature.trim(), timezone = timezone.trim().ifBlank { "UTC" },
-                        language = language.trim().ifBlank { "en" })
+                        language = language.trim().ifBlank { "en" }, boxType = box)
                     if (existing == null) LiveTvRepository.addStalker(name, config, ua, includeVod, includeLive, embedded, guideLink)
                     else LiveTvRepository.updatePlaylist(existing.copy(name = name.ifBlank { "Stalker" }, providerKind = "stalker",
                         stalker = config, url = "", userAgent = ua.trim(), importVod = includeVod, importLive = includeLive,
@@ -3242,6 +3247,12 @@ private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
                 })
         }
     }
+    if (boxPicker) ChoiceDialog(
+        title = stringResource(Res.string.livetv_stalker_box_type),
+        options = com.nuvio.stalker.StalkerBoxTypes.ALL.map { it to it },
+        selected = box,
+        onDismiss = { boxPicker = false },
+    ) { box = it; boxPicker = false }
 }
 
 /** How a network folder address is typed (shown as the example). */

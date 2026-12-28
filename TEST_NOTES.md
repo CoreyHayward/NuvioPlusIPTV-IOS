@@ -10,11 +10,15 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- Paused TV: changing channel while live TV is paused or behind live now asks first, so you don't lose your place by accident.
+- Stalker portals: new **Box type** (MAG200 to MAG524) for providers that only accept one model. The provider device options are now right under the MAC address.
 
 ## From Nuvio Mobile 1.1.0-beta.11
 
 ## Good to know
 
 ## Fixed
+- Protected (Widevine) channels now play in the normal player, not only in Multiview.
 
 ## Thanks
+- Scottrulz, who found why protected channels only played in Multiview and sent a fix.

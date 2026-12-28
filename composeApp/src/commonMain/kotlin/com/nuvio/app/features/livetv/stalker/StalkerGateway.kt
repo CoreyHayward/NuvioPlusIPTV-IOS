@@ -255,6 +255,7 @@ class StalkerMediaPolicy internal constructor(
     /** Android installs one protected connection pool per context, never per HLS piece. */
     internal val platformTransport = atomic<Any?>(null)
     override fun toString(): String = "StalkerMediaPolicy(<redacted>)"
+    val boxUserAgent: String get() = authorization.boxUserAgent
     fun headersFor(actualUrl: String): Map<String, String> {
         if (requireHttps && !actualUrl.startsWith("https://", true)) throw StalkerException(StalkerError.LINK_UNAVAILABLE)
         if (!stillCurrent()) throw StalkerException(StalkerError.STALE_SESSION)

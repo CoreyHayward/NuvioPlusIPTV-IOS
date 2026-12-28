@@ -141,4 +141,25 @@ class M3uParserDrmTest {
     fun noKodipropNoDrm() {
         assertNull(drmOf())
     }
+
+    @Test
+    fun widevineLicenseServerNeedsThePlatformDrm() {
+        val drm = drmOf(
+            "#KODIPROP:inputstream.adaptive.manifest_type=mpd",
+            "#KODIPROP:inputstream.adaptive.license_type=com.widevine.alpha",
+            "#KODIPROP:inputstream.adaptive.license_key=https://license.example.com/channel-1-wv"
+        )
+        assertEquals("widevine", drm?.scheme)
+        assertEquals("https://license.example.com/channel-1-wv", drm?.license)
+        assertEquals(true, drm?.needsLicenseServer)
+    }
+
+    @Test
+    fun clearKeyPairsNeedNoLicenseServer() {
+        val drm = drmOf(
+            "#KODIPROP:inputstream.adaptive.license_type=clearkey",
+            "#KODIPROP:inputstream.adaptive.license_key=e4cce7421f2843fe94915343372ba185:a55effc1eb5ccf1af1c4f09abbb1cd39"
+        )
+        assertEquals(false, drm?.needsLicenseServer)
+    }
 }

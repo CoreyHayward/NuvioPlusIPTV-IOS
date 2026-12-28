@@ -6,6 +6,7 @@ import kotlinx.serialization.json.JsonPrimitive
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.setValue
 import androidx.compose.runtime.snapshotFlow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
@@ -299,6 +300,24 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
     val openMultiview = LocalOpenMultiview.current
     val localBuffer = if (playbackSnapshot.isOpening && playerControllerSourceUrl != activeSourceUrl) null
         else playerController?.liveTimeshiftState()
+    // Paused, or more than 20 seconds behind live on the pause buffer: another channel loses that place.
+    val losesPausedSpot = localBuffer != null && isContinuousLivePlayback && errorMessage == null &&
+        (!shouldPlay || (localBuffer.canGoLive && playbackSnapshot.durationMs - playbackSnapshot.positionMs > 20_000L))
+    var leavingFor by androidx.compose.runtime.remember(activeVideoId) {
+        androidx.compose.runtime.mutableStateOf<Pair<LiveChannel, String?>?>(null)
+    }
+    com.nuvio.app.core.ui.NuvioStatusModal(
+        title = org.jetbrains.compose.resources.stringResource(Res.string.leave_paused_title),
+        message = org.jetbrains.compose.resources.stringResource(Res.string.leave_paused_text),
+        isVisible = leavingFor != null,
+        confirmText = org.jetbrains.compose.resources.stringResource(Res.string.leave_paused_change),
+        dismissText = org.jetbrains.compose.resources.stringResource(Res.string.leave_paused_keep),
+        onConfirm = {
+            leavingFor?.let { (channel, nowTitle) -> switchLiveChannel(channel, nowTitle) }
+            leavingFor = null
+        },
+        onDismiss = { leavingFor = null },
+    )
     LiveTvPlayerOverlay(
         currentKey = activeVideoId,
         controlsVisible = controlsVisible,
@@ -310,7 +329,11 @@ internal fun PlayerScreenRuntime.RenderLiveTvChannels() {
         matchCenterEnabled = !LiveTvPlayback.isCatchup(activeSourceUrl) && !LiveTvPlayback.isRecording(activeSourceUrl) &&
             !LiveTvPlayback.isSportsClip(activeSourceUrl),
         onPanelOpened = { controlsVisible = false },
-        onSwitch = { channel, nowTitle -> switchLiveChannel(channel, nowTitle) },
+        onSwitch = { channel, nowTitle ->
+            val ask = losesPausedSpot && channel.key != activeVideoId
+            if (ask) leavingFor = channel to nowTitle else switchLiveChannel(channel, nowTitle)
+            !ask
+        },
         // Works for any live channel: Multiview opens with this channel in the first pane.
         onOpenMultiview = if (!isMultiviewSupported || openMultiview == null) null else {
             {

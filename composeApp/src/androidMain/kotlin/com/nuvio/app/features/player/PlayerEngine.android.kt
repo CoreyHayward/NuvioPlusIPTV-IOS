@@ -14,9 +14,11 @@ import android.graphics.Typeface
 import android.os.Build
 import android.os.Handler
 import android.os.SystemClock
+import android.view.SurfaceView
 import android.view.View
 import android.view.ViewGroup.LayoutParams.MATCH_PARENT
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
@@ -33,6 +35,7 @@ import androidx.compose.ui.viewinterop.AndroidView
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.model.DrmInfo
 import com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback
 import com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlaybackHandle
 import com.nuvio.app.features.livetv.record.documents.RecordingDocumentDataSourceFactory
@@ -159,6 +162,8 @@ actual fun PlatformPlayerSurface(
         PlayerSettingsRepository.ensureLoaded()
         PlayerSettingsRepository.uiState.value
     }
+    // A live channel whose license comes from a server (Widevine, PlayReady).
+    val licensedDrm = LiveTvPlayback.continuousChannel(sourceUrl)?.drm?.takeIf { it.needsLicenseServer }
     val playerSourceKey = listOf(
         sourceUrl,
         sourceAudioUrl.orEmpty(),
@@ -168,6 +173,7 @@ actual fun PlatformPlayerSurface(
         useYoutubeChunkedPlayback,
         initialPositionRequestKey.orEmpty(),
         clearKeys.orEmpty(),
+        licensedDrm,
     )
     // Capture once: an expired document capability must never fall back to generic HTTP.
     val recordingDocument = remember(sourceUrl) { RecordingDocumentPlayback.handle(sourceUrl) }
@@ -181,7 +187,8 @@ actual fun PlatformPlayerSurface(
             .localConfiguration?.mimeType == MimeTypes.APPLICATION_M3U8
     }
     // Media3 opens document-provider recordings through Android's persisted grant.
-    val requestedEngine = if (recordingDocument != null || clearKeysNeedExoPlayer) {
+    // libmpv has no Widevine or PlayReady, so those channels stay on ExoPlayer too.
+    val requestedEngine = if (recordingDocument != null || clearKeysNeedExoPlayer || licensedDrm != null) {
         AndroidPlaybackEngine.ExoPlayer
     } else {
         playbackEngine ?: playerSettings.androidPlaybackEngine
@@ -235,6 +242,7 @@ actual fun PlatformPlayerSurface(
             if (recordingDocument == null) com.nuvio.app.core.vpn.awaitVpnForPlayback(vpnContext, sourceUrl)
             else check(recordingDocument.isCurrent()) { "The saved recording is no longer available" }
             sourceAudioUrl?.let { com.nuvio.app.core.vpn.awaitVpnForPlayback(vpnContext, it) }
+            licensedDrm?.let { com.nuvio.app.core.vpn.awaitVpnForPlayback(vpnContext, it.license.trim()) }
             if (activeEngine == ResolvedAndroidPlaybackEngine.Libmpv)
                 held = com.nuvio.app.core.vpn.awaitNativeVpnProxy(vpnContext)
             if (!isCurrentVpnSurface()) return@LaunchedEffect
@@ -265,6 +273,7 @@ actual fun PlatformPlayerSurface(
             stalkerMediaPolicy = stalkerMediaPolicy,
             sourceResponseHeaders = sourceResponseHeaders,
             clearKeys = clearKeys,
+            licensedDrm = licensedDrm,
             externalSubtitles = externalSubtitles,
             streamType = streamType,
             continuousLive = continuousLive,
@@ -343,6 +352,7 @@ private fun ExoPlayerSurface(
     stalkerMediaPolicy: com.nuvio.app.features.livetv.stalker.StalkerMediaPolicy?,
     sourceResponseHeaders: Map<String, String>,
     clearKeys: String?,
+    licensedDrm: DrmInfo?,
     externalSubtitles: List<com.nuvio.app.features.streams.StreamSubtitle>,
     streamType: String?,
     continuousLive: Boolean,
@@ -395,12 +405,17 @@ private fun ExoPlayerSurface(
         useYoutubeChunkedPlayback,
         initialPositionRequestKey.orEmpty(),
         clearKeys.orEmpty(),
+        licensedDrm,
     )
-    // ClearKey DRM answered locally from the stream's keys; null for clear streams.
-    val drmSessionManagerProvider = remember(clearKeys) {
+    // ClearKey DRM answered locally from the stream's keys, or a live channel's license server;
+    // null for clear streams.
+    val drmSessionManagerProvider = remember(clearKeys, licensedDrm, sanitizedSourceHeaders) {
         clearKeys?.let { keys ->
             Log.i(TAG, "DRM: ClearKey with ${keys.count { it == ',' } + 1} key(s)")
             DrmSessionManagerProvider { ClearKeyDrmSessionManager(keys) }
+        } ?: licensedDrm?.let { drm ->
+            Log.i(TAG, "DRM: ${drm.scheme} with a license server")
+            licensedDrmSessionManagerProvider(drm, sanitizedSourceHeaders)
         }
     }
     // Tracks whether an ASS track was actively selected and video effects need activation.
@@ -1667,61 +1682,65 @@ private fun ExoPlayerSurface(
     }
 
     Box(modifier = modifier) {
-        AndroidView(
-            modifier = Modifier.fillMaxSize(),
-            factory = { viewContext ->
-                PlayerView(viewContext).apply {
-                    useController = useNativeController
-                    layoutParams = android.view.ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
-                    player = exoPlayer
-                    keepScreenOn = exoPlayer.shouldKeepPlayerScreenOn()
-                    this.resizeMode = resizeMode.toExoResizeMode()
-                    setShutterBackgroundColor(android.graphics.Color.BLACK)
-                    playerViewRef = this
-                    reshapeIptv(this)
-                    sidecarController.bindSubtitleView(this.subtitleView)
-                    subtitleView?.addOnLayoutChangeListener { view, _, top, _, bottom, _, oldTop, _, oldBottom ->
-                        if (bottom - top != oldBottom - oldTop && currentSubtitleStyle.liveVerticalOffsetPercent != 0) {
-                            (view as SubtitleView).applySubtitlePlacement(currentSubtitleStyle)
+        // Secure decoders need a secure surface, which must be chosen before the view is attached.
+        key(licensedDrm != null) {
+            AndroidView(
+                modifier = Modifier.fillMaxSize(),
+                factory = { viewContext ->
+                    PlayerView(viewContext).apply {
+                        useController = useNativeController
+                        layoutParams = android.view.ViewGroup.LayoutParams(MATCH_PARENT, MATCH_PARENT)
+                        if (licensedDrm != null) (videoSurfaceView as? SurfaceView)?.setSecure(true)
+                        player = exoPlayer
+                        keepScreenOn = exoPlayer.shouldKeepPlayerScreenOn()
+                        this.resizeMode = resizeMode.toExoResizeMode()
+                        setShutterBackgroundColor(android.graphics.Color.BLACK)
+                        playerViewRef = this
+                        reshapeIptv(this)
+                        sidecarController.bindSubtitleView(this.subtitleView)
+                        subtitleView?.addOnLayoutChangeListener { view, _, top, _, bottom, _, oldTop, _, oldBottom ->
+                            if (bottom - top != oldBottom - oldTop && currentSubtitleStyle.liveVerticalOffsetPercent != 0) {
+                                (view as SubtitleView).applySubtitlePlacement(currentSubtitleStyle)
+                            }
+                            val inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
+                                context.findActivity()?.isInPictureInPictureMode == true
+                            val size = IntSize(
+                                view.width - view.paddingLeft - view.paddingRight,
+                                view.height,
+                            )
+                            if (!inPip && size.width > 0 && size.height > 0) playerSizeOutsidePip = size
                         }
-                        val inPip = Build.VERSION.SDK_INT >= Build.VERSION_CODES.N &&
-                            context.findActivity()?.isInPictureInPictureMode == true
-                        val size = IntSize(
-                            view.width - view.paddingLeft - view.paddingRight,
-                            view.height,
+                        syncLibassOverlay(
+                            player = exoPlayer,
+                            enabled = useLibass,
+                            renderMode = libassRenderMode,
+                            tunnelingEnabled = playerSettings.tunnelingEnabled,
                         )
-                        if (!inPip && size.width > 0 && size.height > 0) playerSizeOutsidePip = size
+                        if (subtitleStyleGuard.shouldApply(this, currentSubtitleStyle, pipVideoHeightPx)) {
+                            applySubtitleStyle(currentSubtitleStyle, pipVideoHeightPx)
+                        }
                     }
-                    syncLibassOverlay(
+                },
+                update = { playerView ->
+                    playerView.player = exoPlayer
+                    playerView.useController = useNativeController
+                    playerView.resizeMode = resizeMode.toExoResizeMode()
+                    playerViewRef = playerView
+                    reshapeIptv(playerView)
+                    sidecarController.bindSubtitleView(playerView.subtitleView)
+                    syncPlayerViewKeepScreenOn()
+                    playerView.syncLibassOverlay(
                         player = exoPlayer,
                         enabled = useLibass,
                         renderMode = libassRenderMode,
                         tunnelingEnabled = playerSettings.tunnelingEnabled,
                     )
-                    if (subtitleStyleGuard.shouldApply(this, currentSubtitleStyle, pipVideoHeightPx)) {
-                        applySubtitleStyle(currentSubtitleStyle, pipVideoHeightPx)
+                    if (subtitleStyleGuard.shouldApply(playerView, currentSubtitleStyle, pipVideoHeightPx)) {
+                        playerView.applySubtitleStyle(currentSubtitleStyle, pipVideoHeightPx)
                     }
-                }
-            },
-            update = { playerView ->
-                playerView.player = exoPlayer
-                playerView.useController = useNativeController
-                playerView.resizeMode = resizeMode.toExoResizeMode()
-                playerViewRef = playerView
-                reshapeIptv(playerView)
-                sidecarController.bindSubtitleView(playerView.subtitleView)
-                syncPlayerViewKeepScreenOn()
-                playerView.syncLibassOverlay(
-                    player = exoPlayer,
-                    enabled = useLibass,
-                    renderMode = libassRenderMode,
-                    tunnelingEnabled = playerSettings.tunnelingEnabled,
-                )
-                if (subtitleStyleGuard.shouldApply(playerView, currentSubtitleStyle, pipVideoHeightPx)) {
-                    playerView.applySubtitleStyle(currentSubtitleStyle, pipVideoHeightPx)
-                }
-            },
-        )
+                },
+            )
+        }
         StyledSubtitleOverlay(subtitlePresenter.cues, currentSubtitleStyle)
     }
 }

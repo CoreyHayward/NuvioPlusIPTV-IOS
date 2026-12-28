@@ -789,9 +789,14 @@ private val PlayerScreenRuntime.clearKeyHlsNeedsExoPlayer: Boolean
     get() = activeClearKeys != null &&
         (activeStreamType == "hls" || activeSourceUrl.substringBefore('?').endsWith(".m3u8", ignoreCase = true))
 
+// libmpv has no Widevine or PlayReady.
+private val PlayerScreenRuntime.licensedDrmNeedsExoPlayer: Boolean
+    get() = isLiveTv &&
+        com.nuvio.app.features.livetv.player.LiveTvPlayback.continuousChannel(activeSourceUrl)?.drm?.needsLicenseServer == true
+
 internal fun PlayerScreenRuntime.switchPlaybackEngine() {
     val target = playerController?.playbackEngine?.switchTarget ?: return
-    if (target == AndroidPlaybackEngine.Libmpv && clearKeyHlsNeedsExoPlayer) return
+    if (target == AndroidPlaybackEngine.Libmpv && (clearKeyHlsNeedsExoPlayer || licensedDrmNeedsExoPlayer)) return
     flushWatchProgress()
     if (initialSeekApplied) {
         activeInitialPositionMs = playbackSnapshot.positionMs.coerceAtLeast(0L)

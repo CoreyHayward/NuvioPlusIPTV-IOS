@@ -38,7 +38,7 @@ internal object StalkerMediaHttp {
             val safe = request.newBuilder().removeHeader("Authorization").removeHeader("Cookie")
                 .removeHeader("SN").removeHeader("X-User-Agent")
                 .removeHeader("Origin").removeHeader("Referer")
-                .header("User-Agent", "Mozilla/5.0 (QtEmbedded; U; Linux; C) AppleWebKit/533.3 (KHTML, like Gecko) MAG250 stbapp ver: 2 rev: 250 Safari/533.3")
+                .header("User-Agent", policy.boxUserAgent)
             headers.forEach { (name, value) -> safe.header(name, value) }
             chain.proceed(safe.build())
         }

@@ -335,7 +335,11 @@ data class DrmInfo(
     val licenseHeaders: Map<String, String> = emptyMap(),
     /** "mpd", "hls"… when the playlist says what kind of stream it is. */
     val manifestType: String? = null
-)
+) {
+    /** The license comes from a server, so the platform's DRM is needed rather than local keys. */
+    val needsLicenseServer: Boolean
+        get() = license.trim().let { it.startsWith("https://", true) || it.startsWith("http://", true) }
+}
 
 /** One show in the guide (an XMLTV <programme>). */
 data class EpgProgram(

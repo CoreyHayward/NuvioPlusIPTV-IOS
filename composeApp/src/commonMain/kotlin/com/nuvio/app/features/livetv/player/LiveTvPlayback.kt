@@ -240,6 +240,7 @@ internal object LiveTvPlayback {
         return when {
             base.endsWith(".m3u8") -> "hls"
             base.endsWith(".mpd") || channel.drm?.manifestType == "mpd" -> "dash"
+            channel.drm?.manifestType == "hls" -> "hls"
             else -> null
         }
     }

@@ -9,6 +9,7 @@ uses the box instead and leaves this file alone.
 -->
 
 ## Live TV
+- Paused TV: changing channel while live TV is paused or behind live now asks first, so you don't lose your place by accident. To test: pause a channel, then swipe to another one, pick one in the channel panel and pick a backup. Each should ask. At live nothing asks.
 - Big add-on lists are added much faster. To test: add or refresh a PenguPlay and an AIOStreams list, and open channels from it while it is still loading.
 - Backup channels follow the TV's new rule. To test: open Backups on channels you know have copies.
 - New sleep timer, move playlists up and down, delete your own groups, and Settings shows what is hidden from the Calendar.
@@ -33,11 +34,13 @@ uses the box instead and leaves this file alone.
 - When an add-on stream of a game stops working, the app asks that add-on for a new link before it switches to another channel. To test: watch a game on an add-on stream for a long time, or open one whose links are old, and check it comes back on the same stream; with a stream that's really dead, check it still moves to another channel within a few seconds. A report has the line "trying a new link from its add-on" when it happened.
 
 ## Fixed
+- Protected (Widevine) channels play in the normal player, not only in Multiview. To test: a Widevine channel from an M3U full screen, with the VPN off and on, then switch to a normal channel and back, turn the phone, and use picture-in-picture. The TVNZ channels only work in New Zealand. Also check ClearKey channels still play.
 - Game cards: fixed a name clash that stopped the phone Beta from building. To test: open Sports and look at team names on the cards in all four styles.
 - Music videos: fixed the line that stopped the last Beta from building. To test: play a music video for more than a minute.
 - NuTube and Music no longer stop after 30 to 60 seconds because YouTube refuses the video or song. If YouTube still refuses one, it's fetched another way and plays on, up to three times. To test: play several videos and songs for at least 3 minutes each, signed in and signed out, also a long video, a Short and a music video, and skip ahead a few times. Nothing should stop or pause for long. If one does stop, send a report right after: it has lines like "NuTube: HTTP 403 at 45000ms" and "NuTube: switched client from … to …".
 
 ## Settings
+- Stalker portals: new **Box type** (MAG200 to MAG524) for providers that only accept one model. The device options are now right under the MAC address. To test: a portal that works now keeps working without changing anything. Pick another model, save, open the portal's settings again and check it stayed, also after a backup and restore and on a second device.
 - New VPN choice, **App information around the VPN**: when scores, artwork, ratings or trailers don't load through a Full app VPN, they can load over your normal connection. Off unless turned on (#226). To test, setting off: trailers, posters and channel logos load normally, with and without the VPN. Setting on, with a VPN server that doesn't work: scores, artwork and a trailer load, while channels and add-ons stay blocked. Must pass before a Stable release.
 - New under Channels & playlists: Channel Order, Number Channels 1, 2, 3…, Group Order, Show Favorites and Show Recently Watched. Group by Playlist shows when groups are sorted by name and you have more than one playlist. To test: change each one and check the Live TV list and the guide follow.
 - Many settings were renamed to match the TV (Start Recording Early, Past Shows Kept, Backup order and so on). What they do is the same.
@@ -59,3 +62,6 @@ uses the box instead and leaves this file alone.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
 - Sports: leagues like FIBA, EuroLeague and Liga ACB no longer go missing from the league lists, or show without a name in Following, when the page opens quickly.
 - About 10,000 missing translations added. On Demand: View All no longer opens empty, and a series page says when its episodes didn't load.
+
+## Thanks
+- Scottrulz, who found why protected channels only played in Multiview and sent a fix.

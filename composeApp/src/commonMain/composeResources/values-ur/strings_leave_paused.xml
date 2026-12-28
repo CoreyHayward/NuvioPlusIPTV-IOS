@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="leave_paused_title">روکا ہوا ٹی وی چھوڑیں؟</string>
+    <string name="leave_paused_text">اس چینل پر آپ جہاں تھے وہ جگہ کھو جائے گی۔</string>
+    <string name="leave_paused_keep">دیکھنا جاری رکھیں</string>
+    <string name="leave_paused_change">چینل بدلیں</string>
+    <string name="livetv_stalker_box_type">باکس کی قسم</string>
+</resources>
