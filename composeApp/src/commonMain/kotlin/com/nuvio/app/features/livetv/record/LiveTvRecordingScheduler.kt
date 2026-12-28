@@ -636,17 +636,16 @@ internal object LiveTvRecordingScheduler {
     suspend fun backupCopies(rule: SeriesRule): List<SeriesBackupCopy> = withContext(Dispatchers.Default) {
         val channels = LiveTvRepository.channels.value
         val main = channels.firstOrNull { it.key == rule.channel.key } ?: freshChannel(rule.channel)
-        // Another country airs differently, so only this channel's own country records for it.
+        // Another country or language airs differently, so only copies like this channel record for it.
         val stations = com.nuvio.app.features.livetv.model.LiveStationIndex.forChannels(channels)
         val copies = stations.copiesFor(main.key).toHashSet()
         if (copies.isEmpty()) return@withContext emptyList()
-        val country = stations.country(main.key)
         val settings = LiveTvPreferences.currentSettings()
         val locked = LiveTvPreferences.currentUserState().lockedGroups
         val names = LiveTvPreferences.currentPlaylists().associate { it.id to it.name }
         val found = channels.asSequence()
             .filter { it.sourceId != main.sourceId && !com.nuvio.app.features.livetv.model.BackupOrder.isAddon(it) }
-            .filter { ChannelPlacement.baseKeyOf(it.key) in copies && stations.country(it.key) == country }
+            .filter { ChannelPlacement.baseKeyOf(it.key) in copies && stations.sameAirings(main.key, it.key) }
             .filter { !com.nuvio.app.features.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, settings, locked) }
             .distinctBy { ChannelPlacement.baseKeyOf(it.key) }
             .toList()
