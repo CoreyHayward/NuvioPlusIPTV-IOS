@@ -86,7 +86,7 @@ internal fun sportsCardStyle(): SportsCardStyle {
 
 /** How big the middle of a card is drawn. */
 internal enum class FaceSize(
-    val logo: Dp, val bareLogo: Dp, val score: TextUnit, val name: TextUnit, val band: Dp, val bandLogo: Dp, val bandScore: TextUnit, val tile: Dp, val tileScore: TextUnit, val icon: Dp,
+    val logo: Dp, val bareLogo: Dp, val score: TextUnit, val nameSize: TextUnit, val band: Dp, val bandLogo: Dp, val bandScore: TextUnit, val tile: Dp, val tileScore: TextUnit, val icon: Dp,
 ) {
     /** As wide as the screen. */
     BIG(50.dp, 58.dp, 34.sp, 14.sp, 44.dp, 32.dp, 22.sp, 98.dp, 46.sp, 58.dp),
@@ -247,11 +247,11 @@ internal fun GameFace(
                         }
                     }
                     if (tall) Column(Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(3.dp)) {
-                        Row(verticalAlignment = Alignment.CenterVertically) { Name(t.name, size.name, Modifier.weight(1f, fill = false)); t.extra() }
+                        Row(verticalAlignment = Alignment.CenterVertically) { Name(t.name, size.nameSize, Modifier.weight(1f, fill = false)); t.extra() }
                         box()
                     } else {
                         Row(Modifier.weight(1f), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) {
-                            Name(t.name, size.name * 1.12f, Modifier.weight(1f, fill = false))
+                            Name(t.name, size.nameSize * 1.12f, Modifier.weight(1f, fill = false))
                             t.extra()
                         }
                         t.note?.let { Name(it, 11.sp, color = SOFT, weight = FontWeight.Medium) }
@@ -269,9 +269,9 @@ internal fun GameFace(
                     val n = score(i)
                     if (n == null) {
                         logo(i, size.bareLogo)
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Name(t.short, size.name); t.extra() }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) { Name(t.short, size.nameSize); t.extra() }
                     } else {
-                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { logo(i, size.bandLogo * 0.85f); Name(t.short, size.name); if (!tall) t.extra() }
+                        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(5.dp)) { logo(i, size.bandLogo * 0.85f); Name(t.short, size.nameSize); if (!tall) t.extra() }
                         if (tall) t.extra()
                         Score(n, size.tileScore, if (tall) 3 else 4)
                     }
@@ -286,7 +286,7 @@ internal fun GameFace(
                 Column(m.alpha(seen(i)), horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(4.dp)) {
                     logo(i, if (scores == null) size.bareLogo else size.logo)
                     Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(4.dp)) {
-                        Name(t.name, size.name, Modifier.weight(1f, fill = false), align = TextAlign.Center)
+                        Name(t.name, size.nameSize, Modifier.weight(1f, fill = false), align = TextAlign.Center)
                         t.extra()
                     }
                     t.note?.let { Name(it, 10.sp, color = SOFT, weight = FontWeight.Medium) }
@@ -338,7 +338,7 @@ internal fun EventFace(style: SportsCardStyle, tones: CardTones, event: FaceEven
                 if (lead) {
                     val r = event.rows[i]
                     Name(r.pos, size.bandScore, weight = FontWeight.Black)
-                    Name(r.name, size.name * 1.12f, Modifier.weight(1f))
+                    Name(r.name, size.nameSize * 1.12f, Modifier.weight(1f))
                     r.detail?.takeIf { it.isNotBlank() }?.let { Box(Modifier.clip(RoundedCornerShape(8.dp)).background(BOX).padding(horizontal = 8.dp, vertical = 4.dp)) { Name(it, line, weight = FontWeight.ExtraBold) } }
                 } else if (i == 0) {
                     icon(size.bandLogo)
@@ -357,7 +357,7 @@ internal fun EventFace(style: SportsCardStyle, tones: CardTones, event: FaceEven
                 val first = event.rows.firstOrNull()
                 if (first == null) words(TextAlign.Center) else {
                     Score(first.detail?.takeIf { it.isNotBlank() } ?: Standings.ordinal(1), size.tileScore * 0.8f, 5)
-                    Name(first.name, size.name)
+                    Name(first.name, size.nameSize)
                 }
             }
         }
