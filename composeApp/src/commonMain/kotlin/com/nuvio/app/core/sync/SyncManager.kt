@@ -29,6 +29,8 @@ import kotlinx.coroutines.SupervisorJob
 import kotlinx.coroutines.coroutineScope
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.isActive
+import kotlinx.coroutines.flow.MutableStateFlow
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.launch
 
 private const val FOREGROUND_PULL_DELAY_MS = 2500L
@@ -98,6 +100,8 @@ internal suspend fun runOrderedProfileSync(
     profileId: Int,
     pluginsEnabled: Boolean,
     operations: ProfileSyncOperations,
+    /** The account's settings, logins and add-ons are in; what follows takes longer. */
+    onSetupPulled: (Int) -> Unit = {},
     onFailure: (ProfileSyncStep, Throwable) -> Unit = { _, _ -> },
 ): ProfileSyncResult {
     val failureLock = SynchronizedObject()
@@ -122,6 +126,10 @@ internal suspend fun runOrderedProfileSync(
     runStep(ProfileSyncStep.ProfileSettings, operations.pullProfileSettings)
     runStep(ProfileSyncStep.ProviderCredentials, operations.syncProviderCredentials)
     runStep(ProfileSyncStep.Addons, operations.pullAddons)
+    val setupMissing = synchronized(failureLock) {
+        ProfileSyncStep.ProfileSettings in failedSteps || ProfileSyncStep.Addons in failedSteps
+    }
+    if (!setupMissing) onSetupPulled(profileId)
     if (pluginsEnabled) {
         runStep(ProfileSyncStep.Plugins, operations.pullPlugins)
     }
@@ -280,6 +288,15 @@ object SyncManager {
     private var periodicNuvioSyncProfileId: Int? = null
     private var activityPullFreshness = ProfilePullFreshness()
     private var fullPullFreshness = ProfilePullFreshness()
+    private val setupPulledProfile = MutableStateFlow<Int?>(null)
+
+    /**
+     * Waits until the signed-in account's settings, logins and add-ons are in for [profileId]. Callers set their own
+     * time limit: without internet this never returns.
+     */
+    internal suspend fun awaitSetupPulled(profileId: Int) {
+        setupPulledProfile.first { it == profileId }
+    }
 
     private val profileSyncOperations = ProfileSyncOperations(
         pullAddons = { profileId -> AddonRepository.pullFromServer(profileId) },
@@ -314,6 +331,7 @@ object SyncManager {
     }
 
     internal fun cancelAccountSync() {
+        setupPulledProfile.value = null
         syncRequestGate.cancel()
         val previousAccountJob = synchronized(accountScopeLock) {
             accountScopeJob.also {
@@ -416,6 +434,7 @@ object SyncManager {
                     profileId = profileId,
                     pluginsEnabled = AppFeaturePolicy.pluginsEnabled,
                     operations = profileSyncOperations,
+                    onSetupPulled = { setupPulledProfile.value = it },
                     onFailure = { step, error ->
                         log.e(error) { "Full profile sync step failed profile=$profileId step=$step" }
                     },

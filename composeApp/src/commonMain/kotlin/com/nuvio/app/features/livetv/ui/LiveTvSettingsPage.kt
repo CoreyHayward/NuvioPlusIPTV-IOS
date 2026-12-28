@@ -2855,7 +2855,7 @@ private fun streamFormatOptions(): List<Pair<String?, String>> = listOf("auto", 
 private fun streamFormatLabel(f: String) = when (f) { "ts" -> "MPEG-TS"; "m3u8" -> "HLS (m3u8)"; else -> stringResource(Res.string.livetv_stream_format_auto) }
 
 @Composable
-private fun playlistStatus(pl: PlaylistSource, account: PlaylistAccount?, hiddenHere: Boolean = false): String {
+internal fun playlistStatus(pl: PlaylistSource, account: PlaylistAccount?, hiddenHere: Boolean = false): String {
     val parts = ArrayList<String>()
     if (!pl.enabled) parts += stringResource(Res.string.livetv_ui_off)
     if (pl.sportsOnly) parts += stringResource(Res.string.mobile_sports_label)
@@ -2907,7 +2907,7 @@ private fun epgStatus(src: EpgSource): String {
 
 /** Live TV settings › Add channels from an add-on: the channel lists your installed add-ons offer, one to pick. */
 @Composable
-private fun AddFromAddonDialog(playlists: List<PlaylistSource>, onDismiss: () -> Unit) {
+internal fun AddFromAddonDialog(playlists: List<PlaylistSource>, onDismiss: () -> Unit) {
     val addons by com.nuvio.app.features.addons.AddonRepository.uiState.collectAsStateWithLifecycle()
     val lists = remember(addons) {
         com.nuvio.app.features.livetv.data.AddonChannels.channelLists(addons.addons.filter { it.isActive }.distinctBy { it.manifestUrl })
@@ -3091,7 +3091,7 @@ private fun XtreamLineupForm(source: PlaylistSource, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun M3uForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
+internal fun M3uForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
     var url by remember { mutableStateOf(existing?.url.orEmpty()) }
     var ua by remember { mutableStateOf(existing?.userAgent.orEmpty()) }
@@ -3128,7 +3128,7 @@ private fun M3uForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
+internal fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }
     var server by remember { mutableStateOf(existing?.xtreamServer.orEmpty()) }
     var backupServers by remember { mutableStateOf(existing?.xtreamBackupHosts.orEmpty().joinToString()) }
@@ -3176,7 +3176,7 @@ private fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
+internal fun StalkerForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
     val tokens = MaterialTheme.nuvio
     val original = existing?.stalker
     var name by remember { mutableStateOf(existing?.name.orEmpty()) }

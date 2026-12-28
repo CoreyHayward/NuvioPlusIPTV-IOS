@@ -40,6 +40,8 @@ internal object MediaPages {
     var localStart: String? = null
     /** The page's ⚙ list (NuTube or Music) for Settings › NuTube / Settings › Music, so both places match. */
     var options: (@Composable (videos: Boolean, profile: Int) -> Unit)? = null
+    /** NuTube's or Music's Google sign-in on its own, for first-time setup; null where it isn't built in. */
+    var signIn: (@Composable (videos: Boolean, profile: Int) -> Unit)? = null
     var videosAvailable = false
     var continueVideos: (@Composable () -> Unit)? = null
     /**

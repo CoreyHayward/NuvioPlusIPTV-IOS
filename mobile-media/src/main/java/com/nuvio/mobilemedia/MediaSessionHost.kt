@@ -167,6 +167,47 @@ object MobileMedia {
         }
     }
 
+    /** First-time setup: only the section's Google sign-in, without starting its page or its player. */
+    @Composable
+    fun SignIn(profile: Int, video: Boolean) = key(profile, video) {
+        val app = LocalContext.current.applicationContext
+        val owner = remember { PanelOwner() }
+        var started by remember { mutableStateOf<Boolean?>(null) }
+        DisposableEffect(owner) {
+            onDispose {
+                owner.viewModelStore.clear()
+                io.launch {
+                    switching.withLock {
+                        if (video) YouTubeAccountScopes.leaveVideos(app, profile, owner) else YouTubeAccountScopes.closeMusic(owner)
+                    }
+                }
+            }
+        }
+        LaunchedEffect(owner) {
+            try {
+                switching.withLock {
+                    withContext(Dispatchers.IO) {
+                        if (video) YouTubeAccountScopes.open(app, profile, owner) else YouTubeAccountScopes.openMusic(app, profile, owner)
+                    }
+                    started = true
+                }
+            } catch (e: CancellationException) {
+                throw e
+            } catch (_: Exception) {
+                started = false
+            }
+        }
+        when (started) {
+            null -> LinearProgressIndicator(Modifier.fillMaxWidth())
+            false -> Text(stringResource(R.string.mopt_start_failed))
+            true -> {
+                val accounts = viewModel<YouTubeAccountViewModel>(viewModelStoreOwner = owner) { YouTubeAccountViewModel(app) }
+                LaunchedEffect(accounts) { accounts.refresh() }
+                Accounts(accounts, if (video) "NuTube" else "Music")
+            }
+        }
+    }
+
     @Composable
     fun Panel(
         profile: Int,

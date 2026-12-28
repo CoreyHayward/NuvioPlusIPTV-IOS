@@ -8,6 +8,9 @@ and then removes the lines it used, so the next one only shows what's new since.
 uses the box instead and leaves this file alone.
 -->
 
+## New
+- First-time setup: right after signing in (or continuing without an account), one page asks what you want to set up: IPTV, add-ons, debrid, media server, NuTube, Music, tracking and Usenet, like on the TV. Accounts that are already set up, and phones already in use, never see it. To test: use the private test app and clear its data first, each time. 1) Without an account: the page shows. Open every row and come back with the arrow and the phone's own Back. Add a playlist, a wrong one with Remove it and try again, an add-on, a debrid service, a media server, Trakt, and a Usenet provider and indexer; check each row says so. Turn on NuTube and Music, with and without the Google sign-in. Turn the phone sideways halfway. 2) Sign in with your own account: "Welcome back" for a moment, then the app. 3) Update over a phone that's in use: nothing changes. 4) Slow or no internet: the page shows after about 8 seconds and closes by itself if your setup still comes in and nothing was opened. iPhone: the same page, without NuTube and Music where they aren't built in.
+
 ## Live TV
 - **Backups** finds more copies of a channel: East and plain versions, names with or without "Channel" at the end or accents, and French Canadian copies. When a stream fails, copies in the other language are tried last. To test (#230): open Backups on a few channels that have East, French or "Channel" copies and check that none are missing and none are a different channel; check the Backup Channels of a series recording.
 - Paused TV: changing channel while live TV is paused or behind live now asks first, so you don't lose your place by accident. To test: pause a channel, then swipe to another one, pick one in the channel panel and pick a backup. Each should ask. At live nothing asks.

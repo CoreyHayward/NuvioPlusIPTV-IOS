@@ -50,6 +50,8 @@ import com.nuvio.app.features.profiles.ProfileSelectionScreen
 import com.nuvio.app.features.profiles.profileAvatarImageUrl
 import com.nuvio.app.features.settings.ThemeSettingsRepository
 import com.nuvio.app.features.settings.rememberPreloadedWordmark
+import com.nuvio.app.features.setup.FirstTimeSetup
+import com.nuvio.app.features.setup.FirstTimeSetupScreen
 import com.nuvio.app.navigation.AppRoute
 import kotlinx.coroutines.Job
 import kotlinx.coroutines.launch
@@ -59,6 +61,7 @@ private enum class AppGateScreen {
     Auth,
     ProfileSelection,
     ProfileEdit,
+    Setup,
     Main,
 }
 
@@ -157,7 +160,9 @@ internal fun AppGate(
     // True when Android restored the app after closing it in the background while the user was
     // inside it: the saved screen comes back as Main. The profile they were using is then picked
     // again without showing the profile picker, so they land where they left off.
-    var resumeIntoActiveProfile by remember { mutableStateOf(gateScreen == AppGateScreen.Main.name) }
+    var resumeIntoActiveProfile by remember {
+        mutableStateOf(gateScreen == AppGateScreen.Main.name || gateScreen == AppGateScreen.Setup.name)
+    }
     var editingProfile by remember { mutableStateOf<NuvioProfile?>(null) }
     var startupUnlockProfileIndex by rememberSaveable { mutableStateOf<Int?>(null) }
     var autoSkipProfileSelection by rememberSaveable { mutableStateOf(false) }
@@ -184,6 +189,15 @@ internal fun AppGate(
         pendingProfileIndex = profileIndex
         ThemeSettingsRepository.applyProfileTheme(profileIndex)
         profilePreload = scope.launch { ProfileRepository.preload(profileIndex) }
+    }
+
+    /** Into the app; on a device nobody has set up yet, by way of first-time setup. */
+    fun enterApp() {
+        gateScreen = if (FirstTimeSetup.pending) AppGateScreen.Setup.name else AppGateScreen.Main.name
+    }
+
+    LaunchedEffect(gateScreen) {
+        if (gateScreen == AppGateScreen.Auth.name) FirstTimeSetup.signInShown()
     }
 
     fun reportAppReady(ready: Boolean) {
@@ -291,7 +305,7 @@ internal fun AppGate(
                 return@launch
             }
             selectProfile(profile, sync = authState is AuthState.Authenticated)
-            gateScreen = AppGateScreen.Main.name
+            enterApp()
             if (!renderMainContent) {
                 onActivate?.invoke(AppScreenTab.Home)
             }
@@ -313,7 +327,7 @@ internal fun AppGate(
             is RememberedStartup.Enter -> {
                 startupUnlockProfileIndex = null
                 selectProfile(startup.profile, sync)
-                gateScreen = AppGateScreen.Main.name
+                enterApp()
                 autoSkipProfileSelection = false
             }
             is RememberedStartup.Unlock -> {
@@ -343,7 +357,7 @@ internal fun AppGate(
                 return
             }
             selectProfile(onlyProfile, sync = syncOnEnter)
-            gateScreen = AppGateScreen.Main.name
+            enterApp()
             autoSkipProfileSelection = false
         } else {
             gateScreen = AppGateScreen.ProfileSelection.name
@@ -366,7 +380,7 @@ internal fun AppGate(
         // refreshing when the app comes back to the foreground) must not send the user back to
         // the profile picker. Only a confirmed sign-out leaves the main screen.
         val alreadyInApp =
-            gateScreen == AppGateScreen.Main.name &&
+            (gateScreen == AppGateScreen.Main.name || gateScreen == AppGateScreen.Setup.name) &&
                 ProfileRepository.state.value.activeProfile != null
         if (alreadyInApp && authState is AuthState.Loading) return@LaunchedEffect
         if (alreadyInApp && authState is AuthState.Unauthenticated && allowCachedProfileAccess) return@LaunchedEffect
@@ -425,7 +439,7 @@ internal fun AppGate(
             if (onlyProfile.pinEnabled) return@LaunchedEffect
 
             selectProfile(onlyProfile, sync = true)
-            gateScreen = AppGateScreen.Main.name
+            enterApp()
             autoSkipProfileSelection = false
         }
     }
@@ -507,6 +521,9 @@ internal fun AppGate(
                         onSaved = { gateScreen = AppGateScreen.ProfileSelection.name },
                         modifier = Modifier.fillMaxSize(),
                     )
+                }
+                AppGateScreen.Setup.name -> {
+                    FirstTimeSetupScreen(onDone = { gateScreen = AppGateScreen.Main.name })
                 }
                 AppGateScreen.Main.name -> {
                     if (renderMainContent) {

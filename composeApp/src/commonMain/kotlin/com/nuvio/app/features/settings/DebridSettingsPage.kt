@@ -1330,7 +1330,7 @@ internal enum class DebridStreamPicker {
 
 @Composable
 @OptIn(ExperimentalMaterial3Api::class)
-private fun DebridDeviceAuthDialog(
+internal fun DebridDeviceAuthDialog(
     provider: DebridProvider,
     currentValue: String,
     onConnected: (String) -> Unit,

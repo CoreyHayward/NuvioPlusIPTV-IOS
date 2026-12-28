@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="setup_title">آپ کیا سیٹ اپ کرنا چاہتے ہیں؟</string>
+    <string name="setup_subtitle">جو استعمال کرتے ہیں وہ چنیں۔ جو چھوڑیں گے اسے بعد میں سیٹنگز میں شامل کر سکتے ہیں۔</string>
+    <string name="setup_skip">ابھی چھوڑیں</string>
+    <string name="setup_checking">آپ کا اکاؤنٹ دیکھا جا رہا ہے…</string>
+    <string name="setup_welcome_back">دوبارہ خوش آمدید</string>
+    <string name="setup_bringing_back">آپ کا سیٹ اپ واپس لایا جا رہا ہے…</string>
+    <string name="setup_addons_text">آپ کے ایڈ آنز سے فلمیں اور شوز</string>
+    <string name="setup_server">میڈیا سرور</string>
+    <string name="setup_nutube_text">ایپ کے اندر YouTube ویڈیوز</string>
+    <string name="setup_music_text">گانے، البمز اور پلے لسٹس</string>
+    <string name="setup_usenet_text">آپ کا فراہم کنندہ اور انڈیکسر</string>
+    <string name="setup_tag_loading">چینلز لوڈ ہو رہے ہیں…</string>
+    <string name="setup_tag_check">لاگ اِن چیک کریں</string>
+    <string name="setup_iptv_title">اپنے چینلز شامل کریں</string>
+    <string name="setup_iptv_subtitle">سیٹ اپ مکمل کرتے ہوئے چینلز لوڈ ہوتے رہتے ہیں۔</string>
+    <string name="setup_iptv_try_again">ہٹا کر دوبارہ کوشش کریں</string>
+    <string name="setup_addons_title">اپنے ایڈ آنز شامل کریں</string>
+    <string name="setup_addon_link">ایڈ آن کا لنک</string>
+    <string name="setup_debrid_title">اپنی debrid سروس جوڑیں</string>
+    <string name="setup_debrid_real">Real-Debrid استعمال کرتے ہیں؟ اسے اپنے ایڈ آن میں سیٹ کریں۔</string>
+    <string name="setup_server_title">اپنا میڈیا سرور جوڑیں</string>
+    <string name="setup_with_code">کوڈ سے جوڑیں</string>
+    <string name="setup_with_login">سرور کا پتہ اور لاگ اِن</string>
+    <string name="setup_turn_on">%1$s آن کریں</string>
+    <string name="setup_adds_to_menu">مینو میں %1$s شامل کرتا ہے</string>
+    <string name="setup_nutube_signin">سائن اِن کرنے سے آپ کی سبسکرپشنز، پلے لسٹس اور ہسٹری آ جاتی ہیں۔</string>
+    <string name="setup_music_signin">سائن اِن کرنے سے آپ کے پسندیدہ گانے اور پلے لسٹس آ جاتی ہیں۔</string>
+    <string name="setup_google_title">Google سے سائن اِن کریں (اختیاری)</string>
+    <string name="setup_google_skip">بغیر اکاؤنٹ استعمال کے لیے اسے چھوڑ دیں۔</string>
+    <string name="setup_tracking_title">جو دیکھتے ہیں اس کا حساب رکھیں</string>
+    <string name="setup_tracking_subtitle">آپ کی دیکھنے کی ہسٹری اور فہرستیں لاتا ہے۔</string>
+    <string name="setup_usenet_title">اپنی Usenet سروسز شامل کریں</string>
+    <string name="setup_usenet_subtitle">دونوں درکار ہیں: فراہم کنندہ فائلیں ڈاؤن لوڈ کرتا ہے، انڈیکسر انہیں ڈھونڈتا ہے۔</string>
+    <string name="setup_debrid_text">Torbox یا Premiumize</string>
+    <string name="setup_server_text">Plex، Jellyfin، Emby یا Silo</string>
+    <string name="setup_tracking_text">Trakt، Simkl یا MDBList</string>
+</resources>
