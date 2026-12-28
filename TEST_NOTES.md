@@ -10,25 +10,11 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
-- NuTube live streams: go back in the stream, see how far behind live you are, and jump back with **Go live**.
-- NuTube: the video's **description** is under the title. Times and links in it can be tapped.
-- NuTube full screen: **Up next and suggestions**, swipe up on the video.
-- NuTube: **Not interested** now works on every video, live streams too, and the video stays away. A live stream that ends while you watch goes off the page.
-- Downloaded music: **Shuffle all** plays every downloaded song in a random order, and **Play all** plays them in order. Podcasts have their own **Podcasts** section, by show, and stay out of the shuffle.
-- Podcasts pick up where you stopped, downloaded or streamed. Each episode shows how much is left or that you played it.
-- Mark a download as a podcast (or back as music), one episode or the whole show, when YouTube Music doesn't label it.
-- Music settings: the download quality is there too, next to the streaming quality.
-- NuTube Shorts: the next Shorts load in the background, so swiping starts them almost at once.
-- Paused TV: changing channel while live TV is paused or behind live now asks first, so you don't lose your place by accident.
-- Stalker portals: new **Box type** (MAG200 to MAG524) for providers that only accept one model. The provider device options are now right under the MAC address.
 
 ## From Nuvio Mobile 1.1.0-beta.11
 
 ## Good to know
 
 ## Fixed
-- **Backups** finds more copies of a channel: East and plain versions, names with or without "Channel" at the end or accents, and French Canadian copies. When a stream fails, copies in the other language are tried last.
-- Protected (Widevine) channels now play in the normal player, not only in Multiview.
 
 ## Thanks
-- Scottrulz, who found why protected channels only played in Multiview and sent a fix.
