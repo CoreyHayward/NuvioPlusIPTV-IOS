@@ -182,13 +182,17 @@ data class YtPlayable(
     val isShorts: Boolean = false,
     /** When this was looked up. YouTube's stream links stop working after a few hours. */
     val lookedUpAt: Long = android.os.SystemClock.elapsedRealtime(),
-    /** InnerTube playback client that produced these URLs (used to switch away on 403). */
+    /** A live stream from its own pieces, like a video's links: the player's window reaches as far back as YouTube keeps it. */
+    val livePieces: Boolean = false,
+    /** InnerTube playback client that produced these URLs (used to switch away on 403), see [client]. */
     val clientName: String? = null,
     /** Clients whose links for this video were refused before these ones; new links skip them too. */
     val refused: Set<String> = emptySet(),
 ) {
     /** Still safe to play from, without asking YouTube again. */
     val isFresh: Boolean get() = android.os.SystemClock.elapsedRealtime() - lookedUpAt < 20 * 60 * 1000L
+    /** Played long enough that a refusal means the links ran out, not that YouTube refuses the client. */
+    val isWorn: Boolean get() = android.os.SystemClock.elapsedRealtime() - lookedUpAt > 40 * 60 * 1000L
 }
 
 /**
@@ -1345,15 +1349,29 @@ class YouTubeViewModel(
         resolved[video.videoId] = video
     }
 
-    /** Rebuild signed playback URLs without reactivating the card or changing the queue. */
-    internal fun refreshPlayback(video: YtPlayable): YtPlayable? {
-        if (video.isLive || !YouTubeAccountScopes.active(videoScope)) return null
-        resolved.remove(video.videoId, video)
+    /** [videoId]'s links don't play: opening it again must ask for new ones. */
+    internal fun forgetLinks(videoId: String) {
+        resolved.remove(videoId)
+    }
+
+    /**
+     * Rebuild signed playback URLs without reactivating the card or changing the queue. [playlistOnly]: YouTube didn't
+     * refuse this live stream's links, but its pieces didn't play, so the same client's live playlist is tried.
+     */
+    internal fun refreshPlayback(video: YtPlayable, playlistOnly: Boolean = false): YtPlayable? {
+        if (!YouTubeAccountScopes.active(videoScope)) return null
+        forgetLinks(video.videoId)
         PlaybackFormats.forgetLastFormat()
-        val refused = video.refused + setOfNotNull(video.clientName)
-        val replacement = resolveBlocking(video.videoId, video.title, video.poster, refused)
+        val refused = when {
+            video.isWorn -> emptySet()
+            playlistOnly -> video.refused
+            else -> video.refused + setOfNotNull(video.clientName)
+        }
+        val replacement = resolveBlocking(video.videoId, video.title, video.poster, refused, playlistOnly)
             .copy(isShorts = video.isShorts, refused = refused)
-        if (replacement.isLive || !YouTubeAccountScopes.active(videoScope)) return null
+        if (replacement.isLive != video.isLive || !YouTubeAccountScopes.active(videoScope)) return null
+        // Not from a live stream, as in SmartTube: YouTube treats those differently.
+        if (!video.isLive && replacement.clientName !in refused) YouTubeLinks.worked(context, replacement.clientName)
         keepResolved(replacement)
         return replacement
     }
@@ -1361,12 +1379,14 @@ class YouTubeViewModel(
     /** Looks up the stream details for [videoId]; slow (several requests), so call off the main thread. */
     private fun resolveBlocking(
         videoId: String, title: String, poster: String?, avoidClients: Set<String> = emptySet(),
-        ensureActive: () -> Unit = {},
+        playlistOnly: Boolean = false, ensureActive: () -> Unit = {},
     ): YtPlayable {
-        // Start from the default client, or past it when its links were refused. The TV client can spend 20+ seconds on its
-        // SABR/PO-token path before we switch; VISIONOS returns plain DASH quickly.
+        // Start from the client whose links worked last, or past it when they were refused.
         if (avoidClients.isNotEmpty()) runCatching { service.switchNextClientNow() }
-        else runCatching { service.resetPlaybackClient() }
+        else {
+            YouTubeLinks.start(context)
+            runCatching { service.resetPlaybackClient() }
+        }
         val startedAt = android.os.SystemClock.elapsedRealtime()
         val deadline = startedAt + LOOKUP_BUDGET_MS
         fun since() = android.os.SystemClock.elapsedRealtime() - startedAt
@@ -1383,13 +1403,13 @@ class YouTubeViewModel(
                         .timeout(minOf(LOOKUP_TIMEOUT_MS, remaining), TimeUnit.MILLISECONDS)
                         .blockingFirst().info
                 },
-                playable = ::playable,
+                playable = { playable(it, playlistOnly) },
                 switchClient = {
                     ensureActive()
                     Log.i(TAG, "Trying another playback client after ${since()}ms")
                     service.switchNextClientNow()
                 },
-                clientName = { it.clientInfo?.clientName },
+                clientName = { it.client },
                 avoidClients = avoidClients,
             ) ?: error(text(R.string.nutube_no_stream))
         } catch (_: TimeoutException) {
@@ -1397,7 +1417,7 @@ class YouTubeViewModel(
         }
         if (avoidClients.isNotEmpty()) {
             com.nuvio.mobilemedia.MobileMedia.report(
-                "NuTube: switched client from ${avoidClients.joinToString()} to ${info.clientInfo?.clientName ?: "unknown"}"
+                "NuTube: switched client from ${avoidClients.joinToString()} to ${info.client ?: "unknown"}"
             )
         }
         if (info.isUnplayable) error(friendlyReason(info.playabilityReason))
@@ -1411,9 +1431,11 @@ class YouTubeViewModel(
         Log.i(TAG, "live sources video=$videoId hls=${info.hlsManifestUrl != null} " +
             "dashManifest=${!info.dashManifestUrl.isNullOrBlank()} urlFormats=${info.urlFormats?.size ?: 0}")
         // YouTube VODs play through ExoPlayer, which can use the generated DASH manifest for
-        // quality switching and seeking. Live streams use HLS.
+        // quality switching and seeking. Live streams use the same kind of links, with HLS as the backup.
+        val pieces = if (info.isLive && !playlistOnly) livePiecesUrl(videoId, info) else null
         val url = if (info.isLive) {
-            info.hlsManifestUrl
+            pieces
+                ?: info.hlsManifestUrl
                 ?: dashUrl(videoId, info)
                 ?: info.dashManifestUrl
                 ?: info.urlFormats?.firstOrNull()?.url
@@ -1439,7 +1461,8 @@ class YouTubeViewModel(
             videoId,
             headers,
             isLive = info.isLive,
-            clientName = info.clientInfo?.clientName,
+            livePieces = pieces != null,
+            clientName = info.client,
         )
     }
 
@@ -1781,11 +1804,14 @@ class YouTubeViewModel(
     private fun friendlyReason(reason: String?): String =
         youTubeRefusalText(context, reason, runCatching { service.signInService.isSigned }.getOrDefault(false))
 
-    private fun playable(info: MediaItemFormatInfo): Boolean {
+    /** [playlistOnly]: a live stream's own pieces didn't play, so only one with a playlist will do. */
+    private fun playable(info: MediaItemFormatInfo, playlistOnly: Boolean = false): Boolean {
         if (info.isUnplayable) return false
         // Live HLS works from these clients; their URLs for finished videos usually give a 403.
         if (!info.isLive && info.clientInfo?.clientName in BROKEN_CLIENTS) return false
         if (info.isLive) {
+            if (playlistOnly) return info.containsHlsUrl()
+            if (info.containsDashFormats() && com.liskovsoft.youtubeapi.videoinfo.models.LiveHead.of(info.videoId) != null) return true
             // A live answer that only has adaptive DASH can be a dynamic manifest the player
             // can't use. Try the next client: another one usually has HLS or YouTube's own
             // manifest for the same stream.
@@ -1815,6 +1841,16 @@ class YouTubeViewModel(
             )
         }.onFailure { Log.w(TAG, "no rewind for $videoId", it) }.getOrNull()
     }
+
+    /** The live stream [videoId] from its own pieces; null when YouTube didn't say where it is, or it has none to play. */
+    private fun livePiecesUrl(videoId: String, info: MediaItemFormatInfo): String? = runCatching {
+        if (!info.containsDashFormats()) return null
+        val head = com.liskovsoft.youtubeapi.videoinfo.models.LiveHead.of(videoId) ?: return null
+        val mpd = info.createMpdStream()?.use { it.readBytes() }?.toString(Charsets.UTF_8) ?: return null
+        val pieceSec = info.adaptiveFormats?.firstOrNull()?.targetDurationSec ?: 0
+        val live = liveDashManifest(mpd, head.number, head.timeMs, head.atMs, pieceSec) ?: return null
+        YouTubeMpdServer.publish(videoId + "_pieces", live.toByteArray(), info.visitorCookie, captionKeepLanguages.value)
+    }.onFailure { Log.w(TAG, "no live pieces for $videoId", it) }.getOrNull()
 
     private fun dashUrl(videoId: String, info: MediaItemFormatInfo): String? {
         if (!info.containsDashFormats()) return null

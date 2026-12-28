@@ -58,14 +58,32 @@ class MediaParityTest {
         }
     }
 
-    @Test fun startupLoginThrottlingAndIneligibleSourcesAreNeverRetried() = runBlocking {
+    @Test fun loginThrottlingAndIneligibleSourcesAreNeverRetried() = runBlocking {
         val recovery = HttpStreamRecovery("NuTube", report = {})
         fun attempt(code: Int?, ms: Long, eligible: Boolean) = recovery.attemptStatus(
             this, code, ms, eligible, { error("unexpected") }, { true }, { _, _ -> fail() }, { fail() })
-        for (code in listOf(null, 400, 401, 404, 429, 500, 503)) assertFalse(attempt(code, 1200, true))
-        assertFalse(attempt(403, 0, true))
-        assertFalse(attempt(403, -1, true))
+        for (code in listOf(null, 400, 401, 404, 429, 500)) assertFalse(attempt(code, 1200, true))
+        assertFalse(attempt(416, 0, true))
         assertFalse(attempt(410, 2000, false))
+    }
+
+    @Test fun linksRefusedAtTheVeryStartAreReplaced() = runBlocking {
+        val recovery = HttpStreamRecovery("NuTube", report = {})
+        val result = CompletableDeferred<Pair<String, Long>>()
+        assertTrue(recovery.attemptStatus(this, 403, 0, true, { "new" }, { true },
+            { stream, ms -> result.complete(stream to ms) }, { fail() }))
+        assertEquals("new" to 0L, withTimeout(3000) { result.await() })
+    }
+
+    @Test fun aLiveStreamGetsNewLinksForMissingAndUnreadablePiecesToo() = runBlocking {
+        val recovery = HttpStreamRecovery("NuTube", tries = 2, live = true, report = {})
+        for ((code, unreadable) in listOf(404 to false, null to true)) {
+            val result = CompletableDeferred<String>()
+            assertTrue(recovery.attemptStatus(this, code, 0, true, { "new" }, { true },
+                { stream, _ -> result.complete(stream) }, { fail() }, unreadable))
+            assertEquals("new", withTimeout(3000) { result.await() })
+        }
+        assertFalse(recovery.attemptStatus(this, 403, 0, true, { "new" }, { true }, { _, _ -> fail() }, { fail() }))
     }
 
     @Test fun staleAndCancelledRequestsCannotRestartPlayback() = runBlocking {

@@ -65,6 +65,7 @@ internal object VideoDownloadLookup {
         } ?: throw EngineClosed()
 
         val tried = mutableListOf<String>()
+        YouTubeLinks.start(context)
         runCatching { engine().resetPlaybackClient() }
         val deadline = android.os.SystemClock.elapsedRealtime() + LOOKUP_BUDGET_MS
         val info = try {
@@ -81,7 +82,7 @@ internal object VideoDownloadLookup {
                 playable = { found ->
                     val good = found.isLive || usable(found, refused)
                     val answer = if (good) "ok" else if (found.isUnplayable) "refused" else "no links"
-                    tried.add("${found.clientInfo?.clientName ?: "?"} $answer")
+                    tried.add("${found.client ?: "?"} $answer")
                     good
                 },
                 switchClient = {
@@ -102,7 +103,7 @@ internal object VideoDownloadLookup {
             throw VideoDownloadRefused(youTubeRefusalText(context, info.playabilityReason, signedIn))
         }
         return VideoDownloadLinks(
-            client = info.clientInfo?.clientName.orEmpty(),
+            client = info.client.orEmpty(),
             userAgent = info.clientInfo?.userAgent.orEmpty(),
             choices = downloadChoices(info.adaptiveFormats.orEmpty()),
         )
@@ -114,8 +115,7 @@ internal object VideoDownloadLookup {
     }
 
     private fun usable(info: MediaItemFormatInfo, refused: Set<String>): Boolean {
-        val client = info.clientInfo?.clientName
-        return !info.isUnplayable && client !in BROKEN_CLIENTS && client !in refused &&
+        return !info.isUnplayable && info.clientInfo?.clientName !in BROKEN_CLIENTS && info.client !in refused &&
             downloadChoices(info.adaptiveFormats.orEmpty()).isNotEmpty()
     }
 

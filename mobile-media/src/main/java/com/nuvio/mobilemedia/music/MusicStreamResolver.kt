@@ -15,7 +15,9 @@ import com.liskovsoft.mediaserviceinterfaces.data.MediaItemFormatInfo
 import com.liskovsoft.sharedutils.prefs.GlobalPreferences
 import com.liskovsoft.youtubeapi.service.internal.MediaServiceData
 import com.nuvio.mobilemedia.youtube.YouTubeAccountScopes
+import com.nuvio.mobilemedia.youtube.YouTubeLinks
 import com.nuvio.mobilemedia.youtube.YouTubeMpdServer
+import com.nuvio.mobilemedia.youtube.client
 import java.util.concurrent.ConcurrentHashMap
 
 /** A stream URL for one track, resolved through the YouTube engine this app already ships. */
@@ -118,13 +120,16 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
 
         if (refresh) PlaybackFormats.forgetLastFormat()
         if (avoidClients.isNotEmpty()) runCatching { manager.switchNextClientNow() }
-        else runCatching { manager.resetPlaybackClient() }
+        else {
+            YouTubeLinks.start(context)
+            runCatching { manager.resetPlaybackClient() }
+        }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         var avoidedFallback: MediaItemFormatInfo? = null
         var attempts = 0
         while (attempts < com.nuvio.mobilemedia.youtube.maxClientSwitches(avoidClients)) {
             val ok = playable(info)
-            val avoided = ok && info.clientInfo?.clientName in avoidClients
+            val avoided = ok && info.client in avoidClients
             if (avoided && avoidedFallback == null) avoidedFallback = info
             if (ok && !avoided) break
             attempts++
@@ -132,14 +137,16 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             runCatching { manager.switchNextClientNow() }
             info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         }
-        if ((!playable(info) || info.clientInfo?.clientName in avoidClients) && avoidedFallback != null) {
+        if ((!playable(info) || info.client in avoidClients) && avoidedFallback != null) {
             info = avoidedFallback
         }
         if (avoidClients.isNotEmpty()) {
             com.nuvio.mobilemedia.MobileMedia.report(
-                "Music: switched client from ${avoidClients.joinToString()} to ${info.clientInfo?.clientName ?: "unknown"}"
+                "Music: switched client from ${avoidClients.joinToString()} to ${info.client ?: "unknown"}"
             )
         }
+        // Music's sound is a video's sound: YouTube refuses the same clients.
+        if (avoidClients.isNotEmpty() && info.client !in avoidClients) YouTubeLinks.worked(context, info.client)
         if (info.isUnplayable) {
             error(friendlyReason(info.playabilityReason))
         }
@@ -175,7 +182,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         val resolved = ResolvedMusicStream(
             videoId, address, headers, mimeType,
             refreshable = !info.isLive,
-            clientName = info.clientInfo?.clientName,
+            clientName = info.client,
             refused = avoidClients,
         )
         if (cache.size >= 64) cache.clear()
@@ -202,11 +209,12 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
         }
         val context = appContext ?: error("MusicStreamResolver.init() has not been called")
         val manager = YouTubeAccountScopes.engine(context, library.account)
+        YouTubeLinks.start(context)
         runCatching { manager.resetPlaybackClient() }
         var info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
         var attempts = 0
         // A YouTube client whose download link was already refused is skipped for the next one.
-        fun usable(i: MediaItemFormatInfo) = playable(i) && i.clientInfo?.clientName !in refused
+        fun usable(i: MediaItemFormatInfo) = playable(i) && i.client !in refused
         while (!usable(info) && attempts++ < MAX_CLIENT_SWITCHES + refused.size) {
             runCatching { manager.switchNextClientNow() }
             info = manager.mediaItemService.getFormatInfoObserve(videoId).blockingFirst()
@@ -232,7 +240,7 @@ class MusicStreamResolverStore internal constructor(private val library: MusicRu
             bytes = pick.clen?.toLongOrNull()?.coerceAtLeast(0L) ?: 0L,
             extension = ext,
             userAgent = info.clientInfo?.userAgent.orEmpty(),
-            client = info.clientInfo?.clientName.orEmpty(),
+            client = info.client.orEmpty(),
         )
     }
 

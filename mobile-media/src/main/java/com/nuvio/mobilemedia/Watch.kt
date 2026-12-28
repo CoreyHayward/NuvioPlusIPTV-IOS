@@ -165,7 +165,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     fun leaveFull() { WatchScreen.asked = false; if (sideways) WatchScreen.holdUpright = true }
     fun toggleFull() { if (full) leaveFull() else enterFull() }
     val scope = rememberCoroutineScope()
-    val recovery = remember { HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES) }
+    val recovery = remember { HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES, live = video.isLive) }
     // The links playing now: the video's own, or the newest ones that replaced them.
     var current by remember(video) { mutableStateOf(video) }
     var refreshing by remember { mutableStateOf(false) }
@@ -184,16 +184,28 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
             .setAudioAttributes(AudioAttributes.DEFAULT, true).build()
     }
-    fun liveItem(): MediaItem = MediaItem.Builder().setUri(video.url)
-        .apply { if (video.url.contains("m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8) }.build()
+    /** Puts the live stream on from the links playing now. */
+    fun openLiveStream() {
+        val item = MediaItem.Builder().setUri(current.url)
+            .apply { if (current.url.contains("m3u8")) setMimeType(MimeTypes.APPLICATION_M3U8) }.build()
+        player.setMediaSource(DefaultMediaSourceFactory(videoDataSource(current.headers)).createMediaSource(item))
+        player.prepare()
+    }
     // Going back in a live stream, as far as YouTube keeps it.
     val live = remember {
         if (!video.isLive) null else LiveSeek(
             player, scope,
-            loadRewind = { feed.liveRewind(video.videoId) },
-            openLive = { player.setMediaItem(liveItem()); player.prepare() },
+            // Its own pieces already reach as far back as YouTube keeps them.
+            loadRewind = { if (current.livePieces) null else feed.liveRewind(video.videoId) },
+            openLive = ::openLiveStream,
             openRewind = { source, at -> player.setMediaItem(MediaItem.fromUri(source.url), at); player.prepare() },
         )
+    }
+    /** New links for the live stream, from the same spot. */
+    fun reopenLive(fresh: YtPlayable) {
+        current = fresh
+        reportLiveLinks(fresh)
+        live?.reopen()
     }
     val sponsor = remember { if (video.isLive) null else SponsorBlockSession(context, video.videoId) }
     fun record() {
@@ -232,11 +244,13 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                 if (active && live?.onError(e) == true) return
                 val failed = {
                     refreshing = false
+                    // Opening it again must not get the links that just failed.
+                    feed.forgetLinks(video.videoId)
                     error = e.mediaHttpStatus()?.let { "HTTP $it" } ?: e.errorCodeName
                 }
                 refreshing = recovery.recoverVideo(
                     scope, e, player, current, feed, current = { active },
-                    onPrepared = { current = it; refreshing = false }, failed = failed
+                    onPrepared = { current = it; refreshing = false }, failed = failed, openLive = ::reopenLive
                 )
                 if (!refreshing) failed()
             }
@@ -266,9 +280,13 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
         if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(.25f, 2f))
         player.addListener(listener)
-        if (video.isLive) player.setMediaItem(liveItem())
-        else player.setMediaItem(MediaItem.fromUri(video.url), YouTubeProgress.resumeMs(context, video.videoId))
-        player.prepare()
+        if (video.isLive) {
+            reportLiveLinks(current)
+            openLiveStream()
+        } else {
+            player.setMediaItem(MediaItem.fromUri(video.url), YouTubeProgress.resumeMs(context, video.videoId))
+            player.prepare()
+        }
         player.play()
         live?.start()
         details.load(video.videoId)
@@ -301,10 +319,35 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             }
         }
     }
+    /** The links that failed are no use: get new ones first. */
+    fun retry() {
+        if (refreshing) return
+        error = null
+        refreshing = true
+        val position = player.currentPosition.coerceAtLeast(0L)
+        scope.launch {
+            val fresh = feed.refreshForRetry(current)
+            if (!active) return@launch
+            refreshing = false
+            when {
+                // Nothing newer: the old way, which is enough when only the connection was gone.
+                fresh == null -> player.prepare()
+                fresh.isLive -> reopenLive(fresh)
+                else -> {
+                    current = fresh
+                    player.setMediaSource(
+                        DefaultMediaSourceFactory(videoDataSource(fresh.headers)).createMediaSource(MediaItem.fromUri(fresh.url)), position,
+                    )
+                    player.prepare()
+                }
+            }
+            player.play()
+        }
+    }
     @Composable fun BoxScope.playbackStatus() {
         if (refreshing || waiting) CircularProgressIndicator(Modifier.align(Alignment.Center))
         error?.let { message ->
-            Button({ player.prepare(); player.play(); error = null }, Modifier.align(Alignment.Center)) {
+            Button({ retry() }, Modifier.align(Alignment.Center)) {
                 Text(stringResource(R.string.watch_retry, message))
             }
         }
