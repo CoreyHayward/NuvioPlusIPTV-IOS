@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">அடுத்தது மற்றும் பரிந்துரைகள்</string>
+    <string name="nutube_live_start">ஒளிபரப்பின் தொடக்கம்</string>
+    <string name="nutube_not_interested_done">இந்த வீடியோ இங்கே மீண்டும் காட்டப்படாது.</string>
+    <string name="nutube_behind_live">நேரலையிலிருந்து %1$s பின்னால்</string>
+    <string name="nutube_go_live">நேரலைக்குச் செல்</string>
+    <string name="nutube_back_10">பின்னோக்கித் தவிர்க்கவும் 10</string>
+    <string name="nutube_forward_10">முன்னோக்கித் தவிர்க்கவும் 10</string>
+    <string name="nutube_more_close">மூடு</string>
+    <string name="nutube_more_none">பரிந்துரைகள் இல்லை.</string>
+    <string name="nutube_more_hint">திறக்க வீடியோவில் மேலே ஸ்வைப் செய்யவும் · மூட கீழே</string>
+    <string name="nutube_show_more">மேலும்</string>
+    <string name="nutube_show_less">குறைவாகக் காட்டு</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">A seguir e sugestões</string>
+    <string name="nutube_live_start">Início da transmissão</string>
+    <string name="nutube_not_interested_done">Este vídeo não vai mais aparecer aqui.</string>
+    <string name="nutube_behind_live">%1$s atrás do ao vivo</string>
+    <string name="nutube_go_live">Ir para o ao vivo</string>
+    <string name="nutube_back_10">Voltar 10</string>
+    <string name="nutube_forward_10">Avançar 10</string>
+    <string name="nutube_more_close">Fechar</string>
+    <string name="nutube_more_none">Nenhuma recomendação disponível.</string>
+    <string name="nutube_more_hint">Deslize o vídeo para cima para abrir · para baixo para fechar</string>
+    <string name="nutube_show_more">mais</string>
+    <string name="nutube_show_less">Mostrar menos</string>
+</resources>

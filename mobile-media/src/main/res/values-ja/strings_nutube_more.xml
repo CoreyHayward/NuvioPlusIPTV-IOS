@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">次の動画とおすすめ</string>
+    <string name="nutube_live_start">配信の開始</string>
+    <string name="nutube_not_interested_done">この動画はここに表示されなくなります。</string>
+    <string name="nutube_behind_live">ライブから%1$s遅れ</string>
+    <string name="nutube_go_live">ライブに戻る</string>
+    <string name="nutube_back_10">戻る 10</string>
+    <string name="nutube_forward_10">進む 10</string>
+    <string name="nutube_more_close">閉じる</string>
+    <string name="nutube_more_none">利用できるおすすめはありません。</string>
+    <string name="nutube_more_hint">動画を上にスワイプで開く · 下にスワイプで閉じる</string>
+    <string name="nutube_show_more">もっと見る</string>
+    <string name="nutube_show_less">表示を減らす</string>
+</resources>

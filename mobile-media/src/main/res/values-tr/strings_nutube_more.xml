@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Sıradaki ve öneriler</string>
+    <string name="nutube_live_start">Yayının başı</string>
+    <string name="nutube_not_interested_done">Bu video burada bir daha gösterilmeyecek.</string>
+    <string name="nutube_behind_live">Canlının %1$s gerisinde</string>
+    <string name="nutube_go_live">Canlıya dön</string>
+    <string name="nutube_back_10">Geri sar 10</string>
+    <string name="nutube_forward_10">İleri sar 10</string>
+    <string name="nutube_more_close">Kapat</string>
+    <string name="nutube_more_none">Hiçbir öneri mevcut değil.</string>
+    <string name="nutube_more_hint">Açmak için videoyu yukarı kaydır · kapatmak için aşağı</string>
+    <string name="nutube_show_more">daha fazla</string>
+    <string name="nutube_show_less">Daha az göster</string>
+</resources>

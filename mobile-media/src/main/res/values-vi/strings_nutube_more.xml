@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Tiếp theo và gợi ý</string>
+    <string name="nutube_live_start">Đầu buổi phát</string>
+    <string name="nutube_not_interested_done">Video này sẽ không hiện ở đây nữa.</string>
+    <string name="nutube_behind_live">Chậm %1$s so với trực tiếp</string>
+    <string name="nutube_go_live">Về trực tiếp</string>
+    <string name="nutube_back_10">Tua lùi 10</string>
+    <string name="nutube_forward_10">Tua tới 10</string>
+    <string name="nutube_more_close">Đóng</string>
+    <string name="nutube_more_none">Không có gợi ý.</string>
+    <string name="nutube_more_hint">Vuốt video lên để mở · vuốt xuống để đóng</string>
+    <string name="nutube_show_more">thêm</string>
+    <string name="nutube_show_less">Ẩn bớt</string>
+</resources>

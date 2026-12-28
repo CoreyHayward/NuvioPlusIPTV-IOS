@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">পরবর্তী ও প্রস্তাবিত</string>
+    <string name="nutube_live_start">স্ট্রিমের শুরু</string>
+    <string name="nutube_not_interested_done">এই ভিডিও এখানে আর দেখাবে না।</string>
+    <string name="nutube_behind_live">লাইভ থেকে %1$s পিছিয়ে</string>
+    <string name="nutube_go_live">লাইভে যান</string>
+    <string name="nutube_back_10">পিছনে স্কিপ করুন 10</string>
+    <string name="nutube_forward_10">সামনে স্কিপ করুন 10</string>
+    <string name="nutube_more_close">বন্ধ করুন</string>
+    <string name="nutube_more_none">কোনো সুপারিশ পাওয়া যাচ্ছে না।</string>
+    <string name="nutube_more_hint">খুলতে ভিডিওতে উপরে সোয়াইপ করুন · বন্ধ করতে নিচে</string>
+    <string name="nutube_show_more">আরও</string>
+    <string name="nutube_show_less">কম দেখান</string>
+</resources>

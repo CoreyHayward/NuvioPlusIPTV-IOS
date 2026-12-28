@@ -51,6 +51,7 @@ internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true) {
         scrobbler.init(app)
     }
     val audio by settings.audioQuality.collectAsState()
+    val downloadQuality by settings.downloadQuality.collectAsState()
     val autoplay by settings.autoplay.collectAsState()
     val silence by settings.skipSilence.collectAsState()
     val speed by settings.playbackSpeed.collectAsState()
@@ -76,9 +77,11 @@ internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true) {
             modifier = Modifier.clickable { editHome = true },
         )
         if (editHome) MusicTheme { MusicHomeRowsSheet { editHome = false } }
-        // Song download folder and quality, Wi-Fi and Google Drive now live in Settings › Downloads.
+        // Song download folder, Wi-Fi and Google Drive live in Settings › Downloads; so does the download quality, also set below.
         Text(s(R.string.mopt_streaming_quality))
         Strip { MusicAudioQuality.entries.forEach { Choice(s(it.labelRes), it == audio) { player.setAudioQuality(it) } } }
+        Text(s(R.string.mopt_download_quality))
+        Strip { MusicAudioQuality.entries.forEach { Choice(s(it.labelRes), it == downloadQuality) { settings.setDownloadQuality(it) } } }
         Toggle(s(R.string.mopt_autoplay), autoplay, player::setAutoplay)
         Toggle(s(R.string.mopt_skip_silence), silence, player::setSkipSilence)
         Text(s(R.string.mopt_speed))

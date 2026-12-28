@@ -563,6 +563,7 @@ internal fun songToData(song: Song): ByteArray = JSONObject().apply {
     put("albumId", song.albumId ?: JSONObject.NULL)
     put("albumName", song.albumName ?: JSONObject.NULL)
     put("isVideo", song.isVideo)
+    put("isPodcast", song.isPodcast)
 }.toString().toByteArray(Charsets.UTF_8)
 
 internal fun songFromData(data: ByteArray?): Song? = runCatching {
@@ -578,6 +579,7 @@ internal fun songFromData(data: ByteArray?): Song? = runCatching {
         artistId = str("artistId"),
         albumId = str("albumId"),
         albumName = str("albumName"),
-        isVideo = json.optBoolean("isVideo", false)
+        isVideo = json.optBoolean("isVideo", false),
+        isPodcast = json.optBoolean("isPodcast", false)
     )
 }.getOrNull()

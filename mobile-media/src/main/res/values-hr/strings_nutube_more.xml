@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Sljedeće i prijedlozi</string>
+    <string name="nutube_live_start">Početak prijenosa</string>
+    <string name="nutube_not_interested_done">Ovaj se video više neće prikazivati ovdje.</string>
+    <string name="nutube_behind_live">%1$s iza uživo</string>
+    <string name="nutube_go_live">Uživo</string>
+    <string name="nutube_back_10">Preskoči natrag 10</string>
+    <string name="nutube_forward_10">Preskoči naprijed 10</string>
+    <string name="nutube_more_close">Zatvori</string>
+    <string name="nutube_more_none">Preporuke nisu dostupne.</string>
+    <string name="nutube_more_hint">Povuci video prema gore za otvaranje · prema dolje za zatvaranje</string>
+    <string name="nutube_show_more">više</string>
+    <string name="nutube_show_less">Prikaži manje</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Következő és javaslatok</string>
+    <string name="nutube_live_start">Az élő adás kezdete</string>
+    <string name="nutube_not_interested_done">Ez a videó többé nem jelenik meg itt.</string>
+    <string name="nutube_behind_live">%1$s késésben az élőhöz képest</string>
+    <string name="nutube_go_live">Élőre</string>
+    <string name="nutube_back_10">Ugrás vissza 10</string>
+    <string name="nutube_forward_10">Ugrás előre 10</string>
+    <string name="nutube_more_close">Bezárás</string>
+    <string name="nutube_more_none">Nincs elérhető ajánlás.</string>
+    <string name="nutube_more_hint">Húzd felfelé a videót a megnyitáshoz · lefelé a bezáráshoz</string>
+    <string name="nutube_show_more">több</string>
+    <string name="nutube_show_less">Kevesebb</string>
+</resources>

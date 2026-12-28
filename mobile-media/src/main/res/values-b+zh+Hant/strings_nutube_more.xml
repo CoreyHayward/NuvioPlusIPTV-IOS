@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">接下來播放和推薦</string>
+    <string name="nutube_live_start">直播開頭</string>
+    <string name="nutube_not_interested_done">此影片不會再顯示在這裡。</string>
+    <string name="nutube_behind_live">落後直播 %1$s</string>
+    <string name="nutube_go_live">回到直播</string>
+    <string name="nutube_back_10">快退 10</string>
+    <string name="nutube_forward_10">快進 10</string>
+    <string name="nutube_more_close">關閉</string>
+    <string name="nutube_more_none">沒有可用的推薦。</string>
+    <string name="nutube_more_hint">在影片上向上滑動開啟 · 向下滑動關閉</string>
+    <string name="nutube_show_more">更多</string>
+    <string name="nutube_show_less">顯示較少</string>
+</resources>

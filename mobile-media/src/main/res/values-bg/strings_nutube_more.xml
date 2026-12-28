@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Следва и предложения</string>
+    <string name="nutube_live_start">Начало на излъчването</string>
+    <string name="nutube_not_interested_done">Това видео няма да се показва повече тук.</string>
+    <string name="nutube_behind_live">%1$s зад живо</string>
+    <string name="nutube_go_live">Към живо</string>
+    <string name="nutube_back_10">Прескачане назад 10</string>
+    <string name="nutube_forward_10">Прескачане напред 10</string>
+    <string name="nutube_more_close">Затвори</string>
+    <string name="nutube_more_none">Няма налични препоръки.</string>
+    <string name="nutube_more_hint">Плъзнете видеото нагоре за отваряне · надолу за затваряне</string>
+    <string name="nutube_show_more">още</string>
+    <string name="nutube_show_less">Покажи по-малко</string>
+</resources>

@@ -210,8 +210,8 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                                 if (deleting) feed.menuDeletePlaylist() else deleting = true
                             }
                         }
+                        if (item.kind == YtKind.VIDEO) Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_not_interested)) { feed.menuNotInterested() }
                         if (m.signedIn) {
-                            Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_not_interested)) { feed.menuNotInterested() }
                             m.playlists?.forEach { row -> Choice(row.title, row.contains) { feed.menuTogglePlaylist(row) } }
                             if (m.playlists != null) SearchBox(name, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_music_ui_new_playlist), { name = it }, androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.mcode_create)) {
                                 if (name.isNotBlank()) { feed.menuCreatePlaylist(name.trim()); name = "" }

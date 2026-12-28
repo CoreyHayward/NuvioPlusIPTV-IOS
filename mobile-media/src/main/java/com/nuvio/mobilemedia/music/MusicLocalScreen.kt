@@ -125,6 +125,14 @@ internal fun groupDownloaded(done: List<MusicDownloadItem>, folders: List<MusicF
     }
 }
 
+/** Every song in the order the groups show them. */
+private fun List<LocalGroup>.allSongs(): List<Song> = flatMap { g ->
+    when (g) {
+        is LocalGroup.Album -> g.songs.map { it.song }
+        is LocalGroup.One -> listOf(g.item.song)
+    }
+}.distinctBy { it.videoId }
+
 @Composable
 private fun LocalGroup.Album.subtitle() = when (folder?.album) {
     true -> stringResource(R.string.music_lib_kind_album)
@@ -166,8 +174,16 @@ internal fun MusicLocalScreen(
     val active = downloads.items.filter { it.status != MusicDownloadStatus.COMPLETE }
     val done = downloads.completed
     val folders by MusicDownloads.songFiles.collections.collectAsState()
-    val groups = remember(done, folders) { groupDownloaded(done, folders) }
+    val pods by MusicPodcasts.state.collectAsState()
+    // Podcast episodes have their own list below and stay out of Shuffle all, Play all and the album groups.
+    val (episodes, music) = remember(done, pods.songs, pods.shows, pods.labelled) { done.partition { pods.isPodcast(it.song) } }
+    val groups = remember(music, folders) { groupDownloaded(music, folders) }
+    val shows = remember(episodes) { groupShows(episodes) }
     val count = downloads.items.size
+    // What the header names: the songs, without the podcasts.
+    val songCount = count - episodes.size
+    val songBytes = downloads.totalBytes - episodes.sumOf { it.totalBytes }
+    var closedShows by rememberSaveable { mutableStateOf(emptyList<String>()) }
 
     LazyColumn(Modifier.fillMaxSize(), contentPadding = PaddingValues(bottom = 24.dp)) {
         item(key = "dl-head") {
@@ -178,14 +194,20 @@ internal fun MusicLocalScreen(
                 Spacer(Modifier.width(8.dp))
                 Text(
                     listOfNotNull(
-                        pluralStringResource(R.plurals.music_dl_songs, count, count),
-                        downloads.totalBytes.takeIf { it > 0 }?.let(::formatDownloadBytes),
+                        pluralStringResource(R.plurals.music_dl_songs, songCount, songCount),
+                        songBytes.takeIf { it > 0 }?.let(::formatDownloadBytes),
                     ).joinToString(" · "),
                     color = MusicPalette.textMuted, fontSize = 12.5.sp, modifier = Modifier.weight(1f), maxLines = 1,
                 )
                 IconButton(onClick = { options = true }) {
                     Icon(Icons.Default.MoreHoriz, stringResource(R.string.music_dl_options), tint = MusicPalette.textSecondary)
                 }
+            }
+        }
+        if (music.size > 1) item(key = "dl-play") {
+            Row(Modifier.fillMaxWidth().padding(top = 4.dp, bottom = 8.dp), horizontalArrangement = Arrangement.spacedBy(10.dp)) {
+                BigAction(Icons.Default.Shuffle, stringResource(R.string.pod_shuffle_all), filled = true) { onPlay(music.shuffled().map { it.song }, 0) }
+                BigAction(null, stringResource(R.string.music_dl_play_all), filled = false) { onPlay(groups.allSongs(), 0) }
             }
         }
         if (link.running) item(key = "dl-share") {
@@ -255,6 +277,30 @@ internal fun MusicLocalScreen(
                         IconButton(onClick = { menu(song) }) { Icon(Icons.Default.MoreVert, stringResource(R.string.music_dl_options), tint = MusicPalette.textSecondary) }
                     }
                 }
+            }
+        }
+
+        if (shows.isNotEmpty()) {
+            item(key = "pod-head") {
+                Row(Modifier.fillMaxWidth().padding(top = 18.dp, bottom = 4.dp), verticalAlignment = Alignment.CenterVertically) {
+                    Text(stringResource(R.string.pod_title), color = MusicPalette.text, fontSize = 18.sp, fontWeight = FontWeight.Bold)
+                    Spacer(Modifier.width(8.dp))
+                    Text(
+                        listOfNotNull(
+                            pluralStringResource(R.plurals.pod_shows, shows.size, shows.size),
+                            pluralStringResource(R.plurals.pod_episodes, episodes.size, episodes.size),
+                            episodes.sumOf { it.totalBytes }.takeIf { it > 0 }?.let(::formatDownloadBytes),
+                        ).joinToString(" · "),
+                        color = MusicPalette.textMuted, fontSize = 12.5.sp, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                    )
+                }
+            }
+            items(shows, key = { it.key }) { show ->
+                PodcastShowBox(
+                    show, open = show.key !in closedShows,
+                    onToggle = { closedShows = if (show.key in closedShows) closedShows - show.key else closedShows + show.key },
+                    onPlay = onPlay, onMenu = { menu(it) },
+                )
             }
         }
 
@@ -528,7 +574,7 @@ private fun SourceRow(icon: ImageVector, title: String, sub: String, onClick: ()
 }
 
 @Composable
-private fun Cover(url: String?, size: Int) {
+internal fun Cover(url: String?, size: Int) {
     Box(Modifier.size(size.dp).clip(RoundedCornerShape(8.dp)).background(MusicPalette.surfaceRaised)) {
         if (url != null) AsyncImage(model = url, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
     }

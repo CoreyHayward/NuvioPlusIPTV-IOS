@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">À suivre et suggestions</string>
+    <string name="nutube_live_start">Début du direct</string>
+    <string name="nutube_not_interested_done">Cette vidéo ne s’affichera plus ici.</string>
+    <string name="nutube_behind_live">%1$s de retard sur le direct</string>
+    <string name="nutube_go_live">Revenir au direct</string>
+    <string name="nutube_back_10">Reculer 10</string>
+    <string name="nutube_forward_10">Avancer 10</string>
+    <string name="nutube_more_close">Fermer</string>
+    <string name="nutube_more_none">Aucune recommandation disponible.</string>
+    <string name="nutube_more_hint">Balayez la vidéo vers le haut pour ouvrir · vers le bas pour fermer</string>
+    <string name="nutube_show_more">plus</string>
+    <string name="nutube_show_less">Afficher moins</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Hierna en suggesties</string>
+    <string name="nutube_live_start">Begin van de stream</string>
+    <string name="nutube_not_interested_done">Deze video wordt hier niet meer getoond.</string>
+    <string name="nutube_behind_live">%1$s achter op live</string>
+    <string name="nutube_go_live">Naar live</string>
+    <string name="nutube_back_10">Terug springen 10</string>
+    <string name="nutube_forward_10">Vooruit springen 10</string>
+    <string name="nutube_more_close">Sluiten</string>
+    <string name="nutube_more_none">Geen aanbevelingen beschikbaar.</string>
+    <string name="nutube_more_hint">Veeg omhoog op de video om te openen · omlaag om te sluiten</string>
+    <string name="nutube_show_more">meer</string>
+    <string name="nutube_show_less">Minder tonen</string>
+</resources>

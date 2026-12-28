@@ -1,0 +1,29 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="pod_title">پوڈکاسٹس</string>
+    <string name="pod_label">پوڈکاسٹ</string>
+    <string name="pod_min_left">%1$d منٹ باقی</string>
+    <string name="pod_resume">دوبارہ شروع کریں</string>
+    <string name="pod_played">سن لیا</string>
+    <string name="pod_mark_podcast">پوڈکاسٹ کے طور پر نشان زد کریں</string>
+    <string name="pod_mark_podcast_sub">پوڈکاسٹس میں جاتا ہے، شفل سے باہر رہتا ہے</string>
+    <string name="pod_mark_music">موسیقی کے طور پر نشان زد کریں</string>
+    <string name="pod_mark_played">سنا ہوا نشان زد کریں</string>
+    <string name="pod_mark_unplayed">نہ سنا ہوا نشان زد کریں</string>
+    <string name="pod_play_from_start">شروع سے چلائیں</string>
+    <string name="pod_mark_all_title">%1$s کی ہر چیز نشان زد کریں؟</string>
+    <string name="pod_mark_all_count">ابھی %d ڈاؤن لوڈز، اور اس شو کی نئی بھی۔</string>
+    <string name="pod_mark_all_new">اس شو کی نئی بھی۔</string>
+    <string name="pod_only_this">صرف یہ</string>
+    <string name="pod_whole_show">پورا شو</string>
+    <string name="pod_shuffle_all">سب شفل کریں</string>
+    <string name="pod_options">مزید</string>
+    <plurals name="pod_episodes">
+        <item quantity="one">%d قسط</item>
+        <item quantity="other">%d اقساط</item>
+    </plurals>
+    <plurals name="pod_shows">
+        <item quantity="one">%d شو</item>
+        <item quantity="other">%d شوز</item>
+    </plurals>
+</resources>

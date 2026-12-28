@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">اگلی اور تجاویز</string>
+    <string name="nutube_live_start">اسٹریم کا آغاز</string>
+    <string name="nutube_not_interested_done">یہ ویڈیو یہاں دوبارہ نہیں دکھائی جائے گی۔</string>
+    <string name="nutube_behind_live">لائیو سے %1$s پیچھے</string>
+    <string name="nutube_go_live">لائیو پر جائیں</string>
+    <string name="nutube_back_10">پیچھے جائیں 10</string>
+    <string name="nutube_forward_10">آگے جائیں 10</string>
+    <string name="nutube_more_close">بند کریں</string>
+    <string name="nutube_more_none">کوئی تجاویز دستیاب نہیں۔</string>
+    <string name="nutube_more_hint">کھولنے کے لیے ویڈیو پر اوپر سوائپ کریں · بند کرنے کے لیے نیچے</string>
+    <string name="nutube_show_more">مزید</string>
+    <string name="nutube_show_less">کم دکھائیں</string>
+</resources>

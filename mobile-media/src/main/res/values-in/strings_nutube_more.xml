@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Berikutnya dan saran</string>
+    <string name="nutube_live_start">Awal siaran</string>
+    <string name="nutube_not_interested_done">Video ini tidak akan muncul lagi di sini.</string>
+    <string name="nutube_behind_live">%1$s di belakang siaran langsung</string>
+    <string name="nutube_go_live">Ke siaran langsung</string>
+    <string name="nutube_back_10">Lompat mundur 10</string>
+    <string name="nutube_forward_10">Lompat maju 10</string>
+    <string name="nutube_more_close">Tutup</string>
+    <string name="nutube_more_none">Tidak ada rekomendasi tersedia.</string>
+    <string name="nutube_more_hint">Usap video ke atas untuk membuka · ke bawah untuk menutup</string>
+    <string name="nutube_show_more">lainnya</string>
+    <string name="nutube_show_less">Tampilkan lebih sedikit</string>
+</resources>

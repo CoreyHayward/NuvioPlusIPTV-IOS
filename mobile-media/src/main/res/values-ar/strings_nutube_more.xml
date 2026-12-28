@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">التالي والاقتراحات</string>
+    <string name="nutube_live_start">بداية البث</string>
+    <string name="nutube_not_interested_done">لن يظهر هذا الفيديو هنا مجددًا.</string>
+    <string name="nutube_behind_live">متأخر %1$s عن البث المباشر</string>
+    <string name="nutube_go_live">العودة للبث المباشر</string>
+    <string name="nutube_back_10">رجوع سريع 10</string>
+    <string name="nutube_forward_10">تقديم سريع 10</string>
+    <string name="nutube_more_close">إغلاق</string>
+    <string name="nutube_more_none">لا توجد توصيات متاحة.</string>
+    <string name="nutube_more_hint">اسحب الفيديو لأعلى للفتح · ولأسفل للإغلاق</string>
+    <string name="nutube_show_more">المزيد</string>
+    <string name="nutube_show_less">عرض أقل</string>
+</resources>

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Als Nächstes und Vorschläge</string>
+    <string name="nutube_live_start">Anfang des Streams</string>
+    <string name="nutube_not_interested_done">Dieses Video wird hier nicht mehr angezeigt.</string>
+    <string name="nutube_behind_live">%1$s hinter Live</string>
+    <string name="nutube_go_live">Zu Live</string>
+    <string name="nutube_back_10">Zurückspringen 10</string>
+    <string name="nutube_forward_10">Vorspringen 10</string>
+    <string name="nutube_more_close">Schließen</string>
+    <string name="nutube_more_none">Keine Empfehlungen verfügbar.</string>
+    <string name="nutube_more_hint">Auf dem Video nach oben wischen zum Öffnen · nach unten zum Schließen</string>
+    <string name="nutube_show_more">mehr</string>
+    <string name="nutube_show_less">Weniger anzeigen</string>
+</resources>

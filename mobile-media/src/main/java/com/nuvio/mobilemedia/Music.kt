@@ -16,6 +16,7 @@ import androidx.compose.material.icons.filled.Album
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Download
+import androidx.compose.material.icons.filled.DriveFileMove
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.Folder
@@ -487,8 +488,9 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
         val liked = likedTracks.any { it.videoId == song.videoId }
         val downloads by MusicDownloads.state.collectAsState()
         val entry = downloads.entry(song.videoId)
-        if (saveTo) {
-            SongFolderSheet(FolderSheetMode.SaveTo) { saveTo = false; selected = null }
+        var moveTo by remember(song) { mutableStateOf(false) }
+        if (saveTo || moveTo) {
+            SongFolderSheet(if (moveTo) FolderSheetMode.Move(listOf(song.videoId)) else FolderSheetMode.SaveTo) { selected = null }
             return@let
         }
         // Long-press a song anywhere in Music: Play, Add to queue, Download (or Cancel/Try again/Remove), Save songs to, then the rest.
@@ -497,13 +499,17 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 SheetRow(Icons.Default.PlayArrow, stringResource(R.string.music_dl_play)) { play(listOf(song), 0); selected = null }
                 SheetRow(Icons.AutoMirrored.Filled.PlaylistAdd, stringResource(R.string.music_dl_add_queue)) { MusicPlayer.enqueue(song); selected = null }
+                PodcastSheetRows(song, ::play) { selected = null }
                 if (song.localUri.isNullOrBlank()) when (entry?.status) {
                     null -> SheetRow(Icons.Default.Download, stringResource(R.string.music_dl_download),
                         if (MusicDownloads.songFiles.folder.value == SongFolder.PhoneMusic) stringResource(R.string.music_dl_folder_music_short) else null) {
                         MusicDownloads.download(song); selected = null
                     }
-                    MusicDownloadStatus.COMPLETE -> SheetRow(Icons.Default.Delete, stringResource(R.string.music_dl_remove_download), danger = true) {
+                    MusicDownloadStatus.COMPLETE -> {
+                    if (entry?.file == true) SheetRow(Icons.Default.DriveFileMove, stringResource(R.string.music_dl_move_to)) { moveTo = true }
+                    SheetRow(Icons.Default.Delete, stringResource(R.string.music_dl_remove_download), danger = true) {
                         MusicDownloads.remove(song.videoId); selected = null
+                    }
                     }
                     MusicDownloadStatus.FAILED -> SheetRow(Icons.Default.Refresh, stringResource(R.string.music_dl_try_again), entry?.error) {
                         entry?.let { MusicDownloads.retry(it) }; selected = null

@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Urmează și sugestii</string>
+    <string name="nutube_live_start">Începutul transmisiunii</string>
+    <string name="nutube_not_interested_done">Acest videoclip nu va mai apărea aici.</string>
+    <string name="nutube_behind_live">%1$s în urma transmisiei live</string>
+    <string name="nutube_go_live">Treci la live</string>
+    <string name="nutube_back_10">Sari înapoi 10</string>
+    <string name="nutube_forward_10">Sari înainte 10</string>
+    <string name="nutube_more_close">Închide</string>
+    <string name="nutube_more_none">Nicio recomandare disponibilă.</string>
+    <string name="nutube_more_hint">Glisează videoclipul în sus pentru a deschide · în jos pentru a închide</string>
+    <string name="nutube_show_more">mai mult</string>
+    <string name="nutube_show_less">Arată mai puțin</string>
+</resources>

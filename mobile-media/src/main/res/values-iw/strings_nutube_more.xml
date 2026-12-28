@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">הבא בתור והצעות</string>
+    <string name="nutube_live_start">תחילת השידור</string>
+    <string name="nutube_not_interested_done">הסרטון הזה לא יוצג כאן שוב.</string>
+    <string name="nutube_behind_live">%1$s מאחורי השידור החי</string>
+    <string name="nutube_go_live">לשידור חי</string>
+    <string name="nutube_back_10">דילוג אחורה 10</string>
+    <string name="nutube_forward_10">דילוג קדימה 10</string>
+    <string name="nutube_more_close">סגירה</string>
+    <string name="nutube_more_none">אין המלצות זמינות.</string>
+    <string name="nutube_more_hint">מחליקים למעלה על הסרטון לפתיחה · למטה לסגירה</string>
+    <string name="nutube_show_more">עוד</string>
+    <string name="nutube_show_less">הצגת פחות</string>
+</resources>

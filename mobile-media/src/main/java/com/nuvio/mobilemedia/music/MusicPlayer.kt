@@ -149,6 +149,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
         appContext = app
         MusicLibrary.init(app)
         MusicListeningStore.init(app)
+        MusicPodcasts.init(app, library.profile)
         MusicStreamResolver.init(app)
         MusicSettings.init(app)
         MusicDownloads.init(app)
@@ -688,6 +689,11 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             resumeVideoId = null
             resumePositionMs = 0L
         }
+        // A podcast carries on where you stopped, however it's started.
+        if (resumePositionMs <= 0L) MusicPodcasts.resumeMs(song).takeIf { it > 0L }?.let {
+            resumeVideoId = song.videoId
+            resumePositionMs = it
+        }
         resolutionJob?.cancel()
         prefetchJob?.cancel()
         // Stop the previous track straight away; otherwise it keeps playing while the new
@@ -952,7 +958,10 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
                         )
                     }
                 }
-                Player.STATE_ENDED -> next(auto = true)
+                Player.STATE_ENDED -> {
+                    _state.value.song?.let(MusicPodcasts::finished)
+                    next(auto = true)
+                }
             }
         }
 
@@ -1132,6 +1141,7 @@ class MusicPlayerStore internal constructor(private val library: MusicRuntime) {
             lastListenTickMs = 0L
             return
         }
+        MusicPodcasts.track(song, p.currentPosition, p.duration.takeIf { it > 0L } ?: song.durationMillis())
         val now = SystemClock.elapsedRealtime()
         if (listenVideoId != song.videoId) {
             listenVideoId = song.videoId

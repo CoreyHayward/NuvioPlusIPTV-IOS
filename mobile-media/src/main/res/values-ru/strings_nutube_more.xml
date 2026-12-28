@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Далее и рекомендации</string>
+    <string name="nutube_live_start">Начало трансляции</string>
+    <string name="nutube_not_interested_done">Это видео здесь больше не появится.</string>
+    <string name="nutube_behind_live">%1$s от прямого эфира</string>
+    <string name="nutube_go_live">В прямой эфир</string>
+    <string name="nutube_back_10">Назад 10</string>
+    <string name="nutube_forward_10">Вперёд 10</string>
+    <string name="nutube_more_close">Закрыть</string>
+    <string name="nutube_more_none">Нет доступных рекомендаций.</string>
+    <string name="nutube_more_hint">Проведите по видео вверх, чтобы открыть · вниз, чтобы закрыть</string>
+    <string name="nutube_show_more">ещё</string>
+    <string name="nutube_show_less">Свернуть</string>
+</resources>

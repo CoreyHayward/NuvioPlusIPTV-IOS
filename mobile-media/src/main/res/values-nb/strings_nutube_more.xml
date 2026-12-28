@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Neste og forslag</string>
+    <string name="nutube_live_start">Starten av strømmen</string>
+    <string name="nutube_not_interested_done">Denne videoen vises ikke her igjen.</string>
+    <string name="nutube_behind_live">%1$s bak direkte</string>
+    <string name="nutube_go_live">Gå til direkte</string>
+    <string name="nutube_back_10">Hopp tilbake 10</string>
+    <string name="nutube_forward_10">Hopp frem 10</string>
+    <string name="nutube_more_close">Lukk</string>
+    <string name="nutube_more_none">Ingen anbefalinger tilgjengelig.</string>
+    <string name="nutube_more_hint">Sveip opp på videoen for å åpne · ned for å lukke</string>
+    <string name="nutube_show_more">mer</string>
+    <string name="nutube_show_less">Vis mindre</string>
+</resources>

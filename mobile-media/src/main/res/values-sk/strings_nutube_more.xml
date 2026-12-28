@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Ďalšie a návrhy</string>
+    <string name="nutube_live_start">Začiatok vysielania</string>
+    <string name="nutube_not_interested_done">Toto video sa tu už nezobrazí.</string>
+    <string name="nutube_behind_live">%1$s za živým vysielaním</string>
+    <string name="nutube_go_live">Na živé vysielanie</string>
+    <string name="nutube_back_10">Preskočiť späť 10</string>
+    <string name="nutube_forward_10">Preskočiť vpred 10</string>
+    <string name="nutube_more_close">Zavrieť</string>
+    <string name="nutube_more_none">Žiadne dostupné odporúčania.</string>
+    <string name="nutube_more_hint">Potiahnutím videa nahor otvoríte · nadol zatvoríte</string>
+    <string name="nutube_show_more">viac</string>
+    <string name="nutube_show_less">Zobraziť menej</string>
+</resources>

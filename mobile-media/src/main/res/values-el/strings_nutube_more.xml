@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nutube_more_title">Επόμενο και προτάσεις</string>
+    <string name="nutube_live_start">Αρχή της μετάδοσης</string>
+    <string name="nutube_not_interested_done">Αυτό το βίντεο δεν θα εμφανιστεί ξανά εδώ.</string>
+    <string name="nutube_behind_live">%1$s πίσω από το ζωντανό</string>
+    <string name="nutube_go_live">Σε ζωντανό</string>
+    <string name="nutube_back_10">Παράλειψη προς τα πίσω 10</string>
+    <string name="nutube_forward_10">Παράλειψη μπροστά 10</string>
+    <string name="nutube_more_close">Κλείσιμο</string>
+    <string name="nutube_more_none">Δεν υπάρχουν διαθέσιμες προτάσεις.</string>
+    <string name="nutube_more_hint">Σύρε το βίντεο προς τα πάνω για άνοιγμα · κάτω για κλείσιμο</string>
+    <string name="nutube_show_more">περισσότερα</string>
+    <string name="nutube_show_less">Λιγότερα</string>
+</resources>
