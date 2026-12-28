@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">漸層</string>
     <string name="livetv_sports_design_split">分割</string>
-    <string name="livetv_sports_design_ghost">淡影</string>
-    <string name="livetv_sports_design_studio">攝影棚</string>
+    <string name="livetv_sports_design_stacked">堆疊</string>
+    <string name="livetv_sports_design_tiles">方塊</string>
+    <string name="livetv_sports_style_pick_title">選擇賽事卡片樣式</string>
+    <string name="livetv_sports_style_pick_hint">你可以隨時在體育設定中變更。</string>
 </resources>

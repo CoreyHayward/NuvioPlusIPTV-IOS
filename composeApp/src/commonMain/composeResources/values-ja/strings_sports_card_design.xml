@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">グラデーション</string>
     <string name="livetv_sports_design_split">スプリット</string>
-    <string name="livetv_sports_design_ghost">ゴースト</string>
-    <string name="livetv_sports_design_studio">スタジオ</string>
+    <string name="livetv_sports_design_stacked">積み重ね</string>
+    <string name="livetv_sports_design_tiles">タイル</string>
+    <string name="livetv_sports_style_pick_title">試合カードのスタイルを選択</string>
+    <string name="livetv_sports_style_pick_hint">スポーツ設定でいつでも変更できます。</string>
 </resources>

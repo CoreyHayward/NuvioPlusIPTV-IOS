@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">Gradiente</string>
     <string name="livetv_sports_design_split">Dividido</string>
-    <string name="livetv_sports_design_ghost">Fantasma</string>
-    <string name="livetv_sports_design_studio">Estúdio</string>
+    <string name="livetv_sports_design_stacked">Empilhado</string>
+    <string name="livetv_sports_design_tiles">Mosaicos</string>
+    <string name="livetv_sports_style_pick_title">Escolhe o estilo dos cartões de jogo</string>
+    <string name="livetv_sports_style_pick_hint">Podes alterar isto em qualquer altura nas definições de Desporto.</string>
 </resources>

@@ -1036,9 +1036,15 @@ private fun Scoreboard(
 ) {
     val league = SportsCatalog.league(ev.leagueId)
     val showScore = ev.hasScore && !hide
+    val style = sportsCardStyle()
+    val tones = rememberCardTones(sides, league)
+    val plates = sides.size == 2 && (style == SportsCardStyle.STACKED || style == SportsCardStyle.TILES)
+    // Without two teams the words are in the middle, where the designs have no colour: the league's fade stays.
+    val fade = featuredBrush(sides, league)
     Column(
-        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NuvioTokens.Radius.xl)).background(featuredBrush(sides, league))
-            .background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.35f)))
+        modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NuvioTokens.Radius.xl))
+            .let { if (sides.size == 2) it.gameCardBack(style, tones, MaterialTheme.nuvio.colors.surface, event = false) else it.background(fade) }
+            .background(Brush.verticalGradient(0.5f to Color.Transparent, 1f to Color.Black.copy(alpha = if (plates) 0f else 0.35f)))
             .padding(horizontal = NuvioTokens.Space.s10, vertical = NuvioTokens.Space.s14),
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s10),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -1071,7 +1077,9 @@ private fun Scoreboard(
                         else -> null
                     }
                     Column(
-                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(NuvioTokens.Radius.md)).clickable(onClickLabel = s.team.name) { onTeam(s.team) }.padding(vertical = NuvioTokens.Space.s4),
+                        modifier = Modifier.weight(1f).clip(RoundedCornerShape(NuvioTokens.Radius.md))
+                            .let { if (plates) it.plate(style, if (i == 0) tones.a0 else tones.b0, if (i == 0) tones.a1 else tones.b1, 12.dp) else it }
+                            .clickable(onClickLabel = s.team.name) { onTeam(s.team) }.padding(horizontal = if (plates) 4.dp else 0.dp, vertical = if (plates) 10.dp else NuvioTokens.Space.s4),
                         horizontalAlignment = Alignment.CenterHorizontally,
                         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
                     ) {

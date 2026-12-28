@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">Градиент</string>
     <string name="livetv_sports_design_split">Разделен</string>
-    <string name="livetv_sports_design_ghost">Призрачен</string>
-    <string name="livetv_sports_design_studio">Студио</string>
+    <string name="livetv_sports_design_stacked">Един под друг</string>
+    <string name="livetv_sports_design_tiles">Плочки</string>
+    <string name="livetv_sports_style_pick_title">Избери стил на картите за мачовете</string>
+    <string name="livetv_sports_style_pick_hint">Можеш да промениш това по всяко време в настройките за Спорт.</string>
 </resources>

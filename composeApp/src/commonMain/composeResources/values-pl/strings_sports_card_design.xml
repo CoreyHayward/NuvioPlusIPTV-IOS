@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_split">Dzielona</string>
     <string name="livetv_sports_design_gradient">Gradient</string>
-    <string name="livetv_sports_design_ghost">Przezroczysty</string>
-    <string name="livetv_sports_design_studio">Studyjny</string>
+    <string name="livetv_sports_design_stacked">Jedna pod drugą</string>
+    <string name="livetv_sports_design_tiles">Kafelki</string>
+    <string name="livetv_sports_style_pick_title">Wybierz styl kart meczów</string>
+    <string name="livetv_sports_style_pick_hint">Możesz to zmienić w każdej chwili w ustawieniach Sportu.</string>
 </resources>

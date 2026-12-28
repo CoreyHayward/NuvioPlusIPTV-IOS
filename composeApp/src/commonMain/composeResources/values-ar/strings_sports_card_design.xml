@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">تدرج</string>
     <string name="livetv_sports_design_split">مقسوم</string>
-    <string name="livetv_sports_design_ghost">شبحي</string>
-    <string name="livetv_sports_design_studio">استوديو</string>
+    <string name="livetv_sports_design_stacked">متراصّ</string>
+    <string name="livetv_sports_design_tiles">مربّعات</string>
+    <string name="livetv_sports_style_pick_title">اختر نمط بطاقات المباريات</string>
+    <string name="livetv_sports_style_pick_hint">يمكنك تغيير هذا في أي وقت من إعدادات الرياضة.</string>
 </resources>

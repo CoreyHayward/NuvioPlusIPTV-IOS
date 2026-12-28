@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">Dải màu chuyển tiếp</string>
     <string name="livetv_sports_design_split">Chia đôi</string>
-    <string name="livetv_sports_design_ghost">Mờ ảo</string>
-    <string name="livetv_sports_design_studio">Trường quay</string>
+    <string name="livetv_sports_design_stacked">Xếp chồng</string>
+    <string name="livetv_sports_design_tiles">Ô</string>
+    <string name="livetv_sports_style_pick_title">Chọn kiểu thẻ trận đấu</string>
+    <string name="livetv_sports_style_pick_hint">Bạn có thể đổi bất cứ lúc nào trong cài đặt Thể thao.</string>
 </resources>

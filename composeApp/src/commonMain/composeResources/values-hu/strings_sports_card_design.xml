@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">Színátmenet</string>
     <string name="livetv_sports_design_split">Osztott</string>
-    <string name="livetv_sports_design_ghost">Áttetsző</string>
-    <string name="livetv_sports_design_studio">Stúdió</string>
+    <string name="livetv_sports_design_stacked">Egymás alatt</string>
+    <string name="livetv_sports_design_tiles">Csempék</string>
+    <string name="livetv_sports_style_pick_title">Válaszd ki a meccskártyák stílusát</string>
+    <string name="livetv_sports_style_pick_hint">Ezt bármikor módosíthatod a Sport beállításaiban.</string>
 </resources>

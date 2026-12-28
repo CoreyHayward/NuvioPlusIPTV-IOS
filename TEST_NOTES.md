@@ -10,6 +10,9 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- Four game card styles to choose from: **Split** (the default), **Gradient**, **Stacked** and **Tiles**, the same as on the TV. Sports, My Sports, the big card, the game page, Home and Multiview's games all follow the one you pick, and a team has the same color on every card.
+- Races and golf show the leaders on the card, and fight cards say who is fighting. With scores hidden, cards don't give away who won.
+- The first time you open Sports after this update, it shows the four styles so you can pick one. You can change it anytime in the Sports settings, under Match Card Design.
 - Leagues you follow now send scoring alerts too, not just teams. Basketball, handball, netball and Aussie rules leagues only send the final score; a team you follow still sends every score. Scoring Alerts are off unless you turn them on.
 - New Live TV choices: how groups and channels are sorted, numbering channels 1, 2, 3… in each group, and showing or hiding Favorites and Recently Watched.
 - Settings that are also on the TV now have the same names there and here.

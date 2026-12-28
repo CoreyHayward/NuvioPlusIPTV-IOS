@@ -8,7 +8,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -80,10 +79,10 @@ import com.nuvio.app.features.livetv.ui.rememberVodArtworkCard
 import com.nuvio.app.features.livetv.ui.sports.LeagueMark
 import com.nuvio.app.features.livetv.ui.sports.SportsBadge
 import com.nuvio.app.features.livetv.ui.sports.SportsLiveRed
-import com.nuvio.app.features.livetv.ui.sports.TeamLogo
 import com.nuvio.app.features.livetv.ui.sports.eventHeadline
 import com.nuvio.app.features.livetv.ui.sports.progressOf
-import com.nuvio.app.features.livetv.ui.sports.teamBandBrush
+import com.nuvio.app.features.livetv.ui.sports.FaceSize
+import com.nuvio.app.features.livetv.ui.sports.StyledGameCard
 import com.nuvio.app.features.livetv.ui.sports.whenLabel
 import com.nuvio.app.features.watched.WatchedRepository
 import com.nuvio.app.features.profiles.ProfileRepository
@@ -360,64 +359,33 @@ private fun GameCard(game: SportsWatchGame, portrait: Boolean, now: Long, use24h
     val sides = event.ordered(league?.sport ?: Sport.OTHER)
     val live = event.state == GameState.LIVE
     val streamCount = game.channels.distinctBy { it.channel.key }.size
-    Column(
+    StyledGameCard(
+        event, league, sides, hideScores, if (portrait) FaceSize.TALL else FaceSize.SMALL,
         Modifier.width(if (portrait) 150.dp else 228.dp)
             .clip(tokens.shapes.compactCard)
-            .background(tokens.colors.surfaceElevated)
             .border(tokens.borders.thin, tokens.colors.borderDefault, tokens.shapes.compactCard)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-    ) {
-        Row(
-            Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-        ) {
+        progress = if (live) progressOf(event, now) else null,
+        header = {
             LeagueMark(league, 16.dp)
-            Text(league?.short.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
+            Text(league?.short.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary, maxLines = 1)
             Text(
                 whenLabel(event, now, use24h, hideScores),
                 style = MaterialTheme.typography.labelSmall,
-                color = if (live) SportsLiveRed else tokens.colors.textMuted,
+                color = if (live) SportsLiveRed else tokens.colors.textSecondary,
                 maxLines = 1,
             )
-        }
-        if (sides.size == 2) sides.forEach { side ->
-            Row(
-                Modifier.fillMaxWidth().background(teamBandBrush(side.team))
-                    .padding(horizontal = NuvioTokens.Space.s8, vertical = if (portrait) NuvioTokens.Space.s8 else NuvioTokens.Space.s2),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-            ) {
-                TeamLogo(side.team, if (portrait) 28.dp else 20.dp)
-                Text(side.team.name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall, color = Color.White,
-                    maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (event.hasScore && !hideScores) Text(side.score.orEmpty(), style = MaterialTheme.typography.bodyMedium,
-                    color = Color.White, fontWeight = FontWeight.Black)
-            }
-        } else Text(
-            eventHeadline(event, league),
-            Modifier.padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
-            style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary,
-            maxLines = if (portrait) 3 else 2, overflow = TextOverflow.Ellipsis,
-        )
-        if (live) NuvioProgressBar(
-            progress = progressOf(event, now), height = NuvioTokens.Space.s3,
-            modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
-        )
-        Row(
-            Modifier.fillMaxWidth().padding(NuvioTokens.Space.s8),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-        ) {
+        },
+        footer = {
             Text(
                 game.channels.firstOrNull()?.channel?.name ?: event.broadcasts.take(2).joinToString(", "),
                 Modifier.weight(1f),
-                style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
+                style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis,
             )
             if (streamCount > 1 && !portrait) SportsBadge(stringResource(Res.string.home_rows_more_streams, streamCount - 1), tokens.colors.surface)
-        }
-    }
+        },
+    )
 }
 
 @OptIn(ExperimentalMaterial3Api::class)

@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">Gradient</string>
     <string name="livetv_sports_design_split">Split</string>
-    <string name="livetv_sports_design_ghost">Ghost</string>
-    <string name="livetv_sports_design_studio">Studio</string>
+    <string name="livetv_sports_design_stacked">Stacked</string>
+    <string name="livetv_sports_design_tiles">Tiles</string>
+    <string name="livetv_sports_style_pick_title">Pick your game card style</string>
+    <string name="livetv_sports_style_pick_hint">You can change this anytime in Sports settings.</string>
 </resources>

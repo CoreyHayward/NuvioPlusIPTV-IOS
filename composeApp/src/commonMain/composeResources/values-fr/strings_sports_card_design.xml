@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">Dégradé</string>
     <string name="livetv_sports_design_split">Divisé</string>
-    <string name="livetv_sports_design_ghost">Fantôme</string>
-    <string name="livetv_sports_design_studio">Studio</string>
+    <string name="livetv_sports_design_stacked">Empilé</string>
+    <string name="livetv_sports_design_tiles">Tuiles</string>
+    <string name="livetv_sports_style_pick_title">Choisissez le style des cartes de match</string>
+    <string name="livetv_sports_style_pick_hint">Vous pouvez changer cela à tout moment dans les réglages Sports.</string>
 </resources>

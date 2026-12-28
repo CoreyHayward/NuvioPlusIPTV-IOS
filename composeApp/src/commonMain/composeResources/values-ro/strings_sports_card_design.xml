@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_split">Împărțit</string>
     <string name="livetv_sports_design_gradient">Gradient</string>
-    <string name="livetv_sports_design_ghost">Transparent</string>
-    <string name="livetv_sports_design_studio">Studio</string>
+    <string name="livetv_sports_design_stacked">Suprapus</string>
+    <string name="livetv_sports_design_tiles">Dale</string>
+    <string name="livetv_sports_style_pick_title">Alege stilul cardurilor de meci</string>
+    <string name="livetv_sports_style_pick_hint">Poți schimba asta oricând în setările Sport.</string>
 </resources>

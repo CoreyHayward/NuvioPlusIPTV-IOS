@@ -324,43 +324,28 @@ private fun MobileSportsGameCard(
     val event = game.event
     val league = SportsCatalog.league(event.leagueId)
     val sides = event.ordered(league?.sport ?: Sport.OTHER)
-    Column(
+    val streamCount = game.channels.distinctBy { it.channel.key }.size
+    StyledGameCard(
+        event, league, sides, hideScores, FaceSize.SMALL,
         Modifier.width(228.dp).heightIn(min = 110.dp).clip(tokens.shapes.compactCard)
-            .background(tokens.colors.surfaceElevated)
             .border(if (selected) 2.dp else tokens.borders.thin,
                 if (selected) tokens.colors.accent else tokens.colors.borderDefault, tokens.shapes.compactCard)
             .combinedClickable(onClick = onClick, onLongClick = onLongClick),
-    ) {
-        Row(Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s4),
-            verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
+        header = {
             LeagueMark(league, 16.dp)
             Text(league?.short.orEmpty(), Modifier.weight(1f), style = MaterialTheme.typography.labelSmall,
-                color = tokens.colors.textMuted, maxLines = 1)
+                color = tokens.colors.textSecondary, maxLines = 1)
             Text(whenLabel(event, now, use24h, hideScores), style = MaterialTheme.typography.labelSmall,
                 color = SportsLiveRed, maxLines = 1)
-        }
-        if (sides.size == 2) sides.forEach { side ->
-            Row(Modifier.fillMaxWidth().background(teamBandBrush(side.team)).padding(horizontal = NuvioTokens.Space.s8, vertical = NuvioTokens.Space.s2),
-                verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
-                TeamLogo(side.team, 20.dp)
-                Text(side.team.name, Modifier.weight(1f), style = MaterialTheme.typography.bodySmall,
-                    color = androidx.compose.ui.graphics.Color.White, maxLines = 1, overflow = TextOverflow.Ellipsis)
-                if (event.hasScore && !hideScores) Text(side.score.orEmpty(), style = MaterialTheme.typography.bodyMedium,
-                    color = androidx.compose.ui.graphics.Color.White, fontWeight = FontWeight.Black)
-            }
-        } else Text(eventHeadline(event, league), Modifier.padding(horizontal = NuvioTokens.Space.s8),
-            style = MaterialTheme.typography.bodySmall, color = tokens.colors.textPrimary,
-            maxLines = 2, overflow = TextOverflow.Ellipsis)
-        val streamCount = game.channels.distinctBy { it.channel.key }.size
-        Row(Modifier.fillMaxWidth().padding(NuvioTokens.Space.s8), verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
+        },
+        footer = {
             Text(game.channels.firstOrNull()?.channel?.name ?: stringResource(Res.string.livetv_sports_check_broadcasts), Modifier.weight(1f),
-                style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted,
+                style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary,
                 maxLines = 1, overflow = TextOverflow.Ellipsis)
             // Other streams to choose from by holding the card.
             if (streamCount > 1) SportsBadge(pluralStringResource(Res.plurals.livetv_sports_extra_streams, streamCount - 1, streamCount - 1), tokens.colors.surface)
-        }
-    }
+        },
+    )
 }
 
 @Composable

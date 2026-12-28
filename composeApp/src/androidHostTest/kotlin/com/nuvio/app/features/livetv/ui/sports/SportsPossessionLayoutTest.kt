@@ -55,13 +55,10 @@ class SportsPossessionLayoutTest {
                 val label = compose.onNodeWithText(team.name, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
                 val score = compose.onNodeWithText(scoreText, useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
                 assertTrue("The marker must follow the team name", icon.left >= label.right)
-                assertTrue("The marker must precede its score", icon.right <= score.left)
-                assertTrue("The marker must share its score's row", icon.center.y in score.top..score.bottom)
-                if (!compactCard) {
-                    val well = compose.onNodeWithTag("sports_score_box", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
-                    assertTrue("The marker must sit outside the score box", icon.right < well.left)
-                    assertTrue("The score must remain inside the box", score.left >= well.left && score.right <= well.right)
-                }
+                assertTrue("The marker must share its team's row", icon.center.y in label.top..label.bottom)
+                val well = compose.onNodeWithTag("sports_score_box", useUnmergedTree = true).fetchSemanticsNode().boundsInRoot
+                assertTrue("The marker must sit outside the score box", icon.right <= well.left || icon.left >= well.right)
+                assertTrue("The score must remain inside the box", score.left >= well.left && score.right <= well.right)
                 val other = if (team == away) home else away
                 compose.onNodeWithContentDescription("${other.name} has possession", useUnmergedTree = true).assertDoesNotExist()
             }

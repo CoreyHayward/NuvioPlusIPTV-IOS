@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">நிறச் சாய்வு</string>
     <string name="livetv_sports_design_split">பிளவு</string>
-    <string name="livetv_sports_design_ghost">மங்கலான</string>
-    <string name="livetv_sports_design_studio">ஸ்டுடியோ</string>
+    <string name="livetv_sports_design_stacked">அடுக்கியது</string>
+    <string name="livetv_sports_design_tiles">ஓடுகள்</string>
+    <string name="livetv_sports_style_pick_title">உங்கள் ஆட்ட அட்டைகளின் பாணியைத் தேர்வுசெய்யவும்</string>
+    <string name="livetv_sports_style_pick_hint">விளையாட்டு அமைப்புகளில் இதை எப்போது வேண்டுமானாலும் மாற்றலாம்.</string>
 </resources>

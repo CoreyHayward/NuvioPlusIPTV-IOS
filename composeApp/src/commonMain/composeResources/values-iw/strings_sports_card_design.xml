@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">מעבר צבעים</string>
     <string name="livetv_sports_design_split">מפוצל</string>
-    <string name="livetv_sports_design_ghost">רוח רפאים</string>
-    <string name="livetv_sports_design_studio">אולפן</string>
+    <string name="livetv_sports_design_stacked">זה מעל זה</string>
+    <string name="livetv_sports_design_tiles">אריחים</string>
+    <string name="livetv_sports_style_pick_title">בחירת סגנון לכרטיסי המשחקים</string>
+    <string name="livetv_sports_style_pick_hint">אפשר לשנות את זה בכל עת בהגדרות הספורט.</string>
 </resources>

@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">গ্রেডিয়েন্ট</string>
     <string name="livetv_sports_design_split">স্প্লিট</string>
-    <string name="livetv_sports_design_ghost">আবছা</string>
-    <string name="livetv_sports_design_studio">স্টুডিও</string>
+    <string name="livetv_sports_design_stacked">স্তূপীকৃত</string>
+    <string name="livetv_sports_design_tiles">টাইল</string>
+    <string name="livetv_sports_style_pick_title">আপনার ম্যাচ কার্ডের ধরন বেছে নিন</string>
+    <string name="livetv_sports_style_pick_hint">স্পোর্টস সেটিংসে যেকোনো সময় এটি বদলাতে পারবেন।</string>
 </resources>

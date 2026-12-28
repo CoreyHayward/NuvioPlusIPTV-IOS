@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">Kleurverloop</string>
     <string name="livetv_sports_design_split">Gesplitst</string>
-    <string name="livetv_sports_design_ghost">Doorzichtig</string>
-    <string name="livetv_sports_design_studio">Studio</string>
+    <string name="livetv_sports_design_stacked">Gestapeld</string>
+    <string name="livetv_sports_design_tiles">Tegels</string>
+    <string name="livetv_sports_style_pick_title">Kies de stijl van je wedstrijdkaarten</string>
+    <string name="livetv_sports_style_pick_hint">Je kunt dit altijd wijzigen in de sportinstellingen.</string>
 </resources>

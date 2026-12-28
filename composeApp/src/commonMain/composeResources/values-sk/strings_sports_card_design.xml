@@ -2,6 +2,8 @@
 <resources>
     <string name="livetv_sports_design_gradient">Farebný prechod</string>
     <string name="livetv_sports_design_split">Rozdelená</string>
-    <string name="livetv_sports_design_ghost">Priesvitný</string>
-    <string name="livetv_sports_design_studio">Štúdio</string>
+    <string name="livetv_sports_design_stacked">Pod sebou</string>
+    <string name="livetv_sports_design_tiles">Dlaždice</string>
+    <string name="livetv_sports_style_pick_title">Vyberte štýl kariet zápasov</string>
+    <string name="livetv_sports_style_pick_hint">Kedykoľvek to môžete zmeniť v nastaveniach Športu.</string>
 </resources>

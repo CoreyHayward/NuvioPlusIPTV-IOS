@@ -1,6 +1,8 @@
 package com.nuvio.app.features.livetv.ui
 
 import com.nuvio.app.features.livetv.record.hevcSkipReasonResource
+import com.nuvio.app.features.livetv.ui.sports.SportsCardStyle
+import com.nuvio.app.features.livetv.ui.sports.label
 import nuvio.composeapp.generated.resources.extras_by_playlist
 import nuvio.composeapp.generated.resources.extras_by_playlist_desc
 import nuvio.composeapp.generated.resources.extras_channel_order
@@ -24,10 +26,6 @@ import nuvio.composeapp.generated.resources.livetv_lc_preview_home_desc
 import nuvio.composeapp.generated.resources.livetv_lc_preview_muted_desc
 import nuvio.composeapp.generated.resources.livetv_lc_preview_no_timer
 import nuvio.composeapp.generated.resources.livetv_lc_preview_stop
-import nuvio.composeapp.generated.resources.livetv_sports_design_gradient
-import nuvio.composeapp.generated.resources.livetv_sports_design_split
-import nuvio.composeapp.generated.resources.livetv_sports_design_ghost
-import nuvio.composeapp.generated.resources.livetv_sports_design_studio
 import com.nuvio.app.features.livetv.model.ChannelSort
 import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.player.liveSubtitleValueLabel
@@ -2749,8 +2747,8 @@ internal fun LiveTvSettingsBody(
         }
         LiveDialog.CardDesign -> ChoiceDialog(
             title = stringResource(Res.string.mobile_card_design),
-            options = listOf("gradient", "split", "ghost", "studio").map { key -> key to cardDesignLabel(key) },
-            selected = sports.cardDesign,
+            options = SportsCardStyle.entries.map { it.id to cardDesignLabel(it.id) },
+            selected = SportsCardStyle.of(sports.cardDesign).id,
             onDismiss = close,
         ) { v -> SportsRepository.updateSettings { it.copy(cardDesign = v) } }
         LiveDialog.ScoreDelay -> ChoiceDialog(
@@ -3803,14 +3801,7 @@ private fun HomePreviewDuration(minutes: Int, set: (Int) -> Unit) {
 }
 
 @Composable
-private fun cardDesignLabel(design: String): String = stringResource(
-    when (design) {
-        "split" -> Res.string.livetv_sports_design_split
-        "ghost" -> Res.string.livetv_sports_design_ghost
-        "studio" -> Res.string.livetv_sports_design_studio
-        else -> Res.string.livetv_sports_design_gradient
-    }
-)
+private fun cardDesignLabel(design: String): String = stringResource(SportsCardStyle.of(design).label)
 
 /** The saved choices behind each heading's rows, for its "Whole page" line. */
 internal val LIVE_HEADING_KEYS: Map<ExtrasHeading, List<String>> = mapOf(

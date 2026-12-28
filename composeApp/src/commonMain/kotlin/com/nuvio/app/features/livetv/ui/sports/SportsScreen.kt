@@ -211,6 +211,9 @@ fun SportsScreen(
     }
     var showSettings by remember { mutableStateOf(false) }
     var showTeamPicker by remember { mutableStateOf(false) }
+    // The card designs, shown once per profile (here or on the TV).
+    var showStyles by remember { mutableStateOf(false) }
+    androidx.compose.runtime.LaunchedEffect(Unit) { if (!repo.storedFollows().cardStyleAsked) showStyles = true }
     var searchQuery by rememberSaveable { mutableStateOf("") }
     val scope = rememberCoroutineScope()
     val findingText = stringResource(Res.string.livetv_sports_finding_highlights)
@@ -287,7 +290,13 @@ fun SportsScreen(
 
     if (screenActive && showSettings) SportsSettingsSheet(settings, onDismiss = { showSettings = false })
     if (screenActive && showTeamPicker) PickYourTeamsSheet(settings, follows, onDismiss = { showTeamPicker = false })
-    if (screenActive) GameAlertsOffer()
+    if (screenActive && showStyles && !showTeamPicker && !showSettings) SportsStylePicker(
+        hideScores = settings.hideScores,
+        onHideScores = { hide -> repo.updateSettings { it.copy(hideScores = hide) } },
+        onPick = { style -> showStyles = false; repo.markCardStyleAsked(); repo.updateSettings { it.copy(cardDesign = style.id) } },
+        onDismiss = { showStyles = false; repo.markCardStyleAsked() },
+    )
+    if (screenActive && !showStyles) GameAlertsOffer()
 }
 
 @Composable

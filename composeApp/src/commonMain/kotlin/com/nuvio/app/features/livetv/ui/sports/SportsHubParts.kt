@@ -138,15 +138,12 @@ internal fun SportsSearchBar(query: String, onQuery: (String) -> Unit, modifier:
 /** The big card's colours: the first team's on the left, the second's on the right (a league's colour for an event). */
 internal fun featuredBrush(sides: List<Side>, league: League?): Brush {
     if (sides.size == 2) {
-        val a = bandColor(bandBase(sides[0].team))
-        val b = bandColor(bandBase(sides[1].team))
-        return Brush.linearGradient(listOf(a, lerpDark(a), lerpDark(b), b))
+        val t = cardTones(teamColor(sides[0].team), teamColor(sides[1].team))
+        return Brush.linearGradient(listOf(t.a0, t.a1, t.b1, t.b0))
     }
-    val c = bandColor(leagueColor(league))
-    return Brush.linearGradient(listOf(c, lerpDark(c)))
+    val c = officialLeagueColor(league)
+    return cardTones(c, c).let { Brush.linearGradient(listOf(it.a0, it.a1)) }
 }
-
-private fun lerpDark(c: Color): Color = androidx.compose.ui.graphics.lerp(c, Color(0xFF0B0E14), 0.55f)
 
 /**
  * The big swipe card: a game at a time (live first), in the teams' colours, with the score or the
@@ -199,15 +196,20 @@ private fun FeaturedCard(
     val league = SportsCatalog.league(ev.leagueId)
     val sides = ev.ordered(league?.sport ?: Sport.OTHER)
     val showScore = ev.hasScore && !hideScores
-    Box(
-        modifier = Modifier.fillMaxSize().clip(RoundedCornerShape(NuvioTokens.Radius.xl)).background(featuredBrush(sides, league)).clickable(onClick = onClick),
-    ) {
-        Box(Modifier.fillMaxSize().background(Brush.verticalGradient(0.4f to Color.Transparent, 1f to Color.Black.copy(alpha = 0.55f))))
-        Row(
-            modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s14, vertical = NuvioTokens.Space.s12),
-            verticalAlignment = Alignment.CenterVertically,
-            horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
-        ) {
+    val channelLine = when {
+        ev.state == GameState.POST -> null
+        !found.isNullOrEmpty() -> {
+            val groups = SportsMatcher.groupCopies(found)
+            groups.first().first().channel.name + (if (groups.size > 1) " · " + pluralStringResource(Res.plurals.livetv_sports_extra_channels, groups.size - 1, groups.size - 1) else "")
+        }
+        found != null -> stringResource(Res.string.livetv_sports_not_on_channels)
+        else -> ev.broadcasts.take(2).joinToString(", ").ifBlank { null }
+    }
+    StyledGameCard(
+        ev, league, sides, hideScores, FaceSize.BIG,
+        Modifier.fillMaxSize().clip(RoundedCornerShape(NuvioTokens.Radius.xl)).clickable(onClick = onClick),
+        follows = follows, records = league?.sport == Sport.AMERICAN_FOOTBALL && !hideScores, fills = true,
+        header = {
             LeagueMark(league, 22.dp)
             Text(
                 listOfNotNull(label, league?.name).joinToString(" · "),
@@ -222,65 +224,20 @@ private fun FeaturedCard(
                 GameState.POST -> SportsBadge(cornerStatus(ev, use24h, hideScores), Color.Black.copy(alpha = 0.35f))
                 else -> SportsBadge(dayWord(ev.startMs, now) + (if (ev.hasTime) " " + startLabel(ev, use24h) else ""), Color.Black.copy(alpha = 0.35f))
             }
-        }
-        if (sides.size == 2) {
-            Row(
-                modifier = Modifier.fillMaxWidth().align(Alignment.Center).padding(horizontal = NuvioTokens.Space.s8),
-                verticalAlignment = Alignment.CenterVertically,
-            ) {
-                FeaturedTeam(sides[0], ev, hideScores, follows.followsTeam(ev.leagueId, sides[0].team.id), Modifier.weight(1f))
-                Text(
-                    text = if (showScore) "${sides[0].score ?: "–"} – ${sides[1].score ?: "–"}" else if (sport(ev).homeFirst) "v" else "at",
-                    style = if (showScore) MaterialTheme.typography.displaySmall else MaterialTheme.typography.titleLarge,
-                    color = Color.White, fontWeight = FontWeight.Black, textAlign = TextAlign.Center,
-                )
-                FeaturedTeam(sides[1], ev, hideScores, follows.followsTeam(ev.leagueId, sides[1].team.id), Modifier.weight(1f))
+        },
+        footer = {
+            // The dots for the other games are at the right.
+            Row(Modifier.weight(1f).heightIn(min = 22.dp).padding(end = 60.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
+                if (channelLine != null) {
+                    Icon(Icons.Filled.LiveTv, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(14.dp))
+                    Text(channelLine, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
+                }
             }
-        } else {
-            Column(modifier = Modifier.align(Alignment.Center).padding(horizontal = NuvioTokens.Space.s16), horizontalAlignment = Alignment.CenterHorizontally) {
-                Text(eventHeadline(ev, league), style = MaterialTheme.typography.titleLarge, color = Color.White, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
-                ev.displaySubtitle()?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.8f), maxLines = 1, overflow = TextOverflow.Ellipsis) }
-            }
-        }
-        val channelLine = when {
-            ev.state == GameState.POST -> null
-            !found.isNullOrEmpty() -> {
-                val groups = SportsMatcher.groupCopies(found)
-                groups.first().first().channel.name + (if (groups.size > 1) " · " + pluralStringResource(Res.plurals.livetv_sports_extra_channels, groups.size - 1, groups.size - 1) else "")
-            }
-            found != null -> stringResource(Res.string.livetv_sports_not_on_channels)
-            else -> ev.broadcasts.take(2).joinToString(", ").ifBlank { null }
-        }
-        if (channelLine != null) {
-            Row(
-                modifier = Modifier.align(Alignment.BottomStart).padding(start = NuvioTokens.Space.s14, end = 72.dp, bottom = NuvioTokens.Space.s12),
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6),
-            ) {
-                Icon(Icons.Filled.LiveTv, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(14.dp))
-                Text(channelLine, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
-            }
-        }
-    }
+        },
+    )
 }
 
 private fun sport(ev: SportsEvent): Sport = SportsCatalog.league(ev.leagueId)?.sport ?: Sport.OTHER
-
-@Composable
-private fun FeaturedTeam(side: Side, ev: SportsEvent, hideScores: Boolean, followed: Boolean, modifier: Modifier) {
-    val sport = sport(ev)
-    Column(modifier = modifier, horizontalAlignment = Alignment.CenterHorizontally, verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
-        TeamLogo(side.team, 56.dp)
-        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
-            Text(side.rankedName, style = MaterialTheme.typography.titleSmall, color = Color.White, fontWeight = FontWeight.Bold, maxLines = 1, overflow = TextOverflow.Ellipsis, textAlign = TextAlign.Center, modifier = Modifier.weight(1f, fill = false))
-            if (followed) Icon(Icons.Filled.Star, contentDescription = stringResource(Res.string.livetv_sports_you_follow_team), tint = Color(0xFFF5C400), modifier = Modifier.size(NuvioTokens.Icon.xs))
-            OffenseMarker(side, sport, !hideScores && ev.state == GameState.LIVE, size = 20.dp)
-        }
-        if (sport == Sport.AMERICAN_FOOTBALL && !hideScores) side.record?.let {
-            Text(it, style = MaterialTheme.typography.labelSmall, color = Color.White, maxLines = 1)
-        }
-    }
-}
 
 // ------------------------------------------------------------------ live on your channels
 
