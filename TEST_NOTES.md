@@ -10,6 +10,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- Leagues you follow now send scoring alerts too, not just teams. Basketball leagues only send the final score; a basketball team you follow still sends every score. Scoring Alerts are off unless you turn them on.
 - New Live TV choices: how groups and channels are sorted, numbering channels 1, 2, 3… in each group, and showing or hiding Favorites and Recently Watched.
 - Settings that are also on the TV now have the same names there and here.
 - Everything this app adds to Nuvio now has its own place in Settings: **Live TV & extras**, with the same categories as the TV app. Live TV, Sports, On Demand, recordings, downloads, Music, NuTube, the menu, parental controls, VPN and sync are all there. Your choices stay as they were.
