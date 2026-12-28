@@ -159,10 +159,11 @@ internal object SportsAddonSource {
         val games = found.distinctBy { it.id }.take(3)
         val streams = games.map { g -> async { g to streamsOf(g) } }.awaitAll()
         val out = ArrayList<ChannelMatch>()
+        if (listings.size > 300) listings.clear()
         for ((g, list) in streams) {
             list.forEachIndexed { i, s ->
                 out += ChannelMatch(
-                    channel = channelFor(g, s, i, s.label),
+                    channel = channelFor(g, s, i, s.label).also { listings[it.key.substringBeforeLast(':')] = g },
                     score = ADDON_SCORE,
                     how = MatchReason.FromAddon(a.displayTitle),
                     program = null,
@@ -172,6 +173,21 @@ internal object SportsAddonSource {
             }
         }
         out.take(MAX_STREAMS)
+    }
+
+    /** The add-on's listing each live stream came from, by the stream's key without its number (see [renew]). */
+    private val listings = SyncMap<String, AddonGame>()
+
+    /** [channel]'s add-on asked for its streams again: the same stream with its new link, or null (none, or the link hasn't changed). */
+    suspend fun renew(channel: LiveChannel): LiveChannel? {
+        val game = listings[channel.key.substringBeforeLast(':')] ?: return null
+        val index = channel.key.substringAfterLast(':').toIntOrNull() ?: return null
+        val installed = AddonRepository.uiState.value.addons.any { it.isActive && it.manifestUrl == game.addon.manifestUrl }
+        if (!installed) return null
+        val streams = streamsOf(game)
+        val at = SportsAddonRetry.sameStream(streams.map { it.label }, channel.name, index) ?: return null
+        val fresh = streams[at]
+        return if (fresh.url == channel.url) null else channel.copy(url = fresh.url, headers = fresh.headers)
     }
 
     /** The game looked for by name in one list (both teams' names asked for at once). */

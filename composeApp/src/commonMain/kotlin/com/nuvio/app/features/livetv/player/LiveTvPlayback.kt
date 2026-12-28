@@ -162,6 +162,15 @@ internal object LiveTvPlayback {
      */
     var gameFailover: ((failedKey: String, tried: Set<String>) -> LiveChannel?)? = null
 
+    /** Sports: a game's stream from an add-on failed: the same stream with a new link from its add-on, or null. */
+    var renewGameStream: (suspend (LiveChannel) -> LiveChannel?)? = null
+    /** When each game stream's add-on was last asked for a new link. */
+    private val renewedAt = HashMap<String, Long>()
+    /** How long a sports add-on gets to give a new link. */
+    private const val RENEW_WAIT_MS = 5_000L
+    /** A new link that fails this soon isn't asked for again: another channel takes over. */
+    private const val RENEW_AGAIN_MS = 2 * 60_000L
+
     /** The key of the channel last handed to the player (for the Sports hub's score on the info bar). */
     @kotlin.concurrent.Volatile
     var currentKey: String? = null
@@ -622,6 +631,21 @@ internal object LiveTvPlayback {
                     synchronized(lock) { playing[req.url] = channel }
                     return LiveFallback(channel, req)
                 }
+            }
+        }
+        // A game's stream from a sports add-on: its link may have run out, so the add-on is asked
+        // once for a new one before another channel takes over.
+        if (channel.sourceId == com.nuvio.app.features.livetv.sports.SportsAddonSource.SOURCE_ID) {
+            val now = LiveTvClock.nowMs()
+            val ask = synchronized(lock) {
+                (now - (renewedAt[channel.key] ?: 0L) >= RENEW_AGAIN_MS).also { if (it) renewedAt[channel.key] = now }
+            }
+            val fresh = if (ask) kotlinx.coroutines.withTimeoutOrNull(RENEW_WAIT_MS) { renewGameStream?.invoke(channel) } else null
+            if (fresh != null && fresh.url != failedUrl) {
+                com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Channel ${channel.name}: trying a new link from its add-on")
+                val req = requestFor(fresh)
+                synchronized(lock) { playing[req.url] = fresh }
+                return LiveFallback(fresh, req)
             }
         }
         val original = originalAfterFailedTs(channel, failedUrl)

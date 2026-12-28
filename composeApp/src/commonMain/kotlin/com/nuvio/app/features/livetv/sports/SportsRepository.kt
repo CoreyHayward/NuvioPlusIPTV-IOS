@@ -503,6 +503,25 @@ internal object SportsRepository {
     private suspend fun sharedLook(ev: SportsEvent): Boolean =
         addonLooks.look("${prefs.activeProfile.value}|${ev.id}|${ev.state == GameState.POST}") { lookInAddons(ev) }
 
+    /**
+     * [channel] (a game's stream from a sports add-on) stopped working: its add-on is asked for a
+     * new link, which also takes the old one's place in the game's list. Null when there isn't one.
+     */
+    suspend fun renewAddonStream(channel: LiveChannel): LiveChannel? {
+        val profile = prefs.activeProfile.value
+        val fresh = SportsAddonSource.renew(channel) ?: return null
+        savedAddonLive.update { all ->
+            val games = all[profile] ?: return@update all
+            all + (profile to games.mapValues { (_, saved) ->
+                if (saved.streams.none { it.channel.key == channel.key }) saved
+                else SportsAddonRetry.Saved(
+                    saved.streams.map { if (it.channel.key == channel.key) it.copy(channel = fresh) else it }, saved.givenAt
+                )
+            })
+        }
+        return fresh
+    }
+
     /** One look through your sports addons for [ev], shown add-on by add-on as each answers; true when something was found. */
     private suspend fun lookInAddons(ev: SportsEvent): Boolean {
         val profile = prefs.activeProfile.value
@@ -668,6 +687,7 @@ internal object SportsRepository {
         if (started) return
         started = true
         LiveTvPlayback.gameFailover = { key, tried -> nextChannelForGame(key, tried) }
+        LiveTvPlayback.renewGameStream = { renewAddonStream(it) }
         watchDelayedScores()
         // A game picked to watch, or streams found in your sports add-ons: the channel list's
         // score and the player's game info follow them straight away.
