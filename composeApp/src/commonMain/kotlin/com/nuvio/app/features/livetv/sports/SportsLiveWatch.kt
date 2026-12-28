@@ -95,7 +95,7 @@ internal object SportsLiveWatch {
 
     /** A game of a team (or a whole league) you follow: the same ones Scoring alerts are for. */
     fun isMine(ev: SportsEvent, f: SportsFollows): Boolean =
-        ev.leagueId in f.leagues || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) }
+        f.followsWholeLeague(ev.leagueId) || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) }
 
     /** A game whose scores come as alerts: yours (with Scores for my teams on), or one with Score alerts set on its page. */
     fun wanted(ev: SportsEvent, f: SportsFollows, s: SportsSettings): Boolean =
