@@ -2647,10 +2647,10 @@ internal object SportsRepository {
 
     /**
      * Whether this game's scores come as alerts already: a team or league you follow, with Scoring Alerts on.
-     * Not for a basketball league followed whole (final scores only), so a game there can still be picked.
+     * Not for a high-scoring sport's league followed whole (final scores only), so a game there can still be picked.
      */
     fun alertsFromFollows(ev: SportsEvent, f: SportsFollows = follows.value): Boolean =
-        settings.value.scoringAlerts && ((f.followsWholeLeague(ev.leagueId) && SportsCatalog.league(ev.leagueId)?.sport != Sport.BASKETBALL) ||
+        settings.value.scoringAlerts && ((f.followsWholeLeague(ev.leagueId) && SportsCatalog.league(ev.leagueId)?.sport?.leagueAlertsFinalOnly != true) ||
             ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) })
 
     /** "This is the right channel" for [ev]. With [forNetworks], also for every game the same network has from now on. */

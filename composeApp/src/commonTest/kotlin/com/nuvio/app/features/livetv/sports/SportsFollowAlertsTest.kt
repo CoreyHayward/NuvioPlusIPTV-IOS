@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.sports
 
 import kotlin.test.Test
+import kotlin.test.assertEquals
 import kotlin.test.assertFalse
 import kotlin.test.assertTrue
 
@@ -26,5 +27,12 @@ class SportsFollowAlertsTest {
         val team = whole.copy(teams = listOf(FollowedTeam(nba.id, "1", "Team", "TM", null, null)))
         assertTrue(team.everyScoreAlertsFor(nba, "1"))
         assertFalse(team.everyScoreAlertsFor(nba, "2"))
+    }
+
+    @Test fun onlyHighScoringSportsAreFinalScoresOnly() {
+        assertEquals(
+            setOf(Sport.BASKETBALL, Sport.HANDBALL, Sport.NETBALL, Sport.AUSSIE_RULES),
+            Sport.entries.filter { it.leagueAlertsFinalOnly }.toSet()
+        )
     }
 }

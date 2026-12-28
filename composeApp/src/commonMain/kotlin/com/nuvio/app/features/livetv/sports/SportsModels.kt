@@ -57,6 +57,9 @@ enum class Sport(val icon: String, val labelRes: StringResource) {
     val fewScores: Boolean get() = this == FOOTBALL || this == HOCKEY || this == AMERICAN_FOOTBALL || this == BASEBALL || this == RUGBY || this == LACROSSE
 
     val homeFirst: Boolean get() = this == FOOTBALL || this == RUGBY || this == CRICKET || this == AUSSIE_RULES || this == HANDBALL
+
+    /** So many scores that a league followed whole only sends final scores as alerts (a followed team sends them all). */
+    val leagueAlertsFinalOnly: Boolean get() = this == BASKETBALL || this == HANDBALL || this == NETBALL || this == AUSSIE_RULES
 }
 
 /** How a league's events look: two teams, or one event with many competitors (a race, a fight card). */
@@ -613,11 +616,11 @@ data class SportsFollows(
     fun alertsFor(leagueId: String, teamId: String?): Boolean = followsWholeLeague(leagueId) || followsTeam(leagueId, teamId)
 
     /**
-     * Whether each score of [teamId] in [league] is an alert. A basketball league followed whole only
-     * sends final scores (every basket of every game would never stop); a team you follow sends them all.
+     * Whether each score of [teamId] in [league] is an alert. A league followed whole in a
+     * high-scoring sport ([Sport.leagueAlertsFinalOnly]) only sends final scores; a team you follow sends them all.
      */
     fun everyScoreAlertsFor(league: League, teamId: String?): Boolean =
-        followsTeam(league.id, teamId) || (league.sport != Sport.BASKETBALL && followsWholeLeague(league.id))
+        followsTeam(league.id, teamId) || (!league.sport.leagueAlertsFinalOnly && followsWholeLeague(league.id))
 
     /** The followed team [team] is, if any. */
     fun followedTeam(team: TeamInfo): FollowedTeam? {
