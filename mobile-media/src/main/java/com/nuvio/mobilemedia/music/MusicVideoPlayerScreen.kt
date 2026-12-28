@@ -233,7 +233,7 @@ internal fun MusicVideoPlayerScreen(
                     }
 
                     /** The links playing now: the video's own, or the newest ones that replaced them. */
-                    private var current = stream
+                    private var current: com.nuvio.mobilemedia.youtube.YtPlayable = stream
 
                     override fun onPlayerError(e: PlaybackException) {
                         val target = this@apply
