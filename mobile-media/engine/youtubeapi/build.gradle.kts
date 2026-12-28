@@ -5,7 +5,11 @@ plugins {
 
 // Kotlin incremental compilation requires sources on the same Windows drive as the project.
 val unpackCore by tasks.registering(Sync::class) {
-    from((gradle.extra["mediaCoreSources"] as File).resolve(projectDir.name).resolve("src/main"))
+    from((gradle.extra["mediaCoreSources"] as File).resolve(projectDir.name).resolve("src/main")) {
+        // Replaced by our copy in ours/. The TV build makes the same change with a patch.
+        exclude("java/com/liskovsoft/youtubeapi/app/visitor/ClientVisitorService.kt")
+    }
+    from(layout.projectDirectory.dir("ours"))
     into(layout.buildDirectory.dir("engineSources"))
 }
 tasks.named("preBuild").configure { dependsOn(unpackCore) }

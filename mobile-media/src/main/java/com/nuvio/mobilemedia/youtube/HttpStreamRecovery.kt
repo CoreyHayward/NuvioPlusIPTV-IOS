@@ -29,13 +29,24 @@ internal fun Throwable.mediaHttpStatus(): Int? =
         .filterIsInstance<HttpDataSource.InvalidResponseCodeException>()
         .firstOrNull()?.responseCode
 
+/**
+ * How long a refused stream may take to be replaced. The first switch to another YouTube client after the app opens also
+ * makes that client's security token, which alone can take over 10 seconds.
+ */
+internal const val STREAM_RECOVERY_TIMEOUT_MS = 40_000L
+
+/** New links for one item: each lookup skips the clients YouTube refused before, so another try asks another one. */
+internal const val STREAM_REFRESH_TRIES = 3
+
 /** Main-thread state for one item. Never reset the budget on buffering, seeking or STATE_READY. */
 internal class HttpStreamRecovery(
     private val section: String,
-    private val timeoutMs: Long = 15_000L,
+    private val timeoutMs: Long = STREAM_RECOVERY_TIMEOUT_MS,
+    /** How often HTTP 403 gets this item new links. Other codes only get the first. */
+    private val tries: Int = 1,
     private val report: (String) -> Unit = { MobileMedia.report(it) }
 ) {
-    private var used = false
+    private var used = 0
     private var job: Job? = null
 
     fun cancel() {
@@ -67,11 +78,11 @@ internal class HttpStreamRecovery(
         val position = positionMs.coerceAtLeast(0L)
         // HTTP 403/410 can mean stale playback URLs. A new manifest may also fix a stale byte range.
         // Never retry login errors, throttling, or failures before playback has progressed.
-        val retry = eligible && !used && position > 0 && status in setOf(403, 410, 416)
+        val retry = eligible && (used == 0 || (status == 403 && used < tries)) && position > 0 && status in setOf(403, 410, 416)
         val prefix = "$section: HTTP $status at ${position}ms"
-        report(if (retry) "$prefix, refreshing stream once" else "$prefix, no automatic refresh")
+        report(if (retry) "$prefix, refreshing stream" else "$prefix, no automatic refresh")
         if (!retry) return false
-        used = true
+        used++
         job = scope.launch {
             // Leave the Media3 error callback before touching the player, even on a cache hit.
             yield()
@@ -120,7 +131,7 @@ internal fun HttpStreamRecovery.recoverVideo(
     video: YtPlayable,
     feed: YouTubeViewModel,
     current: () -> Boolean,
-    onPrepared: () -> Unit,
+    onPrepared: (YtPlayable) -> Unit,
     failed: () -> Unit
 ) = attempt(
     scope, error, player.currentPosition, !video.isLive && player.playWhenReady,
@@ -131,7 +142,7 @@ internal fun HttpStreamRecovery.recoverVideo(
             .createMediaSource(MediaItem.fromUri(fresh.url))
         player.setMediaSource(source, position)
         player.prepare()
-        onPrepared()
+        onPrepared(fresh)
     },
     failed = failed
 )

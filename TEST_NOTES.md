@@ -26,6 +26,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Live TV, Sports, NuTube and Music should feel quicker right after installing or updating the app.
 
 ## Fixed
+- NuTube and Music no longer stop after 30 to 60 seconds because YouTube refuses the video or song. If YouTube still refuses one, it's fetched another way and plays on, up to three times.
 - Goal pop-ups, live scores on channels and opening a game from its reminder no longer change what your TV does.
 - Music fades of 5, 8 and 10 seconds now work.
 - Remember audio track can be turned off.
