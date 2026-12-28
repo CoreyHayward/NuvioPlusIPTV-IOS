@@ -29,6 +29,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Skipping commercials automatically also turns on finding them, and letting auto-play pick On Demand also puts its tab first.
 - Choosing which profiles a Nuvio setting is for no longer takes it off your Nuvio account's sync. If you change one on two phones or tablets, the one you shared it from wins.
 - Trailers that YouTube sends as a stream play again.
+- Opening a game again shows its add-on streams right away. Each add-on's streams stay until that add-on has answered, so a slow one no longer makes working links disappear.
 
 ## Thanks
 - bArKEr

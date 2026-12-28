@@ -390,7 +390,13 @@ internal object SportsRepository {
         excluded.visibleMatches(matches)
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
-    private val _addonLive = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
+    /** Streams your sports add-ons gave for games, by profile and then event id. */
+    private val savedAddonLive = MutableStateFlow<Map<Int, Map<String, SportsAddonRetry.Saved>>>(emptyMap())
+    /** The same for the profile in use, by event id. */
+    private val _addonLive: StateFlow<Map<String, List<ChannelMatch>>> =
+        combine(savedAddonLive, prefs.activeProfile) { all, profile -> all[profile].orEmpty().mapValues { it.value.streams } }
+            .distinctUntilChanged().stateIn(scope, SharingStarted.Eagerly, emptyMap())
+    private val addonLooks = SportsAddonLooks(scope)
     private val channelRanking = prefs.settings.map(BackupOrder::ranking).distinctUntilChanged()
     /**
      * Event id -> the channels showing it, best first, with your "Channels from" region's
@@ -445,7 +451,7 @@ internal object SportsRepository {
             var rounds = 0
             var found = false
             while (kotlinx.coroutines.currentCoroutineContext().isActive) {
-                if (lookInAddons(ev, keepEarlier = rounds > 0)) found = true
+                if (sharedLook(ev)) found = true
                 delay(SportsAddonRetry.nextDelayMs(ev, ++rounds, found, LiveTvClock.nowMs()) ?: break)
             }
         }
@@ -493,12 +499,27 @@ internal object SportsRepository {
     /** None found yet: asked again after five minutes. */
     private const val VIDEO_EMPTY_FRESH_MS = 5 * 60_000L
 
+    /** [lookInAddons], sharing one that's already running for this game (see [SportsAddonLooks]). */
+    private suspend fun sharedLook(ev: SportsEvent): Boolean =
+        addonLooks.look("${prefs.activeProfile.value}|${ev.id}|${ev.state == GameState.POST}") { lookInAddons(ev) }
+
     /** One look through your sports addons for [ev], shown add-on by add-on as each answers; true when something was found. */
-    private suspend fun lookInAddons(ev: SportsEvent, keepEarlier: Boolean = false): Boolean {
-        val earlier = if (keepEarlier) _addonLive.value[ev.id].orEmpty() else emptyList()
+    private suspend fun lookInAddons(ev: SportsEvent): Boolean {
+        val profile = prefs.activeProfile.value
         fun show(found: SportsAddonSource.Found, done: Boolean) {
-            val live = SportsAddonRetry.merge(earlier, found.live, found.asked)
-            if (done || found.live.isNotEmpty()) _addonLive.update { it + (ev.id to live) }
+            // What was found before stays until its own add-on answers (a finished game has none).
+            savedAddonLive.update { all ->
+                val games = all[profile].orEmpty()
+                val before = games[ev.id]
+                val next = when {
+                    ev.state != GameState.POST -> SportsAddonRetry.update(
+                        before, found.live, found.asked, LiveTvClock.nowMs(), finished = done, playing = LiveTvPlayback.currentKey
+                    )
+                    done -> null
+                    else -> before
+                }
+                all + (profile to if (next == null || next.streams.isEmpty()) games - ev.id else games + (ev.id to next))
+            }
             if (done || found.vod.isNotEmpty()) _addonVod.update { it + (ev.id to found.vod) }
             _vodAddons.update { it + (ev.id to found.vodAddons) }
             _suggestNuvioSports.value = found.suggestNuvioSports
@@ -616,7 +637,7 @@ internal object SportsRepository {
             if (now - (m[eventId] ?: 0L) < LIVE_LOOK_MS) m.also { go = false }
             else { go = true; m.filterValues { now - it < 6 * 60 * MINUTE } + (eventId to now) }
         }
-        if (go) scope.launch { lookInAddons(ev) }
+        if (go) scope.launch { sharedLook(ev) }
     }
 
     private const val LIVE_LOOK_MS = 3 * 60_000L

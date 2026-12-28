@@ -59,6 +59,28 @@ class SportsAddonRetryTest {
     )
 
     @Test
+    fun earlierStreamsStayInOrderUntilTheirOwnAddonAnswers() {
+        val asked = linkedSetOf("a", "b", "c")
+        val before = SportsAddonRetry.update(null, listOf(stream("a", 0, "a1"), stream("c", 0, "c1")), asked, start, finished = true)
+        val part = SportsAddonRetry.update(before, listOf(stream("b", 0, "b2")), asked, start + minute, finished = false)
+        assertEquals(listOf("a1", "b2", "c1"), part.streams.map { it.channel.url })
+        val done = SportsAddonRetry.update(part, listOf(stream("b", 0, "b2"), stream("c", 0, "c2")), asked, start + 2 * minute, finished = true)
+        assertEquals(listOf("a1", "b2", "c2"), done.streams.map { it.channel.url })
+    }
+
+    @Test
+    fun streamsAnAddonStoppedGivingGoAfterHalfAnHourButNotTheOnePlaying() {
+        val asked = linkedSetOf("a", "b")
+        val before = SportsAddonRetry.update(null, listOf(stream("a", 0, "a1"), stream("b", 0, "b1")), asked, start, finished = true)
+        val later = start + 31 * minute
+        val part = SportsAddonRetry.update(before, listOf(stream("b", 0, "b2")), asked, later, finished = false)
+        assertEquals(listOf("a1", "b2"), part.streams.map { it.channel.url })
+        assertEquals(listOf("b2"), SportsAddonRetry.update(part, listOf(stream("b", 0, "b2")), asked, later, finished = true).streams.map { it.channel.url })
+        val playing = SportsAddonRetry.update(part, emptyList(), asked, later, finished = true, playing = "addon:a:game:0")
+        assertEquals(listOf("a1", "b2"), playing.streams.map { it.channel.url })
+    }
+
+    @Test
     fun aLaterAnswerReplacesThatAddonsStreamsAndKeepsTheOthers() {
         val earlier = listOf(stream("a", 0, "old"), stream("a", 1, "gone"), stream("b", 0, "kept"))
         val merged = SportsAddonRetry.merge(earlier, listOf(stream("a", 0, "new")))
