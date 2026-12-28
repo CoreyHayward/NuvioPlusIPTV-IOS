@@ -66,7 +66,8 @@ internal fun Watch(video: YtPlayable, feed: YouTubeViewModel, details: YouTubePl
                    switch: (YtPlayable) -> Unit, download: Download, save: SaveClip,
                    docked: Boolean, dock: () -> Unit, expand: () -> Unit, close: () -> Unit) {
     WatchOrientation()
-    key(video) { WatchItem(video, feed, details, switch, download, save, docked, dock, expand, close) }
+    if (video.isShorts && !video.isLive) ShortsWatch(video, feed, details, switch, download, save, close)
+    else key(video) { WatchItem(video, feed, details, switch, download, save, docked, dock, expand, close) }
 }
 
 /**
@@ -162,7 +163,6 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     fun enterFull() { WatchScreen.holdUpright = false; WatchScreen.asked = true }
     fun leaveFull() { WatchScreen.asked = false; if (sideways) WatchScreen.holdUpright = true }
     fun toggleFull() { if (full) leaveFull() else enterFull() }
-    val short = video.isShorts && !video.isLive
     val scope = rememberCoroutineScope()
     val recovery = remember { HttpStreamRecovery("NuTube", tries = STREAM_REFRESH_TRIES) }
     // The links playing now: the video's own, or the newest ones that replaced them.
@@ -177,7 +177,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     var looping by remember { mutableStateOf(false) }
     var controls by remember { mutableStateOf(true) }
     var remaining by remember { mutableLongStateOf(0L) }
-    val autoplay = !short && !video.isLive && YouTubeSettings.autoplayNext(context)
+    val autoplay = !video.isLive && YouTubeSettings.autoplayNext(context)
     val player = remember {
         ExoPlayer.Builder(context)
             .setMediaSourceFactory(DefaultMediaSourceFactory(videoDataSource(video.headers)))
@@ -185,7 +185,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     }
     val sponsor = remember { if (video.isLive) null else SponsorBlockSession(context, video.videoId) }
     fun record() {
-        if (!short && !video.isLive && player.duration > 0) YouTubeProgress.record(
+        if (!video.isLive && player.duration > 0) YouTubeProgress.record(
             context, video.videoId, player.currentPosition, player.duration, video.title, state.info?.author, video.poster)
     }
     fun playNext(playable: YtPlayable) {
@@ -195,15 +195,9 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     fun advance(previous: Boolean) {
         if (waiting) return
         waiting = true
-        val none = {
-            waiting = false
-            if (active && short) {
-                val message = context.getString(if (previous) com.nuvio.mobilemedia.R.string.mcode_no_previous_short else com.nuvio.mobilemedia.R.string.mcode_couldn_t_load_another_short)
-                android.widget.Toast.makeText(context, message, android.widget.Toast.LENGTH_SHORT).show()
-            }
-        }
-        if (previous) feed.playPrevious(video.videoId, ::playNext, none, shortsOnly = short)
-        else feed.playNext(video.videoId, ::playNext, none, shortsOnly = short)
+        val none = { waiting = false }
+        if (previous) feed.playPrevious(video.videoId, ::playNext, none)
+        else feed.playNext(video.videoId, ::playNext, none)
     }
     fun toggleLoop() {
         looping = !looping
@@ -257,10 +251,9 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         player.addListener(listener)
         val item = MediaItem.Builder().setUri(video.url)
         if (video.isLive && video.url.contains("m3u8")) item.setMimeType(MimeTypes.APPLICATION_M3U8)
-        if (short) player.repeatMode = Player.REPEAT_MODE_ONE
-        if (video.isLive || short) player.setMediaItem(item.build())
+        if (video.isLive) player.setMediaItem(item.build())
         else player.setMediaItem(item.build(), YouTubeProgress.resumeMs(context, video.videoId))
-        if (!short) player.prepare()
+        player.prepare()
         player.play()
         details.load(video.videoId)
         onDispose {
@@ -299,17 +292,6 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                 Text(stringResource(R.string.watch_retry, message))
             }
         }
-    }
-    if (short) {
-        BackHandler { close() }
-        // Shorts are upright: never keep a sideways full screen from the video before.
-        LaunchedEffect(Unit) { WatchScreen.asked = false; WatchScreen.holdUpright = false }
-        LaunchedEffect(video.videoId) { feed.prepareNext(video.videoId, shortsOnly = true) }
-        ShortsScreen(video, player, details, feed, ::advance, save, download, close) {
-            playbackStatus()
-            prompt?.let { Button({ SponsorBlockUi.accept() }, Modifier.align(Alignment.CenterStart)) { Text(stringResource(R.string.touch_media_skip_segment, it)) } }
-        }
-        return
     }
     // Back: out of full screen first, then the video shrinks to the bar above the menu bar, like YouTube.
     BackHandler(enabled = !docked) { if (full) leaveFull() else dock() }

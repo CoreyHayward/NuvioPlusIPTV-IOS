@@ -38,6 +38,8 @@ import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.sync.Mutex
+import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
 import kotlinx.coroutines.flow.first
 import java.util.concurrent.TimeUnit
@@ -208,6 +210,8 @@ class YouTubeViewModel(
         const val PREFETCH_DELAY_MS = 600L
         const val MAX_CACHED = 24
         const val MAX_HISTORY = 50
+        /** How many Shorts after the current one have their links looked up ahead. */
+        const val SHORTS_AHEAD = 3
         /** How many more pages a Shorts session looks through for new Shorts before giving up. */
         const val MAX_SHORTS_PAGES = 4
         /** How much of a video counts as watched for hiding it. */
@@ -1330,6 +1334,15 @@ class YouTubeViewModel(
     private var prefetchLookupId: String? = null
     private val inflight = java.util.concurrent.ConcurrentHashMap<String, Deferred<Result<YtPlayable>>>()
 
+    /** Keeps [video]'s links; the oldest go first, so the ones looked up ahead are never thrown away by newer ones. */
+    private fun keepResolved(video: YtPlayable) {
+        while (resolved.size >= MAX_CACHED) {
+            val oldest = resolved.values.minByOrNull { it.lookedUpAt } ?: break
+            resolved.remove(oldest.videoId)
+        }
+        resolved[video.videoId] = video
+    }
+
     /** Rebuild signed playback URLs without reactivating the card or changing the queue. */
     internal fun refreshPlayback(video: YtPlayable): YtPlayable? {
         if (video.isLive || !YouTubeAccountScopes.active(videoScope)) return null
@@ -1339,8 +1352,7 @@ class YouTubeViewModel(
         val replacement = resolveBlocking(video.videoId, video.title, video.poster, refused)
             .copy(isShorts = video.isShorts, refused = refused)
         if (replacement.isLive || !YouTubeAccountScopes.active(videoScope)) return null
-        if (resolved.size >= MAX_CACHED) resolved.clear()
-        resolved[video.videoId] = replacement
+        keepResolved(replacement)
         return replacement
     }
 
@@ -1442,8 +1454,7 @@ class YouTubeViewModel(
             }.also { result ->
                 ensureActive()
                 result.getOrNull()?.let {
-                    if (resolved.size >= MAX_CACHED) resolved.clear()
-                    resolved[id] = it
+                    keepResolved(it)
                 }
             }
         }
@@ -1536,13 +1547,35 @@ class YouTubeViewModel(
             val item = next.await() ?: return@launch
             if (selection !== next) return@launch
             _upNext.value = item
-            lookup(item).await()
+            if (shortsOnly) lookAhead(currentVideoId, item) else lookup(item).await()
+        }
+    }
+
+    /** The next Shorts whose links are ready, nearest first: (the Short on now, the ones after it). Their start is loaded early. */
+    private val _shortsAhead = MutableStateFlow<Pair<String, List<YtPlayable>>?>(null)
+    val shortsAhead: StateFlow<Pair<String, List<YtPlayable>>?> = _shortsAhead.asStateFlow()
+
+    /** Looks up [first] and the Shorts after it, one after another, until you move on from [currentVideoId]. */
+    private suspend fun lookAhead(currentVideoId: String, first: YtItem) {
+        val ready = ArrayList<YtPlayable>()
+        var item: YtItem = first
+        for (n in 1..SHORTS_AHEAD) {
+            val stream = lookup(item).await().getOrNull()
+            if (upNextFor != currentVideoId) return
+            if (stream != null && !stream.isLive) {
+                ready += stream.copy(isShorts = true)
+                _shortsAhead.value = currentVideoId to ready.toList()
+            }
+            if (n == SHORTS_AHEAD) return
+            val id = item.videoId ?: return
+            item = queue.nextShortAfter(id, played) ?: moreShorts(id) ?: return
+            if (upNextFor != currentVideoId) return
         }
     }
 
     private suspend fun pickNext(currentVideoId: String, shortsOnly: Boolean): YtItem? {
         played += currentVideoId
-        if (shortsOnly) return queue.nextShortAfter(currentVideoId, played) ?: moreShorts()
+        if (shortsOnly) return queue.nextShortAfter(currentVideoId, played) ?: moreShorts(currentVideoId)
         val fromList = queue.dropWhile { it.videoId != currentVideoId }.drop(1)
             .firstOrNull { it.kind == YtKind.VIDEO && !it.isLive && !it.videoId.isNullOrBlank() && it.videoId !in played }
         // On the feeds, follow YouTube's related video (SmartTube's behaviour) rather than whatever
@@ -1593,7 +1626,15 @@ class YouTubeViewModel(
      * The list a Short was opened from has no more Shorts: load its next page, and when it has none, YouTube's
      * Shorts feed. The new Shorts join the list, so Down keeps going through them.
      */
-    private suspend fun moreShorts(): YtItem? {
+    private suspend fun moreShorts(after: String): YtItem? = shortsPages.withLock {
+        // Looking ahead may just have loaded the page.
+        queue.nextShortAfter(after, played) ?: loadMoreShorts()
+    }
+
+    /** One page at a time: looking ahead and swiping can both reach the end of the list. */
+    private val shortsPages = Mutex()
+
+    private suspend fun loadMoreShorts(): YtItem? {
         val session = queueSession
         repeat(MAX_SHORTS_PAGES) {
             val group = queueGroup

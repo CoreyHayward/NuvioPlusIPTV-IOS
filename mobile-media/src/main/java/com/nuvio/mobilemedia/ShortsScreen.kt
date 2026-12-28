@@ -57,9 +57,9 @@ internal fun ShortsScreen(
     val info = state.info
     val context = LocalContext.current
     val move by rememberUpdatedState(advance)
-    var panel by remember { mutableStateOf(false) }
-    var comments by remember { mutableStateOf(false) }
-    var menu by remember { mutableStateOf(false) }
+    var panel by remember(video.videoId) { mutableStateOf(false) }
+    var comments by remember(video.videoId) { mutableStateOf(false) }
+    var menu by remember(video.videoId) { mutableStateOf(false) }
     var paused by remember { mutableStateOf(!player.playWhenReady) }
     DisposableEffect(player) {
         val listener = object : Player.Listener {
