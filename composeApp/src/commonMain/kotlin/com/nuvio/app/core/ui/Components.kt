@@ -153,6 +153,8 @@ fun NuvioScreenHeader(
     topPadding: Dp? = null,
     onBack: (() -> Unit)? = null,
     singleLineTitle: Boolean = false,
+    /** False over a picture: whoever draws behind the header decides what's there. */
+    solid: Boolean = true,
     actions: @Composable RowScope.() -> Unit = {},
 ) {
     val tokens = MaterialTheme.nuvio
@@ -178,7 +180,7 @@ fun NuvioScreenHeader(
         Row(
             modifier = Modifier
                 .matchParentSize()
-                .background(tokens.colors.background)
+                .then(if (solid) Modifier.background(tokens.colors.background) else Modifier)
                 .nuvioConsumePointerEvents(),
         ) {}
         Row(

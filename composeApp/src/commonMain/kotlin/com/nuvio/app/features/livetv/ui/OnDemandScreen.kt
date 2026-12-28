@@ -55,6 +55,12 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
+import androidx.compose.ui.draw.drawBehind
+import androidx.compose.ui.graphics.Brush
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.layout.Layout
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.style.TextAlign
@@ -89,6 +95,7 @@ import com.nuvio.app.features.livetv.ondemand.VodMatch
 import com.nuvio.app.features.livetv.ondemand.VodSort
 import com.nuvio.app.features.player.PlayerLaunch
 import com.nuvio.app.features.streams.StreamLaunch
+import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.watched.WatchedRepository
 import nuvio.composeapp.generated.resources.Res
@@ -97,7 +104,6 @@ import nuvio.composeapp.generated.resources.livetv_no_results
 import nuvio.composeapp.generated.resources.livetv_on_demand
 import nuvio.composeapp.generated.resources.livetv_vod_empty_body
 import nuvio.composeapp.generated.resources.livetv_vod_empty_title
-import nuvio.composeapp.generated.resources.livetv_ui_groups
 import nuvio.composeapp.generated.resources.livetv_vod_manage_groups
 import nuvio.composeapp.generated.resources.livetv_vod_movies
 import nuvio.composeapp.generated.resources.livetv_vod_recently_added
@@ -106,7 +112,6 @@ import nuvio.composeapp.generated.resources.livetv_vod_series
 import nuvio.composeapp.generated.resources.livetv_vod_sort
 import nuvio.composeapp.generated.resources.livetv_vod_options
 import nuvio.composeapp.generated.resources.livetv_vod_search_disabled
-import org.jetbrains.compose.resources.pluralStringResource
 import org.jetbrains.compose.resources.stringResource
 
 private const val ROW_LIMIT = 24
@@ -160,15 +165,8 @@ internal fun OnDemandScreen(
     // Playlist dropdown: the providers that have On Demand titles; one pick limits every row to it.
     val allPlaylists by LiveTvPreferences.playlists.collectAsStateWithLifecycle()
     val savedPlaylist by PlaylistFilter.selected.collectAsStateWithLifecycle()
-    // The count per playlist is cached; the "N groups" wording is resolved below so it can be translated.
-    val playlistGroupCounts = remember(categories, allPlaylists) {
-        allPlaylists.mapNotNull { p ->
-            val n = categories.count { it.playlistId == p.id }
-            if (n > 0) Triple(p.id, p.name, n) else null
-        }
-    }
-    val playlistChoices = playlistGroupCounts.map { (id, name, n) ->
-        PlaylistChoice(id, name, pluralStringResource(Res.plurals.livetv_ui_groups, n, n))
+    val playlistChoices = remember(categories, allPlaylists) {
+        allPlaylists.filter { p -> categories.any { it.playlistId == p.id } }.map { PlaylistChoice(it.id, it.name, "") }
     }
     val playlistId = PlaylistFilter.effective(savedPlaylist, playlistChoices.map { it.id })
     val otherPlaylists = remember(categories, playlistId) {
@@ -188,12 +186,46 @@ internal fun OnDemandScreen(
         value = if (query.isBlank() || !searchProviders) emptyList() else OnDemandRepository.search(vodKind, query, hiddenOrLocked, merge = settings.vodMergeDuplicates)
     }
 
-    Column(modifier = modifier.fillMaxSize().background(tokens.colors.background).statusBarsPadding().liveTvSideInsets()) {
+    // Home's banner at the top, when Home shows one: behind the header, which turns solid once the page moves.
+    val homeLook by remember { HomeCatalogSettingsRepository.snapshot(); HomeCatalogSettingsRepository.uiState }.collectAsStateWithLifecycle()
+    val bannerKey = "$profileId|$kind|$playlistId|${user.vodTidy}|$version|${hiddenOrLocked.hashCode()}|${user.vodTidyHidden.hashCode()}"
+    var tidyPicks by remember(bannerKey) { mutableStateOf<List<OnDemandBannerPick>?>(null) }
+    val newest by produceState<List<OnDemandBannerPick>?>(null, bannerKey, homeLook.heroEnabled) {
+        value = null
+        if (!user.vodTidy && homeLook.heroEnabled) value = OnDemandRepository.items(vodKind, null, hiddenOrLocked, ROW_LIMIT, 0, VodSort.RECENTLY_ADDED, settings.vodMergeDuplicates)
+            .map { OnDemandBannerPick(it, null) }
+    }
+    val banner = rememberOnDemandBanner(bannerKey, if (!homeLook.heroEnabled) null else if (user.vodTidy) tidyPicks else newest)
+    val bannerOn = homeLook.heroEnabled && hasContent && banner.shown && (tidyFolder == null || !user.vodTidy) && !(searching && query.isNotBlank())
+    val pageHeight = remember { mutableStateOf(0) }
+    val barHeight = remember { mutableStateOf(0) }
+    /** How solid the header is: see-through on the banner, solid by the time the banner has left it. */
+    fun barAlpha(): Float {
+        if (!bannerOn) return 1f
+        val first = listState.layoutInfo.visibleItemsInfo.firstOrNull() ?: return 0f
+        if (first.index > 0) return 1f
+        val room = (first.size - barHeight.value).coerceAtLeast(1)
+        return (listState.firstVisibleItemScrollOffset.toFloat() / room).coerceIn(0f, 1f)
+    }
+    val solidColor = tokens.colors.background
+
+    BarOverPage(
+        over = bannerOn,
+        modifier = modifier.fillMaxSize().background(solidColor).onSizeChanged { pageHeight.value = it.height },
+        bar = { Column(
+            Modifier.fillMaxWidth().onSizeChanged { barHeight.value = it.height }.drawBehind {
+                val a = barAlpha()
+                // Over the picture: just dark enough at the top to read the buttons.
+                if (a < 1f) drawRect(Brush.verticalGradient(0f to solidColor.copy(alpha = 0.7f), 0.7f to solidColor.copy(alpha = 0.35f), 1f to Color.Transparent))
+                drawRect(solidColor, alpha = a)
+            }.statusBarsPadding().liveTvSideInsets()
+        ) {
         NuvioScreenHeader(
             title = stringResource(Res.string.livetv_on_demand),
             topPadding = MaterialTheme.nuvio.spacing.screenTop,
             onBack = onBack,
             singleLineTitle = true,
+            solid = false,
             modifier = Modifier.padding(horizontal = NuvioTokens.Space.s8),
             actions = {
                 IconButton(onClick = { searching = !searching; if (!searching) query = "" }) {
@@ -213,20 +245,25 @@ internal fun OnDemandScreen(
         val folderKinds by produceState<Set<VodKind>?>(null, folderOpen, playlistId, version, user, settings, unlocked) {
             value = folderOpen?.let { tidyFolderKinds(it, playlistId) }
         }
-        if (folderOpen == null || (folderKinds?.size ?: 0) > 1) Row(
+        val showKinds = folderOpen == null || (folderKinds?.size ?: 0) > 1
+        if (showKinds || playlistChoices.size > 1) Row(
             modifier = Modifier.fillMaxWidth().padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s6),
+            verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8),
         ) {
-            Chip(label = stringResource(Res.string.livetv_vod_movies), selected = vodKind == VodKind.MOVIE, onClick = { kind = VodKind.MOVIE.key })
-            Chip(label = stringResource(Res.string.livetv_vod_series), selected = vodKind == VodKind.SERIES, onClick = { kind = VodKind.SERIES.key })
+            if (showKinds) {
+                Chip(label = stringResource(Res.string.livetv_vod_movies), selected = vodKind == VodKind.MOVIE, onClick = { kind = VodKind.MOVIE.key })
+                Chip(label = stringResource(Res.string.livetv_vod_series), selected = vodKind == VodKind.SERIES, onClick = { kind = VodKind.SERIES.key })
+            }
+            // On the same line: just the playlist's name (there's no room for its number of groups).
+            PlaylistDropdown(
+                choices = playlistChoices,
+                selectedId = playlistId,
+                allDetail = "",
+                onSelect = PlaylistFilter::select,
+                modifier = Modifier.weight(1f),
+            )
         }
-        PlaylistDropdown(
-            choices = playlistChoices,
-            selectedId = playlistId,
-            allDetail = pluralStringResource(Res.plurals.livetv_ui_groups, categories.size, categories.size),
-            onSelect = PlaylistFilter::select,
-            modifier = Modifier.padding(horizontal = NuvioTokens.Space.s16, vertical = NuvioTokens.Space.s4),
-        )
         AnimatedVisibility(visible = searching) {
             NuvioInputField(
                 value = query,
@@ -245,6 +282,11 @@ internal fun OnDemandScreen(
                 overflow = TextOverflow.Ellipsis,
             )
         }
+        } },
+    ) { Box(Modifier.fillMaxSize().liveTvSideInsets()) {
+        val bannerItem: (@Composable () -> Unit)? = if (!bannerOn) null else ({
+            OnDemandBanner(banner, with(LocalDensity.current) { pageHeight.value.toDp() }, listState, onItem = { selected = it })
+        })
         when {
             searching && query.isNotBlank() -> VodGrid(
                 items = results,
@@ -293,22 +335,40 @@ internal fun OnDemandScreen(
                 }
                 if (user.vodTidy) {
                     OnDemandTidyContent(vodKind, playlistId, onItem = { selected = it },
-                        folder = tidyFolder, onFolder = { tidyFolder = it }, modifier = Modifier.fillMaxSize())
+                        folder = tidyFolder, onFolder = { tidyFolder = it }, modifier = Modifier.fillMaxSize(),
+                        listState = listState, banner = bannerItem, onBannerPicks = { tidyPicks = it })
                 } else LazyColumn(
                     state = listState,
                     modifier = Modifier.fillMaxSize(),
-                    contentPadding = PaddingValues(top = NuvioTokens.Space.s8, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
+                    contentPadding = PaddingValues(top = if (bannerItem != null) 0.dp else NuvioTokens.Space.s8, bottom = nuvioSafeBottomPadding(NuvioTokens.Space.s16)),
                     verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s16),
-                    content = providerRows,
-                )
+                ) {
+                    if (bannerItem != null) item(key = "banner") { bannerItem() }
+                    providerRows()
+                }
             }
         }
-    }
+    } }
 
     unlockCategory?.let { c -> UnlockGroupDialog("vod:${c.uid}", OnDemandGroups.name(c, user, settings), onDismiss = { unlockCategory = null }) }
     selected?.let { item -> OnDemandTitleSheet(item = item, actions = actions, onDismiss = { selected = null }) }
     if (manageGroups) ManageVodGroupsDialog(kind = vodKind, categories = categories, onDismiss = { manageGroups = false })
     if (browseOptions) OnDemandOptionsDialog(onDismiss = { browseOptions = false }, onManageGroups = { browseOptions = false; manageGroups = true })
+}
+
+/** The page's header above its content, or [over] the content's top (the banner's picture starts behind it). */
+@Composable
+private fun BarOverPage(over: Boolean, modifier: Modifier, bar: @Composable () -> Unit, content: @Composable () -> Unit) {
+    Layout(content = { Box { content() }; Box { bar() } }, modifier = modifier) { parts, constraints ->
+        val top = parts[1].measure(constraints.copy(minHeight = 0))
+        val at = if (over) 0 else top.height
+        val room = (constraints.maxHeight - at).coerceAtLeast(0)
+        val page = parts[0].measure(constraints.copy(minHeight = room, maxHeight = room))
+        layout(constraints.maxWidth, constraints.maxHeight) {
+            page.place(0, at)
+            top.place(0, 0)
+        }
+    }
 }
 
 @Composable

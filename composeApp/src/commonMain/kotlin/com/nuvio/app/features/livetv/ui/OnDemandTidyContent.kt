@@ -15,6 +15,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
@@ -111,6 +113,10 @@ internal fun OnDemandTidyOptionsContent() {
 internal fun OnDemandTidyContent(
     kind: VodKind, playlist: String?, onItem: (VodItem) -> Unit,
     folder: String?, onFolder: (String?) -> Unit, modifier: Modifier = Modifier,
+    listState: LazyListState = rememberLazyListState(),
+    /** Home's banner above the rows (null: none), and the titles it can show (null while they're read). */
+    banner: (@Composable () -> Unit)? = null,
+    onBannerPicks: (List<OnDemandBannerPick>?) -> Unit = {},
 ) {
     val user by LiveTvPreferences.userState.collectAsStateWithLifecycle()
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
@@ -134,11 +140,13 @@ internal fun OnDemandTidyContent(
                 TidyFolderHeader(tidyFolderTitle(open, null), onBack = { onFolder(null) })
                 Box(Modifier.fillMaxWidth().padding(24.dp), contentAlignment = Alignment.Center) { NuvioLoadingIndicator() }
             }
-        } else LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+        } else LazyColumn(modifier = modifier, state = listState, verticalArrangement = Arrangement.spacedBy(16.dp)) {
+            if (banner != null) item(key = "tidy:banner") { banner() }
             item { TidyMessage(Res.string.livetv_vod_tidy_loading) }
         }
     } else key(current) {
-        OnDemandTidySession(current, onItem, modifier, folder = folder, onFolder = onFolder)
+        OnDemandTidySession(current, onItem, modifier, folder = folder, onFolder = onFolder,
+            listState = listState, banner = banner, onBannerPicks = onBannerPicks)
     }
 }
 
@@ -179,6 +187,7 @@ private fun tidyFolderTitle(id: String, directorName: String?): String {
 private fun OnDemandTidySession(
     scope: OnDemandTidyScope, onItem: (VodItem) -> Unit, modifier: Modifier,
     folder: String?, onFolder: (String?) -> Unit,
+    listState: LazyListState, banner: (@Composable () -> Unit)?, onBannerPicks: (List<OnDemandBannerPick>?) -> Unit,
 ) {
     var page by remember { mutableStateOf(OnDemandTidyPage(loading = true)) }
     val indexedGenres = rememberOnDemandGenreIndex(scope, page.genres)
@@ -204,6 +213,11 @@ private fun OnDemandTidySession(
         collectOnDemandTidyWhileStarted(lifecycle, OnDemandTidy.source, scope,
             onPage = { page = it }, onFailure = { page = page.copy(loading = false) })
     }
+    // Trending first; Popular or Top Rated when it's switched off or has nothing of yours.
+    LaunchedEffect(page) {
+        val titles = OnDemandTidyList.entries.firstNotNullOfOrNull { page.rows[it]?.takeIf(List<OnDemandTidyCard>::isNotEmpty) }
+        onBannerPicks(if (titles == null && page.loading) null else titles.orEmpty().take(20).map { OnDemandBannerPick(it.item, it.pick?.tmdbId) })
+    }
     val openItem: (VodItem) -> Unit = { if (OnDemandRepository.tidyCatalog.isCurrent(scope)) onItem(it) }
     val id = folder?.takeIf { !(adultLocked && it == "genre:${OnDemandRepository.TIDY_ADULT}") }
     PlatformBackHandler(enabled = id != null) { onFolder(null) }
@@ -223,8 +237,9 @@ private fun OnDemandTidySession(
         }
         return
     }
-    LazyColumn(modifier = modifier, verticalArrangement = Arrangement.spacedBy(16.dp),
-        contentPadding = PaddingValues(top = 8.dp, bottom = nuvioSafeBottomPadding(16.dp))) {
+    LazyColumn(modifier = modifier, state = listState, verticalArrangement = Arrangement.spacedBy(16.dp),
+        contentPadding = PaddingValues(top = if (banner != null) 0.dp else 8.dp, bottom = nuvioSafeBottomPadding(16.dp))) {
+        if (banner != null) item(key = "tidy:banner") { banner() }
         if (page.loading) item(key = "tidy:loading") { TidyMessage(Res.string.livetv_vod_tidy_loading) }
         if (page.saved) item(key = "tidy:cached") { TidyMessage(Res.string.livetv_vod_tidy_cached) }
         // Nothing to tidy (no network or no matches): say so and offer the normal group rows.
