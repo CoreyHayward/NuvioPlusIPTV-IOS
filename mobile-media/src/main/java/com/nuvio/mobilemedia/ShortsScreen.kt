@@ -78,10 +78,14 @@ internal fun ShortsScreen(
         if (player.playbackState == Player.STATE_IDLE && player.playerError == null) player.prepare()
     }
     fun toggle() { if (player.playWhenReady) player.pause() else player.play() }
+    val screenOn by rememberKeepScreenOn(player)
     Box(Modifier.fillMaxSize().background(Color.Black)) {
         AndroidView(
             factory = { PlayerView(it).apply { useController = false } },
-            update = { it.player = player },
+            update = {
+                it.player = player
+                it.keepScreenOn = screenOn
+            },
             modifier = Modifier.fillMaxSize(),
             onRelease = { it.player = null }
         )

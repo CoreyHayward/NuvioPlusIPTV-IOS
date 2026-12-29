@@ -10,6 +10,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- NuTube videos have a playback speed, from 0.25× to 2×: tap the gear on a video, then Playback speed. It's remembered for the next video.
 - First-time setup: right after signing in, one page asks what you want to set up: IPTV, add-ons, debrid, media servers, NuTube, Music, tracking and Usenet. Pick what you use and skip the rest. If your account is already set up, you go straight to the app.
 
 ## From Nuvio Mobile 1.1.0-beta.12
@@ -17,6 +18,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- The screen stays on while a NuTube video or Short plays.
 - A playlist that's turned off for a profile is no longer used as a backup for that profile's series recordings.
 
 ## Thanks

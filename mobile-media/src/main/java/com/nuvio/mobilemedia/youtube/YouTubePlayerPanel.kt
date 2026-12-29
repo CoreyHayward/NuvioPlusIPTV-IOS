@@ -66,14 +66,20 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.compose.AsyncImage
 import androidx.compose.ui.res.stringResource
 
-private enum class PanelMode { MAIN, PLAYLISTS, COMMENTS, REPLIES, QUALITY }
+private enum class PanelMode { MAIN, PLAYLISTS, COMMENTS, REPLIES, QUALITY, SPEED }
+
+/** The speeds to pick from, the same as on the TV. */
+private val SPEEDS = listOf(0.25f, 0.5f, 0.75f, 1f, 1.25f, 1.5f, 1.75f, 2f)
+
+private fun speedText(speed: Float): String =
+    if (speed % 1f == 0f) "${speed.toInt()}×" else "${speed.toString().trimEnd('0')}×"
 
 /**
  * What you can do about the video that's playing: like, subscribe, save, read comments. A side sheet on wide
  * screens and a bottom sheet on phones. Tapping outside it, or Back, closes it.
  */
 @Composable
-internal fun YouTubePlayerPanel(videoId: String, vm: YouTubePlayerViewModel, player: androidx.media3.exoplayer.ExoPlayer, commentsFirst: Boolean = false, playlistsFirst: Boolean = false, onDismiss: () -> Unit) {
+internal fun YouTubePlayerPanel(videoId: String, vm: YouTubePlayerViewModel, player: androidx.media3.exoplayer.ExoPlayer, commentsFirst: Boolean = false, playlistsFirst: Boolean = false, live: Boolean = false, onDismiss: () -> Unit) {
     val state by vm.state.collectAsStateWithLifecycle()
     var mode by remember(videoId) { mutableStateOf(when { commentsFirst -> PanelMode.COMMENTS; playlistsFirst -> PanelMode.PLAYLISTS; else -> PanelMode.MAIN }) }
     LaunchedEffect(mode) {
@@ -116,8 +122,9 @@ internal fun YouTubePlayerPanel(videoId: String, vm: YouTubePlayerViewModel, pla
                     }
                     Box(Modifier.weight(1f).fillMaxWidth()) {
                         when (mode) {
-                            PanelMode.MAIN -> Main(state, vm, player, onPlaylists = { mode = PanelMode.PLAYLISTS }, onComments = { mode = PanelMode.COMMENTS }, onQuality = { mode = PanelMode.QUALITY })
+                            PanelMode.MAIN -> Main(state, vm, player, live, onPlaylists = { mode = PanelMode.PLAYLISTS }, onComments = { mode = PanelMode.COMMENTS }, onQuality = { mode = PanelMode.QUALITY }, onSpeed = { mode = PanelMode.SPEED })
                             PanelMode.QUALITY -> Quality(player)
+                            PanelMode.SPEED -> Speed(player)
                             PanelMode.PLAYLISTS -> Playlists(state, vm)
                             PanelMode.COMMENTS -> Comments(state, vm, onReplies = { key -> vm.loadReplies(key); mode = PanelMode.REPLIES })
                             PanelMode.REPLIES -> Replies(state, vm)
@@ -156,6 +163,7 @@ private fun Header(videoId: String, info: YtVideoInfo?, mode: PanelMode, onBack:
                     PanelMode.COMMENTS -> stringResource(R.string.touch_detail_comments_title)
                     PanelMode.REPLIES -> stringResource(R.string.touch_youtube_ui_replies)
                     PanelMode.QUALITY -> stringResource(R.string.touch_player_toolbar_button_quality)
+                    PanelMode.SPEED -> stringResource(R.string.mopt_speed)
                 },
                 maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.titleMedium,
             )
@@ -184,7 +192,7 @@ private fun Header(videoId: String, info: YtVideoInfo?, mode: PanelMode, onBack:
 }
 
 @Composable
-private fun Main(state: YtPlayerState, vm: YouTubePlayerViewModel, player: androidx.media3.exoplayer.ExoPlayer, onPlaylists: () -> Unit, onComments: () -> Unit, onQuality: () -> Unit) {
+private fun Main(state: YtPlayerState, vm: YouTubePlayerViewModel, player: androidx.media3.exoplayer.ExoPlayer, live: Boolean, onPlaylists: () -> Unit, onComments: () -> Unit, onQuality: () -> Unit, onSpeed: () -> Unit) {
     val info = state.info
     Column(Modifier.fillMaxSize().verticalScroll(rememberScrollState()).padding(horizontal = 16.dp),
         verticalArrangement = Arrangement.spacedBy(8.dp)) {
@@ -212,6 +220,8 @@ private fun Main(state: YtPlayerState, vm: YouTubePlayerViewModel, player: andro
                 onClick = onQuality,
             )
         }
+        // A live stream can't play faster than it's made.
+        if (!live) Action(label = stringResource(R.string.mopt_speed), detail = speedText(player.playbackParameters.speed), onClick = onSpeed)
         Action(label = stringResource(R.string.touch_youtube_ui_save_to_playlist), onClick = onPlaylists)
         if (info?.commentsKey != null || info?.newestCommentsKey != null) Action(label = stringResource(R.string.touch_detail_comments_title), onClick = onComments)
         Action(label = stringResource(R.string.touch_youtube_ui_hide_this_channel), detail = stringResource(R.string.touch_youtube_ui_keeps_it_off_the_youtube_page), onClick = vm::hideChannel)
@@ -234,6 +244,17 @@ private fun Action(label: String, modifier: Modifier = Modifier, detail: String?
         Column(Modifier.padding(horizontal = 16.dp, vertical = 14.dp)) {
             Text(label, style = MaterialTheme.typography.bodyLarge)
             detail?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant, maxLines = 1, overflow = TextOverflow.Ellipsis) }
+        }
+    }
+}
+
+/** How fast the video plays. The watch page remembers it for the next videos. */
+@Composable
+private fun Speed(player: androidx.media3.exoplayer.ExoPlayer) {
+    var speed by remember(player) { mutableStateOf(player.playbackParameters.speed) }
+    LazyColumn(contentPadding = PaddingValues(horizontal = 16.dp, vertical = 4.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        items(SPEEDS) { choice ->
+            Action(label = speedText(choice), highlighted = speed == choice, onClick = { player.setPlaybackSpeed(choice); speed = choice })
         }
     }
 }

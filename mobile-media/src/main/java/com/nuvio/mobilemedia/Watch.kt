@@ -428,6 +428,8 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     val chatAvailable = video.isLive && info?.liveChatKey != null
     val chapterMarks = remember(info?.chapters) { info?.chapters.orEmpty().map { it.second }.filter { it > 0L } }
 
+    val screenOn by rememberKeepScreenOn(player)
+
     // The picture. Drawn in the page itself (not a separate layer), so nothing of the page can ever show over it.
     @Composable fun surface(mod: Modifier, withControls: Boolean) {
         Box(mod.background(Color.Black)) {
@@ -436,6 +438,8 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     (android.view.LayoutInflater.from(ctx).inflate(R.layout.view_music_video_player, null) as PlayerView)
                         .apply { this.player = player }
                 },
+                // Also while new links are fetched or the next video is looked up.
+                update = { it.keepScreenOn = screenOn || refreshing || waiting },
                 modifier = Modifier.fillMaxSize(),
                 onRelease = { it.player = null },
             )
@@ -580,7 +584,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     }
     @Composable fun panel() {
         YouTubePlayerPanel(video.videoId, details, player,
-            commentsFirst = panelStart == "comments", playlistsFirst = panelStart == "playlists") { showPanel = false }
+            commentsFirst = panelStart == "comments", playlistsFirst = panelStart == "playlists", live = video.isLive) { showPanel = false }
     }
 
     if (docked) {
