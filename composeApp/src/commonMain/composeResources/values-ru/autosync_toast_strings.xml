@@ -8,4 +8,6 @@
     <string name="autosync_status_no_fit">Может не совпадать</string>
     <string name="autosync_status_no_reference">Нет встроенных субтитров</string>
     <string name="autosync_status_failed">Ошибка</string>
+    <string name="subtitle_sync_panel_title">Синхронизация субтитров</string>
+    <string name="subtitle_sync_source_audio">Аудио</string>
 </resources>

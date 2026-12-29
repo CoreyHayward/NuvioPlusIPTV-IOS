@@ -2852,4 +2852,13 @@
     <string name="livetv_rec_watched">Просмотрено</string>
     <string name="livetv_rec_mark_watched">Отметить как просмотренное</string>
     <string name="livetv_rec_mark_unwatched">Отметить как непросмотренное</string>
+    <string name="library_added_toast">Добавлено в библиотеку</string>
+    <string name="library_removed_toast">Удалено из библиотеки</string>
+    <string name="rewatch_prompt_confirm">Да</string>
+    <string name="rewatch_prompt_dismiss">Нет</string>
+    <string name="settings_debrid_formatter_detailed_action">Применить</string>
+    <string name="settings_trakt_sync_now">Синхронизировать сейчас</string>
+    <string name="settings_tracking_rewatch_off">Выкл</string>
+    <string name="settings_tracking_rewatch_automatic">Автоматически</string>
+    <string name="settings_tracking_rewatch_pro_not_now">Не сейчас</string>
 </resources>

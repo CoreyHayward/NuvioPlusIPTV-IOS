@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">%1$s-konfigurasjon · Pålogging lagret</string>
     <string name="vpn_profiles_login_needed">%1$s-konfigurasjon · Pålogging kreves</string>
     <string name="vpn_profiles_storage_notice">Konfigurasjonene krypteres på denne enheten og tas med når oppsettsynkronisering er på. Hver enhet trenger sin egen WireGuard-fil, så slå av «VPN-profiler og beskyttelse» hvis du bruker WireGuard på mer enn én enhet. De holdes utenfor Androids systemsikkerhetskopi. Originalfilen endres ikke.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>
