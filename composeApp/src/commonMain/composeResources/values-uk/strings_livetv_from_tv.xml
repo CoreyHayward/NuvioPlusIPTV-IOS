@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr не зміг підтвердити цей ключ</string>
     <string name="iptv_seekr_page_invalid">Це не схоже на ключ</string>
     <string name="iptv_seekr_key_phone_desc">Безкоштовний ключ на app.seekr.tv. Зберігається лише на цьому телефоні</string>
+    <string name="playback_recognize_openings">Розпізнавати заставки за звуком</string>
+    <string name="playback_recognize_openings_sub">Знаходить заставку за музикою у файлі, який ви відтворюєте, порівнюючи серії сезону між собою та з відкритою базою nuvio-openings на GitHub. Звук ніколи не залишає цей пристрій.</string>
+    <string name="playback_share_openings">Ділитися знайденими заставками</string>
+    <string name="playback_share_openings_sub">Надсилає час і відбиток заставки до цієї публічної бази разом із серією, розміром, тривалістю та хешованою назвою файлу. Нічого про вас чи ваші доповнення.</string>
 </resources>

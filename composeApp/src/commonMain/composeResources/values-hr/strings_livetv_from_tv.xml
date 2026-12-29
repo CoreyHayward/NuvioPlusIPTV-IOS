@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr nije mogao potvrditi ovaj ključ</string>
     <string name="iptv_seekr_page_invalid">Ovo ne sliči na ključ</string>
     <string name="iptv_seekr_key_phone_desc">Besplatan ključ na app.seekr.tv. Ostaje na ovom telefonu</string>
+    <string name="playback_recognize_openings">Prepoznaj uvodne špice po zvuku</string>
+    <string name="playback_recognize_openings_sub">Pronalazi uvodnu špicu po glazbi u datoteci koju reproducirate, usporedbom epizoda sezone međusobno i s otvorenom bazom nuvio-openings na GitHubu. Zvuk nikada ne napušta ovaj uređaj.</string>
+    <string name="playback_share_openings">Dijeli pronađene špice</string>
+    <string name="playback_share_openings_sub">Šalje vremena i otisak špice u tu javnu bazu, uz epizodu te veličinu, trajanje i hashirano ime datoteke. Ništa o vama ili vašim dodacima.</string>
 </resources>

@@ -26,6 +26,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.unit.dp
 import com.nuvio.app.features.player.PlayerSettingsRepository
+import com.nuvio.app.features.player.openings.OpeningSoundPlatform
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.stringResource
@@ -51,6 +52,26 @@ internal fun PlaybackSkipSettings(
                     isTablet = isTablet,
                     onCheckedChange = PlayerSettingsRepository::setSkipIntroEnabled,
                 )
+                if (OpeningSoundPlatform.isSupported) {
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.playback_recognize_openings),
+                        description = stringResource(Res.string.playback_recognize_openings_sub),
+                        checked = settings.recognizeOpenings,
+                        enabled = settings.skipIntroEnabled && !settings.externalPlayerEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = PlayerSettingsRepository::setRecognizeOpenings,
+                    )
+                    SettingsGroupDivider(isTablet = isTablet)
+                    SettingsSwitchRow(
+                        title = stringResource(Res.string.playback_share_openings),
+                        description = stringResource(Res.string.playback_share_openings_sub),
+                        checked = settings.shareOpenings,
+                        enabled = settings.skipIntroEnabled && settings.recognizeOpenings && !settings.externalPlayerEnabled,
+                        isTablet = isTablet,
+                        onCheckedChange = PlayerSettingsRepository::setShareOpenings,
+                    )
+                }
                 SettingsGroupDivider(isTablet = isTablet)
                 SettingsNavigationRow(
                     title = stringResource(Res.string.settings_playback_auto_skip_segments),

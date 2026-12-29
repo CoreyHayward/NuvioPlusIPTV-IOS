@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr לא הצליח לאמת את המפתח</string>
     <string name="iptv_seekr_page_invalid">זה לא נראה כמו מפתח</string>
     <string name="iptv_seekr_key_phone_desc">מפתח בחינם ב-app.seekr.tv. נשאר בטלפון הזה</string>
+    <string name="playback_recognize_openings">זיהוי פתיחים לפי הצליל</string>
+    <string name="playback_recognize_openings_sub">מוצא את הפתיח לפי המוזיקה שלו בקובץ שמתנגן, בהשוואת פרקי העונה זה לזה ולמאגר הפתוח nuvio-openings ב-GitHub. הצליל לעולם לא עוזב את המכשיר הזה.</string>
+    <string name="playback_share_openings">שיתוף פתיחים שנמצאו</string>
+    <string name="playback_share_openings_sub">שולח את הזמנים ואת טביעת האצבע של הפתיח למאגר הציבורי הזה, יחד עם הפרק ועם הגודל, האורך והשם המגובב של הקובץ. שום דבר עליך או על התוספים שלך.</string>
 </resources>

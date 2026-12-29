@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr でこのキーを確認できませんでした</string>
     <string name="iptv_seekr_page_invalid">キーではないようです</string>
     <string name="iptv_seekr_key_phone_desc">app.seekr.tv で無料のキーを取得できます。このスマートフォンにのみ保存されます</string>
+    <string name="playback_recognize_openings">音でオープニングを認識</string>
+    <string name="playback_recognize_openings_sub">再生中のファイルのオープニングを音楽で見つけます。同じシーズンのエピソード同士と、GitHub の公開データベース nuvio-openings を照合します。音声がこのデバイスの外に出ることはありません。</string>
+    <string name="playback_share_openings">見つけたオープニングを共有</string>
+    <string name="playback_share_openings_sub">時間とオープニングのフィンガープリントを、エピソードと、ファイルのサイズ・長さ・ハッシュ化した名前とともに、その公開データベースに送信します。あなたやアドオンに関する情報は送りません。</string>
 </resources>

@@ -99,6 +99,7 @@ import com.nuvio.app.features.audiosync.AudioSyncSettings
 import com.nuvio.app.features.audiosync.AudioSyncTaps
 import com.nuvio.app.features.audiosync.MpvAudioSyncHost
 import com.nuvio.app.features.autosync.AutoSyncExtractorsFactory
+import com.nuvio.app.features.player.openings.OpeningSoundPlatform
 import com.nuvio.app.features.autosync.AutoSyncPreferencesRepository
 import com.nuvio.app.features.autosync.LIBMPV_AUTOSYNC_FILE_PREFIX
 import com.nuvio.app.features.autosync.rememberAutoSyncCoordinator
@@ -512,6 +513,11 @@ private fun ExoPlayerSurface(
                         factory
                     }
                     AutoSyncExtractorsFactory(audioDelegate, sourceUrl)
+                } else factory
+            }
+            .let { factory ->
+                if (stalkerMediaPolicy == null && !continuousLive && OpeningSoundPlatform.isEnabled(playerSettings)) {
+                    OpeningSoundPlatform.wrapExtractors(factory, sourceUrl)
                 } else factory
             }
     }
@@ -1293,6 +1299,11 @@ private fun ExoPlayerSurface(
             subtitleSelectionJob?.cancel()
             sidecarController.stopSidecarAddonSubtitle(clearView = true)
         }
+    }
+
+    DisposableEffect(exoPlayer, sourceUrl) {
+        if (stalkerMediaPolicy == null) OpeningSoundPlatform.attach(sourceUrl, exoPlayer)
+        onDispose { OpeningSoundPlatform.detach(exoPlayer) }
     }
 
     DisposableEffect(exoPlayer, lifecycleOwner) {
@@ -3907,7 +3918,7 @@ private class SubtitleOffsetRenderersFactory(
                 ),
             )
             .build()
-        val sink = AudioSyncTaps.wrapAudioSink(baseAudioSink)
+        val sink = AudioSyncTaps.wrapAudioSink(OpeningSoundPlatform.wrapAudioSink(baseAudioSink))
         return liveBuffer?.trackAudio(sink, enableAudioTrackPlaybackParams) ?: sink
     }
 

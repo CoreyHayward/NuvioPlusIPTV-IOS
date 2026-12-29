@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr 無法確認這組金鑰</string>
     <string name="iptv_seekr_page_invalid">這看起來不像金鑰</string>
     <string name="iptv_seekr_key_phone_desc">在 app.seekr.tv 免費取得金鑰。僅儲存在這支手機上</string>
+    <string name="playback_recognize_openings">以聲音辨識片頭</string>
+    <string name="playback_recognize_openings_sub">在您播放的檔案中依音樂找出片頭：將同一季的各集互相比較，並與 GitHub 上的開放資料庫 nuvio-openings 比較。聲音絕不會離開此裝置。</string>
+    <string name="playback_share_openings">分享找到的片頭</string>
+    <string name="playback_share_openings_sub">將時間和片頭的指紋傳送到該公開資料庫，並附上集數以及檔案的大小、長度和雜湊後的名稱。不包含任何關於您或您的附加元件的資訊。</string>
 </resources>

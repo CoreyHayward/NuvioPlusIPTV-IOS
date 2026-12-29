@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr nu a putut confirma această cheie</string>
     <string name="iptv_seekr_page_invalid">Nu pare a fi o cheie</string>
     <string name="iptv_seekr_key_phone_desc">Obține o cheie gratuită pe app.seekr.tv. Rămâne pe acest telefon</string>
+    <string name="playback_recognize_openings">Recunoaște genericele după sunet</string>
+    <string name="playback_recognize_openings_sub">Găsește genericul după muzica lui în fișierul redat, comparând episoadele sezonului între ele și cu baza de date deschisă nuvio-openings de pe GitHub. Sunetul nu părăsește niciodată acest dispozitiv.</string>
+    <string name="playback_share_openings">Distribuie genericele găsite</string>
+    <string name="playback_share_openings_sub">Trimite timpii și amprenta genericului către acea bază de date publică, împreună cu episodul și dimensiunea, durata și numele cu hash al fișierului. Nimic despre tine sau suplimentele tale.</string>
 </resources>

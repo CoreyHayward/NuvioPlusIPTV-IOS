@@ -159,6 +159,10 @@ internal expect object PlayerSettingsStorage {
     fun loadAutoSkipPostCredits(): Boolean?
     fun saveAutoSkipPostCredits(enabled: Boolean)
     fun saveSkipIntroEnabled(enabled: Boolean)
+    fun loadRecognizeOpenings(): Boolean?
+    fun saveRecognizeOpenings(enabled: Boolean)
+    fun loadShareOpenings(): Boolean?
+    fun saveShareOpenings(enabled: Boolean)
     fun loadAnimeSkipEnabled(): Boolean?
     fun saveAnimeSkipEnabled(enabled: Boolean)
     fun loadAnimeSkipClientId(): String?

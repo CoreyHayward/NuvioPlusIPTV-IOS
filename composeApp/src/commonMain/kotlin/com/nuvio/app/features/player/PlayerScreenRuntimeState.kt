@@ -245,6 +245,8 @@ internal class PlayerScreenRuntime(
     var contentEndIntervals by mutableStateOf<List<SkipInterval>>(emptyList())
     var chapterSkipIntervals: List<SkipInterval> = emptyList()
     var apiSkipIntervals: List<SkipInterval> = emptyList()
+    /** Recognized by their sound, or shared for this very file (OpeningSoundPlatform). */
+    var soundSkipIntervals: List<SkipInterval> = emptyList()
     var skipDetectionChapters: List<PlayerChapter> = emptyList()
     var skipChaptersComputedForDuration: Long = 0L
     val autoSkippedIntervals = mutableSetOf<SkipInterval>()

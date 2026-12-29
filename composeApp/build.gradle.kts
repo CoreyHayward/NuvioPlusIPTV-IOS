@@ -593,6 +593,7 @@ kotlin {
             }
 
             dependencies {
+                implementation(project(":opening-sound"))
                 implementation(project(":vpn-android"))
                 implementation(project(":vpn-core"))
                 // Live TV: watching the TVs' recordings on a network folder (NAS / shared folder on a computer)

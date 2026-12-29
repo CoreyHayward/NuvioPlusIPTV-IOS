@@ -95,6 +95,8 @@ data class PlayerSettingsUiState(
     val streamAutoPlayRegex: String = "",
     val streamAutoPlayTimeoutSeconds: Int = 3,
     val skipIntroEnabled: Boolean = true,
+    val recognizeOpenings: Boolean = false,
+    val shareOpenings: Boolean = false,
     val autoSkipSegmentTypes: Set<AutoSkipSegmentType> = emptySet(),
     val animeSkipEnabled: Boolean = false,
     val animeSkipClientId: String = "",
@@ -216,6 +218,8 @@ object PlayerSettingsRepository {
     private var streamAutoPlayRegex = ""
     private var streamAutoPlayTimeoutSeconds = 3
     private var skipIntroEnabled = true
+    private var recognizeOpenings = false
+    private var shareOpenings = false
     private var autoSkipSegmentTypes: Set<AutoSkipSegmentType> = emptySet()
     private var animeSkipEnabled = false
     private var animeSkipClientId = ""
@@ -325,6 +329,8 @@ object PlayerSettingsRepository {
         streamAutoPlayRegex = ""
         streamAutoPlayTimeoutSeconds = 3
         skipIntroEnabled = true
+        recognizeOpenings = false
+        shareOpenings = false
         autoSkipSegmentTypes = emptySet()
         animeSkipEnabled = false
         animeSkipClientId = ""
@@ -506,6 +512,8 @@ object PlayerSettingsRepository {
             PlayerSettingsStorage.saveStreamAutoPlayTimeoutSeconds(streamAutoPlayTimeoutSeconds)
         }
         skipIntroEnabled = PlayerSettingsStorage.loadSkipIntroEnabled() ?: true
+        recognizeOpenings = PlayerSettingsStorage.loadRecognizeOpenings() ?: false
+        shareOpenings = PlayerSettingsStorage.loadShareOpenings() ?: false
         autoSkipSegmentTypes = PlayerSettingsStorage.loadAutoSkipSegmentTypes()
             ?.mapNotNull(AutoSkipSegmentType::fromStoredValue)?.toSet() ?: buildSet {
                 if (PlayerSettingsStorage.loadAutoSkipMovieCredits() == true) add(AutoSkipSegmentType.MOVIE_CREDITS)
@@ -1150,6 +1158,22 @@ object PlayerSettingsRepository {
         PlayerSettingsStorage.saveSkipIntroEnabled(enabled)
     }
 
+    fun setRecognizeOpenings(enabled: Boolean) {
+        ensureLoaded()
+        if (recognizeOpenings == enabled) return
+        recognizeOpenings = enabled
+        publish()
+        PlayerSettingsStorage.saveRecognizeOpenings(enabled)
+    }
+
+    fun setShareOpenings(enabled: Boolean) {
+        ensureLoaded()
+        if (shareOpenings == enabled) return
+        shareOpenings = enabled
+        publish()
+        PlayerSettingsStorage.saveShareOpenings(enabled)
+    }
+
     fun setAutoSkipSegmentTypeEnabled(segmentType: AutoSkipSegmentType, enabled: Boolean) {
         ensureLoaded()
         val updated = if (enabled) autoSkipSegmentTypes + segmentType else autoSkipSegmentTypes - segmentType
@@ -1537,6 +1561,8 @@ object PlayerSettingsRepository {
             streamAutoPlayRegex = streamAutoPlayRegex,
             streamAutoPlayTimeoutSeconds = streamAutoPlayTimeoutSeconds,
             skipIntroEnabled = skipIntroEnabled,
+            recognizeOpenings = recognizeOpenings,
+            shareOpenings = shareOpenings,
             autoSkipSegmentTypes = autoSkipSegmentTypes,
             animeSkipEnabled = animeSkipEnabled,
             animeSkipClientId = animeSkipClientId,

@@ -1,5 +1,7 @@
 package com.nuvio.app.features.player
 
+import com.nuvio.app.features.player.openings.OpeningRules
+import com.nuvio.app.features.player.openings.OpeningSoundPlatform
 import com.nuvio.app.features.player.skip.SkipInterval
 
 /**
@@ -71,10 +73,11 @@ internal fun PlayerScreenRuntime.clearChapterSkipState() {
     skipChaptersComputedForDuration = 0L
 }
 
-/** Recompute the merged skipIntervals from chapters (priority) + API (gap-fill). */
+/** Recompute the merged skipIntervals from chapters (priority) + API (gap-fill), and what was recognized by its sound. */
 internal fun PlayerScreenRuntime.recomputeMergedSkipIntervals() {
     val isMovie = (contentType ?: parentMetaType).equals("movie", ignoreCase = true)
-    skipIntervals = mergeSkipIntervals(apiSkipIntervals, chapterSkipIntervals, isMovie = isMovie)
+    skipIntervals = OpeningRules.merged(soundSkipIntervals, mergeSkipIntervals(apiSkipIntervals, chapterSkipIntervals, isMovie = isMovie))
+    OpeningSoundPlatform.onSegments(skipIntervals)
 }
 
 internal fun PlayerScreenRuntime.contentEndMarkerIntervals(): List<SkipInterval> {

@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr konnte diesen Schlüssel nicht bestätigen</string>
     <string name="iptv_seekr_page_invalid">Das sieht nicht wie ein Schlüssel aus</string>
     <string name="iptv_seekr_key_phone_desc">Kostenlosen Schlüssel auf app.seekr.tv holen. Er bleibt auf diesem Smartphone</string>
+    <string name="playback_recognize_openings">Intros am Klang erkennen</string>
+    <string name="playback_recognize_openings_sub">Findet das Intro an seiner Musik in der Datei, die du abspielst, indem die Folgen einer Staffel miteinander und mit der offenen Datenbank nuvio-openings auf GitHub verglichen werden. Der Ton verlässt dieses Gerät nie.</string>
+    <string name="playback_share_openings">Gefundene Intros teilen</string>
+    <string name="playback_share_openings_sub">Sendet die Zeiten und den Fingerabdruck des Intros an diese öffentliche Datenbank, dazu die Folge sowie Größe, Länge und gehashten Namen der Datei. Nichts über dich oder deine Add-ons.</string>
 </resources>

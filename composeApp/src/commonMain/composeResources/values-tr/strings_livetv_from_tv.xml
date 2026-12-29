@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr bu anahtarı doğrulayamadı</string>
     <string name="iptv_seekr_page_invalid">Bu bir anahtara benzemiyor</string>
     <string name="iptv_seekr_key_phone_desc">app.seekr.tv adresinden ücretsiz anahtar alın. Bu telefonda kalır</string>
+    <string name="playback_recognize_openings">Jenerikleri Sesinden Tanı</string>
+    <string name="playback_recognize_openings_sub">Oynattığınız dosyada jeneriği müziğinden bulur; sezonun bölümlerini birbiriyle ve GitHub'daki açık nuvio-openings veritabanıyla karşılaştırır. Ses bu cihazdan asla çıkmaz.</string>
+    <string name="playback_share_openings">Bulunan Jenerikleri Paylaş</string>
+    <string name="playback_share_openings_sub">Süreleri ve jeneriğin parmak izini, bölümle ve dosyanın boyutu, uzunluğu ve karma adıyla birlikte o herkese açık veritabanına gönderir. Siz veya eklentileriniz hakkında hiçbir şey göndermez.</string>
 </resources>

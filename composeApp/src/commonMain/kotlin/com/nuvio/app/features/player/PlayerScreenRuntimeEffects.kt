@@ -31,6 +31,7 @@ import com.nuvio.app.features.p2p.P2pStreamingState
 import com.nuvio.app.features.player.skip.NextEpisodeInfo
 import com.nuvio.app.features.player.skip.PlayerNextEpisodeRules
 import com.nuvio.app.features.player.skip.SkipInterval
+import com.nuvio.app.features.player.openings.OpeningSoundPlatform
 import com.nuvio.app.features.player.skip.SkipIntroRepository
 import com.nuvio.app.features.player.skip.segmentCategory
 import com.nuvio.app.features.player.skip.shouldAutoSkip
@@ -693,6 +694,7 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
         contentEndIntervals = emptyList()
         apiSkipIntervals = emptyList()
         clearChapterSkipState()
+        if (playerSettingsUiState.skipIntroEnabled) recomputeMergedSkipIntervals()
         autoSkippedIntervals.clear()
         lastManualSkipSeekPositions = null
         activeSkipInterval = null
@@ -802,13 +804,15 @@ private fun PlayerScreenRuntime.BindPlayerMetadataAndSkipEffects() {
             playerSettingsUiState.skipIntroEnabled && playbackSnapshot.isPlaying &&
             !isScrubbingTimeline && initialSeekApplied && !isPartyControlLocked &&
             current.shouldAutoSkip(playerSettingsUiState.autoSkipSegmentTypes) &&
-            current !in autoSkippedIntervals
+            current !in autoSkippedIntervals && OpeningSoundPlatform.isSkippable(current, positionSec)
         ) {
             val durationMs = playbackSnapshot.durationMs
-            val rawMs = current.internalSkipAction(skipIntervals, durationMs)?.targetMs ?: return@LaunchedEffect
+            val skippableEnd = OpeningSoundPlatform.skippableEnd(current)
+            val rawMs = current.copy(endTime = skippableEnd).internalSkipAction(skipIntervals, durationMs)?.targetMs ?: return@LaunchedEffect
             val seekPositionMs = if (durationMs > 0L) rawMs.coerceAtMost(durationMs - 1) else rawMs
             val notification = current.autoSkipNotificationMessage(seekPositionMs)
-            autoSkippedIntervals.add(current)
+            // Skipped only as far as it was heard, it goes on once more of it was.
+            if (skippableEnd >= current.endTime) autoSkippedIntervals.add(current)
             controller.seekTo(seekPositionMs)
             scheduleProgressSyncAfterSeek(seekPositionMs)
             publishPartyPlayback(positionMs = seekPositionMs)

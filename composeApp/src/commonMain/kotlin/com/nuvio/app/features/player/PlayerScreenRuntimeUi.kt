@@ -638,7 +638,8 @@ private fun BoxScope.RenderPlaybackOverlays(
         skipIntervalDismissed = skipIntervalDismissed,
         controlsVisible = controlsVisible,
         onSkipInterval = { interval ->
-            interval.internalSkipAction(skipIntervals, playbackSnapshot.durationMs)?.let { action ->
+            interval.copy(endTime = com.nuvio.app.features.player.openings.OpeningSoundPlatform.skippableEnd(interval))
+                .internalSkipAction(skipIntervals, playbackSnapshot.durationMs)?.let { action ->
                 val durationMs = playbackSnapshot.durationMs
                 val requestedMs = if (durationMs > 0L) action.targetMs.coerceAtMost(durationMs - 1) else action.targetMs
                 val seekMs = if (isPartyControlLocked) ownSeekTarget(requestedMs) else requestedMs

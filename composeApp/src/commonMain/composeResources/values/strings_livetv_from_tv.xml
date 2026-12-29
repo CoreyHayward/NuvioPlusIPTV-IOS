@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr couldn't confirm this key</string>
     <string name="iptv_seekr_page_invalid">That doesn't look like a key</string>
     <string name="iptv_seekr_key_phone_desc">Get a free key at app.seekr.tv. It stays on this phone</string>
+    <string name="playback_recognize_openings">Recognize Openings by Sound</string>
+    <string name="playback_recognize_openings_sub">Find the opening by its music in the file you play, by comparing a season's episodes with each other and with the open database nuvio-openings on GitHub. The sound never leaves this device.</string>
+    <string name="playback_share_openings">Share Found Openings</string>
+    <string name="playback_share_openings_sub">Send the times and the opening's fingerprint to that public database, with the episode and the file's size, length and hashed name. Nothing about you or your add-ons.</string>
 </resources>

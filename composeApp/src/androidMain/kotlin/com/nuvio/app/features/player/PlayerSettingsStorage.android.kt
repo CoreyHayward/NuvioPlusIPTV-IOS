@@ -94,6 +94,8 @@ actual object PlayerSettingsStorage {
     private const val streamAutoPlayRegexKey = "stream_auto_play_regex"
     private const val streamAutoPlayTimeoutSecondsKey = "stream_auto_play_timeout_seconds"
     private const val skipIntroEnabledKey = "skip_intro_enabled"
+    private const val recognizeOpeningsKey = "recognize_openings_enabled"
+    private const val shareOpeningsKey = "share_openings_enabled"
     private const val autoSkipMovieCreditsKey = "auto_skip_movie_credits"
     private const val autoSkipSegmentTypesKey = "auto_skip_segment_types"
     private const val autoSkipPostCreditsKey = "auto_skip_post_credits"
@@ -191,6 +193,8 @@ actual object PlayerSettingsStorage {
         streamAutoPlayRegexKey,
         streamAutoPlayTimeoutSecondsKey,
         skipIntroEnabledKey,
+        recognizeOpeningsKey,
+        shareOpeningsKey,
         autoSkipMovieCreditsKey,
         autoSkipSegmentTypesKey,
         autoSkipPostCreditsKey,
@@ -1287,6 +1291,26 @@ actual object PlayerSettingsStorage {
             ?.apply()
     }
 
+    actual fun loadRecognizeOpenings(): Boolean? =
+        preferences?.let { sharedPreferences ->
+            val key = ProfileScopedKey.of(recognizeOpeningsKey)
+            if (sharedPreferences.contains(key)) sharedPreferences.getBoolean(key, false) else null
+        }
+
+    actual fun saveRecognizeOpenings(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(recognizeOpeningsKey), enabled)?.apply()
+    }
+
+    actual fun loadShareOpenings(): Boolean? =
+        preferences?.let { sharedPreferences ->
+            val key = ProfileScopedKey.of(shareOpeningsKey)
+            if (sharedPreferences.contains(key)) sharedPreferences.getBoolean(key, false) else null
+        }
+
+    actual fun saveShareOpenings(enabled: Boolean) {
+        preferences?.edit()?.putBoolean(ProfileScopedKey.of(shareOpeningsKey), enabled)?.apply()
+    }
+
     actual fun loadAnimeSkipEnabled(): Boolean? =
         preferences?.let { sharedPreferences ->
             val key = ProfileScopedKey.of(animeSkipEnabledKey)
@@ -1737,6 +1761,8 @@ actual object PlayerSettingsStorage {
         loadStreamAutoPlayRegex()?.let { put(streamAutoPlayRegexKey, encodeSyncString(it)) }
         loadStreamAutoPlayTimeoutSeconds()?.let { put(streamAutoPlayTimeoutSecondsKey, encodeSyncInt(it)) }
         loadSkipIntroEnabled()?.let { put(skipIntroEnabledKey, encodeSyncBoolean(it)) }
+        loadRecognizeOpenings()?.let { put(recognizeOpeningsKey, encodeSyncBoolean(it)) }
+        loadShareOpenings()?.let { put(shareOpeningsKey, encodeSyncBoolean(it)) }
         loadAutoSkipMovieCredits()?.let { put(autoSkipMovieCreditsKey, encodeSyncBoolean(it)) }
         loadAutoSkipSegmentTypes()?.let { put(autoSkipSegmentTypesKey, encodeSyncStringSet(it)) }
         loadAutoSkipPostCredits()?.let { put(autoSkipPostCreditsKey, encodeSyncBoolean(it)) }
@@ -1838,6 +1864,8 @@ actual object PlayerSettingsStorage {
         payload.decodeSyncString(streamAutoPlayRegexKey)?.let(::saveStreamAutoPlayRegex)
         payload.decodeSyncInt(streamAutoPlayTimeoutSecondsKey)?.let(::saveStreamAutoPlayTimeoutSeconds)
         payload.decodeSyncBoolean(skipIntroEnabledKey)?.let(::saveSkipIntroEnabled)
+        payload.decodeSyncBoolean(recognizeOpeningsKey)?.let(::saveRecognizeOpenings)
+        payload.decodeSyncBoolean(shareOpeningsKey)?.let(::saveShareOpenings)
         payload.decodeSyncBoolean(autoSkipMovieCreditsKey)?.let(::saveAutoSkipMovieCredits)
         payload.decodeSyncStringSet(autoSkipSegmentTypesKey)?.let(::saveAutoSkipSegmentTypes)
         payload.decodeSyncBoolean(autoSkipPostCreditsKey)?.let(::saveAutoSkipPostCredits)

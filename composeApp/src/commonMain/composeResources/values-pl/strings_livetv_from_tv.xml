@@ -11,4 +11,8 @@
     <string name="iptv_seekr_key_bad">Seekr nie mógł potwierdzić tego klucza</string>
     <string name="iptv_seekr_page_invalid">To nie wygląda na klucz</string>
     <string name="iptv_seekr_key_phone_desc">Darmowy klucz na app.seekr.tv. Zostaje na tym telefonie</string>
+    <string name="playback_recognize_openings">Rozpoznawaj czołówki po dźwięku</string>
+    <string name="playback_recognize_openings_sub">Znajduje czołówkę po muzyce w odtwarzanym pliku, porównując odcinki sezonu ze sobą i z otwartą bazą nuvio-openings w serwisie GitHub. Dźwięk nigdy nie opuszcza tego urządzenia.</string>
+    <string name="playback_share_openings">Udostępniaj znalezione czołówki</string>
+    <string name="playback_share_openings_sub">Wysyła czasy i odcisk czołówki do tej publicznej bazy wraz z odcinkiem oraz rozmiarem, długością i zahaszowaną nazwą pliku. Nic o tobie ani twoich dodatkach.</string>
 </resources>

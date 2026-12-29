@@ -714,6 +714,9 @@ internal fun settingsSearchEntries(
             PlaybackSearchRow("anime-skip-client", stringResource(Res.string.settings_playback_anime_skip_client_id), stringResource(Res.string.settings_playback_anime_skip_client_id_description)),
             PlaybackSearchRow("intro-submit", stringResource(Res.string.settings_playback_intro_submit_enabled), stringResource(Res.string.settings_playback_intro_submit_enabled_description)),
             PlaybackSearchRow("introdb-key", stringResource(Res.string.settings_playback_introdb_api_key), stringResource(Res.string.settings_playback_introdb_api_key_description)),
+        ) + if (!com.nuvio.app.features.player.openings.OpeningSoundPlatform.isSupported) emptyList() else listOf(
+            PlaybackSearchRow("recognize-openings", stringResource(Res.string.playback_recognize_openings), stringResource(Res.string.playback_recognize_openings_sub)),
+            PlaybackSearchRow("share-openings", stringResource(Res.string.playback_share_openings), stringResource(Res.string.playback_share_openings_sub)),
         ),
     )
     addPlaybackRows(

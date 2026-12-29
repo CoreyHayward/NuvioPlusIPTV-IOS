@@ -197,6 +197,8 @@ internal fun PlayerScreenContent(args: PlayerScreenArgs) {
             isPlaying = isPlaying,
             videoSize = videoSize,
         )
+        // Before the skip effects: they begin with what was recognized in this file, not in the last one.
+        runtime.BindOpeningSound()
         runtime.BindPlayerRuntimeEffects()
         runtime.BindSeekThumbs()
         runtime.RenderPlayerRuntimeUi(
