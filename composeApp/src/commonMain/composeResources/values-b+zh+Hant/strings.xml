@@ -2858,14 +2858,4 @@
     <string name="livetv_rec_watched">已觀看</string>
     <string name="livetv_rec_mark_watched">標記為已觀看</string>
     <string name="livetv_rec_mark_unwatched">標記為未觀看</string>
-    <string name="compose_settings_page_catalogs">目錄</string>
-    <string name="library_added_toast">已加入媒體庫</string>
-    <string name="library_removed_toast">已從媒體庫移除</string>
-    <string name="rewatch_prompt_confirm">是</string>
-    <string name="rewatch_prompt_dismiss">否</string>
-    <string name="settings_debrid_formatter_detailed_action">套用</string>
-    <string name="settings_trakt_sync_now">立即同步</string>
-    <string name="settings_tracking_rewatch_off">關閉</string>
-    <string name="settings_tracking_rewatch_automatic">自動</string>
-    <string name="settings_tracking_rewatch_pro_not_now">暫不</string>
 </resources>

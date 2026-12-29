@@ -42,5 +42,4 @@
     <string name="music_lib_split">%1$d din YouTube Music · %2$d pe acest telefon</string>
     <string name="music_lib_search_in">Caută în %1$s</string>
     <string name="music_lib_song_options">Opțiuni melodie</string>
-    <string name="music_lib_youtube">YouTube Music</string>
 </resources>

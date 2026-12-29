@@ -15,5 +15,4 @@
     <string name="settings_tracking_ratings_off_description">Nascondi il pulsante di valutazione.</string>
     <string name="settings_tracking_ratings_simkl_description">Valuta film e serie. Valutare un titolo che non è nelle tue liste Simkl lo aggiunge a esse.</string>
     <string name="settings_tracking_ratings_mdblist_description">Valuta film, serie ed episodi.</string>
-    <string name="settings_tracking_ratings_trakt_description">Valuta film, serie ed episodi.</string>
 </resources>

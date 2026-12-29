@@ -201,5 +201,4 @@
         <item quantity="many">%d плейлистів</item>
         <item quantity="other">%d плейлисти</item>
     </plurals>
-    <string name="touch_action_ok">\"OK\"</string>
 </resources>

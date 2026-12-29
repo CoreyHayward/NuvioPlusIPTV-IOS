@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="settings_playback_subtitle_auto_sync_description">Potrivește subtitrarea aleasă din addon după subtitrările incluse în videoclip.</string>
-    <string name="settings_playback_auto_sync_tolerance_off">Oprit</string>
-</resources>

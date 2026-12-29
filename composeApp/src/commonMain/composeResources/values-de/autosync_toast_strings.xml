@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="autosync_status_failed">Fehlgeschlagen</string>
-    <string name="subtitle_sync_panel_title">Untertitel-Sync</string>
-    <string name="subtitle_sync_source_audio">Ton</string>
-</resources>

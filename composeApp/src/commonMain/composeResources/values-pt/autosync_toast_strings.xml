@@ -2,33 +2,4 @@
 <resources>
     <string name="autosync_toast_no_fit">A sincronização falhou: estas legendas não correspondem a esta versão do vídeo.</string>
     <string name="autosync_label_synced">Sincronizado automaticamente</string>
-    <string name="autosync_status_title">Estado da sincronização automática</string>
-    <string name="autosync_status_synced">Sincronizadas</string>
-    <string name="autosync_status_partial">Parcialmente sincronizada</string>
-    <string name="autosync_status_not_needed">Não necessária</string>
-    <string name="autosync_status_in_progress">Em curso</string>
-    <string name="autosync_status_no_fit">Pode não corresponder</string>
-    <string name="autosync_status_no_reference">Sem legendas incorporadas</string>
-    <string name="autosync_status_failed">Falhou</string>
-    <string name="autosync_status_disabled">Desativada</string>
-    <string name="subtitle_sync_panel_title">Sincronização de legendas</string>
-    <string name="subtitle_sync_force_audio">Sincronizar com o áudio</string>
-    <string name="subtitle_sync_force_audio_desc">Ignora as legendas incorporadas e ajusta esta legenda aos diálogos</string>
-    <string name="subtitle_sync_use_embedded">Sincronizar com as legendas incorporadas</string>
-    <string name="subtitle_sync_use_embedded_desc">Volta à sincronização ajustada com as legendas do vídeo</string>
-    <string name="subtitle_sync_disable">Desativar a sincronização automática</string>
-    <string name="subtitle_sync_disable_desc">Mostra esta legenda com a sincronização original</string>
-    <string name="subtitle_sync_enable">Ativar a sincronização automática</string>
-    <string name="subtitle_sync_enable_desc">Sincroniza esta legenda de novo</string>
-    <string name="subtitle_sync_stat_source">Sincronizada com</string>
-    <string name="subtitle_sync_source_embedded">Legendas incorporadas</string>
-    <string name="subtitle_sync_source_audio">Áudio</string>
-    <string name="subtitle_sync_stat_offset">Deslocamento atual</string>
-    <string name="subtitle_sync_stat_offset_kept">Deslocamento medido (não aplicado)</string>
-    <string name="subtitle_sync_stat_speed">Correção de velocidade</string>
-    <string name="subtitle_sync_stat_segments">Partes com deslocamentos diferentes</string>
-    <string name="subtitle_sync_stat_coverage">Linhas correspondidas</string>
-    <string name="subtitle_sync_stat_user_delay">Seu atraso</string>
-    <string name="player_subtitles_turned_on">Legendas ativadas</string>
-    <string name="player_subtitles_turned_off">Legendas desativadas</string>
 </resources>

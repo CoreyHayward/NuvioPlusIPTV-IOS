@@ -3,7 +3,4 @@
     <string name="phone_menu_off_menu_only">Samo iz menija</string>
     <string name="phone_menu_on_demand_menu_only_desc">Ni strani v meniju; še vedno v Iskanju in na seznamu tokov</string>
     <string name="phone_menu_on_demand_off_desc">Nikjer: ni strani, ni rezultatov iskanja, ni na seznamu tokov</string>
-    <string name="phone_menu_more">Več</string>
-    <string name="phone_menu_off">Izklopljeno</string>
-    <string name="phone_menu_reset">Ponastavi</string>
 </resources>

@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="livetv_audio_sync_settings">Sinhronizacija zvoka po kanalu</string>
-    <string name="livetv_audio_sync_none">Ni nastavljeno</string>
-    <string name="livetv_audio_sync_reset_all">%1$d kanalov · Ponastavi vse</string>
-</resources>

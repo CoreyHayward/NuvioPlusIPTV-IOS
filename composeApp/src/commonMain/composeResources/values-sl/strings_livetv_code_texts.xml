@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="livetv_lc_preview_muted">Utišaj predogled na Domov</string>
-    <string name="livetv_lc_pinned">Pripete lestvice rezultatov</string>
-    <string name="livetv_lc_save">Shrani</string>
-    <string name="livetv_lc_cancel">Prekliči</string>
-    <string name="livetv_lc_move_up">Premakni gor</string>
-</resources>

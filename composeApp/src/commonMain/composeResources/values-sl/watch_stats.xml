@@ -1,9 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="watch_stats_title">Statistika ogledov</string>
-    <string name="watch_stats_tracking">Sledite dejavnosti gledanja</string>
-    <string name="watch_stats_today">Danes</string>
-    <string name="watch_stats_this_week">Ta teden</string>
-    <string name="watch_stats_all_time">Ves čas</string>
-    <string name="watch_stats_live">Čas TV v živo</string>
-</resources>

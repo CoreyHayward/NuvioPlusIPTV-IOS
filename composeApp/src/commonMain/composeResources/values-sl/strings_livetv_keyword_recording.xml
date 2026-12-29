@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="livetv_rec_keyword">Ključna beseda</string>
-    <string name="livetv_rec_keyword_add_rule">Dodaj pravilo</string>
-    <string name="livetv_rec_rules">Pravila</string>
-</resources>

@@ -419,16 +419,4 @@
 	<string name="usenet_provider_tune_test_data">無法下載測試資料。請檢查網際網路連線並再試一次。</string>
 	<string name="usenet_provider_tune_missing">此供應商沒有測試文章，因此無法測量其速度。</string>
 	<string name="usenet_provider_tune_too_slow">收到的資料太少，無法測量速度。請稍後再試。</string>
-    <string name="usenet_search_auto">自動</string>
-    <string name="usenet_search_both">兩者</string>
-    <string name="usenet_indexer_advanced">進階</string>
-    <string name="usenet_filters">篩選條件</string>
-    <string name="usenet_filter_resolution">解析度</string>
-    <string name="usenet_filter_quality">品質</string>
-    <string name="usenet_filter_languages">語言</string>
-    <string name="usenet_filter_size">大小</string>
-    <string name="usenet_filter_source">來源</string>
-    <string name="usenet_filter_none">無</string>
-    <string name="usenet_filter_unknown">未知</string>
-    <string name="usenet_language_original">原始</string>
 </resources>

@@ -15,5 +15,4 @@
     <string name="settings_tracking_ratings_off_description">Скрыть кнопку оценки.</string>
     <string name="settings_tracking_ratings_simkl_description">Оценивайте фильмы и сериалы. Если фильма или сериала ещё нет в ваших списках Simkl, оценка добавит его туда.</string>
     <string name="settings_tracking_ratings_mdblist_description">Оценивайте фильмы, сериалы и эпизоды.</string>
-    <string name="settings_tracking_ratings_trakt_description">Оценивайте фильмы, сериалы и эпизоды.</string>
 </resources>

@@ -196,6 +196,4 @@
         <item quantity="other">%d playlistů</item>
     </plurals>
     <string name="touch_action_expand">Rozbalit</string>
-    <string name="touch_action_ok">\"OK\"</string>
-    <string name="touch_music_ui_playlist">\"Playlist\"</string>
 </resources>

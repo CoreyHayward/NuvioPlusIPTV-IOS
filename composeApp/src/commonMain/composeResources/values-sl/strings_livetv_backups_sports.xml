@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="livetv_recent_clear">Počisti nedavno gledano</string>
-    <string name="livetv_recent_cleared">Nedavno gledano počiscano</string>
-    <string name="livetv_recent_remove">Odstrani iz nedavno gledanega</string>
-</resources>

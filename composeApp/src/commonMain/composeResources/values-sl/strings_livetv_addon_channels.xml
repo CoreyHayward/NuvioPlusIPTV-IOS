@@ -1,5 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="livetv_addon_pick_added">Dodano</string>
-    <string name="livetv_addon_no_link">%1$s trenutno nima povezave. Poskusite pozneje ali izberite drug kanal.</string>
-</resources>

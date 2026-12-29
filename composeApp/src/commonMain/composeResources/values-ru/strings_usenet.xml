@@ -421,16 +421,4 @@
     <string name="usenet_provider_tune_test_data">Не удалось скачать тестовые данные. Проверьте подключение к интернету и попробуйте снова.</string>
     <string name="usenet_provider_tune_missing">У этого провайдера нет тестовых статей, поэтому измерить скорость не удалось.</string>
     <string name="usenet_provider_tune_too_slow">Поступило слишком мало данных для замера скорости. Попробуйте позже.</string>
-    <string name="usenet_search_auto">Автоматически</string>
-    <string name="usenet_search_both">Оба</string>
-    <string name="usenet_indexer_advanced">Дополнительно</string>
-    <string name="usenet_filters">Фильтры</string>
-    <string name="usenet_filter_resolution">Разрешение</string>
-    <string name="usenet_filter_quality">Качество</string>
-    <string name="usenet_filter_languages">Язык</string>
-    <string name="usenet_filter_size">Размер</string>
-    <string name="usenet_filter_source">Источник</string>
-    <string name="usenet_filter_none">Нет</string>
-    <string name="usenet_filter_unknown">Неизвестно</string>
-    <string name="usenet_language_original">Оригинальный</string>
 </resources>

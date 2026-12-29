@@ -29,5 +29,4 @@
     <string name="subtitle_sync_stat_user_delay">Saját késleltetés</string>
     <string name="player_subtitles_turned_on">Feliratok bekapcsolva</string>
     <string name="player_subtitles_turned_off">Feliratok kikapcsolva</string>
-    <string name="autosync_status_partial">Részben szinkronizálva</string>
 </resources>

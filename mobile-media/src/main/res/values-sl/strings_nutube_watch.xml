@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="watch_full_screen">Celoten zaslon</string>
-    <string name="watch_captions">Podnapisi</string>
-    <string name="watch_chapters">Poglavja</string>
-    <string name="watch_replay">Predvajaj znova</string>
-    <string name="watch_live">V ŽIVO</string>
-</resources>

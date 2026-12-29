@@ -1,8 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="audio_sync_model_download">ڈاؤن لوڈ</string>
-    <string name="audio_sync_model_delete">حذف کریں</string>
-    <string name="audio_sync_sampling_off">بند</string>
-    <string name="audio_sync_sampling_low">کم</string>
-    <string name="audio_sync_sampling_high">زیادہ</string>
-</resources>

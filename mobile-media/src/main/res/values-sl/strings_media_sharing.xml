@@ -1,6 +1,0 @@
-<?xml version="1.0" encoding="utf-8"?>
-<resources>
-    <string name="account_applies_to">Velja za</string>
-    <string name="sharing_all_profiles">Vsi profili</string>
-    <string name="sharing_this_profile">Ta profil</string>
-</resources>

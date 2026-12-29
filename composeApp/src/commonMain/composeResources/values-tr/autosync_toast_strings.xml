@@ -8,6 +8,4 @@
     <string name="autosync_status_no_fit">Eşleşmeyebilir</string>
     <string name="autosync_status_no_reference">Gömülü altyazı yok</string>
     <string name="autosync_status_failed">Başarısız</string>
-    <string name="subtitle_sync_panel_title">Altyazı senkronizasyonu</string>
-    <string name="subtitle_sync_source_audio">Ses</string>
 </resources>
