@@ -168,8 +168,10 @@ internal fun BigVideoCard(
         }
         result
     }
-    val details = channel?.name?.takeIf { it.isNotBlank() } ?: item.author.orEmpty()
-    val channelName = details.substringBefore(" • ").trim()
+    val info = remember(item.author, item.meta, item.postTime, channel?.name) {
+        youtubeCardInfo(item.author, item.meta, item.postTime, channel?.name)
+    }
+    val channelName = info.channel
     val menu = LocalVideoMenu.current
     Column(modifier.fillMaxWidth().combinedClickable(onClick = onClick, onLongClick = { menu(item) })) {
         Box(
@@ -224,9 +226,10 @@ internal fun BigVideoCard(
             Spacer(Modifier.size(12.dp))
             Column(Modifier.weight(1f)) {
                 Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyLarge)
-                if (details.isNotBlank()) {
+                // The views and upload time get their own line, so a long channel name can't cut them off.
+                listOf(info.channel, info.details).filter { it.isNotBlank() }.forEach { line ->
                     Text(
-                        details,
+                        line,
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis,
                         style = MaterialTheme.typography.bodySmall,

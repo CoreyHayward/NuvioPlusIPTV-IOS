@@ -494,6 +494,8 @@ class YouTubePlayerViewModel(
             videoId = id,
             title = title.orEmpty(),
             author = author,
+            meta = secondTitle?.toString()?.takeIf { it.isNotBlank() && it != author },
+            postTime = productionDate?.takeIf { it.isNotBlank() && it != title },
             thumbnail = cardImageUrl,
             badge = badgeText,
             isLive = isLive,

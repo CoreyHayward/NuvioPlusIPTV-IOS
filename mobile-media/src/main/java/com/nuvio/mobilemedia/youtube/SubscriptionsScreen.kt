@@ -475,7 +475,10 @@ private fun CompactVideoRow(item: YtItem, onClick: () -> Unit) {
         }
         Column(Modifier.weight(1f).padding(start = 12.dp)) {
             Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-            (item.meta ?: item.postTime)?.let {
+            val details = remember(item.author, item.meta, item.postTime) {
+                youtubeCardInfo(item.author, item.meta, item.postTime).details
+            }
+            details.takeIf { it.isNotBlank() }?.let {
                 Text(it, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall,
                     color = MaterialTheme.colorScheme.onSurfaceVariant, modifier = Modifier.padding(top = 4.dp))
             }

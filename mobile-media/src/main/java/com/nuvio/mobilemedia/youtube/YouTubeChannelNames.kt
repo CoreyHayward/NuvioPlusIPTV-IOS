@@ -50,3 +50,34 @@ private fun looksLikeYouTubeTime(value: String): Boolean =
         value.contains("yesterday", ignoreCase = true) ||
         value.contains("today", ignoreCase = true) ||
         Regex("\\b(19|20)\\d{2}\\b").containsMatchIn(value)
+
+/** A card's text under the title: the [channel], then the views and upload time ([details]). Either can be empty. */
+internal data class YouTubeCardInfo(val channel: String, val details: String)
+
+/**
+ * Sorts out a card's channel line, second line and post time, as the TV app does: feeds put the channel, handle,
+ * views and time in different fields, and some repeat them. [channelName] is the channel's name when it's known.
+ */
+internal fun youtubeCardInfo(
+    author: String?,
+    meta: String?,
+    postTime: String?,
+    channelName: String? = null,
+): YouTubeCardInfo {
+    val authorParts = youtubeInfoSegments(author.orEmpty()).dropWhile { it.startsWith("@") }
+    // A name can hold a separator itself ("Sky Sports | Boxing"), so it goes on until a handle, count or time.
+    val nameParts = authorParts.take(1) + authorParts.drop(1).takeWhile { part ->
+        !part.startsWith("@") && !looksLikeYouTubeTime(part) && part.none { it.isDigit() }
+    }
+    val channel = channelName?.cleanYouTubeText()?.takeIf { it.isNotBlank() }
+        ?: if (nameParts.size == authorParts.size) author.orEmpty().cleanYouTubeText().takeIf { nameParts.isNotEmpty() }.orEmpty()
+        else nameParts.joinToString(" · ")
+    val names = (nameParts + nameParts.joinToString("") + channel).map(::youtubeInfoKey).toSet()
+    fun parts(text: String?) = youtubeInfoSegments(text.orEmpty())
+        .filter { !it.startsWith("@") && (youtubeInfoKey(it).isEmpty() || youtubeInfoKey(it) !in names) }
+    val details = authorParts.drop(nameParts.size).filter { !it.startsWith("@") && youtubeInfoKey(it) !in names } + parts(meta)
+    // Some feeds leave the upload time out of the second line; the post time still has it.
+    val hasTime = details.any(::looksLikeYouTubeTime) || details.count { part -> part.any { it.isDigit() } } > 1
+    val extra = if (hasTime) emptyList() else parts(postTime).filter { part -> looksLikeYouTubeTime(part) || part.any { it.isDigit() } }
+    return YouTubeCardInfo(channel, (details + extra).distinctBy { youtubeInfoKey(it).ifEmpty { it } }.joinToString(" · "))
+}

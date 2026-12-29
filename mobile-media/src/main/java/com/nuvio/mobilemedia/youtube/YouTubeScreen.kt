@@ -290,7 +290,8 @@ internal fun VideoCard(item: YtItem, modifier: Modifier, onClick: () -> Unit) {
         }
         Spacer(Modifier.height(6.dp))
         Text(item.title, maxLines = 2, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodyMedium)
-        item.author?.let {
+        val info = remember(item.author, item.meta, item.postTime) { youtubeCardInfo(item.author, item.meta, item.postTime) }
+        listOf(info.channel, info.details).filter { it.isNotBlank() }.forEach {
             Text(it, maxLines = 1, overflow = TextOverflow.Ellipsis, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.colorScheme.onSurfaceVariant)
         }
     }
