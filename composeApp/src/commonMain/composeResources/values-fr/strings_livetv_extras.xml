@@ -677,4 +677,5 @@
     <string name="livetv_sort_a_z">Trier par nom (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Rechercher des matchs, équipes, ligues…</string>
     <string name="livetv_sports_on_because">Activée car vous suivez : %1$s</string>
+    <string name="livetv_rec_problem_no_answer">La chaîne n'a pas encore répondu (%1$s)</string>
 </resources>

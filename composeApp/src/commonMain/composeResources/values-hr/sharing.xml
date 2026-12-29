@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV i kanali</string>
     <string name="sharing_cat_guide">Vodič i Sustigni</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">Na zahtjev</string>
     <string name="sharing_cat_home">Početna, izbornik i Kalendar</string>
     <string name="sharing_cat_playback">Reprodukcija</string>
     <string name="sharing_cat_appearance">Izgled i pristupačnost</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Kanali</string>
     <string name="sharing_cat_short_guide">Vodič</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">Na zahtjev</string>
     <string name="sharing_cat_short_home">Početna i izbornik</string>
     <string name="sharing_cat_short_playback">Reprodukcija</string>
     <string name="sharing_cat_short_appearance">Izgled</string>
@@ -370,7 +370,7 @@
     <string name="sharing_f_native_nuvio_player_settings_vod_cache_size_mode">Način veličine predmemorije videa</string>
     <string name="sharing_f_native_nuvio_player_settings_playback_brightness">Svjetlina reproduktora</string>
     <string name="sharing_f_live_aspect_mode">Veličina slike Live TV</string>
-    <string name="sharing_f_live_audio_passthrough">Audio passthrough</string>
+    <string name="sharing_f_live_audio_passthrough">Prosljeđivanje zvuka</string>
     <string name="sharing_f_live_buffer_size">Veličina međuspremnika</string>
     <string name="sharing_f_live_captions_by_default">Titlovi uključeni prema zadanim postavkama</string>
     <string name="sharing_f_live_frame_rate_mode">Način broja sličica</string>

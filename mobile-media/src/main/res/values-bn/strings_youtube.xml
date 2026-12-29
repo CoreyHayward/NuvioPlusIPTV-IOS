@@ -71,4 +71,6 @@
     <string name="nutube_subs_top_channels">আপনার সেরা চ্যানেল</string>
     <string name="nutube_subs_new_videos">নতুন ভিডিও</string>
     <string name="nutube_subs_new_activity">নতুন কার্যকলাপ</string>
+    <string name="nutube_tab_shorts">Shorts</string>
+    <string name="nutube_subs_az">A–Z</string>
 </resources>

@@ -199,4 +199,24 @@
         <item quantity="one">%d lejátszási lista</item>
         <item quantity="other">%d lejátszási lista</item>
     </plurals>
+    <string name="touch_action_ok">OK</string>
+    <string name="touch_music_signal_path_channels_mono">Mono</string>
+    <string name="touch_music_ui_accountplaylistscale">accountPlaylistScale</string>
+    <string name="touch_music_ui_album">Album</string>
+    <string name="touch_music_ui_indicatorfast">indicatorFast</string>
+    <string name="touch_music_ui_indicatormedium">indicatorMedium</string>
+    <string name="touch_music_ui_indicatorslow">indicatorSlow</string>
+    <string name="touch_music_ui_librarytilescale">libraryTileScale</string>
+    <string name="touch_music_ui_localplaylistscale">localPlaylistScale</string>
+    <string name="touch_music_ui_lyric_sweep">lyric-sweep</string>
+    <string name="touch_music_ui_moodtilescale">moodTileScale</string>
+    <string name="touch_music_ui_musiccardscale">musicCardScale</string>
+    <string name="touch_music_ui_musicdetaildownloadprogress">musicDetailDownloadProgress</string>
+    <string name="touch_music_ui_musicpillbackground">musicPillBackground</string>
+    <string name="touch_music_ui_musicpillscale">musicPillScale</string>
+    <string name="touch_music_ui_musictrackrowbackground">musicTrackRowBackground</string>
+    <string name="touch_music_ui_musicvinyl">musicVinyl</string>
+    <string name="touch_music_ui_musicvinylangle">musicVinylAngle</string>
+    <string name="touch_music_ui_nowplayingindicator">nowPlayingIndicator</string>
+    <string name="touch_music_ui_offline">OFFLINE</string>
 </resources>

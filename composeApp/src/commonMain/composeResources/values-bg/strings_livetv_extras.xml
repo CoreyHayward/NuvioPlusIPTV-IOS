@@ -667,4 +667,5 @@
     <string name="livetv_sports_hub_search_hint">Търси мачове, отбори, лиги…</string>
     <string name="livetv_sort_a_z">Подреди по име (А–Я)</string>
     <string name="livetv_sports_on_because">Включена, защото следвате: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Каналът все още не е отговорил (%1$s)</string>
 </resources>

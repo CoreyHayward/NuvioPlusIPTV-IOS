@@ -19,7 +19,7 @@
     <string name="livetv_ui_zone_turkey">Türkei (Istanbul)</string>
     <string name="livetv_ui_zone_moscow">Moskau</string>
     <string name="livetv_ui_zone_gulf">Golfregion (Dubai)</string>
-    <string name="livetv_ui_zone_india">India</string>
+    <string name="livetv_ui_zone_india">Indien</string>
     <string name="livetv_ui_zone_us_eastern">US-Ost (New York)</string>
     <string name="livetv_ui_zone_us_central">US-Zentral (Chicago)</string>
     <string name="livetv_ui_zone_us_mountain">US-Bergregion (Denver)</string>
@@ -199,7 +199,7 @@
     <string name="livetv_country_br">Brasilien</string>
     <string name="livetv_country_mx">Mexiko</string>
     <string name="livetv_country_ar">Argentinien</string>
-    <string name="livetv_country_in">India</string>
+    <string name="livetv_country_in">Indien</string>
     <string name="livetv_country_jp">Japan</string>
     <string name="livetv_country_kr">Südkorea</string>
     <string name="livetv_country_za">Südafrika</string>

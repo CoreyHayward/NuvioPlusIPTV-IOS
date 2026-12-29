@@ -43,4 +43,6 @@
     <string name="music_lib_split">%1$d από το YouTube Music · %2$d σε αυτό το τηλέφωνο</string>
     <string name="music_lib_search_in">Αναζήτηση στο %1$s</string>
     <string name="music_lib_song_options">Επιλογές τραγουδιού</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
 </resources>

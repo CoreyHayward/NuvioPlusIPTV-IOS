@@ -108,11 +108,13 @@
     <plurals name="livetv_import_playlists">
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlists</item>
-    </plurals>
+            <item quantity="many">%1$d de playlists</item>
+</plurals>
     <plurals name="livetv_import_guides">
         <item quantity="one">%1$d guide TV</item>
         <item quantity="other">%1$d guides TV</item>
-    </plurals>
+            <item quantity="many">%1$d de guides TV</item>
+</plurals>
     <string name="livetv_export_done">Fichier de sauvegarde enregistré.</string>
     <string name="livetv_file_error_not_backup">Ce fichier n’est pas une sauvegarde TV en direct de Nuvio.</string>
     <string name="livetv_file_error_newer">Cette sauvegarde a été créée par une version plus récente de l’app. Mettez l’app à jour et réessayez.</string>

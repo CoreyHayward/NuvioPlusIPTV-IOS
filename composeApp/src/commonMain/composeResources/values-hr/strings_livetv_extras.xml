@@ -442,9 +442,9 @@
     <string name="livetv_sports_wrestling">Hrvanje</string>
     <string name="livetv_sports_aussie_rules">Australski nogomet</string>
     <string name="livetv_sports_volleyball">Odbojka</string>
-    <string name="livetv_sports_lacrosse">Lacrosse</string>
+    <string name="livetv_sports_lacrosse">Lakros</string>
     <string name="livetv_sports_gaelic_games">Gelske igre</string>
-    <string name="livetv_sports_netball">Netball</string>
+    <string name="livetv_sports_netball">Netbol</string>
     <string name="livetv_sports_handball">Rukomet</string>
     <string name="livetv_sports_other">Više sportova</string>
     <string name="livetv_sports_region_australia_nz">Australija i Novi Zeland</string>
@@ -677,4 +677,5 @@
     <string name="livetv_sports_hub_search_hint">Traži utakmice, timove, lige…</string>
     <string name="livetv_sort_a_z">Poredaj po nazivu (A–Ž)</string>
     <string name="livetv_sports_on_because">Uključeno jer pratite: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Kanal još nije odgovorio (%1$s)</string>
 </resources>

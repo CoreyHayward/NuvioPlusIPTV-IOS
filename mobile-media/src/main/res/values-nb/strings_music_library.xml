@@ -43,4 +43,6 @@
     <string name="music_lib_split">%1$d fra YouTube Music · %2$d på denne telefonen</string>
     <string name="music_lib_search_in">Søk i %1$s</string>
     <string name="music_lib_song_options">Sangvalg</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
 </resources>

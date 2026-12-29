@@ -126,7 +126,7 @@
     <string name="livetv_export_file_description">Setup dieses Geräts als Datei speichern</string>
     <string name="livetv_import_confirm_title">Diese Sicherung importieren?</string>
     <string name="livetv_import_confirm_message">Gespeichert am %1$s, %2$s.\nPlaylists: %3$d · TV-Guides: %4$d\n\nDas ersetzt das Live-TV-Setup dieses Geräts (Playlists, Guides, Favoriten und Einstellungen) durch die Sicherung.</string>
-    <string name="livetv_import_confirm_action">Import</string>
+    <string name="livetv_import_confirm_action">Importieren</string>
     <string name="livetv_import_unknown_device">ein unbekanntes Gerät</string>
     <string name="livetv_import_unknown_date">Datum unbekannt</string>
     <string name="livetv_import_done">%1$s und %2$s importiert. Sender und Programm werden heruntergeladen.</string>
@@ -203,7 +203,7 @@
     <string name="livetv_field_url">Playlist-URL</string>
     <string name="livetv_field_user_agent">User-Agent (optional)</string>
     <string name="livetv_field_guide_link">Guide-Link (optional)</string>
-    <string name="livetv_guides">Guides</string>
+    <string name="livetv_guides">Programmführer</string>
     <string name="livetv_guides_all">Alle</string>
     <string name="livetv_guides_some">%1$d von %2$d</string>
     <string name="livetv_guides_description">Wähle, welche Guides die Sender von %1$s nutzen können. Ein hier ausgeschalteter Guide wird nur von den Playlists genutzt, bei denen er an ist.</string>
@@ -222,7 +222,7 @@
     <string name="livetv_replay">Erneut abspielen</string>
     <string name="livetv_watch_from_start">Von Anfang an ansehen</string>
     <string name="livetv_catchup_unavailable">Diese Sendung kann gerade nicht erneut abgespielt werden</string>
-    <string name="livetv_section_catchup">Catch-up</string>
+    <string name="livetv_section_catchup">Zeitversetzt</string>
     <string name="livetv_catchup_prefer_hls">HLS für Catch-up bevorzugen</string>
     <string name="livetv_catchup_prefer_hls_description">Fragt bei Xtream-Anbietern Wiederholungen zuerst als HLS (m3u8) an, damit die Suchleiste funktioniert. Fällt auf TS zurück, wenn der Anbieter es nicht anbietet.</string>
     <string name="livetv_catchup_shift">Catch-up-Zeitverschiebung</string>
@@ -577,7 +577,7 @@
     <string name="livetv_fix_match_all">Alle</string>
     <string name="livetv_fix_match_shows">Serien</string>
     <string name="livetv_fix_match_movies">Filme</string>
-    <string name="livetv_fix_match_show">Show</string>
+    <string name="livetv_fix_match_show">Serie</string>
     <string name="livetv_fix_match_movie">Film</string>
     <string name="livetv_fix_match_current">Aktuell</string>
     <string name="livetv_fix_match_none">Nichts gefunden. Versuch einen kürzeren Namen, ändere Alle / Sendungen / Filme, lösche das Jahr oder füge die IMDb-ID ein.</string>

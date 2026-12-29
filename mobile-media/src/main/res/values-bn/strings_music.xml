@@ -69,4 +69,5 @@
     <string name="music_playback_channel_description">"Nuvio-তে বাজা মিউজিকের নিয়ন্ত্রণ"</string>
     <string name="music_downloads_channel_name">Music ডাউনলোড</string>
     <string name="music_party_channel_name">Music পার্টি</string>
+    <string name="music_share_page_title">"Nuvio Music"</string>
 </resources>

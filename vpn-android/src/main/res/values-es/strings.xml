@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">Configuración %1$s · Inicio de sesión guardado</string>
     <string name="vpn_profiles_login_needed">Configuración %1$s · Falta iniciar sesión</string>
     <string name="vpn_profiles_storage_notice">Las configuraciones se cifran en este dispositivo y se incluyen cuando la sincronización de la configuración está activada. Cada dispositivo necesita su propio archivo WireGuard, así que desactiva \"Perfiles VPN y protección\" si usas WireGuard en más de uno. Quedan fuera de la copia del sistema Android. Tu archivo original no cambia.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

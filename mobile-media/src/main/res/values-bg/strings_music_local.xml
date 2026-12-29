@@ -57,12 +57,12 @@
     <string name="music_local_permission">Разрешете достъп до музиката на телефона</string>
     <string name="music_local_phone_empty">Няма други песни на този телефон.</string>
     <plurals name="music_dl_songs">
-        <item quantity="one">%1$d песен</item>
-        <item quantity="other">%1$d песни</item>
+        <item quantity="one">%d песен</item>
+        <item quantity="other">%d песни</item>
     </plurals>
     <plurals name="music_dl_move_files">
-        <item quantity="one">Преместване на %1$d изтеглен файл</item>
-        <item quantity="other">Преместване на %1$d изтеглени файла</item>
+        <item quantity="one">Преместване на %d изтеглен файл</item>
+        <item quantity="other">Преместване на %d изтеглени файла</item>
     </plurals>
     <string name="music_dl_folder_music_short">Музика › Nuvio + IPTV</string>
 </resources>

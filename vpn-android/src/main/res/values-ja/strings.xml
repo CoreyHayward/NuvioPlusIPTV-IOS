@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">%1$s 構成 · ログイン保存済み</string>
     <string name="vpn_profiles_login_needed">%1$s 構成 · ログインが必要</string>
     <string name="vpn_profiles_storage_notice">構成はこのデバイスで暗号化され、設定同期がオンのときは同期に含まれます。WireGuard はデバイスごとに専用のファイルが必要なため、複数のデバイスで使う場合は「VPN プロファイルと保護」をオフにしてください。Android のシステムバックアップには含まれません。元のファイルは変更されません。</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

@@ -71,4 +71,6 @@
     <string name="nutube_subs_top_channels">よく見るチャンネル</string>
     <string name="nutube_subs_new_videos">新しい動画</string>
     <string name="nutube_subs_new_activity">新しいアクティビティ</string>
+    <string name="nutube_tab_shorts">Shorts</string>
+    <string name="nutube_subs_az">A–Z</string>
 </resources>

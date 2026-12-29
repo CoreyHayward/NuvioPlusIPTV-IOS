@@ -212,7 +212,7 @@
     <string name="livetv_offset_hours">%1$s%2$d h</string>
     <string name="livetv_offset_hours_minutes">%1$s%2$d h %3$d min</string>
     <string name="livetv_delete_source_title">%1$s „%2$s”?</string>
-    <string name="livetv_stream_format_auto">Auto</string>
+    <string name="livetv_stream_format_auto">Automatski</string>
     <string name="livetv_playlist_default_name">Popis</string>
     <string name="livetv_ui_mv_audio_selected">Zvuk odabran</string>
     <string name="livetv_ui_mv_change_pane">Promijeni okvir %1$d</string>

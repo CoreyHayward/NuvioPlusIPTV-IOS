@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV és csatornák</string>
     <string name="sharing_cat_guide">Műsorújság és visszatekintés</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">Igény szerint</string>
     <string name="sharing_cat_home">Kezdőlap, menü és Naptár</string>
     <string name="sharing_cat_playback">Lejátszás</string>
     <string name="sharing_cat_appearance">Megjelenés és akadálymentesítés</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Csatornák</string>
     <string name="sharing_cat_short_guide">Műsorújság</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">Igény szerint</string>
     <string name="sharing_cat_short_home">Kezdőlap és menü</string>
     <string name="sharing_cat_short_playback">Lejátszás</string>
     <string name="sharing_cat_short_appearance">Megjelenés</string>
@@ -375,7 +375,7 @@
     <string name="sharing_f_live_captions_by_default">Feliratok alapértelmezetten bekapcsolva</string>
     <string name="sharing_f_live_frame_rate_mode">Képkockasebesség-mód</string>
     <string name="sharing_f_live_match_frame_rate">Képkockasebesség igazítása</string>
-    <string name="sharing_f_live_phone_rewind_always">Rewind Anytime</string>
+    <string name="sharing_f_live_phone_rewind_always">Visszatekerés bármikor</string>
     <string name="sharing_f_live_phone_timeshift_enabled">Live TV szüneteltetése</string>
     <string name="sharing_f_live_phone_timeshift_minutes">Szünetpuffer hossza (perc)</string>
     <string name="sharing_f_live_show_frame_rate">Képkockasebesség mutatása</string>

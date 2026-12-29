@@ -57,12 +57,12 @@
     <string name="music_local_permission">Hozzáférés engedélyezése a telefonon lévő zenéhez</string>
     <string name="music_local_phone_empty">Nincs más dal a telefonon.</string>
     <plurals name="music_dl_songs">
-        <item quantity="one">%1$d dal</item>
-        <item quantity="other">%1$d dal</item>
+        <item quantity="one">%d dal</item>
+        <item quantity="other">%d dal</item>
     </plurals>
     <plurals name="music_dl_move_files">
-        <item quantity="one">%1$d letöltött fájl áthelyezése</item>
-        <item quantity="other">%1$d letöltött fájl áthelyezése</item>
+        <item quantity="one">%d letöltött fájl áthelyezése</item>
+        <item quantity="other">%d letöltött fájl áthelyezése</item>
     </plurals>
     <string name="music_dl_folder_music_short">Zene › Nuvio + IPTV</string>
 </resources>

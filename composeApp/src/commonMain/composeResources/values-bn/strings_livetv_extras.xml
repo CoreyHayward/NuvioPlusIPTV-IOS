@@ -667,4 +667,5 @@
     <string name="livetv_sports_hub_search_hint">খেলা, দল, লিগ খুঁজুন…</string>
     <string name="livetv_sort_a_z">নাম অনুযায়ী সাজান (A–Z)</string>
     <string name="livetv_sports_on_because">চালু, কারণ আপনি %1$s ফলো করেন</string>
+    <string name="livetv_rec_problem_no_answer">চ্যানেল এখনও সাড়া দেয়নি (%1$s)</string>
 </resources>

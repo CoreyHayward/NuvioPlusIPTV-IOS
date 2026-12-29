@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">Κοινό μυστικό</string>
     <string name="mopt_save_on_device">Αποθήκευση στη συσκευή</string>
     <string name="mopt_start_failed">Οι διαδικτυακές υπηρεσίες δεν ξεκίνησαν. Ανοίξτε ξανά τη σελίδα.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

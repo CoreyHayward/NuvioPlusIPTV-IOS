@@ -7,5 +7,6 @@
     <plurals name="music_dl_collection_added">
         <item quantity="one">Descargando %1$d canción</item>
         <item quantity="other">Descargando %1$d canciones</item>
-    </plurals>
+            <item quantity="many">Descargando %1$d de canciones</item>
+</plurals>
 </resources>

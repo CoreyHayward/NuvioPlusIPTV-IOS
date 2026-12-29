@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">Dijeljeni tajni ključ</string>
     <string name="mopt_save_on_device">Spremi na uređaj</string>
     <string name="mopt_start_failed">Mrežne usluge nisu se mogle pokrenuti. Ponovno otvorite stranicu.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

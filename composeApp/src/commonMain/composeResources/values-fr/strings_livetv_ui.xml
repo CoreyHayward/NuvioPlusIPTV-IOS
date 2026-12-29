@@ -3,15 +3,18 @@
     <plurals name="livetv_ui_hours">
         <item quantity="one">%1$d heure</item>
         <item quantity="other">%1$d heures</item>
-    </plurals>
+            <item quantity="many">%1$d d'heures</item>
+</plurals>
     <plurals name="livetv_ui_days">
         <item quantity="one">%1$d jour</item>
         <item quantity="other">%1$d jours</item>
-    </plurals>
+            <item quantity="many">%1$d de jours</item>
+</plurals>
     <plurals name="livetv_ui_minutes">
         <item quantity="one">%1$d minute</item>
         <item quantity="other">%1$d minutes</item>
-    </plurals>
+            <item quantity="many">%1$d de minutes</item>
+</plurals>
     <string name="livetv_ui_none">Aucun</string>
     <string name="livetv_ui_zone_uk">Royaume-Uni et Irlande (Londres)</string>
     <string name="livetv_ui_zone_central_eu">Europe centrale (Amsterdam, Paris, Berlin)</string>
@@ -101,11 +104,13 @@
     <plurals name="livetv_ui_groups">
         <item quantity="one">%1$d groupe</item>
         <item quantity="other">%1$d groupes</item>
-    </plurals>
+            <item quantity="many">%1$d de groupes</item>
+</plurals>
     <plurals name="livetv_ui_channels_n">
         <item quantity="one">%1$d chaîne</item>
         <item quantity="other">%1$d chaînes</item>
-    </plurals>
+            <item quantity="many">%1$d de chaînes</item>
+</plurals>
     <string name="livetv_ui_multiview">Multivue</string>
     <string name="livetv_ui_pick_favorites">Choisir les favoris</string>
     <string name="livetv_ui_n_picked">%1$d choisies</string>
@@ -114,7 +119,8 @@
     <plurals name="livetv_ui_favs_in_group">
         <item quantity="one">%1$d favori dans ce groupe</item>
         <item quantity="other">%1$d favoris dans ce groupe</item>
-    </plurals>
+            <item quantity="many">%1$d de favoris dans ce groupe</item>
+</plurals>
     <string name="livetv_ui_favs_added">%1$d ajoutées aux favoris</string>
     <string name="livetv_ui_favs_removed">%1$d retirées des favoris</string>
     <string name="livetv_ui_cal_forget">Oublier la chaîne enregistrée</string>

@@ -68,4 +68,6 @@
     <string name="music_playback_channel_description">"Ovládání hudby hrající v Nuvio"</string>
     <string name="music_downloads_channel_name">Stahování hudby</string>
     <string name="music_party_channel_name">Hudební party</string>
+    <string name="music_p2_album">Album</string>
+    <string name="music_share_page_title">"Nuvio Music"</string>
 </resources>

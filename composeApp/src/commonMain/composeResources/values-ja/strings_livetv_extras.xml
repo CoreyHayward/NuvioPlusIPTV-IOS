@@ -657,4 +657,5 @@
     <string name="livetv_sort_a_z">名前順に並べ替え（A–Z）</string>
     <string name="livetv_sports_hub_search_hint">試合・チーム・リーグを検索…</string>
     <string name="livetv_sports_on_because">%1$s をフォローしているためオン</string>
+    <string name="livetv_rec_problem_no_answer">チャンネルがまだ応答していません（%1$s）</string>
 </resources>

@@ -7,5 +7,9 @@
     <plurals name="music_dl_collection_added">
         <item quantity="one">جارٍ تنزيل %1$d أغنية</item>
         <item quantity="other">جارٍ تنزيل %1$d أغنية</item>
-    </plurals>
+            <item quantity="zero">جارٍ تنزيل %1$d أغنية</item>
+        <item quantity="two">جارٍ تنزيل أغنيتين</item>
+        <item quantity="few">جارٍ تنزيل %1$d أغنيات</item>
+        <item quantity="many">جارٍ تنزيل %1$d أغنية</item>
+</plurals>
 </resources>

@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV ও চ্যানেল</string>
     <string name="sharing_cat_guide">গাইড ও ক্যাচ আপ</string>
     <string name="sharing_cat_sports">স্পোর্টস</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">অন ডিমান্ড</string>
     <string name="sharing_cat_home">হোম, মেনু ও ক্যালেন্ডার</string>
     <string name="sharing_cat_playback">প্লেব্যাক</string>
     <string name="sharing_cat_appearance">চেহারা ও অ্যাক্সেসিবিলিটি</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">চ্যানেলগুলি</string>
     <string name="sharing_cat_short_guide">গাইড</string>
     <string name="sharing_cat_short_sports">স্পোর্টস</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">অন ডিমান্ড</string>
     <string name="sharing_cat_short_home">হোম ও মেনু</string>
     <string name="sharing_cat_short_playback">প্লেব্যাক</string>
     <string name="sharing_cat_short_appearance">অ্যাপিয়ারেন্স</string>

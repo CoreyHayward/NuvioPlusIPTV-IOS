@@ -69,4 +69,5 @@
     <string name="music_playback_channel_description">"Контроли за музиката, свиреща в Nuvio"</string>
     <string name="music_downloads_channel_name">Музикални изтегляния</string>
     <string name="music_party_channel_name">Музикално парти</string>
+    <string name="music_share_page_title">"Nuvio Music"</string>
 </resources>

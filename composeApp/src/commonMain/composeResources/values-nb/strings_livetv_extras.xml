@@ -667,4 +667,5 @@
     <string name="livetv_sports_hub_search_hint">Søk etter kamper, lag, ligaer…</string>
     <string name="livetv_sort_a_z">Sorter etter navn (A–Å)</string>
     <string name="livetv_sports_on_because">På fordi du følger %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Kanalen har ikke svart ennå (%1$s)</string>
 </resources>

@@ -377,7 +377,7 @@
     <string name="livetv_weekday_friday">Freitag</string>
     <string name="livetv_weekday_saturday">Samstag</string>
     <string name="livetv_weekday_sunday">Sonntag</string>
-    <string name="livetv_calendar_tag_new">New</string>
+    <string name="livetv_calendar_tag_new">Neu</string>
     <string name="livetv_calendar_tag_series_premiere">Serienpremiere</string>
     <string name="livetv_calendar_tag_season_premiere">Staffelpremiere</string>
     <string name="livetv_calendar_tag_season_finale">Staffelfinale</string>
@@ -433,7 +433,7 @@
     <string name="livetv_sports_aussie_rules">Australian Football</string>
     <string name="livetv_sports_volleyball">Volleyball</string>
     <string name="livetv_sports_lacrosse">Lacrosse</string>
-    <string name="livetv_sports_gaelic_games">Gaelic Games</string>
+    <string name="livetv_sports_gaelic_games">Gälische Spiele</string>
     <string name="livetv_sports_netball">Netball</string>
     <string name="livetv_sports_handball">Handball</string>
     <string name="livetv_sports_other">Mehr Sportarten</string>
@@ -667,4 +667,5 @@
     <string name="livetv_sort_a_z">Nach Name sortieren (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Spiele, Teams, Ligen suchen…</string>
     <string name="livetv_sports_on_because">An, weil du folgst: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Der Sender hat noch nicht geantwortet (%1$s)</string>
 </resources>

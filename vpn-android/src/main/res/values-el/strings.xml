@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">Διαμόρφωση %1$s · Η σύνδεση αποθηκεύτηκε</string>
     <string name="vpn_profiles_login_needed">Διαμόρφωση %1$s · Απαιτείται σύνδεση</string>
     <string name="vpn_profiles_storage_notice">Οι διαμορφώσεις κρυπτογραφούνται σε αυτή τη συσκευή και περιλαμβάνονται όταν ο συγχρονισμός ρυθμίσεων είναι ενεργός. Κάθε συσκευή χρειάζεται δικό της αρχείο WireGuard, γι’ αυτό απενεργοποιήστε τα «Προφίλ VPN και προστασία» αν χρησιμοποιείτε WireGuard σε πολλές συσκευές. Εξαιρούνται από το αντίγραφο ασφαλείας του Android. Το αρχικό αρχείο δεν αλλάζει.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

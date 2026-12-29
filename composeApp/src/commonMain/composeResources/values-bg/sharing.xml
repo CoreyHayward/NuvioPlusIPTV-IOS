@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV и канали</string>
     <string name="sharing_cat_guide">Програмен водач и Catch-up</string>
     <string name="sharing_cat_sports">Спорт</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">По заявка</string>
     <string name="sharing_cat_home">Начало, меню и Календар</string>
     <string name="sharing_cat_playback">Възпроизвеждане</string>
     <string name="sharing_cat_appearance">Външен вид и достъпност</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Канали</string>
     <string name="sharing_cat_short_guide">Програмен водач</string>
     <string name="sharing_cat_short_sports">Спорт</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">По заявка</string>
     <string name="sharing_cat_short_home">Начало и меню</string>
     <string name="sharing_cat_short_playback">Възпроизвеждане</string>
     <string name="sharing_cat_short_appearance">Външен вид</string>

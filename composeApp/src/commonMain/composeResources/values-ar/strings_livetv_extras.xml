@@ -707,4 +707,5 @@
     <string name="livetv_sort_a_z">ترتيب حسب الاسم (أ–ي)</string>
     <string name="livetv_sports_hub_search_hint">ابحث عن مباريات وفرق ودوريات…</string>
     <string name="livetv_sports_on_because">مُفعّل لأنك تتابع %1$s</string>
+    <string name="livetv_rec_problem_no_answer">لم تستجب القناة بعد (%1$s)</string>
 </resources>

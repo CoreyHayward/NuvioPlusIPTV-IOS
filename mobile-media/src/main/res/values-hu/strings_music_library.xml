@@ -42,4 +42,7 @@
     <string name="music_lib_split">%1$d a YouTube Musicból · %2$d ezen a telefonon</string>
     <string name="music_lib_search_in">Keresés itt: %1$s</string>
     <string name="music_lib_song_options">Dalbeállítások</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_sort_az">A–Z</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
 </resources>

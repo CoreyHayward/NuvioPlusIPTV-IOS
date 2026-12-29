@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">共有シークレット</string>
     <string name="mopt_save_on_device">デバイスに保存</string>
     <string name="mopt_start_failed">オンラインサービスを開始できませんでした。このページを開き直してください。</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

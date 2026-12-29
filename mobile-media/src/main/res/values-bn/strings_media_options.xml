@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">শেয়ার্ড সিক্রেট</string>
     <string name="mopt_save_on_device">ডিভাইসে সেভ করুন</string>
     <string name="mopt_start_failed">অনলাইন পরিষেবা চালু হলো না। পৃষ্ঠাটি আবার খুলুন।</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

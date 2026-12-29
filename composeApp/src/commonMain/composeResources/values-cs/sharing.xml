@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV a kanály</string>
     <string name="sharing_cat_guide">Průvodce a zpětné sledování</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">Na vyžádání</string>
     <string name="sharing_cat_home">Domů, nabídka a Kalendář</string>
     <string name="sharing_cat_playback">Přehrávání</string>
     <string name="sharing_cat_appearance">Vzhled a přístupnost</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Kanály</string>
     <string name="sharing_cat_short_guide">Průvodce</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">Na vyžádání</string>
     <string name="sharing_cat_short_home">Domů a nabídka</string>
     <string name="sharing_cat_short_playback">Přehrávání</string>
     <string name="sharing_cat_short_appearance">Vzhled</string>

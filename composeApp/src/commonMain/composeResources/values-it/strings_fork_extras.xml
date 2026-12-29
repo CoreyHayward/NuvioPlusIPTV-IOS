@@ -133,11 +133,13 @@
     <plurals name="livetv_import_playlists">
         <item quantity="one">%1$d playlist</item>
         <item quantity="other">%1$d playlist</item>
-    </plurals>
+            <item quantity="many">%1$d di playlist</item>
+</plurals>
     <plurals name="livetv_import_guides">
         <item quantity="one">%1$d guida TV</item>
         <item quantity="other">%1$d guide TV</item>
-    </plurals>
+            <item quantity="many">%1$d di guide TV</item>
+</plurals>
     <string name="livetv_export_done">File di backup salvato.</string>
     <string name="livetv_file_error_not_backup">Questo file non è un backup di TV in diretta di Nuvio.</string>
     <string name="livetv_file_error_newer">Questo backup è stato creato da una versione più recente dell'app. Aggiorna l'app e riprova.</string>

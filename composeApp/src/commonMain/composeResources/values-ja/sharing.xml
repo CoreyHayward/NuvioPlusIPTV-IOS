@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV とチャンネル</string>
     <string name="sharing_cat_guide">番組表とキャッチアップ</string>
     <string name="sharing_cat_sports">スポーツ</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">オンデマンド</string>
     <string name="sharing_cat_home">ホーム、メニュー、カレンダー</string>
     <string name="sharing_cat_playback">再生</string>
     <string name="sharing_cat_appearance">外観とアクセシビリティ</string>
@@ -79,10 +79,10 @@
     <string name="sharing_cat_remote">リモコンと入力</string>
     <string name="sharing_cat_advanced">アップデート、プライバシー、詳細設定</string>
     <string name="sharing_cat_short_profiles">プロフィール</string>
-    <string name="sharing_cat_short_channels">Channels</string>
+    <string name="sharing_cat_short_channels">チャンネル</string>
     <string name="sharing_cat_short_guide">番組表</string>
     <string name="sharing_cat_short_sports">スポーツ</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">オンデマンド</string>
     <string name="sharing_cat_short_home">ホームとメニュー</string>
     <string name="sharing_cat_short_playback">再生</string>
     <string name="sharing_cat_short_appearance">外観</string>
@@ -466,7 +466,7 @@
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_credits">TMDB: キャストとスタッフ</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_details">TMDB: 詳細</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_episodes">TMDB: エピソード</string>
-    <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_more_like_this">TMDB: More Like This</string>
+    <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_more_like_this">TMDB: 関連作品</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_networks">TMDB: ネットワーク</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_productions">TMDB: 制作会社</string>
     <string name="sharing_f_native_nuvio_tmdb_settings_tmdb_use_season_posters">TMDB: シーズンポスター</string>

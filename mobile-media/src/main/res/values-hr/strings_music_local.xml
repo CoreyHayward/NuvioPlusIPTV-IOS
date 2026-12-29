@@ -57,14 +57,14 @@
     <string name="music_local_permission">Dopusti pristup glazbi na telefonu</string>
     <string name="music_local_phone_empty">Na telefonu nema drugih pjesama.</string>
     <plurals name="music_dl_songs">
-        <item quantity="one">%1$d pjesma</item>
-        <item quantity="few">%1$d pjesme</item>
-        <item quantity="other">%1$d pjesama</item>
+        <item quantity="one">%d pjesma</item>
+        <item quantity="few">%d pjesme</item>
+        <item quantity="other">%d pjesama</item>
     </plurals>
     <plurals name="music_dl_move_files">
-        <item quantity="one">Premjesti %1$d preuzetu datoteku</item>
-        <item quantity="few">Premjesti %1$d preuzete datoteke</item>
-        <item quantity="other">Premjesti %1$d preuzetih datoteka</item>
+        <item quantity="one">Premjesti %d preuzetu datoteku</item>
+        <item quantity="few">Premjesti %d preuzete datoteke</item>
+        <item quantity="other">Premjesti %d preuzetih datoteka</item>
     </plurals>
     <string name="music_dl_folder_music_short">Glazba › Nuvio + IPTV</string>
 </resources>

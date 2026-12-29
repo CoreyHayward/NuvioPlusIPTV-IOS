@@ -57,12 +57,12 @@
     <string name="music_local_permission">Gi tilgang til musikk på telefonen</string>
     <string name="music_local_phone_empty">Fant ingen andre sanger på telefonen.</string>
     <plurals name="music_dl_songs">
-        <item quantity="one">%1$d sang</item>
-        <item quantity="other">%1$d sanger</item>
+        <item quantity="one">%d sang</item>
+        <item quantity="other">%d sanger</item>
     </plurals>
     <plurals name="music_dl_move_files">
-        <item quantity="one">Flytt %1$d nedlastet fil</item>
-        <item quantity="other">Flytt %1$d nedlastede filer</item>
+        <item quantity="one">Flytt %d nedlastet fil</item>
+        <item quantity="other">Flytt %d nedlastede filer</item>
     </plurals>
     <string name="music_dl_folder_music_short">Musikk › Nuvio + IPTV</string>
 </resources>

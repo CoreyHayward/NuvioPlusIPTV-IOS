@@ -667,4 +667,5 @@
     <string name="livetv_sports_hub_search_hint">Αναζήτηση αγώνων, ομάδων, πρωταθλημάτων…</string>
     <string name="livetv_sort_a_z">Ταξινόμηση κατά όνομα (A–Z)</string>
     <string name="livetv_sports_on_because">Ενεργό επειδή ακολουθείτε: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Το κανάλι δεν έχει απαντήσει ακόμη (%1$s)</string>
 </resources>
