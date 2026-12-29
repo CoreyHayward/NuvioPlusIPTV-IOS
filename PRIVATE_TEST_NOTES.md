@@ -118,6 +118,12 @@ uses the box instead and leaves this file alone.
 - NuTube lists no longer stop early when a page fails or your filters hide it: there's a Try again button, and an error page can be tried again too. To test: scroll far down a feed, lose the connection, tap Try again; hide watched videos and scroll.
 - NuTube: channels you hid stay hidden in Home and search too, and two channels with the same name are no longer mixed up. To test: hide a channel from a card's menu; look for it on Home and in search. Follow two same-named channels.
 - NuTube: the quality limit works on upright videos, sponsor parts are skipped again when a video loops, and a video never shows the last one's details or comments. To test: limit 720p and open an upright video; loop a video with a sponsor; skip quickly between videos with comments open.
+- Trakt: signing in uses Trakt's new address, which it requires from February 1, and you're no longer signed out of Trakt when it only has a passing problem.
+  - To test: disconnect Trakt and connect it again; the address shown is auth.trakt.tv/activate. Watch something and check it shows up on Trakt. A sign-in from before the update should just keep working.
+- When a movie or episode's link has expired, only the same file is opened again, never a different one from the same add-on.
+  - To test: open something you started a day or more ago with Reuse last link on, from a debrid add-on: it should carry on with the same file at the same spot. If that file is gone, you get the error or the next source, like with any dead link.
+- More Stalker portals play: some write their links in a way that wasn't understood.
+  - To test: play a few channels and a movie from a Stalker portal, best one that said a channel's link was unavailable before.
 
 ## NuTube and Music
 - NuTube live streams: go back in the stream, see how far behind live you are, and jump back with **Go live**. To test: open a stream that's been live for an hour or more. Drag the bar or double-tap the left side: the bar, the 'behind live' tag and Go live show; go to the start of the bar, then back to live with Go live and with the bar's end. Pause a few minutes and play: it goes on from there. Try a stream with a short rewind and one that doesn't allow it (no bar, as before). Tell me if going far back ends up at live.
