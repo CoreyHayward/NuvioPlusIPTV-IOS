@@ -16,6 +16,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- NuTube: video cards show views and when the video was uploaded, like on the TV, and so do the related videos under a playing one.
+- More tab: Library and Search icons use the theme color like the other pages instead of black.
 - Reminders no longer open a channel from a playlist that is turned off for the profile you're using.
 - Multiview: channels whose link answers with a different kind of stream than it says now play, like they do in full screen.
 - Sports: a live game's page no longer keeps loading that game's plays and stats while the app is in the background.
