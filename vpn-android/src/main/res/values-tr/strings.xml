@@ -85,4 +85,7 @@
     <string name="vpn_profiles_login_saved">%1$s yapılandırması · Giriş kaydedildi</string>
     <string name="vpn_profiles_login_needed">%1$s yapılandırması · Giriş gerekli</string>
     <string name="vpn_profiles_storage_notice">Yapılandırmalar bu cihazda şifrelenir ve kurulum eşitlemesi açıkken eşitlemeye dahil edilir. Her cihaz kendi WireGuard dosyasını gerektirir; WireGuard’ı birden fazla cihazda kullanıyorsanız \"VPN profilleri ve koruma\" seçeneğini kapatın. Android sistem yedeğine dahil edilmez. Özgün dosyanız değişmez.</string>
+    <string name="vpn_egress_address">VPN IP: %1$s</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

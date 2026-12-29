@@ -15,4 +15,5 @@
     <string name="settings_tracking_ratings_off_description">Puanlama butonunu gizle.</string>
     <string name="settings_tracking_ratings_simkl_description">Film ve dizileri puanlayın. Simkl listelerinizde olmayan bir başlığı puanlamak onu listelerinize ekler.</string>
     <string name="settings_tracking_ratings_mdblist_description">Film, dizi ve bölümleri puanlayın.</string>
+    <string name="settings_tracking_ratings_trakt_description">Film, dizi ve bölümlere puan verin.</string>
 </resources>

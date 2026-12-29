@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">Konfigurace %1$s · Přihlášení uloženo</string>
     <string name="vpn_profiles_login_needed">Konfigurace %1$s · Je potřeba přihlášení</string>
     <string name="vpn_profiles_storage_notice">Konfigurace jsou v tomto zařízení šifrované a při zapnuté synchronizaci nastavení se synchronizují. Každé zařízení potřebuje vlastní soubor WireGuard, takže pokud používáte WireGuard na více zařízeních, vypněte „Profily VPN a ochrana“. Do systémové zálohy Androidu se nezahrnují. Původní soubor se nemění.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

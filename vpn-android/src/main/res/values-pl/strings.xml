@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">Konfiguracja %1$s · Logowanie zapisane</string>
     <string name="vpn_profiles_login_needed">Konfiguracja %1$s · Wymagane logowanie</string>
     <string name="vpn_profiles_storage_notice">Konfiguracje są szyfrowane na tym urządzeniu i uwzględniane, gdy synchronizacja ustawień jest włączona. Każde urządzenie potrzebuje własnego pliku WireGuard, więc wyłącz „Profile VPN i ochrona”, jeśli używasz WireGuard na kilku urządzeniach. Nie trafiają do kopii systemowej Androida. Oryginalny plik pozostaje bez zmian.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

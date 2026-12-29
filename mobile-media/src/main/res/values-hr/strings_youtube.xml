@@ -72,4 +72,5 @@
     <string name="nutube_subs_top_channels">Vaši najgledaniji kanali</string>
     <string name="nutube_subs_new_videos">Novi videozapisi</string>
     <string name="nutube_subs_new_activity">Nova aktivnost</string>
+    <string name="nutube_tab_shorts">Shorts</string>
 </resources>

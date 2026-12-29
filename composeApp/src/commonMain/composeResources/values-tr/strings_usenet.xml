@@ -418,4 +418,18 @@
     <string name="usenet_provider_tune_test_data">Test verisi indirilemedi. İnternet bağlantısını kontrol edip tekrar dene.</string>
     <string name="usenet_provider_tune_missing">Bu sağlayıcıda test makaleleri yok, bu yüzden hızı ölçülemedi.</string>
     <string name="usenet_provider_tune_too_slow">Hız ölçmek için çok az veri geldi. Daha sonra tekrar dene.</string>
+    <string name="usenet_search_auto">Otomatik</string>
+    <string name="usenet_search_both">İkisi de</string>
+    <string name="usenet_indexer_advanced">Gelişmiş</string>
+    <string name="usenet_filters">Filtreler</string>
+    <string name="usenet_filter_resolution">Çözünürlük</string>
+    <string name="usenet_filter_quality">Kalite</string>
+    <string name="usenet_filter_languages">Dil</string>
+    <string name="usenet_filter_size">Boyut</string>
+    <string name="usenet_filter_source">Kaynak</string>
+    <string name="usenet_filter_none">Hiçbiri</string>
+    <string name="usenet_filter_unknown">Bilinmiyor</string>
+    <string name="usenet_language_original">Orijinal</string>
+    <string name="usenet_stream_formatter">Debrid biçimlendirmesini kullan</string>
+    <string name="usenet_stream_formatter_description">Her sonucu her zamanki ayrıntıları yerine, Debrid kaynakları gibi Bağlı Servisler → Biçimlendirme şablonlarıyla göster.</string>
 </resources>

@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">%1$s konfiguracija · Prijava spremljena</string>
     <string name="vpn_profiles_login_needed">%1$s konfiguracija · Potrebna prijava</string>
     <string name="vpn_profiles_storage_notice">Konfiguracije su šifrirane na ovom uređaju i uključene kada je sinkronizacija postavki uključena. Svaki uređaj treba vlastitu WireGuard datoteku, pa isključite „VPN profili i zaštita“ ako koristite WireGuard na više uređaja. Ne ulaze u sigurnosnu kopiju Androida. Izvorna datoteka ostaje nepromijenjena.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>
