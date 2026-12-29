@@ -435,7 +435,7 @@ internal object LiveTvRepository {
                 id = id, name = name.ifBlank { "Xtream" }, url = "",
                 xtreamServer = PlaylistSource.cleanXtreamServer(server),
                 xtreamUsername = user, xtreamPassword = pass,
-                xtreamBackupHosts = backupHosts,
+                xtreamBackupHosts = backupHosts.ifEmpty { null },
                 importVod = importVod, importLive = importLive
             )
         }

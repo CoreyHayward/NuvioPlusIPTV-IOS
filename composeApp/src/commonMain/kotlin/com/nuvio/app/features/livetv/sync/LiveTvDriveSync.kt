@@ -16,7 +16,6 @@ import com.nuvio.app.features.livetv.data.UsenetBackupCompatibility
 import com.nuvio.app.features.livetv.data.asString
 import com.nuvio.app.features.livetv.data.exportForSync
 import com.nuvio.app.features.livetv.data.exportForBackup
-import com.nuvio.app.features.livetv.data.projectXtreamBackupHosts
 import com.nuvio.app.features.livetv.data.withDeviceSettingsBackup
 import com.nuvio.app.features.livetv.data.importBackupFile
 import com.nuvio.app.features.livetv.data.liveTvJson
@@ -329,7 +328,7 @@ internal object LiveTvDriveSync {
         _state.value = _state.value.copy(busy = true, message = if (force) getString(Res.string.livetv_status_backing_up) else null)
         val result = runCatching {
             // This phone's setup as the merge below knows it (see withLaterEdits).
-            val read = projectXtreamBackupHosts(prefs.exportForSync())
+            val read = prefs.exportForSync()
             var data = read
             val base = readBase()
             // An unchanged remote skips merge(). Suppress layout echoes on that path too.
@@ -343,7 +342,7 @@ internal object LiveTvDriveSync {
             if (current !== connection) return@runCatching false
             val fileId = fileId(token)
             if (!replaceRemote) remoteCopy(token, fileId)?.let { remote ->
-                val remoteData = projectXtreamBackupHosts(checkNotNull(remote.optJSONObject("data")))
+                val remoteData = checkNotNull(remote.optJSONObject("data"))
                 savedDeviceSettings = remoteData
                 if (remoteData.toString() != base?.toString()) {
                     var merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
@@ -418,7 +417,7 @@ internal object LiveTvDriveSync {
      * anything changed here since then is put on top, or applying it would undo it.
      */
     private fun withLaterEdits(merged: JsonObject, read: JsonObject): JsonObject {
-        val now = projectXtreamBackupHosts(prefs.exportForSync())
+        val now = prefs.exportForSync()
         if (now.toString() == read.toString()) return merged
         return merge(read, local = now, remote = merged, localWinsWithoutBase = true, removedHere = prefs.removedSourceIds())
     }
@@ -437,13 +436,13 @@ internal object LiveTvDriveSync {
             if (current !== connection) return@runCatching false
             val savedAt = json.optLong("savedAt")
             val fromThisDevice = json.optString("deviceId") == deviceId
-            val remoteData = json.optJSONObject("data")?.let { projectXtreamBackupHosts(it) } ?: return@runCatching false
+            val remoteData = json.optJSONObject("data") ?: return@runCatching false
             val base = readBase()
             if (!force && (fromThisDevice || remoteData.toString() == base?.toString())) return@runCatching false
             // A saved copy with no playlists or guides: never let it empty this device.
             if (!prefs.syncHasSources(remoteData) && !explicitBackup) return@runCatching false
             val data = if (force) remoteData
-            else merge(base, local = projectXtreamBackupHosts(prefs.exportForSync()), remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
+            else merge(base, local = prefs.exportForSync(), remote = remoteData, localWinsWithoutBase = false, removedHere = prefs.removedSourceIds())
             if (current !== connection) return@runCatching false
             // The first restore after signing in replaces this phone's setup: keep a copy of it first.
             // "First" also covers a sign-in whose restore failed and is tried again on a later start.
@@ -497,7 +496,7 @@ internal object LiveTvDriveSync {
                 val before = prefs.exportForBackup()
                 val restored = importBackupFile(LiveTvBackup.envelope(data, 0L, "", "").toString(), prefs, repository::reloadAfterSync).getOrThrow()
                 LiveTvBackupApply.Applied(LiveTvBackup.changedKeys(before, prefs.exportForBackup()), restored.changedPlaylists)
-            } else LiveTvBackupApply.apply(projectXtreamBackupHosts(data, playlistsBefore), prefs, repository::reloadAfterSync)
+            } else LiveTvBackupApply.apply(data, prefs, repository::reloadAfterSync)
             com.nuvio.app.features.livetv.model.PlaylistServerChanges.lines(playlistsBefore, prefs.currentPlaylists())
                 .forEach { com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(it) }
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(if (applied.changedAnything) "Sync: applied a saved setup to this phone" else "Sync: the saved setup is the same as this phone's; nothing to reload")
@@ -625,9 +624,9 @@ internal object LiveTvDriveSync {
             }
             val l = local[k]?.toString()
             val b = base[k]?.toString()
-            // A legacy peer can omit the lineup even when this device made no edits.
-            val reconcileLineup = k == "playlists" && k in local && k in remote && l != remote[k]?.toString()
-            if (l != b || reconcileLineup) {
+            // An older app can omit the lineup or backup servers even when this device made no edits.
+            val reconcileOmitted = k == "playlists" && k in local && k in remote && l != remote[k]?.toString()
+            if (l != b || reconcileOmitted) {
                 val listMerged = if (k in SOURCE_LISTS && (local.containsKey(k) || remote.containsKey(k))) {
                     runCatching {
                         mergeSources(
@@ -702,15 +701,15 @@ internal object LiveTvDriveSync {
             when {
                 l == null && id in removedHere -> continue
                 l == null -> result += r
-                b == null -> result += keepLegacyLineup(r, l)
+                b == null -> result += keepOmitted(r, l)
                 else -> {
                     val merged = r.toMutableMap()
                     l.forEach { (f, v) -> if (v.toString() != b[f]?.toString()) merged[f] = v }
                     // A setting cleared on this device since the last sync. Some are only saved while
                     // they're set (a playlist's switched-off guides: turning the last one back on
                     // leaves nothing saved), so the other device's old value kept coming back.
-                    b.keys.forEach { f -> if (f !in l && f != "lineupM3uUrl") merged.remove(f) }
-                    result += keepLegacyLineup(JsonObject(merged), l)
+                    b.keys.forEach { f -> if (f !in l && f !in OMITTED_BY_OLDER_APPS) merged.remove(f) }
+                    result += keepOmitted(JsonObject(merged), l)
                 }
             }
         }
@@ -732,14 +731,17 @@ internal object LiveTvDriveSync {
         return JsonArray(result).toString()
     }
 
-    /** An older client omits the setting. An explicit empty string still clears it. */
-    private fun keepLegacyLineup(incoming: JsonObject, local: JsonObject): JsonObject {
-        if ("lineupM3uUrl" in incoming) return incoming
-        val saved = local["lineupM3uUrl"] ?: return incoming
+    /**
+     * Older apps leave these out of what they save, so one missing is never "cleared here" (an
+     * explicit empty value is): this side's stays while the login is the same.
+     */
+    private fun keepOmitted(incoming: JsonObject, local: JsonObject): JsonObject {
+        val missing = local.filterKeys { it in OMITTED_BY_OLDER_APPS && it !in incoming }
+        if (missing.isEmpty()) return incoming
         if (local.optString("xtreamServer").isBlank() || local["xtreamServer"] != incoming["xtreamServer"] ||
             local["xtreamUsername"] != incoming["xtreamUsername"] || local["xtreamPassword"] != incoming["xtreamPassword"]
         ) return incoming
-        return JsonObject(incoming + ("lineupM3uUrl" to saved))
+        return JsonObject(incoming + missing)
     }
 
     /**
@@ -876,7 +878,7 @@ internal object LiveTvDriveSync {
         // wins settings. A source already re-added locally still wins its stale tombstone.
         first.forEach { (id, source) ->
             if (id !in removedHere || id in presentHere) {
-                result += second[id]?.let { keepLegacyLineup(source, it) } ?: source
+                result += second[id]?.let { keepOmitted(source, it) } ?: source
             }
         }
         for ((id, o) in second) {
@@ -982,6 +984,7 @@ internal object LiveTvDriveSync {
     private const val MODE_APPDATA = "appdata"
     private const val MODE_FILE = "file"
     private val SOURCE_LISTS = setOf("playlists", "epg_sources")
+    private val OMITTED_BY_OLDER_APPS = setOf("lineupM3uUrl", "xtreamBackupHosts")
     private val SET_ITEM_KEYS = setOf("locked_groups", "hidden_channels", "hidden_groups", "vod_hidden_categories", "favorite_groups", "own_order_lists", "hidden_playlists")
     private val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "epg_overrides", "recording_watched", SportsFollowsSync.KEY)
     private val PROFILE_SUFFIX = Regex("""_p\d+$""")

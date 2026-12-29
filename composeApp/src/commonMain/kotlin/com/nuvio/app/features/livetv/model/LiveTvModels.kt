@@ -113,8 +113,8 @@ data class PlaylistSource(
      * have no guide ids of their own). Switched off when the matches are wrong.
      */
     val guideNameMatch: Boolean = true,
-    /** Ordered alternate addresses for this same Xtream login. */
-    val xtreamBackupHosts: List<String> = emptyList(),
+    /** Ordered alternate addresses for this same Xtream login. Null = never set here (older apps leave it out), empty = cleared. */
+    val xtreamBackupHosts: List<String>? = null,
     /** Sports Hub can tune this source without listing its channels in the guide or Home. */
     val sportsOnly: Boolean = false,
 ) {
@@ -165,7 +165,7 @@ data class PlaylistSource(
 
     /** Anything that changes downloaded channels, catalogs or the provider identity. */
     fun sameConnection(other: PlaylistSource): Boolean =
-        xtreamBackupHosts == other.xtreamBackupHosts &&
+        xtreamBackupHosts.orEmpty() == other.xtreamBackupHosts.orEmpty() &&
         providerKind == other.providerKind && stalker == other.stalker && url == other.url &&
             xtreamServer == other.xtreamServer && xtreamUsername == other.xtreamUsername &&
             xtreamPassword == other.xtreamPassword && userAgent == other.userAgent && streamFormat == other.streamFormat &&

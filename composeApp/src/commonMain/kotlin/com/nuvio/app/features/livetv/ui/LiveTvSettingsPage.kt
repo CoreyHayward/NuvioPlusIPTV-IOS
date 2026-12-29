@@ -3264,7 +3264,7 @@ internal fun XtreamForm(existing: PlaylistSource?, onDismiss: () -> Unit) {
                     if (existing == null) LiveTvRepository.addXtream(name, server, user, pass, importVod = includeVod, importLive = includeLive, epgUrl = guideLink, backupHosts = checkNotNull(backupHosts))
                     else LiveTvRepository.updatePlaylist(
                         existing.copy(name = name.ifBlank { "Xtream" }, xtreamServer = server, xtreamUsername = user, xtreamPassword = pass, userAgent = ua.trim(), useEmbeddedEpg = embedded, importVod = includeVod, importLive = includeLive,
-                            xtreamBackupHosts = checkNotNull(backupHosts))
+                            xtreamBackupHosts = checkNotNull(backupHosts).takeIf { it.isNotEmpty() || existing.xtreamBackupHosts != null })
                     )
                     onDismiss()
                 },

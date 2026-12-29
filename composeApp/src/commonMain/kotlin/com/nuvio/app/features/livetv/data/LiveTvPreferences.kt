@@ -466,7 +466,7 @@ internal object LiveTvCodec {
                     xtreamServer = o.optString("xtreamServer"),
                     xtreamUsername = o.optString("xtreamUsername"),
                     xtreamPassword = o.optString("xtreamPassword"),
-                    xtreamBackupHosts = o.optJSONArray("xtreamBackupHosts")?.strings().orEmpty(),
+                    xtreamBackupHosts = o.optJSONArray("xtreamBackupHosts")?.strings(),
                     lastUpdatedMs = o.optLong("lastUpdatedMs"),
                     lastError = o.optString("lastError").ifBlank { null },
                     channelCount = o.optInt("channelCount"),
@@ -509,7 +509,7 @@ internal object LiveTvCodec {
                 put("fallbackUserAgent", s.fallbackUserAgent)
                 put("useEmbeddedEpg", s.useEmbeddedEpg)
                 put("xtreamServer", s.xtreamServer); put("xtreamUsername", s.xtreamUsername)
-                if (s.xtreamBackupHosts.isNotEmpty()) put("xtreamBackupHosts", JsonArray(s.xtreamBackupHosts.map(::JsonPrimitive)))
+                s.xtreamBackupHosts?.let { put("xtreamBackupHosts", JsonArray(it.map(::JsonPrimitive))) }
                 put("xtreamPassword", s.xtreamPassword)
                 if (s.guidesOff.isNotEmpty()) put("guidesOff", buildJsonArray { s.guidesOff.sorted().forEach { add(it) } })
                 put("linkServer", s.linkServer); put("linkUsername", s.linkUsername)

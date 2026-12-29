@@ -9,7 +9,6 @@ import androidx.media3.datasource.okhttp.OkHttpDataSource
 import com.nuvio.app.features.livetv.data.XtreamEndpoints
 import com.nuvio.app.features.livetv.data.XtreamHostRouting
 import com.nuvio.app.features.livetv.data.XtreamMediaDataSourceFactory
-import com.nuvio.app.features.livetv.data.projectXtreamBackupHosts
 import com.nuvio.app.features.livetv.model.PlaylistSource
 import okhttp3.OkHttpClient
 import okhttp3.Request
@@ -29,11 +28,6 @@ import java.net.ServerSocket
 import java.util.concurrent.TimeUnit
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
-import kotlinx.serialization.json.JsonArray
-import kotlinx.serialization.json.JsonObject
-import kotlinx.serialization.json.JsonPrimitive
-import kotlinx.serialization.json.buildJsonObject
-import kotlinx.serialization.json.put
 
 @RunWith(RobolectricTestRunner::class)
 @Config(sdk = [28], application = Application::class)
@@ -159,31 +153,6 @@ class XtreamHostRoutingTest {
             assertEquals(1, primary.requestCount)
             assertEquals(1, backup.requestCount)
         } }
-    }
-
-    @Test fun portableBackupOmitsHostsAndRestoreKeepsMatchingLocalHosts() {
-        val primary = "https://primary.example/panel"
-        val backup = "https://backup.example/mirror"
-        val source = login(primary, backup)
-        val record = buildJsonObject {
-            put("id", source.id)
-            put("xtreamServer", primary)
-            put("xtreamUsername", source.xtreamUsername)
-            put("xtreamPassword", source.xtreamPassword)
-            put("xtreamBackupHosts", JsonArray(source.xtreamBackupHosts.map(::JsonPrimitive)))
-        }
-        val entry = buildJsonObject {
-            put("t", "str")
-            put("v", JsonArray(listOf(record)).toString())
-        }
-        val data = JsonObject(mapOf("playlists" to entry))
-        val projected = projectXtreamBackupHosts(data)
-        assertTrue(!projected.toString().contains("xtreamBackupHosts"))
-        assertTrue(!projected.toString().contains(backup))
-        assertTrue(data.toString().contains(backup))
-        assertTrue(projectXtreamBackupHosts(projected, listOf(source)).toString().contains(backup))
-        assertTrue(!projectXtreamBackupHosts(projected, listOf(source.copy(xtreamPassword = "different")))
-            .toString().contains(backup))
     }
 
     private fun login(primary: String, vararg hosts: String) = PlaylistSource(
