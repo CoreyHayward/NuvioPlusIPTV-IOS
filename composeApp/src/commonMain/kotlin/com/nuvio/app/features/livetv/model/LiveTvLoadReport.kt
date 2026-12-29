@@ -20,7 +20,7 @@ object LiveTvLoadReport {
     val lines: StateFlow<List<String>> = _lines.asStateFlow()
 
     fun add(text: String) {
-        val line = "+${seconds(startedAt.elapsedNow().inWholeMilliseconds)}s  $text"
+        val line = "+${seconds(startedAt.elapsedNow().inWholeMilliseconds)}s  ${redactReportText(text)}"
         _lines.update { (it + line).takeLast(MAX_LINES) }
     }
 

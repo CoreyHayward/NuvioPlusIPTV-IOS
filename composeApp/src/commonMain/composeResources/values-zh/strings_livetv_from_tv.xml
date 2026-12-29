@@ -1,0 +1,3 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">无法保存录制计划。请检查存储空间后重试。</string>
+</resources>

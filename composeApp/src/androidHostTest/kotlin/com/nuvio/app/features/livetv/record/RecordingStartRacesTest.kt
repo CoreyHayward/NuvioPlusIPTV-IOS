@@ -39,7 +39,7 @@ class RecordingStartRacesTest {
         schedules.value = emptyList()
         field("loadedOnce").set(LiveTvRecordingScheduler, true)
         mockkObject(LiveTvFiles, LiveTvPreferences, RecordingPlatform, LiveTvClock, LiveTvRecorder, RecordingNotices)
-        every { LiveTvFiles.writeSmall(any(), any(), any()) } just Runs
+        every { LiveTvFiles.writeSmallAtomic(any(), any(), any(), any()) } returns true
         every { LiveTvPreferences.currentSettings() } returns LiveTvSettings()
         every { LiveTvClock.nowMs() } returns now
         every { RecordingPlatform.scheduleAlarm(any(), any()) } just Runs

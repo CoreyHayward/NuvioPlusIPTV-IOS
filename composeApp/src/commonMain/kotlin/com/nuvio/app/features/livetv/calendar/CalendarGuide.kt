@@ -192,18 +192,18 @@ internal object CalendarGuide {
 
     fun isReminder(hit: CalendarGuideHit): Boolean = LiveTvReminders.isSet(hit.channelKey, hit.startMs)
 
-    /** Sets (or cancels) recording this airing. Returns a short message. */
-    fun record(e: CalendarEntry, hit: CalendarGuideHit, channelGoneText: String = "That channel is no longer in your playlist", recordingCancelledText: String = "Recording cancelled"): String {
-        val ch = channelOf(hit) ?: return channelGoneText
+    /** Sets (or cancels) recording this airing. [onResult] gets a short message once it's saved. */
+    fun record(e: CalendarEntry, hit: CalendarGuideHit, channelGoneText: String = "That channel is no longer in your playlist", recordingCancelledText: String = "Recording cancelled", onResult: (String) -> Unit) {
+        val ch = channelOf(hit) ?: return onResult(channelGoneText)
         if (isRecording(hit)) {
             LiveTvRecordingScheduler.cancel(hit.channelKey, hit.startMs)
-            return recordingCancelledText
+            return onResult(recordingCancelledText)
         }
         // Moving to another channel: the same episode isn't recorded twice.
         hitsOf(e).filter { it.channelKey != hit.channelKey && isRecording(it) }
             .forEach { LiveTvRecordingScheduler.cancel(it.channelKey, it.startMs) }
         askForNotices()
-        return LiveTvRecordingScheduler.add(ch, hit.program, guideStartMs = hit.guideStartMs)
+        LiveTvRecordingScheduler.add(ch, hit.program, guideStartMs = hit.guideStartMs, onResult = onResult)
     }
 
     /** Sets (or cancels) a reminder. Returns a short message. */

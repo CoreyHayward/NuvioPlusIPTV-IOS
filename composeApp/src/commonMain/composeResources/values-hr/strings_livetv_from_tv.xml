@@ -1,0 +1,3 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Raspored snimanja nije spremljen. Provjerite prostor za pohranu i pokušajte ponovno.</string>
+</resources>

@@ -1,0 +1,3 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">تعذر حفظ جدول التسجيل. تحقق من مساحة التخزين وحاول مجددًا.</string>
+</resources>

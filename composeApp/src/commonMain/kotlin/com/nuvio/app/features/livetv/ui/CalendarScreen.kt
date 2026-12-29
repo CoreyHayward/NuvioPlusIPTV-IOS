@@ -864,7 +864,7 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                 NuvioBottomSheetActionRow(
                     title = stringResource(if (recording) Res.string.livetv_calendar_cancel_recording else Res.string.livetv_calendar_record) + " · " + upcoming.channelName,
                     icon = Icons.Filled.FiberManualRecord,
-                    onClick = { notice = CalendarGuide.record(e, upcoming, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText) },
+                    onClick = { CalendarGuide.record(e, upcoming, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText) { notice = it } },
                 )
                 if (upcoming.startMs > now) {
                     val reminded = remember(tick, upcoming) { CalendarGuide.isReminder(upcoming) }
@@ -893,7 +893,7 @@ private fun EntrySheet(e: CalendarEntry, ownerProfile: Int, followed: Boolean, h
                             selected = CalendarGuide.isRecording(h),
                             onClick = {
                                 if (live) close { LiveTvDeepLinks.handle(LiveTvDeepLinks.channelUrl(h.channelKey)) }
-                                else notice = CalendarGuide.record(e, h, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText)
+                                else CalendarGuide.record(e, h, channelGoneText = recordChannelGoneText, recordingCancelledText = recordingCancelledText) { notice = it }
                             },
                         )
                     }

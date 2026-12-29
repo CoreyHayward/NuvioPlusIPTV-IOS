@@ -975,6 +975,8 @@ internal object LiveTvRecorder {
         var problemCode: RecordingProblemCode? = null
         var mapDone = false
         var shownAt = LiveTvClock.nowMs()
+        /** Storage checks in a row that found too little room. */
+        var lowChecks = 0
         while (scope.isActive && !stopping(rec.id) && LiveTvClock.nowMs() < currentStop(rec.id)) {
             RecordingDocumentCapturePlatform.check(rec.dir)
             if (nothingYet()) return HLS_SENT_NOTHING to null
@@ -1053,6 +1055,11 @@ internal object LiveTvRecorder {
                                 if (finite && LiveTvClock.nowMs() - shownAt > 5_000) {
                                     shownAt = LiveTvClock.nowMs()
                                     onProgress(total, RecordingPlatform.dirSize(rec.dir))
+                                    // All its pieces come in this one pass, so the storage is watched here too:
+                                    // low three checks running stops it before the phone is full.
+                                    if (ensureSpace(protect = rec.id)) lowChecks = 0
+                                    else if (++lowChecks >= 3)
+                                        return getString(Res.string.livetv_rec_problem_storage_ran_out) to RecordingProblemCode.STORAGE
                                 }
                             } else if (total <= 0.0 || refresh != null) {
                                 problem = failure

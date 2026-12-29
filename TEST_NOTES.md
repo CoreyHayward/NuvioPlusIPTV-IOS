@@ -25,5 +25,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Fixed
 - The screen stays on while a NuTube video or Short plays.
 - A playlist that's turned off for a profile is no longer used as a backup for that profile's series recordings.
+- Problem reports no longer include your playlist logins, passwords or full stream links.
+- Recordings, series and repeats only say they're set once they're really saved. If the phone can't save them, it says so.
+- Saving a catch-up show stops with a clear message when the phone runs low on storage, instead of filling it up.
 
 ## Thanks

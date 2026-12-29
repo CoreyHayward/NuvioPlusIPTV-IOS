@@ -993,7 +993,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     if (askRecord) {
         // Resolved here, in composable scope: the record callback itself is not composable, and the description is stored.
         val subtitle = ev.displaySubtitle()
-        RecordDialog(ev, ownChannels, use24h, onRecord = { m, minutes -> askRecord = false; NuvioToastController.show(SportsRecordings.record(ev, m, minutes, subtitle = subtitle)) }, onDismiss = { askRecord = false })
+        RecordDialog(ev, ownChannels, use24h, onRecord = { m, minutes -> askRecord = false; SportsRecordings.record(ev, m, minutes, subtitle = subtitle) { NuvioToastController.show(it) } }, onDismiss = { askRecord = false })
     }
     if (fixing) FixChannelDialog(ev, ownChannels, onDismiss = { fixing = false })
     if (regionPick) {

@@ -140,6 +140,7 @@ import nuvio.composeapp.generated.resources.livetv_rec_keyword_detail
 import nuvio.composeapp.generated.resources.livetv_rec_keyword_duplicate
 import nuvio.composeapp.generated.resources.livetv_rec_keyword_hint
 import nuvio.composeapp.generated.resources.livetv_rec_keyword_invalid
+import nuvio.composeapp.generated.resources.livetv_rec_schedule_save_failed
 import nuvio.composeapp.generated.resources.livetv_rec_keyword_stop
 import nuvio.composeapp.generated.resources.livetv_rec_rules
 import nuvio.composeapp.generated.resources.livetv_rec_rules_empty
@@ -1257,6 +1258,7 @@ internal fun ManualRecordingDialog(channel: LiveChannel, scheduleOnly: Boolean, 
             val problem = when (keywordError) {
                 KeywordRecordingResult.ALREADY_EXISTS -> Res.string.livetv_rec_keyword_duplicate
                 KeywordRecordingResult.INVALID -> Res.string.livetv_rec_keyword_invalid
+                KeywordRecordingResult.NOT_SAVED -> Res.string.livetv_rec_schedule_save_failed
                 else -> null
             }
             problem?.let { Text(stringResource(it), style = MaterialTheme.typography.bodySmall, color = tokens.colors.danger) }
@@ -1330,8 +1332,7 @@ internal fun ManualRecordingDialog(channel: LiveChannel, scheduleOnly: Boolean, 
                 enabled = startMs != null,
                 onClick = {
                     val start = startMs ?: return@DialogButton
-                    val message = LiveTvRecordingScheduler.addManual(channel, title.trim(), start, start + minutes * 60_000L, repeatDays)
-                    NuvioToastController.show(message)
+                    LiveTvRecordingScheduler.addManual(channel, title.trim(), start, start + minutes * 60_000L, repeatDays) { NuvioToastController.show(it) }
                     onDismiss()
                 },
             )

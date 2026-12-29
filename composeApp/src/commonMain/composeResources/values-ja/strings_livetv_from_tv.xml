@@ -1,0 +1,3 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">録画予約を保存できませんでした。空き容量を確認してもう一度お試しください。</string>
+</resources>

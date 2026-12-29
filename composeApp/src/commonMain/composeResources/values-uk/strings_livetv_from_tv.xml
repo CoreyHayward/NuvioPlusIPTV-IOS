@@ -1,0 +1,3 @@
+<resources>
+    <string name="livetv_rec_schedule_save_failed">Не вдалося зберегти розклад записів. Перевірте вільне місце та спробуйте ще раз.</string>
+</resources>

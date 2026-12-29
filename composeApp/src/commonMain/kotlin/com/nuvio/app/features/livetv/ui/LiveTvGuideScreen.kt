@@ -1141,7 +1141,7 @@ internal fun ProgramDetailsDialog(
                     selected = scheduled,
                     onClick = {
                         if (scheduled) LiveTvRecordingScheduler.cancel(channel.key, program.startMs)
-                        else { NuvioToastController.show(LiveTvRecordingScheduler.add(channel, full)); askForNotices() }
+                        else { LiveTvRecordingScheduler.add(channel, full, onResult = { NuvioToastController.show(it) }); askForNotices() }
                         onDismiss()
                     },
                 )
@@ -1151,7 +1151,7 @@ internal fun ProgramDetailsDialog(
                     selected = series != null,
                     onClick = {
                         if (series != null) LiveTvRecordingScheduler.removeSeries(series.id)
-                        else { NuvioToastController.show(LiveTvRecordingScheduler.addSeries(channel, full)); askForNotices() }
+                        else { LiveTvRecordingScheduler.addSeries(channel, full, onResult = { NuvioToastController.show(it) }); askForNotices() }
                         onDismiss()
                     },
                 )
@@ -1160,7 +1160,7 @@ internal fun ProgramDetailsDialog(
                     label = stringResource(Res.string.livetv_rec_series_new_only),
                     selected = false,
                     onClick = {
-                        NuvioToastController.show(LiveTvRecordingScheduler.addSeries(channel, full, newOnly = true))
+                        LiveTvRecordingScheduler.addSeries(channel, full, newOnly = true, onResult = { NuvioToastController.show(it) })
                         askForNotices()
                         onDismiss()
                     },

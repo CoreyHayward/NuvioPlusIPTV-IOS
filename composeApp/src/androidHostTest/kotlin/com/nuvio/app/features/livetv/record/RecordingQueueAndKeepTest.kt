@@ -39,7 +39,7 @@ class RecordingQueueAndKeepTest {
         saved["series"] = series.value
         setField("loadedOnce", true)
         mockkObject(LiveTvFiles, LiveTvPreferences, RecordingPlatform, LiveTvClock, LiveTvRecorder, RecordingNotices)
-        every { LiveTvFiles.writeSmall(any(), any(), any()) } just Runs
+        every { LiveTvFiles.writeSmallAtomic(any(), any(), any(), any()) } returns true
         every { LiveTvPreferences.currentSettings() } returns LiveTvSettings()
         every { LiveTvClock.nowMs() } returns now
         every { RecordingPlatform.scheduleAlarm(any(), any()) } just Runs
@@ -161,7 +161,7 @@ class RecordingQueueAndKeepTest {
 
         // The service the alarm started doesn't stay up with nothing to record.
         verify(timeout = 5_000) { LiveTvRecorder.stopServiceIfIdle() }
-        verify(timeout = 5_000) { LiveTvFiles.writeSmall(any(), any(), any()) }
+        verify(timeout = 5_000) { LiveTvFiles.writeSmallAtomic(any(), any(), any(), any()) }
         Thread.sleep(500)
         assertEquals(emptyList(), schedules.value)
         verify(exactly = 0) { RecordingNotices.show(any()) }
