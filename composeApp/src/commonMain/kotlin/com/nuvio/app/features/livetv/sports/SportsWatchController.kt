@@ -208,7 +208,7 @@ internal class SportsWatchController(private val profileId: Int?) {
     private fun currentEvent(eventId: String): SportsEvent? {
         if (!profileIsCurrent()) return null
         return repo.events.value.firstOrNull { it.id == eventId }?.takeIf {
-            settings.value.showInSidebar && it.leagueId !in settings.value.hiddenLeagues &&
+            settings.value.showInSidebar && !SportsCatalog.takenOff(it.leagueId, settings.value) &&
                 SportsWatchPolicy.liveEvent(it, LiveTvClock.nowMs())
         }
     }

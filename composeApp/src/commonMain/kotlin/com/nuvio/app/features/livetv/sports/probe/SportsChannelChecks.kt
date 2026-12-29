@@ -11,6 +11,7 @@ import com.nuvio.app.features.livetv.player.LiveTvPlayback
 import com.nuvio.app.features.livetv.record.LiveTvRecorder
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.SportsAddonSource
+import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsEvent
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.SportsVideos
@@ -175,7 +176,7 @@ internal object SportsChannelChecks {
         val settings = SportsRepository.settings.value
         val game = event(owner.eventId) ?: return false
         if (!settings.showInSidebar || game.state == GameState.POST ||
-            (!owner.automatic && game.state == GameState.OFF) || game.leagueId in settings.hiddenLeagues ||
+            (!owner.automatic && game.state == GameState.OFF) || SportsCatalog.takenOff(game.leagueId, settings) ||
             "${owner.eventId}|${candidate.key}" in settings.blocked) return false
         val listed = SportsRepository.matches.value[owner.eventId].orEmpty().firstOrNull {
             it.channel.key == candidate.key

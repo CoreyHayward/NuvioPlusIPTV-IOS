@@ -181,8 +181,23 @@ object AddonChannels {
 
     private data class Meta(val id: String, val type: String, val name: String, val logo: String?, val genre: String?)
 
+    /** An add-on that keeps answering "no channels" is believed from this many times in a row, over at least [EMPTY_FOR_MS]. */
+    private const val EMPTY_TIMES = 3
+    private const val EMPTY_FOR_MS = 3_600_000L
+
+    /**
+     * An add-on answered "no channels" for a list that had some. [saved] is what was kept from the
+     * empty answers before ("times|since"). Null = believe it now, the list really is empty (a list
+     * of games with nothing on); otherwise what to keep, and the saved channels stay.
+     */
+    internal fun emptyAnswer(saved: String?, now: Long): String? {
+        val times = (saved?.substringBefore('|')?.trim()?.toIntOrNull() ?: 0) + 1
+        val since = saved?.substringAfter('|', "")?.trim()?.toLongOrNull()?.takeIf { it in 1L..now } ?: now
+        return if (times >= EMPTY_TIMES && now - since >= EMPTY_FOR_MS) null else "$times|$since"
+    }
+
     /** What [download] found: the groups in the add-on's order, and whether the list brings its own guide. */
-    class Downloaded(val order: List<String>, val guide: Boolean)
+    class Downloaded(val order: List<String>, val guide: Boolean, val channels: Int = 0)
 
     /**
      * The list's channels as M3U lines (handed to [emit] one by one), in the add-on's group
@@ -267,7 +282,7 @@ object AddonChannels {
             (if (failures > 0) ", $failures group(s) couldn't be read" else ""))
         val guide = hasGuide(manifest, catalog)
         if (guide) LiveTvLoadReport.add("Add-on list \"${pl.name}\": brings its own guide")
-        return Downloaded(order, guide)
+        return Downloaded(order, guide, count)
     }
 
     private fun genreOptions(catalog: JsonObject): List<String> {

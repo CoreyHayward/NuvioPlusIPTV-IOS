@@ -35,7 +35,9 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.drop
+import kotlinx.coroutines.flow.getAndUpdate
 import kotlinx.coroutines.flow.map
+import kotlinx.coroutines.flow.update
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
@@ -151,8 +153,14 @@ internal object OnDemandRepository {
         scope.launch { delay(1_500); refresh(force = false) }
     }
 
+    /** A full update is running or waiting its turn: pressing again would only queue another one. */
+    private val updatingAll = MutableStateFlow(false)
+    /** Playlists whose own update is running or waiting its turn. */
+    private val updatingOne = MutableStateFlow<Set<String>>(emptySet())
+
     fun refreshNow() {
-        scope.launch { refresh(force = true) }
+        if (!updatingAll.compareAndSet(false, true)) return
+        scope.launch { try { refresh(force = true) } finally { updatingAll.value = false } }
     }
 
     /** Config changes invalidate metadata and make the next catalog import immediately due. */
@@ -173,7 +181,10 @@ internal object OnDemandRepository {
 
     /** "Update now" on one playlist: re-imports just that provider's movies and series. */
     fun refreshNow(playlistId: String) {
-        scope.launch { delay(500); refresh(force = true, onlyId = playlistId) }
+        if (playlistId in updatingOne.getAndUpdate { it + playlistId }) return
+        scope.launch {
+            try { delay(500); refresh(force = true, onlyId = playlistId) } finally { updatingOne.update { it - playlistId } }
+        }
     }
 
     /**

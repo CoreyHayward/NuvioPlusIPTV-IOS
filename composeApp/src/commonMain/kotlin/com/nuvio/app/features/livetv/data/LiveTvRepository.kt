@@ -1043,6 +1043,19 @@ internal object LiveTvRepository {
             lines.clear()
             AddonChannels.download(moved) { lines += it }
         }
+        // "No channels" from a list that had some (a busy add-on answers an empty page): the
+        // saved list stays, instead of every channel going until the next update. When it goes
+        // on answering that way it's believed: a list of games really is empty when nothing is on.
+        val emptyAnswers = "$file.empty"
+        if (result.channels == 0 && LiveTvFiles.exists(LiveTvDirs.PLAYLISTS, file)) {
+            val keep = AddonChannels.emptyAnswer(runCatching { LiveTvFiles.readSmall(LiveTvDirs.PLAYLISTS, emptyAnswers) }.getOrNull(), LiveTvClock.nowMs())
+            if (keep != null) {
+                runCatching { LiveTvFiles.writeSmall(LiveTvDirs.PLAYLISTS, emptyAnswers, keep) }
+                REPORT.add("Add-on list \"${pl.name}\": the add-on answered with no channels; kept the saved list")
+                return false
+            }
+            REPORT.add("Add-on list \"${pl.name}\": the add-on keeps answering with no channels; the list is empty now")
+        } else if (LiveTvFiles.exists(LiveTvDirs.PLAYLISTS, emptyAnswers)) LiveTvFiles.delete(LiveTvDirs.PLAYLISTS, emptyAnswers)
         val order = result.order
         // Lists that bring their own guide (Stremio's native EPG) get it as their built-in guide.
         runCatching {

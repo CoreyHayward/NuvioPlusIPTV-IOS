@@ -216,7 +216,7 @@ internal object HomeLiveRowsData {
         if (!settings.showInSidebar) return emptyList()
         val until = now + UPCOMING_DAYS * 24 * 3_600_000L
         return events.asSequence()
-            .filter { it.leagueId !in settings.hiddenLeagues && matches(row.source, it.leagueId) }
+            .filter { !SportsCatalog.takenOff(it.leagueId, settings) && matches(row.source, it.leagueId) }
             .filter { ev ->
                 SportsWatchPolicy.liveEvent(ev, now) ||
                     (ev.state == GameState.PRE && ev.hasTime && ev.startMs > now && ev.startMs <= until)

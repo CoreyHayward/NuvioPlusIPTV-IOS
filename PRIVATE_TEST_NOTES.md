@@ -54,6 +54,16 @@ uses the box instead and leaves this file alone.
 
 ## Fixed
 - Favorites, hidden channels and your own groups no longer disappear on every device when playlists are left out of sync but favorites are synced. Each device needs this update. To test: in Profiles, sync & backup turn Playlists and logins off and leave Favorites and groups on. Two devices, each with its own playlist added by hand, each with a few favorites. Close and reopen both apps and sync a few times: each keeps its own favorites. Delete a playlist on one: only its own favorites go, the other device keeps everything. Then with playlists synced: delete a playlist on one device and it goes on the other, along with its favorites and hidden groups.
+- Sports: opening the app no longer pops up "Final" and score alerts for games that ended while it was closed, and a league you turned off is also gone from Home.
+  - To test: open the app the morning after a followed team played: no pop-up for that game; a goal while the app is open still pops up. Follow one team, turn its league off in Edit League List: its games are gone from a Sports row on Home too.
+- Channels from an add-on no longer disappear when the add-on is busy and answers with an empty list. A list that really is empty clears after about an hour.
+  - To test: update an add-on list while the add-on is off or busy: the channels stay. A sports list with nothing on is empty after three updates spread over more than an hour.
+- Pressing Update now or Sync now several times no longer starts the same update over and over.
+  - To test: press Update now (all, and on one playlist) and Sync now several times quickly: it runs once.
+- NuTube live streams: going back many times quickly no longer loads the rewind again for every press.
+  - To test: in a live stream, press back many times quickly: it goes to the last spot you picked.
+- Music: a like and a quick undo reach your account in the right order.
+  - To test: like a song and undo it at once: the heart in YouTube Music is off.
 - Music's pages for your other devices (Party, sharing and sign-in from another device) no longer show a VPN's address when the phone isn't on Wi-Fi, like when it's sharing its own hotspot.
   - To test: turn on the phone's hotspot and a VPN, connect another device to the hotspot, start a Music Party and open its address there. Check it still works on normal Wi-Fi.
 - Backup servers for Xtream playlists now sync to your other devices, and are included in backup files. Each device needs this update. To test: 1) Two devices on the same account, both on this build. Add a backup server to an Xtream playlist on one, wait a minute, open Live TV on the other and edit the playlist: it's filled in. 2) Change it on the second device and check the first. 3) Clear it on one: it clears on the other and stays cleared. 4) A phone and a TV together. 5) With one device still on an older version, the updated ones keep their backup servers. 6) Save a backup file, delete the playlist, restore: the backup servers are back.

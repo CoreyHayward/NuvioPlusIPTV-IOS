@@ -948,6 +948,15 @@ internal object SportsRepository {
     private var lastFailLine: String? = null
     /** When a league whose scores couldn't be read may be asked again. */
     private val scoreRetryAt = SyncMap<String, Long>()
+    /** Leagues whose last change came from an old copy: their delayed scores raise no alert until then (see [SportsAlertAge]). */
+    private val alertsQuietUntil = SyncMap<String, Long>()
+
+    /** Whether [old], the league's games from the check before, is recent enough to alert on what changed since. */
+    private fun mayAlertFrom(leagueId: String, old: LeagueData?, now: Long): Boolean {
+        if (SportsAlertAge.recent(old?.fetchedAt ?: 0L, now, watching.value)) return true
+        if (old != null) alertsQuietUntil[leagueId] = SportsAlertAge.quietUntil(now, scoreDelayMs.value)
+        return false
+    }
     /** Only the first score round (and slow ones) go in the report: a round runs every 30 seconds. */
     private var firstScoresReported = false
 
@@ -1037,11 +1046,12 @@ internal object SportsRepository {
                             return@withPermit
                         }
                         val before = leagueData.value[l.id]?.events
+                        val mayAlert = mayAlertFrom(l.id, leagueData.value[l.id], at)
                         leagueData.update { it + (l.id to LeagueData(games, at, null)) }
                         runCatching { LiveTvFiles.writeSmall(DIR, "sb_${safe(l.id)}.json", "$at\n" + GAMES_MARK + SportsEventCodec.encode(games)) }
                         compact.hash?.let { compactSeen["d|" + l.id] = it }
                         compactDirty = true
-                        if (before != null && scoreDelayMs.value <= 0) noticeScoring(l, before, games)
+                        if (before != null && mayAlert && scoreDelayMs.value <= 0) noticeScoring(l, before, games)
                         count(1)
                         return@withPermit
                     }
@@ -1065,10 +1075,11 @@ internal object SportsRepository {
                         if (compactSeen.remove("d|" + l.id) != null) compactDirty = true
                         val parsed = read.events
                         val before = leagueData.value[l.id]?.events
+                        val mayAlert = mayAlertFrom(l.id, leagueData.value[l.id], LiveTvClock.nowMs())
                         leagueData.update { it + (l.id to LeagueData(parsed, LiveTvClock.nowMs(), null)) }
                         saveReplies("sb_${safe(l.id)}.json", LiveTvClock.nowMs(), replies, read)
                         // With Score Delay on, alerts come from the delayed scores instead (see watchDelayedScores).
-                        if (before != null && scoreDelayMs.value <= 0) noticeScoring(l, before, parsed)
+                        if (before != null && mayAlert && scoreDelayMs.value <= 0) noticeScoring(l, before, parsed)
                     }.onFailure { e ->
                         // ESPN doesn't know this league (any more): not worth asking every few seconds.
                         val gone = describe(e).let { "HTTP 400" in it || "HTTP 404" in it }
@@ -2263,6 +2274,7 @@ internal object SportsRepository {
                         .groupBy { it.leagueId }
                         .forEach { (leagueId, changed) ->
                             val league = SportsCatalog.league(leagueId) ?: return@forEach
+                            if ((alertsQuietUntil[leagueId] ?: 0L) > LiveTvClock.nowMs()) return@forEach
                             noticeScoring(league, changed.mapNotNull { before[it.id] }, changed)
                         }
                 }

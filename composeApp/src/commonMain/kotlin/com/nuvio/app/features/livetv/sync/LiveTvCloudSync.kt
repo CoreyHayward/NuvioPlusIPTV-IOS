@@ -218,10 +218,15 @@ internal object LiveTvCloudSync {
 
     // ------------------------------------------------------------------ what the settings card does
 
+    /** A sync is already waiting for its turn: asking again adds nothing, it takes up whatever changed by then. */
+    private val syncWaiting = MutableStateFlow(false)
+
     fun syncNow() {
         val uid = userId ?: return
+        if (!syncWaiting.compareAndSet(false, true)) return
         scope.launch {
             mutex.withLock {
+                syncWaiting.value = false
                 if (tokenFor(uid) == null) return@withLock
                 if (isEnabled(uid)) reconcileAndReport(uid, doneMessage = drive.text("Up to date.") { getString(Res.string.livetv_status_sync_up_to_date) })
             }

@@ -89,7 +89,7 @@ internal data class SportsWatchRules(
             enabledAddonPrefixes.any { channel.key.startsWith(it) } && permits(channel)
 
     fun permitsOvertime(event: SportsEvent, channel: LiveChannel, matched: Boolean): Boolean {
-        if (event.state != GameState.POST || event.leagueId in sports.hiddenLeagues) return false
+        if (event.state != GameState.POST || SportsCatalog.takenOff(event.leagueId, sports)) return false
         if (matched && "${event.id}|${channel.key}" in sports.blocked) return false
         return if (channel.sourceId == SportsAddonSource.SOURCE_ID) matched && permitsAddon(channel) else permits(channel)
     }
@@ -134,7 +134,7 @@ internal object SportsWatchPolicy {
     ): List<SportsWatchGame> {
         if (!settings.showInSidebar) return emptyList()
         return events.asSequence()
-            .filter { liveEvent(it, now) && it.leagueId !in settings.hiddenLeagues }
+            .filter { liveEvent(it, now) && !SportsCatalog.takenOff(it.leagueId, settings) }
             .distinctBy { it.id }
             .sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }
                 .thenBy { it.startMs }.thenBy { it.id })
