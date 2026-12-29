@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_leagues_hold_to_move">Pritisnite in pridržite ligo, da jo premaknete.</string>
+    <string name="mgp_full_replay">Posnetek celotne tekme</string>
+    <string name="mgp_catchup_from">Predvajanje za nazaj: %1$s</string>
+    <string name="mgp_your_recording">Vaš posnetek</string>
+    <string name="mgp_recorded_on">Posneto %1$s</string>
+    <string name="mgp_get_nuvio_sports">Pridobite Nuvio Live Sports</string>
+    <string name="mgp_no_replays">V vaših seznamih predvajanja ni ničesar za ponovni ogled. Dodatek Nuvio Live Sports ima posnetke mnogih tekem.</string>
+    <string name="mgp_tag_recorded">Posneto</string>
+</resources>

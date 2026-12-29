@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_subtitle_appearance">Podnapisi TV v živo</string>
+    <string name="livetv_subtitle_size_description">Prilagodite velikost podnapisov za kanale TV v živo in ogled za nazaj</string>
+    <string name="livetv_subtitle_position">Položaj podnapisov</string>
+    <string name="livetv_subtitle_position_description">Dvignite ali spustite podnapise TV v živo</string>
+    <string name="livetv_subtitle_player_default">Privzeto predvajalnika</string>
+    <string name="livetv_subtitle_percent">%1$d%</string>
+    <string name="livetv_captions_by_default">Napisi privzeto vklopljeni</string>
+    <string name="livetv_captions_by_default_description">Omogoči skrite napise, ko jih kanal ponuja</string>
+    <string name="livetv_subtitle_size">Velikost podnapisov</string>
+</resources>

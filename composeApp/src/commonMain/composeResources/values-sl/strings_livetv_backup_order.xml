@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_same_channel">"Isti kanal"</string>
+    <string name="livetv_backups_addon_tag">"Dodatek"</string>
+    <string name="livetv_backups_playlist_tag">"Seznam"</string>
+    <string name="livetv_backups_quality_other">"Druga kakovost"</string>
+    <string name="livetv_backups_country_unknown">"Neznana država"</string>
+    <string name="livetv_backup_order_row_subtitle">Združite nadomestne kanale in nastavite vrstni red seznamov predvajanja in dodatkov za kanale tekem v Športu</string>
+    <string name="livetv_backup_order_group_by">Združi po</string>
+    <string name="livetv_backup_order_group_by_hint">Znotraj vsakega naslova kanali sledijo drugemu vrstnemu redu spodaj</string>
+    <string name="livetv_backup_order_by_source">Seznam predvajanja / dodatek</string>
+    <string name="livetv_backup_order_no_headings">Ni naslovov</string>
+    <string name="livetv_backup_order_sources">Vrstni red seznamov predvajanja in dodatkov</string>
+    <string name="livetv_backup_order_sources_hint">puščice premaknejo enega; novi gredo na dno</string>
+    <string name="livetv_backup_order_qualities">Vrstni red kakovosti</string>
+    <string name="livetv_backup_order_qualities_hint">FHD postavite nad 4K, če ima 4K v tej napravi težave</string>
+    <string name="livetv_backup_order_quality_unknown">Kakovost ni v imenu</string>
+    <string name="livetv_backup_order_reset">Nazaj na privzeti vrstni red</string>
+    <string name="livetv_backup_order_no_sources">Še ni seznamov predvajanja ali dodatkov</string>
+    <string name="livetv_game_sort_sources_hint">Vir, ki ga želite prvega, premaknite na vrh. Shranjevanje tega vrstnega reda združi kanale tekem in nadomestne kanale predvajalnika po seznamu predvajanja ali dodatku.</string>
+    <string name="livetv_game_sort_apply">Uporabi ta vrstni red</string>
+    <string name="livetv_game_sort_reset">Ponastavi vrstni red virov</string>
+    <string name="livetv_source_move_up">Premakni %1$s gor</string>
+    <string name="livetv_source_move_down">Premakni %1$s dol</string>
+    <string name="livetv_backup_order_title">Vrstni red varnostnih virov</string>
+    <string name="livetv_backup_order_by_quality">Kakovost</string>
+    <string name="livetv_game_sort_sources">Razvrsti vire</string>
+</resources>

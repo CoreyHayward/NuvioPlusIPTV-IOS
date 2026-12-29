@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_manage_hint_several">Dolgo pritisnite za izbiro več in jih premaknite skupaj.</string>
+    <string name="livetv_manage_drag_several">Povlecite katerega koli, da premaknete vse.</string>
+</resources>

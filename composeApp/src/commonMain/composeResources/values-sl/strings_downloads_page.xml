@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings_desc">Kam se prenosi shranijo, kakovost in Wi-Fi</string>
+    <string name="dlp_movies_desc">Prenosi Na zahtevo se shranijo tukaj; dodatki in debrid ostanejo v aplikaciji</string>
+    <string name="dlp_movies_ask">Vprašaj ob prenosu</string>
+    <string name="dlp_open_music">Odpri v Glasbi</string>
+    <string name="dlp_storage_used_free">Porabljeno: %1$s · Prosto: %2$s</string>
+    <string name="dlp_storage_used">Porabljeno: %1$s</string>
+    <string name="dlp_this_phone">Ta telefon</string>
+    <string name="dlp_downloading">Prenašanje · %1$d</string>
+    <string name="dlp_waiting_wifi">Čakanje na Wi-Fi</string>
+    <string name="dlp_album_songs">%1$d pesmi</string>
+    <string name="dlp_settings">Nastavitve prenosa</string>
+    <string name="dlp_where">Kam se shranijo</string>
+    <string name="dlp_quality">Kakovost</string>
+    <string name="dlp_when">Kdaj</string>
+    <string name="dlp_backup">Varnostna kopija</string>
+    <string name="dlp_movies">Filmi in TV</string>
+    <string name="dlp_videos">Videoposnetki</string>
+    <string name="dlp_music">Glasba</string>
+    <string name="dlp_filter_all">Vse</string>
+    <string name="dlp_waiting">Čakanje</string>
+    <string name="dlp_paused">Začasno ustavljeno</string>
+    <string name="dlp_remove">Odstrani</string>
+</resources>

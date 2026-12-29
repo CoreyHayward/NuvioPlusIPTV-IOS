@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_pause_buffer_channel_stopped">Kanal je prenehal pošiljati video, zato je spet v živo.</string>
+    <string name="livetv_auto_backups">Samodejne varnostne kopije</string>
+    <string name="livetv_auto_backups_description">Shranjeno, preden bi sinhronizacija lahko kaj odstranila · najnovejše %1$s</string>
+    <string name="livetv_auto_backups_subtitle">Sinhronizacija nastavitve eno shrani pred spremembo, ki bi lahko odstranila skupine ali priljubljene. Ohranjene so najnovejše 3. Izberite eno za obnovitev.</string>
+    <string name="livetv_sports_follow_all_sport">Sledi vsem %1$d ligam %2$s</string>
+    <string name="livetv_sports_following_all_sport">Sledim vsem %1$d ligam %2$s</string>
+    <string name="livetv_sports_following_some_sport">Sledim %1$d od %2$d lig %3$s: sledi preostalim</string>
+    <string name="livetv_sports_leagues_all_on">Vklopi vse %1$d</string>
+    <string name="livetv_sports_leagues_all_off">Izklopi vse %1$d</string>
+    <string name="livetv_sports_autoplay_finding">Iskanje kanala za to tekmo. Predvaja se takoj, ko je najden.</string>
+    <string name="livetv_recent_clear">Počisti nedavno ogledano</string>
+    <string name="livetv_recent_cleared">Nedavno ogledano je počiščeno</string>
+    <string name="livetv_recent_remove">Odstrani iz nedavno ogledanega</string>
+</resources>

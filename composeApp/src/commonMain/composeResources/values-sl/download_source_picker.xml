@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="streams_download_no_sources">Ni virov za prenos</string>
+    <string name="streams_download_no_sources_message">Noben vir ni vrnil datoteke, ki jo je mogoče prenesti.</string>
+    <string name="streams_download_choose_source">Izberite vir prenosa</string>
+</resources>

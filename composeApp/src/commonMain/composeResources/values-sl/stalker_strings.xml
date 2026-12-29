@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_add_stalker">Dodaj portal Stalker</string>
+    <string name="livetv_add_stalker_description">Portal Stalker / Ministra in registriran naslov MAC</string>
+    <string name="livetv_stalker_portal">URL portala</string>
+    <string name="livetv_stalker_mac">Registriran naslov MAC</string>
+    <string name="livetv_stalker_load_guide">Naloži vodnik portala</string>
+    <string name="livetv_stalker_device_options">Možnosti naprave ponudnika</string>
+    <string name="livetv_stalker_device_options_description">Vnesite le podatke o identiteti, ki vam jih je dal ponudnik.</string>
+    <string name="livetv_stalker_serial">Serijska številka (neobvezno)</string>
+    <string name="livetv_stalker_device_id">ID naprave (neobvezno)</string>
+    <string name="livetv_stalker_device_id2">ID naprave 2 (neobvezno)</string>
+    <string name="livetv_stalker_signature">Podpis (neobvezno)</string>
+    <string name="livetv_stalker_timezone">Časovni pas portala (na primer Europe/London)</string>
+    <string name="livetv_stalker_optional_login">Prijava ponudnika (neobvezno)</string>
+    <string name="livetv_stalker_device_binding">Uporabite račun in naslov MAC, ki ju je odobril ponudnik. Nekateri portali zahtevajo aktivacijo pri ponudniku ali dodatne podatke o napravi.</string>
+    <string name="livetv_stalker_playback_limits">Predvajanje Stalker uporablja notranji ExoPlayer. Ko je vklopljena samodejna zaščita VPN, izberite HTTP + HTTPS ali Celotna aplikacija; zaščita samo HTTP za seje portala ni podprta.</string>
+    <string name="livetv_stalker_language">Koda jezika</string>
+</resources>

@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mobile_sports_restore">Znova pokaži kanale v TV v živo</string>
+    <string name="mobile_sports_only">Uporabi kanale v živo samo v Športu</string>
+    <string name="mobile_sports_label">Samo Šport</string>
+    <string name="mobile_compact_rows">Kompaktni vodnik</string>
+    <string name="mobile_compact_rows_desc">V zaslon spravi več kanalov.</string>
+    <string name="mobile_detailed_guide_rows_desc">Pokaži več informacij o programu v višjih vrsticah.</string>
+    <string name="mobile_two_line_channel_names">Dvovrstična imena kanalov</string>
+    <string name="mobile_two_line_channel_names_desc">Prelomi dolga imena na seznamu kanalov in v vodniku.</string>
+    <string name="mobile_show_episode_numbers">Prikaži številke epizod</string>
+    <string name="mobile_show_episode_numbers_desc">Vključi številke epizod, ko so na voljo.</string>
+    <string name="mobile_show_program_times">Prikaži čase v vodniku</string>
+    <string name="mobile_show_program_times_desc">Pokaži začetne in končne čase ob trenutnem programu na seznamih kanalov.</string>
+    <string name="mobile_show_quality_badges_desc">Pokaži zadnjo predvajano kakovost v vodniku ali kakovost, navedeno v imenu kanala ali skupini.</string>
+    <string name="mobile_show_group_counts">Prikaži število kanalov</string>
+    <string name="mobile_show_group_counts_desc">Pokaži, koliko kanalov vsebuje vsaka skupina.</string>
+    <string name="mobile_group_icons_desc">Pokaži ikone ob skupinah kanalov. Zaklenjene skupine vedno ohranijo ključavnico.</string>
+    <string name="mobile_show_all_channels_group">Prikaži vse kanale</string>
+    <string name="mobile_show_all_channels_group_desc">Vključi bližnjico do vsakega razpoložljivega kanala v vodnik.</string>
+    <string name="mobile_remember_last_group">Zapomni si skupino vodnika</string>
+    <string name="mobile_remember_last_group_desc">Znova se odpre zadnja skupina kanalov, ki ste jo izbrali.</string>
+    <string name="mobile_videos_enabled">NuTube</string>
+    <string name="mobile_videos_enabled_desc">Išči, predvajaj in prenašaj videoposnetke.</string>
+    <string name="mobile_music_enabled_desc">Predvajajte glasbo iz svoje knjižnice.</string>
+    <string name="mobile_music_while_browsing_desc">Poslušanje se nadaljuje, ko zapustite Glasbo.</string>
+    <string name="mobile_music_background_play_desc">Predvajanje se nadaljuje, ko zapustite aplikacijo ali izklopite zaslon.</string>
+    <string name="mobile_auto_clean_desc">Odstrani osamljene oznake države in jezika. Ohrani imena, ki ste jih uredili sami.</string>
+    <string name="mobile_clean_terms">Čiščenje imen kanalov</string>
+    <string name="mobile_clean_terms_desc">Oznake ločite z vejicami. Ujemajoče se predpone in pripone so skrite, ne da bi se ID-ji kanalov spremenili.</string>
+    <string name="mobile_card_design_desc">Izberite, kako se barve ekip prikažejo za tekmami.</string>
+    <string name="mobile_detailed_guide_rows">Podrobne vrstice</string>
+    <string name="mobile_group_icons">Ikone skupin</string>
+    <string name="mobile_music_enabled">Glasba</string>
+    <string name="mobile_music_while_browsing">Predvajaj naprej med brskanjem</string>
+    <string name="mobile_music_background_play">Predvajanje v ozadju</string>
+    <string name="mobile_auto_clean">Samodejno čiščenje imen kanalov</string>
+    <string name="mobile_card_design">Oblikovanje kartice tekme</string>
+</resources>

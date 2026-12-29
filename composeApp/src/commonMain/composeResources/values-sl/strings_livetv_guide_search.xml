@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_guide_search_type_more">Za iskanje po vodniku vnesite vsaj 3 črke</string>
+    <string name="livetv_guide_search_no_shows">Nobena oddaja v vodniku se ne ujema</string>
+    <string name="livetv_guide_search_channels">Kanali</string>
+    <string name="livetv_guide_search_shows">Oddaje v vodniku</string>
+</resources>

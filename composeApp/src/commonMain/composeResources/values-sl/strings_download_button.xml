@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_show_button_desc">V meniju ⋮ na strani filma ali serije</string>
+    <string name="dlp_show_button">Prikaži gumb za prenos</string>
+    <string name="settings_playback_still_watching_needs">Vklopi »%1$s«, da lahko uporabiš to.</string>
+</resources>

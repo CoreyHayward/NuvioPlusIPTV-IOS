@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_series_backup_help">%1$s: če ogled za nazaj na %2$s po poskusih spodleti, se epizoda shrani iz prve spodnje kopije, ki deluje. Kopije se najdejo samodejno. Odznačite eno, da jo preskočite.</string>
+    <string name="livetv_series_backup_no_catchup">%1$s · ni ogleda za nazaj, ni mogoče uporabiti</string>
+    <string name="livetv_series_backup_switching">Ogled za nazaj za "%1$s" je spodletel na %2$s. Namesto tega shranjujem iz %3$s.</string>
+    <string name="livetv_series_backup_no_catchup_notice">Ta kopija nima ogleda za nazaj, zato je ni mogoče uporabiti.</string>
+    <string name="livetv_series_backup_row">Nadomestni kanali: %1$s</string>
+    <string name="livetv_series_backup_title">Nadomestni kanali</string>
+    <string name="livetv_series_backup_automatic">Samodejno</string>
+    <string name="livetv_series_backup_automatic_count">Samodejno (%1$d)</string>
+    <string name="livetv_series_backup_off">Izklopljeno</string>
+    <string name="livetv_series_backup_none">Nič ni bilo najdeno</string>
+    <string name="livetv_series_backup_detail">Če predvajanje za nazaj ne uspe, se epizode shranijo iz %1$s.</string>
+    <string name="livetv_series_backup_detail_off">Nadomestni kanali so za to serijo izklopljeni.</string>
+    <string name="livetv_series_backup_none_found">V vaših drugih seznamih predvajanja ni kopij tega kanala</string>
+    <string name="livetv_series_backup_close">Zapri</string>
+</resources>

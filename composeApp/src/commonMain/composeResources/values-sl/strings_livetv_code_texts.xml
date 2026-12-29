@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_lc_preview_home">Kanale Domov predoglej ob dolgem pritisku</string>
+    <string name="livetv_lc_preview_home_desc">Držite kanal za predogled. Ko je izklopljeno, v meniju uporabite Predogled kanala.</string>
+    <string name="livetv_lc_preview_muted_desc">Zvok v predogledu lahko spremenite.</string>
+    <string name="livetv_lc_corner_card">Kartica tekme v kotu</string>
+    <string name="livetv_lc_corner_card_desc">Prikaži trenutno tekmo, ko so kontrolniki TV v živo odprti.</string>
+    <string name="livetv_lc_pinned_desc">Med predvajanjem s strani tekem pripnite do tri tekme v živo.</string>
+    <string name="livetv_lc_preview_stop">Predoglede Domov ustavi po %1$d min</string>
+    <string name="livetv_lc_preview_no_timer">Predogledi Domov · Brez časovnika</string>
+    <string name="livetv_lc_shortcuts">Bližnjice kanalov</string>
+    <string name="livetv_lc_keep_open">Obdrži ploščo odprto po nastavitvi kanala</string>
+    <string name="livetv_lc_selected_first">Izbrane skupine postavite najprej</string>
+    <string name="livetv_lc_last_first">Odpri zadnjo bližnjico namesto prve</string>
+    <string name="livetv_lc_others">Vse druge skupine ostanejo na voljo.</string>
+    <string name="livetv_lc_unmute">Vklopi zvok</string>
+    <string name="livetv_lc_mute">Utišaj</string>
+    <string name="livetv_lc_unpin">Odpni rezultat</string>
+    <string name="livetv_lc_pin">Pripni rezultat med predvajanjem</string>
+    <string name="livetv_lc_preview_channel">Predogled kanala</string>
+    <string name="livetv_lc_preview_muted">Utišaj predogled na domačem zaslonu</string>
+    <string name="livetv_lc_pinned">Pripete lestvice z rezultati</string>
+    <string name="livetv_lc_save">Shrani</string>
+    <string name="livetv_lc_cancel">Prekliči</string>
+    <string name="livetv_lc_move_up">Premakni gor</string>
+</resources>

@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_show_scores">Pokaži rezultate</string>
+    <string name="livetv_backup_order_groups">Prednostne skupine</string>
+    <string name="livetv_backup_order_groups_hint">Uporabi vrstni red skupin, ko imajo kanali isti vir in rang kakovosti.</string>
+    <string name="livetv_backup_order_add_group">Dodaj prednostno skupino</string>
+    <string name="livetv_backup_order_groups_search">Išči skupine</string>
+    <string name="livetv_backup_order_groups_empty">V tem seznamu predvajanja ni ustreznih skupin</string>
+    <string name="livetv_sports_remove_selected_pane">Odstrani izbrano okno</string>
+    <string name="livetv_sports_close_controls">Zapri kontrolnike Športa</string>
+    <string name="livetv_sports_tap_game_hint">Tapnite tekmo za predvajanje · pridržite za njene druge pretoke</string>
+    <string name="livetv_sports_no_streams_title">Še ni razpoložljivih pretokov</string>
+    <string name="livetv_sports_no_streams_detail">Izberite drugo tekmo ali preverite njene prenose na strani Šport.</string>
+    <string name="livetv_sports_no_live_games_detail">Vaše vrstice Športa se prikažejo tukaj, ko so tekme v živo ali se bodo kmalu začele.</string>
+    <string name="livetv_sports_no_stream_toast">Za to tekmo trenutno ni pretoka. Pridržite jo, da vidite njene prenose.</string>
+    <string name="livetv_sports_no_broadcast_toast">Za to tekmo trenutno ni razpoložljivega prenosa.</string>
+    <string name="livetv_sports_check_broadcasts">Preveri prenose</string>
+    <plurals name="livetv_sports_extra_streams">
+        <item quantity="one">+1 pretok</item>
+        <item quantity="two">+%1$d pretoka</item>
+        <item quantity="few">+%1$d pretoki</item>
+        <item quantity="other">+%1$d pretokov</item>
+    </plurals>
+    <string name="livetv_channel_order_settings">Razvrsti kanale</string>
+    <string name="livetv_backup_order_remove_group">Odstrani %1$s</string>
+    <string name="livetv_sports_add_pane">Dodaj okno</string>
+    <string name="livetv_sports_no_live_games_title">Ni tekem v živo</string>
+</resources>

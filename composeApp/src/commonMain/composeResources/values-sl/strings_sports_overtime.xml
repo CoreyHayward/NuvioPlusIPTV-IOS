@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_final_tune_hint">Tekma je navedena kot končana. Izberite kanal, da vidite, kaj je zdaj na sporedu.</string>
+    <string name="livetv_sports_choose_another_channel">Izberi drug kanal</string>
+    <string name="livetv_sports_no_live_channels">Za to tekmo ni bilo najdenih kanalov v živo.</string>
+    <string name="livetv_sports_watch_live_channel">Glej kanal v živo</string>
+</resources>

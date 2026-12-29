@@ -3,4 +3,20 @@
     <string name="phone_menu_off_menu_only">Samo iz menija</string>
     <string name="phone_menu_on_demand_menu_only_desc">Ni strani v meniju; še vedno v Iskanju in na seznamu tokov</string>
     <string name="phone_menu_on_demand_off_desc">Nikjer: ni strani, ni rezultatov iskanja, ni na seznamu tokov</string>
+    <string name="phone_menu_title">Meni in funkcije</string>
+    <string name="phone_menu_description">Katere strani so v vrstici ali pod Več</string>
+    <string name="phone_menu_bar">Vrstica</string>
+    <string name="phone_menu_pages">Strani</string>
+    <string name="phone_menu_section_app">Aplikacija</string>
+    <string name="phone_menu_edit">Uredi meni</string>
+    <string name="phone_menu_hint">Izberite, kam gre vsaka stran. V vrstico se prilega do %1$d strani; ostale so pod Več. Povlecite za spremembo vrstnega reda.</string>
+    <string name="phone_menu_moved">%1$s premaknjeno v Več, da se sprosti prostor</string>
+    <string name="phone_menu_drag">Povleci za preureditev</string>
+    <string name="settings_root_nutube_description">Videoposnetki, naročnine in prenosi</string>
+    <string name="settings_root_music_description">Vaša glasbena knjižnica in predvajanje</string>
+    <string name="settings_media_open">Odpri %1$s</string>
+    <string name="settings_media_open_desc">Račun, viri in več je znotraj strani</string>
+    <string name="phone_menu_more">Več</string>
+    <string name="phone_menu_off">Izklopljeno</string>
+    <string name="phone_menu_reset">Ponastavi</string>
 </resources>

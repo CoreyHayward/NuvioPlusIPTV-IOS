@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_goal_popups">Goli na tekmi, ki jo gledate</string>
+    <string name="livetv_goal_popups_description">Kratka kartica v kotu, ko ekipa na tekmi, ki jo gledate, doseže gol, z lestvico v živo; tapnite jo za ploščo tekme</string>
+    <string name="livetv_goal_title">Gol · %1$s</string>
+    <string name="livetv_score_title">Zadetek %1$s!</string>
+    <string name="livetv_goal_table_place">Lestvica v živo: %1$s zdaj #%2$d</string>
+    <string name="livetv_goal_tap">Tapnite za ploščo tekme</string>
+</resources>

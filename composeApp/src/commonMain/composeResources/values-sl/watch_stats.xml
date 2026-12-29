@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="watch_stats_title">Statistika ogledov</string>
+    <string name="watch_stats_settings_description">Čas ogledov in skupni podatki za ta profil</string>
+    <string name="watch_stats_tracking_description">Shranjuj statistiko ogledov v tej napravi.</string>
+    <string name="watch_stats_today">Danes</string>
+    <string name="watch_stats_this_week">Ta teden</string>
+    <string name="watch_stats_all_time">Od začetka</string>
+    <string name="watch_stats_total">Skupni čas ogledov</string>
+    <string name="watch_stats_on_demand">Čas Na zahtevo</string>
+    <string name="watch_stats_movies">Ogledani filmi</string>
+    <string name="watch_stats_episodes">Ogledane epizode</string>
+    <string name="watch_stats_channels">Najpogosteje gledani kanali</string>
+    <string name="watch_stats_genres">Najpogostejši žanri</string>
+    <string name="watch_stats_empty">Za to obdobje ni dejavnosti ogledov.</string>
+    <string name="watch_stats_clear">Počisti statistiko</string>
+    <string name="watch_stats_clear_title">Počistim statistiko ogledov?</string>
+    <string name="watch_stats_clear_description">Odstranim vso shranjeno statistiko ogledov za ta profil v tej napravi?</string>
+    <string name="watch_stats_load_failed">Statistike ogledov ni bilo mogoče naložiti.</string>
+    <string name="watch_stats_update_failed">Statistike ogledov ni bilo mogoče posodobiti. Poskusite znova.</string>
+    <string name="watch_stats_duration_hours_minutes">%1$d h %2$d min</string>
+    <string name="watch_stats_duration_minutes">%1$d min</string>
+    <string name="watch_stats_duration_seconds">%1$d s</string>
+    <string name="watch_stats_tracking">Spremljaj dejavnost gledanja</string>
+    <string name="watch_stats_live">Čas Live TV</string>
+</resources>

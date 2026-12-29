@@ -17,6 +17,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- More of the features we've added are now translated in every language.
 - Sports: games with the USA or Czechia now find their streams in your add-ons.
 - Live games stay on Today in All Events after midnight until they end, instead of moving to Yesterday.
 - NuTube: likes, comments and channel details load again after they failed, and tapping Like twice counts once.

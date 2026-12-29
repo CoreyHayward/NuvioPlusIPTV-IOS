@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_stream_format_varies">Razlikuje se glede na seznam predvajanja</string>
+    <string name="livetv_stream_format_all">Uporabi za vse sezname predvajanja Xtream</string>
+    <string name="livetv_stream_format_all_message">To spremeni vsak seznam predvajanja Xtream, tudi tiste, ki ste jih nastavili ločeno. Če želite spremeniti samo enega, namesto tega tapnite ustrezni seznam predvajanja na seznamu.</string>
+</resources>

@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_epg_choose_file">Ali izberite datoteko vodnika (.xml ali .xml.gz)</string>
+    <string name="livetv_epg_choose_newer_file">Izberite novejšo datoteko vodnika</string>
+    <string name="livetv_epg_file_ready">Datoteka vodnika je pripravljena: shranite za uporabo</string>
+    <string name="livetv_epg_file_failed">Ta datoteka ni TV-vodnik (XMLTV) ali je ni bilo mogoče prebrati v celoti</string>
+    <string name="livetv_guide_file_other_device">Ta vodnik prihaja iz datoteke, izbrane v drugi napravi. Uredite ga tukaj in datoteko izberite tudi v tem telefonu</string>
+</resources>

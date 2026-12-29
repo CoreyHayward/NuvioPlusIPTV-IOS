@@ -1,0 +1,19 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_error_title_unplayable">Tega naslova ni bilo mogoče predvajati.</string>
+    <string name="livetv_error_renew">Ponudnik tega pretoka ni mogel obnoviti. Preverite nastavitve vira in VPN.</string>
+    <string name="livetv_error_open_channel">Ponudnik tega kanala ni mogel odpreti. Preverite nastavitve vira in VPN.</string>
+    <string name="livetv_error_connection_lost">Povezava s tem kanalom v živo je izgubljena. Izberite predvajanje ali drug kanal.</string>
+    <string name="livetv_error_catchup">Te oddaje ni bilo mogoče ponoviti. Ponudnik je morda nima v ogledu za nazaj</string>
+    <string name="livetv_error_catchup_code">Te oddaje ni bilo mogoče ponoviti. Ponudnik je morda nima v ogledu za nazaj (HTTP %1$d)</string>
+    <string name="livetv_error_not_found">Pretoka ni mogoče najti (HTTP 404). Poskusite drug zapis pretoka v nastavitvah seznama predvajanja</string>
+    <string name="livetv_error_server">Napaka strežnika ponudnika (HTTP %1$d)</string>
+    <string name="livetv_error_bad_stream">Ponudnik tega kanala zdaj ne pošilja pravilno</string>
+    <string name="livetv_error_unreachable">Ponudnika zdaj ni mogoče doseči</string>
+    <string name="livetv_error_decoder">Ta telefon ni mogel predvajati slike ali zvoka tega kanala</string>
+    <string name="livetv_error_drm">Ta kanal je zaščiten in ga ni bilo mogoče odkleniti</string>
+    <string name="livetv_error_not_playing">Ta kanal se zdaj ne predvaja</string>
+    <string name="livetv_playback_zone_unknown">"%1$s" ni povedal svojega časovnega pasu, zato se ponovitve lahko začnejo ob napačnem času. Izberite ga pod Časovni pas ogleda za nazaj v meniju seznama predvajanja v nastavitvah TV v živo</string>
+    <string name="livetv_error_refused">Ponudnik je zavrnil tok (HTTP %1$d): omejitev računa, potek ali blokada</string>
+    <string name="livetv_error_too_many">Preveč povezav na tem računu (HTTP %1$d)</string>
+</resources>
