@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">תוספים</string>
     <string name="livetv_thumbs_msg_slow">התמונות הממוזערות נטענות לאט</string>
+    <string name="iptv_seekr_title">שימוש ב-Seekr</string>
+    <string name="iptv_seekr_subtitle">מציג תמונות של Seekr היכן שעדיין אין תמונה, בסרטים ובסדרות. שולח את שם הכותר ואת מיקום הצפייה אל seekr.tv</string>
+    <string name="iptv_seekr_key">מפתח API של Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr לא הצליח לאמת את המפתח</string>
+    <string name="iptv_seekr_page_invalid">זה לא נראה כמו מפתח</string>
+    <string name="iptv_seekr_key_phone_desc">מפתח בחינם ב-app.seekr.tv. נשאר בטלפון הזה</string>
 </resources>

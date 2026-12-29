@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">ஆடான்கள்</string>
     <string name="livetv_thumbs_msg_slow">சிறுபடங்கள் மெதுவாக ஏற்றப்படுகின்றன</string>
+    <string name="iptv_seekr_title">Seekr-ஐப் பயன்படுத்து</string>
+    <string name="iptv_seekr_subtitle">திரைப்படங்கள், தொடர்களில் இன்னும் படம் இல்லாத இடத்தில் Seekr படங்களைக் காட்டும். தலைப்பையும் உங்கள் இடத்தையும் seekr.tv-க்கு அனுப்பும்</string>
+    <string name="iptv_seekr_key">Seekr API விசை</string>
+    <string name="iptv_seekr_key_bad">Seekr இந்த விசையை உறுதிப்படுத்த முடியவில்லை</string>
+    <string name="iptv_seekr_page_invalid">இது விசை போலத் தெரியவில்லை</string>
+    <string name="iptv_seekr_key_phone_desc">app.seekr.tv-இல் இலவச விசை பெறலாம். இது இந்த ஃபோனிலேயே இருக்கும்</string>
 </resources>

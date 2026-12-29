@@ -66,7 +66,21 @@ internal fun SeekThumbAbove(
     val version by SeekThumbsPlatform.version.collectAsState()
     val message by SeekThumbsPlatform.message.collectAsState()
     LaunchedEffect(positionMs) { SeekThumbsPlatform.want(positionMs) }
-    val picture = remember(positionMs, version) { SeekThumbsPlatform.frame(positionMs) }
+    val seekr by SeekrThumbs.settings.collectAsState()
+    val seekrVersion by SeekrThumbs.version.collectAsState()
+    if (seekr.ready) {
+        // Seekr is only asked about a spot this phone has no picture of.
+        val missing = remember(positionMs, version) { !SeekThumbsPlatform.made(positionMs) }
+        LaunchedEffect(positionMs, missing) {
+            if (missing) SeekrThumbs.want(positionMs) else SeekrThumbs.notNeeded()
+        }
+    }
+    // This phone's own picture of the spot wins, then Seekr's, then a neighbouring one of its own.
+    val picture = remember(positionMs, version, seekr.ready, seekrVersion) {
+        if (!seekr.ready) SeekThumbsPlatform.frame(positionMs)
+        else SeekThumbsPlatform.frame(positionMs, reach = 0) ?: SeekrThumbs.frame(positionMs)
+            ?: SeekThumbsPlatform.frame(positionMs)
+    }
     if (picture == null && message == null) return
     Layout(
         content = {

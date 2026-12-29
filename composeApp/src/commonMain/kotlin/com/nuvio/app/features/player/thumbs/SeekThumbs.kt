@@ -83,7 +83,10 @@ expect object SeekThumbsPlatform {
     fun unsupported(reason: String)
     fun close()
     fun want(positionMs: Long)
-    fun frame(positionMs: Long): ImageBitmap?
+    /** Whether this spot's own picture is already made (in memory or saved), loaded yet or not. */
+    fun made(positionMs: Long): Boolean
+    /** [reach] is how many pictures away one may be borrowed from: 0 asks for this spot's own picture only. */
+    fun frame(positionMs: Long, reach: Int = 4): ImageBitmap?
 
     /** Bytes the saved thumbnails take up. Reads the folder: not on the main thread. */
     fun savedBytes(): Long

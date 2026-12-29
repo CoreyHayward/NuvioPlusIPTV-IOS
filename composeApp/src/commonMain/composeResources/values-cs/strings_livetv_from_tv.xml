@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Doplňky</string>
     <string name="livetv_thumbs_msg_slow">Náhledy se načítají pomalu</string>
+    <string name="iptv_seekr_title">Používat Seekr</string>
+    <string name="iptv_seekr_subtitle">U filmů a seriálů ukazuje obrázky ze Seekr tam, kde ještě žádný není. Odesílá název a vaši pozici na seekr.tv</string>
+    <string name="iptv_seekr_key">API klíč Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr tento klíč nemohl ověřit</string>
+    <string name="iptv_seekr_page_invalid">Tohle nevypadá jako klíč</string>
+    <string name="iptv_seekr_key_phone_desc">Bezplatný klíč získáte na app.seekr.tv. Zůstane v tomto telefonu</string>
 </resources>

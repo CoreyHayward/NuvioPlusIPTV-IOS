@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Eklentiler</string>
     <string name="livetv_thumbs_msg_slow">Küçük resimler yavaş yükleniyor</string>
+    <string name="iptv_seekr_title">Seekr kullan</string>
+    <string name="iptv_seekr_subtitle">Film ve dizilerde henüz görüntü olmayan yerlerde Seekr görüntülerini gösterir. Başlığı ve konumunuzu seekr.tv'ye gönderir</string>
+    <string name="iptv_seekr_key">Seekr API anahtarı</string>
+    <string name="iptv_seekr_key_bad">Seekr bu anahtarı doğrulayamadı</string>
+    <string name="iptv_seekr_page_invalid">Bu bir anahtara benzemiyor</string>
+    <string name="iptv_seekr_key_phone_desc">app.seekr.tv adresinden ücretsiz anahtar alın. Bu telefonda kalır</string>
 </resources>

@@ -21,6 +21,7 @@ uses the box instead and leaves this file alone.
 - A game's channels have All, IPTV and Add-ons buttons when it has both kinds. To test: open a live game with playlist channels and add-on streams, tap each button; a game with only one kind shows no buttons.
 - Teams without a color of their own now get their crest's color on game cards, like on the TV app. To test: open leagues with small clubs; cards that were grey should take the crest's color after a moment.
 - NuTube can play louder than normal: +3 dB and +6 dB under Volume. To test: NuTube settings, Volume, +6 dB; play a quiet video and a Short; back to 0 dB.
+- Seek thumbnails can also use Seekr's pictures where your phone has none yet. Off until you turn it on and enter your own free key; the key stays on your phone. To test: Settings, Playback, Seek Thumbnails: turn on Use Seekr, save a key, open a movie and drag the seek bar to a spot not made yet. Also try a wrong key (says it couldn't confirm it), and an HLS or DASH movie.
 
 ## Live TV
 - **Backups** finds more copies of a channel: East and plain versions, names with or without "Channel" at the end or accents, and French Canadian copies. When a stream fails, copies in the other language are tried last. To test (#230): open Backups on a few channels that have East, French or "Channel" copies and check that none are missing and none are a different channel; check the Backup Channels of a series recording.

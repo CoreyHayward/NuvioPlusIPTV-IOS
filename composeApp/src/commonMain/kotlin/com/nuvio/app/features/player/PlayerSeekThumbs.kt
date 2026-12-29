@@ -11,6 +11,7 @@ import com.nuvio.app.features.player.thumbs.SeekThumbMessages
 import com.nuvio.app.features.player.thumbs.SeekThumbPlayback
 import com.nuvio.app.features.player.thumbs.SeekThumbSource
 import com.nuvio.app.features.player.thumbs.SeekThumbsPlatform
+import com.nuvio.app.features.player.thumbs.SeekrThumbs
 import kotlin.concurrent.Volatile
 import kotlinx.coroutines.delay
 
@@ -27,7 +28,7 @@ internal fun PlayerScreenRuntime.BindSeekThumbs() {
     val settings by SeekThumbsPlatform.settings.collectAsState()
     val seen = remember { SeekThumbSeen() }
     LaunchedEffect(settings.enabled) {
-        if (!settings.enabled) { SeekThumbsPlatform.close(); return@LaunchedEffect }
+        if (!settings.enabled) { SeekThumbsPlatform.close(); SeekrThumbs.close(); return@LaunchedEffect }
         var n = 0
         while (true) {
             seen.read(playbackSnapshot)
@@ -35,7 +36,7 @@ internal fun PlayerScreenRuntime.BindSeekThumbs() {
             delay(500)
         }
     }
-    DisposableEffect(Unit) { onDispose { SeekThumbsPlatform.close() } }
+    DisposableEffect(Unit) { onDispose { SeekThumbsPlatform.close(); SeekrThumbs.close() } }
 }
 
 /** The player's state at the last look, for the thumbnail maker's own thread. */
@@ -65,6 +66,9 @@ private class SeekThumbSeen {
 private fun PlayerScreenRuntime.updateSeekThumbs(seen: SeekThumbSeen) {
     val snapshot = playbackSnapshot
     val url = activeSourceUrl
+    // Before the returns below: Seekr also covers videos no pictures can be made from here.
+    if (isLiveTv) SeekrThumbs.close()
+    else if (snapshot.durationMs > 0L) SeekrThumbs.open(parentMetaId, activeVideoId, activeSeasonNumber, activeEpisodeNumber, snapshot.durationMs)
     if (!activeTorrentInfoHash.isNullOrBlank()) { SeekThumbsPlatform.unsupported(SeekThumbMessages.TORRENT); return }
     // A live channel: nothing to seek through.
     if (isLiveTv && !LiveTvPlayback.isCatchup(url)) { SeekThumbsPlatform.close(); return }

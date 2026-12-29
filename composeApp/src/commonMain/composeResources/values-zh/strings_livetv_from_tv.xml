@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">扩展</string>
     <string name="livetv_thumbs_msg_slow">预览图加载较慢</string>
+    <string name="iptv_seekr_title">使用 Seekr</string>
+    <string name="iptv_seekr_subtitle">在电影和剧集中尚无画面的位置显示 Seekr 的画面。会将片名和播放位置发送至 seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API 密钥</string>
+    <string name="iptv_seekr_key_bad">Seekr 无法确认此密钥</string>
+    <string name="iptv_seekr_page_invalid">这看起来不像密钥</string>
+    <string name="iptv_seekr_key_phone_desc">在 app.seekr.tv 免费获取密钥。仅保存在此手机上</string>
 </resources>

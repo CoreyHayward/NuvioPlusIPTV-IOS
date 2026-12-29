@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Addon-uri</string>
     <string name="livetv_thumbs_msg_slow">Miniaturile se încarcă lent</string>
+    <string name="iptv_seekr_title">Folosește Seekr</string>
+    <string name="iptv_seekr_subtitle">Afișează imagini de la Seekr acolo unde nu există încă una, la filme și seriale. Trimite titlul și poziția ta către seekr.tv</string>
+    <string name="iptv_seekr_key">Cheie API Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr nu a putut confirma această cheie</string>
+    <string name="iptv_seekr_page_invalid">Nu pare a fi o cheie</string>
+    <string name="iptv_seekr_key_phone_desc">Obține o cheie gratuită pe app.seekr.tv. Rămâne pe acest telefon</string>
 </resources>

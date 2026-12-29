@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">アドオン</string>
     <string name="livetv_thumbs_msg_slow">サムネイルの読み込みに時間がかかっています</string>
+    <string name="iptv_seekr_title">Seekr を使う</string>
+    <string name="iptv_seekr_subtitle">映画やドラマで画像がまだない位置に Seekr の画像を表示します。作品名と再生位置を seekr.tv に送信します</string>
+    <string name="iptv_seekr_key">Seekr API キー</string>
+    <string name="iptv_seekr_key_bad">Seekr でこのキーを確認できませんでした</string>
+    <string name="iptv_seekr_page_invalid">キーではないようです</string>
+    <string name="iptv_seekr_key_phone_desc">app.seekr.tv で無料のキーを取得できます。このスマートフォンにのみ保存されます</string>
 </resources>

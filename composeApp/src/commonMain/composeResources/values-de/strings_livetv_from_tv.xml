@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Add-ons</string>
     <string name="livetv_thumbs_msg_slow">Vorschaubilder laden langsam</string>
+    <string name="iptv_seekr_title">Seekr verwenden</string>
+    <string name="iptv_seekr_subtitle">Zeigt bei Filmen und Serien Bilder von Seekr, wo noch keins vorhanden ist. Sendet den Titel und deine Position an seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr-API-Schlüssel</string>
+    <string name="iptv_seekr_key_bad">Seekr konnte diesen Schlüssel nicht bestätigen</string>
+    <string name="iptv_seekr_page_invalid">Das sieht nicht wie ein Schlüssel aus</string>
+    <string name="iptv_seekr_key_phone_desc">Kostenlosen Schlüssel auf app.seekr.tv holen. Er bleibt auf diesem Smartphone</string>
 </resources>

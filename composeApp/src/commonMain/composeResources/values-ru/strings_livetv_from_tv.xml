@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Аддоны</string>
     <string name="livetv_thumbs_msg_slow">Миниатюры загружаются медленно</string>
+    <string name="iptv_seekr_title">Использовать Seekr</string>
+    <string name="iptv_seekr_subtitle">Показывает кадры Seekr там, где их ещё нет, в фильмах и сериалах. Отправляет название и позицию просмотра на seekr.tv</string>
+    <string name="iptv_seekr_key">API-ключ Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr не смог подтвердить этот ключ</string>
+    <string name="iptv_seekr_page_invalid">Это не похоже на ключ</string>
+    <string name="iptv_seekr_key_phone_desc">Бесплатный ключ на app.seekr.tv. Хранится только на этом телефоне</string>
 </resources>

@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Tiện ích</string>
     <string name="livetv_thumbs_msg_slow">Ảnh thu nhỏ đang tải chậm</string>
+    <string name="iptv_seekr_title">Dùng Seekr</string>
+    <string name="iptv_seekr_subtitle">Hiện hình của Seekr ở chỗ chưa có hình, cho phim lẻ và phim bộ. Gửi tên phim và vị trí đang xem đến seekr.tv</string>
+    <string name="iptv_seekr_key">Khóa API Seekr</string>
+    <string name="iptv_seekr_key_bad">Seekr không xác nhận được khóa này</string>
+    <string name="iptv_seekr_page_invalid">Đó không giống một khóa</string>
+    <string name="iptv_seekr_key_phone_desc">Lấy khóa miễn phí tại app.seekr.tv. Khóa chỉ lưu trên điện thoại này</string>
 </resources>

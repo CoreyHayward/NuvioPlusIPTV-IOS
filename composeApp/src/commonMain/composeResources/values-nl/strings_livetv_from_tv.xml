@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Add-ons</string>
     <string name="livetv_thumbs_msg_slow">Voorbeeldbeelden laden traag</string>
+    <string name="iptv_seekr_title">Seekr gebruiken</string>
+    <string name="iptv_seekr_subtitle">Toont bij films en series afbeeldingen van Seekr waar er nog geen is. Stuurt de titel en je positie naar seekr.tv</string>
+    <string name="iptv_seekr_key">Seekr API-sleutel</string>
+    <string name="iptv_seekr_key_bad">Seekr kon deze sleutel niet bevestigen</string>
+    <string name="iptv_seekr_page_invalid">Dat lijkt niet op een sleutel</string>
+    <string name="iptv_seekr_key_phone_desc">Haal een gratis sleutel op app.seekr.tv. Hij blijft op deze telefoon</string>
 </resources>

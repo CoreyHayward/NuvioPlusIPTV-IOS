@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">ایڈ آنز</string>
     <string name="livetv_thumbs_msg_slow">تھمب نیلز آہستہ لوڈ ہو رہے ہیں</string>
+    <string name="iptv_seekr_key_phone_desc">app.seekr.tv سے مفت کلید حاصل کریں۔ یہ اسی فون پر رہتی ہے</string>
+    <string name="iptv_seekr_title">Seekr استعمال کریں</string>
+    <string name="iptv_seekr_subtitle">جہاں ابھی کوئی تصویر نہ ہو وہاں فلموں اور شوز پر Seekr کی تصاویر دکھاتا ہے۔ عنوان اور آپ کا مقام seekr.tv کو بھیجتا ہے</string>
+    <string name="iptv_seekr_key">Seekr API کلید</string>
+    <string name="iptv_seekr_key_bad">Seekr اس کلید کی تصدیق نہیں کر سکا</string>
+    <string name="iptv_seekr_page_invalid">یہ کلید نہیں لگتی</string>
 </resources>

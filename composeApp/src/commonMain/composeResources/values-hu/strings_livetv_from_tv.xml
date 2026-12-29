@@ -5,4 +5,10 @@
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Kiegészítők</string>
     <string name="livetv_thumbs_msg_slow">A bélyegképek lassan töltődnek be</string>
+    <string name="iptv_seekr_title">Seekr használata</string>
+    <string name="iptv_seekr_subtitle">Filmeknél és sorozatoknál a Seekr képeit mutatja, ahol még nincs kép. Elküldi a címet és a lejátszási pozíciót a seekr.tv-nek</string>
+    <string name="iptv_seekr_key">Seekr API-kulcs</string>
+    <string name="iptv_seekr_key_bad">A Seekr nem tudta megerősíteni ezt a kulcsot</string>
+    <string name="iptv_seekr_page_invalid">Ez nem tűnik kulcsnak</string>
+    <string name="iptv_seekr_key_phone_desc">Ingyenes kulcs az app.seekr.tv oldalon. Ezen a telefonon marad</string>
 </resources>

@@ -175,9 +175,11 @@ actual object SeekThumbsPlatform {
         synchronized(lock) { session }?.want(positionMs)
     }
 
-    actual fun frame(positionMs: Long): ImageBitmap? {
+    actual fun made(positionMs: Long): Boolean = synchronized(lock) { session }?.made(positionMs) == true
+
+    actual fun frame(positionMs: Long, reach: Int): ImageBitmap? {
         val s = synchronized(lock) { session } ?: return null
-        val (key, bmp) = s.frame(positionMs) ?: return null
+        val (key, bmp) = s.frame(positionMs, reach) ?: return null
         images.get(key)?.let { return it }
         return bmp.asImageBitmap().also { images.put(key, it) }
     }
@@ -313,12 +315,17 @@ actual object SeekThumbsPlatform {
             synchronized(waiter) { waiter.notifyAll() }
         }
 
-        fun frame(positionMs: Long): Pair<String, Bitmap>? {
+        fun made(positionMs: Long): Boolean {
+            val i = index(positionMs)
+            return state[i] == 1.toByte() || memory.get(memKey(i)) != null
+        }
+
+        fun frame(positionMs: Long, reach: Int): Pair<String, Bitmap>? {
             val i = index(positionMs)
             memory.get(memKey(i))?.let { return memKey(i) to it }
             if (state[i] == 1.toByte()) load(i)
             // Nearby pictures stand in until this one is made (the first pass makes one in every COARSE).
-            for (d in 1..4) {
+            for (d in 1..reach) {
                 if (d <= 2) {
                     if (i - d >= 0 && state[i - d] == 1.toByte()) load(i - d)
                     if (i + d < count && state[i + d] == 1.toByte()) load(i + d)

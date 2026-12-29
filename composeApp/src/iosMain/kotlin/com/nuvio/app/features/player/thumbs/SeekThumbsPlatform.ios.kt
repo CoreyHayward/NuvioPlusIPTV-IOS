@@ -19,7 +19,8 @@ actual object SeekThumbsPlatform {
     actual fun unsupported(reason: String) = Unit
     actual fun close() = Unit
     actual fun want(positionMs: Long) = Unit
-    actual fun frame(positionMs: Long): ImageBitmap? = null
+    actual fun made(positionMs: Long): Boolean = false
+    actual fun frame(positionMs: Long, reach: Int): ImageBitmap? = null
     actual fun savedBytes(): Long = 0L
     actual fun clearAll() = Unit
 }
