@@ -105,6 +105,22 @@ internal actual object PlayerTrackPreferenceStorage {
         }
     }
 
+    actual fun moveIds(newId: (String) -> String?) {
+        val fields = setOf(
+            subtitleTypeKey, subtitleLanguageKey, subtitleNameKey, subtitleTrackIdKey, addonSubtitleIdKey, addonSubtitleUrlKey,
+            addonSubtitleAddonNameKey, audioLanguageKey, audioNameKey, audioTrackIdKey, subtitleIsForcedKey, subtitleDelayMsKey,
+        )
+        val defaults = NSUserDefaults.standardUserDefaults
+        defaults.dictionaryRepresentation().keys.mapNotNull { it as? String }.forEach { key ->
+            if (key.substringBefore('|', "") !in fields) return@forEach
+            val id = key.substringAfter('|').substringBeforeLast('_', "")
+            val to = newId(id)?.takeIf { id.isNotEmpty() && it != id } ?: return@forEach
+            val target = key.substringBefore('|') + "|" + to + "_" + key.substringAfterLast('_')
+            if (defaults.objectForKey(target) == null) defaults.setObject(defaults.objectForKey(key), forKey = target)
+            defaults.removeObjectForKey(key)
+        }
+    }
+
     private fun loadString(field: String, contentId: String): String? =
         NSUserDefaults.standardUserDefaults
             .stringForKey(scopedKey(field, contentId))

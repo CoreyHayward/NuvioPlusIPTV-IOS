@@ -377,17 +377,24 @@ internal actual object EpgStore {
         val out = ArrayList<Pair<String, EpgProgram>>()
         val sourceIdentities = HashMap<String, String>()
         val seen = HashSet<String>()
-        fun like(w: String) = "%" + w.replace("\\", "\\\\").replace("%", "\\%").replace("_", "\\_") + "%"
         clean.chunked(if (inDescription) 180 else 360).forEach { part ->
             if (out.size >= limit) return@forEach
             val conds = part.flatMap {
                 if (inDescription) listOf("title LIKE ? ESCAPE '\\'", "descr LIKE ? ESCAPE '\\'") else listOf("title LIKE ? ESCAPE '\\'")
             }.joinToString(" OR ")
             val args = listOf(fromMs.toString(), toMs.toString(), minStopMs.toString()) +
-                part.flatMap { w -> if (inDescription) listOf(like(w), like(w)) else listOf(like(w)) }
-            val sql = "SELECT ch, start, stop, title, descr, cat, stalker_program, stalker_archive, stalker_source FROM programs WHERE start >= ? AND start < ? AND stop > ? AND ($conds) LIMIT ${limit - out.size}"
+                part.flatMap { w -> if (inDescription) listOf(likePattern(w), likePattern(w)) else listOf(likePattern(w)) }
+            // LIKE alone settles plain words; the others are looked at again below.
+            val check = part.any { w -> w.any { it.code >= 128 } }
+            val sql = "SELECT ch, start, stop, title, descr, cat, stalker_program, stalker_archive, stalker_source FROM programs WHERE start >= ? AND start < ? AND stop > ? AND ($conds)" +
+                // Rows looked at again below may drop out, so those aren't limited here.
+                (if (check) "" else " LIMIT ${limit - out.size}")
             db.rawQuery(sql, args.toTypedArray()).use { c ->
-                while (c.moveToNext()) {
+                while (out.size < limit && c.moveToNext()) {
+                    if (check && part.none { w ->
+                            c.getString(3).contains(w, ignoreCase = true) ||
+                                (inDescription && !c.isNull(4) && c.getString(4).contains(w, ignoreCase = true))
+                        }) continue
                     val ch = c.getString(0)
                     val start = c.getLong(1)
                     if (!seen.add("$ch|$start")) continue
@@ -405,6 +412,25 @@ internal actual object EpgStore {
             }
         }
         return out
+    }
+
+    /**
+     * [text] anywhere in a value, as a LIKE pattern. SQLite only ignores case for A-Z ("é" doesn't find "É"), so every
+     * other character matches anything here and the caller checks the value.
+     */
+    private fun likePattern(text: String): String = buildString {
+        append('%')
+        var i = 0
+        while (i < text.length) {
+            val c = text.codePointAt(i)
+            when {
+                c >= 128 -> append('_')
+                c == '\\'.code || c == '%'.code || c == '_'.code -> append('\\').append(c.toChar())
+                else -> append(c.toChar())
+            }
+            i += Character.charCount(c)
+        }
+        append('%')
     }
 
     actual fun scanListings(fromMs: Long, toMs: Long, minStopMs: Long, requireComplete: Boolean, onRow: (ch: String, start: Long, stop: Long, title: String, descr: String?, cat: String?) -> Unit) {

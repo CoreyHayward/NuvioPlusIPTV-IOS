@@ -328,7 +328,9 @@ internal object LiveTvDriveSync {
         emptyRefused = false
         _state.value = _state.value.copy(busy = true, message = if (force) getString(Res.string.livetv_status_backing_up) else null)
         val result = runCatching {
-            var data = projectXtreamBackupHosts(prefs.exportForSync())
+            // This phone's setup as the merge below knows it (see withLaterEdits).
+            val read = projectXtreamBackupHosts(prefs.exportForSync())
+            var data = read
             val base = readBase()
             // An unchanged remote skips merge(). Suppress layout echoes on that path too.
             if (!replaceRemote) data = withoutLayoutEcho(base, data)
@@ -344,9 +346,12 @@ internal object LiveTvDriveSync {
                 val remoteData = projectXtreamBackupHosts(checkNotNull(remote.optJSONObject("data")))
                 savedDeviceSettings = remoteData
                 if (remoteData.toString() != base?.toString()) {
-                    val merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
+                    var merged = merge(base, local = data, remote = remoteData, localWinsWithoutBase = true, removedHere = removedHere)
                     if (current !== connection) return@runCatching false
-                    if (merged.toString() != data.toString()) applyLocally(merged)
+                    if (merged.toString() != data.toString()) {
+                        merged = withLaterEdits(merged, read)
+                        applyLocally(merged)
+                    }
                     data = merged
                 }
             }
@@ -406,6 +411,16 @@ internal object LiveTvDriveSync {
                 else -> _state.value.message
             }
         )
+    }
+
+    /**
+     * [merged] was made from this phone's setup as it was at [read], and downloading the other copy takes a while:
+     * anything changed here since then is put on top, or applying it would undo it.
+     */
+    private fun withLaterEdits(merged: JsonObject, read: JsonObject): JsonObject {
+        val now = projectXtreamBackupHosts(prefs.exportForSync())
+        if (now.toString() == read.toString()) return merged
+        return merge(read, local = now, remote = merged, localWinsWithoutBase = true, removedHere = prefs.removedSourceIds())
     }
 
     /**
@@ -775,6 +790,23 @@ internal object LiveTvDriveSync {
                 }
                 shell["v"] = JsonPrimitive(JsonArray(out).toString())
             }
+            "epg_overrides" -> {
+                // Guides picked in Assign EPG, channel by channel: a pick made, changed or taken back
+                // on this device since the last sync is kept, the others come from the other device.
+                fun map(e: JsonObject?): JsonObject = parsed(e) as? JsonObject ?: JsonObject(emptyMap())
+                val bm = map(b); val lm = map(l)
+                val out = LinkedHashMap<String, JsonElement>(map(r))
+                (bm.keys + lm.keys).forEach { channel ->
+                    val here = lm[channel]
+                    when {
+                        here == bm[channel] -> Unit
+                        here == null -> out.remove(channel)
+                        // Nothing synced before: a pick the other device has too stays as it is there.
+                        b != null || channel !in out -> out[channel] = here
+                    }
+                }
+                shell["v"] = JsonPrimitive(JsonObject(out).toString())
+            }
             // What you follow in Sports: teams, leagues, names and reminders combined one by one (SportsFollowsSync).
             SportsFollowsSync.KEY -> {
                 val merged = SportsFollowsSync.merge(b?.optString("v"), l?.optString("v"), r.optString("v")) ?: return null
@@ -951,7 +983,7 @@ internal object LiveTvDriveSync {
     private const val MODE_FILE = "file"
     private val SOURCE_LISTS = setOf("playlists", "epg_sources")
     private val SET_ITEM_KEYS = setOf("locked_groups", "hidden_channels", "hidden_groups", "vod_hidden_categories", "favorite_groups", "own_order_lists", "hidden_playlists")
-    private val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "recording_watched", SportsFollowsSync.KEY)
+    private val ITEM_KEYS = SET_ITEM_KEYS + setOf("favorites", "custom_groups", "channel_copies", "epg_overrides", "recording_watched", SportsFollowsSync.KEY)
     private val PROFILE_SUFFIX = Regex("""_p\d+$""")
     private val SCOPE_ATTEMPTS = listOf(
         "openid email https://www.googleapis.com/auth/drive.appdata" to MODE_APPDATA,

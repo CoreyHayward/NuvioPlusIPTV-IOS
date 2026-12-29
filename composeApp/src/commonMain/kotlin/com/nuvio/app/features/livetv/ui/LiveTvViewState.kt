@@ -69,12 +69,24 @@ internal object LiveTvViewState {
     val list: StateFlow<LiveTvListState> by lazy { observeList() }
 
     private fun observeList(): StateFlow<LiveTvListState> = combine(
-        combine(LiveTvRepository.displayChannels, LiveTvRepository.channels) { display, raw -> display to raw },
+        combine(LiveTvRepository.displayChannels, LiveTvRepository.channels, LiveTvRepository.openingChannels) { display, raw, opening ->
+            Triple(display, raw, opening)
+        },
         LiveTvPreferences.userState,
         LiveTvPreferences.settings,
         LiveTvPreferences.playlists,
         ParentalControls.unlocked,
-    ) { (display, raw), user, s, playlists, unlocked ->
+    ) { (display, raw, opening), user, s, playlists, unlocked ->
+        // Just opened: your favorites and recent channels show while the full list is still being read. With a
+        // parental PIN the full list decides what may show, so nothing is shown ahead of it.
+        if (display.isEmpty() && opening.isNotEmpty() && !ParentalControls.enabled(s)) {
+            val early = build(
+                opening, user, s, true, unlocked,
+                favoritesTitle = getString(Res.string.home_rows_pick_favorites),
+                recentTitle = getString(Res.string.home_rows_pick_recent),
+            )
+            return@combine early.copy(sections = early.sections.filter { it.group.special })
+        }
         val built = build(
             display, user, s, playlists.any { it.liveEnabled && !it.sportsOnly }, unlocked,
             favoritesTitle = getString(Res.string.home_rows_pick_favorites),

@@ -1,3 +1,4 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">Opnameschema opslaan mislukt. Controleer de opslagruimte en probeer het opnieuw.</string>
+    <string name="livetv_epg_all_guides">Alle gidsen</string>
 </resources>

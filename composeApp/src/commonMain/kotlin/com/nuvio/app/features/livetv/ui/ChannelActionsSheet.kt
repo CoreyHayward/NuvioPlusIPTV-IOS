@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyRow
 import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.GridView
@@ -64,6 +65,7 @@ import com.nuvio.app.features.livetv.model.EpgChannelEntry
 import com.nuvio.app.features.livetv.model.LiveChannel
 import kotlinx.coroutines.launch
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.livetv_epg_all_guides
 import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.action_play
 import nuvio.composeapp.generated.resources.action_save
@@ -271,13 +273,18 @@ private fun AssignEpgDialog(channel: LiveChannel, onDismiss: () -> Unit) {
         onDispose { LiveTvRepository.releaseSourceLists() }
     }
     var query by remember { mutableStateOf("") }
+    // The guide tab picked; null shows every guide's channels.
+    var pickedGuide by remember { mutableStateOf<String?>(null) }
+    // Only the guides switched on for this channel's playlist (its Guides settings).
+    val guides = remember(sources, channel.sourceId) { sources.filter { it.playlistIds == null || channel.sourceId in it.playlistIds } }
+    val guide = pickedGuide?.takeIf { id -> guides.any { it.sourceId == id } }
     val current = user.epgOverrides[channel.key] ?: user.epgOverrides[ChannelPlacement.baseKeyOf(channel.key)]
     val matched = auto[channel.key] ?: auto[ChannelPlacement.baseKeyOf(channel.key)]
     // The guide channel this channel uses now (your own pick), shown first and ticked when the
     // list opens: it's usually further down than the first channels each guide shows.
-    val pinned = remember(sources, current, query) {
+    val pinned = remember(sources, current, query, guide) {
         val a = current?.takeIf { !it.isNone && query.isBlank() } ?: return@remember null
-        val src = sources.firstOrNull { it.sourceId == a.sourceId } ?: return@remember null
+        val src = sources.firstOrNull { it.sourceId == a.sourceId && (guide == null || it.sourceId == guide) } ?: return@remember null
         src to (src.channels.firstOrNull { it.id == a.xmltvId } ?: EpgChannelEntry(a.xmltvId, emptyList(), null))
     }
     // "Automatic" says which guide channel the app found: name, id and where the guide comes from.
@@ -288,14 +295,13 @@ private fun AssignEpgDialog(channel: LiveChannel, onDismiss: () -> Unit) {
             listOfNotNull(name?.takeIf { it != a.xmltvId }, a.xmltvId, src?.label).joinToString("  ·  ")
         }
     }
-    val entries = remember(sources, query, pinned) {
+    val entries = remember(guides, guide, query, pinned) {
         val q = query.trim().lowercase()
-        // Only the guides switched on for this channel's playlist (its Guides settings).
-        sources.filter { it.playlistIds == null || channel.sourceId in it.playlistIds }.flatMap { src ->
+        guides.filter { guide == null || it.sourceId == guide }.flatMap { src ->
             src.channels.asSequence()
                 .filter { q.isEmpty() || it.displayName.lowercase().contains(q) || it.id.lowercase().contains(q) }
                 .filter { e -> pinned == null || pinned.first.sourceId != src.sourceId || pinned.second.id != e.id }
-                .take(if (q.isEmpty()) 40 else 200)
+                .take(if (guide != null) 1_000 else if (q.isEmpty()) 40 else 200)
                 .map { src to it }
                 .toList()
         }
@@ -306,6 +312,13 @@ private fun AssignEpgDialog(channel: LiveChannel, onDismiss: () -> Unit) {
     }
     DialogSurface(onDismissRequest = onDismiss, title = stringResource(Res.string.livetv_action_assign_epg)) {
         NuvioInputField(value = query, onValueChange = { query = it }, placeholder = stringResource(Res.string.livetv_epg_search_hint))
+        // A tab for each guide, when there is more than one.
+        if (guides.size > 1) LazyRow(horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
+            item(key = "all") { Chip(label = stringResource(Res.string.livetv_epg_all_guides), selected = guide == null, onClick = { pickedGuide = null }) }
+            items(guides, key = { it.sourceId }) { g ->
+                Chip(label = "${g.name} (${g.channels.size})", selected = guide == g.sourceId, onClick = { pickedGuide = g.sourceId })
+            }
+        }
         LazyColumn(modifier = Modifier.fillMaxWidth().heightIn(max = 360.dp), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
             item {
                 DialogOption(

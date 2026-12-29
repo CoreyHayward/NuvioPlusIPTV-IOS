@@ -17,6 +17,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Usenet providers and indexers now sync between your phone and TVs, encrypted, along with your playlists. If you typed different ones on both, you keep them all.
 - NuTube videos have a playback speed, from 0.25× to 2×: tap the gear on a video, then Playback speed. It's remembered for the next video.
 - First-time setup: right after signing in, one page asks what you want to set up: IPTV, add-ons, debrid, media servers, NuTube, Music, tracking and Usenet. Pick what you use and skip the rest. If your account is already set up, you go straight to the app.
+- Assign EPG has a tab for each guide, so you can look through one guide at a time.
+- Your favorites and recently watched channels show right away when Live TV opens, while the rest of a big playlist is still loading.
 
 ## From Nuvio Mobile 1.1.0-beta.12
 
@@ -28,5 +30,13 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Problem reports no longer include your playlist logins, passwords or full stream links.
 - Recordings, series and repeats only say they're set once they're really saved. If the phone can't save them, it says so.
 - Saving a catch-up show stops with a clear message when the phone runs low on storage, instead of filling it up.
+- Guide files that list a channel late, or leave out when a show ends, no longer lose shows.
+- When a provider sends a half-finished guide, only that guide keeps its old listings and your other guides still update.
+- Several playlists sharing one guide each keep their own guide time shift, and updating one of them updates the guide.
+- Shows from earlier today move too when you change a guide's time shift.
+- Searching the guide finds titles with accents and other alphabets, however they're capitalised.
+- Guides picked in Assign EPG on the phone and the TV are combined instead of one replacing the other, and copied channels keep their guide in every profile.
+- Changes you make while a sync is running are no longer undone.
+- A channel renamed by your provider keeps the captions and audio track you picked for it.
 
 ## Thanks

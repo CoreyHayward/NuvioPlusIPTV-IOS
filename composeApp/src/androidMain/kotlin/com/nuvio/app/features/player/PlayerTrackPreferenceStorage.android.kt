@@ -110,6 +110,29 @@ internal actual object PlayerTrackPreferenceStorage {
         }?.apply()
     }
 
+    actual fun moveIds(newId: (String) -> String?) {
+        val prefs = preferences ?: return
+        val all = prefs.all
+        val edit = prefs.edit()
+        var moved = false
+        all.forEach { (key, value) ->
+            // "field|id_profile": the id can hold a "|" of its own.
+            val id = key.substringAfter('|', "").substringBeforeLast('_', "")
+            if (id.isEmpty()) return@forEach
+            val to = newId(id)?.takeIf { it != id } ?: return@forEach
+            val target = key.substringBefore('|') + "|" + to + "_" + key.substringAfterLast('_')
+            edit.remove(key)
+            moved = true
+            if (target in all) return@forEach
+            when (value) {
+                is String -> edit.putString(target, value)
+                is Boolean -> edit.putBoolean(target, value)
+                is Int -> edit.putInt(target, value)
+            }
+        }
+        if (moved) edit.apply()
+    }
+
     private fun loadString(field: String, contentId: String): String? =
         preferences
             ?.getString(scopedKey(field, contentId), null)

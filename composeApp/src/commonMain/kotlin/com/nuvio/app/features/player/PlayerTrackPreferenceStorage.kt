@@ -27,4 +27,7 @@ internal expect object PlayerTrackPreferenceStorage {
     fun saveSubtitleDelayMs(videoId: String, delayMs: Int)
     fun loadAudioDelayMs(audioOutputKey: String): Int?
     fun saveAudioDelayMs(audioOutputKey: String, delayMs: Int)
+
+    /** Moves what's saved under each id [newId] gives another id for, in every profile. Choices already there stay. */
+    fun moveIds(newId: (String) -> String?)
 }

@@ -1,3 +1,4 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">无法保存录制计划。请检查存储空间后重试。</string>
+    <string name="livetv_epg_all_guides">全部节目单</string>
 </resources>

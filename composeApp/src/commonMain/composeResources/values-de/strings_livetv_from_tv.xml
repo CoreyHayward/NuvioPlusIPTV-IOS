@@ -1,3 +1,4 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">Aufnahmeplan konnte nicht gespeichert werden. Speicherplatz prüfen und erneut versuchen.</string>
+    <string name="livetv_epg_all_guides">Alle Guides</string>
 </resources>

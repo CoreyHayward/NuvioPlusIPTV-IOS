@@ -1,3 +1,4 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">Kunne ikke lagre opptaksplanen. Sjekk lagringsplassen og prøv igjen.</string>
+    <string name="livetv_epg_all_guides">Alle guider</string>
 </resources>
