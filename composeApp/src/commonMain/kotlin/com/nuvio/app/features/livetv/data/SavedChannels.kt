@@ -110,6 +110,7 @@ internal object SavedChannels {
         val shared = HashMap<String, String>()
         fun one(v: String?): String? = v?.let { shared.getOrPut(it) { it } }
         val headerSets = HashMap<String, Map<String, String>>()
+        val sharing = ChannelValueSharing()
         var versionOk = false
         for (line in lines) {
             if (line.isEmpty()) continue
@@ -132,18 +133,19 @@ internal object SavedChannels {
                     val drm = v[13]?.split(ITEM)?.takeIf { it.size >= 4 }?.let {
                         DrmInfo(it[0], it[1], decodeMap(it[2].replace('\u001D', ITEM).replace('\u001C', KV)), it[3].takeIf { t -> t != NULL })
                     }
+                    val name = v[3].orEmpty()
                     out += LiveChannel(
                         key = v[0] ?: return null,
                         sourceId = one(v[1]) ?: return null,
                         sourceName = one(v[2]).orEmpty(),
-                        name = v[3].orEmpty(),
-                        tvgId = v[4], tvgName = v[5], logo = v[6],
+                        name = name,
+                        tvgId = v[4], tvgName = sharing.tvgName(name, v[5]), logo = v[6],
                         groupId = one(v[7]).orEmpty(),
                         group = one(v[8]).orEmpty(),
                         number = number,
                         url = v[10].orEmpty(),
                         headers = headers,
-                        catchup = catchup,
+                        catchup = sharing.catchup(catchup),
                         drm = drm,
                         tvgShiftMinutes = v[14]?.toIntOrNull() ?: 0,
                         autoNumber = v[15] == "1",

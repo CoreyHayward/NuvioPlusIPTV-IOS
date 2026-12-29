@@ -25,6 +25,7 @@ import androidx.media3.extractor.ts.TsExtractor
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.player.LivePlayRequest
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
+import com.nuvio.app.features.livetv.player.PlaylistLinks
 import com.nuvio.app.features.livetv.player.continuousTsTransport
 import com.nuvio.app.features.livetv.sports.SportsAddonSource
 import com.nuvio.app.features.livetv.sports.SportsVideos
@@ -57,6 +58,9 @@ internal fun multiviewMediaSource(
     // Read as plain TS (a link that looks like HLS but sends TS).
     if (request.streamType.equals("ts", ignoreCase = true)) item.setMimeType(MimeTypes.VIDEO_MP2T)
     val protection = channel.drm
+    // A link that looks like TS and answered with a playlist earlier (here or in the full-screen player): HLS at once.
+    if (protection == null && channel.stalker == null && !request.streamType.equals("ts", ignoreCase = true) &&
+        PlaylistLinks.known(request.url)) item.setMimeType(MimeTypes.APPLICATION_M3U8)
     if (protection?.manifestType == "mpd") item.setMimeType(MimeTypes.APPLICATION_MPD)
     if (protection?.manifestType == "hls") item.setMimeType(MimeTypes.APPLICATION_M3U8)
 

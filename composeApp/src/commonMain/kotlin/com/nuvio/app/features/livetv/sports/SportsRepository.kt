@@ -69,6 +69,9 @@ import nuvio.composeapp.generated.resources.livetv_sports_afcon_qualified_hosts
 import nuvio.composeapp.generated.resources.livetv_sports_standings_group
 import org.jetbrains.compose.resources.getString
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NOT_FILE_SAFE = Regex("[^a-zA-Z0-9]+")
+
 /**
  * Everything behind the Sports hub: today's games from ESPN (refreshed every 30 seconds while
  * a game is on and you're looking, much less otherwise), sports found in your guide, and which
@@ -2851,7 +2854,7 @@ internal object SportsRepository {
     /** The ESPN (US Eastern) dates for yesterday, today and tomorrow. */
     private fun espnDays(now: Long): List<String> = listOf(now - DAY, now, now + DAY).map { SportsDates.dayKey(it) }
 
-    private fun safe(id: String) = id.replace(Regex("[^a-zA-Z0-9]+"), "_")
+    private fun safe(id: String) = id.replace(NOT_FILE_SAFE, "_")
 
     /** Racing series with a drivers' table on ESPN. */
     private val RACING_TABLES = setOf("racing/f1", "racing/nascar-premier", "racing/nascar-secondary", "racing/nascar-truck", "racing/irl")

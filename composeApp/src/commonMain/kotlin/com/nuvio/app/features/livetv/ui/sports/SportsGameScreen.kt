@@ -166,6 +166,7 @@ import com.nuvio.app.features.livetv.ui.GameSourceOrderButton
 import com.nuvio.app.features.profiles.ProfileRepository
 import kotlinx.coroutines.flow.collect
 import kotlinx.coroutines.flow.distinctUntilChanged
+import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
@@ -1421,9 +1422,12 @@ private fun PeriodTable(sides: List<Side>, sport: Sport) {
 private fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean): List<ScoringPlay> {
     var plays by remember(ev.id) { mutableStateOf<List<ScoringPlay>>(emptyList()) }
     val latest = rememberUpdatedState(ev)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(ev.id, ev.state, ev.away?.score, ev.home?.score, hideScores) {
         if (hideScores) return@LaunchedEffect
         while (true) {
+            // Not while the app is in the background: nobody sees it, and it uses data and battery.
+            lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
             val e = latest.value
             if (e.state != GameState.PRE) plays = runCatching { SportsRepository.scoringPlays(e) }.getOrDefault(emptyList())
             if (e.state != GameState.LIVE) break
@@ -1438,8 +1442,11 @@ private fun rememberScoringPlays(ev: SportsEvent, hideScores: Boolean): List<Sco
 private fun rememberGameExtras(ev: SportsEvent, scoreDelaySeconds: Int): GameExtras? {
     var extras by remember(ev.id, scoreDelaySeconds) { mutableStateOf<GameExtras?>(null) }
     val latest = rememberUpdatedState(ev)
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     LaunchedEffect(ev.id, ev.state, scoreDelaySeconds) {
         while (true) {
+            // Not while the app is in the background: nobody sees it, and it uses data and battery.
+            lifecycle.currentStateFlow.first { it.isAtLeast(Lifecycle.State.STARTED) }
             runCatching { SportsRepository.gameExtras(latest.value) }.getOrNull()?.let { extras = it }
             if (latest.value.state != GameState.LIVE) break
             delay(60_000)

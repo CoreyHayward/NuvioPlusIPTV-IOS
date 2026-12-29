@@ -198,7 +198,11 @@ class LiveBufferFastTsTest {
     }
 
     @Test fun feedsHaveIndependentCursorsAndCannotExceedTheMemoryBound() {
-        assertFailsWith<IllegalArgumentException> { LiveTsBuffer(2 * 1024 * 1024 + 1) }
+        assertFailsWith<IllegalArgumentException> { LiveTsBuffer(LiveTsBuffer.MAX_BYTES + 1) }
+        val mb = 1024L * 1024
+        assertEquals(LiveTsBuffer.MAX_BYTES, LiveTsBuffer.roomFor(512 * mb))
+        assertEquals(6 * 1024 * 1024, LiveTsBuffer.roomFor(256 * mb))
+        assertEquals(2 * 1024 * 1024, LiveTsBuffer.roomFor(192 * mb))
         val a = LiveTsBuffer(8); val b = LiveTsBuffer(8)
         val owner = Any(); val foreign = Any()
         a.attach(owner, 0); b.attach(foreign, 0)

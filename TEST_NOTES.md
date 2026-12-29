@@ -16,6 +16,12 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Reminders no longer open a channel from a playlist that is turned off for the profile you're using.
+- Multiview: channels whose link answers with a different kind of stream than it says now play, like they do in full screen.
+- Sports: a live game's page no longer keeps loading that game's plays and stats while the app is in the background.
+- Pause and rewind live TV: the rewind holds up better when the phone's storage is slow for a moment.
+- Recordings: the recording notification no longer stays on when a scheduled recording is changed or removed just as it's due.
+- Big playlists use less memory, and Calendar and Sports find channels with less work.
 - Favorites, hidden channels and your own groups no longer disappear on every device when playlists are left out of sync but favorites are synced. Each device needs this update.
 - Sports: opening the app no longer pops up "Final" and score alerts for games that ended while it was closed, and a league you turned off is also gone from Home.
 - Channels from an add-on no longer disappear when the add-on is busy and answers with an empty list. A list that really is empty clears after about an hour.

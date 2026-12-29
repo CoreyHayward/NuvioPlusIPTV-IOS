@@ -1240,7 +1240,8 @@ internal fun MainAppContent(
                         val channel = withTimeoutOrNull(15_000L) {
                             LiveTvRepository.displayChannels.first { list -> list.any { it.key == link.key } }
                         }?.firstOrNull { it.key == link.key }
-                        if (channel == null) NuvioToastController.show(liveTvChannelGone)
+                        // Another profile's reminder can be for a playlist this profile has switched off: its channels aren't played here.
+                        if (channel == null || LiveTvPreferences.currentUserState().hidesPlaylistOf(channel)) NuvioToastController.show(liveTvChannelGone)
                         else if (com.nuvio.app.features.livetv.ui.needsPin(channel)) pinChannel = channel
                         else openLiveChannel(channel, null)
                         LiveTvDeepLinks.consume(link)

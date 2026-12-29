@@ -4,6 +4,9 @@ import com.nuvio.app.features.livetv.data.CivilTime
 import com.nuvio.app.features.livetv.data.LiveTvTimeZones
 import com.nuvio.app.features.livetv.model.LiveTvClock
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /** Public roster metadata from Brian's SportsDB files, separate from movie/cast profiles. */
 internal data class SportsPlayer(
     val id: String,
@@ -27,7 +30,7 @@ internal data class SportsPlayer(
             .takeIf { it in 10..100 }
     }
 
-    fun initials(): String = name.split(Regex("\\s+")).filter { it.isNotBlank() }.let {
+    fun initials(): String = name.split(WHITE_SPACE_RUN).filter { it.isNotBlank() }.let {
         (it.firstOrNull()?.take(1).orEmpty() + if (it.size > 1) it.last().take(1) else "").uppercase()
     }
 

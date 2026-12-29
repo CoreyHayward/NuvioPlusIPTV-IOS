@@ -8,6 +8,11 @@ import kotlinx.coroutines.sync.withLock
 import kotlin.concurrent.Volatile
 import kotlin.math.roundToLong
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NOT_FILE_SAFE = Regex("[^a-zA-Z0-9]+")
+private val SCORING_WORDS = Regex("(?i)goal|try|conversion|penalty")
+private val NOT_SCORED_OR_CARD = Regex("(?i)miss|disallow|saved|card")
+
 /** A goal, touchdown or basket worth listing on the game page. [assist]: the assister's name, shown as "(assist: …)" where the play is shown (never baked into [text]); [unassisted]: a HockeyTech goal with no assists; [textCode]: "goal" / "score" when [text] is empty because the feed only said that much. */
 data class ScoringPlay(val clock: String, val teamAbbr: String?, val text: String, val awayScore: String?, val homeScore: String?, val assist: String? = null, val unassisted: Boolean = false, val textCode: String? = null)
 
@@ -277,7 +282,7 @@ internal class SportsFeeds {
         private const val DATE_ONLY_OVER_MS = 30 * 3_600_000L
 
         /** A league id as the shared ESPN cache file is named ("football/nfl" -> "football_nfl"). */
-        fun safeFileId(id: String): String = id.replace(Regex("[^a-zA-Z0-9]+"), "_")
+        fun safeFileId(id: String): String = id.replace(NOT_FILE_SAFE, "_")
 
         /**
          * A league from the nuvio-data files, with its teams (for Pick Your Teams). [tsdbId] is
@@ -487,8 +492,8 @@ internal class SportsFeeds {
                     val kind = m.str("kind").orEmpty()
                     val detail = m.str("detail").orEmpty()
                     // Goals and tries (not cards, not misses).
-                    if (!Regex("(?i)goal|try|conversion|penalty").containsMatchIn(kind + " " + detail)) continue
-                    if (Regex("(?i)miss|disallow|saved|card").containsMatchIn(kind + " " + detail)) continue
+                    if (!SCORING_WORDS.containsMatchIn(kind + " " + detail)) continue
+                    if (NOT_SCORED_OR_CARD.containsMatchIn(kind + " " + detail)) continue
                     val home = m.optBoolean("home")
                     if (home) hs++ else aS++
                     val who = m.str("player") ?: kind

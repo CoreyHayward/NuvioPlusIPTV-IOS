@@ -19,6 +19,9 @@ import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.buildJsonObject
 import kotlinx.serialization.json.put
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("\\s+")
+
 /**
  * "Fix match", as on the TV: the title you picked by hand for a recorded show (every recording
  * with that name, now and later) or for one On Demand title. Saved with the Live TV settings in
@@ -57,7 +60,7 @@ object TitleMatchFixes {
         .stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     /** Recordings: one pick per show name. */
-    fun recordingKey(title: String): String = "rec:" + title.trim().lowercase().replace(Regex("\\s+"), " ")
+    fun recordingKey(title: String): String = "rec:" + title.trim().lowercase().replace(WHITE_SPACE_RUN, " ")
 
     /** On Demand: one pick per title. */
     fun vodKey(uid: String): String = "vod:$uid"

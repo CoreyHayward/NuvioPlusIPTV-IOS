@@ -56,6 +56,10 @@ import nuvio.composeapp.generated.resources.livetv_ui_cal_always_using
 import nuvio.composeapp.generated.resources.livetv_ui_cal_saved_using
 import org.jetbrains.compose.resources.getString
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val IMDB_ID = Regex("tt\\d+")
+private val YEAR_IN_TEXT = Regex("(19|20)\\d{2}")
+
 /**
  * The Calendar: upcoming episodes of the shows in your Library and watch history, and release
  * dates of the movies in your Library. Dates come from [CalendarSources]; what you've seen comes
@@ -480,7 +484,7 @@ internal object CalendarRepository {
     /** A "name" that is really an id ("tmdb:259909", "tt1234567") or blank: not something to show. */
     private fun idLike(name: String?, id: String? = null): Boolean {
         val n = name?.trim().orEmpty()
-        return n.isEmpty() || n == id || n.startsWith("tmdb:") || n.startsWith("tvmaze:") || Regex("tt\\d+").matches(n)
+        return n.isEmpty() || n == id || n.startsWith("tmdb:") || n.startsWith("tvmaze:") || IMDB_ID.matches(n)
     }
 
     /** Episodes you've seen of each show: the furthest one, and every one marked watched. */
@@ -495,7 +499,7 @@ internal object CalendarRepository {
     private fun tmdbOf(id: String): Int? =
         if (id.startsWith("tmdb:")) id.removePrefix("tmdb:").substringBefore(':').toIntOrNull() else null
 
-    private fun yearOf(s: String?): Int? = s?.let { Regex("(19|20)\\d{2}").find(it)?.value?.toIntOrNull() }
+    private fun yearOf(s: String?): Int? = s?.let { YEAR_IN_TEXT.find(it)?.value?.toIntOrNull() }
 
     private fun compare(a: Pair<Int, Int>, b: Pair<Int, Int>): Int =
         if (a.first != b.first) a.first.compareTo(b.first) else a.second.compareTo(b.second)

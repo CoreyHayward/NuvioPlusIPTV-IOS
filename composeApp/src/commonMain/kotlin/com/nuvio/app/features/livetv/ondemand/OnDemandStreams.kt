@@ -12,6 +12,9 @@ import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.livetv_on_demand_group
 import org.jetbrains.compose.resources.getString
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NOT_LETTERS_OR_DIGITS = Regex("""[^\p{L}\p{N}]+""")
+
 /**
  * Adds an "On Demand" group to the streams Nuvio finds for a movie or episode, when one of your
  * providers has it. It sits next to your addon streams. The TV app's OnDemandStreams.
@@ -133,7 +136,7 @@ internal object OnDemandStreams {
     private fun releaseName(s: OnDemandRepository.OnDemandSource, quality: String?): String {
         val res = when (quality?.removeSuffix(" HEVC")) { "4K" -> "2160p"; "1080p" -> "1080p"; "720p" -> "720p"; "SD" -> "480p"; else -> null }
         return listOfNotNull(
-            s.title.replace(Regex("""[^\p{L}\p{N}]+"""), ".").trim('.'),
+            s.title.replace(NOT_LETTERS_OR_DIGITS, ".").trim('.'),
             s.year?.toString(),
             s.episodeTag,
             res,

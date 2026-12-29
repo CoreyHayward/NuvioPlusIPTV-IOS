@@ -1417,6 +1417,8 @@ internal object LiveTvRepository {
         val multi = playlists.size > 1
         val out = ArrayList<LiveChannel>()
         val usedKeys = HashSet<String>()
+        // Groups, headers and catch-up settings repeat down a playlist: one copy, not one a channel.
+        val shared = ChannelValueSharing()
         // Provider portals are always read from their own saved copy (no file date to go by).
         val segments = HashMap<String, String>()
         playlists.forEach { if (!it.isStalker) segments[it.id] = playlistSegment(it) }
@@ -1434,7 +1436,7 @@ internal object LiveTvRepository {
                     val number = if (c.autoNumber) counter else c.number
                     counter = maxOf(counter, number) + 1
                     usedKeys += c.key
-                    val groupId = if (c.stalker != null) c.groupId else if (multi) "${pl.id}::${c.group}" else c.group
+                    val groupId = if (c.stalker != null) c.groupId else if (multi) shared.groupId(pl.id, c.group) else c.group
                     out += if (number == c.number && groupId == c.groupId) c else c.copy(number = number, groupId = groupId)
                 }
                 continue
@@ -1452,10 +1454,10 @@ internal object LiveTvRepository {
                     val number = given ?: counter
                     counter = maxOf(counter, number) + 1
                     out += LiveChannel(key, pl.id, pl.name, c.name, c.epgId, c.name, c.logo,
-                        groupId = "${pl.id}::stalker::${c.groupId.orEmpty().encodeURLParameter()}", group = group,
+                        groupId = shared.text("${pl.id}::stalker::${c.groupId.orEmpty().encodeURLParameter()}"), group = group,
                         number = number, url = StalkerGateway.locator(pl.id, c.stream),
-                        headers = pl.userAgent.takeIf { it.isNotBlank() }?.let { mapOf("User-Agent" to it) }.orEmpty(),
-                        catchup = if (c.archiveEnabled && c.archiveDays > 0) CatchupInfo("stalker", null, c.archiveDays) else null,
+                        headers = shared.headers(pl.userAgent.takeIf { it.isNotBlank() }?.let { mapOf("User-Agent" to it) }.orEmpty()),
+                        catchup = shared.catchup(if (c.archiveEnabled && c.archiveDays > 0) CatchupInfo("stalker", null, c.archiveDays) else null),
                         stalker = c.stream, autoNumber = given == null)
                 }
                 if (raw.size != pl.channelCount) prefs.updatePlaylists { list -> list.map { if (it.id == pl.id) it.copy(channelCount = raw.size) else it } }
@@ -1487,7 +1489,7 @@ internal object LiveTvRepository {
                                 unmarkedLinks++
                                 tail.unmarkedEntry()
                             }
-                            val groupTitle = e.group?.ifBlank { null } ?: "Uncategorized"
+                            val groupTitle = shared.text(e.group?.ifBlank { null } ?: "Uncategorized")
                             val baseKey = "${pl.id}|${e.tvgId ?: ""}|${e.name}"
                             var key = baseKey
                             var n = 2
@@ -1503,18 +1505,18 @@ internal object LiveTvRepository {
                                 sourceName = pl.name,
                                 name = e.name,
                                 tvgId = e.tvgId,
-                                tvgName = e.tvgName,
+                                tvgName = shared.tvgName(e.name, e.tvgName),
                                 logo = e.logo,
-                                groupId = if (multi) "${pl.id}::$groupTitle" else groupTitle,
+                                groupId = if (multi) shared.groupId(pl.id, groupTitle) else groupTitle,
                                 group = groupTitle,
                                 number = number,
                                 url = e.url,
-                                headers = headers,
-                                catchup = e.catchup,
+                                headers = shared.headers(headers),
+                                catchup = shared.catchup(e.catchup),
                                 drm = e.drm,
                                 tvgShiftMinutes = e.tvgShiftMinutes,
                                 autoNumber = e.chno == null,
-                                guideLanguage = e.guideLanguage,
+                                guideLanguage = e.guideLanguage?.let(shared::text),
                             )
                         } catch (failure: Throwable) {
                             // Building a channel used to happen after reading, outside the read's

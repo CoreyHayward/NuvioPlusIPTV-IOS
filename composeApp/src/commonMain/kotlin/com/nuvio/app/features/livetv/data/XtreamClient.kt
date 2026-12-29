@@ -41,6 +41,9 @@ import nuvio.composeapp.generated.resources.livetv_xtream_unnamed_channel
 import org.jetbrains.compose.resources.getString
 import kotlin.coroutines.cancellation.CancellationException
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val YEAR_IN_TEXT = Regex("""(19|20)\d{2}""")
+
 /** What player_api.php says about an account (user_info and server_info). */
 internal data class XtreamAccountInfo(
     /** The account's details worth showing; null when the login was refused. */
@@ -426,7 +429,7 @@ internal class XtreamClient(
     private fun yearOf(raw: String?): Int? {
         val t = raw?.trim().orEmpty()
         if (t.isEmpty()) return null
-        return Regex("""(19|20)\d{2}""").find(t)?.value?.toIntOrNull()
+        return YEAR_IN_TEXT.find(t)?.value?.toIntOrNull()
     }
 
     /** GETs [url] with the playlist's user agent (or the default one) and returns the body. */

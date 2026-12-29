@@ -2,6 +2,9 @@ package com.nuvio.app.features.livetv.sports
 
 import com.nuvio.app.features.livetv.model.LiveChannel
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val NOT_WORD_CHARS = Regex("[^\\p{L}\\p{N}]+")
+
 /**
  * Channels you picked yourself (Fix Channel: this game, its network, team or competition) are
  * saved by the channel's key: playlist + tvg-id + name. Providers rename channels in playlist
@@ -64,5 +67,5 @@ internal object SportsPickedChannels {
     }
 
     private fun words(name: String): Set<String> =
-        name.lowercase().split(Regex("[^\\p{L}\\p{N}]+")).filter { it.isNotEmpty() }.toSet()
+        name.lowercase().split(NOT_WORD_CHARS).filter { it.isNotEmpty() }.toSet()
 }

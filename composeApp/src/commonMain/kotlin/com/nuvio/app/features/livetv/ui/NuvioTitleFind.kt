@@ -6,6 +6,9 @@ import com.nuvio.app.features.livetv.model.EpgProgram
 import com.nuvio.app.features.livetv.model.descriptionText
 import com.nuvio.app.features.livetv.record.RecordingRules
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val WHITE_SPACE_RUN = Regex("""\s+""")
+
 /**
  * "Find in Nuvio" from a show in the guide (like the TV app): the movie or series it clearly is
  * on TMDB, so its page opens straight away. With no clear match, a list of likely titles to pick from.
@@ -49,7 +52,7 @@ internal object NuvioTitleFind {
     fun queryOf(program: EpgProgram, series: Boolean?): String {
         var t = RecordingRules.cleanTitle(program.title)
         t = LEADING_TAG.replace(t, "").replace(TRAILING_YEAR, "").replace(EPISODE_CODE, " ")
-            .replace(Regex("""\s+"""), " ").trim()
+            .replace(WHITE_SPACE_RUN, " ").trim()
         // "Show - Episode name": the show.
         if (series == true) SHOW_SPLIT.split(t, limit = 2).firstOrNull()?.trim()?.takeIf { it.length >= 2 }?.let { t = it }
         return t.trim(' ', '-', ':', '|').ifBlank { program.title.trim() }

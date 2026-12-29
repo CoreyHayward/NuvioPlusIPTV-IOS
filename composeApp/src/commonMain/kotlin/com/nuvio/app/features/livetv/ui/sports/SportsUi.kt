@@ -113,6 +113,10 @@ import com.nuvio.app.features.livetv.sports.clockText
 import com.nuvio.app.features.livetv.sports.wrestlingHeadline
 import com.nuvio.app.features.livetv.ui.formatClock
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val ROUND_AT_START = Regex("^Round \\d+")
+private val WEEK_NUMBER = Regex("Week \\d+")
+
 // ------------------------------------------------------------------ colours
 
 /** A team's color that reads on a dark screen: the alternate color when the main one is near white. */
@@ -297,8 +301,8 @@ private inline fun SportsEvent.noteText(resolve: (StringResource, Array<out Any>
 @Composable
 internal fun SportsEvent.displaySubtitle(): String? {
     var out = subtitle ?: return null
-    round?.let { r -> out = Regex("^Round \\d+").replaceFirst(out, stringResource(Res.string.livetv_sports_round, r)) }
-    week?.let { w -> out = Regex("Week \\d+").replaceFirst(out, stringResource(Res.string.livetv_sports_week, w)) }
+    round?.let { r -> out = ROUND_AT_START.replaceFirst(out, stringResource(Res.string.livetv_sports_round, r)) }
+    week?.let { w -> out = WEEK_NUMBER.replaceFirst(out, stringResource(Res.string.livetv_sports_week, w)) }
     return out
 }
 

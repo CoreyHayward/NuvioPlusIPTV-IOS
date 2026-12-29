@@ -927,7 +927,7 @@ internal object LiveTvRecordingScheduler {
             load()
             val pending = _schedules.value.firstOrNull { it.id == id } ?: run { LiveTvRecorder.stopServiceIfIdle(); return@launch }
             val s = resolveGuide(pending)
-            if (_schedules.value.none { it == pending }) return@launch
+            if (_schedules.value.none { it == pending }) { LiveTvRecorder.stopServiceIfIdle(); return@launch }
             val matchKeyword = _series.value.any { it.id == s.seriesId && it.matchKeyword }
             val now = LiveTvClock.nowMs()
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Scheduled recording \"${s.title}\" on ${s.channel.name} is due" + (if (s.useCatchup) " (saved from catch-up)" else "") +
@@ -951,7 +951,7 @@ internal object LiveTvRecordingScheduler {
                 }
                 var failed = false
                 val started = mutex.withLock {
-                    if (pending !in _schedules.value) return@launch
+                    if (pending !in _schedules.value) { LiveTvRecorder.stopServiceIfIdle(); return@launch }
                     val recording = startRecording()
                     failed = recording.status == RecordingStatus.FAILED
                     // One live recording per channel: an earlier show's extra time can still be

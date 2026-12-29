@@ -25,6 +25,8 @@ import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.player.LivePlayRequest
 import com.nuvio.app.features.livetv.player.LiveTvPlayback
+import com.nuvio.app.features.livetv.player.PlaylistAnswered
+import com.nuvio.app.features.livetv.player.PlaylistLinks
 import com.nuvio.app.features.livetv.record.LiveTvRecorder
 import com.nuvio.app.features.livetv.ui.LiveTvViewState
 import com.nuvio.app.features.player.playbackAudioAttributes
@@ -73,6 +75,8 @@ internal class AndroidMultiviewPlayer(
     private var triedTs = false
     private var retriedOriginalAfterTs = false
     private var triedPlainTs = false
+    /** The link answered with a playlist and is being read as HLS (once per channel). */
+    private var playlistAnswerTaken = false
     /** How many of [FORMAT_GUESSES] a link that doesn't say what it is has been tried as. */
     private var formatGuess = 0
     private var muted = true
@@ -207,6 +211,7 @@ internal class AndroidMultiviewPlayer(
         triedTs = false
         retriedOriginalAfterTs = false
         triedPlainTs = false
+        playlistAnswerTaken = false
         formatGuess = 0
         focusSuspended = false
         reconnectJob?.cancel()
@@ -422,6 +427,16 @@ internal class AndroidMultiviewPlayer(
                     override fun onPlayerError(error: PlaybackException) {
                         if (engine !== player) return
                         diagnosticReader?.failed(error.errorCode)
+                        // A ".ts" link that answered with a playlist: no need to guess.
+                        if (selected.drm == null && selected.stalker == null && !playlistAnswerTaken && PlaylistAnswered.causes(error)) {
+                            playlistAnswerTaken = true
+                            PlaylistLinks.add(request.url)
+                            com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("Multiview: ${selected.name}: the link answered with a playlist; reading it as HLS")
+                            requestOverride = request.copy(streamType = "hls")
+                            stopEngine()
+                            startIfVisible()
+                            return
+                        }
                         // The same stream fallbacks as the full-screen player: a link that doesn't say what
                         // it is tried as HLS then DASH, an unreadable HLS playlist as TS.
                         val original = LiveTvPlayback.originalAfterFailedTs(selected, request.url)
@@ -497,6 +512,11 @@ internal class AndroidMultiviewPlayer(
         }
         // An HLS playlist that can't be read: the provider's TS link, then the link read as plain TS.
         if (multiviewIsMalformedManifest(error)) {
+            // Read as HLS because it was a playlist earlier, and it isn't one now: back to the plain way.
+            if (PlaylistLinks.forget(request.url)) {
+                triedPlainTs = true
+                return request.copy(streamType = "ts")
+            }
             if (!triedTs) {
                 val ts = LiveTvPlayback.tsLinkFor(request.url)
                 if (ts != null && ts != request.url) {

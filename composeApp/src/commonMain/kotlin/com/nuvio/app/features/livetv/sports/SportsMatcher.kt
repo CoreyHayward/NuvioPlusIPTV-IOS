@@ -12,6 +12,9 @@ import com.nuvio.app.features.livetv.sports.SportsCatalog.hasWord
 import com.nuvio.app.features.livetv.sports.SportsCatalog.norm
 import kotlin.concurrent.Volatile
 
+// Made once: making a pattern is slow, and these were made again on every call.
+private val SPACE_RUN = Regex(" +")
+
 /**
  * Finds which of your channels show each game, in four ways (best first):
  *  1. your TV guide: a show around kick-off naming both teams (or the event),
@@ -449,6 +452,9 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                 val show = norm(p.title + " " + (p.episode ?: ""))
                 NowText(show, norm(p.title), hasWord(show, "disc golf"))
             }
+            // Whether a channel's show at this time reads as this sport: the same answer for every game
+            // of a league, so it's worked out once per league and channel, not again for each game.
+            val sportyShows = HashMap<String, HashMap<String, Boolean>>()
             val at = slot.minOf { it.startMs } + 20 * MINUTE
             // Your own channel for a network counts even when no channel is named like it (Sky
             // Sports F1 for "Apple TV"): nothing to look through, but the pick still applies.
@@ -464,6 +470,7 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
             for (ev in slot) {
                 val league = SportsCatalog.league(ev.leagueId) ?: continue
                 val sporty = sportyByLeague.getOrPut(league.id) { (league.guideWords + SPORT_WORDS).map { norm(it).trim() } }
+                val sportyShow = sportyShows.getOrPut(league.id) { HashMap() }
                 for (b in ev.broadcasts) {
                     val n = networkKey(b)
                     input.settings.networkChannels[n]?.let { key -> add(ev.id, key, 75, MatchReason.YourChannel(b), onNow[key]) }
@@ -483,7 +490,9 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
                                 input.excludedGuideTitles.matches(p.title) -> 0
                                 // The guide says it's a different game: not this one.
                                 terms[ev.id]?.otherGame(showText!!) == true -> 0
-                                sporty.any { hasWord(nowText!!.title, it) } && SportsCatalog.NOT_LIVE_WORDS.none { hasWord(nowText!!.title, it) } ->
+                                sportyShow.getOrPut(ch.key) {
+                                    sporty.any { hasWord(nowText!!.title, it) } && SportsCatalog.NOT_LIVE_WORDS.none { hasWord(nowText!!.title, it) }
+                                } ->
                                     if (national) 62 else 52
                                 else -> 0
                             }
@@ -954,7 +963,7 @@ internal class SportsMatcher(private val db: GuideSearch = GuideSearch.Store) {
 
     /** A channel name without "US:" and quality words, for comparing with show titles. */
     private fun nameNorm(name: String): String =
-        norm(name.replace(NAME_PREFIX, "")).replace(NAME_NOISE, " ").replace(Regex(" +"), " ")
+        norm(name.replace(NAME_PREFIX, "")).replace(NAME_NOISE, " ").replace(SPACE_RUN, " ")
 
     /**
      * Not a real broadcast of a game or show: a 24/7 channel, a block of 6 hours or more, or a

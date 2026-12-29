@@ -8,8 +8,9 @@ import java.io.InterruptedIOException
  * provider down, just as it would with a direct HTTP stream. Pausing or releasing that reader
  * lets recording continue. A disk reader that falls behind fails without holding up playback.
  */
-internal class LiveTsBuffer(capacity: Int = 2 * 1024 * 1024) {
-    init { require(capacity in 1..2 * 1024 * 1024) }
+// Up to 32 MB, so a short stall writing the rewind buffer doesn't drop it: 2 MB was only 2-4 s of a channel. See [roomFor].
+internal class LiveTsBuffer(capacity: Int = roomFor(Runtime.getRuntime().maxMemory())) {
+    init { require(capacity in 1..MAX_BYTES) }
     private val data = ByteArray(capacity)
     private val monitor = Object()
     private var written = 0L
@@ -124,5 +125,17 @@ internal class LiveTsBuffer(capacity: Int = 2 * 1024 * 1024) {
         return n
     }
 
-    companion object { const val DISCONTINUITY = -2 }
+    companion object {
+        const val DISCONTINUITY = -2
+        private const val MB = 1024 * 1024
+        const val MAX_BYTES = 32 * MB
+
+        /** How much of the feed is kept, by the most memory the app may use: small devices can't spare 32 MB. */
+        fun roomFor(maxHeapBytes: Long): Int = when {
+            maxHeapBytes >= 500L * MB -> MAX_BYTES
+            maxHeapBytes >= 380L * MB -> 16 * MB
+            maxHeapBytes >= 250L * MB -> 6 * MB
+            else -> 2 * MB
+        }
+    }
 }
