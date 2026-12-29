@@ -4,4 +4,5 @@
     <string name="iptv_sports_source_filter_all">Összes</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Kiegészítők</string>
+    <string name="livetv_thumbs_msg_slow">A bélyegképek lassan töltődnek be</string>
 </resources>

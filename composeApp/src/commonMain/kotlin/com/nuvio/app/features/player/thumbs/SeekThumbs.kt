@@ -51,6 +51,9 @@ class SeekThumbPlayback(
 
 object SeekThumbMessages {
     const val MAKING = "Making thumbnails…"
+    const val SLOW = "Thumbnails are slow to load"
+    /** No picture and nothing to say: the preview shows just the time. */
+    const val NONE = ""
     const val LOW_MEMORY = "Thumbnails paused: low memory"
     const val FOUR_K_OFF = "4K thumbnails off in settings"
     const val TORRENT = "No thumbnails for torrents"

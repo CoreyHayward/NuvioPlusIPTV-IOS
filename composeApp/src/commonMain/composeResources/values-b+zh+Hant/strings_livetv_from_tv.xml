@@ -2,6 +2,7 @@
     <string name="livetv_rec_schedule_save_failed">無法儲存錄影排程。請檢查儲存空間後再試一次。</string>
     <string name="livetv_epg_all_guides">全部節目單</string>
     <string name="iptv_sports_source_filter_all">全部</string>
-    <string name="iptv_sports_source_filter_iptv">"IPTV"</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">擴充套件</string>
+    <string name="livetv_thumbs_msg_slow">預覽圖載入較慢</string>
 </resources>

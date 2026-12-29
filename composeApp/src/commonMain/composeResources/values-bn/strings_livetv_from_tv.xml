@@ -4,4 +4,5 @@
     <string name="iptv_sports_source_filter_all">সব</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">অ্যাডনসমূহ</string>
+    <string name="livetv_thumbs_msg_slow">থাম্বনেইল লোড হতে দেরি হচ্ছে</string>
 </resources>

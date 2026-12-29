@@ -11,6 +11,7 @@ import android.util.Log
 import android.util.LruCache
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.asImageBitmap
+import com.nuvio.app.features.livetv.model.LiveTvLoadReport
 import com.nuvio.app.features.livetv.record.RecordingPlatform
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.StateFlow
@@ -42,6 +43,14 @@ actual object SeekThumbsPlatform {
     private const val FOUR_K = "4k|"
     /** Every COARSE-th picture is made first, so the whole bar soon has pictures to show. */
     private const val COARSE = 6
+    /** How often Android's reader is asked about a spot the fast reader saw as black. */
+    private const val MAX_CROSS_CHECKS = 6
+    /** After this many black spots and no picture, the preview stops saying they're being made. */
+    private const val QUIET_AFTER_BLACK = 8
+    /** How long Android's reader gets to answer about a black spot. */
+    private const val SECOND_OPINION_MS = 8_000L
+    /** With no picture yet, how long one read may take before the preview says it is slow. */
+    private const val FIRST_PICTURE_MS = 25_000L
 
     // ------------------------------------------------------------------ settings
 
@@ -235,7 +244,7 @@ actual object SeekThumbsPlatform {
         @Volatile var alive = true
         private val waiter = Object()
         private val count = (durationMs / intervalMs + 1).toInt().coerceAtMost(3_000)
-        /** 0: not tried, 1: saved, 2: tried, no picture. */
+        /** 0: not tried, 1: saved, 2: tried, no picture, 3: tried while playing (see [seekThumbWanted]). */
         private val state = ByteArray(count)
         private val dir = File(root(context), sha1(source.key + "|" + intervalMs))
         private val loading = java.util.Collections.newSetFromMap(java.util.concurrent.ConcurrentHashMap<Int, Boolean>())
@@ -254,7 +263,28 @@ actual object SeekThumbsPlatform {
         private var hls: SeekThumbsHls? = null
         /** A download in a folder you picked (a content:// link), kept open while its pictures are made. */
         private var localFd: android.os.ParcelFileDescriptor? = null
-        private var made = 0
+        /** The trusted certificates the MPV library ships: the fast reader opens no https link without them. */
+        private val certificates: String? by lazy {
+            runCatching {
+                `is`.xyz.mpv.Utils.copyAssets(context)
+                File(context.filesDir, "cacert.pem").takeIf { it.length() > 0 }?.path
+            }.getOrNull()
+        }
+        private var crossChecks = 0
+        /** Spots that came out black while there's still no picture. */
+        private val blackSpots = mutableListOf<Int>()
+        private val firstWait = SeekThumbWait()
+        private val watchdog = android.os.Handler(android.os.Looper.getMainLooper())
+        private val tooSlow = Runnable {
+            if (alive && made == 0 && firstWait.slow()) {
+                setMessage(SeekThumbMessages.SLOW)
+                LiveTvLoadReport.add("Seek thumbnails: no picture after ${FIRST_PICTURE_MS / 1000} s, still trying")
+            }
+        }
+        /** The last picture was left for a pause, and how many have been. */
+        private var leftForPause = false
+        private var waiting = 0
+        @Volatile private var made = 0
         private var misses = 0
         private var failures = 0
         private var lowMemoryNoted = false
@@ -340,7 +370,7 @@ actual object SeekThumbsPlatform {
                     val next = pick()
                     if (next < 0) { waitFor(1_000); continue }
                     if (memoryTight(context)) { lowMemory(); waitFor(5_000); continue }
-                    if (lowMemoryNoted) setMessage(SeekThumbMessages.MAKING)
+                    if (lowMemoryNoted) setMessage(firstWait.message)
                     val urgent = next == target || abs(next - target) <= 2 && seeking()
                     if (!make(next)) break
                     if (!urgent) waitFor(
@@ -380,10 +410,12 @@ actual object SeekThumbsPlatform {
 
         private fun pick(): Int {
             val t = target
+            val playing = playback.isPlaying() || playback.isLoading()
+            fun wanted(i: Int) = seekThumbWanted(state[i], playing, made, waiting)
             if (t >= 0 && seeking()) {
                 for (d in 0..3) {
-                    if (t + d < count && state[t + d] == 0.toByte()) return t + d
-                    if (d > 0 && t - d >= 0 && state[t - d] == 0.toByte()) return t - d
+                    if (t + d < count && wanted(t + d)) return t + d
+                    if (d > 0 && t - d >= 0 && wanted(t - d)) return t - d
                 }
             }
             val p = playback
@@ -401,7 +433,7 @@ actual object SeekThumbsPlatform {
             }
             if (!allowed) return -1
             if (mode == SeekThumbWhen.RIGHT_AWAY) {
-                for (i in 0 until count) if (state[i] == 0.toByte()) return i
+                for (i in 0 until count) if (wanted(i)) return i
                 return -1
             }
             val from = if (seeking() && t >= 0) t else index(p.positionMs())
@@ -410,15 +442,15 @@ actual object SeekThumbsPlatform {
             for (d in 0 until count) {
                 val a = from + d
                 val b = from - d
-                if (a < count && a % COARSE == 0 && state[a] == 0.toByte()) return a
-                if (d > 0 && b >= 0 && b % COARSE == 0 && state[b] == 0.toByte()) return b
+                if (a < count && a % COARSE == 0 && wanted(a)) return a
+                if (d > 0 && b >= 0 && b % COARSE == 0 && wanted(b)) return b
                 if (a >= count && b < 0) break
             }
             for (d in 0 until count) {
                 val a = from + d
                 val b = from - d
-                if (a < count && state[a] == 0.toByte()) return a
-                if (d > 0 && b >= 0 && state[b] == 0.toByte()) return b
+                if (a < count && wanted(a)) return a
+                if (d > 0 && b >= 0 && wanted(b)) return b
                 if (a >= count && b < 0) break
             }
             return -1
@@ -440,6 +472,8 @@ actual object SeekThumbsPlatform {
         private fun make(i: Int): Boolean {
             val atMs = (i * intervalMs).coerceAtMost((durationMs - 1_000L).coerceAtLeast(0L)).coerceAtLeast(if (i == 0) 1_000L else 0L)
             val s = source
+            leftForPause = false
+            if (made == 0) watchdog.postDelayed(tooSlow, FIRST_PICTURE_MS)
             val bmp = try {
                 when (s) {
                     is SeekThumbSource.Remote -> remoteFrame(s, atMs)
@@ -449,9 +483,17 @@ actual object SeekThumbsPlatform {
             } catch (e: RuntimeException) {
                 failures++
                 null
+            } finally {
+                watchdog.removeCallbacks(tooSlow)
             }
             if (!alive) { bmp?.recycle(); return false }
             if (bmp == null) {
+                if (leftForPause) {
+                    // Not a miss: Android's reader hasn't had its turn.
+                    state[i] = 3
+                    waiting++
+                    return true
+                }
                 state[i] = 2
                 misses++
                 if (failures >= 3 && made == 0) { fail("The server didn't send thumbnail pictures"); return false }
@@ -459,22 +501,36 @@ actual object SeekThumbsPlatform {
                 return true
             }
             failures = 0
-            val small = if (s is SeekThumbSource.Remote) {
+            if (made == 0) watchdog.postDelayed(tooSlow, FIRST_PICTURE_MS)
+            var small = if (s is SeekThumbSource.Remote || s is SeekThumbSource.Local) {
                 fit(bmp).usableThumbnail {
                     // Another keyframe seek can land on the same black frame: try a nearby picture
                     // between keyframes instead, stepping back at the end of the file.
                     val offset = if (atMs + 1_000L < durationMs) 1_000L else -1_000L
                     try {
-                        if (alive) nativeFrame(s.url, s.headers, (atMs + offset).coerceAtLeast(0L), precise = true, proxy = route?.proxy)?.let(::fit) else null
+                        val near = (atMs + offset).coerceAtLeast(0L)
+                        when {
+                            !alive -> null
+                            s is SeekThumbSource.Remote -> nativeFrame(s.url, s.headers, near, precise = true, proxy = route?.proxy)
+                            s is SeekThumbSource.Local -> nativeFrame(
+                                localFd?.let { "/proc/self/fd/${it.fd}" } ?: s.path, emptyMap(), near, precise = true)
+                            else -> null
+                        }?.let(::fit)
                     } catch (_: RuntimeException) {
                         null
                     }
                 }
             } else fit(bmp)
+            watchdog.removeCallbacks(tooSlow)
+            if (small == null && alive) small = otherReaderFrame(s, atMs)
             if (!alive) { small?.recycle(); return false }
             if (small == null) {
                 // A fade to black isn't a failure: leave the spot to a neighbouring picture.
                 state[i] = 2
+                if (made == 0) {
+                    blackSpots.add(i)
+                    if (blackSpots.size >= QUIET_AFTER_BLACK || state.all { it == 2.toByte() }) stopSayingMaking()
+                }
                 return true
             }
             try {
@@ -488,7 +544,11 @@ actual object SeekThumbsPlatform {
             memory.put(memKey(i), small)
             made++
             if (made % 50 == 0) runCatching { trim(context, dir) }
-            if (made == 1) setMessage(SeekThumbMessages.MAKING)
+            if (made == 1) {
+                firstWait.picture()
+                blackSpots.clear()
+                setMessage(SeekThumbMessages.MAKING)
+            }
             _version.value++
             return true
         }
@@ -504,14 +564,74 @@ actual object SeekThumbsPlatform {
             return out
         }
 
-        private fun grab(r: MediaMetadataRetriever, atUs: Long): Bitmap? =
+        /**
+         * The fast reader has only given black pictures: asks Android's reader for the same spot. If that one
+         * shows something, it's used from here on and the black spots are made again. Asked a few times only,
+         * and not again once it hasn't answered in time.
+         */
+        private fun otherReaderFrame(s: SeekThumbSource, atMs: Long): Bitmap? {
+            if (made > 0 || nativeOff || native == null || crossChecks >= MAX_CROSS_CHECKS) return null
+            crossChecks++
+            val answer = readWithin(SECOND_OPINION_MS) { askAndroid(s, atMs) }
+            if (answer == null) {
+                crossChecks = MAX_CROSS_CHECKS
+                stopSayingMaking()
+                return null
+            }
+            val bmp = answer.value ?: return null
+            nativeOff = true
+            val old = native
+            native = null
+            runCatching { old?.close() }
+            blackSpots.forEach { state[it] = 0 }
+            blackSpots.clear()
+            LiveTvLoadReport.add("Seek thumbnails: the fast reader's pictures were black and Android's aren't, using Android's")
+            return bmp
+        }
+
+        /** One picture from a retriever of its own: it can block for good inside the decoder, so only [readWithin] waits for it. */
+        private fun askAndroid(s: SeekThumbSource, atMs: Long): Bitmap? {
+            val r = MediaMetadataRetriever()
+            var data: RoutedMediaData? = null
+            var fd: android.os.ParcelFileDescriptor? = null
+            return try {
+                when (s) {
+                    is SeekThumbSource.Remote ->
+                        if (route?.proxy == null) r.setDataSource(s.url, s.headers)
+                        else r.setDataSource(RoutedMediaData(s.url, s.headers).also { data = it })
+                    is SeekThumbSource.Local ->
+                        if (s.path.startsWith("content:", ignoreCase = true)) {
+                            fd = context.contentResolver.openFileDescriptor(android.net.Uri.parse(s.path), "r")
+                            r.setDataSource(fd!!.fileDescriptor)
+                        } else r.setDataSource(s.path)
+                    is SeekThumbSource.Hls -> return null
+                }
+                // The same keyframe the fast reader saw, so the two can be compared.
+                grab(r, atMs * 1000L, MediaMetadataRetriever.OPTION_PREVIOUS_SYNC)?.let(::fit)?.usableThumbnail()
+            } catch (_: Exception) {
+                null
+            } finally {
+                runCatching { r.release() }
+                runCatching { data?.close() }
+                runCatching { fd?.close() }
+            }
+        }
+
+        /** No picture and none in sight: the preview shows just the time until one comes. */
+        private fun stopSayingMaking() {
+            if (!alive || made > 0) return
+            firstWait.nothingInSight()
+            setMessage(SeekThumbMessages.NONE)
+        }
+
+        private fun grab(r: MediaMetadataRetriever, atUs: Long, option: Int = MediaMetadataRetriever.OPTION_CLOSEST_SYNC): Bitmap? =
             if (Build.VERSION.SDK_INT >= 30) {
                 val params = MediaMetadataRetriever.BitmapParams().apply { preferredConfig = Bitmap.Config.RGB_565 }
-                r.getScaledFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, THUMB_W, THUMB_H, params)
+                r.getScaledFrameAtTime(atUs, option, THUMB_W, THUMB_H, params)
             } else if (Build.VERSION.SDK_INT >= 27) {
-                r.getScaledFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC, THUMB_W, THUMB_H)
+                r.getScaledFrameAtTime(atUs, option, THUMB_W, THUMB_H)
             } else {
-                r.getFrameAtTime(atUs, MediaMetadataRetriever.OPTION_CLOSEST_SYNC)
+                r.getFrameAtTime(atUs, option)
             }
 
         /**
@@ -555,7 +675,7 @@ actual object SeekThumbsPlatform {
          */
         private fun nativeFrame(url: String, headers: Map<String, String>, atMs: Long, precise: Boolean = false, proxy: String? = null): Bitmap? {
             if (nativeOff) return null
-            val reader = native ?: NativeThumbs.Reader.open(url, headers, proxy)?.also { r ->
+            val reader = native ?: NativeThumbs.Reader.open(url, headers, proxy, certificates)?.also { r ->
                 native = r
                 if (!include4k && (r.height > 1088 || r.width > 1920)) {
                     fail(SeekThumbMessages.FOUR_K_OFF, FOUR_K + source.key)
@@ -593,7 +713,10 @@ actual object SeekThumbsPlatform {
             }
             // Android's reader uses the phone's video decoder, the one playing the video: only while
             // paused, or on phones where the fast reader isn't there at all. Otherwise skipped.
-            if (NativeThumbs.available && (playback.isPlaying() || playback.isLoading())) return null
+            if (NativeThumbs.available && (playback.isPlaying() || playback.isLoading())) {
+                leftForPause = true
+                return null
+            }
             val r = MediaMetadataRetriever()
             return try {
                 r.setDataSource(file.path)
@@ -665,13 +788,70 @@ actual object SeekThumbsPlatform {
     }
 }
 
+/** Video black, colour rounding and JPEG leave a black picture with low values that aren't zero (#080808 to #101010). */
+private const val NEAR_BLACK = 16
+
+private fun isVisibleThumbnailPixel(pixel: Int): Boolean =
+    ((pixel ushr 16) and 0xff) > NEAR_BLACK || ((pixel ushr 8) and 0xff) > NEAR_BLACK || (pixel and 0xff) > NEAR_BLACK
+
+/**
+ * Whether picture state [state] is worth making now. 3 is a piece the fast reader couldn't read while the video
+ * played: asked again once paused, when Android's reader may be used. A video with several of those and no picture
+ * at all isn't read further while it plays.
+ */
+internal fun seekThumbWanted(state: Byte, playing: Boolean, made: Int, waiting: Int): Boolean = when (state.toInt()) {
+    0 -> !playing || made > 0 || waiting < 8
+    3 -> !playing
+    else -> false
+}
+
+/** What [readWithin] got back in time; [value] is null when there was nothing to show. */
+internal class Answer<T>(val value: T?)
+
+/** Runs [read] on a thread of its own and waits at most [millis]. Null when it hasn't come back: the thread finishes by itself. */
+internal fun <T> readWithin(millis: Long, read: () -> T?): Answer<T>? {
+    val task = java.util.concurrent.FutureTask { read() }
+    Thread(task, "SeekThumbCheck").apply { isDaemon = true; priority = Thread.MIN_PRIORITY }.start()
+    return try {
+        Answer(task.get(millis, java.util.concurrent.TimeUnit.MILLISECONDS))
+    } catch (_: java.util.concurrent.TimeoutException) {
+        null
+    } catch (_: java.util.concurrent.ExecutionException) {
+        Answer(null)
+    }
+}
+
+/**
+ * What the preview says while a video has no picture yet. A slow first read says so and is noted once; reading goes
+ * on, and the first picture puts things back.
+ */
+internal class SeekThumbWait {
+    @Volatile
+    var message: String = SeekThumbMessages.MAKING
+        private set
+
+    /** The first picture is taking too long. True the first time only; black pictures aren't slowness. */
+    @Synchronized
+    fun slow(): Boolean {
+        if (message != SeekThumbMessages.MAKING) return false
+        message = SeekThumbMessages.SLOW
+        return true
+    }
+
+    @Synchronized
+    fun nothingInSight() { message = SeekThumbMessages.NONE }
+
+    @Synchronized
+    fun picture() { message = SeekThumbMessages.MAKING }
+}
+
 /** Checks the small software bitmap, off the UI thread. Very dark pictures with any detail are kept. */
 private fun Bitmap.isBlackThumbnail(): Boolean {
-    if (getPixel(width / 2, height / 2) and 0xffffff != 0) return false
+    if (isVisibleThumbnailPixel(getPixel(width / 2, height / 2))) return false
     val row = IntArray(width)
     for (y in 0 until height) {
         getPixels(row, 0, width, 0, y, width, 1)
-        if (row.any { it and 0xffffff != 0 }) return false
+        if (row.any(::isVisibleThumbnailPixel)) return false
     }
     return true
 }

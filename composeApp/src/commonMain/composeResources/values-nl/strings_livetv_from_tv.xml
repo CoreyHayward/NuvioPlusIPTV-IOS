@@ -4,4 +4,5 @@
     <string name="iptv_sports_source_filter_all">Alle</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Add-ons</string>
+    <string name="livetv_thumbs_msg_slow">Voorbeeldbeelden laden traag</string>
 </resources>

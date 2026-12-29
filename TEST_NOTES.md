@@ -45,5 +45,6 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Hide Scores no longer lets a finished game's status ("Final/OT", a cricket result) or a highlight's title give the result away.
 - Channels whose link looks like TS but sends a playlist start properly, and pause, rewind and recording work on them.
 - Pause and rewind work on channels that send their pieces as parts of one big file.
+- Seek thumbnails work on secure (https) links, come out black far less often, are tried again once you pause, and say when they're slow instead of "Making thumbnails" forever.
 
 ## Thanks

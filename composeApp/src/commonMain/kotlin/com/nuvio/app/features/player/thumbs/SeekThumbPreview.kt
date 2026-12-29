@@ -40,6 +40,7 @@ import nuvio.composeapp.generated.resources.livetv_thumbs_msg_making
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_no_pictures
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_open_failed
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_protected
+import nuvio.composeapp.generated.resources.livetv_thumbs_msg_slow
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_stopped
 import nuvio.composeapp.generated.resources.livetv_thumbs_msg_torrent
 import org.jetbrains.compose.resources.stringResource
@@ -76,7 +77,8 @@ internal fun SeekThumbAbove(
                 horizontalAlignment = Alignment.CenterHorizontally,
                 verticalArrangement = Arrangement.spacedBy(3.dp)
             ) {
-                Box(
+                // Just the time when there is no picture and nothing to say about it.
+                if (picture != null || !message.isNullOrEmpty()) Box(
                     Modifier.size(width = 160.dp, height = 90.dp).clip(RoundedCornerShape(7.dp))
                         .background(Color.Black.copy(alpha = 0.55f)),
                     contentAlignment = Alignment.Center
@@ -104,7 +106,7 @@ internal fun SeekThumbAbove(
                     fontSize = 13.sp,
                     fontWeight = FontWeight.SemiBold,
                     textAlign = TextAlign.Center,
-                    modifier = Modifier.fillMaxWidth().height(18.dp)
+                    modifier = Modifier.fillMaxWidth().height(18.dp).padding(horizontal = 8.dp)
                 )
             }
         },
@@ -129,6 +131,7 @@ internal fun SeekThumbAbove(
 @Composable
 internal fun seekThumbMessageText(message: String): String = when (message) {
     SeekThumbMessages.MAKING -> stringResource(Res.string.livetv_thumbs_msg_making)
+    SeekThumbMessages.SLOW -> stringResource(Res.string.livetv_thumbs_msg_slow)
     SeekThumbMessages.LOW_MEMORY -> stringResource(Res.string.livetv_thumbs_msg_low_memory)
     SeekThumbMessages.FOUR_K_OFF -> stringResource(Res.string.livetv_thumbs_msg_4k_off)
     SeekThumbMessages.TORRENT -> stringResource(Res.string.livetv_thumbs_msg_torrent)

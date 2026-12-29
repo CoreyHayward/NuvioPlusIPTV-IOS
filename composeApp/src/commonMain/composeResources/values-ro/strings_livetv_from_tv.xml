@@ -4,4 +4,5 @@
     <string name="iptv_sports_source_filter_all">Toate</string>
     <string name="iptv_sports_source_filter_iptv">IPTV</string>
     <string name="iptv_sports_source_filter_addons">Addon-uri</string>
+    <string name="livetv_thumbs_msg_slow">Miniaturile se încarcă lent</string>
 </resources>
