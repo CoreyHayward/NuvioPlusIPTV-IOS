@@ -22,6 +22,8 @@ internal object GameAlerts {
     private const val OFFERED_KEY = "game_alerts_offered"
 
     private val _offer = MutableStateFlow<String?>(null)
+    /** The offer is for a whole league, so saying yes turns on its games' alerts too. */
+    private var offerIsLeague = false
     /** The team or league just followed, while the offer is waiting to be answered. */
     val offer: StateFlow<String?> = _offer.asStateFlow()
 
@@ -48,11 +50,12 @@ internal object GameAlerts {
     }
 
     /** A team or league was just followed: offer alerts once, unless they're already all set. */
-    fun onFollowed(name: String) {
+    fun onFollowed(name: String, league: Boolean = false) {
         if (!supported) return
         if (runCatching { LiveTvDriveHttp.getString(OFFERED_KEY) }.getOrNull() == "1") return
         val s = SportsRepository.settings.value
         if (s.remindMyTeams && s.scoringAlerts && notificationsAllowed()) { markOffered(); return }
+        offerIsLeague = league
         _offer.value = name
     }
 
@@ -60,7 +63,7 @@ internal object GameAlerts {
     fun acceptOffer() {
         markOffered()
         _offer.value = null
-        SportsRepository.updateSettings { it.copy(remindMyTeams = true, scoringAlerts = true) }
+        SportsRepository.updateSettings { it.copy(remindMyTeams = true, scoringAlerts = true, leagueAlerts = it.leagueAlerts || offerIsLeague) }
         turnOnNotifications()
     }
 

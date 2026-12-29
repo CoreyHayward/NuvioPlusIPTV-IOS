@@ -93,13 +93,13 @@ internal object SportsLiveWatch {
         }.sortedWith(compareBy({ it.state != GameState.LIVE }, { it.startMs }))
     }
 
-    /** A game of a team (or a whole league) you follow: the same ones Scoring alerts are for. */
-    fun isMine(ev: SportsEvent, f: SportsFollows): Boolean =
-        f.followsWholeLeague(ev.leagueId) || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) }
+    /** A game of a team you follow (with [leagues], of a whole league too): the same ones Scoring alerts are for. */
+    fun isMine(ev: SportsEvent, f: SportsFollows, leagues: Boolean): Boolean =
+        (leagues && f.followsWholeLeague(ev.leagueId)) || ev.sides.any { f.followsTeam(ev.leagueId, it.team.id) }
 
     /** A game whose scores come as alerts: yours (with Scores for my teams on), or one with Score alerts set on its page. */
     fun wanted(ev: SportsEvent, f: SportsFollows, s: SportsSettings): Boolean =
-        f.alertGames.any { it.eventId == ev.id } || (s.scoringAlerts && isMine(ev, f))
+        f.alertGames.any { it.eventId == ev.id } || (s.scoringAlerts && isMine(ev, f, s.leagueAlerts))
 
     private suspend fun refresh(events: List<SportsEvent>, f: SportsFollows, s: SportsSettings) {
         val list = games(events, f, s)

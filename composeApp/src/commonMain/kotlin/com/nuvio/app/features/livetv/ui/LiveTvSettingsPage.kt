@@ -1648,7 +1648,7 @@ internal fun LiveTvSettingsBody(
             }
             ExtrasHeading.SportsAlerts -> {
                 SettingsRows(null, isTablet) {
-                    row(Res.string.livetv_game_alerts, "live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#phoneReminderPlays", "live/sports#scoringAlerts") {
+                    row(Res.string.livetv_game_alerts, "live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#phoneReminderPlays", "live/sports#scoringAlerts", "live/sports#leagueAlerts") {
                         GameAlertsRow(isTablet = isTablet, onClick = { showGameAlerts = true })
                     }
                 }
@@ -3938,7 +3938,7 @@ internal val LIVE_HEADING_KEYS: Map<ExtrasHeading, List<String>> = mapOf(
     ExtrasHeading.PictureSound to listOf("live/subtitle_size_percent", "live/subtitle_vertical_offset_percent", "live/captions_by_default", "live/phone_remember_audio", "live/phone_timeshift_enabled", "live/phone_rewind_always", "live/phone_timeshift_minutes", "live/buffer_size", "live/adaptive_live_buffer", "live/auto_reconnect", "live/auto_backup_channel", "live/phone_catchup_cache", "live/catchup_prefer_hls"),
     ExtrasHeading.SportsTeams to listOf("live/sports#region"),
     ExtrasHeading.SportsWatching to listOf("live/sports#gameAutoplay", "live/sports#gameAutoplayChecks", "live/sports#hideScores", "live/sports#scoreDelaySeconds", "live/sports#phoneChannelScores", "live/sports#phoneGoalPopups", "live/sports#cornerCard", "live/sports#pinnedScores", "live/sports#cardDesign", "live/sports#showSpread", "live/sports#onlyOnMyChannels", "live/sports#includeHiddenGroups", "live/sports#bestChannelFirst"),
-    ExtrasHeading.SportsAlerts to listOf("live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#phoneReminderPlays", "live/sports#scoringAlerts"),
+    ExtrasHeading.SportsAlerts to listOf("live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#phoneReminderPlays", "live/sports#scoringAlerts", "live/sports#leagueAlerts"),
     ExtrasHeading.SportsChannels to listOf("live/sports#channelRegion", "live/sports#preferredGroups", "live/sports#autoCheckChannels", "live/sports#checkChannelsDuringPlayback"),
     ExtrasHeading.SportsReplays to listOf("live/sports#showHighlights", "live/sports#showCondensed"),
     ExtrasHeading.OnDemand to listOf("live/vod_default_sort", "live/vod_merge_duplicates", "live/vod_hide_non_english", "live/clean_vod_group_names", "live/on_demand_in_streams", "live/on_demand_streams_position", "live/on_demand_auto_play"),

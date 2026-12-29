@@ -592,6 +592,7 @@ internal object SharingStrings {
         "live/sports#scoreDelaySeconds" to Res.string.sharing_f_live_sports_scoredelayseconds,
         "live/sports#scoreOnInfoBar" to Res.string.sharing_f_live_sports_scoreoninfobar,
         "live/sports#scoringAlerts" to Res.string.livetv_sports_scoring_alerts,
+        "live/sports#leagueAlerts" to Res.string.livetv_game_alerts_leagues,
         "live/sports#showCondensed" to Res.string.livetv_sports_show_condensed,
         "live/sports#showHighlights" to Res.string.livetv_sports_show_highlights,
         "live/sports_in_sidebar" to Res.string.sharing_f_live_sports_in_sidebar,

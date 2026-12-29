@@ -49,6 +49,8 @@ import nuvio.composeapp.generated.resources.livetv_game_alerts_exact
 import nuvio.composeapp.generated.resources.livetv_game_alerts_exact_description
 import nuvio.composeapp.generated.resources.livetv_game_alerts_how_early
 import nuvio.composeapp.generated.resources.livetv_game_alerts_not_now
+import nuvio.composeapp.generated.resources.livetv_game_alerts_leagues
+import nuvio.composeapp.generated.resources.livetv_game_alerts_leagues_description
 import nuvio.composeapp.generated.resources.livetv_game_alerts_offer_body
 import nuvio.composeapp.generated.resources.livetv_game_alerts_offer_title
 import nuvio.composeapp.generated.resources.livetv_game_alerts_off
@@ -202,6 +204,15 @@ internal fun GameAlertsSheet(onDismiss: () -> Unit) {
                     enabled = !settings.hideScores,
                     isTablet = false,
                     onCheckedChange = { on -> update { it.copy(scoringAlerts = on) }; turnedOn(on) },
+                )
+                SettingsGroupDivider(isTablet = false)
+                SettingsSwitchRow(
+                    title = stringResource(Res.string.livetv_game_alerts_leagues),
+                    description = stringResource(Res.string.livetv_game_alerts_leagues_description),
+                    checked = settings.scoringAlerts && settings.leagueAlerts && !settings.hideScores,
+                    enabled = settings.scoringAlerts && !settings.hideScores,
+                    isTablet = false,
+                    onCheckedChange = { on -> update { it.copy(leagueAlerts = on) }; turnedOn(on) },
                 )
                 if (!exactAlarms) {
                     SettingsGroupDivider(isTablet = false)
