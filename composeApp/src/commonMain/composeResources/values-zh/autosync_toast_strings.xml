@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="autosync_label_synced">已自动同步</string>
+    <string name="autosync_status_failed">失败</string>
+    <string name="subtitle_sync_panel_title">字幕同步</string>
+    <string name="subtitle_sync_source_audio">音频</string>
 </resources>

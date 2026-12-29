@@ -59,4 +59,11 @@
     <string name="servers_resume_row">继续观看</string>
     <string name="servers_failure_unsupported">该服务器不支持此内容。</string>
     <string name="servers_failure_incomplete">仍在检查该服务器的媒体库，请稍后再试。</string>
+    <string name="servers_code_copied">代码已复制</string>
+    <string name="servers_has_pin">PIN 码</string>
+    <string name="servers_pin_hint">PIN 码</string>
+    <string name="servers_signing_in">"正在登录…"</string>
+    <string name="silo_code_waiting">正在等待批准…</string>
+    <string name="silo_profiles_title">谁在看？</string>
+    <string name="silo_profile_kids">儿童</string>
 </resources>

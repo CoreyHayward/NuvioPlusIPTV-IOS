@@ -86,4 +86,6 @@
     <string name="vpn_apply_all_detail">與每個使用預設值的 Nuvio 使用者共用 VPN 選取與保護模式。</string>
     <string name="vpn_apply_one">僅此使用者</string>
     <string name="vpn_apply_one_detail">從共用設定開始，為此 Nuvio 使用者選擇專屬的 VPN 或保護模式。</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

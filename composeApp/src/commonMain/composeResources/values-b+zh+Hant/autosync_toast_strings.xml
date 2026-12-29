@@ -8,4 +8,6 @@
 	<string name="autosync_status_no_fit">可能不匹配</string>
 	<string name="autosync_status_no_reference">無內嵌字幕</string>
 	<string name="autosync_status_failed">失敗</string>
+    <string name="subtitle_sync_panel_title">字幕同步</string>
+    <string name="subtitle_sync_source_audio">音訊</string>
 </resources>

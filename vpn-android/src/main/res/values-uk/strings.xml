@@ -86,4 +86,6 @@
     <string name="vpn_apply_all_detail">Ділитися вибором VPN і режимом захисту з кожним профілем Nuvio, що використовує типовий.</string>
     <string name="vpn_apply_one">Лише цього профілю</string>
     <string name="vpn_apply_one_detail">Почати зі спільних налаштувань і вибрати окремий VPN або режим захисту для цього профілю Nuvio.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_applies_to">应用于</string>
+    <string name="sharing_all_profiles">所有个人资料</string>
+    <string name="sharing_this_profile">此个人资料</string>
+</resources>

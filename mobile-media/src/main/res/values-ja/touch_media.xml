@@ -200,4 +200,5 @@
     <plurals name="touch_music_playlist_count">
         <item quantity="other">%d件のプレイリスト</item>
     </plurals>
+    <string name="touch_action_ok">\"OK\"</string>
 </resources>

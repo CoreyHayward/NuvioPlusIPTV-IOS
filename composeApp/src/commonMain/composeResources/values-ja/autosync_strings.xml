@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_subtitle_auto_sync_description">選択したアドオン字幕をビデオに埋め込まれた字幕のタイミングに合わせます。</string>
+    <string name="settings_playback_auto_sync_tolerance_off">オフ</string>
+</resources>

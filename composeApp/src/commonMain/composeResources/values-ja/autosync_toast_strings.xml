@@ -1,0 +1,33 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autosync_label_synced">自動同期済み</string>
+    <string name="autosync_status_title">自動同期のステータス</string>
+    <string name="autosync_status_synced">同期済み</string>
+    <string name="autosync_status_partial">一部同期済み</string>
+    <string name="autosync_status_not_needed">不要</string>
+    <string name="autosync_status_in_progress">処理中</string>
+    <string name="autosync_status_no_fit">一致しない可能性あり</string>
+    <string name="autosync_status_no_reference">埋め込み字幕なし</string>
+    <string name="autosync_status_failed">失敗</string>
+    <string name="autosync_status_disabled">オフ</string>
+    <string name="subtitle_sync_panel_title">字幕の同期</string>
+    <string name="subtitle_sync_force_audio">音声に同期</string>
+    <string name="subtitle_sync_force_audio_desc">埋め込み字幕を無視して、この字幕を台詞に合わせます</string>
+    <string name="subtitle_sync_use_embedded">埋め込み字幕に同期</string>
+    <string name="subtitle_sync_use_embedded_desc">動画内の字幕に合わせたタイミングに戻します</string>
+    <string name="subtitle_sync_disable">自動同期をオフ</string>
+    <string name="subtitle_sync_disable_desc">この字幕を元のタイミングで表示します</string>
+    <string name="subtitle_sync_enable">自動同期をオン</string>
+    <string name="subtitle_sync_enable_desc">この字幕を再度同期します</string>
+    <string name="subtitle_sync_stat_source">同期先</string>
+    <string name="subtitle_sync_source_embedded">埋め込み字幕</string>
+    <string name="subtitle_sync_source_audio">音声</string>
+    <string name="subtitle_sync_stat_offset">現在のずれ</string>
+    <string name="subtitle_sync_stat_offset_kept">測定したずれ (未適用)</string>
+    <string name="subtitle_sync_stat_speed">速度補正</string>
+    <string name="subtitle_sync_stat_segments">ずれが異なる部分</string>
+    <string name="subtitle_sync_stat_coverage">一致した行</string>
+    <string name="subtitle_sync_stat_user_delay">あなたの遅延設定</string>
+    <string name="player_subtitles_turned_on">字幕オン</string>
+    <string name="player_subtitles_turned_off">字幕オフ</string>
+</resources>

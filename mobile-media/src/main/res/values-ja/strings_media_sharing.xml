@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_applies_to">適用先</string>
+    <string name="sharing_all_profiles">全プロフィール</string>
+    <string name="sharing_this_profile">このプロフィールのみ</string>
+</resources>

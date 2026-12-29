@@ -72,4 +72,5 @@
     <string name="nutube_subs_top_channels">Ваші основні канали</string>
     <string name="nutube_subs_new_videos">Нові відео</string>
     <string name="nutube_subs_new_activity">Нова активність</string>
+    <string name="nutube_tab_shorts">Shorts</string>
 </resources>
