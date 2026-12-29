@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive منسلک ہے</string>
     <string name="music_tab_discover">دریافت کریں</string>
     <string name="music_error_limiting">"YouTube Music عارضی طور پر درخواستیں محدود کر رہا ہے۔ چند منٹ بعد دوبارہ کوشش کریں۔"</string>
+    <string name="music_error_offline">"انٹرنیٹ کنکشن نہیں ہے"</string>
     <string name="music_error_load">"آپ کا میوزک لوڈ نہیں ہو سکا۔"</string>
     <string name="music_error_library">"آپ کی میوزک لائبریری لوڈ نہیں ہو سکی۔"</string>
     <string name="music_error_search">"تلاش ناکام ہوئی۔"</string>

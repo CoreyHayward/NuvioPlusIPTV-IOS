@@ -51,5 +51,14 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Continue Watching keeps titles like "Blade Runner 2049" and "Blade Runner" apart.
 - Continue Watching and show pages use the Calendar's airing dates, so tomorrow's episode isn't shown as out today.
 - Continue Watching titles you watched from your provider play straight from it again, even with no add-ons.
+- Music: a long playlist plays to its end, not just the songs already on screen.
+- Music: no more crash on songs without a video, and tapping a search suggestion plays that song.
+- Music: Radio and autoplay no longer repeat the song that just played, and the sleep timer also stops a song that's still loading and music videos.
+- Last.fm plays made without internet are kept and sent later.
+- Music: a queue with the same song twice removes and jumps to the right one, and turning shuffle off puts the order back.
+- Music: new songs and artists can climb into your mixes once your history is full.
+- Music says there's no internet connection instead of a server error, and keeps your saved mixes offline.
+- Music: long uploads to Google Drive no longer stop after an hour, and a deleted Drive folder is made again.
+- Accented letters typed on the phone setup, Navidrome and party pages arrive correctly.
 
 ## Thanks

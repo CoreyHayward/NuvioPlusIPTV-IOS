@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive povezan</string>
     <string name="music_tab_discover">Otkrij</string>
     <string name="music_error_limiting">"YouTube Music privremeno ograničava zahtjeve. Pričekaj nekoliko minuta, zatim pokušaj ponovno."</string>
+    <string name="music_error_offline">"Nema internetske veze"</string>
     <string name="music_error_load">"Nije moguće učitati tvoju glazbu."</string>
     <string name="music_error_library">"Nije moguće učitati tvoju biblioteku glazbe."</string>
     <string name="music_error_search">"Pretraživanje nije uspjelo."</string>

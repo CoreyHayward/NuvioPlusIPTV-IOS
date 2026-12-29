@@ -396,9 +396,8 @@ private fun MusicPage(owner: PanelOwner, accounts: YouTubeAccountViewModel, ui: 
                                 },
                                 onFilterChange = vm::setSearchFilter,
                                 onTrackClick = { song ->
-                                    val songs = state.search.songs
-                                    val index = songs.indexOfFirst { it.videoId == song.videoId }
-                                        .coerceAtLeast(0)
+                                    // While still typing, the songs shown for that; never another one than the one tapped.
+                                    val (songs, index) = state.search.queueFrom(song)
                                     play(songs, index)
                                 },
                                 onBrowseClick = { item ->

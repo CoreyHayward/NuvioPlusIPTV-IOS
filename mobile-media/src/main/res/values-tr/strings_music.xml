@@ -9,6 +9,7 @@
     <string name="music_p2_google_drive_connected">Google Drive bağlandı</string>
     <string name="music_tab_discover">Keşfet</string>
     <string name="music_error_limiting">"YouTube Music, istekleri geçici olarak sınırlıyor. Birkaç dakika bekleyip tekrar deneyin."</string>
+    <string name="music_error_offline">"İnternet bağlantısı yok"</string>
     <string name="music_error_load">"Müziğiniz yüklenemedi."</string>
     <string name="music_error_library">"Müzik kitaplığınız yüklenemedi."</string>
     <string name="music_error_search">"Arama başarısız oldu."</string>

@@ -6,6 +6,7 @@
 package com.nuvio.mobilemedia.music
 
 import androidx.compose.ui.graphics.graphicsLayer
+import android.view.KeyEvent
 import android.graphics.Color as AndroidColor
 import android.content.Context
 import android.os.SystemClock
@@ -104,6 +105,7 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import com.music.bitchord.data.model.Song
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.flow.drop
 import androidx.compose.ui.res.stringResource
 
 /**
@@ -179,7 +181,40 @@ internal fun MusicVideoPlayerScreen(
         }
     }
 
+    // The song's own player holds the media keys, so without this they would play its audio over the video.
+    val mediaKey by androidx.compose.runtime.rememberUpdatedState({ keyCode: Int ->
+        fun toggle() {
+            player?.let {
+                when {
+                    it.playbackState == Player.STATE_ENDED -> { it.seekTo(0L); it.play() }
+                    it.isPlaying -> it.pause()
+                    else -> it.play()
+                }
+            }
+        }
+        when (keyCode) {
+            KeyEvent.KEYCODE_MEDIA_PLAY_PAUSE, KeyEvent.KEYCODE_HEADSETHOOK -> toggle()
+            KeyEvent.KEYCODE_MEDIA_PLAY -> if (player?.isPlaying != true) toggle()
+            KeyEvent.KEYCODE_MEDIA_PAUSE, KeyEvent.KEYCODE_MEDIA_STOP -> player?.pause()
+            KeyEvent.KEYCODE_MEDIA_NEXT -> onSkip(1)
+            KeyEvent.KEYCODE_MEDIA_PREVIOUS -> onSkip(-1)
+        }
+        keyCode in VIDEO_MEDIA_KEYS
+    })
+    DisposableEffect(Unit) {
+        val music = MusicPlayer
+        val handler = { keyCode: Int -> mediaKey(keyCode) }
+        music.videoMediaKey = handler
+        onDispose { if (music.videoMediaKey === handler) music.videoMediaKey = null }
+    }
+
+    // The sleep timer pauses the song's player; the video has its own.
+    LaunchedEffect(Unit) {
+        MusicPlayer.sleepTimerEnds.drop(1).collect { player?.pause() }
+    }
+
     LaunchedEffect(video.videoId) {
+        val sleepTimerEnds = MusicPlayer.sleepTimerEnds.value
         // A new queue item replaces the video player; release the old one before starting.
         player?.release()
         player = null
@@ -253,7 +288,8 @@ internal fun MusicVideoPlayerScreen(
         exo.setMediaItem(MediaItem.fromUri(stream.url))
         exo.prepare()
         if (startPositionMs > 0L) exo.seekTo(startPositionMs)
-        exo.playWhenReady = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED)
+        exo.playWhenReady = lifecycle.currentState.isAtLeast(androidx.lifecycle.Lifecycle.State.RESUMED) &&
+            MusicPlayer.sleepTimerEnds.value == sleepTimerEnds
     }
 
     LaunchedEffect(player) {

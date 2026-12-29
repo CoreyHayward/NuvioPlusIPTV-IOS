@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Το Google Drive συνδέθηκε</string>
     <string name="music_tab_discover">Ανακάλυψη</string>
     <string name="music_error_limiting">"Το YouTube Music περιορίζει προσωρινά τα αιτήματα. Περιμένετε λίγα λεπτά και δοκιμάστε ξανά."</string>
+    <string name="music_error_offline">"Δεν υπάρχει σύνδεση στο διαδίκτυο"</string>
     <string name="music_error_load">"Δεν ήταν δυνατή η φόρτωση της μουσικής σας."</string>
     <string name="music_error_library">"Δεν ήταν δυνατή η φόρτωση της βιβλιοθήκης μουσικής σας."</string>
     <string name="music_error_search">"Η αναζήτηση απέτυχε."</string>

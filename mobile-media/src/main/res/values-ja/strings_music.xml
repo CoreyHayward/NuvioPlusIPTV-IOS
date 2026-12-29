@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google ドライブ接続済み</string>
     <string name="music_tab_discover">ディスカバー</string>
     <string name="music_error_limiting">"YouTube Music が一時的にリクエストを制限しています。数分待ってからもう一度お試しください。"</string>
+    <string name="music_error_offline">"インターネット接続がありません"</string>
     <string name="music_error_load">"あなたの音楽を読み込めませんでした。"</string>
     <string name="music_error_library">"あなたの音楽ライブラリを読み込めませんでした。"</string>
     <string name="music_error_search">"検索に失敗しました。"</string>

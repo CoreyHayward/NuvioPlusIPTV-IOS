@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive е свързан</string>
     <string name="music_tab_discover">Открийте</string>
     <string name="music_error_limiting">"YouTube Music временно ограничава заявките. Изчакайте няколко минути, после опитайте отново."</string>
+    <string name="music_error_offline">"Няма интернет връзка"</string>
     <string name="music_error_load">"Музиката ви не можа да се зареди."</string>
     <string name="music_error_library">"Музикалната ви библиотека не можа да се зареди."</string>
     <string name="music_error_search">"Търсенето не успя."</string>

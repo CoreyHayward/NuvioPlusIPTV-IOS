@@ -9,6 +9,7 @@
     <string name="music_p2_google_drive_connected">Google Drive připojen</string>
     <string name="music_tab_discover">Objevovat</string>
     <string name="music_error_limiting">"YouTube Music dočasně omezuje požadavky. Počkejte několik minut a zkuste to znovu."</string>
+    <string name="music_error_offline">"Žádné připojení k internetu"</string>
     <string name="music_error_load">"Vaši hudbu se nepodařilo načíst."</string>
     <string name="music_error_library">"Vaši hudební knihovnu se nepodařilo načíst."</string>
     <string name="music_error_search">"Hledání se nezdařilo."</string>

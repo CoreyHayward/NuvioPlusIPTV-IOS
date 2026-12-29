@@ -9,6 +9,7 @@
     <string name="music_p2_google_drive_connected">Google Drive подключён</string>
     <string name="music_tab_discover">Навигатор</string>
     <string name="music_error_limiting">"YouTube Music временно ограничивает количество запросов. Подождите несколько минут, затем повторите попытку."</string>
+    <string name="music_error_offline">"Нет подключения к интернету"</string>
     <string name="music_error_load">"Не удалось загрузить музыку."</string>
     <string name="music_error_library">"Не удалось загрузить фонотеку."</string>
     <string name="music_error_search">"Поиск не удался."</string>

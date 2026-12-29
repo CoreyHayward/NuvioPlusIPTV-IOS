@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive conectat</string>
     <string name="music_tab_discover">Descoperă</string>
     <string name="music_error_limiting">"YouTube Music limitează temporar cererile. Așteaptă câteva minute, apoi încearcă din nou."</string>
+    <string name="music_error_offline">"Nicio conexiune la internet"</string>
     <string name="music_error_load">"Nu s-a putut încărca muzica ta."</string>
     <string name="music_error_library">"Nu s-a putut încărca biblioteca ta de muzică."</string>
     <string name="music_error_search">"Căutarea a eșuat."</string>

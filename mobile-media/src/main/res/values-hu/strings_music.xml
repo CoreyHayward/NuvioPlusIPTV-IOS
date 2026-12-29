@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive csatlakoztatva</string>
     <string name="music_tab_discover">Felfedezés</string>
     <string name="music_error_limiting">"A YouTube Music átmenetileg korlátozza a kéréseket. Várj néhány percet, majd próbáld újra."</string>
+    <string name="music_error_offline">"Nincs internetkapcsolat"</string>
     <string name="music_error_load">"Nem sikerült betölteni a zenédet."</string>
     <string name="music_error_library">"Nem sikerült betölteni a zenei könyvtáradat."</string>
     <string name="music_error_search">"A keresés sikertelen."</string>

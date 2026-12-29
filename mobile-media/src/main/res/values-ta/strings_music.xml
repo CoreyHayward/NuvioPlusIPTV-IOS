@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive இணைக்கப்பட்டது</string>
     <string name="music_tab_discover">கண்டறிதல்</string>
     <string name="music_error_limiting">"\"YouTube Music தற்காலிகமாகக் கோரிக்கைகளைக் கட்டுப்படுத்துகிறது. சில நிமிடங்கள் காத்திருந்து மீண்டும் முயற்சிக்கவும்.\"</string>
+    <string name="music_error_offline">"இணைய இணைப்பு இல்லை"</string>
     <string name="music_error_load">"\"உங்கள் இசையை ஏற்ற முடியவில்லை.\"</string>
     <string name="music_error_library">"\"உங்கள் இசை நூலகத்தை ஏற்ற முடியவில்லை.\"</string>
     <string name="music_error_search">"\"தேடல் தோல்வியடைந்தது.\"</string>

@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive підключено</string>
     <string name="music_tab_discover">Навігатор</string>
     <string name="music_error_limiting">"YouTube Music тимчасово обмежує запити. Зачекайте кілька хвилин і спробуйте ще раз."</string>
+    <string name="music_error_offline">"Немає підключення до інтернету"</string>
     <string name="music_error_load">"Не вдалося завантажити вашу музику."</string>
     <string name="music_error_library">"Не вдалося завантажити вашу музичну бібліотеку."</string>
     <string name="music_error_search">"Пошук не вдався."</string>

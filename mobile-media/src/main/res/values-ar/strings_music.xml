@@ -9,6 +9,7 @@
     <string name="music_p2_google_drive_connected">Google Drive متصل</string>
     <string name="music_tab_discover">استكشاف</string>
     <string name="music_error_limiting">"يقيد YouTube Music الطلبات مؤقتًا. انتظر بضع دقائق، ثم حاول مرة أخرى."</string>
+    <string name="music_error_offline">"لا يوجد اتصال بالإنترنت."</string>
     <string name="music_error_load">"تعذر تحميل الموسيقى الخاصة بك."</string>
     <string name="music_error_library">"تعذر تحميل مكتبة الموسيقى الخاصة بك."</string>
     <string name="music_error_search">"فشل البحث."</string>

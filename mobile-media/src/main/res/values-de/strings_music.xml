@@ -9,6 +9,7 @@
     <string name="music_p2_google_drive_connected">Google Drive verbunden</string>
     <string name="music_tab_discover">Entdecken</string>
     <string name="music_error_limiting">"YouTube Music schränkt Anfragen vorübergehend ein. Warten Sie ein paar Minuten und versuchen Sie es dann erneut."</string>
+    <string name="music_error_offline">"Keine Internetverbindung"</string>
     <string name="music_error_load">"Deine Musik konnte nicht geladen werden."</string>
     <string name="music_error_library">"Ihre Musikbibliothek konnte nicht geladen werden."</string>
     <string name="music_error_search">"Die Suche ist fehlgeschlagen."</string>

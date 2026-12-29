@@ -77,6 +77,15 @@ uses the box instead and leaves this file alone.
 - Continue Watching keeps titles like "Blade Runner 2049" and "Blade Runner" apart. To test: start both from On Demand; two cards.
 - Continue Watching and show pages use the Calendar's airing dates, so tomorrow's episode isn't shown as out today. To test: a followed show airing tomorrow: Home's card, the episode's date and its Unavailable badge agree with the Calendar; with unaired episodes off it stays hidden until it airs.
 - Continue Watching titles you watched from your provider play straight from it again, even with no add-ons. To test: tap, Start from beginning and Play manually on an On Demand movie and episode; try one in a group you've locked since (it must not play).
+- Music: a long playlist plays to its end, not just the songs already on screen. To test: open a playlist over 100 songs and tap Play straight away; Up next grows to the whole list, also with shuffle on.
+- Music: no more crash on songs without a video, and tapping a search suggestion plays that song. To test: open Now Playing on obscure songs; type in Search and tap a song before pressing search.
+- Music: Radio and autoplay no longer repeat the song that just played, and the sleep timer also stops a song that's still loading and music videos. To test: let the last song of a queue end with Autoplay on; start Radio on the playing song (it carries on); set a short sleep timer with a music video open; use headset buttons during a video.
+- Last.fm plays made without internet are kept and sent later. To test: play a song past halfway in airplane mode, reconnect, play another; both show on Last.fm.
+- Music: a queue with the same song twice removes and jumps to the right one, and turning shuffle off puts the order back. To test: queue a song twice, shuffle on and off, remove one copy, close and reopen the app.
+- Music: new songs and artists can climb into your mixes once your history is full. To test: nothing quick to test; mixes should shift with recent listening.
+- Music says there's no internet connection instead of a server error, and keeps your saved mixes offline. To test: airplane mode, open Music and play an online song.
+- Music: long uploads to Google Drive no longer stop after an hour, and a deleted Drive folder is made again. To test: delete the app's folder in Drive and upload; a library upload that takes over an hour.
+- Accented letters typed on the phone setup, Navidrome and party pages arrive correctly. To test: enter a name with é or ñ from another phone's browser.
 
 ## NuTube and Music
 - NuTube live streams: go back in the stream, see how far behind live you are, and jump back with **Go live**. To test: open a stream that's been live for an hour or more. Drag the bar or double-tap the left side: the bar, the 'behind live' tag and Go live show; go to the start of the bar, then back to live with Go live and with the bar's end. Pause a few minutes and play: it goes on from there. Try a stream with a short rewind and one that doesn't allow it (no bar, as before). Tell me if going far back ends up at live.

@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive 已連線</string>
     <string name="music_tab_discover">探索</string>
     <string name="music_error_limiting">"YouTube Music 暫時限制請求。請等待幾分鐘後再試一次。"</string>
+    <string name="music_error_offline">"沒有網際網路連接"</string>
     <string name="music_error_load">"無法載入你的音樂。"</string>
     <string name="music_error_library">"無法載入你的音樂庫。"</string>
     <string name="music_error_search">"搜尋失敗。"</string>

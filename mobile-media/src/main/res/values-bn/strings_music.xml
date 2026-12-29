@@ -10,6 +10,7 @@
     <string name="music_p2_google_drive_connected">Google Drive সংযুক্ত</string>
     <string name="music_tab_discover">ডিসকভার</string>
     <string name="music_error_limiting">"YouTube Music সাময়িকভাবে অনুরোধ সীমিত করছে। কয়েক মিনিট অপেক্ষা করে আবার চেষ্টা করুন।"</string>
+    <string name="music_error_offline">"ইন্টারনেট সংযোগ নেই"</string>
     <string name="music_error_load">"আপনার মিউজিক লোড করা যায়নি।"</string>
     <string name="music_error_library">"আপনার মিউজিক লাইব্রেরি লোড করা যায়নি।"</string>
     <string name="music_error_search">"সার্চ ব্যর্থ।"</string>

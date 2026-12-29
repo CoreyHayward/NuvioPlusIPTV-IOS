@@ -82,6 +82,13 @@ data class MusicSearchState(
             }
         }
 
+    /** What OK on [song] plays, and where it starts: the results, or while still typing the songs shown for that. */
+    fun queueFrom(song: Song): Pair<List<Song>, Int> {
+        val shown = if (submitted) songs else copy(rows = typeahead).songs
+        val index = shown.indexOfFirst { it.videoId == song.videoId }
+        return if (index >= 0) shown to index else listOf(song) to 0
+    }
+
     /** The promoted card at the head of an unfiltered search, or a sensible fallback. */
     val topResult: SearchResult?
         get() = rows.firstOrNull { it is SearchResult.TopTrack }
@@ -193,6 +200,7 @@ class MusicViewModel constructor(
     private var suggestionJob: Job? = null
     private var detailJob: Job? = null
     private var detailMoreJob: Job? = null
+    private var playRestJob: Job? = null
     private var exploreJob: Job? = null
     private var moodJob: Job? = null
     private var accountJob: Job? = null
@@ -245,6 +253,7 @@ class MusicViewModel constructor(
         val raw = error?.message.orEmpty()
         val lower = raw.lowercase()
         return when {
+            isMusicOffline(error) -> text(R.string.music_error_offline)
             raw.contains("403") || lower.contains("automated queries") ||
                 raw.contains("<html", ignoreCase = true) || lower.contains("unusual traffic") ->
                 text(R.string.music_error_limiting)
@@ -307,13 +316,15 @@ class MusicViewModel constructor(
             val built = withContext(Dispatchers.IO) {
                 runCatching { MusicCurator.build(liked, recents, playlists) }.getOrNull()
             }
-            if (built != null && (!built.isEmpty || cached == null)) {
-                MusicCurator.save(context, built)
+            val usable = built != null && !built.isEmpty && !built.offline
+            if (built != null && (usable || cached == null || cached.isEmpty)) {
+                // An offline build is shown only when there is nothing else, and never saved.
+                if (!built.offline) MusicCurator.save(context, built)
                 _state.update {
                     it.copy(home = it.home.copy(curation = built, curationLoading = false))
                 }
             } else {
-                // Throttled or empty build: keep the last good curation on screen.
+                // Offline, throttled or empty build: keep the last good curation on screen.
                 _state.update { it.copy(home = it.home.copy(curationLoading = false)) }
             }
         }
@@ -526,7 +537,9 @@ class MusicViewModel constructor(
     // ---- search ----
 
     fun onSearchQueryChanged(value: String) {
-        _state.update { it.copy(search = it.search.copy(query = value, submitted = false)) }
+        // A search still running is for the old text: its answer is dropped, so stop waiting for it.
+        searchJob?.cancel()
+        _state.update { it.copy(search = it.search.copy(query = value, submitted = false, loading = false)) }
         scheduleSuggestions(value)
     }
 
@@ -1115,12 +1128,33 @@ class MusicViewModel constructor(
         MusicPlayer.playQueue(songs, start)
     }
 
-    /** Plays the whole detail page from [startIndex]. */
+    /** Plays the whole detail page from [startIndex]. Pages not loaded yet join the queue when they arrive. */
     fun playDetail(startIndex: Int) {
         val detail = _state.value.detail
         if (detail.songs.isEmpty()) return
+        playRestJob?.cancel()
         MusicPlayer.playQueue(detail.songs, startIndex)
+        val token = detail.continuation ?: return
+        val queue = MusicPlayer.queueId
+        playRestJob = viewModelScope.launch {
+            val rest = withContext(Dispatchers.IO) { songsAfter(token) }
+            MusicPlayer.appendToQueue(queue, rest)
+        }
     }
+
+    /** The songs on the pages from [token] on, with the same page limit as [YtMusicRepository.allSongs]. */
+    private suspend fun songsAfter(token: String): List<Song> {
+        val songs = mutableListOf<Song>()
+        val seen = HashSet<String>()
+        var next: String? = token
+        while (next != null && seen.size < YtMusicRepository.MAX_PAGES && seen.add(next)) {
+            val page = YtMusicRepository.moreSongs(next).getOrNull() ?: break
+            songs += page.songs
+            next = page.continuation
+        }
+        return songs
+    }
+
     private fun persistFeedCache() {
         val state = _state.value
         viewModelScope.launch(Dispatchers.IO) {
