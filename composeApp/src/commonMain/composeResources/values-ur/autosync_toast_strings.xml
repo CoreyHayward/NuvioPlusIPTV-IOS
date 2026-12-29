@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="autosync_status_failed">ناکام</string>
+    <string name="subtitle_sync_panel_title">سب ٹائٹل ہم آہنگی</string>
+    <string name="subtitle_sync_source_audio">آڈیو</string>
+</resources>

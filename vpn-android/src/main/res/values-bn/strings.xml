@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">%1$s কনফিগারেশন · লগইন সেভ করা</string>
     <string name="vpn_profiles_login_needed">%1$s কনফিগারেশন · লগইন দরকার</string>
     <string name="vpn_profiles_storage_notice">কনফিগারেশন এই ডিভাইসে এনক্রিপ্ট করা থাকে এবং সেটআপ সিঙ্ক চালু থাকলে অন্তর্ভুক্ত হয়। প্রতিটি ডিভাইসের নিজস্ব WireGuard ফাইল দরকার, তাই একাধিক ডিভাইসে WireGuard ব্যবহার করলে সেটআপ সিঙ্কে \"VPN প্রোফাইল ও সুরক্ষা\" বন্ধ করুন। Android সিস্টেম ব্যাকআপে থাকে না। আপনার মূল ফাইল অপরিবর্তিত থাকে।</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

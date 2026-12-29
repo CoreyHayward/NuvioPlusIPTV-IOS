@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="party_you">آپ</string>
+    <string name="party_status_ready">دیکھ رہے ہیں</string>
+    <string name="party_remove_title">%1$s ہٹائیں؟</string>
+    <string name="party_switch_confirm">تبدیل کریں</string>
+    <string name="party_tab_party">پارٹی</string>
+</resources>

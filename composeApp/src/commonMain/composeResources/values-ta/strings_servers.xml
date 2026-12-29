@@ -60,4 +60,11 @@
     <string name="servers_resume_row">தொடர்ந்து பார்க்கவும்</string>
     <string name="servers_failure_unsupported">இந்த உருப்படியைச் சேவையகம் ஆதரிக்கவில்லை.</string>
     <string name="servers_failure_incomplete">சேவையக நூலகம் இன்னும் சரிபார்க்கப்படுகிறது. சிறிது நேரத்தில் மீண்டும் முயற்சிக்கவும்.</string>
+    <string name="servers_code_copied">குறியீடு நகலெடுக்கப்பட்டது</string>
+    <string name="servers_has_pin">பின்</string>
+    <string name="servers_pin_hint">பின்</string>
+    <string name="servers_signing_in">உள்நுழைகிறது…</string>
+    <string name="silo_code_waiting">அனுமதிக்காக காத்திருக்கிறது…</string>
+    <string name="silo_profiles_title">யார் பார்க்கிறார்கள்?</string>
+    <string name="silo_profile_kids">குழந்தைகள்</string>
 </resources>

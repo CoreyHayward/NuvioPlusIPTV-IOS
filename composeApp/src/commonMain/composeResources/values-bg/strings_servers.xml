@@ -59,4 +59,11 @@
   <string name="servers_resume_row">Продължете да гледате</string>
   <string name="servers_failure_unsupported">Сървърът не поддържа този елемент.</string>
   <string name="servers_failure_incomplete">Все още се проверява библиотеката на този сървър. Опитайте отново след малко.</string>
+    <string name="servers_code_copied">Кодът е копиран</string>
+    <string name="servers_has_pin">ПИН</string>
+    <string name="servers_pin_hint">ПИН</string>
+    <string name="servers_signing_in">Влизане…</string>
+    <string name="silo_code_waiting">Изчаква се одобрение…</string>
+    <string name="silo_profiles_title">Кой гледа?</string>
+    <string name="silo_profile_kids">Деца</string>
 </resources>

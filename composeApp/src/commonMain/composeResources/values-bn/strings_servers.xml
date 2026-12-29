@@ -60,4 +60,11 @@
     <string name="home_empty_no_sources_message">হোমে ক্যাটালগ দেখতে একটি অ্যাডন যোগ করুন বা একটি মিডিয়া সার্ভার সংযুক্ত করুন।</string>
     <string name="search_empty_no_sources_message">সার্চ করার জন্য একটি অ্যাডন যোগ করুন বা একটি মিডিয়া সার্ভার সংযুক্ত করুন।</string>
     <string name="library_source_servers">সার্ভার</string>
+    <string name="servers_code_copied">কোড কপি হয়েছে</string>
+    <string name="servers_has_pin">পিন</string>
+    <string name="servers_pin_hint">পিন</string>
+    <string name="servers_signing_in">সাইন ইন করা হচ্ছে…</string>
+    <string name="silo_code_waiting">অনুমোদনের অপেক্ষায়…</string>
+    <string name="silo_profiles_title">কে দেখছেন?</string>
+    <string name="silo_profile_kids">কিডস</string>
 </resources>

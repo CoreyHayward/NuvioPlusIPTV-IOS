@@ -71,4 +71,6 @@
     <string name="nutube_subs_top_channels">நீங்கள் அதிகம் பார்க்கும் சேனல்கள்</string>
     <string name="nutube_subs_new_videos">புதிய வீடியோக்கள்</string>
     <string name="nutube_subs_new_activity">புதிய செயல்பாடு</string>
+    <string name="nutube_tab_shorts">Shorts</string>
+    <string name="nutube_subs_az">A–Z</string>
 </resources>

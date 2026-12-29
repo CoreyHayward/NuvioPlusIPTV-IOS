@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
   <string name="autosync_label_synced">Автоматично синхронизирано</string>
+    <string name="autosync_status_failed">Неуспешно</string>
+    <string name="subtitle_sync_panel_title">Синхронизация на субтитри</string>
+    <string name="subtitle_sync_source_audio">Аудио</string>
 </resources>

@@ -1,4 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="autosync_label_synced">অটো-সিঙ্ক হয়েছে</string>
+    <string name="autosync_status_failed">ব্যর্থ</string>
+    <string name="subtitle_sync_panel_title">সাবটাইটেল সিঙ্ক</string>
+    <string name="subtitle_sync_source_audio">অডিও</string>
 </resources>
