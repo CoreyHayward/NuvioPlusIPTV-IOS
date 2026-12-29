@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.data
 
+import com.nuvio.app.core.poster.CustomPosterFallbackInterceptor
 import com.nuvio.app.core.poster.CustomPosterScreen
 import com.nuvio.app.core.poster.CustomPosterUrlRepository
 import com.nuvio.app.core.poster.CustomPosterUrlResolver
@@ -97,7 +98,9 @@ internal object AddonPosters {
 
     /** The poster to show for the title [id]. A [raw] one that isn't TMDB's or TVmaze's came from an add-on already and stays. */
     suspend fun inOrder(raw: String?, id: String, type: String): String? =
-        service(id, type) ?: if (raw.isNullOrBlank() || PLAIN.any { it in raw }) exact(id, type) ?: raw else raw
+        // The service has no picture for it: the title's own is shown.
+        service(id, type)?.also { if (!raw.isNullOrBlank()) CustomPosterFallbackInterceptor.remember(it, raw) }
+            ?: if (raw.isNullOrBlank() || PLAIN.any { it in raw }) exact(id, type) ?: raw else raw
 
     private val PLAIN = listOf("://image.tmdb.org/", "://static.tvmaze.com/")
     private const val FILE = "addon_posters_v1.json"

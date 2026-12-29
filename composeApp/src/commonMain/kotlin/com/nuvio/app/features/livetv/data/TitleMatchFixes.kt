@@ -127,18 +127,18 @@ object TitleMatchFixes {
     /**
      * For shows with the same name in several countries ("Big Brother" in the UK and the US): when
      * the channel's name says which country it's from and exactly one show with that very name is
-     * from there, its poster. Null when it can't tell.
+     * from there, that show. Null when it can't tell.
      */
-    suspend fun posterByCountry(title: String, channelName: String?): String? {
+    suspend fun showByCountry(title: String, channelName: String?): Candidate? {
         val country = countryOf(channelName) ?: return null
         val cacheKey = recordingKey(title) + "|" + country
-        countryCache[cacheKey]?.let { return it as? String }
+        countryCache[cacheKey]?.let { return it as? Candidate }
         val wanted = norm(title)
         val same = if (wanted.length < 2) emptyList() else runCatching { search(title, series = true, year = null) }.getOrDefault(emptyList())
             .filter { norm(it.name) == wanted }
-        val poster = if (same.size < 2) null else same.filter { country in it.countries }.singleOrNull()?.poster
-        countryCache[cacheKey] = poster ?: NoPick
-        return poster
+        val show = if (same.size < 2) null else same.filter { country in it.countries }.singleOrNull()?.takeIf { it.poster != null }
+        countryCache[cacheKey] = show ?: NoPick
+        return show
     }
 
     /** The country a channel's name says it's from ("UK: ITV1", "ITV 1 UK HD"), as a country code. */

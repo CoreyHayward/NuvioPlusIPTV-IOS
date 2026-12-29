@@ -110,6 +110,8 @@ data class LiveTvRecording(
     val group: String? = null,
 ) {
     val isRecording: Boolean get() = status == RecordingStatus.RECORDING
+    /** How long the show is in the guide; 0 when it was recorded with no guide listing. */
+    val showLengthMs: Long get() = (programStopMs - programStartMs).takeIf { programStartMs > 0 && it > 0 } ?: 0L
 
     fun toJson(): JsonObject = buildJsonObject {
         put("id", id); put("channelKey", channelKey); put("channelName", channelName)

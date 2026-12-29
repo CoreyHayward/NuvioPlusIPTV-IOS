@@ -243,7 +243,7 @@ internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modi
                 val newest = entry.episodes.maxBy { recordingAiredMs(it) }
                 NuvioPosterCard(
                     title = entry.title,
-                    imageUrl = rememberRecordingPoster(entry.title, newest.channelName) ?: newest.channelLogo,
+                    imageUrl = rememberRecordingPoster(entry.title, newest.channelName, newest.showLengthMs) ?: newest.channelLogo,
                     fallbackImageUrl = newest.channelLogo,
                     detailLine = pluralStringResource(Res.plurals.livetv_rec_episodes, entry.episodes.size, entry.episodes.size),
                     // A show opens its folder on Recordings.
@@ -255,7 +255,7 @@ internal fun RecordingsHomeRow(title: String, sectionPadding: Dp, modifier: Modi
                 val r = entry.rec
                 NuvioPosterCard(
                     title = r.title,
-                    imageUrl = rememberRecordingPoster(r.title, r.channelName) ?: r.channelLogo,
+                    imageUrl = rememberRecordingPoster(r.title, r.channelName, r.showLengthMs) ?: r.channelLogo,
                     fallbackImageUrl = r.channelLogo,
                     detailLine = r.episode ?: r.channelName,
                     // Plays where you left off; hold opens Recordings (its options).

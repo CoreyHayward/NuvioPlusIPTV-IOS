@@ -46,5 +46,6 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Channels whose link looks like TS but sends a playlist start properly, and pause, rewind and recording work on them.
 - Pause and rewind work on channels that send their pieces as parts of one big file.
 - Seek thumbnails work on secure (https) links, come out black far less often, are tried again once you pause, and say when they're slow instead of "Making thumbnails" forever.
+- Recordings use your poster service, and shows recorded from 24/7 channels get the show's poster instead of a title named like the episode.
 
 ## Thanks

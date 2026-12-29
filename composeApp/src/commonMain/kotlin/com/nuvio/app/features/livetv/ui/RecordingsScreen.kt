@@ -3,6 +3,7 @@ package com.nuvio.app.features.livetv.ui
 import com.nuvio.app.features.livetv.record.RECORDINGS_UNLOCK_ID
 import nuvio.composeapp.generated.resources.livetv_rec_locked_show
 import com.nuvio.app.features.livetv.record.NetworkLibrary
+import com.nuvio.app.features.livetv.record.RecordingShowNames
 import com.nuvio.app.features.livetv.record.NetworkUploads
 import com.nuvio.app.features.livetv.record.OfflineRecordingKey
 import com.nuvio.app.features.livetv.record.OfflineRecordingState
@@ -110,6 +111,7 @@ import com.nuvio.app.core.ui.dismissNuvioBottomSheet
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.core.ui.nuvioSafeBottomPadding
 import com.nuvio.app.features.livetv.data.CivilTime
+import com.nuvio.app.features.livetv.data.AddonPosters
 import com.nuvio.app.features.livetv.data.TitleMatchFixes
 import com.nuvio.app.features.livetv.data.LiveTvTimeZones
 import com.nuvio.app.features.livetv.model.LiveChannel
@@ -209,6 +211,7 @@ import com.nuvio.app.features.livetv.model.SUB_TITLE_MARK
 import com.nuvio.app.features.livetv.ondemand.OnDemandRepository
 import com.nuvio.app.features.livetv.ondemand.VodItem
 import com.nuvio.app.features.livetv.ondemand.VodKind
+import com.nuvio.app.features.livetv.ondemand.VodTitles
 import com.nuvio.app.features.livetv.sports.SportsDates
 import nuvio.composeapp.generated.resources.livetv_rec_failed_short
 import nuvio.composeapp.generated.resources.livetv_rec_none_recorded
@@ -347,7 +350,7 @@ internal fun RecordingsScreen(
         val newest = openShow.episodes.maxBy { it.programStartMs.takeIf { at -> at > 0 } ?: it.startedAtMs }
         RecordedShowPage(
             show = openShow,
-            poster = rememberRecordingPoster(openShow.title, newest.channelName),
+            poster = rememberRecordingPoster(openShow.title, newest.channelName, newest.showLengthMs),
             statusLines = sourceLines.mapNotNull { (key, value) -> value?.let { key to it } }.toMap(),
             networkWarning = awayText.takeIf { netAway && openShow.episodes.any { NetworkLibrary.isNetwork(it) && entryFor(it).source !in downloads.ready } },
             deleteEnabled = !deletingShow && !moveState.active,
@@ -437,7 +440,7 @@ internal fun RecordingsScreen(
                         val newest = entry.episodes.maxBy { it.programStartMs.takeIf { at -> at > 0 } ?: it.startedAtMs }
                         RecordedFolderCard(
                             show = entry,
-                            poster = rememberRecordingPoster(entry.title, newest.channelName),
+                            poster = rememberRecordingPoster(entry.title, newest.channelName, newest.showLengthMs),
                             statusLine = entry.episodes.firstNotNullOfOrNull { sourceLines[recordingEntryKey(it)] },
                             onClick = { openShowKey = entry.key },
                             onLongClick = { openShowKey = entry.key },
@@ -458,6 +461,7 @@ internal fun RecordingsScreen(
                         progress = spot?.takeIf { it.inProgress }?.fraction,
                         watched = spot?.watched == true,
                         posterTitle = r.title,
+                        lengthMs = r.showLengthMs,
                         channelName = r.channelName,
                         channelLogo = r.channelLogo,
                         line = offlineStatus ?: if (failed) (r.problem ?: stringResource(Res.string.livetv_rec_failed_short)) else if (fromTv && netAway) stringResource(Res.string.livetv_ui_rec_net_unreachable)
@@ -726,36 +730,59 @@ private val GAME_TITLE = Regex("""(?i)\s(vs?\.?|@)\s""")
 private fun isSportsRecording(title: String, channelName: String?): Boolean =
     GAME_TITLE.containsMatchIn(title) || (channelName != null && SPORTS_CHANNEL.containsMatchIn(channelName))
 
-/** A show's poster (TMDB, as On Demand finds them), or null. Off when "Show posters" is off. */
+/** A show's poster (your poster service's or add-ons', else TMDB's), or null. [lengthMs]: how long the show is, when known. Off when "Show posters" is off. */
 @Composable
-internal fun rememberRecordingPoster(title: String, channelName: String?): String? {
+internal fun rememberRecordingPoster(title: String, channelName: String?, lengthMs: Long = 0L): String? {
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val wanted = settings.showPosters && title.isNotBlank() && !isSportsRecording(title, channelName)
     // Fix match: your pick (here or on a TV) wins; then the channel's country picks between same-named shows.
     val fixes by TitleMatchFixes.fixes.collectAsStateWithLifecycle()
     val pick = fixes[TitleMatchFixes.recordingKey(title)]
-    val poster by produceState<String?>(null, title, wanted, pick) {
-        value = if (wanted) findRecordingPoster(title, channelName, pick?.poster) else null
+    val poster by produceState<String?>(null, title, channelName, lengthMs, wanted, pick) {
+        value = if (wanted) findRecordingPoster(title, channelName, pick, lengthMs) else null
     }
     return poster
 }
 
 /** Posters already found here, so the player shows the same one at once (used on the main thread). */
-private val recordingPosters = HashMap<String, String>()
+private val recordingPosters = HashMap<String, FoundPoster>()
 
-private suspend fun findRecordingPoster(title: String, channelName: String?, picked: String?): String? {
-    picked?.let { return it }
+/** A title found for a recording: its own picture and its TMDB id. The picture shown is worked out each time, so changing your poster service takes effect. */
+private class FoundPoster(val raw: String, val tmdbId: String?, val series: Boolean) {
+    suspend fun shown(): String =
+        tmdbId?.takeIf { it.isNotBlank() }?.let { AddonPosters.inOrder(raw, "tmdb:$it", if (series) "series" else "movie") } ?: raw
+}
+
+private suspend fun findRecordingPoster(title: String, channelName: String?, picked: TitleMatchFixes.Pick?, lengthMs: Long): String? {
+    picked?.poster?.let { return FoundPoster(it, picked.tmdbId, picked.series).shown() }
     val key = title.trim().lowercase().replace(Regex("\\s+"), " ")
-    recordingPosters[key + "|" + channelName.orEmpty()]?.let { return it }
-    val found = TitleMatchFixes.posterByCountry(title, channelName) ?: run {
+    val film = lengthMs >= 80 * 60_000L
+    val cacheKey = key + "|" + channelName.orEmpty() + if (film) "|film" else ""
+    recordingPosters[cacheKey]?.let { return it.shown() }
+    suspend fun show(id: String, name: String): Pair<FoundPoster, String?>? {
         val item = VodItem(
-            playlistId = "rec", kind = VodKind.SERIES, id = key, name = title, icon = null, categoryId = "",
+            playlistId = "rec", kind = VodKind.SERIES, id = id, name = name, icon = null, categoryId = "",
             ext = null, tmdbId = null, year = null, rating = null, addedSec = 0L,
         )
-        runCatching { OnDemandRepository.match(item) }.getOrNull()?.poster?.takeIf { it.isNotBlank() }
+        val match = runCatching { OnDemandRepository.match(item) }.getOrNull() ?: return null
+        return match.poster.takeIf { it.isNotBlank() }?.let { FoundPoster(it, match.tmdbId, series = true) to match.title }
     }
-    if (found != null) recordingPosters[key + "|" + channelName.orEmpty()] = found
-    return found
+    fun words(text: String) = VodTitles.normalizeWords(text).joinToString(" ")
+    // A 24/7 channel named after its show ("24/7: My Wife and Kids") often lists only the episodes' names.
+    val episodeOnly = RecordingShowNames.isEpisodeTitle(title)
+    val channelShow = channelName?.takeIf { RecordingShowNames.is247(it) && (episodeOnly || (lengthMs > 0 && !film)) }?.let(RecordingShowNames::showOf)?.let { name ->
+        show(VodTitles.normalize(name), name)?.takeIf { (_, found) ->
+            val same = found != null && VodTitles.normalize(found) == VodTitles.normalize(name)
+            episodeOnly || (same && " ${words(name)} " !in " ${words(title)} ")
+        }?.first
+    }
+    val found = channelShow
+        // Only an episode's name, and nothing says of which show: the channel's logo, not some other title's poster.
+        ?: if (episodeOnly) null
+        else TitleMatchFixes.showByCountry(title, channelName)?.let { FoundPoster(it.poster!!, it.tmdbId.toString(), it.series) }
+            ?: show(key, title)?.first
+    if (found != null) recordingPosters[cacheKey] = found
+    return found?.shown()
 }
 
 /**
@@ -766,7 +793,7 @@ internal suspend fun recordingPosterFor(rec: LiveTvRecording): String? {
     val title = rec.title
     if (!LiveTvPreferences.settings.value.showPosters || title.isBlank() || isSportsRecording(title, rec.channelName)) return null
     val pick = TitleMatchFixes.fixes.value[TitleMatchFixes.recordingKey(title)]
-    return findRecordingPoster(title, rec.channelName, pick?.poster)
+    return findRecordingPoster(title, rec.channelName, pick, rec.showLengthMs)
 }
 
 private val EPISODE_NUMBERS = Regex("""(?i)s\s*0*(\d{1,3})\s*[.\- ]?\s*e\s*0*(\d{1,4})""")
@@ -904,9 +931,10 @@ private fun RecordingPosterCard(
     progress: Float? = null,
     /** Watched to the end (or marked watched): a tick on the picture. */
     watched: Boolean = false,
+    lengthMs: Long = 0L,
 ) {
     val tokens = MaterialTheme.nuvio
-    val poster = if (posterTitle != null) rememberRecordingPoster(posterTitle, channelName) else null
+    val poster = if (posterTitle != null) rememberRecordingPoster(posterTitle, channelName, lengthMs) else null
     Column(
         modifier = Modifier.fillMaxWidth().clip(RoundedCornerShape(NuvioTokens.Radius.md)).combinedClickable(onClick = onClick, onLongClick = onLongClick),
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2),
