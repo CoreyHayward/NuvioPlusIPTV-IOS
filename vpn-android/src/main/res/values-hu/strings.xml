@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">%1$s konfiguráció · Bejelentkezés mentve</string>
     <string name="vpn_profiles_login_needed">%1$s konfiguráció · Bejelentkezés szükséges</string>
     <string name="vpn_profiles_storage_notice">A konfigurációk titkosítva vannak ezen az eszközön, és bekapcsolt beállítás-szinkron esetén szinkronizálódnak. Minden eszköznek saját WireGuard-fájl kell, ezért kapcsolja ki a „VPN-profilok és védelem” elemet, ha több eszközön használ WireGuardot. Az Android rendszermentéséből kimaradnak. Az eredeti fájl nem változik.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

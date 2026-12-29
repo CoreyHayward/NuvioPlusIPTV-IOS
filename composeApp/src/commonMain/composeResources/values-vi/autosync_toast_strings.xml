@@ -29,4 +29,5 @@
     <string name="subtitle_sync_stat_user_delay">Độ trễ của bạn</string>
     <string name="player_subtitles_turned_on">Đã bật phụ đề</string>
     <string name="player_subtitles_turned_off">Đã tắt phụ đề</string>
+    <string name="autosync_status_partial">Đã đồng bộ một phần</string>
 </resources>
