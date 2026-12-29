@@ -11,6 +11,7 @@ import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.sports.probe.sportsProbeSupported
 import com.nuvio.app.features.livetv.sync.LiveTvDriveSync
 import com.nuvio.app.features.livetv.ui.CrashReportPlatform
+import com.nuvio.app.features.livetv.ui.GroupFlags
 import com.nuvio.app.features.livetv.record.RecordingCommercialPlatform
 import nuvio.composeapp.generated.resources.*
 import org.jetbrains.compose.resources.StringResource
@@ -96,12 +97,16 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     row(Res.string.extras_group_order, Res.string.extras_group_order_desc)
     row(Res.string.mobile_show_group_counts, Res.string.mobile_show_group_counts_desc)
     row(Res.string.mobile_group_icons, Res.string.mobile_group_icons_desc)
+    if (GroupFlags.available) row(Res.string.live_group_flags, Res.string.live_group_flags_desc)
     row(Res.string.mobile_show_all_channels_group, Res.string.mobile_show_all_channels_group_desc)
 
     heading = ExtrasHeading.GuideLayout
     row(Res.string.mobile_compact_rows, Res.string.mobile_compact_rows_desc)
     row(Res.string.mobile_detailed_guide_rows, Res.string.mobile_detailed_guide_rows_desc)
     row(Res.string.mobile_two_line_channel_names, Res.string.mobile_two_line_channel_names_desc)
+    row(Res.string.live_two_line_titles)
+    row(Res.string.live_guide_star)
+    row(Res.string.live_guide_catchup_icon)
     row(Res.string.mobile_show_episode_numbers, Res.string.mobile_show_episode_numbers_desc)
     row(Res.string.mobile_show_program_times, Res.string.mobile_show_program_times_desc)
     row(Res.string.sharing_f_live_show_quality_badges, Res.string.mobile_show_quality_badges_desc)
@@ -127,6 +132,7 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     if (!isIos) row(Res.string.livetv_pause_rewind, Res.string.livetv_pause_rewind_description)
     if (!isIos) row(Res.string.livetv_rewind_anytime, Res.string.livetv_rewind_anytime_description)
     if (!isIos) row(Res.string.livetv_rewind_minutes, Res.string.livetv_rewind_minutes_description)
+    if (!isIos) row(Res.string.live_buffer_size, Res.string.live_buffer_size_desc)
     if (!isIos) row(Res.string.livetv_adaptive_buffer, Res.string.livetv_adaptive_buffer_description)
     row(Res.string.livetv_stream_format, Res.string.livetv_stream_format_description)
     row(Res.string.livetv_reconnect_automatically, Res.string.livetv_reconnect_automatically_description)
@@ -217,7 +223,8 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     row(Res.string.mobile_videos_enabled, Res.string.mobile_videos_enabled_desc)
 
     heading = ExtrasHeading.WhenLiveOpens
-    row(Res.string.mobile_remember_last_group, Res.string.mobile_remember_last_group_desc)
+    row(Res.string.live_start_group, Res.string.live_start_group_desc)
+    row(Res.string.live_start_full_screen, Res.string.live_start_full_screen_desc)
 
     heading = ExtrasHeading.LiveInNuvio
     row(Res.string.livetv_search_options, Res.string.livetv_search_options_description)

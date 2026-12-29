@@ -10,6 +10,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- More of the TV app's settings are on the phone, and they match your TVs: Starting group, Start in Full Screen, Buffer Size, country flags on groups, the favorite star and catch-up icon in the guide, and two-line show titles.
+- NuTube and Music settings now have the "Applies to" line too: choose all profiles or just yours, and all devices or only this one.
 - NuTube and Music settings now sync between your phone and TVs: hidden channels and words, SponsorBlock, DeArrow, playback speed, autoplay, pinned playlists and more. Quality and how the pages look stay separate on each.
 - Usenet providers and indexers now sync between your phone and TVs, encrypted, along with your playlists. If you typed different ones on both, you keep them all.
 - NuTube videos have a playback speed, from 0.25× to 2×: tap the gear on a video, then Playback speed. It's remembered for the next video.

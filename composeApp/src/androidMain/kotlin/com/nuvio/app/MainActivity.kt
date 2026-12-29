@@ -102,6 +102,7 @@ open class MainActivity : AppCompatActivity() {
         SentrySettingsStorage.initialize(applicationContext)
         SentryInitializer.start(application)
         super.onCreate(savedInstanceState)
+        if (savedInstanceState == null) com.nuvio.app.features.livetv.ui.LiveTvAutoPlay.appOpened()
         com.nuvio.app.features.streams.StreamNetworkRecovery.initialize(applicationContext)
         // Before the Live TV hook: it reads the active server, which must see a saved custom server.
         ServerConfigurationStorage.initialize(applicationContext)

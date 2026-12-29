@@ -67,7 +67,12 @@ internal actual object SharingPlatform {
     private fun prefs(owner: String)=checkNotNull(context).getSharedPreferences(owner.removePrefix("native:"),Context.MODE_PRIVATE)
     private fun key(field: SharingField,profile: Int,shared:Boolean=false)=if(field.profiled) "${field.key}_${if(shared) "all" else profile.toString()}" else field.key
     actual fun read(profile:Int,fields:List<SharingField>):Map<String,JsonElement> = buildMap {
-        for((slot,group) in fields.groupBy {it.owner to (it.profiled && SharingPolicy.current.scope(it,profile)==SharingScope.ALL_PROFILES)}) {
+        val (media,others)=fields.partition {it.isMedia}
+        for((owner,group) in media.groupBy {it.owner}) {
+            val saved=MediaSettingsBridge.store(checkNotNull(context),owner,profile).all
+            for(field in group) saved[field.key]?.let {put(field.id,SharingValue.encode(it))}
+        }
+        for((slot,group) in others.groupBy {it.owner to (it.profiled && SharingPolicy.current.scope(it,profile)==SharingScope.ALL_PROFILES)}) {
             val roots=prefs(slot.first).all
             for((name,leaves) in group.groupBy {key(it,profile,slot.second)})
                 putAll(SharingSnapshot.readMany(roots[name]?.let(SharingValue::encode),leaves))
@@ -75,8 +80,20 @@ internal actual object SharingPlatform {
     }
     actual fun write(profile: Int,fields: List<SharingField>,values: Map<String,JsonElement>,guard:()->Unit,shared:Boolean) {
         if(fields.isEmpty()) return
-        require(fields.all { it.owner.startsWith("native:") && !it.ownerManaged && SharingCatalog.byId[it.id]==it })
-        for((owner,group) in fields.groupBy { it.owner }) {
+        require(fields.all { (it.owner.startsWith("native:") || it.isMedia) && !it.ownerManaged && SharingCatalog.byId[it.id]==it })
+        val (media,others)=fields.partition {it.isMedia}
+        for((owner,group) in media.groupBy {it.owner}) {
+            // For all profiles: every profile that doesn't keep its own gets the value too.
+            val everyone=if(shared) ProfileRepository.state.value.profiles.map {it.profileIndex} else emptyList()
+            for(target in (everyone+profile).distinct()) {
+                guard()
+                val edit=MediaSettingsBridge.store(checkNotNull(context),owner,target).edit()
+                for(field in group) if(target==profile || "${field.id}@$target" !in SharingPolicy.current.individual) put(edit,field.key,values[field.id])
+                check(edit.commit()) { "Settings could not be saved." }
+            }
+            revision.update {it+1}
+        }
+        for((owner,group) in others.groupBy { it.owner }) {
             guard()
             val prefs=prefs(owner); val edit=prefs.edit()
             var changed=false

@@ -1,5 +1,25 @@
 package com.nuvio.app.features.livetv.ui
 
+import nuvio.composeapp.generated.resources.live_buffer_large
+import nuvio.composeapp.generated.resources.live_buffer_none
+import nuvio.composeapp.generated.resources.live_buffer_normal
+import nuvio.composeapp.generated.resources.live_buffer_size_desc
+import nuvio.composeapp.generated.resources.live_buffer_small
+import nuvio.composeapp.generated.resources.live_buffer_xlarge
+import nuvio.composeapp.generated.resources.live_group_flags
+import nuvio.composeapp.generated.resources.live_group_flags_desc
+import nuvio.composeapp.generated.resources.live_guide_catchup_icon
+import nuvio.composeapp.generated.resources.live_guide_star
+import nuvio.composeapp.generated.resources.live_start_full_screen
+import nuvio.composeapp.generated.resources.live_start_full_screen_desc
+import nuvio.composeapp.generated.resources.live_start_group_default
+import nuvio.composeapp.generated.resources.live_start_group_desc
+import nuvio.composeapp.generated.resources.live_start_group_favorites
+import nuvio.composeapp.generated.resources.live_start_group_last
+import nuvio.composeapp.generated.resources.live_two_line_titles
+import nuvio.composeapp.generated.resources.live_buffer_size
+import nuvio.composeapp.generated.resources.live_start_group
+import com.nuvio.app.features.livetv.model.OpenGroup
 import com.nuvio.app.features.livetv.record.hevcSkipReasonResource
 import com.nuvio.app.features.livetv.ui.sports.SportsCardStyle
 import com.nuvio.app.features.livetv.ui.sports.label
@@ -237,8 +257,6 @@ import nuvio.composeapp.generated.resources.mobile_group_icons
 import nuvio.composeapp.generated.resources.mobile_group_icons_desc
 import nuvio.composeapp.generated.resources.mobile_show_all_channels_group
 import nuvio.composeapp.generated.resources.mobile_show_all_channels_group_desc
-import nuvio.composeapp.generated.resources.mobile_remember_last_group
-import nuvio.composeapp.generated.resources.mobile_remember_last_group_desc
 import nuvio.composeapp.generated.resources.livetv_pause_rewind
 import nuvio.composeapp.generated.resources.livetv_pause_rewind_description
 import nuvio.composeapp.generated.resources.livetv_rewind_anytime
@@ -768,6 +786,8 @@ private sealed interface LiveDialog {
     data object VodDefaultSort : LiveDialog
     data object VodTabPosition : LiveDialog
     data object GroupSort : LiveDialog
+    data object StartGroup : LiveDialog
+    data object BufferSize : LiveDialog
     data object ChannelSort : LiveDialog
     data object RecordPre : LiveDialog
     data object RecordPost : LiveDialog
@@ -1153,6 +1173,15 @@ internal fun LiveTvSettingsBody(
                             onCheckedChange = { on -> update { it.copy(groupIcons = on) } },
                         )
                     }
+                    if (GroupFlags.available) row(Res.string.live_group_flags, "live/modern_flags") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.live_group_flags),
+                            description = stringResource(Res.string.live_group_flags_desc),
+                            checked = settings.groupFlags,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(groupFlags = on) } },
+                        )
+                    }
                     row(Res.string.mobile_show_all_channels_group, "live/show_all_group") {
                         SettingsSwitchRow(
                             title = stringResource(Res.string.mobile_show_all_channels_group),
@@ -1209,6 +1238,30 @@ internal fun LiveTvSettingsBody(
                             checked = settings.twoLineChannelNames,
                             isTablet = isTablet,
                             onCheckedChange = { on -> update { it.copy(twoLineChannelNames = on) } },
+                        )
+                    }
+                    row(Res.string.live_two_line_titles, "live/two_line_program_titles") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.live_two_line_titles),
+                            checked = settings.twoLineProgramTitles,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(twoLineProgramTitles = on) } },
+                        )
+                    }
+                    row(Res.string.live_guide_star, "live/modern_guide_favorite_badge") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.live_guide_star),
+                            checked = settings.showGuideFavoriteBadge,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(showGuideFavoriteBadge = on) } },
+                        )
+                    }
+                    row(Res.string.live_guide_catchup_icon, "live/modern_guide_catchup_badge") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.live_guide_catchup_icon),
+                            checked = settings.showGuideCatchupBadge,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(showGuideCatchupBadge = on) } },
                         )
                     }
                     row(Res.string.mobile_show_episode_numbers, "live/show_episode_numbers") {
@@ -1387,6 +1440,15 @@ internal fun LiveTvSettingsBody(
                             isTablet = isTablet,
                             trailingContent = { ValueLabel(minutesLabel(settings.timeshiftMinutes)) },
                             onClick = { dialog = LiveDialog.RewindMinutes },
+                        )
+                    }
+                    if (!isIos) row(Res.string.live_buffer_size, "live/buffer_size") {
+                        SettingsNavigationRow(
+                            title = stringResource(Res.string.live_buffer_size),
+                            description = stringResource(Res.string.live_buffer_size_desc),
+                            isTablet = isTablet,
+                            trailingContent = { ValueLabel(stringResource(liveBufferLabel(settings.bufferSize))) },
+                            onClick = { dialog = LiveDialog.BufferSize },
                         )
                     }
                     if (!isIos) row(Res.string.livetv_adaptive_buffer, "live/adaptive_live_buffer") {
@@ -1882,13 +1944,22 @@ internal fun LiveTvSettingsBody(
             }
             ExtrasHeading.WhenLiveOpens -> {
                 SettingsRows(null, isTablet) {
-                    row(Res.string.mobile_remember_last_group, "live/remember_group") {
-                        SettingsSwitchRow(
-                            title = stringResource(Res.string.mobile_remember_last_group),
-                            description = stringResource(Res.string.mobile_remember_last_group_desc),
-                            checked = settings.rememberLastGroup,
+                    row(Res.string.live_start_group, "live/open_group", "live/remember_group") {
+                        SettingsNavigationRow(
+                            title = stringResource(Res.string.live_start_group),
+                            description = stringResource(Res.string.live_start_group_desc),
                             isTablet = isTablet,
-                            onCheckedChange = { on -> update { it.copy(rememberLastGroup = on) } },
+                            trailingContent = { ValueLabel(stringResource(openGroupLabel(settings.openGroup))) },
+                            onClick = { dialog = LiveDialog.StartGroup },
+                        )
+                    }
+                    row(Res.string.live_start_full_screen, "live/auto_play_last") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.live_start_full_screen),
+                            description = stringResource(Res.string.live_start_full_screen_desc),
+                            checked = settings.autoPlayLastChannel,
+                            isTablet = isTablet,
+                            onCheckedChange = { on -> update { it.copy(autoPlayLastChannel = on) } },
                         )
                     }
                 }
@@ -2541,6 +2612,18 @@ internal fun LiveTvSettingsBody(
             selected = settings.groupSort,
             onDismiss = close,
         ) { v -> update { it.copy(groupSort = v) } }
+        LiveDialog.StartGroup -> ChoiceDialog(
+            title = stringResource(Res.string.live_start_group),
+            options = OpenGroup.entries.map { it to stringResource(openGroupLabel(it)) },
+            selected = settings.openGroup,
+            onDismiss = close,
+        ) { v -> update { it.copy(openGroup = v, rememberLastGroup = v == OpenGroup.LAST) } }
+        LiveDialog.BufferSize -> ChoiceDialog(
+            title = stringResource(Res.string.live_buffer_size),
+            options = listOf("none", "small", "normal", "large", "xlarge").map { it to stringResource(liveBufferLabel(it)) },
+            selected = settings.bufferSize,
+            onDismiss = close,
+        ) { v -> update { it.copy(bufferSize = v) } }
         LiveDialog.ChannelSort -> ChoiceDialog(
             title = stringResource(Res.string.extras_channel_order),
             options = ChannelSort.entries.map { it to channelSortLabel(it) },
@@ -3814,16 +3897,30 @@ private fun HomePreviewDuration(minutes: Int, set: (Int) -> Unit) {
 @Composable
 private fun cardDesignLabel(design: String): String = stringResource(SportsCardStyle.of(design).label)
 
+private fun openGroupLabel(group: OpenGroup) = when (group) {
+    OpenGroup.LAST -> Res.string.live_start_group_last
+    OpenGroup.FAVORITES -> Res.string.live_start_group_favorites
+    OpenGroup.DEFAULT -> Res.string.live_start_group_default
+}
+
+private fun liveBufferLabel(size: String) = when (size) {
+    "none" -> Res.string.live_buffer_none
+    "small" -> Res.string.live_buffer_small
+    "large" -> Res.string.live_buffer_large
+    "xlarge" -> Res.string.live_buffer_xlarge
+    else -> Res.string.live_buffer_normal
+}
+
 /** The saved choices behind each heading's rows, for its "Whole page" line. */
 internal val LIVE_HEADING_KEYS: Map<ExtrasHeading, List<String>> = mapOf(
     ExtrasHeading.Sources to listOf("live/playlist_refresh_hours", "live/epg_refresh_hours", "live/show_import_progress"),
     ExtrasHeading.Channels to listOf("live/clean_channel_names", "live/name_removals", "live/clean_group_names", "live/phone_channel_logos", "live/phone_channel_names", "live/phone_channel_numbers", "live/group_duplicate_channels", "live/channel_sort", "live/sequential_numbers", "live/hide_stray_entries"),
-    ExtrasHeading.Groups to listOf("live/show_favorites_group", "live/show_recent_group", "live/show_group_counts", "live/group_icons", "live/show_all_group", "live/group_sort", "live/group_playlist_headings"),
-    ExtrasHeading.GuideLayout to listOf("live/compact_rows", "live/detailed_guide_rows", "live/two_line_channel_names", "live/show_episode_numbers", "live/show_program_times", "live/show_quality_badges", "live/show_now_line"),
+    ExtrasHeading.Groups to listOf("live/show_favorites_group", "live/show_recent_group", "live/show_group_counts", "live/group_icons", "live/modern_flags", "live/show_all_group", "live/group_sort", "live/group_playlist_headings"),
+    ExtrasHeading.GuideLayout to listOf("live/compact_rows", "live/detailed_guide_rows", "live/two_line_channel_names", "live/two_line_program_titles", "live/modern_guide_favorite_badge", "live/modern_guide_catchup_badge", "live/show_episode_numbers", "live/show_program_times", "live/show_quality_badges", "live/show_now_line"),
     ExtrasHeading.GuideListings to listOf("live/epg_future_days", "live/epg_past_hours"),
     ExtrasHeading.Reminders to listOf("live/reminder_lead_minutes"),
     ExtrasHeading.ChangingChannels to listOf("live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order"),
-    ExtrasHeading.PictureSound to listOf("live/subtitle_size_percent", "live/subtitle_vertical_offset_percent", "live/captions_by_default", "live/phone_remember_audio", "live/phone_timeshift_enabled", "live/phone_rewind_always", "live/phone_timeshift_minutes", "live/adaptive_live_buffer", "live/auto_reconnect", "live/auto_backup_channel", "live/phone_catchup_cache", "live/catchup_prefer_hls"),
+    ExtrasHeading.PictureSound to listOf("live/subtitle_size_percent", "live/subtitle_vertical_offset_percent", "live/captions_by_default", "live/phone_remember_audio", "live/phone_timeshift_enabled", "live/phone_rewind_always", "live/phone_timeshift_minutes", "live/buffer_size", "live/adaptive_live_buffer", "live/auto_reconnect", "live/auto_backup_channel", "live/phone_catchup_cache", "live/catchup_prefer_hls"),
     ExtrasHeading.SportsTeams to listOf("live/sports#region"),
     ExtrasHeading.SportsWatching to listOf("live/sports#gameAutoplay", "live/sports#gameAutoplayChecks", "live/sports#hideScores", "live/sports#scoreDelaySeconds", "live/sports#phoneChannelScores", "live/sports#phoneGoalPopups", "live/sports#cornerCard", "live/sports#pinnedScores", "live/sports#cardDesign", "live/sports#onlyOnMyChannels", "live/sports#includeHiddenGroups", "live/sports#bestChannelFirst"),
     ExtrasHeading.SportsAlerts to listOf("live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#phoneReminderPlays", "live/sports#scoringAlerts"),
@@ -3831,7 +3928,7 @@ internal val LIVE_HEADING_KEYS: Map<ExtrasHeading, List<String>> = mapOf(
     ExtrasHeading.SportsReplays to listOf("live/sports#showHighlights", "live/sports#showCondensed"),
     ExtrasHeading.OnDemand to listOf("live/vod_default_sort", "live/vod_merge_duplicates", "live/vod_hide_non_english", "live/clean_vod_group_names", "live/on_demand_in_streams", "live/on_demand_streams_position", "live/on_demand_auto_play"),
     ExtrasHeading.Recordings to listOf("live/phone_recording_storage", "live/network_folder", "live/record_pre_minutes", "live/record_post_minutes", "live/record_series_keep", "live/phone_recording_keep_days", "live/recording_space_rule", "live/recording_optimization", "live/phone_commercial_show_skip", "live/phone_commercial_auto_skip", "live/phone_commercial_detect_new", "live/show_posters"),
-    ExtrasHeading.WhenLiveOpens to listOf("live/remember_group"),
+    ExtrasHeading.WhenLiveOpens to listOf("live/open_group", "live/remember_group", "live/auto_play_last"),
     ExtrasHeading.LiveInNuvio to listOf("live/search_order", "live/preview_home_channels", "live/mute_home_preview"),
     ExtrasHeading.Clock to listOf("live/clock_24h"),
     ExtrasHeading.Calendar to listOf("live/calendar_country", "live/calendar_upcoming_row", "live/calendar_new_episode_cards", "live/calendar_hide_spoilers", "live/calendar_sports"),

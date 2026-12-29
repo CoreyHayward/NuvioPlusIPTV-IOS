@@ -90,7 +90,24 @@ internal object NuvioExoPlayerPerformanceHelper {
         enforceVodBudget: Boolean = false,
         adaptiveBufferLimit: AdaptiveVodBufferLimit? = null,
         onExplicitByteBudget: ((loadControl: DefaultLoadControl, bytes: Int, minBufferedMs: Int) -> Unit)? = null,
+        /** A live channel with a Buffer Size other than Normal. */
+        liveSize: com.nuvio.app.features.livetv.player.LiveBufferSize? = null,
     ): DefaultLoadControl {
+        if (liveSize != null) {
+            if (enabled) return nativeLoadControl(
+                targetBufferMb = getSafeNativeMemoryLimitMb(context).coerceAtLeast(MIN_BUFFER_MB),
+                minBufferMs = liveSize.minMs,
+                maxBufferMs = liveSize.maxMs,
+                bufferForPlaybackMs = liveSize.startMs,
+                bufferForPlaybackAfterRebufferMs = liveSize.restartMs,
+                backBufferMs = PlaybackBufferSettings.DEFAULT_BACK_BUFFER_MS,
+                onExplicitByteBudget = onExplicitByteBudget,
+            )
+            return DefaultLoadControl.Builder()
+                .setBackBuffer(PlaybackBufferSettings.DEFAULT_BACK_BUFFER_MS, true)
+                .setBufferDurationsMs(liveSize.minMs, liveSize.maxMs, liveSize.startMs, liveSize.restartMs)
+                .build()
+        }
         if (localFileSource && !bufferSettings.enabled) {
             return localFileLoadControl()
         }

@@ -17,9 +17,6 @@ import kotlinx.coroutines.flow.conflate
 import kotlinx.coroutines.flow.distinctUntilChanged
 import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.launch
-import kotlinx.serialization.json.Json
-import kotlinx.serialization.json.JsonElement
-import kotlinx.serialization.json.jsonObject
 
 /** Keeps NuTube's and Music's own settings and the entries the TVs use for them ([MediaSettingsShare]) in line. */
 internal object MediaSettingsBridge {
@@ -48,7 +45,8 @@ internal object MediaSettingsBridge {
                 ProfileRepository.state.map { s -> s.profiles.map { it.profileIndex } }.distinctUntilChanged(),
                 LiveTvPreferences.rawData.map { data -> data.filterKeys(MediaSettingsShare::isWire) }.distinctUntilChanged(),
                 changed,
-            ) { profiles, _, _ -> profiles }.conflate().collect { profiles ->
+                SharingPolicy.state,
+            ) { profiles, _, _, _ -> profiles }.conflate().collect { profiles ->
                 runCatching { settle(app, profiles) }
                     .onFailure { com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("NuTube and Music settings: couldn't share (${it::class.simpleName})") }
                 delay(300)
@@ -59,45 +57,34 @@ internal object MediaSettingsBridge {
     private val OWNERS = listOf(MediaSettingsShare.MUSIC, MediaSettingsShare.NUTUBE)
 
     /** The same files the NuTube and Music pages use. */
-    private fun store(context: Context, owner: String, profile: Int): SharedPreferences = context.getSharedPreferences(
+    fun store(context: Context, owner: String, profile: Int): SharedPreferences = context.getSharedPreferences(
         if (owner == MediaSettingsShare.MUSIC) "nuvio_music_settings_p$profile" else "youtube_settings_$profile", Context.MODE_PRIVATE)
 
-    private fun settle(context: Context, profiles: List<Int>) {
-        val agreedStore = context.getSharedPreferences("media_settings_agreed", Context.MODE_PRIVATE)
-        var homeRow = false
-        for (profile in profiles) if (profile in 1..MAX_PROFILES) for ((owner, fields) in MediaSettingsShare.FIELDS.entries.groupBy { it.key.substringBefore('/') }) {
-            val store = store(context, owner, profile)
-            val saved = store.all
-            val shared = LiveTvPreferences.rawData.value
-            val here = store.edit()
-            val agreed = agreedStore.edit()
-            val give = LinkedHashMap<String, String>()
-            var writes = false
-            for ((field, _) in fields) {
-                val key = field.substringAfter('/')
-                val forAll = MediaSettingsShare.sharedWire(field)
-                val wire = if (forAll in shared) forAll else MediaSettingsShare.wire(field, profile)
-                val own = saved[key]?.let { runCatching { SharingValue.encode(it) }.getOrNull() }
-                val theirs = MediaSettingsShare.value(field, (shared[wire] as? PrefValue.Str)?.value)
-                val before = agreedStore.getString("$profile/$field", null)?.let { runCatching { Json.parseToJsonElement(it) }.getOrNull() }
-                val now: JsonElement = when (val step = MediaSettingsShare.settle(field, own, theirs, before)) {
-                    MediaSettingsShare.Step.Leave -> own?.takeIf { it == theirs } ?: continue
-                    is MediaSettingsShare.Step.Take -> step.value.also { put(here, key, it); writes = true }
-                    is MediaSettingsShare.Step.Give -> step.value.also { give[wire] = MediaSettingsShare.entry(it, wire == forAll) }
-                    is MediaSettingsShare.Step.Both -> step.value.also {
-                        put(here, key, it); writes = true
-                        give[wire] = MediaSettingsShare.entry(it, wire == forAll)
-                    }
-                }
-                if (now != before) agreed.putString("$profile/$field", now.toString())
-                if (key == "continue_watching_home" && now != own) homeRow = true
-            }
-            if (writes) here.apply()
-            if (give.isNotEmpty()) LiveTvPreferences.editImported { p -> give.forEach { (k, v) -> p[k] = PrefValue.Str(v) } }
-            agreed.apply()
+    private fun settle(context: Context, everyone: List<Int>) {
+        val profiles = everyone.filter { it in 1..MAX_PROFILES }.sorted()
+        if (profiles.isEmpty()) return
+        val noteStore = context.getSharedPreferences("media_settings_agreed", Context.MODE_PRIVATE)
+        val saved = profiles.flatMap { p -> OWNERS.map { it to p } }.associateWith { (owner, p) -> store(context, owner, p).all }
+        val setup = LiveTvPreferences.rawData.value.mapNotNull { (key, value) ->
+            (value as? PrefValue.Str)?.takeIf { MediaSettingsShare.isWire(key) }?.let { key to it.value }
+        }.toMap()
+        val rules = SharingPolicy.current
+        val plan = MediaSettingsShare.plan(profiles, rules, setup, noteStore.all.mapNotNull { (k, v) -> (v as? String)?.let { k to it } }.toMap()) { field, profile ->
+            saved.getValue(field.substringBefore('/') to profile)[field.substringAfter('/')]?.let { runCatching { SharingValue.encode(it) }.getOrNull() }
         }
-        if (homeRow) MediaPages.homeRowChanged?.invoke()
+        // Refused when someone changes a choice at this moment: that change starts the next run.
+        if (plan.rules.encode() != rules.encode()) SharingPolicy.saveNow(plan.rules, rules.revision)
+        for ((where, values) in plan.own.entries.groupBy { it.key.first.substringBefore('/') to it.key.second }) {
+            val edit = store(context, where.first, where.second).edit()
+            for ((which, value) in values) SharingPlatform.put(edit, which.first.substringAfter('/'), value)
+            edit.apply()
+        }
+        if (plan.setup.isNotEmpty()) LiveTvPreferences.editImported { p ->
+            for ((key, value) in plan.setup) if (value == null) p.remove(key) else p[key] = PrefValue.Str(value)
+        }
+        if (plan.notes.isNotEmpty()) noteStore.edit().also { edit ->
+            for ((key, value) in plan.notes) if (value == null) edit.remove(key) else edit.putString(key, value)
+        }.apply()
+        if (plan.own.keys.any { it.first == "${MediaSettingsShare.NUTUBE}/continue_watching_home" }) MediaPages.homeRowChanged?.invoke()
     }
-
-    private fun put(edit: SharedPreferences.Editor, key: String, value: JsonElement) = SharingPlatform.put(edit, key, value.jsonObject)
 }

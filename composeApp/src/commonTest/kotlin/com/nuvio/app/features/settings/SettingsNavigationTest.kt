@@ -1,6 +1,7 @@
 package com.nuvio.app.features.settings
 
 import com.nuvio.app.features.livetv.ui.LIVE_HEADING_KEYS
+import com.nuvio.app.features.livetv.ui.mediaKeys
 import com.nuvio.app.features.player.AndroidPlaybackEngine
 import com.nuvio.app.features.sharing.SharingCatalog
 import kotlin.test.Test
@@ -84,5 +85,7 @@ class SettingsNavigationTest {
     @Test
     fun everyAppliesToLineIsForAKnownSetting() {
         LIVE_HEADING_KEYS.values.flatten().forEach { assertTrue(it in SharingCatalog.byId, it) }
+        assertTrue(mediaKeys(videos = true).containsAll(listOf("live/videos_enabled", "media:nutube/hide_shorts")))
+        assertTrue(mediaKeys(videos = false).containsAll(listOf("live/music_enabled", "media:music/autoplay")))
     }
 }

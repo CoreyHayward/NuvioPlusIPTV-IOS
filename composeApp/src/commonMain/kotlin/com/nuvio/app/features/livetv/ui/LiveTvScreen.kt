@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.ui
 
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.foundation.layout.offset
@@ -247,6 +248,12 @@ fun LiveTvScreen(
                 LiveTvRepository.refreshWindow()
             }
         }
+    }
+
+    // Start in Full Screen: the last channel, the first time Live TV opens after the app starts.
+    val latestPlay by rememberUpdatedState(onPlayChannel)
+    ScreenActivityEffect { active ->
+        if (active) LiveTvAutoPlay.channel()?.let { (channel, title) -> latestPlay(channel, title) }
     }
 
     // Playlist dropdown: only playlists that have groups here; hidden with fewer than two.
@@ -559,7 +566,7 @@ private fun GroupCard(
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s8)) {
                 Text(
-                    text = group.title,
+                    text = groupTitleWithFlag(group),
                     style = MaterialTheme.typography.titleMedium,
                     color = tokens.colors.textPrimary,
                     fontWeight = FontWeight.SemiBold,
@@ -640,7 +647,7 @@ private fun PinnedGroupBar(group: ChannelGroup, onClose: () -> Unit) {
         val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
         if (settings.groupIcons || group.locked) GroupIconBox(group, size = 28.dp)
         Text(
-            text = group.title,
+            text = groupTitleWithFlag(group),
             style = MaterialTheme.typography.titleSmall,
             color = tokens.colors.textPrimary,
             fontWeight = FontWeight.SemiBold,
@@ -669,6 +676,14 @@ internal fun GroupIconBox(group: ChannelGroup, size: androidx.compose.ui.unit.Dp
             modifier = Modifier.size(size * 0.55f),
         )
     }
+}
+
+/** The group's name, with a flag in front when it names a country (Settings › Live TV › Groups). */
+@Composable
+internal fun groupTitleWithFlag(group: ChannelGroup): String {
+    val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val flag = remember(group.title) { GroupFlags.of(group.title) }
+    return if (settings.groupFlags && flag != null) "$flag ${group.title}" else group.title
 }
 
 /** An icon picked from the group's name (news, sports, kids…); a plain TV for anything else. */

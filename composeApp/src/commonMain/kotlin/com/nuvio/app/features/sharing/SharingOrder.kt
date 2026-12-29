@@ -1,5 +1,7 @@
 package com.nuvio.app.features.sharing
 
+import com.nuvio.app.features.livetv.ui.MediaPages
+
 /**
  * How Profiles & Sync lists the settings: groups in the same order as the Settings menu, the big
  * mixed headings split into clearer ones, and rows that aren't real choices left out of the list
@@ -12,7 +14,7 @@ internal object SharingOrder {
         SharingCategory.PROFILES, SharingCategory.APPEARANCE, SharingCategory.HOME, SharingCategory.PLAYBACK,
         SharingCategory.REMOTE, SharingCategory.CHANNELS, SharingCategory.GUIDE, SharingCategory.RECORDINGS,
         SharingCategory.ON_DEMAND, SharingCategory.SPORTS, SharingCategory.NETWORK, SharingCategory.SERVICES,
-        SharingCategory.ADVANCED,
+        SharingCategory.NUTUBE, SharingCategory.MUSIC, SharingCategory.ADVANCED,
     )
 
     /** Remembered screen state, old copies of settings and test switches: not shown as rows. */
@@ -29,7 +31,12 @@ internal object SharingOrder {
         "native:nuvio_autosync_settings/auto_sync_aggressive_mode",
     )
 
-    fun shown(field: SharingField): Boolean = field.id !in hiddenKeys
+    fun shown(field: SharingField): Boolean = field.id !in hiddenKeys && when (field.category) {
+        // Not in every build of the app.
+        SharingCategory.NUTUBE -> MediaPages.videosAvailable
+        SharingCategory.MUSIC -> MediaPages.available
+        else -> true
+    }
 
     fun fields(category: SharingCategory): List<SharingField> = SharingCatalog.fields.filter { it.category == category }
 

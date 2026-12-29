@@ -30,6 +30,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import com.nuvio.app.core.ui.DialogButton
@@ -162,7 +163,7 @@ private fun choiceWords(state: ChoiceState): String {
 
 /** Under a setting: who it is for and which devices get it. A tap changes that. */
 @Composable
-internal fun AppliesToLine(title: String, keys: List<String>, isTablet: Boolean) {
+internal fun AppliesToLine(title: String, keys: List<String>, isTablet: Boolean, sidePadding: Dp = if (isTablet) 20.dp else 16.dp) {
     val fields = remember(keys) { keys.mapNotNull(SharingCatalog.byId::get) }
     if (!SharingPlatform.available || fields.isEmpty()) return
     val tokens = MaterialTheme.nuvio
@@ -179,7 +180,7 @@ internal fun AppliesToLine(title: String, keys: List<String>, isTablet: Boolean)
                 onClick = { showSheet = true },
             )
             .heightIn(min = 44.dp)
-            .padding(horizontal = if (isTablet) 20.dp else 16.dp, vertical = 8.dp),
+            .padding(horizontal = sidePadding, vertical = 8.dp),
         horizontalArrangement = Arrangement.spacedBy(7.dp),
         verticalAlignment = Alignment.CenterVertically,
     ) {

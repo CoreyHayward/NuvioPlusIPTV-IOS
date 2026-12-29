@@ -1,5 +1,8 @@
 package com.nuvio.app.features.livetv.ui
 
+import nuvio.composeapp.generated.resources.live_guide_catchup_icon
+import com.nuvio.app.features.livetv.model.OpenGroup
+import androidx.compose.material.icons.filled.History
 import com.nuvio.app.features.livetv.reminders.askForNotices
 import nuvio.composeapp.generated.resources.livetv_guide_filtered
 import com.nuvio.app.features.player.languageLabelResForCode
@@ -201,13 +204,19 @@ fun LiveTvGuideScreen(
     var unlockGroup by remember { mutableStateOf<ChannelGroup?>(null) }
     val allowAll = settings.showAllChannelsGroup || openSections.isEmpty()
     var groupChoice by rememberSaveable(profile) {
-        mutableStateOf(LiveTvPreferences.currentUserState().lastGroupId.takeIf { settings.rememberLastGroup })
+        mutableStateOf(
+            when (settings.openGroup) {
+                OpenGroup.LAST -> LiveTvPreferences.currentUserState().lastGroupId
+                OpenGroup.FAVORITES -> ChannelGroup.FAVORITES
+                OpenGroup.DEFAULT -> null
+            },
+        )
     }
     val selectedGroupId = if (openSections.isEmpty()) ChannelGroup.ALL else
         groupChoice.takeUnless { it == ChannelGroup.ALL && !allowAll }
     fun selectGroup(id: String) {
         groupChoice = id
-        if (settings.rememberLastGroup) LiveTvPreferences.setLastGroup(id)
+        if (settings.openGroup == OpenGroup.LAST) LiveTvPreferences.setLastGroup(id)
     }
     val selected = openSections.firstOrNull { it.group.id == selectedGroupId } ?: openSections.firstOrNull()
     var searching by rememberSaveable { mutableStateOf(false) }
@@ -674,9 +683,9 @@ private fun GuideRow(
     val density = LocalDensity.current
     val settings by LiveTvPreferences.settings.collectAsStateWithLifecycle()
     val rowHeight = when {
-        settings.detailedGuideRows -> 88.dp
-        settings.compactRows && !settings.twoLineChannelNames -> 52.dp
-        else -> 64.dp
+        settings.detailedGuideRows -> if (settings.twoLineProgramTitles) 96.dp else 88.dp
+        settings.compactRows && !settings.twoLineChannelNames -> if (settings.twoLineProgramTitles) 56.dp else 52.dp
+        else -> if (settings.twoLineProgramTitles) 76.dp else 64.dp
     }
     Row(modifier = Modifier.fillMaxWidth().height(rowHeight)) {
         GuideChannelTile(
@@ -757,7 +766,7 @@ private fun GuideRow(
                                     style = MaterialTheme.typography.bodyMedium,
                                     color = tokens.colors.textPrimary,
                                     fontWeight = if (live) FontWeight.SemiBold else FontWeight.Medium,
-                                    maxLines = 1,
+                                    maxLines = if (settings.twoLineProgramTitles) 2 else 1,
                                     overflow = TextOverflow.Ellipsis,
                                 )
                             }
@@ -874,8 +883,18 @@ private fun GuideChannelTile(
             )
         }
         // Favorites: a small star on the tile's corner.
-        if (isFavorite) {
+        if (isFavorite && settings.showGuideFavoriteBadge) {
             FavoriteBadge(Modifier.align(Alignment.TopEnd).padding(NuvioTokens.Space.s3))
+        }
+        // Catch-up: a small clock on the opposite corner.
+        if (channel.catchup != null && settings.showGuideCatchupBadge) {
+            Box(
+                modifier = Modifier.align(Alignment.BottomEnd).padding(NuvioTokens.Space.s3).size(16.dp)
+                    .clip(RoundedCornerShape(NuvioTokens.Radius.full)).background(Color.Black.copy(alpha = 0.6f)),
+                contentAlignment = Alignment.Center,
+            ) {
+                Icon(Icons.Filled.History, contentDescription = stringResource(Res.string.live_guide_catchup_icon), tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(11.dp))
+            }
         }
     }
 }
@@ -910,7 +929,8 @@ private fun GroupPill(group: ChannelGroup, selected: Boolean, showCount: Boolean
     ) {
         val color = if (selected) tokens.colors.onAccent else tokens.colors.textSecondary
         if (group.locked) Icon(Icons.Filled.Lock, contentDescription = null, tint = color, modifier = Modifier.size(14.dp))
-        Text(if (showCount && !group.locked) group.title + " · " + group.count else group.title, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
+        val name = groupTitleWithFlag(group)
+        Text(if (showCount && !group.locked) name + " · " + group.count else name, style = MaterialTheme.typography.labelLarge, color = color, fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal, maxLines = 1)
     }
 }
 

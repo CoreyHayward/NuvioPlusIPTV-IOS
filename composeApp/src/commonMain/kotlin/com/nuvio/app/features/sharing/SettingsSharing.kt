@@ -10,11 +10,11 @@ internal enum class SharingCategory(val title: String) {
     SPORTS("Sports"), ON_DEMAND("On Demand"), HOME("Home, menu & Calendar"), PLAYBACK("Playback"),
     APPEARANCE("Appearance & accessibility"), RECORDINGS("Recordings, downloads & storage"),
     SERVICES("Accounts, addons & integrations"), NETWORK("VPN & network"), REMOTE("Remote & input"),
-    ADVANCED("Updates, privacy & advanced");
+    ADVANCED("Updates, privacy & advanced"), NUTUBE("NuTube"), MUSIC("Music");
     val headerTitle:String get()=when(this) {
         PROFILES->"Profiles";CHANNELS->"Channels";GUIDE->"Guide";SPORTS->"Sports";ON_DEMAND->"On Demand";
         HOME->"Home & menu";PLAYBACK->"Playback";APPEARANCE->"Appearance";RECORDINGS->"Recordings";
-        SERVICES->"Services";NETWORK->"VPN & network";REMOTE->"Remote buttons";ADVANCED->"Advanced"
+        SERVICES->"Services";NETWORK->"VPN & network";REMOTE->"Remote buttons";ADVANCED->"Advanced";NUTUBE->"NuTube";MUSIC->"Music"
     }
 }
 
@@ -36,7 +36,9 @@ internal data class SharingField(
     val id: String = owner + "/" + key + if (path.isEmpty()) "" else "#" + path.joinToString(".")
     val defaultSync: Boolean get() = !performance && deviceOnly == null && !ownerManaged
     val canCopy: Boolean get() = profiled && !ownerManaged
-    val canBridge: Boolean get() = !ownerManaged && deviceOnly == null && !(owner == "live" && !profiled && key!="remote_buttons_v1")
+    /** NuTube's and Music's own settings ([MediaSettingsShare] carries them between devices). */
+    val isMedia: Boolean get() = owner.startsWith("media:")
+    val canBridge: Boolean get() = !ownerManaged && deviceOnly == null && !isMedia && !(owner == "live" && !profiled && key!="remote_buttons_v1")
     /** Signing in to a Nuvio account already carries this one, per profile. */
     val nuvioSynced: Boolean get() = owner.startsWith("native:") && coreFeature in NUVIO_FEATURES && key !in NOT_IN_NUVIO
 }

@@ -1,5 +1,6 @@
 package com.nuvio.app.features.player
 
+import androidx.compose.runtime.collectAsState
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxSize
 
@@ -574,7 +575,11 @@ private fun ExoPlayerSurface(
     }
 
     val localBufferPlaylist = remember(playerSourceKey) { AtomicReference<Pair<String, Boolean>?>(null) }
-    fun ExoPlayer.setPlaybackMediaItem(videoMediaItem: MediaItem, startPositionMs: Long? = null) {
+    val liveSettings by LiveTvPreferences.settings.collectAsState()
+    val liveBufferSize = if (continuousLive) com.nuvio.app.features.livetv.player.LiveBufferSize.of(liveSettings.bufferSize) else null
+    fun ExoPlayer.setPlaybackMediaItem(item: MediaItem, startPositionMs: Long? = null) {
+        // Not for the pause and rewind copy on this phone, which plays from its own place.
+        val videoMediaItem = if (localBufferPlaylist.get() == null) liveBufferSize?.applyTo(item) ?: item else item
         if (!sourceAudioUrl.isNullOrBlank()) {
             // Keep libass parsing for addon ASS subtitles, like sources the player builds itself.
             val mediaSourceFactory = getAssMediaSourceFactoryCompat()
@@ -643,6 +648,7 @@ private fun ExoPlayerSurface(
         enforceVodBudget,
         adaptVodBudget,
         videoEffectsNeeded,
+        liveBufferSize,
     ) {
         applyExoPlayerNativeMemory(playerSettings.exoNativeMemoryEnabled)
         // Bluetooth headphones and speakers are stereo: decode audio with FFmpeg and mix surround
@@ -739,6 +745,7 @@ private fun ExoPlayerSurface(
                 null
             },
             onExplicitByteBudget = adaptiveBuffer?.let { it::observeByteBudget },
+            liveSize = liveBufferSize,
         )
 
         // Audio focus is handled by PlayerAudioFocus, so a denied request (e.g. during a call)

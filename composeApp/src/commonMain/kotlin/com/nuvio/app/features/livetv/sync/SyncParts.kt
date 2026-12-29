@@ -51,6 +51,17 @@ internal object SyncParts {
     private val SPORTS_KEYS = setOf(LiveTvKeys.sports, LiveTvKeys.sportsMine)
     /** The Home rows and the "add the playlist's name" choice for them (shared with TVs). */
     private val HOME_ROWS_KEYS = setOf(LiveTvKeys.homeRows, LiveTvKeys.homeRowPlaylistNames)
+    /**
+     * What Live TV opens on, how it buffers, the marks in the guide, and whether NuTube and Music are on. TVs saved these before phones
+     * shared them, so the first time the saved choice is used instead of being replaced by this phone's.
+     */
+    private val NEWLY_SHARED = setOf(
+        LiveTvKeys.openGroup, LiveTvKeys.rememberGroup, LiveTvKeys.autoPlayLast, LiveTvKeys.bufferSize,
+        LiveTvKeys.videosEnabled, LiveTvKeys.musicEnabled, LiveTvKeys.musicWhileBrowsing, LiveTvKeys.musicBackgroundPlay,
+        LiveTvKeys.groupFlags, LiveTvKeys.guideFavoriteBadge, LiveTvKeys.guideCatchupBadge, LiveTvKeys.twoLineProgramTitles,
+    )
+    fun newlyShared(key: String): Boolean = key.replace(PROFILE_SUFFIX, "") in NEWLY_SHARED
+
     /** Options that act the same on any device (not how the app looks), so phones and TVs share them. */
     private val BEHAVIOR_KEYS = setOf(
         "playlist_refresh_hours", "epg_refresh_hours", "epg_future_days", "epg_past_hours", "epg_offset_minutes",
@@ -65,7 +76,7 @@ internal object SyncParts {
         "on_demand_enabled", "on_demand_auto_play", "on_demand_addon_posters", "on_demand_streams_position",
         "on_demand_in_streams", "on_demand_play_direct",
         "backup_group_by", "backup_source_order", "backup_quality_order", "backup_group_order",
-    )
+    ) + NEWLY_SHARED
     private val CALENDAR_KEYS = setOf(
         LiveTvKeys.calendarFollows, LiveTvKeys.calendarHiddenShows, LiveTvKeys.calendarChannelPicks,
         LiveTvKeys.calendarPlans, LiveTvKeys.calendarCountry,

@@ -24,6 +24,7 @@ import com.nuvio.app.core.ui.NuvioSectionLabel
 import com.nuvio.app.core.ui.PlatformBackHandler
 import com.nuvio.app.core.ui.nuvio
 import com.nuvio.app.features.livetv.ui.LIVE_HEADING_KEYS
+import com.nuvio.app.features.livetv.ui.mediaKeys
 import com.nuvio.app.features.livetv.sync.SyncParts
 import com.nuvio.app.features.livetv.ui.LiveTvSettingsBody
 import com.nuvio.app.features.livetv.ui.syncPartLabel
@@ -232,7 +233,7 @@ internal fun LazyListScope.sharingSettingsContent(s:SharingUiState,isTablet:Bool
 }
 
 /** Settings with an "Applies to" line of their own in Live TV & extras aren't listed again. */
-private val SETTINGS_WITH_A_LINE:Set<String> by lazy {LIVE_HEADING_KEYS.values.flatten().toSet()}
+private val SETTINGS_WITH_A_LINE:Set<String> by lazy {LIVE_HEADING_KEYS.values.flatten().toSet()+mediaKeys(true)+mediaKeys(false)}
 private fun otherSettings(c:SharingCategory):List<SharingField> =
  SharingOrder.fields(c).filter {it.id !in SETTINGS_WITH_A_LINE}.takeIf {l->l.any(SharingOrder::shown)}.orEmpty()
 

@@ -36,7 +36,7 @@ import androidx.compose.ui.text.input.PasswordVisualTransformation
  * Settings › Music already has them above this list. [scroll]: false inside Settings, whose list already scrolls.
  */
 @Composable
-internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true) {
+internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true, inSettings: Boolean = false) {
     val app = LocalContext.current.applicationContext
     val scope = rememberCoroutineScope()
     val settings = MusicSettings
@@ -66,6 +66,8 @@ internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true) {
     var error by remember { mutableStateOf(false) }
     var busy by remember { mutableStateOf(false) }
     @Composable fun s(id: Int) = stringResource(id)
+    // Who the setting above is for and whether other devices get it.
+    @Composable fun who(title: Int, key: String) { if (inSettings) MobileMedia.appliesTo?.invoke(s(title), listOf("media:music/$key")) }
     Column(if (scroll) Modifier.verticalScroll(rememberScrollState()) else Modifier) {
         if (appSwitches) MobileMedia.musicSwitches?.invoke()
         // Which rows Music Home shows, and in what order.
@@ -80,18 +82,26 @@ internal fun MusicOptions(appSwitches: Boolean = true, scroll: Boolean = true) {
         // Song download folder, Wi-Fi and Google Drive live in Settings › Downloads; so does the download quality, also set below.
         Text(s(R.string.mopt_streaming_quality))
         Strip { MusicAudioQuality.entries.forEach { Choice(s(it.labelRes), it == audio) { player.setAudioQuality(it) } } }
+        who(R.string.mopt_streaming_quality, "audio_quality")
         Text(s(R.string.mopt_download_quality))
         Strip { MusicAudioQuality.entries.forEach { Choice(s(it.labelRes), it == downloadQuality) { settings.setDownloadQuality(it) } } }
+        who(R.string.mopt_download_quality, "download_quality")
         Toggle(s(R.string.mopt_autoplay), autoplay, player::setAutoplay)
+        who(R.string.mopt_autoplay, "autoplay")
         Toggle(s(R.string.mopt_skip_silence), silence, player::setSkipSilence)
+        who(R.string.mopt_skip_silence, "skip_silence")
         Text(s(R.string.mopt_speed))
         Strip { listOf(.5f, .75f, 1f, 1.25f, 1.5f, 2f).forEach { Choice("$it×", it == speed) { player.setPlaybackSpeed(it) } } }
+        who(R.string.mopt_speed, "playback_speed")
         Text(s(R.string.mopt_fade))
         Strip { listOf(0, 1, 2, 3, 4, 5, 8, 10).forEach { Choice(stringResource(R.string.mopt_seconds, it), it == fade) { player.setFadeSeconds(it) } } }
+        who(R.string.mopt_fade, "fade_seconds")
         Text(s(R.string.mopt_equalizer))
         Strip { MusicEqualizerPreset.entries.forEach { Choice(s(it.labelRes), it == equalizer) { player.setEqualizerPreset(it) } } }
+        who(R.string.mopt_equalizer, "equalizer_preset")
         Text(s(R.string.mopt_music_addons), style = MaterialTheme.typography.titleMedium)
         Toggle(s(R.string.mopt_prefer_addons), prefer, settings::setPreferAddonSources)
+        who(R.string.mopt_prefer_addons, "prefer_addon_sources")
         var testStatus by remember { mutableStateOf("") }
         if (testStatus.isNotEmpty()) Text(testStatus)
         val checking = s(R.string.mopt_checking)

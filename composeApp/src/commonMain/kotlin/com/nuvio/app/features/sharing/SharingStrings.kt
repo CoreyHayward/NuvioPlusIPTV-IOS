@@ -22,6 +22,8 @@ internal object SharingStrings {
         SharingCategory.NETWORK -> Res.string.sharing_cat_network
         SharingCategory.REMOTE -> Res.string.sharing_cat_remote
         SharingCategory.ADVANCED -> Res.string.sharing_cat_advanced
+        SharingCategory.NUTUBE -> Res.string.mobile_videos_enabled
+        SharingCategory.MUSIC -> Res.string.mobile_music_enabled
     }
     fun categoryShort(category: SharingCategory): StringResource = when (category) {
         SharingCategory.PROFILES -> Res.string.sharing_cat_short_profiles
@@ -37,8 +39,13 @@ internal object SharingStrings {
         SharingCategory.NETWORK -> Res.string.sharing_cat_short_network
         SharingCategory.REMOTE -> Res.string.sharing_cat_short_remote
         SharingCategory.ADVANCED -> Res.string.sharing_cat_short_advanced
+        SharingCategory.NUTUBE -> Res.string.mobile_videos_enabled
+        SharingCategory.MUSIC -> Res.string.mobile_music_enabled
     }
     private val sections: Map<String, StringResource> = mapOf(
+        "NuTube" to Res.string.mobile_videos_enabled,
+        "Live chat" to Res.string.sharing_media_live_chat,
+        "Music" to Res.string.mobile_music_enabled,
         SharingOrder.PLAYLISTS to Res.string.sharing_sec_playlists,
         SharingOrder.BACKUPS to Res.string.sharing_sec_backup_channels,
         SharingOrder.LIST_LOOK to Res.string.sharing_sec_channel_list_look,
@@ -132,7 +139,7 @@ internal object SharingStrings {
         "native:nuvio_theme_settings/nav_bar_style" to Res.string.settings_appearance_nav_bar_style_sheet_title,
         "native:nuvio_theme_settings/selected_app_language" to Res.string.settings_appearance_app_language,
         "live/auto_backup_channel" to Res.string.sharing_f_live_auto_backup_channel,
-        "live/auto_play_last" to Res.string.sharing_f_live_auto_play_last,
+        "live/auto_play_last" to Res.string.live_start_full_screen,
         "live/backup_group_by" to Res.string.sharing_f_live_backup_group_by,
         "live/backup_group_order" to Res.string.sharing_f_live_backup_group_order,
         "live/backup_quality_order" to Res.string.sharing_f_live_backup_quality_order,
@@ -178,7 +185,7 @@ internal object SharingStrings {
         "live/picture_shapes" to Res.string.sharing_f_live_picture_shapes,
         "live/playlist_refresh_hours" to Res.string.sharing_f_live_playlist_refresh_hours,
         "live/playlists" to Res.string.livetv_section_playlists,
-        "live/open_group" to Res.string.sharing_f_live_open_group,
+        "live/open_group" to Res.string.live_start_group,
         "live/reminder_lead_minutes" to Res.string.sharing_f_live_reminder_lead_minutes,
         "live/resume_in_preview" to Res.string.sharing_f_live_resume_in_preview,
         "live/reverse_zap" to Res.string.sharing_f_live_reverse_zap,
@@ -225,6 +232,54 @@ internal object SharingStrings {
         "live/epg_overrides" to Res.string.sharing_f_live_epg_overrides,
         "live/epg_past_hours" to Res.string.sharing_f_live_epg_past_hours,
         "live/epg_refresh_hours" to Res.string.sharing_f_live_epg_refresh_hours,
+        "live/modern_flags" to Res.string.live_group_flags,
+        "live/modern_guide_favorite_badge" to Res.string.live_guide_star,
+        "live/modern_guide_catchup_badge" to Res.string.live_guide_catchup_icon,
+        "live/two_line_program_titles" to Res.string.live_two_line_titles,
+        "live/videos_enabled" to Res.string.mobile_videos_enabled,
+        "live/music_enabled" to Res.string.mobile_music_enabled,
+        "live/music_while_browsing" to Res.string.mobile_music_while_browsing,
+        "live/music_background_play" to Res.string.mobile_music_background_play,
+        "media:music/audio_quality" to Res.string.sharing_music_audio_quality,
+        "media:music/autoplay" to Res.string.sharing_music_autoplay,
+        "media:music/skip_silence" to Res.string.sharing_music_skip_silence,
+        "media:music/playback_speed" to Res.string.sharing_music_playback_speed,
+        "media:music/fade_seconds" to Res.string.sharing_music_fade_seconds,
+        "media:music/equalizer_preset" to Res.string.sharing_music_equalizer_preset,
+        "media:music/prefer_addon_sources" to Res.string.sharing_music_prefer_addon_sources,
+        "media:music/download_quality" to Res.string.sharing_music_download_quality,
+        "media:nutube/preferred_height" to Res.string.sharing_nutube_preferred_height,
+        "media:nutube/autoplay_next" to Res.string.sharing_nutube_autoplay_next,
+        "media:nutube/playback_speed" to Res.string.sharing_nutube_playback_speed,
+        "media:nutube/volume_offset_db" to Res.string.sharing_nutube_volume_offset_db,
+        "media:nutube/codec_preference" to Res.string.sharing_nutube_codec_preference,
+        "media:nutube/compatibility_mode" to Res.string.sharing_nutube_compatibility_mode,
+        "media:nutube/auto_subtitles" to Res.string.sharing_nutube_auto_subtitles,
+        "media:nutube/hide_shorts" to Res.string.sharing_nutube_hide_shorts,
+        "media:nutube/hidden_keywords" to Res.string.sharing_nutube_hidden_keywords,
+        "media:nutube/hidden_channels" to Res.string.sharing_nutube_hidden_channels,
+        "media:nutube/hide_watched" to Res.string.sharing_nutube_hide_watched,
+        "media:nutube/hide_upcoming" to Res.string.sharing_nutube_hide_upcoming,
+        "media:nutube/video_previews" to Res.string.sharing_nutube_video_previews,
+        "media:nutube/content_region" to Res.string.sharing_nutube_content_region,
+        "media:nutube/poster_columns" to Res.string.sharing_nutube_poster_columns,
+        "media:nutube/show_clock" to Res.string.sharing_nutube_show_clock,
+        "media:nutube/pinned_playlists" to Res.string.sharing_nutube_pinned_playlists,
+        "media:nutube/continue_watching_home" to Res.string.sharing_nutube_continue_watching_home,
+        "media:nutube/dearrow_titles" to Res.string.sharing_nutube_dearrow_titles,
+        "media:nutube/dearrow_thumbnails" to Res.string.sharing_nutube_dearrow_thumbnails,
+        "media:nutube/hidden_tabs" to Res.string.sharing_nutube_hidden_tabs,
+        "media:nutube/tab_order" to Res.string.sharing_nutube_tab_order,
+        "media:nutube/remember_last_tab" to Res.string.sharing_nutube_remember_last_tab,
+        "media:nutube/sponsorblock_enabled" to Res.string.sharing_nutube_sponsorblock_enabled,
+        "media:nutube/sponsorblock_categories" to Res.string.sharing_nutube_sponsorblock_categories,
+        "media:nutube/sponsorblock_notice" to Res.string.sharing_nutube_sponsorblock_notice,
+        "media:nutube/sponsorblock_ask" to Res.string.sharing_nutube_sponsorblock_ask,
+        "media:nutube/chat_position" to Res.string.sharing_nutube_chat_position,
+        "media:nutube/chat_size" to Res.string.sharing_nutube_chat_size,
+        "media:nutube/chat_text_color" to Res.string.sharing_nutube_chat_text_color,
+        "media:nutube/chat_name_color" to Res.string.sharing_nutube_chat_name_color,
+        "media:nutube/chat_background_opacity" to Res.string.sharing_nutube_chat_background_opacity,
         "live/guide_backdrop" to Res.string.sharing_f_live_guide_backdrop,
         "live/guide_filter_include_unknown" to Res.string.sharing_f_live_guide_filter_include_unknown,
         "live/guide_filter_language" to Res.string.sharing_f_live_guide_filter_language,
@@ -384,7 +439,7 @@ internal object SharingStrings {
         "live/aspect_mode" to Res.string.sharing_f_live_aspect_mode,
         "live/audio_passthrough" to Res.string.sharing_f_live_audio_passthrough,
         "live/auto_reconnect" to Res.string.livetv_reconnect_automatically,
-        "live/buffer_size" to Res.string.sharing_f_live_buffer_size,
+        "live/buffer_size" to Res.string.live_buffer_size,
         "live/captions_by_default" to Res.string.sharing_f_live_captions_by_default,
         "live/frame_rate_mode" to Res.string.sharing_f_live_frame_rate_mode,
         "live/match_frame_rate" to Res.string.sharing_f_live_match_frame_rate,

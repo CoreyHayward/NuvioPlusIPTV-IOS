@@ -430,6 +430,9 @@ data class LiveSubtitleAppearance(
     }
 }
 
+/** Which group the guide opens on (the same names as the TV app saves). */
+enum class OpenGroup { LAST, FAVORITES, DEFAULT }
+
 data class LiveTvSettings(
     val showInSidebar: Boolean = true,
     val showChannelNames: Boolean = true,
@@ -458,6 +461,8 @@ data class LiveTvSettings(
     val zapMode: ZapMode = ZapMode.GROUP,
     val autoPlayLastChannel: Boolean = false,
     val rememberLastGroup: Boolean = true,
+    /** Which group the guide opens on. [rememberLastGroup] is kept equal to [OpenGroup.LAST] for older versions. */
+    val openGroup: OpenGroup = OpenGroup.LAST,
     val openFullscreenOnSelect: Boolean = false,
     val infoBannerSeconds: Int = 5,
     val playlistRefreshHours: Int = 24,
@@ -631,6 +636,14 @@ data class LiveTvSettings(
     val showPlaylistInInfo: Boolean = true,
     /** The vertical line marking the current time in the guide. */
     val showNowLine: Boolean = true,
+    /** A flag in front of channel groups that name a country. */
+    val groupFlags: Boolean = true,
+    /** The favorites star on channels in the guide. */
+    val showGuideFavoriteBadge: Boolean = true,
+    /** A small clock on channels with catch-up in the guide. */
+    val showGuideCatchupBadge: Boolean = true,
+    /** Long show titles go onto a second line in the guide (taller rows). */
+    val twoLineProgramTitles: Boolean = false,
     /** Send Dolby / DTS audio untouched to the TV or speaker (off: the app decodes it). */
     val audioPassthrough: Boolean = true,
     /** Show posters for what's on; off: just the channel logo (no poster lookups at all). */

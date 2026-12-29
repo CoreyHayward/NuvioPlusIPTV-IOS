@@ -18,6 +18,7 @@ import com.nuvio.app.features.livetv.model.EpgSource
 import com.nuvio.app.features.livetv.model.LiveSubtitleAppearance
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.LiveUserState
+import com.nuvio.app.features.livetv.model.OpenGroup
 import com.nuvio.app.features.livetv.model.PlaylistAccount
 import com.nuvio.app.features.livetv.model.PlaylistSource
 import com.nuvio.app.features.livetv.model.Reminder
@@ -97,6 +98,7 @@ internal object LiveTvKeys {
     const val zapMode = "zap_mode"
     const val autoPlayLast = "auto_play_last"
     const val rememberGroup = "remember_group"
+    const val openGroup = "open_group"
     const val fullscreenOnSelect = "fullscreen_on_select"
     const val bannerSeconds = "banner_seconds"
     const val playlistRefresh = "playlist_refresh_hours"
@@ -214,6 +216,10 @@ internal object LiveTvKeys {
     const val browseByChannelName = "browse_by_channel_name"
     const val showPlaylistInInfo = "show_playlist_in_info"
     const val showNowLine = "show_now_line"
+    const val groupFlags = "modern_flags"
+    const val guideFavoriteBadge = "modern_guide_favorite_badge"
+    const val guideCatchupBadge = "modern_guide_catchup_badge"
+    const val twoLineProgramTitles = "two_line_program_titles"
     const val audioPassthrough = "audio_passthrough"
     const val showPosters = "show_posters"
     const val vodMergeDuplicates = "vod_merge_duplicates"
@@ -1098,7 +1104,7 @@ internal open class LiveTvPreferencesStore {
         if (id <= 1) return
         com.nuvio.app.features.livetv.ui.MediaPages.forget?.invoke(id)
         editImported { p ->
-            p.keys.filter {it.endsWith("_p$id") || it.startsWith(SharingTransfer.PREFIX+"mobile_p$id/")}.forEach(p::remove)
+            p.keys.filter {it.endsWith("_p$id") || it.startsWith(SharingTransfer.PREFIX+"mobile_p$id/") || (MediaSettingsShare.isWire(it) && "_p$id/" in it)}.forEach(p::remove)
             personalStringKeys.forEach { p.remove(own(it, id)) }
             personalSetKeys.forEach { p.remove(own(it, id)) }
             copiedCalendarKeys.forEach { p.remove(own(it, id)) }
@@ -1350,6 +1356,8 @@ internal open class LiveTvPreferencesStore {
 
     private fun readSettings(p: Map<String, PrefValue>): LiveTvSettings {
         val d = LiveTvSettings()
+        val openGroup = p.str(LiveTvKeys.openGroup)?.let { v -> OpenGroup.entries.firstOrNull { it.name == v } }
+            ?: if (p.bool(LiveTvKeys.rememberGroup) ?: d.rememberLastGroup) OpenGroup.LAST else OpenGroup.DEFAULT
         return LiveTvSettings(
             showInSidebar = p.bool(LiveTvKeys.showInSidebar) ?: d.showInSidebar,
             showChannelNames = p.bool(LiveTvKeys.showNames) ?: d.showChannelNames,
@@ -1368,7 +1376,8 @@ internal open class LiveTvPreferencesStore {
             reverseZap = p.bool(LiveTvKeys.reverseZap) ?: d.reverseZap,
             zapMode = p.str(LiveTvKeys.zapMode)?.let { v -> ZapMode.entries.firstOrNull { it.name == v } } ?: d.zapMode,
             autoPlayLastChannel = p.bool(LiveTvKeys.autoPlayLast) ?: d.autoPlayLastChannel,
-            rememberLastGroup = p.bool(LiveTvKeys.rememberGroup) ?: d.rememberLastGroup,
+            rememberLastGroup = openGroup == OpenGroup.LAST,
+            openGroup = openGroup,
             openFullscreenOnSelect = p.bool(LiveTvKeys.fullscreenOnSelect) ?: d.openFullscreenOnSelect,
             infoBannerSeconds = p.int(LiveTvKeys.bannerSeconds) ?: d.infoBannerSeconds,
             playlistRefreshHours = p.int(LiveTvKeys.playlistRefresh) ?: d.playlistRefreshHours,
@@ -1461,6 +1470,10 @@ internal open class LiveTvPreferencesStore {
             browseByChannelName = p.bool(LiveTvKeys.browseByChannelName) ?: d.browseByChannelName,
             showPlaylistInInfo = p.bool(LiveTvKeys.showPlaylistInInfo) ?: d.showPlaylistInInfo,
             showNowLine = p.bool(LiveTvKeys.showNowLine) ?: d.showNowLine,
+            groupFlags = p.bool(LiveTvKeys.groupFlags) ?: d.groupFlags,
+            showGuideFavoriteBadge = p.bool(LiveTvKeys.guideFavoriteBadge) ?: d.showGuideFavoriteBadge,
+            showGuideCatchupBadge = p.bool(LiveTvKeys.guideCatchupBadge) ?: d.showGuideCatchupBadge,
+            twoLineProgramTitles = p.bool(LiveTvKeys.twoLineProgramTitles) ?: d.twoLineProgramTitles,
             audioPassthrough = p.bool(LiveTvKeys.audioPassthrough) ?: d.audioPassthrough,
             showPosters = p.bool(LiveTvKeys.showPosters) ?: d.showPosters,
             vodMergeDuplicates = p.bool(LiveTvKeys.vodMergeDuplicates) ?: d.vodMergeDuplicates,
@@ -1762,10 +1775,14 @@ internal open class LiveTvPreferencesStore {
         // map above is always built as the first profile's, so it holds every key.)
         val menuOwner = if (forDefaults) 1 else groupsOf(p).owner(currentProfile)
         val seenMenu = readSettings(withMyMenu(p, currentProfile))
+        // Set to be for all profiles, or for this one by name: saved where it's read from.
+        fun chosenPlace(k: String): String? = if (forDefaults) null else SharingLiveRouting.key(k, currentProfile, "").ifEmpty { null }
         fun putMenuBool(k: String, v: Boolean, seen: Boolean) {
+            chosenPlace(k)?.let { if (v != seen) p[it] = v; return }
             if (menuOwner <= 1) p[k] = v else if (v != seen) p[own(k, menuOwner)] = v
         }
         fun putMenuString(k: String, v: String, seen: String) {
+            chosenPlace(k)?.let { if (v != seen) p[it] = v; return }
             if (menuOwner <= 1) p[k] = v else if (v != seen) p[own(k, menuOwner)] = v
         }
         putMenuBool(LiveTvKeys.showInSidebar, s.showInSidebar, seenMenu.showInSidebar)
@@ -1785,7 +1802,8 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.reverseZap] = s.reverseZap
         p[LiveTvKeys.zapMode] = s.zapMode.name
         p[LiveTvKeys.autoPlayLast] = s.autoPlayLastChannel
-        p[LiveTvKeys.rememberGroup] = s.rememberLastGroup
+        p[LiveTvKeys.rememberGroup] = s.openGroup == OpenGroup.LAST
+        p[LiveTvKeys.openGroup] = s.openGroup.name
         p[LiveTvKeys.fullscreenOnSelect] = s.openFullscreenOnSelect
         p[LiveTvKeys.bannerSeconds] = s.infoBannerSeconds
         p[LiveTvKeys.playlistRefresh] = s.playlistRefreshHours
@@ -1880,6 +1898,10 @@ internal open class LiveTvPreferencesStore {
         p[LiveTvKeys.browseByChannelName] = s.browseByChannelName
         p[LiveTvKeys.showPlaylistInInfo] = s.showPlaylistInInfo
         p[LiveTvKeys.showNowLine] = s.showNowLine
+        p[LiveTvKeys.groupFlags] = s.groupFlags
+        p[LiveTvKeys.guideFavoriteBadge] = s.showGuideFavoriteBadge
+        p[LiveTvKeys.guideCatchupBadge] = s.showGuideCatchupBadge
+        p[LiveTvKeys.twoLineProgramTitles] = s.twoLineProgramTitles
         p[LiveTvKeys.audioPassthrough] = s.audioPassthrough
         p[LiveTvKeys.showPosters] = s.showPosters
         p[LiveTvKeys.vodMergeDuplicates] = s.vodMergeDuplicates
