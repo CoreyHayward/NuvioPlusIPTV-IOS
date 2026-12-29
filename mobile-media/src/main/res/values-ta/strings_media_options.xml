@@ -84,7 +84,7 @@
     <string name="mopt_connected">“%1$s” உடன் இணைக்கப்பட்டது</string>
     <string name="mopt_unreachable">“%1$s”-ஐ அணுக முடியவில்லை</string>
     <string name="mopt_remove_addon">துணைநிரலை அகற்று</string>
-    <string name="mopt_manifest_url">Manifest URL</string>
+    <string name="mopt_manifest_url">மேனிஃபெஸ்ட் URL</string>
     <string name="mopt_install">நிறுவு</string>
     <string name="mopt_connect_failed">இணைக்க முடியவில்லை. விவரங்களைச் சரிபார்த்து மீண்டும் முயலவும்.</string>
     <string name="mopt_scrobble_as">%1$s ஆக ஸ்க்ரோபிள் செய்யப்படுகிறது</string>
@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">பகிர்வு ரகசியம்</string>
     <string name="mopt_save_on_device">சாதனத்தில் சேமி</string>
     <string name="mopt_start_failed">இணையச் சேவைகள் தொடங்கவில்லை. மீண்டும் முயல இப்பக்கத்தை மீண்டும் திறக்கவும்.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

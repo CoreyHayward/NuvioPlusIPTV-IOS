@@ -86,4 +86,6 @@
     <string name="vpn_apply_all_detail">与每个使用默认值的 Nuvio 个人资料共享 VPN 选择和保护模式。</string>
     <string name="vpn_apply_one">仅此个人资料</string>
     <string name="vpn_apply_one_detail">从共享设置开始，为此 Nuvio 个人资料选择单独的 VPN 或保护模式。</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

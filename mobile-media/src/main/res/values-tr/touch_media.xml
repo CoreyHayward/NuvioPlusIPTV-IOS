@@ -146,7 +146,7 @@
     <string name="touch_music_ui_shuffle_on">Karıştırma açık</string>
     <string name="touch_music_ui_sign_in_to_youtube_music">YouTube Music\'te oturum aç</string>
     <string name="touch_music_ui_sign_in_to_youtube_music_to_see_your_liked_songs_and_playlis">Beğendiğin şarkıları ve çalma listelerini görmek için YouTube Music\'te oturum aç.</string>
-    <string name="touch_music_ui_single">Single</string>
+    <string name="touch_music_ui_single">Tekli</string>
     <string name="touch_music_ui_songs_you_like_on_youtube_music_will_appear_here">YouTube Music\'te beğendiğin şarkılar burada görünür.</string>
     <string name="touch_music_ui_songs_you_like_will_appear_here">Beğendiğin şarkılar burada görünür.</string>
     <string name="touch_music_ui_songs_you_like_will_appear_here_use_the_heart_on_now_playing">Beğendiğin şarkılar burada görünür. Şimdi çalıyor\'daki kalbi kullan.</string>

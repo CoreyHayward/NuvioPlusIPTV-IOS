@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV și canale</string>
     <string name="sharing_cat_guide">Ghid și Catch-up</string>
     <string name="sharing_cat_sports">Sport</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">La cerere</string>
     <string name="sharing_cat_home">Acasă, meniu și Calendar</string>
     <string name="sharing_cat_playback">Redare</string>
     <string name="sharing_cat_appearance">Aspect și accesibilitate</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Canale</string>
     <string name="sharing_cat_short_guide">Ghid</string>
     <string name="sharing_cat_short_sports">Sport</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">La cerere</string>
     <string name="sharing_cat_short_home">Acasă și meniu</string>
     <string name="sharing_cat_short_playback">Redare</string>
     <string name="sharing_cat_short_appearance">Aspect</string>

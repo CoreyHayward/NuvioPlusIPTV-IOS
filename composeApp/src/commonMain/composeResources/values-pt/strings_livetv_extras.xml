@@ -84,15 +84,18 @@
     <plurals name="livetv_sports_games_this_week">
         <item quantity="one">%1$d jogo nesta semana</item>
         <item quantity="other">%1$d jogos nesta semana</item>
-    </plurals>
+            <item quantity="many">%1$d de jogos nesta semana</item>
+</plurals>
     <plurals name="livetv_sports_game_count">
         <item quantity="one">%1$d jogo</item>
         <item quantity="other">%1$d jogos</item>
-    </plurals>
+            <item quantity="many">%1$d de jogos</item>
+</plurals>
     <plurals name="livetv_sports_showing_leagues">
         <item quantity="one">Exibindo %1$d liga</item>
         <item quantity="other">Exibindo %1$d ligas</item>
-    </plurals>
+            <item quantity="many">Exibindo %1$d de ligas</item>
+</plurals>
     <string name="livetv_sports_not_on_channels">Não está nos seus canais</string>
     <string name="livetv_sports_you_follow_team">Você segue este time</string>
     <string name="livetv_sports_live_on_channels">Ao vivo nos seus canais</string>
@@ -107,11 +110,13 @@
     <plurals name="livetv_sports_extra_channels">
         <item quantity="one">+%1$d canal</item>
         <item quantity="other">+%1$d canais</item>
-    </plurals>
+            <item quantity="many">+%1$d de canais</item>
+</plurals>
     <plurals name="livetv_sports_more_channels">
         <item quantity="one">+%1$d canal a mais</item>
         <item quantity="other">+%1$d canais a mais</item>
-    </plurals>
+            <item quantity="many">+%1$d de canais a mais</item>
+</plurals>
     <string name="livetv_thumbs_desc">Mostra uma imagem de prévia acima da barra de progresso enquanto você arrasta. As imagens são feitas neste celular a partir do próprio vídeo</string>
     <string name="livetv_thumbs_works">Funciona em: filmes e séries (incluindo links HLS transmitidos), gravações, replays e melhores momentos de esportes e catch-up transmitido (HLS).\nNão funciona em: canais ao vivo, torrents, links DASH, streams protegidos ou catch-up que toca direto do provedor como um único arquivo (precisaria de uma segunda conexão na sua conta do provedor).</string>
     <string name="livetv_thumbs_low_memory">Este dispositivo tem pouca memória. As miniaturas podem causar travamentos. Se isso acontecer, elas pausam sozinhas e a prévia avisa.</string>
@@ -170,7 +175,8 @@
     <plurals name="livetv_sports_n_more">
         <item quantity="one">+1 a mais</item>
         <item quantity="other">+%1$d a mais</item>
-    </plurals>
+            <item quantity="many">+%1$d a mais</item>
+</plurals>
     <string name="livetv_sports_choose_different_channel">Escolha outro canal</string>
     <string name="livetv_sports_network_automatic_again">%1$s voltou a ser automático</string>
     <string name="livetv_sports_no_games_ahead">Nenhum jogo conhecido para os próximos dias.</string>
@@ -255,7 +261,8 @@
     <plurals name="livetv_rec_move_moved_count">
         <item quantity="one">%1$d gravação movida</item>
         <item quantity="other">%1$d gravações movidas</item>
-    </plurals>
+            <item quantity="many">%1$d de gravações movidas</item>
+</plurals>
     <string name="livetv_rec_move_stopped_kept">Movimentação interrompida; gravações já movidas continuam movidas e os originais inacabados são mantidos</string>
     <string name="livetv_rec_move_could_not_move">Não foi possível mover a gravação; o original foi mantido</string>
     <string name="livetv_rec_move_could_not_move_check">Não foi possível mover a gravação. Verifique a unidade e libere espaço; o original foi mantido</string>
@@ -422,16 +429,19 @@
     <plurals name="livetv_sports_in_min">
         <item quantity="one">em %1$d min</item>
         <item quantity="other">em %1$d min</item>
-    </plurals>
+            <item quantity="many">em %1$d min</item>
+</plurals>
     <string name="livetv_sports_in_hours_mins">em %1$d h %2$d</string>
     <plurals name="livetv_sports_in_days">
         <item quantity="one">em %1$d dia</item>
         <item quantity="other">em %1$d dias</item>
-    </plurals>
+            <item quantity="many">em %1$d de dias</item>
+</plurals>
     <plurals name="livetv_sports_in_days_hours">
         <item quantity="one">em %1$d dia %2$d h</item>
         <item quantity="other">em %1$d dias %2$d h</item>
-    </plurals>
+            <item quantity="many">em %1$d de dias %2$d h</item>
+</plurals>
     <string name="livetv_sports_row_live_now">Ao vivo agora</string>
     <string name="livetv_sports_row_schedule">Agenda</string>
     <string name="livetv_sports_row_coming_up">A seguir</string>
@@ -667,4 +677,5 @@
     <string name="livetv_sort_a_z">Ordenar por nome (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Pesquisar jogos, equipas, ligas…</string>
     <string name="livetv_sports_on_because">Ativada porque você segue: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">O canal ainda não respondeu (%1$s)</string>
 </resources>

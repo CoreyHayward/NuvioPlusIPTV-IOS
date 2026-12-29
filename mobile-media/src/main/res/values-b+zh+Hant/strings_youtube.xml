@@ -71,4 +71,6 @@
     <string name="nutube_subs_top_channels">你的常看頻道</string>
     <string name="nutube_subs_new_videos">新影片</string>
     <string name="nutube_subs_new_activity">新動態</string>
+    <string name="nutube_tab_shorts">Shorts</string>
+    <string name="nutube_subs_az">A–Z</string>
 </resources>

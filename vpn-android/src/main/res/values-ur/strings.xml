@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">%1$s کنفیگریشن · لاگ ان محفوظ</string>
     <string name="vpn_profiles_login_needed">%1$s کنفیگریشن · لاگ ان درکار</string>
     <string name="vpn_profiles_storage_notice">کنفیگریشنز اس ڈیوائس پر خفیہ رہتی ہیں اور سیٹ اپ سنک آن ہونے پر شامل ہوتی ہیں۔ ہر ڈیوائس کو اپنی WireGuard فائل چاہیے، اس لیے ایک سے زیادہ ڈیوائسز پر WireGuard استعمال کرتے ہیں تو \"VPN پروفائلز اور تحفظ\" بند کر دیں۔ Android سسٹم بیک اپ میں شامل نہیں۔ آپ کی اصل فائل تبدیل نہیں ہوتی۔</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

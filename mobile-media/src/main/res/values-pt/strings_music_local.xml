@@ -61,9 +61,11 @@
     <plurals name="music_dl_songs">
         <item quantity="one">%d música</item>
         <item quantity="other">%d músicas</item>
-    </plurals>
+            <item quantity="many">%d de músicas</item>
+</plurals>
     <plurals name="music_dl_move_files">
         <item quantity="one">Move %d ficheiro de música para outra pasta</item>
         <item quantity="other">Move %d ficheiros de música para outra pasta</item>
-    </plurals>
+            <item quantity="many">Move %d de ficheiros de música para outra pasta</item>
+</plurals>
 </resources>

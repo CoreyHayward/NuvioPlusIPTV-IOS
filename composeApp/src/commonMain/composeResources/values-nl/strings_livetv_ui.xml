@@ -56,7 +56,7 @@
     <string name="livetv_ui_sync_have_saved">Je hebt een opgeslagen Live-tv-setup</string>
     <string name="livetv_ui_sync_use_saved">Opgeslagen setup gebruiken</string>
     <string name="livetv_ui_sync_combine">Beide combineren</string>
-    <string name="livetv_ui_sync_title">Setup Sync</string>
+    <string name="livetv_ui_sync_title">Synchronisatie instellen</string>
     <string name="livetv_ui_sync_official_only">Setup Sync werkt met de officiële Nuvio-login.</string>
     <string name="livetv_ui_sync_sign_in">Log in met je Nuvio-account om je Live-tv-setup op al je apparaten gelijk te houden.</string>
     <string name="livetv_ui_sync_keeps">Houdt je playlists en instellingen gelijk op elk apparaat waarop je inlogt.</string>

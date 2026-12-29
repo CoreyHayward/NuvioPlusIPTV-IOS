@@ -57,12 +57,12 @@
     <string name="music_local_permission">اس فون کے میوزک تک رسائی دیں</string>
     <string name="music_local_phone_empty">اس فون پر کوئی اور گانا نہیں ملا۔</string>
     <plurals name="music_dl_songs">
-        <item quantity="one">%1$d گانا</item>
-        <item quantity="other">%1$d گانے</item>
+        <item quantity="one">%d گانا</item>
+        <item quantity="other">%d گانے</item>
     </plurals>
     <plurals name="music_dl_move_files">
-        <item quantity="one">%1$d ڈاؤن لوڈ شدہ فائل منتقل کریں</item>
-        <item quantity="other">%1$d ڈاؤن لوڈ شدہ فائلیں منتقل کریں</item>
+        <item quantity="one">%d ڈاؤن لوڈ شدہ فائل منتقل کریں</item>
+        <item quantity="other">%d ڈاؤن لوڈ شدہ فائلیں منتقل کریں</item>
     </plurals>
     <string name="music_dl_folder_music_short">موسیقی › Nuvio + IPTV</string>
 </resources>

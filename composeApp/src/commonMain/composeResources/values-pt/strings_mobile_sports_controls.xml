@@ -22,5 +22,6 @@
     <plurals name="livetv_sports_extra_streams">
         <item quantity="one">+1 stream</item>
         <item quantity="other">+%1$d streams</item>
-    </plurals>
+            <item quantity="many">+%1$d de streams</item>
+</plurals>
 </resources>

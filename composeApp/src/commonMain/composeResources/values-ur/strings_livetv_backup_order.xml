@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="livetv_backups_same_channel">وہی چینل</string>
-    <string name="livetv_backups_addon_tag">Add-on</string>
+    <string name="livetv_backups_addon_tag">ایڈ آن</string>
     <string name="livetv_backups_playlist_tag">پلے لسٹ</string>
     <string name="livetv_backups_quality_other">دیگر معیار</string>
     <string name="livetv_backup_order_title">بیک اپ کی ترتیب</string>

@@ -191,4 +191,33 @@
         <item quantity="other">%d de liste</item>
     </plurals>
     <string name="touch_action_expand">Extinde</string>
+    <string name="touch_action_ok">OK</string>
+    <string name="touch_music_discover_release_radar">Release Radar</string>
+    <string name="touch_music_discover_weekly">Discover Weekly</string>
+    <string name="touch_music_signal_path_channels_mono">Mono</string>
+    <string name="touch_music_ui_accountplaylistscale">accountPlaylistScale</string>
+    <string name="touch_music_ui_album">Album</string>
+    <string name="touch_music_ui_artist">Artist</string>
+    <string name="touch_music_ui_format">Format</string>
+    <string name="touch_music_ui_indicatorfast">indicatorFast</string>
+    <string name="touch_music_ui_indicatormedium">indicatorMedium</string>
+    <string name="touch_music_ui_indicatorslow">indicatorSlow</string>
+    <string name="touch_music_ui_info">Info</string>
+    <string name="touch_music_ui_librarytilescale">libraryTileScale</string>
+    <string name="touch_music_ui_localplaylistscale">localPlaylistScale</string>
+    <string name="touch_music_ui_lyric_sweep">lyric-sweep</string>
+    <string name="touch_music_ui_moodtilescale">moodTileScale</string>
+    <string name="touch_music_ui_musiccardscale">musicCardScale</string>
+    <string name="touch_music_ui_musicdetaildownloadprogress">musicDetailDownloadProgress</string>
+    <string name="touch_music_ui_musicpillbackground">musicPillBackground</string>
+    <string name="touch_music_ui_musicpillscale">musicPillScale</string>
+    <string name="touch_music_ui_musictrackrowbackground">musicTrackRowBackground</string>
+    <string name="touch_music_ui_musicvinyl">musicVinyl</string>
+    <string name="touch_music_ui_musicvinylangle">musicVinylAngle</string>
+    <string name="touch_music_ui_nowplayingindicator">nowPlayingIndicator</string>
+    <string name="touch_music_ui_offline">OFFLINE</string>
+    <string name="touch_music_ui_playlist_2">PLAYLIST</string>
+    <string name="touch_music_ui_radio">Radio</string>
+    <string name="touch_music_ui_streaming">Streaming</string>
+    <string name="touch_stream_info_codec">Codec</string>
 </resources>

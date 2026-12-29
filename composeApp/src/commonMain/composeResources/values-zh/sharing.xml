@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV 与频道</string>
     <string name="sharing_cat_guide">节目指南与回看</string>
     <string name="sharing_cat_sports">体育</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">点播</string>
     <string name="sharing_cat_home">主页、菜单与日历</string>
     <string name="sharing_cat_playback">播放</string>
     <string name="sharing_cat_appearance">外观与无障碍</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">频道</string>
     <string name="sharing_cat_short_guide">节目指南</string>
     <string name="sharing_cat_short_sports">体育</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">点播</string>
     <string name="sharing_cat_short_home">主页和菜单</string>
     <string name="sharing_cat_short_playback">播放</string>
     <string name="sharing_cat_short_appearance">外观</string>

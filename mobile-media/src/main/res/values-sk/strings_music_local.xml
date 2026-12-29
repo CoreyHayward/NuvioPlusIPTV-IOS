@@ -57,16 +57,16 @@
     <string name="music_local_permission">Povoľte prístup k hudbe v telefóne</string>
     <string name="music_local_phone_empty">V telefóne nie sú žiadne ďalšie skladby.</string>
     <plurals name="music_dl_songs">
-        <item quantity="one">%1$d skladba</item>
-        <item quantity="few">%1$d skladby</item>
-        <item quantity="many">%1$d skladby</item>
-        <item quantity="other">%1$d skladieb</item>
+        <item quantity="one">%d skladba</item>
+        <item quantity="few">%d skladby</item>
+        <item quantity="many">%d skladby</item>
+        <item quantity="other">%d skladieb</item>
     </plurals>
     <plurals name="music_dl_move_files">
-        <item quantity="one">Presunúť %1$d stiahnutý súbor</item>
-        <item quantity="few">Presunúť %1$d stiahnuté súbory</item>
-        <item quantity="many">Presunúť %1$d stiahnutého súboru</item>
-        <item quantity="other">Presunúť %1$d stiahnutých súborov</item>
+        <item quantity="one">Presunúť %d stiahnutý súbor</item>
+        <item quantity="few">Presunúť %d stiahnuté súbory</item>
+        <item quantity="many">Presunúť %d stiahnutého súboru</item>
+        <item quantity="other">Presunúť %d stiahnutých súborov</item>
     </plurals>
     <string name="music_dl_folder_music_short">Hudba › Nuvio + IPTV</string>
 </resources>

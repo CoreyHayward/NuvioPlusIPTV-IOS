@@ -68,11 +68,13 @@
     <plurals name="iptv_sports_shown_on_channels">
         <item quantity="one">Exibido em %1$d do seu canal</item>
         <item quantity="other">Exibido em %1$d dos seus canais</item>
-    </plurals>
+            <item quantity="many">Exibido em %1$d dos seus canais</item>
+</plurals>
     <plurals name="iptv_sports_region_channels_count">
         <item quantity="one">1 canal</item>
         <item quantity="other">%1$d canais</item>
-    </plurals>
+            <item quantity="many">%1$d de canais</item>
+</plurals>
     <string name="iptv_sports_guess_reason">Palpite: %1$s</string>
     <string name="iptv_search_tag_playing">NO AR</string>
     <string name="iptv_sports_scores_unreachable">Não foi possível acessar o serviço de placares (%1$s). Mostrando o que foi salvo.</string>

@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV &amp; kênh</string>
     <string name="sharing_cat_guide">Lịch phát sóng &amp; xem lại</string>
     <string name="sharing_cat_sports">Thể thao</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">Theo yêu cầu</string>
     <string name="sharing_cat_home">Trang chủ, menu và Lịch</string>
     <string name="sharing_cat_playback">Phát lại</string>
     <string name="sharing_cat_appearance">Giao diện &amp; trợ năng</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Kênh</string>
     <string name="sharing_cat_short_guide">Lịch phát sóng</string>
     <string name="sharing_cat_short_sports">Thể thao</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">Theo yêu cầu</string>
     <string name="sharing_cat_short_home">Trang chủ &amp; menu</string>
     <string name="sharing_cat_short_playback">Phát lại</string>
     <string name="sharing_cat_short_appearance">Giao diện</string>
@@ -364,7 +364,7 @@
     <string name="sharing_f_native_nuvio_player_settings_persist_audio_amplification">Giữ mức tăng âm lượng</string>
     <string name="sharing_f_native_nuvio_player_settings_stream_reuse_last_link_cache_hours">Dùng lại liên kết gần nhất trong (giờ)</string>
     <string name="sharing_f_native_nuvio_player_settings_target_buffer_size_mb">Bộ nhớ đệm mục tiêu</string>
-    <string name="sharing_f_native_nuvio_player_settings_tunneling_enabled">Tunneling</string>
+    <string name="sharing_f_native_nuvio_player_settings_tunneling_enabled">Phát qua đường hầm</string>
     <string name="sharing_f_native_nuvio_player_settings_vod_cache_enabled">Bộ nhớ đệm video</string>
     <string name="sharing_f_native_nuvio_player_settings_vod_cache_size_mb">Cỡ bộ nhớ đệm video (MB)</string>
     <string name="sharing_f_native_nuvio_player_settings_vod_cache_size_mode">Chế độ kích thước bộ nhớ đệm video</string>

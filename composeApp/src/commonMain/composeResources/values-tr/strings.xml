@@ -2782,7 +2782,7 @@ Bu özelliği tamamen kendi sorumluluğunuzda kullanırsınız. P2P istediğiniz
     <string name="livetv_vod_tidy_genre_romance">Romantik</string>
     <string name="livetv_vod_tidy_genre_scifi">Bilim Kurgu</string>
     <string name="livetv_vod_tidy_genre_thriller">Gerilim</string>
-    <string name="livetv_vod_tidy_genre_western">Western</string>
+    <string name="livetv_vod_tidy_genre_western">Vahşi Batı</string>
     <string name="livetv_vod_tidy_genres">Türler</string>
     <string name="livetv_vod_tidy_loading">Sağlayıcılarınızda başlıklar aranıyor…</string>
     <string name="livetv_vod_tidy_other">Diğer</string>

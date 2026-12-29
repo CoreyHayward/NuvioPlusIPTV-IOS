@@ -71,4 +71,6 @@
     <string name="nutube_subs_top_channels">Kênh bạn xem nhiều</string>
     <string name="nutube_subs_new_videos">Video mới</string>
     <string name="nutube_subs_new_activity">Hoạt động mới</string>
+    <string name="nutube_tab_shorts">Shorts</string>
+    <string name="nutube_subs_az">A–Z</string>
 </resources>

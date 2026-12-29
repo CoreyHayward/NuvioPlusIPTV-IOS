@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">مشترکہ سیکرٹ</string>
     <string name="mopt_save_on_device">ڈیوائس پر محفوظ کریں</string>
     <string name="mopt_start_failed">آن لائن سروسز شروع نہیں ہو سکیں۔ صفحہ دوبارہ کھولیں۔</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

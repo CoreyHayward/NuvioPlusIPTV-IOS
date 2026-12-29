@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">Khóa bí mật dùng chung</string>
     <string name="mopt_save_on_device">Lưu trên thiết bị</string>
     <string name="mopt_start_failed">Không khởi động được dịch vụ trực tuyến. Hãy mở lại trang.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

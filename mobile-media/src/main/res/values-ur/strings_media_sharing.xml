@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sharing_all_profiles">تمام پروفائلز</string>
+    <string name="sharing_this_profile">یہ پروفائل</string>
+    <string name="account_applies_to">لاگو ہوتا ہے</string>
+</resources>

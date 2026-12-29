@@ -11,13 +11,13 @@
     <string name="profile_copy_settings_created_success">已使用來自 %1$s 的設定建立個人資料。</string>
     <string name="trakt_device_dialog_title">連接 Trakt</string>
     <string name="trakt_device_code_copied">已複製代碼</string>
-    <string name="livetv_title">Live TV</string>
+    <string name="livetv_title">電視直播</string>
     <string name="livetv_guide">節目指南</string>
     <string name="livetv_header_search">搜尋</string>
     <string name="livetv_header_guide">節目指南</string>
     <string name="livetv_header_settings">設定</string>
     <string name="livetv_guide_now">現在</string>
-    <string name="livetv_search_row_title">Live TV</string>
+    <string name="livetv_search_row_title">電視直播</string>
     <string name="livetv_logo_sources">來源</string>
     <string name="livetv_section_watching">觀看中</string>
     <string name="livetv_player_channels">頻道</string>
@@ -38,7 +38,7 @@
     <string name="livetv_enable">啟用</string>
     <string name="livetv_catchup_shift_none">無</string>
     <string name="livetv_clean_vod_group_names">清理 On Demand 分組名稱</string>
-    <string name="livetv_on_demand">On Demand</string>
+    <string name="livetv_on_demand">隨選</string>
     <string name="livetv_vod_movies">電影</string>
     <string name="livetv_vod_series">影集</string>
     <string name="livetv_vod_recently_added">最近新增</string>
@@ -47,7 +47,7 @@
     <string name="livetv_vod_mark_unwatched">標記為未觀看</string>
     <string name="livetv_vod_details">詳細資料</string>
     <string name="livetv_vod_season">第 %1$d 季</string>
-    <string name="livetv_section_on_demand">On Demand</string>
+    <string name="livetv_section_on_demand">隨選</string>
     <string name="livetv_recordings">錄影</string>
     <string name="livetv_calendar_all">全部</string>
     <string name="livetv_calendar_shows">節目</string>
@@ -113,7 +113,7 @@
     <string name="livetv_parental_locked_groups">已鎖定的分組</string>
     <string name="livetv_manage_groups">群組</string>
     <string name="livetv_manage_channels">頻道</string>
-    <string name="compose_settings_page_livetv">Live TV</string>
+    <string name="compose_settings_page_livetv">電視直播</string>
     <string name="livetv_fix_match_year">年份</string>
     <string name="livetv_fix_match_all">全部</string>
     <string name="livetv_fix_match_shows">節目</string>

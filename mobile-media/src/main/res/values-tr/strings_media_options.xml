@@ -6,7 +6,7 @@
     <string name="mopt_quality">Kalite</string>
     <string name="mopt_auto">Otomatik</string>
     <string name="mopt_auto_height">Otomatik (%1$dp)</string>
-    <string name="mopt_codec">Video codec</string>
+    <string name="mopt_codec">Video kodeği</string>
     <string name="mopt_codec_avc">H.264 (en uyumlu)</string>
     <string name="mopt_compatibility">Uyumluluk</string>
     <string name="mopt_on">Açık</string>

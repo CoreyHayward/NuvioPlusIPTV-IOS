@@ -46,7 +46,7 @@
     <string name="settings_trakt_approval_device">输入 auth.trakt.tv/activate 显示的代码。你批准后会自动更新。</string>
     <string name="settings_trakt_approval_loopback">在浏览器中在 Trakt 上批准该应用，然后返回此处。</string>
     <string name="updates_checksum_mismatch">下载的更新与校验和不匹配，已被丢弃。请重试。</string>
-    <string name="livetv_title">Live TV</string>
+    <string name="livetv_title">电视直播</string>
     <string name="livetv_guide">节目指南</string>
     <string name="livetv_header_search">搜索</string>
     <string name="livetv_header_guide">节目指南</string>
@@ -68,7 +68,7 @@
     <string name="livetv_action_move_to_group">添加到分组</string>
     <string name="livetv_action_hide">隐藏频道</string>
     <string name="livetv_rename_hint">频道名称</string>
-    <string name="livetv_search_row_title">Live TV</string>
+    <string name="livetv_search_row_title">电视直播</string>
     <string name="livetv_search_ondemand_movies">On Demand：电影</string>
     <string name="livetv_search_ondemand_series">On Demand：剧集</string>
     <string name="livetv_action_change_logo">更换标志</string>
@@ -242,7 +242,7 @@
     <string name="livetv_hide_stray_entries_description">省略某些提供商添加到播放列表中的奇怪残留条目，例如单独成组的单集节目。真实频道永不隐藏</string>
     <string name="livetv_clean_group_names_description">也从分组名称中去掉相同的词，如“| NL | Sports”</string>
     <string name="livetv_time_shifts_note">回看和节目单时间偏移是针对每个播放列表和节目单设置的：点按“播放列表”或“节目单”下的项目即可更改。</string>
-    <string name="livetv_on_demand">On Demand</string>
+    <string name="livetv_on_demand">点播</string>
     <string name="livetv_vod_movies">电影</string>
     <string name="livetv_vod_series">剧集</string>
     <string name="livetv_vod_recently_added">最近添加</string>
@@ -258,7 +258,7 @@
     <string name="livetv_vod_season">第 %1$d 季</string>
     <string name="livetv_vod_no_episodes">提供商未列出此剧集的任何集</string>
     <string name="livetv_vod_play_failed">此标题没有可播放的链接</string>
-    <string name="livetv_section_on_demand">On Demand</string>
+    <string name="livetv_section_on_demand">点播</string>
     <string name="livetv_vod_import">导入电影和剧集</string>
     <string name="livetv_vod_import_description">在 On Demand 中浏览此播放列表的电影和剧集</string>
     <string name="livetv_vod_update_now">立即更新 On Demand</string>
@@ -565,7 +565,7 @@
     <string name="livetv_manage_hide_all_in_group">隐藏此分组中的全部</string>
     <string name="livetv_manage_show_all_in_group">显示此分组中的全部</string>
     <string name="livetv_channel_gone">该频道已不在你的播放列表中。</string>
-    <string name="compose_settings_page_livetv">Live TV</string>
+    <string name="compose_settings_page_livetv">电视直播</string>
     <string name="compose_settings_root_livetv_description">播放列表、电视节目单和频道选项</string>
     <string name="livetv_hours_back">保留过去节目</string>
     <string name="livetv_hours_back_description">电视节目单可回溯多久，用于选择回看节目</string>

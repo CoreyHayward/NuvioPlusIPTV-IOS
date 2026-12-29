@@ -69,4 +69,5 @@
     <string name="music_playback_channel_description">"Điều khiển nhạc đang phát trong Nuvio"</string>
     <string name="music_downloads_channel_name">Tải xuống nhạc</string>
     <string name="music_party_channel_name">Tiệc nhạc</string>
+    <string name="music_share_page_title">"Nuvio Music"</string>
 </resources>

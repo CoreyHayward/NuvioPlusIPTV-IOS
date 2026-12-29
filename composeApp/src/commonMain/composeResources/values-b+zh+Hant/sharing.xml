@@ -55,7 +55,7 @@
     <string name="sharing_cat_channels">Live TV 與頻道</string>
     <string name="sharing_cat_guide">節目指南與回看</string>
     <string name="sharing_cat_sports">運動</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">隨選</string>
     <string name="sharing_cat_home">主頁、選單與日曆</string>
     <string name="sharing_cat_playback">播放</string>
     <string name="sharing_cat_appearance">外觀與無障礙</string>
@@ -68,7 +68,7 @@
     <string name="sharing_cat_short_channels">頻道</string>
     <string name="sharing_cat_short_guide">節目指南</string>
     <string name="sharing_cat_short_sports">運動</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">隨選</string>
     <string name="sharing_cat_short_playback">播放</string>
     <string name="sharing_cat_short_appearance">外觀</string>
     <string name="sharing_cat_short_recordings">錄影</string>

@@ -13,7 +13,7 @@
         <item quantity="other">%1$d நிமிடங்கள்</item>
     </plurals>
     <string name="livetv_ui_none">எதுவுமில்லை</string>
-    <string name="livetv_ui_zone_uk">UK &amp; Ireland (London)</string>
+    <string name="livetv_ui_zone_uk">UK &amp; அயர்லாந்து (London)</string>
     <string name="livetv_ui_zone_central_eu">மத்திய ஐரோப்பா (Amsterdam, Paris, Berlin)</string>
     <string name="livetv_ui_zone_eastern_eu">கிழக்கு ஐரோப்பா (Athens, Bucharest)</string>
     <string name="livetv_ui_zone_turkey">துருக்கி (Istanbul)</string>
@@ -35,7 +35,7 @@
     <string name="livetv_ui_cal_saved_channels">Calendar சேமித்த சேனல்கள்</string>
     <string name="livetv_ui_cal_nothing_saved">இன்னும் எதுவும் சேமிக்கப்படவில்லை</string>
     <string name="livetv_ui_cal_nothing_saved_desc">Calendar இல், ஒரு எபிசோட்டைத் திறந்து, சேனலைத் தேர்ந்தெடுத்து, பின்னர் எப்போதும் பயன்படுத்து என்பதைத் தேர்ந்தெடுக்கவும்.</string>
-    <string name="livetv_ui_calendar">Calendar</string>
+    <string name="livetv_ui_calendar">நாட்காட்டி</string>
     <string name="livetv_ui_cal_saved_show">%1$s (இந்த நிகழ்ச்சி) - மறக்க தட்டவும்</string>
     <string name="livetv_ui_cal_saved_network">%1$s (இந்த நெட்வொர்க்) - மறக்க தட்டவும்</string>
     <string name="livetv_ui_cal_hidden_unhide">மீண்டும் காட்டத் தட்டவும்</string>
@@ -92,7 +92,7 @@
     <string name="livetv_ui_syncpart_home_rows_desc">நீங்கள் Home இல் சேர்த்த நேரலை TV, Sports மற்றும் ஆன் டிமாண்ட் வரிசைகள். உங்கள் TVகளுடனும் பகிரப்படும்.</string>
     <string name="livetv_ui_syncpart_sports">விளையாட்டு</string>
     <string name="livetv_ui_syncpart_sports_desc">பின்தொடரும் அணிகள் மற்றும் லீகுகள், மற்றும் உங்கள் லீகு பட்டியல்.</string>
-    <string name="livetv_ui_syncpart_calendar">Calendar</string>
+    <string name="livetv_ui_syncpart_calendar">நாட்காட்டி</string>
     <string name="livetv_ui_syncpart_calendar_desc">பின்தொடரும் மற்றும் மறைத்த நிகழ்ச்சிகள்.</string>
     <string name="livetv_ui_syncpart_behavior">நடத்தை மற்றும் விருப்பங்கள்</string>
     <string name="livetv_ui_syncpart_behavior_desc">பட்டியல்கள் மற்றும் வழிகாட்டிகள் எவ்வளவு அடிக்கடி புதுப்பிக்கப்படுகின்றன, பதிவு மற்றும் கேட்ச்-அப் விருப்பங்கள், வரிசைப்படுத்தல், தேடல் மூலங்கள் மற்றும் Calendar தேர்வுகள். தோற்றம் அல்ல, எனவே இது உங்கள் தொலைபேசியுடனும் பகிரப்படும்.</string>

@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_applies_to">பொருந்தும் இடம்</string>
+    <string name="sharing_all_profiles">எல்லாச் சுயவிவரங்களும்</string>
+    <string name="sharing_this_profile">இந்தச் சுயவிவரம்</string>
+</resources>

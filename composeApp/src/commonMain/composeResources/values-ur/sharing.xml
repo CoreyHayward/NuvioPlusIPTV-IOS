@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV اور چینلز</string>
     <string name="sharing_cat_guide">گائیڈ اور کیچ اپ</string>
     <string name="sharing_cat_sports">اسپورٹس</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">آن ڈیمانڈ</string>
     <string name="sharing_cat_home">ہوم، مینو اور کیلنڈر</string>
     <string name="sharing_cat_playback">پلے بیک</string>
     <string name="sharing_cat_appearance">ظاہری شکل اور رسائی</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">چینلز</string>
     <string name="sharing_cat_short_guide">گائیڈ</string>
     <string name="sharing_cat_short_sports">اسپورٹس</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">آن ڈیمانڈ</string>
     <string name="sharing_cat_short_home">ہوم اور مینو</string>
     <string name="sharing_cat_short_playback">پلے بیک</string>
     <string name="sharing_cat_short_appearance">ظاہری شکل</string>

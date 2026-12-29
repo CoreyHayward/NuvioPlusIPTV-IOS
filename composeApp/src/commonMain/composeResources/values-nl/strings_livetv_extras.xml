@@ -667,4 +667,5 @@
     <string name="livetv_sort_a_z">Sorteren op naam (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Zoek wedstrijden, teams, competities…</string>
     <string name="livetv_sports_on_because">Aan omdat je %1$s volgt</string>
+    <string name="livetv_rec_problem_no_answer">Het kanaal heeft nog niet geantwoord (%1$s)</string>
 </resources>

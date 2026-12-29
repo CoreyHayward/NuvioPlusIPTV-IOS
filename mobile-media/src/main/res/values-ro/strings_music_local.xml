@@ -57,14 +57,14 @@
     <string name="music_local_permission">Permite accesul la muzica din telefon</string>
     <string name="music_local_phone_empty">Nu s-au găsit alte melodii pe telefon.</string>
     <plurals name="music_dl_songs">
-        <item quantity="one">%1$d melodie</item>
-        <item quantity="few">%1$d melodii</item>
-        <item quantity="other">%1$d de melodii</item>
+        <item quantity="one">%d melodie</item>
+        <item quantity="few">%d melodii</item>
+        <item quantity="other">%d de melodii</item>
     </plurals>
     <plurals name="music_dl_move_files">
-        <item quantity="one">Mută %1$d fișier descărcat</item>
-        <item quantity="few">Mută %1$d fișiere descărcate</item>
-        <item quantity="other">Mută %1$d de fișiere descărcate</item>
+        <item quantity="one">Mută %d fișier descărcat</item>
+        <item quantity="few">Mută %d fișiere descărcate</item>
+        <item quantity="other">Mută %d de fișiere descărcate</item>
     </plurals>
     <string name="music_dl_folder_music_short">Muzică › Nuvio + IPTV</string>
 </resources>

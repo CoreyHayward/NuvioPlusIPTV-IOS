@@ -603,10 +603,10 @@
     <string name="livetv_sports_play_score">கோல்</string>
     <string name="livetv_sports_table_p">P</string>
     <string name="livetv_sports_table_gd">GD</string>
-    <string name="livetv_sports_table_pts">Pts</string>
+    <string name="livetv_sports_table_pts">புள்ளிகள்</string>
     <string name="livetv_sports_table_w">W</string>
     <string name="livetv_sports_table_l">L</string>
-    <string name="livetv_sports_table_pct">PCT</string>
+    <string name="livetv_sports_table_pct">வெற்றி விகிதம்</string>
     <string name="livetv_rec_schedule_every_day">ஒவ்வொரு நாளும்</string>
     <string name="livetv_rec_schedule_weekdays">வார நாட்கள்</string>
     <string name="livetv_rec_schedule_weekends">வார இறுதி நாட்கள்</string>
@@ -667,4 +667,5 @@
     <string name="livetv_sports_hub_search_hint">போட்டிகள், அணிகள், லீக்குகளைத் தேடு…</string>
     <string name="livetv_sort_a_z">பெயர்படி வரிசைப்படுத்து (A–Z)</string>
     <string name="livetv_sports_on_because">நீங்கள் %1$s ஐப் பின்தொடர்வதால் இயக்கத்தில் உள்ளது</string>
+    <string name="livetv_rec_problem_no_answer">சேனல் இன்னும் பதிலளிக்கவில்லை (%1$s)</string>
 </resources>

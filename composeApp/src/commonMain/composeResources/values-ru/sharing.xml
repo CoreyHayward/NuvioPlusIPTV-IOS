@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV и каналы</string>
     <string name="sharing_cat_guide">Телегид и архив передач</string>
     <string name="sharing_cat_sports">Спорт</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">По запросу</string>
     <string name="sharing_cat_home">Главный экран, меню и календарь</string>
     <string name="sharing_cat_playback">Воспроизведение</string>
     <string name="sharing_cat_appearance">Внешний вид и доступность</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Каналы</string>
     <string name="sharing_cat_short_guide">Телегид</string>
     <string name="sharing_cat_short_sports">Спорт</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">По запросу</string>
     <string name="sharing_cat_short_home">Главный экран и меню</string>
     <string name="sharing_cat_short_playback">Воспроизведение</string>
     <string name="sharing_cat_short_appearance">Внешний вид</string>

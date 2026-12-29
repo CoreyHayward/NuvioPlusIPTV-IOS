@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">Cấu hình %1$s · Đã lưu đăng nhập</string>
     <string name="vpn_profiles_login_needed">Cấu hình %1$s · Cần đăng nhập</string>
     <string name="vpn_profiles_storage_notice">Cấu hình được mã hóa trên thiết bị này và được đồng bộ khi bật đồng bộ thiết lập. Mỗi thiết bị cần tệp WireGuard riêng, vì vậy hãy tắt \"Hồ sơ VPN và bảo vệ\" nếu dùng WireGuard trên nhiều thiết bị. Không nằm trong bản sao lưu hệ thống Android. Tệp gốc không thay đổi.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

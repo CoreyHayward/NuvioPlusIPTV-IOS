@@ -442,7 +442,7 @@
     <string name="livetv_sports_language_portuguese">پرتگالی</string>
     <string name="livetv_sports_region_english_all">انگریزی (UK، US، Ireland، Canada، Australia)</string>
     <string name="livetv_sports_region_uk_short">UK</string>
-    <string name="livetv_sports_region_usa_short">USA</string>
+    <string name="livetv_sports_region_usa_short">امریکا</string>
     <string name="livetv_rec_rename_changed">یہ ریکارڈنگ بدل گئی۔ اس کے اختیارات دوبارہ کھولیں اور دوبارہ کوشش کریں</string>
     <string name="livetv_rec_rename_copying">ایک ریکارڈنگ نیٹ ورک فولڈر میں کاپی ہو رہی ہے۔ مکمل ہونے کے بعد دوبارہ کوشش کریں</string>
     <string name="livetv_rec_rename_folder_changed">نیٹ ورک فولڈر بدل گیا۔ اس ریکارڈنگ کو دوبارہ کھولیں اور دوبارہ کوشش کریں</string>
@@ -603,10 +603,10 @@
     <string name="livetv_sports_play_score">گول</string>
     <string name="livetv_sports_table_p">P</string>
     <string name="livetv_sports_table_gd">GD</string>
-    <string name="livetv_sports_table_pts">Pts</string>
+    <string name="livetv_sports_table_pts">پوائنٹس</string>
     <string name="livetv_sports_table_w">W</string>
     <string name="livetv_sports_table_l">L</string>
-    <string name="livetv_sports_table_pct">PCT</string>
+    <string name="livetv_sports_table_pct">فیصد</string>
     <string name="livetv_rec_schedule_every_day">ہر روز</string>
     <string name="livetv_rec_schedule_weekdays">ہفتے کے دن</string>
     <string name="livetv_rec_schedule_weekends">اختتام ہفتہ</string>
@@ -667,4 +667,5 @@
     <string name="livetv_sports_hub_search_hint">میچز، ٹیمیں، لیگز تلاش کریں…</string>
     <string name="livetv_sort_a_z">نام سے ترتیب (A–Z)</string>
     <string name="livetv_sports_on_because">آن ہے کیونکہ آپ %1$s کو فالو کرتے ہیں</string>
+    <string name="livetv_rec_problem_no_answer">چینل نے ابھی جواب نہیں دیا (%1$s)</string>
 </resources>

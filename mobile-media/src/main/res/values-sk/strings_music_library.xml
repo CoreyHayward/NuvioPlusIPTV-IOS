@@ -41,4 +41,8 @@
     <string name="music_lib_split">%1$d z YouTube Music · %2$d v tomto telefóne</string>
     <string name="music_lib_search_in">Hľadať v %1$s</string>
     <string name="music_lib_song_options">Možnosti skladby</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_sort_az">A–Z</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
+    <string name="music_lib_kind_album">Album</string>
 </resources>

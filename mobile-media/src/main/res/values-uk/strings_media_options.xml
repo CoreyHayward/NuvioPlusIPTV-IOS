@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">Спільний секрет</string>
     <string name="mopt_save_on_device">Зберегти на пристрої</string>
     <string name="mopt_start_failed">Не вдалося запустити онлайн-сервіси. Відкрийте цю сторінку ще раз, щоб повторити.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

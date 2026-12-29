@@ -375,7 +375,7 @@
     <string name="sharing_f_live_captions_by_default">Ondertiteling standaard aan</string>
     <string name="sharing_f_live_frame_rate_mode">Frameratemodus</string>
     <string name="sharing_f_live_match_frame_rate">Framerate afstemmen</string>
-    <string name="sharing_f_live_phone_rewind_always">Rewind Anytime</string>
+    <string name="sharing_f_live_phone_rewind_always">Altijd terugspoelen</string>
     <string name="sharing_f_live_phone_timeshift_enabled">Live TV pauzeren</string>
     <string name="sharing_f_live_phone_timeshift_minutes">Lengte pauzebuffer (minuten)</string>
     <string name="sharing_f_live_show_frame_rate">Framerate tonen</string>

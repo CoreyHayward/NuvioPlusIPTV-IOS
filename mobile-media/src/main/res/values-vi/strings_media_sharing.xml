@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_applies_to">Áp dụng cho</string>
+    <string name="sharing_all_profiles">Tất cả hồ sơ</string>
+    <string name="sharing_this_profile">Hồ sơ này</string>
+</resources>

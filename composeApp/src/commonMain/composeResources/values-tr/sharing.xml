@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV ve kanallar</string>
     <string name="sharing_cat_guide">Rehber ve geri izleme</string>
     <string name="sharing_cat_sports">Spor</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">İsteğe Bağlı</string>
     <string name="sharing_cat_home">Ana ekran, menü ve Takvim</string>
     <string name="sharing_cat_playback">Oynatma</string>
     <string name="sharing_cat_appearance">Görünüm ve erişilebilirlik</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Kanallar</string>
     <string name="sharing_cat_short_guide">Rehber</string>
     <string name="sharing_cat_short_sports">Spor</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">İsteğe Bağlı</string>
     <string name="sharing_cat_short_home">Ana ekran ve menü</string>
     <string name="sharing_cat_short_playback">Oynatma</string>
     <string name="sharing_cat_short_appearance">Görünüm</string>

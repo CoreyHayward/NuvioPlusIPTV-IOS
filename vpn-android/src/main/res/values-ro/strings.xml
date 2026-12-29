@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">Configurație %1$s · Autentificare salvată</string>
     <string name="vpn_profiles_login_needed">Configurație %1$s · Necesită autentificare</string>
     <string name="vpn_profiles_storage_notice">Configurațiile sunt criptate pe acest dispozitiv și incluse când sincronizarea configurării este activă. Fiecare dispozitiv are nevoie de propriul fișier WireGuard, deci dezactivează „Profiluri VPN și protecție” dacă folosești WireGuard pe mai multe. Rămân excluse din backupul Android. Fișierul original nu se modifică.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

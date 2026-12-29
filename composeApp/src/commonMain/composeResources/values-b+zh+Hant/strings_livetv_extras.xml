@@ -619,7 +619,7 @@
     <string name="livetv_network_share_not_found">%2$s 上的“%1$s”不是共享資料夾</string>
     <string name="livetv_network_test_save_failed">測試檔案無法完整儲存在那裡</string>
     <string name="livetv_channel_fallback">頻道</string>
-    <string name="livetv_on_demand_group">📡 On Demand</string>
+    <string name="livetv_on_demand_group">📡 隨選</string>
     <string name="livetv_rec_move_err_changed_unavailable">錄製節目已更改或其儲存裝置不可用</string>
     <string name="livetv_rec_move_err_already_on_device">錄製節目已在該裝置上</string>
     <string name="livetv_rec_move_err_copy_exists">目標位置已存在此錄製節目的副本</string>
@@ -657,4 +657,5 @@
     <string name="livetv_sports_hub_search_hint">搜尋比賽、球隊、聯賽…</string>
     <string name="livetv_sort_a_z">依名稱排序（A–Z）</string>
     <string name="livetv_sports_on_because">已開啟，因為你關注了 %1$s</string>
+    <string name="livetv_rec_problem_no_answer">頻道尚未回應（%1$s）</string>
 </resources>

@@ -666,4 +666,5 @@
     <string name="livetv_calendar_a_channel_gone">um canal que não está mais na sua playlist</string>
     <string name="livetv_sports_hub_search_hint">Buscar jogos, times, ligas…</string>
     <string name="livetv_sports_on_because">Ativada porque você segue: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">O canal ainda não respondeu (%1$s)</string>
 </resources>

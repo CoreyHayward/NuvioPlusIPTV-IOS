@@ -667,4 +667,5 @@
     <string name="livetv_sort_a_z">Ada göre sırala (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Maç, takım, lig ara…</string>
     <string name="livetv_sports_on_because">Açık, çünkü takip ediyorsun: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Kanal henüz yanıt vermedi (%1$s)</string>
 </resources>

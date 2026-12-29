@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">Конфигурация %1$s · Вход сохранён</string>
     <string name="vpn_profiles_login_needed">Конфигурация %1$s · Требуется вход</string>
     <string name="vpn_profiles_storage_notice">Конфигурации зашифрованы на этом устройстве и включаются при включённой синхронизации настроек. Каждому устройству нужен свой файл WireGuard, поэтому отключите «VPN-профили и защиту», если используете WireGuard на нескольких устройствах. В резервную копию Android они не входят. Исходный файл не меняется.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

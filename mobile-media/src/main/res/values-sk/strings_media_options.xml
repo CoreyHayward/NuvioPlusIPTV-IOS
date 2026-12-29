@@ -101,4 +101,6 @@
     <string name="mopt_shared_secret">Zdieľaný tajný kľúč</string>
     <string name="mopt_save_on_device">Uložiť v zariadení</string>
     <string name="mopt_start_failed">Online služby sa nepodarilo spustiť. Otvorte stránku znova.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
+    <string name="mopt_eq_rock">Rock</string>
 </resources>

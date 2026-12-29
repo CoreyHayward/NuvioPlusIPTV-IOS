@@ -43,4 +43,6 @@
     <string name="music_lib_search_in">Пошук у %1$s</string>
     <string name="music_lib_more">Ще</string>
     <string name="music_lib_song_options">Параметри пісні</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
 </resources>

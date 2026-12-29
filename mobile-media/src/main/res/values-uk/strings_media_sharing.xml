@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="account_applies_to">Застосовується до</string>
+    <string name="sharing_all_profiles">Усі профілі</string>
+    <string name="sharing_this_profile">Цей профіль</string>
+</resources>

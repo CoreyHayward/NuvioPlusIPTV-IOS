@@ -166,7 +166,7 @@
     <string name="livetv_dns">DNS</string>
     <string name="livetv_dns_description">ایپ آپ کے فراہم کنندہ کے سرورز کیسے تلاش کرتی ہے۔ اگر چینلز کہیں سرور نہیں مل رہا تو Cloudflare یا Google آزمائیں۔</string>
     <string name="livetv_dns_dialog_message">System آپ کے نیٹ ورک کی معمول کی تلاش ہے؛ اگر اسے فراہم کنندہ کا سرور نہ ملے تو ایپ خود Cloudflare اور Google آزماتی ہے۔ Cloudflare اور Google ان انٹرنیٹ کمپنیوں سے بچ نکلتے ہیں جو IPTV سرورز بلاک کرتی ہیں، لیکن گھر کے اشتہار بلاکرز اور خاندانی فلٹرز سے بھی آگے نکل جاتے ہیں۔ VPN آن ہو تو استعمال نہیں ہوتا۔ گھر کے سرور نام (جیسے nas.local) ہمیشہ کام کرتے ہیں۔</string>
-    <string name="livetv_dns_system">System</string>
+    <string name="livetv_dns_system">سسٹم</string>
     <string name="livetv_dns_cloudflare">Cloudflare (1.1.1.1)</string>
     <string name="livetv_dns_google">Google (8.8.8.8)</string>
     <string name="livetv_playlist_refresh">پلے لسٹس کی اپ ڈیٹ اتنے وقفے سے دیکھیں</string>

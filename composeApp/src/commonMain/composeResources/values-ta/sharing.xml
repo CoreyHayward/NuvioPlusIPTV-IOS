@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV &amp; சேனல்கள்</string>
     <string name="sharing_cat_guide">வழிகாட்டி &amp; கேட்ச்-அப்</string>
     <string name="sharing_cat_sports">விளையாட்டு</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">ஆன் டிமாண்ட்</string>
     <string name="sharing_cat_home">முகப்பு, மெனு &amp; நாட்காட்டி</string>
     <string name="sharing_cat_playback">இயக்கம்</string>
     <string name="sharing_cat_appearance">தோற்றம் &amp; அணுகல்தன்மை</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">சேனல்கள்</string>
     <string name="sharing_cat_short_guide">வழிகாட்டி</string>
     <string name="sharing_cat_short_sports">விளையாட்டு</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">ஆன் டிமாண்ட்</string>
     <string name="sharing_cat_short_home">முகப்பு &amp; மெனு</string>
     <string name="sharing_cat_short_playback">இயக்கம்</string>
     <string name="sharing_cat_short_appearance">தோற்றம்</string>

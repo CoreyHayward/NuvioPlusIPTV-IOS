@@ -69,4 +69,5 @@
     <string name="music_playback_channel_description">"Nuvio 中播放音樂的控制項"</string>
     <string name="music_downloads_channel_name">Music 下載</string>
     <string name="music_party_channel_name">Music 派對</string>
+    <string name="music_share_page_title">"Nuvio Music"</string>
 </resources>

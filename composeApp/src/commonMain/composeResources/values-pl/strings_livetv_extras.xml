@@ -628,7 +628,7 @@
     <string name="livetv_sports_table_pts">Pkt</string>
     <string name="livetv_sports_table_w">Z</string>
     <string name="livetv_sports_table_l">P</string>
-    <string name="livetv_sports_table_pct">PCT</string>
+    <string name="livetv_sports_table_pct">%</string>
     <string name="livetv_rec_schedule_every_day">codziennie</string>
     <string name="livetv_rec_schedule_weekdays">w dni powszednie</string>
     <string name="livetv_rec_schedule_weekends">w weekendy</string>
@@ -687,4 +687,5 @@
     <string name="livetv_sort_a_z">Sortuj według nazwy (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Szukaj meczów, drużyn, lig…</string>
     <string name="livetv_sports_on_because">Włączone, bo obserwujesz: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Kanał jeszcze nie odpowiedział (%1$s)</string>
 </resources>

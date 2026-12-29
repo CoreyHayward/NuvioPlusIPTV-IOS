@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">Secret partajat</string>
     <string name="mopt_save_on_device">Salvează pe dispozitiv</string>
     <string name="mopt_start_failed">Serviciile online nu au pornit. Redeschide pagina.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

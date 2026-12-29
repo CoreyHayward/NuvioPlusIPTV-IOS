@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV e canais</string>
     <string name="sharing_cat_guide">Guia e catch-up</string>
     <string name="sharing_cat_sports">Esportes</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">A pedido</string>
     <string name="sharing_cat_home">Início, menu e Calendário</string>
     <string name="sharing_cat_playback">Reprodução</string>
     <string name="sharing_cat_appearance">Aparência e acessibilidade</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">Canais</string>
     <string name="sharing_cat_short_guide">Guia</string>
     <string name="sharing_cat_short_sports">Esportes</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">A pedido</string>
     <string name="sharing_cat_short_home">Início e menu</string>
     <string name="sharing_cat_short_playback">Reprodução</string>
     <string name="sharing_cat_short_appearance">Aparência</string>

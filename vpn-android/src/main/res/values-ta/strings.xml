@@ -86,4 +86,6 @@
     <string name="vpn_apply_all_detail">இயல்புநிலையைப் பயன்படுத்தும் ஒவ்வொரு Nuvio சுயவிவரத்துடனும் VPN தேர்வையும் பாதுகாப்பு முறையையும் பகிரவும்.</string>
     <string name="vpn_apply_one">இந்தச் சுயவிவரம் மட்டும்</string>
     <string name="vpn_apply_one_detail">பகிர்ந்த அமைப்புகளுடன் தொடங்கி, இந்த Nuvio சுயவிவரத்திற்குத் தனி VPN அல்லது பாதுகாப்பு முறையைத் தேர்ந்தெடுக்கவும்.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

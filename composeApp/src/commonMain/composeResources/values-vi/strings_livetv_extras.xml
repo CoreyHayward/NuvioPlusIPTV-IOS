@@ -288,8 +288,8 @@
     <string name="livetv_manage_your_group">Nhóm của bạn</string>
     <string name="livetv_delete_group_message">Chỉ xóa nhóm. Các kênh, mục yêu thích và bản ghi vẫn còn.</string>
     <string name="livetv_sports_playoff_line">Vạch playoff</string>
-    <string name="livetv_sports_playoffs">Playoffs</string>
-    <string name="livetv_sports_play_in">Play-In</string>
+    <string name="livetv_sports_playoffs">Vòng loại trực tiếp</string>
+    <string name="livetv_sports_play_in">Vòng play-in</string>
     <string name="livetv_rec_optimization_not_ready">Tính năng chuyển đổi bản ghi chưa sẵn sàng trên thiết bị này</string>
     <string name="livetv_rec_optimization_not_enough_space">Không đủ dung lượng tạm; bản ghi gốc được giữ lại</string>
     <string name="livetv_rec_optimization_saved">Đã chuyển đổi sang HEVC · đã tiết kiệm %1$d MB</string>
@@ -593,10 +593,10 @@
     <string name="livetv_sports_play_score">Điểm</string>
     <string name="livetv_sports_table_p">P</string>
     <string name="livetv_sports_table_gd">GD</string>
-    <string name="livetv_sports_table_pts">Pts</string>
+    <string name="livetv_sports_table_pts">Đ</string>
     <string name="livetv_sports_table_w">W</string>
     <string name="livetv_sports_table_l">L</string>
-    <string name="livetv_sports_table_pct">PCT</string>
+    <string name="livetv_sports_table_pct">TL%</string>
     <string name="livetv_rec_schedule_every_day">mỗi ngày</string>
     <string name="livetv_rec_schedule_weekdays">ngày trong tuần</string>
     <string name="livetv_rec_schedule_weekends">cuối tuần</string>
@@ -657,4 +657,5 @@
     <string name="livetv_sort_a_z">Sắp xếp theo tên (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Tìm trận đấu, đội, giải đấu…</string>
     <string name="livetv_sports_on_because">Đang bật vì bạn theo dõi %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Kênh vẫn chưa phản hồi (%1$s)</string>
 </resources>

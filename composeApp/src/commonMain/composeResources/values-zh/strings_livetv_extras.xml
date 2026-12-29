@@ -619,7 +619,7 @@
     <string name="livetv_network_share_not_found">%2$s 上的“%1$s”不是共享文件夹</string>
     <string name="livetv_network_test_save_failed">测试文件无法完整保存在那里</string>
     <string name="livetv_channel_fallback">频道</string>
-    <string name="livetv_on_demand_group">📡 On Demand</string>
+    <string name="livetv_on_demand_group">📡 点播</string>
     <string name="livetv_rec_move_err_changed_unavailable">录制节目已更改或其存储设备不可用</string>
     <string name="livetv_rec_move_err_already_on_device">录制节目已在该设备上</string>
     <string name="livetv_rec_move_err_copy_exists">目标位置已存在此录制节目的副本</string>
@@ -657,4 +657,5 @@
     <string name="livetv_sort_a_z">按名称排序（A–Z）</string>
     <string name="livetv_sports_hub_search_hint">搜索比赛、球队、联赛…</string>
     <string name="livetv_sports_on_because">已开启，因为你关注了 %1$s</string>
+    <string name="livetv_rec_problem_no_answer">频道尚未响应（%1$s）</string>
 </resources>

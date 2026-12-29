@@ -69,4 +69,5 @@
     <string name="music_playback_channel_description">"Nuvio میں چلنے والے میوزک کے کنٹرولز"</string>
     <string name="music_downloads_channel_name">میوزک ڈاؤن لوڈز</string>
     <string name="music_party_channel_name">میوزک پارٹی</string>
+    <string name="music_share_page_title">"Nuvio Music"</string>
 </resources>

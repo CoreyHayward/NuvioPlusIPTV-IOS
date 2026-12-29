@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">共用密鑰</string>
     <string name="mopt_save_on_device">儲存到裝置</string>
     <string name="mopt_start_failed">線上服務無法啟動。請重新開啟此頁面再試一次。</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

@@ -687,4 +687,5 @@
     <string name="livetv_sort_a_z">Сортувати за назвою (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Пошук матчів, команд, ліг…</string>
     <string name="livetv_sports_on_because">Увімкнено, бо ви стежите за: %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Канал ще не відповів (%1$s)</string>
 </resources>

@@ -7,7 +7,7 @@
     <string name="home_rows_options_sports_subtitle">体育行</string>
     <string name="home_rows_add_title">添加一行</string>
     <string name="home_rows_add_subtitle">它会放在主页最上方。可以像其他行一样在此列表中移动。</string>
-    <string name="home_rows_section_live">Live TV</string>
+    <string name="home_rows_section_live">电视直播</string>
     <string name="home_rows_section_sports">体育</string>
     <string name="home_rows_pick_favorites">收藏</string>
     <string name="home_rows_pick_favorites_hint">你收藏的频道及正在播出的节目。</string>
@@ -66,7 +66,7 @@
     <string name="home_rows_source_unavailable_hint">在你选择其他来源之前，会保留已保存的来源。</string>
     <string name="home_rows_hidden_empty">目前没有可显示的内容 – 已在首页隐藏</string>
     <string name="home_rows_options_vod_subtitle">On Demand 行</string>
-    <string name="home_rows_section_vod">On Demand</string>
+    <string name="home_rows_section_vod">点播</string>
     <string name="home_rows_pick_vod_group">一个电影或剧集分类</string>
     <string name="home_rows_pick_vod_group_title">选择分类</string>
     <string name="home_rows_pick_vod_none">还没有 On Demand 分类。请在 设置 → Live TV 中为播放列表打开 On Demand，或在“管理 VOD 分组”中显示一些分组。</string>
@@ -76,7 +76,7 @@
     <string name="home_rows_vod_series">剧集</string>
     <string name="home_rows_nothing_to_pick">暂无可选择的内容。</string>
     <string name="home_rows_added">已添加到主页顶部</string>
-    <string name="home_rows_type_vod">On Demand</string>
+    <string name="home_rows_type_vod">点播</string>
     <string name="home_rows_vod_recent_movies_title">最近添加的电影</string>
     <string name="home_rows_vod_recent_series_title">最近添加的剧集</string>
     <string name="home_hero_min_left">剩余 %1$d 分钟</string>
