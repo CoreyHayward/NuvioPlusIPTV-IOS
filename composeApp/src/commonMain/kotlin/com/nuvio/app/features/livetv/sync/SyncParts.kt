@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.sync
 
+import com.nuvio.app.isIos
 import com.nuvio.app.features.sharing.AccountSwitches
 import com.nuvio.app.features.sharing.SharingPolicy
 import com.nuvio.app.features.livetv.data.LiveTvKeys
@@ -36,6 +37,8 @@ internal object SyncParts {
     private val PROFILE_SUFFIX = Regex("""_p\d+$""")
 
     private val LOGIN_KEYS = setOf(LiveTvKeys.playlists, LiveTvKeys.epgs, LiveTvKeys.playlistAccounts, LiveTvKeys.epgOverrides, LiveTvKeys.networkFolder)
+    /** Usenet providers and indexers. Not on the iPhone, which keeps its own in the Keychain. */
+    private val USENET_KEYS = if (isIos) emptySet() else setOf("usenet_sources_v1")
     private val FAVORITE_KEYS = setOf(
         LiveTvKeys.favorites, LiveTvKeys.hiddenChannels, LiveTvKeys.hiddenGroups, LiveTvKeys.hiddenPlaylists, LiveTvKeys.channelNames,
         LiveTvKeys.channelLogos, LiveTvKeys.channelNumbers, LiveTvKeys.groupNames, LiveTvKeys.groupOrder,
@@ -98,7 +101,7 @@ internal object SyncParts {
             base == AccountSwitches.KEY -> null
             base == "vpn_profiles_v1" -> SyncPart.VPN
             base in ALWAYS_KEYS -> null
-            base in LOGIN_KEYS -> SyncPart.LOGINS
+            base in LOGIN_KEYS || base in USENET_KEYS -> SyncPart.LOGINS
             base in FAVORITE_KEYS -> SyncPart.FAVORITES
             base in HOME_ROWS_KEYS -> SyncPart.HOME_ROWS
             base in SPORTS_KEYS -> SyncPart.SPORTS

@@ -5,7 +5,7 @@ import kotlinx.serialization.json.JsonArray
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 
-/** The phone carries TV source settings without interpreting or activating them. */
+/** The shape of the shared Usenet entries in a setup. [com.nuvio.app.features.usenet.UsenetRepository] uses the open profile's; the others are only carried. */
 internal object UsenetBackupCompatibility {
     private const val BASE = "usenet_sources_v1"
     private val KEY = Regex("""^usenet_sources_v1_p[1-9][0-9]*$""")

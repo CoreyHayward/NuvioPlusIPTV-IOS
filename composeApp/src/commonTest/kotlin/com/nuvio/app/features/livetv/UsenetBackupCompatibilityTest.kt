@@ -76,13 +76,13 @@ class UsenetBackupCompatibilityTest {
         assertFalse(LiveTvBackup.syncHasSources(data("{}")))
     }
 
-    @Test fun unsupportedSourcesStayOutOfCloudButRemoteCopyAndDeviceOptionsSurvive() {
+    @Test fun usenetSourcesSyncWithTheLoginsAndDeviceOptionsSurvive() {
         val device = entry("""{"version":1,"liveTv":{},"playback":{"transparent_letterbox":true}}""")
         val incoming = JsonObject(data() + ("device_settings_v1" to device))
-        assertEquals(SyncPart.LOOK, SyncParts.partOf(key))
+        assertEquals(SyncPart.LOGINS, SyncParts.partOf(key))
         assertEquals(SyncPart.LOOK, SyncParts.partOf("device_settings_v1"))
-        assertEquals(JsonObject(emptyMap()), SyncParts.strip(incoming))
-        assertEquals(incoming, SyncParts.keep(JsonObject(emptyMap()), incoming))
+        assertEquals(data(), SyncParts.strip(incoming))
+        assertEquals(incoming, SyncParts.keep(data(), incoming))
         val phone = store()
         phone.importFromSync(incoming)
         assertEquals(JsonObject(incoming + cleanupDefault), phone.exportForSync())

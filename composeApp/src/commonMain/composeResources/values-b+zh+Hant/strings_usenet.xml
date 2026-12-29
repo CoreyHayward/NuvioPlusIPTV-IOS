@@ -10,9 +10,9 @@
 	<string name="usenet_builtin_addon_desc">來自你自己的 NNTP 供應商與 Newznab 索引器的結果。移動它來選擇它們的列出位置。</string>
 	<string name="usenet_sources_title">內建 Usenet 來源</string>
 	<string name="usenet_builtin_enabled">搜尋內建索引器</string>
-	<string name="usenet_builtin_description">尋找 NZB 並用你的供應商直接播放。憑證保留在此裝置上、此設定檔中。</string>
+	<string name="usenet_builtin_description">尋找 NZB 並用你的供應商直接播放。API 金鑰與登入資訊會儲存在此設定檔中，並以加密方式隨你的播放清單同步。</string>
 	<string name="usenet_notice_title">內建 Usenet</string>
-	<string name="usenet_notice_body">Nuvio 直接從此裝置以你自己的帳戶連線到你的索引器與 Usenet 供應商。不會經過 Nuvio 或共享伺服器。\n\n• 你的索引器與供應商會看到此裝置的 IP 位址，如同你使用的任何其他應用程式。\n• API 金鑰與登入資訊保留在此裝置上、此設定檔中。\n• 每次搜尋都會對每個啟用的索引器消耗 API 次數。對於限制較低的索引器，請給予較低的優先順序，並開啟「僅在後援時搜尋較低優先順序」。\n• 每個索引器與供應商仍套用其自身的規則與限制。</string>
+	<string name="usenet_notice_body">Nuvio 直接從此裝置以你自己的帳戶連線到你的索引器與 Usenet 供應商。不會經過 Nuvio 或共享伺服器。\n\n• 你的索引器與供應商會看到此裝置的 IP 位址，如同你使用的任何其他應用程式。\n• API 金鑰與登入資訊會儲存在此設定檔中，並以加密方式隨你的播放清單同步。\n• 每次搜尋都會對每個啟用的索引器消耗 API 次數。對於限制較低的索引器，請給予較低的優先順序，並開啟「僅在後援時搜尋較低優先順序」。\n• 每個索引器與供應商仍套用其自身的規則與限制。</string>
 	<string name="usenet_notice_turn_on">開啟</string>
 	<string name="usenet_sources_needed">新增並啟用至少一個供應商和一個索引器才能搜尋。</string>
 	<string name="usenet_sources_save_error">無法載入或儲存 Usenet 來源。請檢查裝置儲存空間並再試一次。</string>

@@ -29,6 +29,7 @@ import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.livetv.data.parseObject
 import com.nuvio.app.features.livetv.data.syncHasSources
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.usenet.UsenetSharing
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
@@ -538,6 +539,16 @@ internal object LiveTvDriveSync {
         return corrected?.let(::JsonObject) ?: local
     }
 
+    /**
+     * Usenet logins typed on this phone before they ever synced are added to the saved ones, like
+     * playlists are: neither side's list replaces the other's.
+     */
+    private fun usenetOfBoth(key: String, main: JsonObject, other: JsonObject): JsonElement? {
+        val a = main.optJSONObject(key)?.optString("v") ?: return null
+        val b = other.optJSONObject(key)?.optString("v") ?: return null
+        return buildJsonObject { put("t", "str"); put("v", UsenetSharing.combine(a, b)) }
+    }
+
     private fun mergePortable(
         base: JsonObject?,
         local: JsonObject,
@@ -554,6 +565,7 @@ internal object LiveTvDriveSync {
                 if ((UsenetBackupCompatibility.isKey(key) || MobileSetupSettings.isPortableKey(key)) && key !in out)
                     out[key] = value
             }
+            for (key in local.keys) if (UsenetBackupCompatibility.isKey(key)) usenetOfBoth(key, first, second)?.let { out[key] = it }
             for (k in SOURCE_LISTS) {
                 val a = first.optJSONObject(k)
                 val b = second.optJSONObject(k)
@@ -581,6 +593,11 @@ internal object LiveTvDriveSync {
                 // may have lost the key to its copy). An explicit empty configuration still resets them.
                 if (!local.containsKey(k)) return@forEach
                 if (!remote.containsKey(k)) { out[k] = local.getValue(k); return@forEach }
+                // This phone synced before its Usenet logins did: they never met the saved ones.
+                if (UsenetBackupCompatibility.isKey(k) && !base.containsKey(k)) {
+                    usenetOfBoth(k, remote, local)?.let { out[k] = it }
+                    return@forEach
+                }
             }
             // Favorites, your own groups, copies and hidden lists: a list missing on one side is
             // never "everything was removed". Only items someone actually removed go (a profile's
