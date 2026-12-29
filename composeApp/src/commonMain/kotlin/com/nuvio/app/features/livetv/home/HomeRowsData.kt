@@ -266,13 +266,7 @@ internal object HomeLiveRowsData {
 
     /** The On Demand title (uid) a saved place belongs to, or null when it isn't one. */
     private fun continueUid(e: WatchProgressEntry): String? {
-        val prefix = OnDemandPlayback.PROVIDER_ID + ":"
-        if (!isOnDemand(e) || !e.videoId.startsWith(prefix)) return null
-        // "<prefix><kind>:<playlist>:<id>" for a movie, plus ":<season>:<episode>" for an episode.
-        val parts = e.videoId.removePrefix(prefix).split(':')
-        if (parts.size < 3) return null
-        return if (parts.size >= 5 && parts[parts.size - 1].toIntOrNull() != null && parts[parts.size - 2].toIntOrNull() != null)
-            parts.dropLast(2).joinToString(":") else parts.joinToString(":")
+        return if (isOnDemand(e)) OnDemandPlayback.uidOf(e.videoId) else null
     }
 
     /** Titles taken off Home stay off its On Demand rows; Continue Watching On Demand keeps its own list. */

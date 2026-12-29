@@ -2,6 +2,8 @@ package com.nuvio.app.features.livetv.calendar
 
 import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.features.watchprogress.buildContinueWatchingEpisodeSubtitle
+import com.nuvio.app.features.livetv.data.CivilTime
+import com.nuvio.app.features.livetv.data.LiveTvTimeZones
 import kotlin.time.Instant
 
 /**
@@ -12,6 +14,73 @@ import kotlin.time.Instant
  */
 internal object CalendarHomeFeed {
     private const val DAY = 24 * 3_600_000L
+
+    /** When the Calendar says an episode airs: the instant, and the date as cards read it (only the day when no time is known). */
+    class Airing(val atMs: Long, val released: String)
+
+    @kotlin.concurrent.Volatile private var read: Pair<List<CalendarEntry>, Map<String, Airing>> = emptyList<CalendarEntry>() to emptyMap()
+
+    private fun key(contentId: String, season: Int?, episode: Int?) = "$contentId|$season|$episode"
+
+    /** The Calendar's airing times by episode, worked out once for each list of [entries]. */
+    fun airings(entries: List<CalendarEntry>): Map<String, Airing> {
+        read.let { if (it.first === entries) return it.second }
+        val out = HashMap<String, Airing>()
+        for (e in entries) {
+            if (e.kind != CalendarKind.EPISODE || e.season == null || e.episode == null) continue
+            val airing = Airing(e.airMs ?: e.dayMs, e.airMs?.let { Instant.fromEpochMilliseconds(it).toString() } ?: isoDay(e.dayMs))
+            out[key(e.contentId, e.season, e.episode)] = airing
+            e.videoId?.takeIf { it.isNotBlank() }?.let { out[it] = airing }
+        }
+        read = entries to out
+        return out
+    }
+
+    private fun isoDay(ms: Long): String = CivilTime.at(ms, LiveTvTimeZones.SYSTEM).let { t ->
+        "${t.year.toString().padStart(4, '0')}-${t.month.toString().padStart(2, '0')}-${t.day.toString().padStart(2, '0')}"
+    }
+
+    /** The Calendar's airing time of an episode, by its show or its own id ("tt1234567:1:8"); null when it has none. */
+    fun airingOf(airings: Map<String, Airing>, videoId: String?, season: Int?, episode: Int?, contentId: String? = null): Airing? {
+        if (airings.isEmpty()) return null
+        videoId?.let { id -> airings[id]?.let { return it } }
+        if (season == null || episode == null) return null
+        contentId?.let { id -> airings[key(id, season, episode)]?.let { return it } }
+        val show = videoId?.takeIf { it.endsWith(":$season:$episode") }?.removeSuffix(":$season:$episode") ?: return null
+        return airings[key(show, season, episode)]
+    }
+
+    /**
+     * Nuvio's own next-episode cards with the Calendar's airing times: an add-on's date can be a day off, which
+     * showed tomorrow's episode as out today. [lastWatched] places a card that turns out not to be out yet.
+     */
+    fun withAirings(
+        items: Map<String, Pair<Long, ContinueWatchingItem>>,
+        entries: List<CalendarEntry>,
+        nowMs: Long,
+        lastWatched: (String) -> Long?,
+    ): Map<String, Pair<Long, ContinueWatchingItem>> {
+        val airings = airings(entries)
+        if (airings.isEmpty() || items.isEmpty()) return items
+        return items.mapValues { (_, placed) ->
+            val (at, item) = placed
+            val airing = item.takeIf { it.isNextUp && !it.isPremiere }
+                ?.let { airingOf(airings, it.videoId, it.seasonNumber, it.episodeNumber, it.parentMetaId) } ?: return@mapValues placed
+            if (airing.atMs <= nowMs) at to item.copy(released = airing.released)
+            else (if (item.isReleaseAlert) lastWatched(item.parentMetaId) ?: at else at) to
+                item.copy(released = airing.released, isReleaseAlert = false, isNewSeasonRelease = false)
+        }
+    }
+
+    /**
+     * With "Show unaired next up" off: cards the Calendar knows aren't out yet, except the coming week's while its
+     * Upcoming row is on. They come back by themselves once they air.
+     */
+    fun hidesUnaired(item: ContinueWatchingItem, entries: List<CalendarEntry>, nowMs: Long, upcomingRow: Boolean): Boolean {
+        if (!item.isNextUp || item.isPremiere) return false
+        val airing = airingOf(airings(entries), item.videoId, item.seasonNumber, item.episodeNumber, item.parentMetaId) ?: return false
+        return airing.atMs > nowMs && !(upcomingRow && airing.atMs <= nowMs + 7 * DAY)
+    }
 
     fun items(
         entries: List<CalendarEntry>,

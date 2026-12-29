@@ -170,6 +170,8 @@ import com.nuvio.app.features.livetv.sports.SportsWatchController
 import com.nuvio.app.features.livetv.multiview.isMultiviewSupported
 import com.nuvio.app.features.livetv.ui.LiveTvCloudSyncPrompts
 import com.nuvio.app.features.livetv.ui.LiveTvGuideScreen
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.livetv.ondemand.OnDemandPlayback
 import com.nuvio.app.features.livetv.ui.OnDemandActions
 import com.nuvio.app.features.livetv.ui.OnDemandScreen
 import com.nuvio.app.features.livetv.ui.OnDemandSeeAllScreen
@@ -779,6 +781,7 @@ internal fun MainAppContent(
     }
     var resumePromptItem by remember { mutableStateOf<ContinueWatchingItem?>(null) }
     var lastExternalPlayerLaunch by remember { mutableStateOf<PlayerLaunch?>(null) }
+    var openingProviderTitle by remember { mutableStateOf<kotlinx.coroutines.Job?>(null) }
     val recordingExternalPlayback = remember {
         com.nuvio.app.features.livetv.record.documents.RecordingDocumentPlayback.externalOwner()
     }
@@ -1620,6 +1623,16 @@ internal fun MainAppContent(
             )
         }
 
+        /** A card saved under an On Demand id, with no finished download, that no source list was asked for (or none offers it). */
+        fun playsFromProvider(item: ContinueWatchingItem, manualSelection: Boolean): Boolean {
+            if (OnDemandPlayback.uidOf(item.videoId) == null) return false
+            if (manualSelection) return LiveTvPreferences.settings.value.let { !(it.onDemandInStreams && it.onDemandEnabled) }
+            return DownloadsRepository.findPlayableDownload(
+                parentMetaId = item.parentMetaId, seasonNumber = item.seasonNumber,
+                episodeNumber = item.episodeNumber, videoId = item.videoId,
+            )?.let(DownloadsRepository::playableLocalFileUri).isNullOrBlank()
+        }
+
         val openContinueWatching: (ContinueWatchingItem, Boolean, Boolean) -> Unit = { item, manualSelection, startFromBeginning ->
             resumePromptItem = null
             if (item.isCloudLibraryContinueWatchingItem()) {
@@ -1661,6 +1674,20 @@ internal fun MainAppContent(
                             NuvioToastController.show(cloudLibraryPlayFailedText)
                         }
                     }
+                }
+            } else if (playsFromProvider(item, manualSelection)) {
+                // Watched from your IPTV provider (On Demand): it plays straight from there.
+                if (openingProviderTitle?.isActive != true) openingProviderTitle = coroutineScope.launch {
+                    val playerLaunch = try {
+                        OnDemandPlayback.resume(item, activePlaybackProfileId, startFromBeginning)
+                    } catch (cancelled: kotlinx.coroutines.CancellationException) {
+                        throw cancelled
+                    } catch (failure: Exception) {
+                        NuvioToastController.show(OnDemandPlayback.resolutionError(failure))
+                        return@launch
+                    }
+                    if (playerLaunch == null) NuvioToastController.show(getString(Res.string.livetv_vod_play_failed))
+                    else openOnDemandLaunch(playerLaunch)
                 }
             } else {
                 launchPlaybackWithDownloadPreference(

@@ -12,6 +12,7 @@ import kotlinx.atomicfu.locks.SynchronizedObject
 import kotlinx.atomicfu.locks.synchronized
 import com.nuvio.app.features.watched.WatchedItem
 import com.nuvio.app.features.watched.WatchedRepository
+import com.nuvio.app.features.watchprogress.ContinueWatchingItem
 import com.nuvio.app.features.watchprogress.WatchProgressRepository
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.update
@@ -113,14 +114,53 @@ internal object OnDemandPlayback {
     fun videoId(item: VodItem, episode: VodEpisode?): String =
         if (episode == null) "$PROVIDER_ID:${item.uid}" else "$PROVIDER_ID:${item.uid}:${episode.season}:${episode.episode}"
 
-    /** Source selection uses catalog identity only; it never opens the provider stream first. */
-    fun streamSelection(item: VodItem, episode: VodEpisode?, match: VodMatch?, profileId: Int): StreamLaunch? {
-        if (profileId != ProfileRepository.activeProfileId || profileId != LiveTvPreferences.activeProfile.value) return null
-        if (OnDemandRepository.playlist(item.playlistId)?.let { it.enabled && it.importVod } != true) return null
+    /** The On Demand title (uid) a saved [videoId] belongs to, or null when it isn't one. */
+    fun uidOf(videoId: String): String? {
+        val prefix = "$PROVIDER_ID:"
+        if (!videoId.startsWith(prefix)) return null
+        // "<prefix><kind>:<playlist>:<id>" for a movie, plus ":<season>:<episode>" for an episode.
+        val parts = videoId.removePrefix(prefix).split(':')
+        if (parts.size < 3) return null
+        return if (parts.size >= 5 && parts[parts.size - 1].toIntOrNull() != null && parts[parts.size - 2].toIntOrNull() != null)
+            parts.dropLast(2).joinToString(":") else parts.joinToString(":")
+    }
+
+    /** Titles of playlists this profile doesn't use, and in groups that are hidden or locked, don't play. */
+    private fun playable(item: VodItem, profileId: Int): Boolean {
+        if (profileId != ProfileRepository.activeProfileId || profileId != LiveTvPreferences.activeProfile.value) return false
+        if (OnDemandRepository.playlist(item.playlistId)?.let { it.enabled && it.importVod } != true) return false
         val category = "${item.kind.key}:${item.playlistId}:${item.categoryId}"
         val user = LiveTvPreferences.currentUserState()
-        if (user.hidesVodCategory(category)) return null
-        if (ParentalControls.isLocked("vod:$category", item.genre.orEmpty(), LiveTvPreferences.currentSettings(), user.lockedGroups)) return null
+        return !user.hidesVodCategory(category) &&
+            !ParentalControls.isLocked("vod:$category", item.genre.orEmpty(), LiveTvPreferences.currentSettings(), user.lockedGroups)
+    }
+
+    /**
+     * What a Continue Watching card saved under an On Demand id plays: your provider's copy, straight away. Add-ons
+     * have nothing under that id. Null when the title or episode is gone, or its group is hidden or locked now.
+     */
+    suspend fun resume(card: ContinueWatchingItem, profileId: Int, startFromBeginning: Boolean): PlayerLaunch? {
+        val item = uidOf(card.videoId)?.let { OnDemandRepository.itemByUid(it) }?.takeIf { playable(it, profileId) } ?: return null
+        val episode = if (item.kind != VodKind.SERIES) null else OnDemandRepository.info(item)?.episodes
+            ?.firstOrNull { it.season == card.seasonNumber && it.episode == card.episodeNumber } ?: return null
+        val launch = launch(item, episode, OnDemandRepository.match(item), profileId, OnDemandRepository.isAdult(item)) ?: return null
+        return launch.copy(
+            title = card.title.ifBlank { launch.title },
+            logo = card.logo,
+            poster = card.poster ?: launch.poster,
+            background = card.background ?: launch.background,
+            // Saved on under the same ids, so it stays one card.
+            videoId = card.videoId,
+            parentMetaId = card.parentMetaId,
+            parentMetaType = card.parentMetaType,
+            initialPositionMs = if (startFromBeginning) 0L else launch.initialPositionMs,
+            initialProgressFraction = if (startFromBeginning) null else launch.initialProgressFraction,
+        )
+    }
+
+    /** Source selection uses catalog identity only; it never opens the provider stream first. */
+    fun streamSelection(item: VodItem, episode: VodEpisode?, match: VodMatch?, profileId: Int): StreamLaunch? {
+        if (!playable(item, profileId)) return null
         val tmdbId = (match?.tmdbId ?: item.tmdbId)?.takeIf { it.isNotBlank() }
         val parentId = tmdbId?.let { "tmdb:$it" } ?: metaId(item, match)
         val selectedVideoId = if (episode == null) parentId else "$parentId:${episode.season}:${episode.episode}"

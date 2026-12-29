@@ -47,5 +47,9 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Pause and rewind work on channels that send their pieces as parts of one big file.
 - Seek thumbnails work on secure (https) links, come out black far less often, are tried again once you pause, and say when they're slow instead of "Making thumbnails" forever.
 - Recordings use your poster service, and shows recorded from 24/7 channels get the show's poster instead of a title named like the episode.
+- On Demand series show their episodes on providers that send seasons as a list, and new episodes appear within a day without restarting the app.
+- Continue Watching keeps titles like "Blade Runner 2049" and "Blade Runner" apart.
+- Continue Watching and show pages use the Calendar's airing dates, so tomorrow's episode isn't shown as out today.
+- Continue Watching titles you watched from your provider play straight from it again, even with no add-ons.
 
 ## Thanks

@@ -44,12 +44,11 @@ object VodContinueTwins {
     private fun isOnDemand(id: String) = id.startsWith(OnDemandPlayback.PROVIDER_ID + ":")
 
     private fun nameKey(e: WatchProgressEntry): String? {
-        val name = VodTitles.displayTitle(e.title).lowercase()
-            .replace(TRAILING_YEAR, "")
+        // A year still to come is part of the name ("Blade Runner 2049"), not one the provider added.
+        val title = VodTitles.displayTitle(e.title)
+        val name = (VodTitles.withoutTrailingYear(title) ?: title).lowercase()
             .filter { it.isLetterOrDigit() }
         if (name.isEmpty()) return null
         return (if (e.parentMetaType.isSeriesLikeWatchingContentType()) "s|" else "m|") + name
     }
-
-    private val TRAILING_YEAR = Regex("""[\s(\[]*(19|20)\d{2}[)\]]?\s*$""")
 }

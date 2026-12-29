@@ -618,10 +618,31 @@ fun HomeScreen(
         }
     }
 
+    // The Live TV Calendar knows when followed shows really air: its times win over an add-on's date.
+    val calendarState by com.nuvio.app.features.livetv.calendar.CalendarRepository.state.collectAsStateWithLifecycle()
+    val calendarSettings by com.nuvio.app.features.livetv.data.LiveTvPreferences.settings.collectAsStateWithLifecycle()
+    val (shownNextUpItems, unairedNextUpItems) = remember(
+        projectedAt,
+        effectivNextUpItems,
+        calendarState.entries,
+        calendarSettings.calendarUpcomingRow,
+        continueWatchingPreferences.showUnairedNextUp,
+        latestCompletedAtBySeries,
+    ) {
+        val nowMs = WatchProgressClock.nowEpochMs()
+        val dated = com.nuvio.app.features.livetv.calendar.CalendarHomeFeed.withAirings(
+            effectivNextUpItems, calendarState.entries, nowMs,
+        ) { latestCompletedAtBySeries[it] }
+        val hidden = if (continueWatchingPreferences.showUnairedNextUp) emptyMap() else dated.filterValues { (_, item) ->
+            com.nuvio.app.features.livetv.calendar.CalendarHomeFeed.hidesUnaired(item, calendarState.entries, nowMs, calendarSettings.calendarUpcomingRow)
+        }
+        (if (hidden.isEmpty()) dated else dated - hidden.keys) to hidden.values.map { it.second }
+    }
+
     val baseContinueWatchingItems = remember(
         visibleContinueWatchingEntries,
         cachedInProgressItems,
-        effectivNextUpItems,
+        shownNextUpItems,
         awaitingNextUpItems,
         libraryPremiereItems,
         nextUpSuppressedSeriesIds,
@@ -632,7 +653,7 @@ fun HomeScreen(
         buildHomeContinueWatchingItems(
             visibleEntries = visibleContinueWatchingEntries,
             cachedInProgressByProgressKey = cachedInProgressItems,
-            nextUpItemsBySeries = (awaitingNextUpItems + effectivNextUpItems).withLibraryPremieres(libraryPremiereItems),
+            nextUpItemsBySeries = (awaitingNextUpItems - unairedNextUpItems.map { it.parentMetaId }.toSet() + shownNextUpItems).withLibraryPremieres(libraryPremiereItems),
             nextUpSuppressedSeriesIds = nextUpSuppressedSeriesIds,
             sortMode = continueWatchingPreferences.sortMode,
             todayIsoDate = CurrentDateProvider.todayIsoDate(),
@@ -646,8 +667,6 @@ fun HomeScreen(
         shownContinueWatchingItems.items = baseContinueWatchingItems
     }
     // Live TV Calendar: new-episode cards and the Upcoming row for shows you follow.
-    val calendarState by com.nuvio.app.features.livetv.calendar.CalendarRepository.state.collectAsStateWithLifecycle()
-    val calendarSettings by com.nuvio.app.features.livetv.data.LiveTvPreferences.settings.collectAsStateWithLifecycle()
     com.nuvio.app.features.livetv.ui.CalendarGuideConsumer(
         active = calendarSettings.calendarNewEpisodeCards || calendarSettings.calendarUpcomingRow,
     )
@@ -680,8 +699,8 @@ fun HomeScreen(
     }
     // Use the same projection as returning to Home. A release can arrive while Home stays
     // visible, including an episode that is hidden until it airs.
-    val nextRelease = remember(allContinueWatchingItems, cachedNextUpReleases, projectedAt) {
-        nextHomeEpisodeReleaseMs(allContinueWatchingItems, cachedNextUpReleases, projectedAt)
+    val nextRelease = remember(allContinueWatchingItems, unairedNextUpItems, cachedNextUpReleases, projectedAt) {
+        nextHomeEpisodeReleaseMs(allContinueWatchingItems + unairedNextUpItems, cachedNextUpReleases, projectedAt)
     }
     if (nextRelease != null) {
         val lifecycle = LocalLifecycleOwner.current.lifecycle
