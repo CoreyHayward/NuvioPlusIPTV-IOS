@@ -29,4 +29,5 @@
     <string name="subtitle_sync_stat_user_delay">Seu atraso</string>
     <string name="subtitle_sync_use_embedded">Sincronizar com legendas incorporadas</string>
     <string name="subtitle_sync_use_embedded_desc">Voltar ao tempo correspondente às legendas do vídeo</string>
+    <string name="autosync_status_partial">Parcialmente sincronizada</string>
 </resources>

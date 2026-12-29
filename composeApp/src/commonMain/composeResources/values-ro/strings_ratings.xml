@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="rating_rate">Acordă o notă</string>
+    <string name="rating_your_rating">Nota ta</string>
+    <string name="rating_rate_episode">Notează episodul</string>
+    <string name="rating_rated">Notat %1$s/10</string>
+    <string name="rating_value">%1$s din 10</string>
+    <string name="rating_syncs_to">Se sincronizează cu %1$s</string>
+    <string name="rating_saved">Notă salvată</string>
+    <string name="rating_removed">Notă eliminată</string>
+    <string name="settings_tracking_ratings">Note</string>
+    <string name="settings_tracking_ratings_description">Unde sunt salvate și de unde sunt afișate notele tale</string>
+    <string name="settings_tracking_ratings_picker_subtitle">Acordă note titlurilor direct din pagina de detalii. Notele tale sunt salvate și afișate din serviciul ales.</string>
+    <string name="settings_tracking_ratings_off_description">Ascunde butonul de notare.</string>
+    <string name="settings_tracking_ratings_mdblist_description">Acordă note filmelor, serialelor și episoadelor.</string>
+    <string name="settings_tracking_ratings_trakt_description">Acordă note filmelor, serialelor și episoadelor.</string>
+</resources>

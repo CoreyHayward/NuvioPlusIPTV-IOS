@@ -14,4 +14,5 @@
     <string name="settings_tracking_ratings_off_description">Ocultar o botão de classificação.</string>
     <string name="settings_tracking_ratings_simkl_description">Classifica filmes e séries. Classificar um título que não está nas tuas listas do Simkl adiciona-o a elas.</string>
     <string name="settings_tracking_ratings_mdblist_description">Classifica filmes, séries e episódios.</string>
+    <string name="settings_tracking_ratings_trakt_description">Avalie filmes, séries e episódios.</string>
 </resources>
