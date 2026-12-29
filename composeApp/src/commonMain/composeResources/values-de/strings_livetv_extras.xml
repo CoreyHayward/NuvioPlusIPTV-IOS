@@ -120,7 +120,7 @@
     <string name="livetv_weekday_fri">Fr</string>
     <string name="livetv_weekday_sat">Sa</string>
     <string name="livetv_weekday_sun">So</string>
-    <string name="livetv_sports_leagues_remove_desc">Entferne Ligen, die du nie sehen willst. Sie bleiben weg, bis du sie wieder hinzufügst. Ligen, denen du folgst, werden immer angezeigt.</string>
+    <string name="livetv_sports_leagues_remove_desc">Entferne Ligen, die du nie sehen willst. Sie bleiben weg, bis du sie wieder hinzufügst.</string>
     <string name="livetv_sports_search_leagues">Ligen suchen</string>
     <string name="livetv_sports_no_leagues_match">Keine passenden Ligen</string>
     <string name="livetv_sports_on_all_events">Bei allen Events</string>
@@ -666,4 +666,5 @@
     <string name="livetv_calendar_a_channel_gone">ein Sender, der nicht mehr in deiner Playlist ist</string>
     <string name="livetv_sort_a_z">Nach Name sortieren (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Spiele, Teams, Ligen suchen…</string>
+    <string name="livetv_sports_on_because">An, weil du folgst: %1$s</string>
 </resources>

@@ -120,7 +120,7 @@
     <string name="livetv_weekday_fri">جمعہ</string>
     <string name="livetv_weekday_sat">ہفتہ</string>
     <string name="livetv_weekday_sun">اتوار</string>
-    <string name="livetv_sports_leagues_remove_desc">وہ لیگز ہٹائیں جو آپ کبھی نہیں دیکھنا چاہتے۔ وہ اس وقت تک غائب رہیں گی جب تک آپ انہیں واپس نہ شامل کریں۔ جن لیگز کو آپ فالو کرتے ہیں وہ ہمیشہ نظر آئیں گی۔</string>
+    <string name="livetv_sports_leagues_remove_desc">وہ لیگز ہٹائیں جو آپ کبھی نہیں دیکھنا چاہتے۔ وہ اس وقت تک غائب رہیں گی جب تک آپ انہیں واپس نہ شامل کریں۔</string>
     <string name="livetv_sports_search_leagues">لیگز تلاش کریں</string>
     <string name="livetv_sports_no_leagues_match">کوئی لیگ نہیں ملی</string>
     <string name="livetv_sports_on_all_events">تمام ایونٹس پر</string>
@@ -666,4 +666,5 @@
     <string name="livetv_calendar_a_channel_gone">ایک چینل جو اب آپ کی پلے لسٹ میں نہیں ہے</string>
     <string name="livetv_sports_hub_search_hint">میچز، ٹیمیں، لیگز تلاش کریں…</string>
     <string name="livetv_sort_a_z">نام سے ترتیب (A–Z)</string>
+    <string name="livetv_sports_on_because">آن ہے کیونکہ آپ %1$s کو فالو کرتے ہیں</string>
 </resources>

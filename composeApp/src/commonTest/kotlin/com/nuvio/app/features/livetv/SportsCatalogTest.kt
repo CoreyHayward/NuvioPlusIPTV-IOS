@@ -97,4 +97,19 @@ class SportsCatalogTest {
         assertEquals("Friday Night SmackDown", wrestlingHeadline("WWE Friday Night SmackDown"))
         assertNotNull(SportsCatalog.regionName("UK"))
     }
+
+    @Test
+    fun aLeagueYouFollowCanBeTurnedOffAndOn() {
+        for (region in listOf("US", "UK")) for (league in SportsCatalog.leagues) {
+            val mine = setOf(league.id)
+            val before = SportsSettings(region = region)
+            assertTrue(SportsCatalog.isOn(league, before, mine))
+            val off = SportsCatalog.withOn(league, false, mine, before)
+            assertFalse(SportsCatalog.isOn(league, off, mine))
+            // It stays off once nothing you follow puts it on any more, and can still be turned on.
+            assertFalse(SportsCatalog.isOn(league, off, emptySet()))
+            assertTrue(SportsCatalog.isOn(league, SportsCatalog.withOn(league, true, emptySet(), off), emptySet()))
+            assertTrue(SportsCatalog.isOn(league, SportsCatalog.withOn(league, true, mine, off), mine))
+        }
+    }
 }

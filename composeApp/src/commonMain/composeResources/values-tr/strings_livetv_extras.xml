@@ -120,7 +120,7 @@
     <string name="livetv_weekday_fri">Cum</string>
     <string name="livetv_weekday_sat">Cmt</string>
     <string name="livetv_weekday_sun">Paz</string>
-    <string name="livetv_sports_leagues_remove_desc">Hiç görmek istemediğin ligleri kaldır. Sen geri ekleyene kadar gizli kalırlar. Takip ettiğin ligler her zaman gösterilir.</string>
+    <string name="livetv_sports_leagues_remove_desc">Hiç görmek istemediğin ligleri kaldır. Sen geri ekleyene kadar gizli kalırlar.</string>
     <string name="livetv_sports_search_leagues">Lig ara</string>
     <string name="livetv_sports_no_leagues_match">Eşleşen lig yok</string>
     <string name="livetv_sports_on_all_events">Tüm etkinliklerde</string>
@@ -666,4 +666,5 @@
     <string name="livetv_calendar_a_channel_gone">oynatma listende artık olmayan bir kanal</string>
     <string name="livetv_sort_a_z">Ada göre sırala (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Maç, takım, lig ara…</string>
+    <string name="livetv_sports_on_because">Açık, çünkü takip ediyorsun: %1$s</string>
 </resources>

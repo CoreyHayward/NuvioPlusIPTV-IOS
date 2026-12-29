@@ -150,7 +150,7 @@
     <string name="livetv_weekday_fri">金</string>
     <string name="livetv_weekday_sat">土</string>
     <string name="livetv_weekday_sun">日</string>
-    <string name="livetv_sports_leagues_remove_desc">見たくないリーグを削除します。追加し直すまで表示されません。フォロー中のリーグは常に表示されます。</string>
+    <string name="livetv_sports_leagues_remove_desc">見たくないリーグを削除します。追加し直すまで表示されません。</string>
     <string name="livetv_sports_search_leagues">リーグを検索</string>
     <string name="livetv_sports_no_leagues_match">一致するリーグがありません</string>
     <string name="livetv_sports_on_all_events">すべてのイベントでオン</string>
@@ -656,4 +656,5 @@
     <string name="livetv_calendar_a_channel_gone">プレイリストにないチャンネル</string>
     <string name="livetv_sort_a_z">名前順に並べ替え（A–Z）</string>
     <string name="livetv_sports_hub_search_hint">試合・チーム・リーグを検索…</string>
+    <string name="livetv_sports_on_because">%1$s をフォローしているためオン</string>
 </resources>

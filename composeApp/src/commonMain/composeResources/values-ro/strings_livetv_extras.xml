@@ -125,7 +125,7 @@
     <string name="livetv_weekday_fri">Vin</string>
     <string name="livetv_weekday_sat">Sâm</string>
     <string name="livetv_weekday_sun">Dum</string>
-    <string name="livetv_sports_leagues_remove_desc">Eliminați ligile pe care nu vreți să le vedeți niciodată. Rămân ascunse până le adăugați înapoi. Ligile pe care le urmăriți se afișează întotdeauna.</string>
+    <string name="livetv_sports_leagues_remove_desc">Eliminați ligile pe care nu vreți să le vedeți niciodată. Rămân ascunse până le adăugați înapoi.</string>
     <string name="livetv_sports_search_leagues">Caută ligi</string>
     <string name="livetv_sports_no_leagues_match">Nicio ligă potrivită</string>
     <string name="livetv_sports_on_all_events">La toate evenimentele</string>
@@ -676,4 +676,5 @@
     <string name="livetv_calendar_a_channel_gone">un canal care nu mai este în playlistul dvs.</string>
     <string name="livetv_sports_hub_search_hint">Caută meciuri, echipe, ligi…</string>
     <string name="livetv_sort_a_z">Sortează după nume (A–Z)</string>
+    <string name="livetv_sports_on_because">Activată pentru că urmăriți: %1$s</string>
 </resources>

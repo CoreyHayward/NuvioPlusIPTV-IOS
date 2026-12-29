@@ -120,7 +120,7 @@
     <string name="livetv_weekday_fri">пет</string>
     <string name="livetv_weekday_sat">съб</string>
     <string name="livetv_weekday_sun">нед</string>
-    <string name="livetv_sports_leagues_remove_desc">Премахнете лигите, които никога не искате да виждате. Те остават скрити, докато не ги добавите отново. Лигите, които следвате, винаги се показват.</string>
+    <string name="livetv_sports_leagues_remove_desc">Премахнете лигите, които никога не искате да виждате. Те остават скрити, докато не ги добавите отново.</string>
     <string name="livetv_sports_search_leagues">Търсене на лиги</string>
     <string name="livetv_sports_no_leagues_match">Няма съвпадащи лиги</string>
     <string name="livetv_sports_on_all_events">За всички събития</string>
@@ -666,4 +666,5 @@
     <string name="livetv_calendar_a_channel_gone">канал, който вече не е във Вашия плейлист</string>
     <string name="livetv_sports_hub_search_hint">Търси мачове, отбори, лиги…</string>
     <string name="livetv_sort_a_z">Подреди по име (А–Я)</string>
+    <string name="livetv_sports_on_because">Включена, защото следвате: %1$s</string>
 </resources>

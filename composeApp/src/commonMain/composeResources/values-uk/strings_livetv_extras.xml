@@ -130,7 +130,7 @@
     <string name="livetv_weekday_fri">Пт</string>
     <string name="livetv_weekday_sat">Сб</string>
     <string name="livetv_weekday_sun">Нд</string>
-    <string name="livetv_sports_leagues_remove_desc">Видаліть ліги, які ви ніколи не хочете бачити. Вони не з'являтимуться, доки ви не додасте їх знову. Ліги, за якими ви стежите, показуються завжди.</string>
+    <string name="livetv_sports_leagues_remove_desc">Видаліть ліги, які ви ніколи не хочете бачити. Вони не з'являтимуться, доки ви не додасте їх знову.</string>
     <string name="livetv_sports_search_leagues">Шукати ліги</string>
     <string name="livetv_sports_no_leagues_match">Немає ліг, що збігаються</string>
     <string name="livetv_sports_on_all_events">Для всіх подій</string>
@@ -686,4 +686,5 @@
     <string name="livetv_calendar_a_channel_gone">канал, якого більше немає у вашому плейлисті</string>
     <string name="livetv_sort_a_z">Сортувати за назвою (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Пошук матчів, команд, ліг…</string>
+    <string name="livetv_sports_on_because">Увімкнено, бо ви стежите за: %1$s</string>
 </resources>

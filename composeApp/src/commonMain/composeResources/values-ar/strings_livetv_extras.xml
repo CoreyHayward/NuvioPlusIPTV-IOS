@@ -140,7 +140,7 @@
     <string name="livetv_weekday_fri">جمع</string>
     <string name="livetv_weekday_sat">سبت</string>
     <string name="livetv_weekday_sun">أحد</string>
-    <string name="livetv_sports_leagues_remove_desc">أزِل الدوريات التي لا تريد رؤيتها أبدًا. ستبقى مخفية حتى تعيد إضافتها. الدوريات التي تتابعها تظهر دائمًا.</string>
+    <string name="livetv_sports_leagues_remove_desc">أزِل الدوريات التي لا تريد رؤيتها أبدًا. ستبقى مخفية حتى تعيد إضافتها.</string>
     <string name="livetv_sports_search_leagues">بحث في الدوريات</string>
     <string name="livetv_sports_no_leagues_match">لا توجد دوريات مطابقة</string>
     <string name="livetv_sports_on_all_events">على كل الأحداث</string>
@@ -706,4 +706,5 @@
     <string name="livetv_calendar_a_channel_gone">قناة لم تعد في قائمة التشغيل</string>
     <string name="livetv_sort_a_z">ترتيب حسب الاسم (أ–ي)</string>
     <string name="livetv_sports_hub_search_hint">ابحث عن مباريات وفرق ودوريات…</string>
+    <string name="livetv_sports_on_because">مُفعّل لأنك تتابع %1$s</string>
 </resources>

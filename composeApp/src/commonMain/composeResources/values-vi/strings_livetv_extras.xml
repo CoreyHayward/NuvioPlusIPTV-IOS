@@ -115,7 +115,7 @@
     <string name="livetv_weekday_fri">T6</string>
     <string name="livetv_weekday_sat">T7</string>
     <string name="livetv_weekday_sun">CN</string>
-    <string name="livetv_sports_leagues_remove_desc">Xóa các giải đấu bạn không bao giờ muốn xem. Chúng sẽ biến mất cho đến khi bạn thêm lại. Các giải đấu bạn theo dõi luôn hiển thị.</string>
+    <string name="livetv_sports_leagues_remove_desc">Xóa các giải đấu bạn không bao giờ muốn xem. Chúng sẽ biến mất cho đến khi bạn thêm lại.</string>
     <string name="livetv_sports_search_leagues">Tìm kiếm giải đấu</string>
     <string name="livetv_sports_no_leagues_match">Không có giải đấu nào khớp</string>
     <string name="livetv_sports_on_all_events">Cho tất cả sự kiện</string>
@@ -656,4 +656,5 @@
     <string name="livetv_calendar_a_channel_gone">một kênh không còn trong danh sách phát của bạn</string>
     <string name="livetv_sort_a_z">Sắp xếp theo tên (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Tìm trận đấu, đội, giải đấu…</string>
+    <string name="livetv_sports_on_because">Đang bật vì bạn theo dõi %1$s</string>
 </resources>

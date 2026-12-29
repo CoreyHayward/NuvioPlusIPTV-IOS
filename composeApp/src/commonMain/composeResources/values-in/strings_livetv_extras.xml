@@ -115,7 +115,7 @@
     <string name="livetv_weekday_fri">Jum</string>
     <string name="livetv_weekday_sat">Sab</string>
     <string name="livetv_weekday_sun">Min</string>
-    <string name="livetv_sports_leagues_remove_desc">Hapus liga yang tidak pernah ingin kamu lihat. Liga itu tetap hilang sampai kamu menambahkannya lagi. Liga yang kamu ikuti selalu tampil.</string>
+    <string name="livetv_sports_leagues_remove_desc">Hapus liga yang tidak pernah ingin kamu lihat. Liga itu tetap hilang sampai kamu menambahkannya lagi.</string>
     <string name="livetv_sports_search_leagues">Cari liga</string>
     <string name="livetv_sports_no_leagues_match">Tidak ada liga yang cocok</string>
     <string name="livetv_sports_on_all_events">Di semua acara</string>
@@ -656,4 +656,5 @@
     <string name="livetv_calendar_a_channel_gone">channel yang sudah tidak ada di playlist kamu</string>
     <string name="livetv_sort_a_z">Urutkan menurut nama (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Cari pertandingan, tim, liga…</string>
+    <string name="livetv_sports_on_because">Aktif karena kamu mengikuti %1$s</string>
 </resources>

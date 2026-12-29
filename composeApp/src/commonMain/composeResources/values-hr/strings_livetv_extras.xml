@@ -125,7 +125,7 @@
     <string name="livetv_weekday_fri">pet</string>
     <string name="livetv_weekday_sat">sub</string>
     <string name="livetv_weekday_sun">ned</string>
-    <string name="livetv_sports_leagues_remove_desc">Uklonite lige koje nikada ne želite vidjeti. Nestaju dok ih ponovno ne dodate. Lige koje pratite uvijek se prikazuju.</string>
+    <string name="livetv_sports_leagues_remove_desc">Uklonite lige koje nikada ne želite vidjeti. Nestaju dok ih ponovno ne dodate.</string>
     <string name="livetv_sports_search_leagues">Pretraži lige</string>
     <string name="livetv_sports_no_leagues_match">Nema liga koje odgovaraju</string>
     <string name="livetv_sports_on_all_events">Na svim događajima</string>
@@ -676,4 +676,5 @@
     <string name="livetv_calendar_a_channel_gone">kanal koji više nije u vašem popisu</string>
     <string name="livetv_sports_hub_search_hint">Traži utakmice, timove, lige…</string>
     <string name="livetv_sort_a_z">Poredaj po nazivu (A–Ž)</string>
+    <string name="livetv_sports_on_because">Uključeno jer pratite: %1$s</string>
 </resources>

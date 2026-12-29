@@ -120,7 +120,7 @@
     <string name="livetv_weekday_fri">வெள்</string>
     <string name="livetv_weekday_sat">சனி</string>
     <string name="livetv_weekday_sun">ஞாயி</string>
-    <string name="livetv_sports_leagues_remove_desc">நீங்கள் பார்க்க விரும்பாத லீக்குகளை நீக்கவும். நீங்கள் மீண்டும் சேர்க்கும் வரை அவை மறைந்திருக்கும். நீங்கள் பின்தொடரும் லீக்குகள் எப்போதும் காட்டப்படும்.</string>
+    <string name="livetv_sports_leagues_remove_desc">நீங்கள் பார்க்க விரும்பாத லீக்குகளை நீக்கவும். நீங்கள் மீண்டும் சேர்க்கும் வரை அவை மறைந்திருக்கும்.</string>
     <string name="livetv_sports_search_leagues">லீக்குகளைத் தேடு</string>
     <string name="livetv_sports_no_leagues_match">பொருந்தும் லீக்குகள் இல்லை</string>
     <string name="livetv_sports_on_all_events">அனைத்து நிகழ்வுகளிலும்</string>
@@ -666,4 +666,5 @@
     <string name="livetv_calendar_a_channel_gone">உங்கள் பிளேலிஸ்ட்டில் இனி இல்லாத சேனல்</string>
     <string name="livetv_sports_hub_search_hint">போட்டிகள், அணிகள், லீக்குகளைத் தேடு…</string>
     <string name="livetv_sort_a_z">பெயர்படி வரிசைப்படுத்து (A–Z)</string>
+    <string name="livetv_sports_on_because">நீங்கள் %1$s ஐப் பின்தொடர்வதால் இயக்கத்தில் உள்ளது</string>
 </resources>

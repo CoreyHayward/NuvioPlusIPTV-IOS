@@ -862,7 +862,7 @@ internal object SportsRepository {
      */
     fun activeLeagues(s: SportsSettings = settings.value, f: SportsFollows = follows.value): List<League> {
         val mine = followedLeagueIds(f)
-        return SportsCatalog.ordered(s).filter { SportsCatalog.shown(it, s) || it.id in mine }
+        return SportsCatalog.ordered(s).filter { SportsCatalog.isOn(it, s, mine) }
     }
 
     /** Every built-in league ESPN has data for, region and follows aside: the fetch scope. */
@@ -2587,23 +2587,24 @@ internal object SportsRepository {
     fun setShowInSidebar(on: Boolean) = prefs.setSportsShowInSidebar(on)
 
     /** Turn a league on or off for All Events (Edit League List); a league just turned on is fetched right away. */
-    fun toggleLeagueShown(league: League) {
-        updateSettings { SportsCatalog.toggleShown(league, it) }
+    fun setLeagueShown(league: League, on: Boolean) {
+        val mine = followedLeagueIds(follows.value)
+        updateSettings { SportsCatalog.withOn(league, on, mine, it) }
         kick.value++
     }
 
-    /** Turns all of [leagues] on or off for All Events (leagues you follow stay on). */
+    /** Turns all of [leagues] on or off for All Events (leagues you follow too; their games stay in My Sports). */
     fun setLeaguesShown(leagues: Collection<League>, on: Boolean) {
         val mine = followedLeagueIds(follows.value)
         updateSettings { SportsCatalog.setShown(leagues, on, mine, it) }
         kick.value++
     }
 
-    /** In your region and switched off (not counting leagues you follow): the "hidden" count on All Events. */
+    /** In your region (or on through something you follow) and switched off: the "hidden" count on All Events. */
     fun hiddenLeagueCount(s: SportsSettings = settings.value, f: SportsFollows = follows.value): Int {
         val region = SportsCatalog.regionOf(s)
         val mine = followedLeagueIds(f)
-        return SportsCatalog.all.count { region in it.regions && !SportsCatalog.shown(it, s) && it.id !in mine }
+        return SportsCatalog.all.count { (region in it.regions || it.id in mine) && !SportsCatalog.isOn(it, s, mine) }
     }
 
     fun updateFollows(transform: (SportsFollows) -> SportsFollows) {
@@ -2646,6 +2647,7 @@ internal object SportsRepository {
     fun setPins(ids: Collection<String>, on: Boolean) {
         val set = ids.toSet()
         val added = if (on) set.filter { it !in follows.value.pins } else emptyList()
+        if (on) showAgain(ids)
         updateFollows { f ->
             if (on) f.copy(pins = f.pins + ids.filter { it !in f.pins }, unpinned = f.unpinned - set, setUp = true)
             else f.copy(pins = f.pins.filter { it !in set }, unpinned = f.unpinned + set)
@@ -2653,8 +2655,14 @@ internal object SportsRepository {
         added.forEach { id -> SportsCatalog.league(id)?.let { GameAlerts.onFollowed(it.name) } }
     }
 
+    /** Following a whole league turns it back on in All Events, if you had turned it off there. */
+    private fun showAgain(ids: Collection<String>) {
+        if (ids.any { "-$it" in settings.value.hiddenLeagues }) updateSettings { SportsCatalog.withoutOff(ids, it) }
+    }
+
     fun togglePin(leagueId: String) {
         val adding = leagueId !in follows.value.pins
+        if (adding) showAgain(listOf(leagueId))
         updateFollows { f ->
             if (leagueId in f.pins) f.copy(pins = f.pins - leagueId, unpinned = f.unpinned + leagueId)
             else f.copy(pins = f.pins + leagueId, unpinned = f.unpinned - leagueId, setUp = true)

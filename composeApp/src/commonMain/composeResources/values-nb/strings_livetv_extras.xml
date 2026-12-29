@@ -155,7 +155,7 @@
     <string name="livetv_weekday_fri">fre</string>
     <string name="livetv_weekday_sat">lør</string>
     <string name="livetv_weekday_sun">søn</string>
-    <string name="livetv_sports_leagues_remove_desc">Fjern ligaer du aldri vil se. De holder seg borte til du legger dem til igjen. Ligaer du følger vises alltid.</string>
+    <string name="livetv_sports_leagues_remove_desc">Fjern ligaer du aldri vil se. De holder seg borte til du legger dem til igjen.</string>
     <string name="livetv_sports_search_leagues">Søk i ligaer</string>
     <string name="livetv_sports_no_leagues_match">Ingen ligaer passer</string>
     <string name="livetv_sports_on_all_events">På alle arrangementer</string>
@@ -666,4 +666,5 @@
     <string name="livetv_calendar_a_channel_gone">en kanal som ikke lenger er i spillelisten din</string>
     <string name="livetv_sports_hub_search_hint">Søk etter kamper, lag, ligaer…</string>
     <string name="livetv_sort_a_z">Sorter etter navn (A–Å)</string>
+    <string name="livetv_sports_on_because">På fordi du følger %1$s</string>
 </resources>

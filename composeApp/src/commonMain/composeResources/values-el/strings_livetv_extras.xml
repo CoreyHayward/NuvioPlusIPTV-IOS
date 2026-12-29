@@ -120,7 +120,7 @@
     <string name="livetv_weekday_fri">Παρ</string>
     <string name="livetv_weekday_sat">Σαβ</string>
     <string name="livetv_weekday_sun">Κυρ</string>
-    <string name="livetv_sports_leagues_remove_desc">Αφαιρέστε λίγκες που δεν θέλετε να βλέπετε ποτέ. Παραμένουν κρυμμένες μέχρι να τις προσθέσετε ξανά. Οι λίγκες που ακολουθείτε εμφανίζονται πάντα.</string>
+    <string name="livetv_sports_leagues_remove_desc">Αφαιρέστε λίγκες που δεν θέλετε να βλέπετε ποτέ. Παραμένουν κρυμμένες μέχρι να τις προσθέσετε ξανά.</string>
     <string name="livetv_sports_search_leagues">Αναζήτηση λιγκών</string>
     <string name="livetv_sports_no_leagues_match">Καμία λίγκα δεν ταιριάζει</string>
     <string name="livetv_sports_on_all_events">Σε όλες τις εκδηλώσεις</string>
@@ -666,4 +666,5 @@
     <string name="livetv_calendar_a_channel_gone">ένα κανάλι που δεν υπάρχει πια στη λίστα σας</string>
     <string name="livetv_sports_hub_search_hint">Αναζήτηση αγώνων, ομάδων, πρωταθλημάτων…</string>
     <string name="livetv_sort_a_z">Ταξινόμηση κατά όνομα (A–Z)</string>
+    <string name="livetv_sports_on_because">Ενεργό επειδή ακολουθείτε: %1$s</string>
 </resources>

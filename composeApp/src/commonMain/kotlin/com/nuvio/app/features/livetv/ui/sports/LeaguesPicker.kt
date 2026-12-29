@@ -48,6 +48,7 @@ import nuvio.composeapp.generated.resources.action_done
 import nuvio.composeapp.generated.resources.livetv_sports_edit_league_list
 import nuvio.composeapp.generated.resources.livetv_sports_follow
 import nuvio.composeapp.generated.resources.livetv_sports_following
+import nuvio.composeapp.generated.resources.livetv_sports_on_because
 import nuvio.composeapp.generated.resources.livetv_sports_unfollow
 import nuvio.composeapp.generated.resources.livetv_sports_hidden_count
 import nuvio.composeapp.generated.resources.livetv_sports_leagues_remove_desc
@@ -95,7 +96,8 @@ internal fun LeaguesBar(settings: SportsSettings, follows: SportsFollows, onClic
 
 /**
  * Every league the app knows, to turn on or off for All Events: the ones showing now first, then
- * the rest (other regions too). Leagues you follow show "Following" and stay on. The order stays
+ * the rest (other regions too). A league you follow whole says "Following"; one that is on because of
+ * a team you follow says which. Each can be turned off (your teams stay in My Sports). The order stays
  * fixed while the sheet is open, so a row doesn't jump when you tick it. Typing narrows the list.
  */
 @OptIn(ExperimentalMaterial3Api::class)
@@ -145,21 +147,20 @@ internal fun LeaguesSheet(onDismiss: () -> Unit) {
             if (query.isNotEmpty()) {
                 if (found.isEmpty()) item(key = "none") { Text(stringResource(Res.string.livetv_sports_no_leagues_match), style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textMuted) }
                 // Everything it found at once (type a sport, say "hockey", for the whole sport): turns
-                // them all on when any can be, otherwise all off. Leagues you follow stay on.
-                val switchable = found.filter { it.id !in mine }
-                if (switchable.size > 1) item(key = "bulk") {
-                    val turnOn = switchable.any { !SportsCatalog.shown(it, settings) }
+                // them all on when any can be, otherwise all off.
+                if (found.size > 1) item(key = "bulk") {
+                    val turnOn = found.any { !SportsCatalog.isOn(it, settings, mine) }
                     LeaguesBulkRow(
-                        stringResource(if (turnOn) Res.string.livetv_sports_leagues_all_on else Res.string.livetv_sports_leagues_all_off, switchable.size),
-                    ) { SportsRepository.setLeaguesShown(switchable, turnOn) }
+                        stringResource(if (turnOn) Res.string.livetv_sports_leagues_all_on else Res.string.livetv_sports_leagues_all_off, found.size),
+                    ) { SportsRepository.setLeaguesShown(found, turnOn) }
                 }
-                items(found, key = { "f/" + it.id }) { l -> LeagueChoiceRow(l, settings, mine) }
+                items(found, key = { "f/" + it.id }) { l -> LeagueChoiceRow(l, settings, follows, mine) }
             } else {
                 item(key = "h-on") { LeaguesHeading(stringResource(Res.string.livetv_sports_on_all_events)) }
-                items(top, key = { "on/" + it.id }) { l -> LeagueChoiceRow(l, settings, mine) }
+                items(top, key = { "on/" + it.id }) { l -> LeagueChoiceRow(l, settings, follows, mine) }
                 if (more.isNotEmpty()) {
                     item(key = "h-more") { LeaguesHeading(stringResource(Res.string.livetv_sports_more_leagues)) }
-                    items(more, key = { "more/" + it.id }) { l -> LeagueChoiceRow(l, settings, mine) }
+                    items(more, key = { "more/" + it.id }) { l -> LeagueChoiceRow(l, settings, follows, mine) }
                 }
             }
         }
@@ -189,10 +190,18 @@ private fun LeaguesHeading(text: String) {
 
 @OptIn(ExperimentalFoundationApi::class)
 @Composable
-private fun LeagueChoiceRow(league: League, settings: SportsSettings, followed: Set<String>) {
+private fun LeagueChoiceRow(league: League, settings: SportsSettings, follows: SportsFollows, mine: Set<String>) {
     val tokens = MaterialTheme.nuvio
-    val following = league.id in followed
-    val on = following || SportsCatalog.shown(league, settings)
+    val on = SportsCatalog.isOn(league, settings, mine)
+    // On only because of a team you follow: the row says which.
+    val because = remember(league.id, on, settings, follows) {
+        if (!on || SportsCatalog.shown(league, settings)) "" else SportsCatalog.teamsBehind(league.id, follows).joinToString(", ") { it.name }
+    }
+    val why = when {
+        follows.followsWholeLeague(league.id) -> stringResource(Res.string.livetv_sports_following)
+        because.isNotEmpty() -> stringResource(Res.string.livetv_sports_on_because, because)
+        else -> null
+    }
     // Press and hold: move the league up or down among its sport's leagues (its place in Sports).
     var moveMenu by remember { mutableStateOf(false) }
     Box {
@@ -201,7 +210,7 @@ private fun LeagueChoiceRow(league: League, settings: SportsSettings, followed: 
             .fillMaxWidth()
             .clip(tokens.shapes.card)
             .background(tokens.colors.surface)
-            .combinedClickable(onLongClick = { moveMenu = true }) { if (!following) SportsRepository.toggleLeagueShown(league) }
+            .combinedClickable(onLongClick = { moveMenu = true }) { SportsRepository.setLeagueShown(league, !on) }
             .padding(horizontal = NuvioTokens.Space.s12, vertical = NuvioTokens.Space.s8),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
@@ -210,12 +219,9 @@ private fun LeagueChoiceRow(league: League, settings: SportsSettings, followed: 
         Column(modifier = Modifier.weight(1f)) {
             Text(league.name, style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(stringResource(league.sport.labelRes), style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 1, overflow = TextOverflow.Ellipsis)
+            if (why != null) Text(why, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
         }
-        if (following) {
-            Text(stringResource(Res.string.livetv_sports_following), style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted)
-        } else {
-            Checkbox(checked = on, onCheckedChange = null)
-        }
+        Checkbox(checked = on, onCheckedChange = null)
     }
     if (moveMenu) {
         val sportLeagues = remember(settings) { SportsCatalog.ordered(settings).filter { it.sport == league.sport } }
@@ -228,7 +234,6 @@ private fun LeagueChoiceRow(league: League, settings: SportsSettings, followed: 
                 SportsRepository.updateSettings { SportsCatalog.moveLeague(league, 1, it) }; moveMenu = false
             })
             // On in Sports and followed are two things: following the whole league is offered here too.
-            val follows by SportsRepository.follows.collectAsStateWithLifecycle()
             val pinned = league.id in follows.pins
             val whole = league.id in follows.leagues
             MenuItem(stringResource(if (pinned || whole) Res.string.livetv_sports_unfollow else Res.string.livetv_sports_follow), onClick = {

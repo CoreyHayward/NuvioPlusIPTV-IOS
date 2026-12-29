@@ -125,7 +125,7 @@
     <string name="livetv_weekday_fri">ven.</string>
     <string name="livetv_weekday_sat">sam.</string>
     <string name="livetv_weekday_sun">dim.</string>
-    <string name="livetv_sports_leagues_remove_desc">Supprimez les ligues que vous ne voulez jamais voir. Elles restent masquées jusqu’à ce que vous les rajoutiez. Les ligues que vous suivez s’affichent toujours.</string>
+    <string name="livetv_sports_leagues_remove_desc">Supprimez les ligues que vous ne voulez jamais voir. Elles restent masquées jusqu’à ce que vous les rajoutiez.</string>
     <string name="livetv_sports_search_leagues">Rechercher des ligues</string>
     <string name="livetv_sports_no_leagues_match">Aucune ligue correspondante</string>
     <string name="livetv_sports_on_all_events">Sur tous les événements</string>
@@ -676,4 +676,5 @@
     <string name="livetv_calendar_a_channel_gone">une chaîne qui n’est plus dans votre playlist</string>
     <string name="livetv_sort_a_z">Trier par nom (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Rechercher des matchs, équipes, ligues…</string>
+    <string name="livetv_sports_on_because">Activée car vous suivez : %1$s</string>
 </resources>

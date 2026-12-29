@@ -130,7 +130,7 @@
     <string name="livetv_weekday_fri">Pi</string>
     <string name="livetv_weekday_sat">So</string>
     <string name="livetv_weekday_sun">Ne</string>
-    <string name="livetv_sports_leagues_remove_desc">Odstráňte ligy, ktoré nikdy nechcete vidieť. Zostanú skryté, kým ich znova nepridáte. Ligy, ktoré sledujete, sa zobrazujú vždy.</string>
+    <string name="livetv_sports_leagues_remove_desc">Odstráňte ligy, ktoré nikdy nechcete vidieť. Zostanú skryté, kým ich znova nepridáte.</string>
     <string name="livetv_sports_search_leagues">Hľadať ligy</string>
     <string name="livetv_sports_no_leagues_match">Žiadne ligy nezodpovedajú</string>
     <string name="livetv_sports_on_all_events">Pri všetkých udalostiach</string>
@@ -686,4 +686,5 @@
     <string name="livetv_calendar_a_channel_gone">kanál, ktorý už nie je vo vašom playliste</string>
     <string name="livetv_sports_hub_search_hint">Hľadať zápasy, tímy, ligy…</string>
     <string name="livetv_sort_a_z">Zoradiť podľa názvu (A–Z)</string>
+    <string name="livetv_sports_on_because">Zapnuté, pretože sledujete: %1$s</string>
 </resources>

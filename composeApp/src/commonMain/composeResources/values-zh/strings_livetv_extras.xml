@@ -115,7 +115,7 @@
     <string name="livetv_weekday_fri">周五</string>
     <string name="livetv_weekday_sat">周六</string>
     <string name="livetv_weekday_sun">周日</string>
-    <string name="livetv_sports_leagues_remove_desc">移除你不想再看到的联赛。移除后将一直隐藏，直到你重新添加。你关注的联赛始终显示。</string>
+    <string name="livetv_sports_leagues_remove_desc">移除你不想再看到的联赛。移除后将一直隐藏，直到你重新添加。</string>
     <string name="livetv_sports_search_leagues">搜索联赛</string>
     <string name="livetv_sports_no_leagues_match">没有匹配的联赛</string>
     <string name="livetv_sports_on_all_events">全部赛事</string>
@@ -656,4 +656,5 @@
     <string name="livetv_calendar_a_channel_gone">播放列表中已没有的频道</string>
     <string name="livetv_sort_a_z">按名称排序（A–Z）</string>
     <string name="livetv_sports_hub_search_hint">搜索比赛、球队、联赛…</string>
+    <string name="livetv_sports_on_because">已开启，因为你关注了 %1$s</string>
 </resources>
