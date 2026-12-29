@@ -304,6 +304,7 @@ internal fun probeMimeType(url: String, headers: Map<String, String>, stalkerMed
         }.getOrNull()
     }
     val methods = listOf("HEAD", "GET")
+    var asTs: String? = null
     methods.forEach { method ->
         runCatching {
             val connection = com.nuvio.vpn.android.VpnHttpClient.openConnection(URL(url)).apply {
@@ -320,15 +321,32 @@ internal fun probeMimeType(url: String, headers: Map<String, String>, stalkerMed
             try {
                 val responseCode = connection.responseCode
                 if (responseCode in 200..299) {
-                    val contentType = connection.contentType
-                    normalizeMimeType(contentType)
+                    val said = normalizeMimeType(connection.contentType)
+                    // Some providers call a playlist a TS stream: what the answer starts with settles it.
+                    if (said != null && said != MimeTypes.VIDEO_MP2T) said else {
+                        if (said != null) asTs = said
+                        if (method == "GET" && startsAsPlaylist(connection.inputStream)) MimeTypes.APPLICATION_M3U8 else null
+                    }
                 } else null
             } finally {
                 connection.disconnect()
             }
         }.getOrNull()?.let { return it }
     }
-    return null
+    return asTs
+}
+
+private fun startsAsPlaylist(input: java.io.InputStream): Boolean {
+    val sniffer = com.nuvio.app.features.livetv.player.PlaylistSniffer()
+    val bytes = ByteArray(16)
+    var read = 0
+    while (read < bytes.size) {
+        val count = input.read(bytes, read, bytes.size - read)
+        if (count < 0) return false
+        if (sniffer.sees(bytes, read, count)) return true
+        read += count
+    }
+    return false
 }
 
 private const val MIME_VIDEO_QUICK_TIME = "video/quicktime"

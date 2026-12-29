@@ -72,10 +72,14 @@ internal class AndroidLiveTimeshift(
     }
     private fun sameSource(): Boolean = !released && !blocked && LiveTvPreferences.activeProfile.value == profile &&
         LiveTvPlayback.bufferChannel(sourceUrl) != null
+    /** A channel link known to answer with a playlist is HLS whatever it looks like (see [PlaylistLinks]). */
+    private fun readsAsHls(mime: String?) = isLiveHls(sourceUrl, mime) || (continuous && PlaylistLinks.known(sourceUrl))
+    private fun MediaItem.asAnswered(): MediaItem =
+        if (continuous && PlaylistLinks.known(sourceUrl)) buildUpon().setMimeType(MimeTypes.APPLICATION_M3U8).build() else this
     private fun eligible(item: MediaItem): Boolean {
         val source = LiveTvPlayback.bufferChannel(sourceUrl) ?: return false
         val mime = item.localConfiguration?.mimeType
-        val hls = isLiveHls(sourceUrl, mime)
+        val hls = readsAsHls(mime)
         return sameSource() && !separateAudio && source.drm == null && item.localConfiguration?.drmConfiguration == null &&
             sourceUrl.substringBefore(':').lowercase() in setOf("http", "https") && (continuous || catchup) &&
             mime != MimeTypes.APPLICATION_MPD && !sourceUrl.substringBefore('?').endsWith(".mpd", true) &&
@@ -90,7 +94,8 @@ internal class AndroidLiveTimeshift(
         }
     }
 
-    fun prepare(item: MediaItem, startPositionMs: Long?, play: Boolean) {
+    fun prepare(given: MediaItem, startPositionMs: Long?, play: Boolean) {
+        val item = given.asAnswered()
         generation++
         stopCapture(restore = false)
         capture = null
@@ -215,6 +220,8 @@ internal class AndroidLiveTimeshift(
     }
     fun recoverLocalFailure(): Boolean {
         if (capture == null) return false
+        // Already starting again as HLS.
+        if (capture?.answeredWithPlaylist == true) return true
         failed = true
         stopCapture(restore = true)
         return true
@@ -263,7 +270,7 @@ internal class AndroidLiveTimeshift(
         val version = ++generation
         val item = original ?: return
         val mime = item.localConfiguration?.mimeType
-        val hls = isLiveHls(sourceUrl, mime)
+        val hls = readsAsHls(mime)
         val fast = setLive != null && continuous && !catchup && options().rewind && !hls &&
             !sourceUrl.contains("m3u8", true) && !sourceUrl.substringBefore('?').contains("/hls/", true) &&
             (mime == MimeTypes.VIDEO_MP2T || (mime == null && (sourceUrl.substringBefore('?').endsWith(".ts", true) ||
@@ -305,6 +312,7 @@ internal class AndroidLiveTimeshift(
         // Enter the retirement lifetime even if cancellation wins the IO dispatch race.
         job = scope.launch(Dispatchers.IO, start = CoroutineStart.ATOMIC) {
             var failure = false
+            var playlist = false
             LiveChannelProbeLease.beginMediaOpen()
             try {
                 // Awaiting a previous check is part of this capture's owned lifetime too.
@@ -315,6 +323,9 @@ internal class AndroidLiveTimeshift(
                 if (!continuous && current.published) kotlinx.coroutines.awaitCancellation()
             } catch (cancelled: kotlinx.coroutines.CancellationException) {
                 throw cancelled
+            } catch (_: PlaylistAnswered) {
+                playlist = current.valid
+                if (playlist) PlaylistLinks.add(sourceUrl)
             } catch (_: Exception) { failure = current.valid } finally {
                 // Keep the whole retirement non-cancellable. A separate Main cleanup hop
                 // could otherwise return to the cancelled producer and skip the later IO
@@ -326,11 +337,15 @@ internal class AndroidLiveTimeshift(
                         withContext(Dispatchers.Main.immediate) {
                             if (capture === current) {
                                 capture = null
-                                val resume = !released && !blocked && sameSource() && generation == version && (failure || restoreOnStop)
+                                val resume = !released && !blocked && sameSource() && generation == version && (failure || restoreOnStop || playlist)
                                 if (local || fastLive) player.stop()
                                 local = false
                                 fastLive = false; fastPausePosition = null; historyFile = null
                                 resumeHistory?.cancel(); resumeHistory = null
+                                if (playlist) {
+                                    original = original?.asAnswered()
+                                    LiveTvLoadReport.add("Pause buffer: the link answered with a playlist; saving it as HLS")
+                                }
                                 if (failure) failed = true // No retry loop or repeated cache admission for this tune.
                                 if (resume) {
                                     if (!foreground && !desiredPlay) pendingNativeRestore = true

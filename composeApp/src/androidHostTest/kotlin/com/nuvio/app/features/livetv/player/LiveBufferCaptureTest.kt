@@ -332,8 +332,25 @@ class LiveBufferCaptureTest {
         assertEquals(1800.0, options.copy(minutes = Int.MAX_VALUE).windowSeconds, 0.0)
     }
 
-    @Test fun `unsupported range and low latency HLS cache layouts are rejected`() {
-        for (tag in listOf("#EXT-X-BYTERANGE:10@0", "#EXT-X-MAP:URI=\"init\",BYTERANGE=\"10@0\"", "#EXT-X-PART:DURATION=1,URI=\"part\"")) {
+    @Test fun `pieces that are parts of one file keep their place in it`() {
+        val media = LiveBufferHls.parseMedia("#EXTM3U\n#EXT-X-MAP:URI=\"a.mp4\",BYTERANGE=\"100@0\"\n" +
+            "#EXTINF:6,\n#EXT-X-BYTERANGE:50@100\na.mp4\n#EXTINF:6,\n#EXT-X-BYTERANGE:70\na.mp4\n#EXTINF:6,\nb.mp4\n")
+        assertEquals(listOf(100L to 50L, 150L to 70L, null), media.pieces.map { p -> p.range?.let { it.offset to it.length } })
+        assertEquals(100L, media.mapRange?.length)
+    }
+
+    @Test fun `a playlist is seen at the start of an answer only, however it is split`() {
+        val text = "#EXTM3U\n#EXT".toByteArray()
+        val split = PlaylistSniffer()
+        assertFalse(split.sees(text, 0, 3))
+        assertTrue(split.sees(text, 3, text.size - 3))
+        val ts = PlaylistSniffer()
+        assertFalse(ts.sees(byteArrayOf(0x47), 0, 1))
+        assertFalse(ts.sees(text, 0, text.size))
+    }
+
+    @Test fun `unclear range and low latency HLS cache layouts are rejected`() {
+        for (tag in listOf("#EXT-X-BYTERANGE:10", "#EXT-X-MAP:URI=\"init\",BYTERANGE=\"x\"", "#EXT-X-PART:DURATION=1,URI=\"part\"")) {
             try { LiveBufferHls.parseMedia("#EXTM3U\n$tag\n#EXTINF:6,\nseg.ts\n"); fail(tag) } catch (_: IOException) { }
         }
     }

@@ -69,6 +69,8 @@ uses the box instead and leaves this file alone.
 - College games are found on channels that use a school's short name (FDU, W. Michigan, UNC), similar school names are no longer mixed up, and channels that have moved on to something else go last. To test: open a few college basketball games and check the channels fit; one whose guide moved on is at the bottom.
 - The up and down arrows in league tables start fresh with a new season. To test: open a table after a season change.
 - Hide Scores no longer lets a finished game's status ("Final/OT", a cricket result) or a highlight's title give the result away. To test: turn on Hide Scores, open a finished overtime game, a cricket match and a game with highlights.
+- Channels whose link looks like TS but sends a playlist start properly, and pause, rewind and recording work on them. To test: a playlist whose .ts links answer with HLS: tune (starts), tune again (faster), pause, rewind with Rewind anytime on. Also a normal .ts channel, to see nothing changed.
+- Pause and rewind work on channels that send their pieces as parts of one big file. To test: a channel whose HLS list uses BYTERANGE: pause for a minute and play.
 
 ## NuTube and Music
 - NuTube live streams: go back in the stream, see how far behind live you are, and jump back with **Go live**. To test: open a stream that's been live for an hour or more. Drag the bar or double-tap the left side: the bar, the 'behind live' tag and Go live show; go to the start of the bar, then back to live with Go live and with the bar's end. Pause a few minutes and play: it goes on from there. Try a stream with a short rewind and one that doesn't allow it (no bar, as before). Tell me if going far back ends up at live.

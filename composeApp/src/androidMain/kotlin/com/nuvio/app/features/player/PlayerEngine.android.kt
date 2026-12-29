@@ -64,6 +64,8 @@ import com.nuvio.app.features.livetv.player.LiveTvPlayback
 import com.nuvio.app.features.livetv.player.IptvPictureAspectBinding
 import com.nuvio.app.features.livetv.player.iptvDisplayAspect
 import com.nuvio.app.features.livetv.player.AndroidLiveTimeshift
+import com.nuvio.app.features.livetv.player.PlaylistAnswered
+import com.nuvio.app.features.livetv.player.PlaylistLinks
 import com.nuvio.app.features.livetv.player.LiveBufferNativeReads
 import androidx.media3.common.VideoSize
 import androidx.media3.common.text.Cue
@@ -482,10 +484,13 @@ private fun ExoPlayerSurface(
                     if (subtitleConfigs.isNotEmpty()) {
                         setSubtitleConfigurations(subtitleConfigs)
                     }
+                    if (continuousLive && PlaylistLinks.known(sourceUrl)) setMimeType(MimeTypes.APPLICATION_M3U8)
                 }
                 .build(),
         )
     }
+    // A ".ts" channel link is read as HLS once per tune when it answers with a playlist.
+    val playlistAnswerTaken = remember(playerSourceKey) { java.util.concurrent.atomic.AtomicBoolean() }
     val isLocalFileSource = remember(resolvedMediaItem) {
         resolvedMediaItem.isLocalFileSource()
     }
@@ -1023,6 +1028,20 @@ private fun ExoPlayerSurface(
                 // Retire the buffer reader before the ordinary MIME/reconnect paths can open
                 // the provider again. A failed local format gets one native fallback per tune.
                 if (timeshift.recoverLocalFailure()) { latestOnError.value(null); return }
+
+                if (continuousLive && PlaylistAnswered.causes(error) && playlistAnswerTaken.compareAndSet(false, true)) {
+                    PlaylistLinks.add(sourceUrl)
+                    com.nuvio.app.features.livetv.model.LiveTvLoadReport.add("The channel's link answered with a playlist; reading it as HLS")
+                    resolvedMediaItem = resolvedMediaItem.buildUpon().setMimeType(MimeTypes.APPLICATION_M3U8).build()
+                    latestOnError.value(null)
+                    return
+                }
+                // Read as HLS because it was a playlist earlier, and it isn't one now: back to the plain way.
+                if (continuousLive && error.errorCode == PlaybackException.ERROR_CODE_PARSING_MANIFEST_MALFORMED && PlaylistLinks.forget(sourceUrl)) {
+                    resolvedMediaItem = resolvedMediaItem.buildUpon().setMimeType(MimeTypes.VIDEO_MP2T).build()
+                    latestOnError.value(null)
+                    return
+                }
 
                 val positionMs = exoPlayer.currentPosition.coerceAtLeast(0L)
                 val durationMs = exoPlayer.duration.coerceAtLeast(0L)

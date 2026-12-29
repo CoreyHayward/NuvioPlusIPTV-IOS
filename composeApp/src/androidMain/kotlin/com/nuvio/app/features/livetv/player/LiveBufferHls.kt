@@ -1,5 +1,6 @@
 package com.nuvio.app.features.livetv.player
 
+import com.nuvio.app.features.livetv.record.HlsByteRange
 import java.io.File
 import java.io.IOException
 
@@ -18,14 +19,15 @@ import java.util.Locale
  */
 internal object LiveBufferHls {
 
-    data class Piece(val seq: Long, val dur: Double, val uri: String, val disc: Boolean)
+    data class Piece(val seq: Long, val dur: Double, val uri: String, val disc: Boolean, val range: HlsByteRange? = null)
 
     data class Media(
         val target: Int,
         val pieces: List<Piece>,
         val mapUri: String?,
         val ended: Boolean,
-        val encrypted: Boolean
+        val encrypted: Boolean,
+        val mapRange: HlsByteRange? = null,
     )
 
     /** The variant picked from a master playlist, and its separate sound stream (if any). */
@@ -41,28 +43,42 @@ internal object LiveBufferHls {
     private val TARGET = Regex("""#EXT-X-TARGETDURATION:(\d+)""")
     private val MAP = Regex("""#EXT-X-MAP:.*?URI="([^"]+)"""")
 
+    private val MAP_RANGE = Regex("""#EXT-X-MAP:[^\r\n]*BYTERANGE="([^"]+)"""")
+
     fun isMaster(text: String): Boolean = text.contains("#EXT-X-STREAM-INF")
 
     fun parseMedia(text: String, fallbackTarget: Int = 6): Media {
         // The local cache deliberately supports complete, clear segments only. Leave the
-        // provider's native player path in charge of keys, ranges and low-latency parts.
-        if (text.contains("#EXT-X-BYTERANGE") || Regex("#EXT-X-MAP:.*BYTERANGE").containsMatchIn(text) ||
-            text.contains("#EXT-X-PART:") || text.contains("#EXT-X-SESSION-KEY")) throw IOException("Unsupported HLS cache layout")
+        // provider's native player path in charge of keys and low-latency parts.
+        if (text.contains("#EXT-X-PART:") || text.contains("#EXT-X-SESSION-KEY")) throw IOException("Unsupported HLS cache layout")
         var seq = MEDIA_SEQ.find(text)?.groupValues?.get(1)?.toLongOrNull() ?: 0L
         val target = TARGET.find(text)?.groupValues?.get(1)?.toIntOrNull() ?: fallbackTarget
         val out = ArrayList<Piece>()
         var dur = target.toDouble()
         var disc = false
         var encrypted = false
+        var rangeText: String? = null
+        // Where the last piece of a file ended: a range without an offset carries on from there.
+        var rangeUri: String? = null
+        var rangeEnd = 0L
         for (raw in text.lines()) {
             val l = raw.trim()
             when {
                 l.startsWith("#EXTINF:") -> dur = l.removePrefix("#EXTINF:").substringBefore(',').trim().toDoubleOrNull() ?: target.toDouble()
                 l == "#EXT-X-DISCONTINUITY" -> disc = true
+                l.startsWith("#EXT-X-BYTERANGE:") -> rangeText = l.substringAfter(':')
                 l.startsWith("#EXT-X-KEY") -> if (!l.contains("METHOD=NONE")) encrypted = true
                 l.isNotEmpty() && !l.startsWith("#") -> {
                     if (!dur.isFinite() || dur <= 0 || dur > 120 || out.size >= 10_000) throw IOException("Invalid HLS cache segment")
-                    out += Piece(seq, dur, l, disc)
+                    val range = rangeText?.let {
+                        // Never guess: a wrong piece of the file would be saved as if it were right.
+                        if ('@' !in it && rangeUri != l) throw IOException("Invalid HLS cache segment")
+                        HlsByteRange.parse(it, rangeEnd) ?: throw IOException("Invalid HLS cache segment")
+                    }
+                    rangeText = null
+                    rangeUri = l.takeIf { range != null }
+                    rangeEnd = range?.end ?: 0L
+                    out += Piece(seq, dur, l, disc, range)
                     seq++
                     disc = false
                     dur = target.toDouble()
@@ -74,7 +90,8 @@ internal object LiveBufferHls {
             pieces = out,
             mapUri = MAP.find(text)?.groupValues?.get(1),
             ended = text.contains("#EXT-X-ENDLIST"),
-            encrypted = encrypted
+            encrypted = encrypted,
+            mapRange = MAP_RANGE.find(text)?.groupValues?.get(1)?.let { HlsByteRange.parse(it, 0L) ?: throw IOException("Unsupported HLS cache layout") },
         )
     }
 
@@ -208,7 +225,9 @@ internal object LiveBufferHls {
         /** Put before every file name ("v", "a"; "" for a single playlist). */
         private val prefix: String,
         private val headers: Map<String, String>,
-        private val connect: (String, Map<String, String>) -> LiveBufferResponse
+        private val connect: (String, Map<String, String>) -> LiveBufferResponse,
+        /** For a piece that is only a part of a file. */
+        private val connectPart: ((String, Map<String, String>, HlsByteRange?) -> LiveBufferResponse)? = null,
     ) {
         data class Saved(val dur: Double, val name: String, val disc: Boolean) {
             internal val playlistEntry = LivePlaylistWriter.entry(dur, name, disc)
@@ -221,7 +240,7 @@ internal object LiveBufferHls {
             private set
         private var lastSeq = -1L
         private var mapLine: String? = null
-        private var sourceMap: String? = null
+        private var sourceMap: Pair<String?, HlsByteRange?>? = null
         private var named = 0L
         private var removed = 0L
         private var discSeq = 0L
@@ -278,13 +297,14 @@ internal object LiveBufferHls {
             onPiece: (suspend () -> Unit)? = null,
             startAt: (Media) -> Int
         ): Double {
-            if (saved.isNotEmpty() && m.mapUri != sourceMap) throw IOException("Unsupported HLS initialization change")
-            sourceMap = m.mapUri
+            val map = m.mapUri to m.mapRange.takeIf { m.mapUri != null }
+            if (saved.isNotEmpty() && map != sourceMap) throw IOException("Unsupported HLS initialization change")
+            sourceMap = map
             if (mapLine == null && m.mapUri != null) {
                 val init = "${prefix}init.mp4"
                 var got: Double? = null
                 for (t in 1..tries.coerceAtLeast(1)) {
-                    got = download(LiveBufferHls.resolve(url, m.mapUri), File(dir, init))
+                    got = download(LiveBufferHls.resolve(url, m.mapUri), File(dir, init), m.mapRange)
                     if (got == 1.0 || stopNow()) break
                     if (t < tries) Thread.sleep(1_000L * t)
                 }
@@ -313,7 +333,7 @@ internal object LiveBufferHls {
                 // 1.0 = the whole piece; less = cut part way by a stop (its share of the length).
                 var got: Double? = null
                 for (t in 1..tries.coerceAtLeast(1)) {
-                    got = download(LiveBufferHls.resolve(url, p.uri), File(dir, name))
+                    got = download(LiveBufferHls.resolve(url, p.uri), File(dir, name), p.range)
                     if (got != null || stopNow()) break
                     Thread.sleep(1_000L * t)
                 }
@@ -368,12 +388,13 @@ internal object LiveBufferHls {
          * Downloads one piece. Returns 1.0 when it all came in, the share that came in when a stop
          * cut it and the cut part is kept, or null (failed, or cut and dropped).
          */
-        private fun download(url: String, to: File): Double? {
+        private fun download(url: String, to: File, range: HlsByteRange? = null): Double? {
             val tmp = File(to.parentFile, to.name + ".part")
             return runCatching {
-                val c = connect(url, headers)
+                val c = if (range == null) connect(url, headers)
+                    else (connectPart ?: throw IOException("Unsupported HLS cache layout"))(url, headers, range)
                 try {
-                val length = c.contentLengthLong
+                val length = range?.length ?: c.contentLengthLong
                 var got = 0L
                 var cut = false
                 val encryption = if (to.extension == "ts") TsPacketEncryptionCheck() else null
@@ -391,6 +412,7 @@ internal object LiveBufferHls {
                         }
                     }
                 }
+                if (!cut && range != null && got != range.length) throw IOException("Incomplete HLS segment")
                 val share = when {
                     !cut -> 1.0
                     got > 0 && length > 0 && keepCut() -> (got.toDouble() / length).coerceIn(0.01, 0.99)

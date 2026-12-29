@@ -43,5 +43,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - College games are found on channels that use a school's short name (FDU, W. Michigan, UNC), similar school names are no longer mixed up, and channels that have moved on to something else go last.
 - The up and down arrows in league tables start fresh with a new season.
 - Hide Scores no longer lets a finished game's status ("Final/OT", a cricket result) or a highlight's title give the result away.
+- Channels whose link looks like TS but sends a playlist start properly, and pause, rewind and recording work on them.
+- Pause and rewind work on channels that send their pieces as parts of one big file.
 
 ## Thanks

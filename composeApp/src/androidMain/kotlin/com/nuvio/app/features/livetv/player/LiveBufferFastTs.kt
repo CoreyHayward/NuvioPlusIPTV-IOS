@@ -24,6 +24,8 @@ internal class LiveBufferFastTs(
     private val progress: (trimmedMs: Long, savedMs: Long) -> Unit,
     private val onLive: suspend (LiveBufferTsFeed) -> Unit,
     private val onHistory: suspend (File) -> Unit,
+    /** The link answered with a playlist: the capture is about to start again as HLS. */
+    private val onPlaylist: () -> Unit = {},
 ) {
     val feed = LiveBufferTsFeed(sourceUrl, current)
     @Volatile var historyAvailable = true
@@ -43,6 +45,7 @@ internal class LiveBufferFastTs(
             try {
                 val input = response.inputStream
                 val buffer = ByteArray(64 * 1024)
+                val answer = PlaylistSniffer()
                 while (true) {
                     currentCoroutineContext().ensureActive()
                     if (!current()) throw IOException("Live capture retired")
@@ -50,6 +53,7 @@ internal class LiveBufferFastTs(
                     if (!current()) throw IOException("Live capture retired")
                     if (count < 0) throw IOException("Live transport ended")
                     if (count == 0) continue
+                    if (answer.sees(buffer, 0, count)) { onPlaylist(); throw PlaylistAnswered() }
                     feed.receivedBytes = true
                     feed.bytes.append(buffer, count)
                 }

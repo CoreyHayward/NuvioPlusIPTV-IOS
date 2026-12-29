@@ -5,6 +5,7 @@ import androidx.media3.common.C
 import androidx.media3.datasource.DataSource
 import androidx.media3.datasource.DataSpec
 import androidx.media3.datasource.TransferListener
+import com.nuvio.app.features.livetv.record.HlsByteRange
 import java.io.IOException
 import java.io.InputStream
 import java.util.concurrent.atomic.AtomicBoolean
@@ -98,12 +99,16 @@ internal class LiveBufferConnections(
     private val valid: () -> Boolean,
 ) {
     private val sources = LinkedHashSet<DataSource>()
-    fun open(url: String, headers: Map<String, String>): LiveBufferResponse {
+    fun open(url: String, headers: Map<String, String>): LiveBufferResponse = open(url, headers, null)
+
+    /** [range]: only that part of the file (a server that sends the whole file is read past to it). */
+    fun open(url: String, headers: Map<String, String>, range: HlsByteRange?): LiveBufferResponse {
         if (!valid() || Uri.parse(url).scheme !in setOf("http", "https")) throw IOException("Invalid live buffer source")
         val source = factory.createDataSource()
         synchronized(sources) { if (!valid()) throw IOException("Live buffer cancelled"); sources += source }
         try {
-            val length = source.open(DataSpec.Builder().setUri(url).setHttpRequestHeaders(headers).build())
+            val length = source.open(DataSpec.Builder().setUri(url).setHttpRequestHeaders(headers)
+                .apply { if (range != null) setPosition(range.offset).setLength(range.length) }.build())
             if (!valid()) throw IOException("Live buffer cancelled")
             val response = LiveBufferResponse(source, length, valid) { synchronized(sources) { sources -= source } }
             return response

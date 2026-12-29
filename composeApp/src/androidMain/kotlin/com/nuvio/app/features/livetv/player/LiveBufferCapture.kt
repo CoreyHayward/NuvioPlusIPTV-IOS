@@ -114,10 +114,14 @@ internal class LiveBufferCapture(
      */
     @Volatile var stoppedSending: Boolean = false
         private set
+    /** A channel asked for as TS answered with a playlist: its owner starts a new capture that saves it as HLS. */
+    @Volatile var answeredWithPlaylist: Boolean = false
+        private set
     private val fast = onLive?.takeIf { continuous && !hls }?.let { live -> LiveBufferFastTs(
         disk, connections, url, headers, options, { valid },
         progress = { trimmed, saved -> trimmedMs = trimmed; savedMs = saved },
-        onLive = live, onHistory = { file -> published = true; onReady(file, true, 0) }) }
+        onLive = live, onHistory = { file -> published = true; onReady(file, true, 0) },
+        onPlaylist = { answeredWithPlaylist = true }) }
     val fastFeed: LiveBufferTsFeed? get() = fast?.feed
     val historyAvailable: Boolean get() = fast?.historyAvailable ?: published
     fun revoke() { alive.set(false); fast?.feed?.retire() }
@@ -156,6 +160,7 @@ internal class LiveBufferCapture(
         var failures = 0
         var identified = false
         var inspected = 0
+        val answer = PlaylistSniffer()
         while (true) {
             checkValid()
             try {
@@ -172,6 +177,7 @@ internal class LiveBufferCapture(
                             val count = input.read(bytes)
                             if (count < 0) break
                             if (!identified) {
+                                if (continuous && answer.sees(bytes, 0, count)) { answeredWithPlaylist = true; throw PlaylistAnswered() }
                                 inspected += count
                                 identified = (0 until count - 188).any { bytes[it] == 0x47.toByte() && bytes[it + 188] == 0x47.toByte() }
                                 if (!identified && inspected >= 64 * 1024) throw IOException("Not an MPEG transport stream")
@@ -217,7 +223,7 @@ internal class LiveBufferCapture(
         if (Regex("#EXT-X-MEDIA:.*TYPE=(SUBTITLES|VIDEO)").containsMatchIn(text)) throw IOException("Unsupported HLS rendition layout")
         val choice = if (LiveBufferHls.isMaster(text)) LiveBufferHls.pick(baseUrl, text, audioLanguage, watching)
             ?: throw IOException("HLS variant unavailable") else null
-        fun track(source: String, prefix: String) = LiveBufferHls.Track(source, disk.dir, prefix, headers, connections::open).apply {
+        fun track(source: String, prefix: String) = LiveBufferHls.Track(source, disk.dir, prefix, headers, { link, sent -> connections.open(link, sent) }, connections::open).apply {
             stopNow = { !valid }
             beforeWrite = { if (!valid) throw IOException("Live buffer cancelled"); disk.beforeWrite(it) }
             maxBytes = disk.limit * (if (choice?.audioUrl == null) 3 else 1) / 4
