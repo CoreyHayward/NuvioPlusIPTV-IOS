@@ -30,17 +30,16 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Settings > Playback > Seek Thumbnails: Seekr's switch, and its key while the switch is on. */
 @Composable
-internal fun SeekrSettingsRows(thumbnailsOn: Boolean, isTablet: Boolean) {
+internal fun SeekrSettingsRows(isTablet: Boolean) {
     val s by SeekrThumbs.settings.collectAsState()
     SettingsSwitchRow(
         title = stringResource(Res.string.iptv_seekr_title),
         description = stringResource(Res.string.iptv_seekr_subtitle),
         checked = s.enabled,
-        enabled = thumbnailsOn,
         isTablet = isTablet,
         onCheckedChange = { on -> SeekrThumbs.save { it.copy(enabled = on) } },
     )
-    if (!s.enabled || !thumbnailsOn) return
+    if (!s.enabled) return
 
     // Not kept through a restart of the screen: a key isn't written anywhere but its own file.
     var draft by remember(s.apiKey) { mutableStateOf(s.apiKey) }

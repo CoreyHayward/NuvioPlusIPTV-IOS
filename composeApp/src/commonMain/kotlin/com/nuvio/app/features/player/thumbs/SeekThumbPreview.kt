@@ -51,7 +51,7 @@ private val PreviewBack = Color(0xF20E1218)
 
 /**
  * The seek thumbnail above the seek bar while you drag it: the picture (or why there's none) and
- * the time. Takes no room, so nothing on screen moves. Shows nothing while seek thumbnails are off.
+ * the time. Takes no room, so nothing on screen moves. With seek thumbnails off, shows only Seekr's pictures.
  */
 @Composable
 internal fun SeekThumbAbove(
@@ -62,11 +62,11 @@ internal fun SeekThumbAbove(
 ) {
     if (!SeekThumbsPlatform.supported) return
     val settings by SeekThumbsPlatform.settings.collectAsState()
-    if (!settings.enabled || !visible) return
+    val seekr by SeekrThumbs.settings.collectAsState()
+    if ((!settings.enabled && !seekr.ready) || !visible) return
     val version by SeekThumbsPlatform.version.collectAsState()
     val message by SeekThumbsPlatform.message.collectAsState()
     LaunchedEffect(positionMs) { SeekThumbsPlatform.want(positionMs) }
-    val seekr by SeekrThumbs.settings.collectAsState()
     val seekrVersion by SeekrThumbs.version.collectAsState()
     if (seekr.ready) {
         // Seekr is only asked about a spot this phone has no picture of.

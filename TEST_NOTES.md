@@ -17,6 +17,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 
 ## Fixed
 - More of the app is now translated in every language.
+- NuTube: likes, comments and channel details load again after they failed, and tapping Like twice counts once.
+- Seekr works with Seek Thumbnails turned off.
 - Sports: score alerts are only for the teams you follow again. To also get them for every game in the leagues you follow, turn on "Alerts for Leagues I Follow" under Scoring Alerts in Game Alerts. It's off by default.
 
 ## Thanks

@@ -88,7 +88,7 @@ internal fun PlaybackSeekThumbnailSettings(isTablet: Boolean) {
                 )
             }
             SettingsGroupDivider(isTablet = isTablet)
-            SeekrSettingsRows(thumbnailsOn = s.enabled, isTablet = isTablet)
+            SeekrSettingsRows(isTablet = isTablet)
             SettingsGroupDivider(isTablet = isTablet)
             SettingsSwitchRow(
                 title = stringResource(Res.string.livetv_thumbs_include_4k_title),

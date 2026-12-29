@@ -54,6 +54,10 @@ uses the box instead and leaves this file alone.
 
 ## Fixed
 - More of the app is now translated in every language.
+- NuTube: likes, comments and channel details load again after they failed, and tapping Like twice counts once.
+  - To test: open a video with the network off for a moment, close it and open it again: Like works. Tap Like twice quickly: the count moves by one.
+- Seekr works with Seek Thumbnails turned off.
+  - To test: with a Seekr key saved, turn Seek Thumbnails off and seek in a movie: Seekr's pictures show. Turn Use Seekr off too: none show.
 - Sports: score alerts are only for the teams you follow again. To also get them for every game in the leagues you follow, turn on "Alerts for Leagues I Follow" under Scoring Alerts in Game Alerts. It's off by default.
   - To test: follow the Premier League and one of its teams, with Scoring Alerts on. New switch off: notifications and the live score at the top are only for that team. Switch on: for every game. Change it and check the TV follows after about a minute. Its "Applies to" choice is the line under Game Alerts in Settings.
 - NuTube: video cards show views and when the video was uploaded, like on the TV. To test (#323): check cards on Home, a channel's page, Subscriptions (all, and one channel picked), search results and the related videos under a playing one; each should show the channel, then views and upload time.
