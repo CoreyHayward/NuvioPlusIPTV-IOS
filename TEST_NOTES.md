@@ -17,5 +17,6 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- A playlist that's turned off for a profile is no longer used as a backup for that profile's series recordings.
 
 ## Thanks

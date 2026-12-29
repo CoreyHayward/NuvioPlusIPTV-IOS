@@ -630,8 +630,8 @@ internal object LiveTvRecordingScheduler {
 
     /**
      * The same channel in your other playlists, for a series' Backup channels: found by name the way
-     * the Backups list finds them (quality tags ignored, other local stations and locked groups left
-     * out), in your Channel order. Only copies with catch-up can be used.
+     * the Backups list finds them (quality tags ignored, other local stations, locked groups and
+     * playlists this profile doesn't show left out), in your Channel order. Only copies with catch-up can be used.
      */
     suspend fun backupCopies(rule: SeriesRule): List<SeriesBackupCopy> = withContext(Dispatchers.Default) {
         val channels = LiveTvRepository.channels.value
@@ -641,10 +641,12 @@ internal object LiveTvRecordingScheduler {
         val copies = stations.copiesFor(main.key).toHashSet()
         if (copies.isEmpty()) return@withContext emptyList()
         val settings = LiveTvPreferences.currentSettings()
-        val locked = LiveTvPreferences.currentUserState().lockedGroups
+        val user = LiveTvPreferences.currentUserState()
+        val locked = user.lockedGroups
         val names = LiveTvPreferences.currentPlaylists().associate { it.id to it.name }
         val found = channels.asSequence()
             .filter { it.sourceId != main.sourceId && !com.nuvio.app.features.livetv.model.BackupOrder.isAddon(it) }
+            .filter { !user.hidesPlaylistOf(it) }
             .filter { ChannelPlacement.baseKeyOf(it.key) in copies && stations.sameAirings(main.key, it.key) }
             .filter { !com.nuvio.app.features.livetv.parental.ParentalControls.isLocked(it.groupId, it.group, settings, locked) }
             .distinctBy { ChannelPlacement.baseKeyOf(it.key) }
