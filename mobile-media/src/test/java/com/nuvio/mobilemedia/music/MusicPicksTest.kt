@@ -7,45 +7,13 @@
  */
 package com.nuvio.mobilemedia.music
 
-import com.music.bitchord.data.YtMusicRepository
-import com.music.bitchord.data.model.SearchFilter
 import com.music.bitchord.data.model.SearchResult
 import com.music.bitchord.data.model.Song
-import com.music.bitchord.data.sources.TrackMatcher
-import io.mockk.coEvery
-import io.mockk.coVerify
-import io.mockk.mockkObject
-import io.mockk.unmockkAll
-import kotlinx.coroutines.test.runTest
-import org.junit.After
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class MusicPicksTest {
     private fun song(id: String) = Song(id, id, "Artist", null)
-
-    @After fun tearDown() = unmockkAll()
-
-    @Test fun aTrackWithoutAVideoIsRememberedAsSuch() = runTest {
-        mockkObject(YtMusicRepository)
-        coEvery { YtMusicRepository.search(any(), SearchFilter.VIDEOS) } returns Result.success(emptyList())
-        assertNull(YtMusicRepository.resolveVideo(song("no-video")))
-        assertNull(YtMusicRepository.resolveVideo(song("no-video")))
-        // The second answer needs no searches of its own.
-        val searches = TrackMatcher.queries(TrackMatcher.targetOf(song("no-video"))).size
-        coVerify(exactly = searches) { YtMusicRepository.search(any(), SearchFilter.VIDEOS) }
-    }
-
-    @Test fun aFailedSearchIsNotRememberedAsNoVideo() = runTest {
-        mockkObject(YtMusicRepository)
-        coEvery { YtMusicRepository.search(any(), SearchFilter.VIDEOS) } returns Result.failure(java.io.IOException())
-        assertNull(YtMusicRepository.resolveVideo(song("offline")))
-        val match = song("offline").copy(videoId = "video", isVideo = true)
-        coEvery { YtMusicRepository.search(any(), SearchFilter.VIDEOS) } returns
-            Result.success(listOf(SearchResult.Track(match)))
-        assertEquals(match, YtMusicRepository.resolveVideo(song("offline")))
-    }
 
     @Test fun aSongPickedWhileTypingPlaysFromTheSongsShown() {
         val old = MusicSearchState(

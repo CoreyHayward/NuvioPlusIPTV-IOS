@@ -80,7 +80,7 @@ internal fun VideoOptions(feed: YouTubeViewModel, scroll: Boolean = true, refres
         } }
         who(R.string.mopt_compatibility, "compatibility_mode")
         Text(s(R.string.mopt_volume))
-        Strip { volumeOffsetChoices.filter { it <= 0 }.forEach {
+        Strip { volumeOffsetChoices.forEach {
             Choice(volumeOffsetLabel(it), volumeOffsetDb(ctx) == it) { change { setVolumeOffsetDb(ctx, it) } }
         } }
         who(R.string.mopt_volume, "volume_offset_db")

@@ -55,7 +55,6 @@ import coil3.compose.AsyncImage
 import com.nuvio.mobilemedia.music.*
 import com.nuvio.mobilemedia.youtube.*
 import kotlinx.coroutines.*
-import kotlin.math.pow
 
 /**
  * A NuTube video, like the YouTube app: the picture with its own buttons on top, then the title, channel, a row of
@@ -176,6 +175,8 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
     var showPanel by remember { mutableStateOf(false) }
     var panelStart by remember { mutableStateOf("") }
     var looping by remember { mutableStateOf(false) }
+    /** An upright video: its quality limit counts the width. Known once its tracks are. */
+    var upright by remember { mutableStateOf(false) }
     var controls by remember { mutableStateOf(true) }
     var remaining by remember { mutableLongStateOf(0L) }
     val autoplay = !video.isLive && YouTubeSettings.autoplayNext(context)
@@ -239,6 +240,15 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
                     if (group.type != C.TRACK_TYPE_TEXT) null
                     else (0 until group.length).firstOrNull(group::isTrackSelected)?.let { group.getTrackFormat(it).language }
                 }?.takeIf { YouTubeMpdServer.hasTranslatedTrack(video.videoId, it) }
+                val nowUpright = tracks.hasUprightVideo()
+                if (active && !tracks.isEmpty && nowUpright != upright) {
+                    upright = nowUpright
+                    player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
+                        .limitQuality(YouTubeSettings.effectivePreferredHeight(context), upright).build()
+                }
+            }
+            override fun onMediaItemTransition(mediaItem: MediaItem?, reason: Int) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) sponsor?.startOver()
             }
             override fun onPlayerError(e: PlaybackException) {
                 if (active && live?.onError(e) == true) return
@@ -275,9 +285,9 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
         val max = YouTubeSettings.effectivePreferredHeight(context)
         player.trackSelectionParameters = player.trackSelectionParameters.buildUpon()
             .setPreferredVideoMimeTypes(*order.toTypedArray())
-            .apply { if (max > 0) setMaxVideoSize(Int.MAX_VALUE, max) }
+            .limitQuality(max, upright)
             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(context)).build()
-        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(context) / 20.0).coerceAtMost(1.0).toFloat()
+        val boost = applyNuTubeVolume(context, player, YouTubeSettings.volumeOffsetDb(context))
         if (!video.isLive) player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(context).coerceIn(.25f, 2f))
         player.addListener(listener)
         if (video.isLive) {
@@ -302,6 +312,7 @@ private fun WatchItem(video: YtPlayable, feed: YouTubeViewModel, details: YouTub
             report.finish()
             details.stopChat()
             SponsorBlockUi.clear()
+            boost?.release()
             player.release()
         }
     }

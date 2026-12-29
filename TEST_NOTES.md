@@ -21,6 +21,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Your favorites and recently watched channels show right away when Live TV opens, while the rest of a big playlist is still loading.
 - A game's channels have All, IPTV and Add-ons buttons when it has both kinds.
 - Teams without a color of their own now get their crest's color on game cards, like on the TV app.
+- NuTube can play louder than normal: +3 dB and +6 dB under Volume.
 
 ## From Nuvio Mobile 1.1.0-beta.12
 
@@ -60,5 +61,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Music says there's no internet connection instead of a server error, and keeps your saved mixes offline.
 - Music: long uploads to Google Drive no longer stop after an hour, and a deleted Drive folder is made again.
 - Accented letters typed on the phone setup, Navidrome and party pages arrive correctly.
+- NuTube lists no longer stop early when a page fails or your filters hide it: there's a Try again button, and an error page can be tried again too.
+- NuTube: channels you hid stay hidden in Home and search too, and two channels with the same name are no longer mixed up.
+- NuTube: the quality limit works on upright videos, sponsor parts are skipped again when a video loops, and a video never shows the last one's details or comments.
 
 ## Thanks

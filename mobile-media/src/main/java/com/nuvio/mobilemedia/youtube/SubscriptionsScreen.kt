@@ -87,7 +87,7 @@ private enum class SubsSort { RELEVANT, NEW_ACTIVITY, AZ }
 /** How much of a video counts as watched, for the Unwatched chip (same as Settings' Hide watched). */
 private const val WATCHED_PERCENT = 90
 
-private fun YtItem.channelKey(): String = channelId ?: title.lowercase()
+private fun YtItem.channelKey(): String = previewKey()
 
 /**
  * Subscriptions laid out like the YouTube app: your channels in a row along the top (with a dot for new videos and
@@ -283,8 +283,11 @@ private fun LatestFeed(
         }
         if (state.canLoadMore) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "more") {
-                LaunchedEffect(state.grid.size) { vm.loadMore() }
-                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                if (state.moreFailed) TryAgain { vm.loadMore() }
+                else {
+                    LaunchedEffect(state.grid.size) { vm.loadMore() }
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                }
             }
         }
     }
@@ -315,11 +318,12 @@ private fun ShortsSection(title: String, items: List<YtItem>, onItem: (YtItem) -
 private fun PickedChannel(channel: YtItem, vm: YouTubeViewModel, onItem: (YtItem, List<YtItem>) -> Unit) {
     val preview by vm.preview.collectAsStateWithLifecycle()
     LaunchedEffect(channel.channelKey()) {
-        if (vm.preview.value.title != channel.title) vm.previewChannel(channel)
+        if (vm.preview.value.key != channel.previewKey()) vm.previewChannel(channel)
     }
     var filterName by rememberSaveable(channel.channelKey()) { mutableStateOf(ChannelFilter.VIDEOS.name) }
     val filter = ChannelFilter.valueOf(filterName)
-    val items = if (preview.title == channel.title) preview.items else emptyList()
+    val items = if (preview.key == channel.previewKey()) preview.items else emptyList()
+    val moreFailed = preview.moreFailed && preview.key == channel.previewKey()
     val videos = items.filter { !it.isShorts && !it.isLive }
     val shorts = items.filter { it.isShorts && !it.isLive }
     val live = items.filter { it.isLive }
@@ -359,9 +363,9 @@ private fun PickedChannel(channel: YtItem, vm: YouTubeViewModel, onItem: (YtItem
     }
     if (filter == ChannelFilter.SHORTS) {
         val gridState = rememberLazyGridState()
-        LaunchedEffect(gridState, preview.canLoadMore, items.size) {
+        LaunchedEffect(gridState, preview.canLoadMore, moreFailed, items.size) {
             snapshotFlow { gridState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-                .collect { last -> if (last >= shorts.size - 6) vm.previewMore() }
+                .collect { last -> if (!moreFailed && last >= shorts.size - 6) vm.previewMore() }
         }
         LazyVerticalGrid(
             state = gridState,
@@ -376,14 +380,15 @@ private fun PickedChannel(channel: YtItem, vm: YouTubeViewModel, onItem: (YtItem
             itemsIndexed(shorts, key = { i, it -> "$i:${it.videoId ?: it.title}" }) { _, item ->
                 VideoCard(item, Modifier.fillMaxWidth()) { onItem(item, shorts) }
             }
+            if (moreFailed) item(span = { GridItemSpan(maxLineSpan) }) { TryAgain { vm.previewMore() } }
         }
         return
     }
     val list = if (filter == ChannelFilter.LIVE) live else videos
     val listState = rememberLazyListState()
-    LaunchedEffect(listState, preview.canLoadMore, items.size) {
+    LaunchedEffect(listState, preview.canLoadMore, moreFailed, items.size) {
         snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-            .collect { last -> if (last >= list.size - 4) vm.previewMore() }
+            .collect { last -> if (!moreFailed && last >= list.size - 4) vm.previewMore() }
     }
     LazyColumn(state = listState, contentPadding = PaddingValues(bottom = 16.dp)) {
         if (list.isEmpty() && !preview.loading) item { EmptyLine() }
@@ -396,6 +401,7 @@ private fun PickedChannel(channel: YtItem, vm: YouTubeViewModel, onItem: (YtItem
                 }
             }
         }
+        if (moreFailed) item { TryAgain { vm.previewMore() } }
         if (preview.loading && list.isNotEmpty()) item {
             Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
         }

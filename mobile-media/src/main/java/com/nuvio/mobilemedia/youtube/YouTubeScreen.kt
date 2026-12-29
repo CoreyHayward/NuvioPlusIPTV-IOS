@@ -99,13 +99,14 @@ internal fun FeedRows(
             // A row of Shorts is a sideways shelf of tall cards, like the YouTube app (full-width 9:16 cards filled the screen).
             if (row.items.size > 1 && row.items.all { it.isShorts }) {
                 item(span = { GridItemSpan(maxLineSpan) }, key = "s:$rowIndex") {
-                    ShortsShelf(row.items, row.canLoadMore, { onMoreRow(rowIndex) }) { onItem(it, row.items) }
+                    ShortsShelf(row.items, row.canLoadMore && !row.moreFailed, { onMoreRow(rowIndex) }) { onItem(it, row.items) }
                 }
+                if (row.moreFailed) item(span = { GridItemSpan(maxLineSpan) }, key = "r:$rowIndex") { TryAgain { onMoreRow(rowIndex) } }
                 return@forEachIndexed
             }
             itemsIndexed(row.items, key = { index, item -> "$VIDEO_KEY_PREFIX$rowIndex:$index:${item.videoId ?: item.title}" }) { index, item ->
                 // Ask for the row's next page when you get near its end.
-                if (row.canLoadMore && index >= row.items.size - 4) {
+                if (row.canLoadMore && !row.moreFailed && index >= row.items.size - 4) {
                     LaunchedEffect(row.items.size) { onMoreRow(rowIndex) }
                 }
                 BigVideoCard(
@@ -117,6 +118,7 @@ internal fun FeedRows(
                     onSoundChange = { soundOn = it },
                 ) { onItem(item, row.items) }
             }
+            if (row.moreFailed) item(span = { GridItemSpan(maxLineSpan) }, key = "r:$rowIndex") { TryAgain { onMoreRow(rowIndex) } }
         }
     }
 }
@@ -131,9 +133,9 @@ internal fun FeedRowsClassic(state: YtUiState, onItem: (YtItem, List<YtItem>) ->
                 Spacer(Modifier.height(8.dp))
                 val listState = rememberLazyListState()
                 // Ask for the row's next page when you get near its end.
-                LaunchedEffect(listState, row.canLoadMore, row.items.size) {
+                LaunchedEffect(listState, row.canLoadMore, row.moreFailed, row.items.size) {
                     snapshotFlow { listState.layoutInfo.visibleItemsInfo.lastOrNull()?.index ?: 0 }
-                        .collect { last -> if (row.canLoadMore && last >= row.items.size - 4) onMoreRow(rowIndex) }
+                        .collect { last -> if (row.canLoadMore && !row.moreFailed && last >= row.items.size - 4) onMoreRow(rowIndex) }
                 }
                 LazyRow(
                     state = listState,
@@ -144,6 +146,7 @@ internal fun FeedRowsClassic(state: YtUiState, onItem: (YtItem, List<YtItem>) ->
                         VideoCard(item, Modifier.width(260.dp)) { onItem(item, row.items) }
                     }
                 }
+                if (row.moreFailed) TryAgain { onMoreRow(rowIndex) }
             }
         }
     }
@@ -165,8 +168,11 @@ internal fun FeedGridClassic(state: YtUiState, onItem: (YtItem) -> Unit, onMore:
         items(state.grid) { item -> VideoCard(item, Modifier.fillMaxWidth()) { onItem(item) } }
         if (state.canLoadMore) {
             item(span = { GridItemSpan(maxLineSpan) }) {
-                LaunchedEffect(state.grid.size) { onMore() }
-                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                if (state.moreFailed) TryAgain(onMore)
+                else {
+                    LaunchedEffect(state.grid.size) { onMore() }
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                }
             }
         }
     }
@@ -214,9 +220,22 @@ internal fun FeedGrid(
         }
         if (state.canLoadMore) {
             item(span = { GridItemSpan(maxLineSpan) }, key = "more") {
-                LaunchedEffect(state.grid.size) { onMore() }
-                Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                if (state.moreFailed) TryAgain(onMore)
+                else {
+                    LaunchedEffect(state.grid.size) { onMore() }
+                    Box(Modifier.fillMaxWidth().padding(16.dp), contentAlignment = Alignment.Center) { CircularProgressIndicator() }
+                }
             }
+        }
+    }
+}
+
+/** More of a list couldn't be loaded: asks again when tapped. */
+@Composable
+internal fun TryAgain(onClick: () -> Unit) {
+    Box(Modifier.fillMaxWidth().padding(8.dp), contentAlignment = Alignment.Center) {
+        androidx.compose.material3.TextButton(onClick = onClick) {
+            Text(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.nutube_try_again))
         }
     }
 }

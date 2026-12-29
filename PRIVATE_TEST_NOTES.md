@@ -20,6 +20,7 @@ uses the box instead and leaves this file alone.
 - Your favorites and recently watched channels show right away when Live TV opens, while the rest of a big playlist is still loading. To test: with a big playlist and some favorites, open Live TV once and wait 10 seconds, close the app fully, open it and go straight to Live TV: favorites should be there at once, then the groups. Play one before the groups are in. With a parental PIN set, nothing should show early.
 - A game's channels have All, IPTV and Add-ons buttons when it has both kinds. To test: open a live game with playlist channels and add-on streams, tap each button; a game with only one kind shows no buttons.
 - Teams without a color of their own now get their crest's color on game cards, like on the TV app. To test: open leagues with small clubs; cards that were grey should take the crest's color after a moment.
+- NuTube can play louder than normal: +3 dB and +6 dB under Volume. To test: NuTube settings, Volume, +6 dB; play a quiet video and a Short; back to 0 dB.
 
 ## Live TV
 - **Backups** finds more copies of a channel: East and plain versions, names with or without "Channel" at the end or accents, and French Canadian copies. When a stream fails, copies in the other language are tried last. To test (#230): open Backups on a few channels that have East, French or "Channel" copies and check that none are missing and none are a different channel; check the Backup Channels of a series recording.
@@ -86,6 +87,9 @@ uses the box instead and leaves this file alone.
 - Music says there's no internet connection instead of a server error, and keeps your saved mixes offline. To test: airplane mode, open Music and play an online song.
 - Music: long uploads to Google Drive no longer stop after an hour, and a deleted Drive folder is made again. To test: delete the app's folder in Drive and upload; a library upload that takes over an hour.
 - Accented letters typed on the phone setup, Navidrome and party pages arrive correctly. To test: enter a name with é or ñ from another phone's browser.
+- NuTube lists no longer stop early when a page fails or your filters hide it: there's a Try again button, and an error page can be tried again too. To test: scroll far down a feed, lose the connection, tap Try again; hide watched videos and scroll.
+- NuTube: channels you hid stay hidden in Home and search too, and two channels with the same name are no longer mixed up. To test: hide a channel from a card's menu; look for it on Home and in search. Follow two same-named channels.
+- NuTube: the quality limit works on upright videos, sponsor parts are skipped again when a video loops, and a video never shows the last one's details or comments. To test: limit 720p and open an upright video; loop a video with a sponsor; skip quickly between videos with comments open.
 
 ## NuTube and Music
 - NuTube live streams: go back in the stream, see how far behind live you are, and jump back with **Go live**. To test: open a stream that's been live for an hour or more. Drag the bar or double-tap the left side: the bar, the 'behind live' tag and Go live show; go to the start of the bar, then back to live with Go live and with the bar's end. Pause a few minutes and play: it goes on from there. Try a stream with a short rewind and one that doesn't allow it (no bar, as before). Tell me if going far back ends up at live.

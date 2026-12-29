@@ -156,6 +156,7 @@ internal fun Videos(owner: PanelOwner, accounts: YouTubeAccountViewModel, downlo
                     }
                 }
                 (error ?: state.error)?.let { Text(it) }
+                if (state.error != null && !state.loading) Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.nutube_try_again)) { feed.retry() }
                 if (!account.signedIn && state.tab.needsSignIn) Choice(androidx.compose.ui.res.stringResource(com.nuvio.mobilemedia.R.string.touch_youtube_sign_in)) { panel = "Account" }
                 if (state.tab == YtTab.HOME && state.subTitle == null) Strip {
                     YouTubeSettings.pinnedPlaylists(app).forEach { (id, title) ->

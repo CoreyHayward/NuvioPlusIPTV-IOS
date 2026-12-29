@@ -44,7 +44,6 @@ import androidx.media3.exoplayer.source.preload.TargetPreloadStatusControl
 import androidx.media3.exoplayer.trackselection.DefaultTrackSelector
 import com.nuvio.mobilemedia.youtube.*
 import kotlinx.coroutines.delay
-import kotlin.math.pow
 
 /**
  * One player for a whole run of Shorts, plus Media3's preload manager, which loads the start of the Shorts that come
@@ -75,6 +74,7 @@ private class ShortsSession(context: Context) {
 
     private val manager: DefaultPreloadManager
     val player: ExoPlayer
+    private val boost: android.media.audiofx.LoudnessEnhancer?
     /** The first Short waits for the screen: ShortsScreen prepares it once the picture has somewhere to go. */
     private var prepared = false
 
@@ -101,7 +101,7 @@ private class ShortsSession(context: Context) {
                     selector.setParameters(
                         selector.buildUponParameters()
                             .setPreferredVideoMimeTypes(*mimes.toTypedArray())
-                            .apply { if (maxHeight > 0) setMaxVideoSize(Int.MAX_VALUE, maxHeight) }
+                            .limitQuality(maxHeight, upright = true)
                             .setTrackTypeDisabled(C.TRACK_TYPE_TEXT, !YouTubeSettings.autoSubtitles(app))
                             .build()
                     )
@@ -109,7 +109,7 @@ private class ShortsSession(context: Context) {
             }
         player = builder.buildExoPlayer(ExoPlayer.Builder(app).setAudioAttributes(AudioAttributes.DEFAULT, true))
         manager = builder.build()
-        player.volume = 10.0.pow(YouTubeSettings.volumeOffsetDb(app) / 20.0).coerceAtMost(1.0).toFloat()
+        boost = applyNuTubeVolume(app, player, YouTubeSettings.volumeOffsetDb(app))
         player.setPlaybackSpeed(YouTubeSettings.playbackSpeed(app).coerceIn(.25f, 2f))
         // A Short plays round and round until you move on, like on YouTube.
         player.repeatMode = Player.REPEAT_MODE_ONE
@@ -175,6 +175,7 @@ private class ShortsSession(context: Context) {
     }
 
     fun release() {
+        boost?.release()
         player.release()
         manager.release()
     }
@@ -257,6 +258,9 @@ internal fun ShortsWatch(
                     onPrepared = { playing = it; refreshing = false }, failed = failed
                 )
                 if (!refreshing) failed()
+            }
+            override fun onMediaItemTransition(mediaItem: androidx.media3.common.MediaItem?, reason: Int) {
+                if (reason == Player.MEDIA_ITEM_TRANSITION_REASON_REPEAT) sponsor.startOver()
             }
             override fun onPlaybackParametersChanged(playbackParameters: PlaybackParameters) {
                 YouTubeSettings.setPlaybackSpeed(context, playbackParameters.speed)
