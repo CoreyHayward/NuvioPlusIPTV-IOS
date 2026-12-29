@@ -47,7 +47,7 @@ data class TraktAuthUiState(
 )
 
 internal const val TRAKT_DEFAULT_POLL_INTERVAL_SECONDS = 5
-const val TRAKT_ACTIVATION_URL = "https://trakt.tv/activate"
+const val TRAKT_ACTIVATION_URL = "https://auth.trakt.tv/activate"
 
 enum class TraktBrandAsset {
     Glyph,

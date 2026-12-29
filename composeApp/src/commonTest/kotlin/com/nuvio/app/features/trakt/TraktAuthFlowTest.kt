@@ -69,7 +69,7 @@ class TraktAuthFlowTest {
     @Test
     fun `authorize URL carries the PKCE challenge`() {
         val url = buildTraktAuthorizeUrl("id", "http://localhost:8765/trakt", "st", "ch")
-        assertTrue(url.startsWith("https://trakt.tv/oauth/authorize?response_type=code&client_id=id"))
+        assertTrue(url.startsWith("https://auth.trakt.tv/oauth/authorize?response_type=code&client_id=id"))
         assertTrue("redirect_uri=http%3A%2F%2Flocalhost%3A8765%2Ftrakt" in url)
         assertTrue("&state=st" in url)
         assertTrue("&code_challenge=ch&code_challenge_method=S256" in url)

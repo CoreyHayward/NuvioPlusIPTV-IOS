@@ -25,11 +25,11 @@
     <string name="profile_stop_matching">連動を解除</string>
     <string name="profile_stopped_matching">%1$s の連動を解除しました。現在の設定はそのまま残ります。</string>
     <string name="trakt_device_dialog_title">Traktに連携</string>
-    <string name="trakt_device_instructions">trakt.tv/activate にアクセスして、このコードを入力してください。承認すると、この画面は自動的に更新されます。</string>
+    <string name="trakt_device_instructions">auth.trakt.tv/activate にアクセスして、このコードを入力してください。承認すると、この画面は自動的に更新されます。</string>
     <string name="trakt_device_tap_to_copy">コードをタップしてコピー</string>
     <string name="trakt_device_code_copied">コードをコピーしました</string>
-    <string name="trakt_device_open_activate">trakt.tv/activate を開く</string>
-    <string name="trakt_device_enter_code_status">trakt.tv/activate でコードを入力</string>
+    <string name="trakt_device_open_activate">auth.trakt.tv/activate を開く</string>
+    <string name="trakt_device_enter_code_status">auth.trakt.tv/activate でコードを入力</string>
     <string name="trakt_device_waiting_approval">Traktでの承認を待っています…</string>
     <string name="trakt_device_slow_down">Traktから速度を落とすよう求められました。確認の頻度を下げています…</string>
     <string name="trakt_device_network_retrying">ネットワークの問題です。引き続き確認中…</string>
@@ -43,7 +43,7 @@
     <string name="trakt_loopback_return_to_app">Traktサインインが完了しました。このタブを閉じてアプリに戻れます。</string>
     <string name="trakt_loopback_listener_failed">ポート %1$d でTraktサインインを待機できませんでした。使用している可能性のある他のアプリを閉じて、もう一度お試しください。</string>
     <string name="trakt_loopback_timed_out">Traktサインインがタイムアウトしました。再接続してください。</string>
-    <string name="settings_trakt_approval_device">trakt.tv/activate に表示されるコードを入力してください。承認すると自動的に更新されます。</string>
+    <string name="settings_trakt_approval_device">auth.trakt.tv/activate に表示されるコードを入力してください。承認すると自動的に更新されます。</string>
     <string name="settings_trakt_approval_loopback">ブラウザでTraktのアプリを承認してから、ここに戻ってください。</string>
     <string name="updates_checksum_mismatch">ダウンロードしたアップデートがチェックサムと一致しなかったため破棄されました。もう一度お試しください。</string>
     <string name="livetv_title">ライブTV</string>

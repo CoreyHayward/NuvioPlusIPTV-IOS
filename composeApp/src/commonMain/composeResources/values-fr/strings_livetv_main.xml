@@ -2,11 +2,11 @@
 <resources>
     <string name="settings_simkl_reconnect_required">Votre session Simkl a expiré. Veuillez reconnecter Simkl.</string>
     <string name="trakt_device_dialog_title">Connecter Trakt</string>
-    <string name="trakt_device_instructions">Allez sur trakt.tv/activate et saisissez ce code. Cet écran se met à jour tout seul dès votre approbation.</string>
+    <string name="trakt_device_instructions">Allez sur auth.trakt.tv/activate et saisissez ce code. Cet écran se met à jour tout seul dès votre approbation.</string>
     <string name="trakt_device_tap_to_copy">Appuyez sur le code pour le copier</string>
     <string name="trakt_device_code_copied">Code copié</string>
-    <string name="trakt_device_open_activate">Ouvrir trakt.tv/activate</string>
-    <string name="trakt_device_enter_code_status">Saisissez le code sur trakt.tv/activate</string>
+    <string name="trakt_device_open_activate">Ouvrir auth.trakt.tv/activate</string>
+    <string name="trakt_device_enter_code_status">Saisissez le code sur auth.trakt.tv/activate</string>
     <string name="trakt_device_waiting_approval">En attente d’approbation sur Trakt…</string>
     <string name="trakt_device_slow_down">Trakt nous demande de ralentir. Vérification moins fréquente…</string>
     <string name="trakt_device_network_retrying">Problème de réseau. Vérification en cours…</string>
@@ -20,7 +20,7 @@
     <string name="trakt_loopback_return_to_app">La connexion à Trakt est terminée. Vous pouvez fermer cet onglet et revenir dans l’app.</string>
     <string name="trakt_loopback_listener_failed">Impossible d’attendre la connexion Trakt sur le port %1$d. Fermez les autres apps qui pourraient l’utiliser et réessayez.</string>
     <string name="trakt_loopback_timed_out">La connexion à Trakt a expiré. Reconnectez-vous.</string>
-    <string name="settings_trakt_approval_device">Saisissez le code affiché sur trakt.tv/activate. Cet écran se met à jour tout seul dès votre approbation.</string>
+    <string name="settings_trakt_approval_device">Saisissez le code affiché sur auth.trakt.tv/activate. Cet écran se met à jour tout seul dès votre approbation.</string>
     <string name="settings_trakt_approval_loopback">Approuvez l’app sur Trakt dans votre navigateur, puis revenez ici.</string>
     <string name="updates_checksum_mismatch">La mise à jour téléchargée ne correspondait pas à sa somme de contrôle, elle a donc été supprimée. Veuillez réessayer.</string>
     <string name="livetv_title">TV en direct</string>

@@ -25,11 +25,11 @@
     <string name="profile_stop_matching">Ukončit párování</string>
     <string name="profile_stopped_matching">%1$s již není propojen. Zachová si své aktuální nastavení.</string>
     <string name="trakt_device_dialog_title">Připojit Trakt</string>
-    <string name="trakt_device_instructions">Přejděte na trakt.tv/activate a zadejte tento kód. Tato obrazovka se po vašem schválení sama aktualizuje.</string>
+    <string name="trakt_device_instructions">Přejděte na auth.trakt.tv/activate a zadejte tento kód. Tato obrazovka se po vašem schválení sama aktualizuje.</string>
     <string name="trakt_device_tap_to_copy">Klepnutím na kód jej zkopírujete</string>
     <string name="trakt_device_code_copied">Kód zkopírován</string>
-    <string name="trakt_device_open_activate">Otevřít trakt.tv/activate</string>
-    <string name="trakt_device_enter_code_status">Zadejte kód na trakt.tv/activate</string>
+    <string name="trakt_device_open_activate">Otevřít auth.trakt.tv/activate</string>
+    <string name="trakt_device_enter_code_status">Zadejte kód na auth.trakt.tv/activate</string>
     <string name="trakt_device_waiting_approval">Čekání na schválení na Trakt…</string>
     <string name="trakt_device_slow_down">Trakt nás požádal, abychom zpomalili. Kontrolujeme méně často…</string>
     <string name="trakt_device_network_retrying">Problém se sítí. Stále se kontroluje…</string>
@@ -43,7 +43,7 @@
     <string name="trakt_loopback_return_to_app">Přihlášení k Trakt je dokončeno. Tuto kartu můžete zavřít a vrátit se do aplikace.</string>
     <string name="trakt_loopback_listener_failed">Nepodařilo se naslouchat přihlášení Trakt na portu %1$d. Zavřete ostatní aplikace, které ho mohou používat, a zkuste to znovu.</string>
     <string name="trakt_loopback_timed_out">Přihlášení na Trakt vypršelo. Připojte se znovu.</string>
-    <string name="settings_trakt_approval_device">Zadejte kód zobrazený na trakt.tv/activate. Po schválení se to aktualizuje samo.</string>
+    <string name="settings_trakt_approval_device">Zadejte kód zobrazený na auth.trakt.tv/activate. Po schválení se to aktualizuje samo.</string>
     <string name="settings_trakt_approval_loopback">Schvalte aplikaci na Trakt ve svém prohlížeči a pak se vraťte sem.</string>
     <string name="updates_checksum_mismatch">Stažená aktualizace neodpovídala svému kontrolnímu součtu, takže byla zahozena. Zkuste to prosím znovu.</string>
     <string name="livetv_title">Živá TV</string>

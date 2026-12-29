@@ -25,11 +25,11 @@
     <string name="profile_stop_matching">Parar de sincronizar</string>
     <string name="profile_stopped_matching">%1$s não está mais sincronizado. Ele mantém suas configurações atuais.</string>
     <string name="trakt_device_dialog_title">Ligar o Trakt</string>
-    <string name="trakt_device_instructions">Acesse trakt.tv/activate e insira este código. Esta tela se atualiza sozinha assim que você aprovar.</string>
+    <string name="trakt_device_instructions">Acesse auth.trakt.tv/activate e insira este código. Esta tela se atualiza sozinha assim que você aprovar.</string>
     <string name="trakt_device_tap_to_copy">Toque no código para copiá-lo</string>
     <string name="trakt_device_code_copied">Código copiado</string>
-    <string name="trakt_device_open_activate">Abrir trakt.tv/activate</string>
-    <string name="trakt_device_enter_code_status">Insira o código em trakt.tv/activate</string>
+    <string name="trakt_device_open_activate">Abrir auth.trakt.tv/activate</string>
+    <string name="trakt_device_enter_code_status">Insira o código em auth.trakt.tv/activate</string>
     <string name="trakt_device_waiting_approval">Aguardando aprovação no Trakt…</string>
     <string name="trakt_device_slow_down">O Trakt pediu para desacelerar. Verificando com menos frequência…</string>
     <string name="trakt_device_network_retrying">Problema de rede. Ainda verificando…</string>
@@ -43,7 +43,7 @@
     <string name="trakt_loopback_return_to_app">O login no Trakt foi concluído. Você pode fechar esta guia e voltar ao app.</string>
     <string name="trakt_loopback_listener_failed">Não foi possível aguardar o login do Trakt na porta %1$d. Feche outros apps que possam estar usando-a e tente novamente.</string>
     <string name="trakt_loopback_timed_out">O tempo limite do login no Trakt foi atingido. Conecte novamente.</string>
-    <string name="settings_trakt_approval_device">Insira o código mostrado em trakt.tv/activate. Isso se atualiza sozinho assim que você aprovar.</string>
+    <string name="settings_trakt_approval_device">Insira o código mostrado em auth.trakt.tv/activate. Isso se atualiza sozinho assim que você aprovar.</string>
     <string name="settings_trakt_approval_loopback">Aprove o app no Trakt no seu navegador e depois volte aqui.</string>
     <string name="updates_checksum_mismatch">A atualização baixada não correspondeu ao checksum, então foi descartada. Tente novamente.</string>
     <string name="livetv_title">TV em direto</string>

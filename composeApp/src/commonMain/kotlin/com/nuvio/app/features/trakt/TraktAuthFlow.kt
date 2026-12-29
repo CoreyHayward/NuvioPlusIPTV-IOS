@@ -12,14 +12,14 @@ import io.ktor.http.encodeURLParameter
  * local listener receives the redirect.
  *
  * [DEVICE_CODE] is used otherwise: the app shows a short code that the user enters
- * at trakt.tv/activate while the app polls for the token.
+ * at auth.trakt.tv/activate while the app polls for the token.
  */
 enum class TraktAuthFlow {
     DEVICE_CODE,
     LOOPBACK_PKCE,
 }
 
-internal const val TRAKT_AUTHORIZE_URL = "https://trakt.tv/oauth/authorize"
+internal const val TRAKT_AUTHORIZE_URL = "https://auth.trakt.tv/oauth/authorize"
 internal const val TRAKT_MAX_POLL_INTERVAL_SECONDS = 60
 internal const val TRAKT_SLOW_DOWN_STEP_SECONDS = 5
 internal const val TRAKT_LOOPBACK_TIMEOUT_MS = 10L * 60L * 1_000L

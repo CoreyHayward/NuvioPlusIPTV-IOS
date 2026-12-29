@@ -25,11 +25,11 @@
     <string name="profile_stop_matching">إيقاف المطابقة</string>
     <string name="profile_stopped_matching">لم يعد %1$s مطابقًا. يحتفظ بإعداداته الحالية.</string>
     <string name="trakt_device_dialog_title">ربط Trakt</string>
-    <string name="trakt_device_instructions">انتقل إلى trakt.tv/activate وأدخل هذا الرمز. تُحدّث هذه الشاشة تلقائيًا بمجرد الموافقة.</string>
+    <string name="trakt_device_instructions">انتقل إلى auth.trakt.tv/activate وأدخل هذا الرمز. تُحدّث هذه الشاشة تلقائيًا بمجرد الموافقة.</string>
     <string name="trakt_device_tap_to_copy">اضغط على الرمز لنسخه</string>
     <string name="trakt_device_code_copied">تم نسخ الرمز</string>
-    <string name="trakt_device_open_activate">فتح trakt.tv/activate</string>
-    <string name="trakt_device_enter_code_status">أدخل الرمز في trakt.tv/activate</string>
+    <string name="trakt_device_open_activate">فتح auth.trakt.tv/activate</string>
+    <string name="trakt_device_enter_code_status">أدخل الرمز في auth.trakt.tv/activate</string>
     <string name="trakt_device_waiting_approval">جارٍ انتظار الموافقة على Trakt…</string>
     <string name="trakt_device_slow_down">طلب Trakt منا التمهّل. جارٍ التحقق بتكرار أقل…</string>
     <string name="trakt_device_network_retrying">مشكلة في الشبكة. لا يزال التحقق جاريًا…</string>
@@ -43,7 +43,7 @@
     <string name="trakt_loopback_return_to_app">اكتمل تسجيل الدخول إلى Trakt. يمكنك إغلاق علامة التبويب هذه والعودة إلى التطبيق.</string>
     <string name="trakt_loopback_listener_failed">تعذّر الاستماع لتسجيل دخول Trakt على المنفذ %1$d. أغلق التطبيقات الأخرى التي قد تستخدمه وحاول مجددًا.</string>
     <string name="trakt_loopback_timed_out">انتهت مهلة تسجيل دخول Trakt. اتصل مجددًا.</string>
-    <string name="settings_trakt_approval_device">أدخل الرمز المعروض في trakt.tv/activate. يُحدّث هذا تلقائيًا بمجرد الموافقة.</string>
+    <string name="settings_trakt_approval_device">أدخل الرمز المعروض في auth.trakt.tv/activate. يُحدّث هذا تلقائيًا بمجرد الموافقة.</string>
     <string name="settings_trakt_approval_loopback">وافق على التطبيق في Trakt في متصفحك، ثم ارجع إلى هنا.</string>
     <string name="updates_checksum_mismatch">لم يتطابق التحديث الذي تم تنزيله مع المجموع الاختباري، لذا تم تجاهله. يُرجى المحاولة مجددًا.</string>
     <string name="livetv_title">البث المباشر</string>

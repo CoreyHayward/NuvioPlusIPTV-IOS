@@ -25,11 +25,11 @@
     <string name="profile_stop_matching">Egyeztetés leállítása</string>
     <string name="profile_stopped_matching">A(z) %1$s már nincs egyeztetve. Megtartja a jelenlegi beállításait.</string>
     <string name="trakt_device_dialog_title">Trakt csatlakoztatása</string>
-    <string name="trakt_device_instructions">Menj a trakt.tv/activate oldalra, és add meg ezt a kódot. Ez a képernyő magától frissül, amint jóváhagyod.</string>
+    <string name="trakt_device_instructions">Menj a auth.trakt.tv/activate oldalra, és add meg ezt a kódot. Ez a képernyő magától frissül, amint jóváhagyod.</string>
     <string name="trakt_device_tap_to_copy">Koppints a kódra a másoláshoz</string>
     <string name="trakt_device_code_copied">Kód másolva</string>
-    <string name="trakt_device_open_activate">trakt.tv/activate megnyitása</string>
-    <string name="trakt_device_enter_code_status">Add meg a kódot a trakt.tv/activate oldalon</string>
+    <string name="trakt_device_open_activate">auth.trakt.tv/activate megnyitása</string>
+    <string name="trakt_device_enter_code_status">Add meg a kódot a auth.trakt.tv/activate oldalon</string>
     <string name="trakt_device_waiting_approval">Várakozás a jóváhagyásra a Trakton…</string>
     <string name="trakt_device_slow_down">A Trakt lassításra kért minket. Ritkábban ellenőrzünk…</string>
     <string name="trakt_device_network_retrying">Hálózati probléma. Még ellenőrizzük…</string>
@@ -43,7 +43,7 @@
     <string name="trakt_loopback_return_to_app">A Trakt-bejelentkezés kész. Bezárhatod ezt a lapot, és visszatérhetsz az alkalmazásba.</string>
     <string name="trakt_loopback_listener_failed">Nem sikerült figyelni a Trakt-bejelentkezést a(z) %1$d porton. Zárd be az azt esetleg használó más alkalmazásokat, és próbáld újra.</string>
     <string name="trakt_loopback_timed_out">A Trakt-bejelentkezés időtúllépés miatt megszakadt. Csatlakozz újra.</string>
-    <string name="settings_trakt_approval_device">Add meg a trakt.tv/activate oldalon látható kódot. Ez magától frissül, amint jóváhagyod.</string>
+    <string name="settings_trakt_approval_device">Add meg a auth.trakt.tv/activate oldalon látható kódot. Ez magától frissül, amint jóváhagyod.</string>
     <string name="settings_trakt_approval_loopback">Hagyd jóvá az alkalmazást a Trakton a böngésződben, majd gyere vissza ide.</string>
     <string name="updates_checksum_mismatch">A letöltött frissítés nem egyezett az ellenőrző összegével, ezért el lett vetve. Kérjük, próbáld újra.</string>
     <string name="livetv_title">Élő TV</string>

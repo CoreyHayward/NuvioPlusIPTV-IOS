@@ -25,11 +25,11 @@
     <string name="profile_stop_matching">Прекратить связь</string>
     <string name="profile_stopped_matching">%1$s больше не связан. Он сохраняет свои текущие настройки.</string>
     <string name="trakt_device_dialog_title">Подключить Trakt</string>
-    <string name="trakt_device_instructions">Перейдите на trakt.tv/activate и введите этот код. Этот экран обновится сам, как только вы подтвердите.</string>
+    <string name="trakt_device_instructions">Перейдите на auth.trakt.tv/activate и введите этот код. Этот экран обновится сам, как только вы подтвердите.</string>
     <string name="trakt_device_tap_to_copy">Коснитесь кода, чтобы скопировать его</string>
     <string name="trakt_device_code_copied">Код скопирован</string>
-    <string name="trakt_device_open_activate">Открыть trakt.tv/activate</string>
-    <string name="trakt_device_enter_code_status">Введите код на trakt.tv/activate</string>
+    <string name="trakt_device_open_activate">Открыть auth.trakt.tv/activate</string>
+    <string name="trakt_device_enter_code_status">Введите код на auth.trakt.tv/activate</string>
     <string name="trakt_device_waiting_approval">Ожидание подтверждения на Trakt…</string>
     <string name="trakt_device_slow_down">Trakt попросил нас замедлиться. Проверяем реже…</string>
     <string name="trakt_device_network_retrying">Проблема с сетью. Продолжаем проверять…</string>
@@ -43,7 +43,7 @@
     <string name="trakt_loopback_return_to_app">Вход в Trakt завершен. Вы можете закрыть эту вкладку и вернуться в приложение.</string>
     <string name="trakt_loopback_listener_failed">Не удалось слушать вход в Trakt на порту %1$d. Закройте другие приложения, которые могут его использовать, и попробуйте еще раз.</string>
     <string name="trakt_loopback_timed_out">Время входа в Trakt истекло. Подключитесь еще раз.</string>
-    <string name="settings_trakt_approval_device">Введите код, показанный на trakt.tv/activate. Это обновится само, как только вы подтвердите.</string>
+    <string name="settings_trakt_approval_device">Введите код, показанный на auth.trakt.tv/activate. Это обновится само, как только вы подтвердите.</string>
     <string name="settings_trakt_approval_loopback">Подтвердите приложение на Trakt в браузере, затем вернитесь сюда.</string>
     <string name="updates_checksum_mismatch">Загруженное обновление не совпало со своей контрольной суммой, поэтому было отброшено. Пожалуйста, попробуйте еще раз.</string>
     <string name="livetv_title">Прямой эфир</string>

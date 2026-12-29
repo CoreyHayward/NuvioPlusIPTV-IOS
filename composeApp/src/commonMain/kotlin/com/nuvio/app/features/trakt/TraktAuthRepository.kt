@@ -38,6 +38,8 @@ import kotlinx.coroutines.runBlocking
 
 object TraktAuthRepository : TrackingAuthProvider {
     private const val BASE_URL = "https://api.trakt.tv"
+    /** Trakt takes sign-in, renewal and sign-out only at this address from February 2027. */
+    private const val AUTH_URL = "https://auth.trakt.tv"
     private const val API_VERSION = "2"
 
     private val log = Logger.withTag("TraktAuth")
@@ -340,7 +342,7 @@ object TraktAuthRepository : TrackingAuthProvider {
         return runCatching {
             httpRequestRaw(
                 method = "POST",
-                url = "$BASE_URL/oauth/device/code",
+                url = "$AUTH_URL/oauth/device/code",
                 body = body,
                 headers = oauthHeaders(),
             )
@@ -394,7 +396,7 @@ object TraktAuthRepository : TrackingAuthProvider {
             val response = runCatching {
                 httpRequestRaw(
                     method = "POST",
-                    url = "$BASE_URL/oauth/device/token",
+                    url = "$AUTH_URL/oauth/device/token",
                     body = body,
                     headers = oauthHeaders(),
                 )
@@ -566,7 +568,7 @@ object TraktAuthRepository : TrackingAuthProvider {
         val response = runCatching {
             httpRequestRaw(
                 method = "POST",
-                url = "$BASE_URL/oauth/token",
+                url = "$AUTH_URL/oauth/token",
                 body = body,
                 headers = oauthHeaders(),
             )
@@ -641,7 +643,7 @@ object TraktAuthRepository : TrackingAuthProvider {
             )
             runCatching {
                 httpPostJsonWithHeaders(
-                    url = "$BASE_URL/oauth/revoke",
+                    url = "$AUTH_URL/oauth/revoke",
                     body = body,
                     headers = emptyMap(),
                 )
@@ -683,7 +685,7 @@ object TraktAuthRepository : TrackingAuthProvider {
         val response = runCatching {
             httpRequestRaw(
                 method = "POST",
-                url = "$BASE_URL/oauth/token",
+                url = "$AUTH_URL/oauth/token",
                 body = body,
                 headers = mapOf(
                     "Accept" to "application/json",
@@ -699,9 +701,9 @@ object TraktAuthRepository : TrackingAuthProvider {
             return@withLock false
         }
 
-        when (traktTokenRefreshResponseAction(response.status)) {
+        when (traktTokenRefreshResponseAction(response.status, response.body)) {
             TraktTokenRefreshResponseAction.INVALIDATE -> {
-                log.w { "Trakt rejected the refresh token with HTTP 400; clearing local credentials" }
+                log.w { "Trakt rejected the refresh token with HTTP ${response.status}; clearing local credentials" }
                 invalidateCredentials(profileId)
                 return@withLock false
             }
@@ -842,8 +844,9 @@ internal enum class TraktTokenRefreshResponseAction {
     TRANSIENT_FAILURE,
 }
 
-internal fun traktTokenRefreshResponseAction(status: Int): TraktTokenRefreshResponseAction = when {
-    status == 400 -> TraktTokenRefreshResponseAction.INVALIDATE
+/** Only "invalid_grant" means the sign-in itself is over. Any other refusal can pass, so the sign-in is kept. */
+internal fun traktTokenRefreshResponseAction(status: Int, body: String): TraktTokenRefreshResponseAction = when {
+    status in setOf(400, 401, 403) && body.contains("invalid_grant", ignoreCase = true) -> TraktTokenRefreshResponseAction.INVALIDATE
     status in 200..299 -> TraktTokenRefreshResponseAction.ACCEPT
     else -> TraktTokenRefreshResponseAction.TRANSIENT_FAILURE
 }

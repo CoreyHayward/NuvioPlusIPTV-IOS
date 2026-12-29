@@ -25,11 +25,11 @@
     <string name="profile_stop_matching">Διακοπή αντιστοίχισης</string>
     <string name="profile_stopped_matching">%1$s δεν είναι πλέον αντιστοιχισμένο. Διατηρεί τις τρέχουσες ρυθμίσεις του.</string>
     <string name="trakt_device_dialog_title">Σύνδεση Trakt</string>
-    <string name="trakt_device_instructions">Μεταβείτε στο trakt.tv/activate και εισαγάγετε αυτόν τον κωδικό. Αυτή η οθόνη ενημερώνεται μόνη της μόλις εγκρίνετε.</string>
+    <string name="trakt_device_instructions">Μεταβείτε στο auth.trakt.tv/activate και εισαγάγετε αυτόν τον κωδικό. Αυτή η οθόνη ενημερώνεται μόνη της μόλις εγκρίνετε.</string>
     <string name="trakt_device_tap_to_copy">Πατήστε τον κωδικό για αντιγραφή</string>
     <string name="trakt_device_code_copied">Ο κωδικός αντιγράφηκε</string>
-    <string name="trakt_device_open_activate">Άνοιγμα trakt.tv/activate</string>
-    <string name="trakt_device_enter_code_status">Εισαγωγή του κωδικού στο trakt.tv/activate</string>
+    <string name="trakt_device_open_activate">Άνοιγμα auth.trakt.tv/activate</string>
+    <string name="trakt_device_enter_code_status">Εισαγωγή του κωδικού στο auth.trakt.tv/activate</string>
     <string name="trakt_device_waiting_approval">Αναμονή για έγκριση στο Trakt…</string>
     <string name="trakt_device_slow_down">Το Trakt ζήτησε να επιβραδύνουμε. Ο έλεγχος γίνεται λιγότερο συχνά…</string>
     <string name="trakt_device_network_retrying">Πρόβλημα δικτύου. Ο έλεγχος συνεχίζεται…</string>
@@ -43,7 +43,7 @@
     <string name="trakt_loopback_return_to_app">Η σύνδεση Trakt ολοκληρώθηκε. Μπορείτε να κλείσετε αυτήν την καρτέλα και να επιστρέψετε στην εφαρμογή.</string>
     <string name="trakt_loopback_listener_failed">Δεν ήταν δυνατή η ακρόαση για τη σύνδεση Trakt στη θύρα %1$d. Κλείστε άλλες εφαρμογές που μπορεί να τη χρησιμοποιούν και δοκιμάστε ξανά.</string>
     <string name="trakt_loopback_timed_out">Η σύνδεση Trakt έληξε λόγω χρονικού ορίου. Συνδεθείτε ξανά.</string>
-    <string name="settings_trakt_approval_device">Εισαγάγετε τον κωδικό που εμφανίζεται στο trakt.tv/activate. Αυτό ενημερώνεται μόνο του μόλις εγκρίνετε.</string>
+    <string name="settings_trakt_approval_device">Εισαγάγετε τον κωδικό που εμφανίζεται στο auth.trakt.tv/activate. Αυτό ενημερώνεται μόνο του μόλις εγκρίνετε.</string>
     <string name="settings_trakt_approval_loopback">Εγκρίνετε την εφαρμογή στο Trakt στο πρόγραμμα περιήγησής σας και μετά επιστρέψτε εδώ.</string>
     <string name="updates_checksum_mismatch">Η ληφθείσα ενημέρωση δεν ταίριαξε με το άθροισμα ελέγχου της, οπότε απορρίφθηκε. Δοκιμάστε ξανά.</string>
     <string name="livetv_title">Ζωντανή TV</string>
