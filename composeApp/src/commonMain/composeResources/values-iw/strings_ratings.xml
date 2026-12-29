@@ -19,4 +19,5 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="settings_tracking_ratings_off_description">הסתרת כפתור הדירוג.</string>
     <string name="settings_tracking_ratings_simkl_description">דירוג סרטים וסדרות. דירוג כותרת שאינה ברשימות Simkl שלך מוסיף אותה אליהן.</string>
     <string name="settings_tracking_ratings_mdblist_description">דירוג סרטים, סדרות ופרקים.</string>
+    <string name="settings_tracking_ratings_trakt_description">דירוג סרטים, סדרות ופרקים.</string>
 </resources>

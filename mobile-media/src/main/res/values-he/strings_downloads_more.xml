@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_dl_downloading_songs">מוריד שירים (נותרו %1$d)</string>
+    <string name="music_dl_waiting_wifi">ממתין ל-Wi-Fi (%1$d שירים)</string>
+    <string name="music_dl_collection_loading">מחפש את השירים…</string>
+    <string name="music_dl_collection_failed">לא ניתן היה לטעון את השירים. נסו שוב.</string>
+    <plurals name="music_dl_collection_added">
+        <item quantity="one">שיר %1$d נוסף לתור</item>
+        <item quantity="two">%1$d שירים נוספו לתור</item>
+        <item quantity="other">%1$d שירים נוספו לתור</item>
+    </plurals>
+</resources>

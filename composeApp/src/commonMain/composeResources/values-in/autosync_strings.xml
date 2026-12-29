@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="settings_playback_subtitle_auto_sync_description">Cocokkan subtitle add-on yang dipilih dengan waktu subtitle yang tertanam di video.</string>
+    <string name="settings_playback_auto_sync_tolerance_off">Mati</string>
+</resources>

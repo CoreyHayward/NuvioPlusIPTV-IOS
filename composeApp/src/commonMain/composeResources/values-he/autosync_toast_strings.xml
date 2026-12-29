@@ -7,4 +7,13 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
 <resources>
     <string name="autosync_toast_no_fit">הסנכרון נכשל: הכתוביות האלה אינן תואמות לגרסה הזו של הסרטון.</string>
     <string name="autosync_label_synced">סונכרן אוטומטית</string>
+    <string name="autosync_status_title">סטטוס סנכרון אוטומטי</string>
+    <string name="autosync_status_synced">מסונכרן</string>
+    <string name="autosync_status_not_needed">לא נדרש</string>
+    <string name="autosync_status_in_progress">בתהליך</string>
+    <string name="autosync_status_no_fit">ייתכן שאינו תואם</string>
+    <string name="autosync_status_no_reference">אין כתוביות מוטמעות</string>
+    <string name="autosync_status_failed">נכשל</string>
+    <string name="subtitle_sync_panel_title">סנכרון כתוביות</string>
+    <string name="subtitle_sync_source_audio">שמע</string>
 </resources>

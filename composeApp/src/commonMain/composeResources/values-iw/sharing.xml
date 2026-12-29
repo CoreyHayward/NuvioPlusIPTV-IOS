@@ -517,4 +517,17 @@
     <string name="sharing_sec_video_hdr">וידאו ו-HDR</string>
     <string name="sharing_sec_sources_autoplay">מקורות, הפעלה אוטומטית ופרק הבא</string>
     <string name="sharing_sec_subtitle_look">מראה הכתוביות</string>
+    <string name="sharing_page_subtitle">פרופילים, סנכרון עם שאר המכשירים וגיבויים, הכול במקום אחד.</string>
+    <string name="sharing_section_profiles">פרופילים</string>
+    <string name="sharing_section_profiles_summary">מעבר בין פרופילים והעתקת הגדרות ביניהם</string>
+    <string name="sharing_section_sync_summary">אותן רשימות והגדרות בטלוויזיות ובטלפונים</string>
+    <string name="sharing_section_backups">גיבויים</string>
+    <string name="sharing_section_backups_summary">שמירה או שחזור של קובץ גיבוי</string>
+    <string name="sharing_section_choices">בחירות לכל הגדרה</string>
+    <string name="sharing_section_choices_summary">אילו הגדרות הפרופילים משתפים ואילו מסתנכרנות</string>
+    <string name="sharing_copy_choose_label">הגדרות להעתקה</string>
+    <string name="live_sync_shortcut_title">סנכרון וגיבויים</string>
+    <string name="live_sync_shortcut_on">הסנכרון פועל</string>
+    <string name="live_sync_shortcut_off">הסנכרון כבוי</string>
+    <string name="live_sync_shortcut_opens">פותח את הגדרות › פרופילים וסנכרון</string>
 </resources>

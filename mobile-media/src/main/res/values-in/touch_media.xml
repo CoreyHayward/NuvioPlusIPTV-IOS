@@ -190,4 +190,6 @@
         <item quantity="one">%d daftar putar</item>
         <item quantity="other">%d daftar putar</item>
     </plurals>
+    <string name="touch_action_expand">Perluas</string>
+    <string name="touch_action_ok">\"OK\"</string>
 </resources>

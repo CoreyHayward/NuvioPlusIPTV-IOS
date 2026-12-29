@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_code_send_plays">שליחת השיר המתנגן וההשמעות אל Navidrome</string>
+    <string name="music_code_star">סימון בכוכב</string>
+    <string name="music_code_unstar">הסרת הכוכב</string>
+    <string name="music_code_server_playlists">רשימות השמעה מהשרת</string>
+    <string name="music_code_more_albums">עוד אלבומים</string>
+</resources>
