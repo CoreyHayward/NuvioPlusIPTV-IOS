@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="mgp_full_replay">Cela tekma</string>
+    <string name="mgp_catchup_from">%1$s za nazaj</string>
+    <string name="mgp_your_recording">Tvoj posnetek</string>
+    <string name="mgp_recorded_on">Posneto %1$s</string>
+    <string name="mgp_get_nuvio_sports">Pridobi Nuvio Live Sports</string>
+    <string name="mgp_no_replays">Na tvojih seznamih ni ničesar za ponovni ogled. Dodatek Nuvio Live Sports ima posnetke mnogih tekem.</string>
+    <string name="mgp_tag_recorded">Posneto</string>
+</resources>

@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_report_empty">Še nič: najprej odprite TV v živo.</string>
+    <string name="livetv_report_share">Deli</string>
+</resources>

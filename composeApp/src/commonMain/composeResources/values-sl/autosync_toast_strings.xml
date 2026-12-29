@@ -29,4 +29,5 @@
     <string name="subtitle_sync_stat_user_delay">Vaša zakasnitev</string>
     <string name="player_subtitles_turned_on">Podnapisi vklopljeni</string>
     <string name="player_subtitles_turned_off">Podnapisi izklopljeni</string>
+    <string name="autosync_status_partial">Delno usklajeno</string>
 </resources>

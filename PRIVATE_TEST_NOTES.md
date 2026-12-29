@@ -53,6 +53,7 @@ uses the box instead and leaves this file alone.
 - When an add-on stream of a game stops working, the app asks that add-on for a new link before it switches to another channel. To test: watch a game on an add-on stream for a long time, or open one whose links are old, and check it comes back on the same stream; with a stream that's really dead, check it still moves to another channel within a few seconds. A report has the line "trying a new link from its add-on" when it happened.
 
 ## Fixed
+- More of the app is now translated in every language.
 - Sports: score alerts are only for the teams you follow again. To also get them for every game in the leagues you follow, turn on "Alerts for Leagues I Follow" under Scoring Alerts in Game Alerts. It's off by default.
   - To test: follow the Premier League and one of its teams, with Scoring Alerts on. New switch off: notifications and the live score at the top are only for that team. Switch on: for every game. Change it and check the TV follows after about a minute. Its "Applies to" choice is the line under Game Alerts in Settings.
 - NuTube: video cards show views and when the video was uploaded, like on the TV. To test (#323): check cards on Home, a channel's page, Subscriptions (all, and one channel picked), search results and the related videos under a playing one; each should show the channel, then views and upload time.

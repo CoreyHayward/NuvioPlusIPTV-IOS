@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_listing_title">Vnosi dogodkov</string>
+    <string name="livetv_sports_listing_schedule">Načrtovani dogodki</string>
+    <string name="livetv_sports_listing_guide">Vnosi TV-vodnika</string>
+    <string name="livetv_sports_listing_both">Oboje</string>
+</resources>

@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="nt_music">Glasbeni</string>
+    <string name="nt_close">Zapri</string>
+    <string name="nt_play">Predvajaj</string>
+    <string name="nt_stop">Ustavi</string>
+    <string name="nt_pause">Premor</string>
+    <string name="nt_previous">Prejšnji</string>
+    <string name="nt_next">Naslednja</string>
+    <string name="nt_shuffle">Naključno predvajanje</string>
+    <string name="nt_repeat">Ponovi vse</string>
+    <string name="nt_repeat_one">Ponovi eno</string>
+    <string name="nt_download">Prenesi</string>
+    <string name="nt_download_quality">Kakovost prenosa</string>
+    <string name="nt_downloads">Prenosi</string>
+    <string name="nt_download_live">Tokov v živo ni mogoče prenesti.</string>
+    <string name="nt_remove">Odstrani</string>
+    <string name="nt_user">Uporabniško ime</string>
+    <string name="nt_password">Geslo</string>
+    <string name="nt_connect">Poveži</string>
+    <string name="nt_disconnect">Prekini povezavo</string>
+    <string name="nt_search">Iskanje</string>
+    <string name="nt_history">Zgodovinski</string>
+    <string name="nt_clear">Počisti zgodovino</string>
+    <string name="nt_device">Na tej napravi</string>
+    <string name="nt_back">Nazaj</string>
+    <string name="nt_queue">Čakalna vrsta</string>
+    <string name="nt_name">Ime seznama</string>
+    <string name="nt_save">Shrani</string>
+    <string name="nt_expand">Celoten zaslon</string>
+</resources>

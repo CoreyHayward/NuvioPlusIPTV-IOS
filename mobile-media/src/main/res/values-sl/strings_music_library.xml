@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="music_lib_save">Shrani</string>
+    <string name="music_lib_saved_on">Shranjeno</string>
+    <string name="music_lib_follow">Spremljaj</string>
+    <string name="music_lib_following">Spremljanje</string>
+    <string name="music_lib_playlists">Seznami predvajanja</string>
+    <string name="music_lib_songs">Pesmi</string>
+    <string name="music_lib_albums">Albumi</string>
+    <string name="music_lib_artists">Izvajalci</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_saved">Shranjeno</string>
+    <string name="music_lib_all">Vse</string>
+    <string name="music_lib_sort_by">Razvrsti po</string>
+    <string name="music_lib_sort_recent">Nedavna dejavnost</string>
+    <string name="music_lib_sort_added">Nedavno dodano</string>
+    <string name="music_lib_sort_az">A–Ž</string>
+    <string name="music_lib_sort_played">Največkrat predvajano</string>
+    <string name="music_lib_newest">Najprej najnovejše</string>
+    <string name="music_lib_by_artist">Izvajalec</string>
+    <string name="music_lib_grid">Prikaži kot mrežo</string>
+    <string name="music_lib_list">Prikaži kot seznam</string>
+    <string name="music_lib_history">Zgodovina</string>
+    <string name="music_lib_history_sub">Vse, kar ste predvajali v zadnjem času</string>
+    <string name="music_lib_kind_playlist">Seznam predvajanja</string>
+    <string name="music_lib_kind_artist">Izvajalec</string>
+    <string name="music_lib_you">Vi</string>
+    <string name="music_lib_nothing">Tukaj še ni ničesar</string>
+    <string name="music_lib_download_all">Prenesi vse</string>
+    <string name="music_lib_more">Več</string>
+</resources>

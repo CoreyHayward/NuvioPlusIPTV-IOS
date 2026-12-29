@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_channel_best">NAJBOLJŠE</string>
+    <string name="sports_checks_all_working">Vseh %1$d deluje</string>
+    <string name="sports_checks_some_working">%1$d deluje</string>
+    <string name="sports_checks_of_working">%1$d od %2$d deluje</string>
+    <string name="sports_checks_checking">Preverjanje kanalov …</string>
+    <string name="sports_checks_recheck">Preverite znova</string>
+    <string name="sports_checks_not_checked">%1$d ni preverjenih</string>
+    <string name="sports_checks_just_now">preverjeno pravkar</string>
+    <string name="sports_checks_hours_ago">preverjeno pred %1$d h</string>
+</resources>

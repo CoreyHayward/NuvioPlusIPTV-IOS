@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_design_gradient">Preliv</string>
+    <string name="livetv_sports_design_split">Razdeljena</string>
+    <string name="livetv_sports_design_stacked">Drug nad drugim</string>
+    <string name="livetv_sports_design_tiles">Ploščice</string>
+    <string name="livetv_sports_style_pick_title">Izberi slog kartic tekem</string>
+    <string name="livetv_sports_style_pick_hint">To lahko kadar koli spremeniš v nastavitvah Športa.</string>
+</resources>

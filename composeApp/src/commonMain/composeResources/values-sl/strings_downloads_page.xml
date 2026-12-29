@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="dlp_settings">Nastavitve prenosov</string>
+    <string name="dlp_where">Kam se shranijo</string>
+    <string name="dlp_quality">Kakovost</string>
+    <string name="dlp_when">Kdaj</string>
+    <string name="dlp_backup">Varnostna kopija</string>
+    <string name="dlp_movies">Filmi in serije</string>
+    <string name="dlp_videos">Videi</string>
+    <string name="dlp_music">Glasbeni</string>
+    <string name="dlp_filter_all">Vse</string>
+    <string name="dlp_waiting">Čaka</string>
+    <string name="dlp_paused">Zaustavljeno</string>
+    <string name="dlp_remove">Odstrani</string>
+</resources>

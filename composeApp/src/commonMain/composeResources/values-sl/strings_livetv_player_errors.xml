@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_error_refused">Ponudnik je zavrnil tok (HTTP %1$d): omejitev računa, poteklo ali blokirano</string>
+    <string name="livetv_error_too_many">Preveč povezav na tem računu (HTTP %1$d)</string>
+</resources>

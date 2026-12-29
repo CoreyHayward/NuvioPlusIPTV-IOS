@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="sports_channel_checks_off">Izklopljeno</string>
+    <string name="sports_channel_checks_off_description">Preskoči samodejna preverjanja.</string>
+    <string name="sports_channel_check_checking">Preverjanje …</string>
+    <string name="sports_channel_check_available">Na voljo</string>
+    <string name="sports_channel_check_unavailable">Ni na voljo</string>
+    <string name="sports_channel_check_protected">Zaščiteno</string>
+</resources>

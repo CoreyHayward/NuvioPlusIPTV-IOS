@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_backups_playlist_tag">Seznam predvajanja</string>
+    <string name="livetv_backup_order_title">Vrstni red nadomestnih kanalov</string>
+    <string name="livetv_backup_order_by_quality">Kakovost</string>
+    <string name="livetv_game_sort_sources">Razvrsti vire</string>
+</resources>

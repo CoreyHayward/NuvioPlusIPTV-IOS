@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_channel_order_settings">Razvrsti kanale</string>
+    <string name="livetv_backup_order_remove_group">Odstrani %1$s</string>
+    <string name="livetv_sports_add_pane">Dodaj okno</string>
+    <string name="livetv_sports_no_live_games_title">Ni razpoložljivih tekem v živo</string>
+</resources>

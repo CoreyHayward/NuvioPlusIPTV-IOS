@@ -1,0 +1,11 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_sports_autoplay">Samodejno predvajanje tekem</string>
+    <string name="livetv_sports_autoplay_off">Izklopljeno</string>
+    <string name="livetv_sports_autoplay_off_hint">Odpre tekmo, nato izberete Glejte ali kanal.</string>
+    <string name="livetv_sports_autoplay_immediate">Predvajajte takoj</string>
+    <string name="livetv_sports_autoplay_check">Najprej preverite pretoke</string>
+    <string name="livetv_sports_autoplay_limit">Pretoki za preverjanje</string>
+    <string name="livetv_sports_autoplay_limit_hint">Največje število pretokov, ki jih samodejno predvajanje preveri, preden izbere vir.</string>
+    <string name="livetv_sports_autoplay_pick_source">Izberite pretok med kanali za to tekmo.</string>
+</resources>

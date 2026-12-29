@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="playlist_download_movie">Prenesi film</string>
+    <string name="playlist_download_confirmation">Prenesem?</string>
+    <string name="playlist_download_confirm">Prenesi</string>
+    <string name="playlist_download_checking_size">Preverjanje velikosti…</string>
+    <string name="playlist_download_size_exact">Velikost · %1$s</string>
+    <string name="playlist_download_size_estimate">Ocenjena velikost · %1$s</string>
+    <string name="playlist_download_size_unavailable">Velikost ni na voljo</string>
+</resources>
