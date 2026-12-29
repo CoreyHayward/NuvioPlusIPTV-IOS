@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">%1$s-Konfiguration · Login gespeichert</string>
     <string name="vpn_profiles_login_needed">%1$s-Konfiguration · Login erforderlich</string>
     <string name="vpn_profiles_storage_notice">Konfigurationen werden auf diesem Gerät verschlüsselt und bei aktivierter Einrichtungssynchronisierung einbezogen. Jedes Gerät braucht eine eigene WireGuard-Datei. Schalte daher „VPN-Profile und Schutz“ aus, wenn du WireGuard auf mehreren Geräten nutzt. Von der Android-Systemsicherung bleiben sie ausgeschlossen. Deine Originaldatei bleibt unverändert.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

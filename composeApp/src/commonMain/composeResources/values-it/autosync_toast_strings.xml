@@ -8,4 +8,26 @@
     <string name="autosync_status_no_fit">Potrebbe non corrispondere</string>
     <string name="autosync_status_no_reference">Nessun sottotitolo incorporato</string>
     <string name="autosync_status_failed">Non riuscito</string>
+    <string name="autosync_status_partial">Sincronizzati in parte</string>
+    <string name="autosync_status_disabled">Disattivata</string>
+    <string name="subtitle_sync_panel_title">Sincronizzazione sottotitoli</string>
+    <string name="subtitle_sync_force_audio">Sincronizza con l'audio</string>
+    <string name="subtitle_sync_force_audio_desc">Ignora i sottotitoli incorporati e allinea questo sottotitolo ai dialoghi</string>
+    <string name="subtitle_sync_use_embedded">Sincronizza con i sottotitoli incorporati</string>
+    <string name="subtitle_sync_use_embedded_desc">Torna alla temporizzazione abbinata ai sottotitoli del video</string>
+    <string name="subtitle_sync_disable">Disattiva la sincronizzazione automatica</string>
+    <string name="subtitle_sync_disable_desc">Mostra questo sottotitolo con la sua temporizzazione originale</string>
+    <string name="subtitle_sync_enable">Attiva la sincronizzazione automatica</string>
+    <string name="subtitle_sync_enable_desc">Sincronizza di nuovo questo sottotitolo</string>
+    <string name="subtitle_sync_stat_source">Sincronizzato con</string>
+    <string name="subtitle_sync_source_embedded">Sottotitoli incorporati</string>
+    <string name="subtitle_sync_source_audio">Audio</string>
+    <string name="subtitle_sync_stat_offset">Spostamento attuale</string>
+    <string name="subtitle_sync_stat_offset_kept">Spostamento misurato (non applicato)</string>
+    <string name="subtitle_sync_stat_speed">Correzione della velocità</string>
+    <string name="subtitle_sync_stat_segments">Parti con spostamenti diversi</string>
+    <string name="subtitle_sync_stat_coverage">Righe allineate</string>
+    <string name="subtitle_sync_stat_user_delay">Il tuo ritardo</string>
+    <string name="player_subtitles_turned_on">Sottotitoli attivati</string>
+    <string name="player_subtitles_turned_off">Sottotitoli disattivati</string>
 </resources>

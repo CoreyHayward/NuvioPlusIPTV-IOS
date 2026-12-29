@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">%1$s-configuratie · Login opgeslagen</string>
     <string name="vpn_profiles_login_needed">%1$s-configuratie · Login nodig</string>
     <string name="vpn_profiles_storage_notice">Configuraties worden op dit apparaat versleuteld en meegenomen als installatiesynchronisatie aan staat. Elk apparaat heeft een eigen WireGuard-bestand nodig, dus zet \"VPN-profielen en beveiliging\" uit als je WireGuard op meer dan één apparaat gebruikt. Ze blijven buiten de Android-systeemback-up. Je originele bestand blijft ongewijzigd.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

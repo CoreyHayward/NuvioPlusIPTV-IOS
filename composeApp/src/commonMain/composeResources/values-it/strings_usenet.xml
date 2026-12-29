@@ -418,4 +418,18 @@
     <string name="usenet_provider_tune_test_data">Impossibile scaricare i dati di prova. Controlla la connessione a Internet e riprova.</string>
     <string name="usenet_provider_tune_missing">Questo provider non ha gli articoli di prova, quindi non è stato possibile misurarne la velocità.</string>
     <string name="usenet_provider_tune_too_slow">Sono arrivati troppo pochi dati per misurare la velocità. Riprova più tardi.</string>
+    <string name="usenet_search_auto">Automatico</string>
+    <string name="usenet_search_both">Entrambi</string>
+    <string name="usenet_indexer_advanced">Avanzate</string>
+    <string name="usenet_filters">Filtri</string>
+    <string name="usenet_filter_resolution">Risoluzione</string>
+    <string name="usenet_filter_quality">Qualità</string>
+    <string name="usenet_filter_languages">Lingua</string>
+    <string name="usenet_filter_size">Dimensione</string>
+    <string name="usenet_filter_source">Sorgente</string>
+    <string name="usenet_filter_none">Nessuno</string>
+    <string name="usenet_filter_unknown">Sconosciuto</string>
+    <string name="usenet_language_original">Originale</string>
+    <string name="usenet_stream_formatter">Usa la formattazione Debrid</string>
+    <string name="usenet_stream_formatter_description">Mostra ogni risultato con i template di Servizi collegati → Formattazione, come le sorgenti Debrid, invece dei soliti dettagli.</string>
 </resources>
