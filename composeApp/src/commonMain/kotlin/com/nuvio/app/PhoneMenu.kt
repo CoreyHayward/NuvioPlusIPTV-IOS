@@ -109,6 +109,7 @@ import nuvio.composeapp.generated.resources.sidebar_search
 import org.jetbrains.compose.resources.DrawableResource
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
+import org.jetbrains.compose.resources.vectorResource
 
 /**
  * The phone's menu bar (Settings › Menu & Features): which pages sit in the bottom bar (up to
@@ -417,8 +418,8 @@ internal fun MoreScreen(
                         SettingsNavigationRow(
                             title = page.label(),
                             description = null,
-                            icon = if (d == null) page.vector else null,
-                            iconPainter = d?.let { painterResource(it) },
+                            // As an icon, not iconPainter: that one is for logos and keeps the drawing's own black.
+                            icon = if (d == null) page.vector else vectorResource(d),
                             isTablet = false,
                             onClick = { onOpenPage(page) },
                         )
