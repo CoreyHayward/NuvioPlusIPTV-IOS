@@ -1,4 +1,7 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">Αδύνατη η αποθήκευση του προγράμματος εγγραφών. Ελέγξτε τον αποθηκευτικό χώρο και δοκιμάστε ξανά.</string>
     <string name="livetv_epg_all_guides">Όλοι οι οδηγοί</string>
+    <string name="iptv_sports_source_filter_all">Όλα</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Πρόσθετα</string>
 </resources>

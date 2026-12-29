@@ -19,6 +19,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - First-time setup: right after signing in, one page asks what you want to set up: IPTV, add-ons, debrid, media servers, NuTube, Music, tracking and Usenet. Pick what you use and skip the rest. If your account is already set up, you go straight to the app.
 - Assign EPG has a tab for each guide, so you can look through one guide at a time.
 - Your favorites and recently watched channels show right away when Live TV opens, while the rest of a big playlist is still loading.
+- A game's channels have All, IPTV and Add-ons buttons when it has both kinds.
+- Teams without a color of their own now get their crest's color on game cards, like on the TV app.
 
 ## From Nuvio Mobile 1.1.0-beta.12
 
@@ -38,5 +40,8 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Guides picked in Assign EPG on the phone and the TV are combined instead of one replacing the other, and copied channels keep their guide in every profile.
 - Changes you make while a sync is running are no longer undone.
 - A channel renamed by your provider keeps the captions and audio track you picked for it.
+- College games are found on channels that use a school's short name (FDU, W. Michigan, UNC), similar school names are no longer mixed up, and channels that have moved on to something else go last.
+- The up and down arrows in league tables start fresh with a new season.
+- Hide Scores no longer lets a finished game's status ("Final/OT", a cricket result) or a highlight's title give the result away.
 
 ## Thanks

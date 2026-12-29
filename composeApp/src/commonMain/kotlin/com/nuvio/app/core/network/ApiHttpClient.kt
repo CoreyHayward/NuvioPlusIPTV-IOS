@@ -13,7 +13,13 @@ internal suspend fun readBoundedResponseBody(
     channel: ByteReadChannel,
     contentLength: Long?,
     maxBytes: Int = API_RESPONSE_MAX_BYTES,
-): String {
+): String = readBoundedResponseBytes(channel, contentLength, maxBytes).decodeToString()
+
+internal suspend fun readBoundedResponseBytes(
+    channel: ByteReadChannel,
+    contentLength: Long?,
+    maxBytes: Int,
+): ByteArray {
     if (contentLength != null && contentLength > maxBytes) throw IOException("Response exceeds size limit")
     val chunks = mutableListOf<ByteArray>()
     var total = 0
@@ -32,5 +38,5 @@ internal suspend fun readBoundedResponseBody(
         chunk.copyInto(bytes, offset)
         offset += chunk.size
     }
-    return bytes.decodeToString()
+    return bytes
 }

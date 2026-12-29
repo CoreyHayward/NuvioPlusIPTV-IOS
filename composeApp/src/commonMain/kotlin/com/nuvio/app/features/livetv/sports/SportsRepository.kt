@@ -386,8 +386,10 @@ internal object SportsRepository {
     private fun dedupeKey(ev: SportsEvent): String = ev.espnId?.let { "e:$it" } ?: ev.id
 
     private val _matches = MutableStateFlow<Map<String, List<ChannelMatch>>>(emptyMap())
-    private val visibleChannelMatches = combine(_matches, guideExclusions) { matches, excluded ->
-        excluded.visibleMatches(matches)
+    /** Channels found for a live game whose guide has had something else on for a while, by game (see [findMovedOn]). */
+    private val _movedOn = MutableStateFlow<Map<String, Set<String>>>(emptyMap())
+    private val visibleChannelMatches = combine(_matches, guideExclusions, _movedOn) { matches, excluded, movedOn ->
+        excluded.visibleMatches(matches).withMovedOn(movedOn)
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
 
     /** Streams your sports add-ons gave for games, by profile and then event id. */
@@ -409,13 +411,13 @@ internal object SportsRepository {
         channelRanking,
     ) { channels, region, addon, ranking ->
         val m = if (ranking == null && region.isBlank()) channels else channels.mapValues { (_, list) ->
-            ChannelRegions.regionFirst(orderSportsMatches(list, ranking), region)
+            ChannelRegions.regionFirst(orderSportsMatches(list, ranking), region).doubtfulLast()
         }
         // Keep addons after your playlist channels until you customize Channel Order.
         if (addon.isEmpty()) m else HashMap(m).apply {
             for ((id, extra) in addon) if (extra.isNotEmpty()) {
                 put(id, if (ranking == null) m[id].orEmpty() + extra else
-                    ChannelRegions.regionFirst(orderSportsMatches(channels[id].orEmpty() + extra, ranking), region))
+                    ChannelRegions.regionFirst(orderSportsMatches(channels[id].orEmpty() + extra, ranking), region).doubtfulLast())
             }
         }
     }.stateIn(scope, SharingStarted.Eagerly, emptyMap())
@@ -1897,6 +1899,25 @@ internal object SportsRepository {
         LiveTvLoadReport.add("Sports matching waited ${(LiveTvClock.nowMs() - t0) / 1000} s while video was playing")
     }
 
+    /**
+     * A channel found for a game that's still on, whose own listing is over and whose guide now has something else
+     * entirely ("WTGL Golf" after the basketball): it goes after the game's other channels.
+     */
+    private fun findMovedOn(evs: Map<String, SportsEvent>, now: Long, guideNow: Long) {
+        val over = HashMap<String, List<ChannelMatch>>()
+        for ((id, list) in _matches.value) {
+            if (evs[id]?.state != GameState.LIVE) continue
+            val ended = list.filter { m -> m.score < 150 && m.program?.let { it.stopMs + OVERRUN_GRACE_MS <= now } == true }
+            if (ended.isNotEmpty()) over[id] = ended
+        }
+        val onNow = if (over.isEmpty()) emptyMap() else
+            runCatching { EpgStore.nowNext(over.values.flatten().map { it.channel.key }.distinct(), guideNow) }.getOrDefault(emptyMap())
+        _movedOn.value = over.mapValues { (id, list) ->
+            list.filter { m -> onNow[m.channel.key]?.now?.let { !SportsMatcher.couldBeGame(evs.getValue(id), it) } == true }
+                .mapTo(HashSet()) { it.channel.key }
+        }.filterValues { it.isNotEmpty() }
+    }
+
     private val saveMatchLock = SynchronizedObject()
     private fun saveMatches() = synchronized(saveMatchLock) {
         if (!initialMatchesRead) return@synchronized
@@ -2175,6 +2196,7 @@ internal object SportsRepository {
         }
         collect(_matches.value)
         collect(_addonLive.value)
+        findMovedOn(evs, LiveTvClock.nowMs(), guideNow)
         val out = HashMap<String, SportsEvent>()
         val cards = HashMap<String, SportsEvent>()
         for ((key, found) in perChannel) {
@@ -2743,7 +2765,7 @@ internal object SportsRepository {
     fun bestChannel(eventId: String): ChannelMatch? =
         visibleChannelMatches.value[eventId]?.let { own ->
             val ranking = BackupOrder.ranking(prefs.settings.value)
-            ChannelRegions.regionFirst(orderSportsMatches(own, ranking), settings.value.channelRegion)
+            ChannelRegions.regionFirst(orderSportsMatches(own, ranking), settings.value.channelRegion).doubtfulLast()
         }?.firstOrNull()
 
     /** Opened cards and explicit reminders still resolve when their listing source is hidden. */

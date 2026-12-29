@@ -49,3 +49,10 @@ fun videoKindText(kind: VideoKind): String = stringResource(
 @Composable
 private fun videoReasonText(kind: VideoKind, from: String, clock: String?): String =
     listOfNotNull(videoKindText(kind), from, clock).joinToString(" · ")
+
+/** What a replay or highlight is called in a list: its own title, or only its kind when scores are hidden (a title can tell the result). */
+@Composable
+internal fun replayName(m: ChannelMatch, hideScores: Boolean): String {
+    val kind = (m.how as? MatchReason.Video)?.kind
+    return if (hideScores && kind != null) videoKindText(kind) else m.channel.name
+}

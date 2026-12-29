@@ -1,4 +1,7 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">تعذر حفظ جدول التسجيل. تحقق من مساحة التخزين وحاول مجددًا.</string>
     <string name="livetv_epg_all_guides">كل الأدلة</string>
+    <string name="iptv_sports_source_filter_all">الكل</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">إضافات</string>
 </resources>

@@ -104,7 +104,9 @@ internal fun sportsGameChannelRows(
     val sorted = if (bestFirst) rows.sortedWith(
         compareByDescending<SportsChannelRowInfo> { it.quality?.height ?: 0 }.thenByDescending { it.quality?.frameRate ?: 0f }
     ) else rows
-    if (ranking == null && checks == null) return sorted
+    // A sharper picture doesn't put a channel that's probably showing something else first.
+    fun List<SportsChannelRowInfo>.settled() = sortedBy { it.match.doubtful }
+    if (ranking == null && checks == null) return sorted.settled()
     // Manual picks stay first. Then Channel Order; inside each of its places the channel checks
     // decide (working first, failed last), so a working backup playlist never jumps your main one.
     val (pinned, automatic) = sorted.partition { it.match.score >= 150 }
@@ -116,7 +118,9 @@ internal fun sportsGameChannelRows(
         }
     }
     val ordered = ranking?.sorted(checked, channel = { it.match.channel }) { sportsQualityTier(it.quality?.height ?: 0) } ?: checked
-    return pinned + ordered
+    // The doubtful ones go after the last sure channel that isn't broken: a broken one is still the last resort.
+    val last = ordered.indexOfLast { !it.match.doubtful && checks?.get(it.match.channel.key)?.status != SportsProbeStatus.UNAVAILABLE }
+    return pinned + ordered.take(last + 1).settled() + ordered.drop(last + 1)
 }
 
 internal fun orderSportsMatches(
@@ -126,7 +130,7 @@ internal fun orderSportsMatches(
 ): List<ChannelMatch> {
     if (ranking == null || matches.size < 2) return matches
     val (pinned, automatic) = matches.partition { it.score >= 150 }
-    return pinned + ranking.sorted(automatic, channel = { it.channel }) { sportsQualityTier(heightOf(it)) }
+    return pinned + ranking.sorted(automatic, channel = { it.channel }) { sportsQualityTier(heightOf(it)) }.doubtfulLast()
 }
 
 /** The short badge for the picture size: 4K, FHD, HD or SD; null when the size is unknown. */
@@ -156,7 +160,9 @@ internal val SportsChannelQuality.rank: Int get() = height * 1000 + frameRate.ro
  */
 internal fun bestChannelKey(rows: List<SportsChannelRowInfo>, checks: Map<String, SportsProbeResult>): String? {
     if (rows.size < 2) return null
+    val certain = rows.any { !it.match.doubtful }
     val ranked = rows.mapNotNull { r ->
+        if (certain && r.match.doubtful) return@mapNotNull null
         if (checks[r.match.channel.key]?.status == SportsProbeStatus.UNAVAILABLE) return@mapNotNull null
         r.quality?.rank?.takeIf { it > 0 }?.let { r.match.channel.key to it }
     }

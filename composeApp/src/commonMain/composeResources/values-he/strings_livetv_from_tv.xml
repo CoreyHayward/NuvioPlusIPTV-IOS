@@ -1,4 +1,7 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">שמירת לוח ההקלטות נכשלה. יש לבדוק את שטח האחסון ולנסות שוב.</string>
     <string name="livetv_epg_all_guides">כל המדריכים</string>
+    <string name="iptv_sports_source_filter_all">הכול</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">תוספים</string>
 </resources>

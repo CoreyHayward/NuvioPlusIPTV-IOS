@@ -1,4 +1,7 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">Графикът за запис не е запазен. Проверете свободното място и опитайте отново.</string>
     <string name="livetv_epg_all_guides">Всички програми</string>
+    <string name="iptv_sports_source_filter_all">Всички</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Добавки</string>
 </resources>

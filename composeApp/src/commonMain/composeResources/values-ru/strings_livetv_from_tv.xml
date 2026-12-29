@@ -1,4 +1,7 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">Не удалось сохранить расписание записей. Проверьте свободное место и повторите попытку.</string>
     <string name="livetv_epg_all_guides">Все гиды</string>
+    <string name="iptv_sports_source_filter_all">Все</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Аддоны</string>
 </resources>

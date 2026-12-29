@@ -1,4 +1,7 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">ریکارڈنگ کا شیڈول محفوظ نہیں ہو سکا۔ اسٹوریج چیک کریں اور دوبارہ کوشش کریں۔</string>
     <string name="livetv_epg_all_guides">تمام گائیڈز</string>
+    <string name="iptv_sports_source_filter_all">تمام</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">ایڈ آنز</string>
 </resources>

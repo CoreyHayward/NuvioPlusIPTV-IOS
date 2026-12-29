@@ -1,4 +1,7 @@
 <resources>
     <string name="livetv_rec_schedule_save_failed">Raspored snimanja nije spremljen. Provjerite prostor za pohranu i pokušajte ponovno.</string>
     <string name="livetv_epg_all_guides">Svi vodiči</string>
+    <string name="iptv_sports_source_filter_all">Sve</string>
+    <string name="iptv_sports_source_filter_iptv">IPTV</string>
+    <string name="iptv_sports_source_filter_addons">Dodaci</string>
 </resources>
