@@ -7,15 +7,26 @@ internal object SharingTransfer {
     const val PREFIX="settings_share_v1_"
     private val suffix=Regex("_p(\\d+)$")
     private const val PLATFORM="mobile"
-    fun isShared(key:String)=key.startsWith(PREFIX+PLATFORM+"_shared/")
-    fun bridge(key:String):Pair<SharingField,Int>? {
-        if(!key.startsWith(PREFIX+PLATFORM+"_")) return null
-        val profile=if(isShared(key)) 1 else key.substringAfter(PREFIX+PLATFORM+"_p","").substringBefore('/').toIntOrNull() ?: return null
-        return SharingCatalog.byId[key.substringAfter('/')]?.let {it to profile}
+    private const val TV="tv"
+    /**
+     * Live TV settings with one choice for phones and TVs: they go in the TV's own entries, so "all profiles" or
+     * "only this profile" reaches both. The rest (how it looks, this app's own settings) goes between phones only.
+     */
+    fun withTv(field:SharingField)=field.owner=="live" && field.canCopy && field.canBridge && field.path.none {it.startsWith("phone")} &&
+        com.nuvio.app.features.livetv.sync.SyncParts.sharedWithTv(field.key)
+    fun isTvWire(key:String)=key.startsWith(PREFIX+TV+"_") && key.substringAfter('/').startsWith("live/") && bridge(key)!=null
+    fun isShared(key:String)=key.startsWith(PREFIX+PLATFORM+"_shared/") || key.startsWith(PREFIX+TV+"_shared/")
+    /** [backup]: also read what an older version of this app saved between phones for a setting TVs now share. */
+    fun bridge(key:String,backup:Boolean=false):Pair<SharingField,Int>? {
+        val platform=listOf(PLATFORM,TV).firstOrNull {key.startsWith(PREFIX+it+"_")} ?: return null
+        val profile=if(isShared(key)) 1 else key.substringAfter(PREFIX+platform+"_p","").substringBefore('/').toIntOrNull() ?: return null
+        val field=SharingCatalog.byId[key.substringAfter('/')] ?: return null
+        if(withTv(field)!=(platform==TV) && !(backup && platform==PLATFORM)) return null
+        return field to profile
     }
     /** A group has one value; a detached main profile must not overwrite that value on sync. */
     fun wire(field:SharingField,profile:Int,scope:SharingScope=SharingPolicy.current.scope(field,profile)) =
-        PREFIX+PLATFORM+(if(field.profiled && scope==SharingScope.ALL_PROFILES) "_shared/" else "_p$profile/")+field.id
+        PREFIX+(if(withTv(field)) TV else PLATFORM)+(if(field.profiled && scope==SharingScope.ALL_PROFILES) "_shared/" else "_p$profile/")+field.id
     fun legacyWire(field:SharingField):String? {
         // These never used the old transport; an old category switch cannot opt them in.
         if(field.key in setOf("remote_buttons_v1","playback_brightness","include_4k") || field.owner in setOf("shared:image_performance","shared:livetv_network_folder_info")) return null
@@ -182,7 +193,7 @@ internal object SharingTransfer {
     }
     data class Incoming(val field: SharingField,val profile: Int,val scope: SharingScope,val value: JsonElement?,val identity:String?=null,val shared:Boolean=false)
     fun incoming(key: String,entry: JsonElement,force:Boolean=false): Incoming? {
-        val (field,profile)=bridge(key) ?: return null
+        val (field,profile)=bridge(key,force) ?: return null
         if(profile !in 1..20 || (if(force) field.ownerManaged || (field.owner=="live" && !field.profiled) else !field.canBridge) || (!force && !(if(isShared(key)) SharingPolicy.current.canSyncShared(field) else SharingPolicy.current.canSync(field,profile)))) return null
         val outer=entry as? JsonObject ?: return null
         if(outer["t"]?.jsonPrimitive?.content!="str") return null

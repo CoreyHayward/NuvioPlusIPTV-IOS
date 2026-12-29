@@ -35,7 +35,7 @@ internal actual object SharingPlatform {
             var lastAttempt:Pair<Int,Int>?=null
             combine(ProfileRepository.state.map {it.profiles.map {p -> p.profileIndex to p.id}}.distinctUntilChanged(),SharingTransactions.changes) {roster,epoch -> roster to epoch}.collect { (roster,epoch) ->
                 if(epoch%2L!=0L) return@collect
-                val pending=LiveTvPreferences.rawData.value.filterKeys {it.startsWith(SharingTransfer.PREFIX+"mobile_")}
+                val pending=LiveTvPreferences.rawData.value.filterKeys {SharingTransfer.bridge(it)!=null}
                 val attempt=pending.hashCode() to roster.hashCode()
                 if(pending.isEmpty() || attempt==lastAttempt) return@collect
                 val token=runCatching {SharingTransactions.begin()}.getOrNull() ?: return@collect
@@ -112,13 +112,13 @@ internal actual object SharingPlatform {
                 (backup || !SharingPolicy.current.handledByNuvio(it,profile)) &&
                 (backup || SharingPolicy.current.isManaged(it,profile) || (it.owner.startsWith("native:") && it.coreFeature in setOf("home_catalog_settings","library_display_settings","torrent_settings","discover_selection","sentry","profile_preferences"))) }
             val values=read(profile,fields.filter { it.owner!="live" })+LiveTvPreferences.sharingRead(profile,fields.filter { it.owner=="live" })
-            for(field in fields) put(SharingTransfer.wire(field,profile),SharingTransfer.entry(field,profile,values[field.id],if(field.profiled && SharingPolicy.current.scope(field,profile)!=SharingScope.ALL_PROFILES) ProfileRepository.state.value.profiles.firstOrNull {it.profileIndex==profile}?.id else null))
+            for(field in fields) put(SharingTransfer.wire(field,profile),SharingTransfer.entry(field,profile,values[field.id],if(!SharingTransfer.withTv(field) && field.profiled && SharingPolicy.current.scope(field,profile)!=SharingScope.ALL_PROFILES) ProfileRepository.state.value.profiles.firstOrNull {it.profileIndex==profile}?.id else null))
         }
     }
     actual fun restore(data: JsonObject,backup:Boolean) {
         val entries=data.mapNotNull { (k,v) -> SharingTransfer.incoming(k,v,backup) }
         val profiles=ProfileRepository.state.value.profiles.map { it.profileIndex }.ifEmpty { listOf(1) }.toSet()
-        val existing=entries.filter { e -> e.profile in profiles && (!e.field.profiled || e.shared || e.identity!=null && ProfileRepository.state.value.profiles.any {it.profileIndex==e.profile && it.id==e.identity}) }
+        val existing=entries.filter { e -> e.profile in profiles && (!e.field.profiled || e.shared || e.identity==null && SharingTransfer.withTv(e.field) || e.identity!=null && ProfileRepository.state.value.profiles.any {it.profileIndex==e.profile && it.id==e.identity}) }
         if(existing.isEmpty()) return
         // Only reload the open profile when something it uses actually changed (not on every sync).
         val active=ProfileRepository.activeProfileId

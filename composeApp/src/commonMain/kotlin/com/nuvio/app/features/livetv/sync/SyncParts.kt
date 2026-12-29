@@ -1,5 +1,7 @@
 package com.nuvio.app.features.livetv.sync
 
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
+import com.nuvio.app.features.sharing.SharingTransfer
 import com.nuvio.app.isIos
 import com.nuvio.app.features.sharing.MediaSettingsShare
 import com.nuvio.app.features.sharing.AccountSwitches
@@ -52,15 +54,34 @@ internal object SyncParts {
     /** The Home rows and the "add the playlist's name" choice for them (shared with TVs). */
     private val HOME_ROWS_KEYS = setOf(LiveTvKeys.homeRows, LiveTvKeys.homeRowPlaylistNames)
     /**
-     * What Live TV opens on, how it buffers, the marks in the guide, and whether NuTube and Music are on. TVs saved these before phones
-     * shared them, so the first time the saved choice is used instead of being replaced by this phone's.
+     * What Live TV opens on, how it buffers, how channels are named and numbered, and whether NuTube and Music
+     * are on. TVs saved these before phones shared them, so the first time the saved choice is used instead of
+     * being replaced by this phone's.
      */
     private val NEWLY_SHARED = setOf(
         LiveTvKeys.openGroup, LiveTvKeys.rememberGroup, LiveTvKeys.autoPlayLast, LiveTvKeys.bufferSize,
         LiveTvKeys.videosEnabled, LiveTvKeys.musicEnabled, LiveTvKeys.musicWhileBrowsing, LiveTvKeys.musicBackgroundPlay,
-        LiveTvKeys.groupFlags, LiveTvKeys.guideFavoriteBadge, LiveTvKeys.guideCatchupBadge, LiveTvKeys.twoLineProgramTitles,
+        LiveTvKeys.cleanChannelNames, LiveTvKeys.sequentialNumbers,
     )
-    fun newlyShared(key: String): Boolean = key.replace(PROFILE_SUFFIX, "") in NEWLY_SHARED
+
+    /** Saved on the phone and in the setup, without ever having been compared: the setup's choice is used. */
+    fun setupWinsFirst(key: String): Boolean = key.replace(PROFILE_SUFFIX, "") in NEWLY_SHARED || SharingTransfer.isTvWire(key)
+
+    /** Look settings that phones and TVs have always had one choice for. */
+    private val SHARED_LOOK = setOf(LiveTvKeys.showQualityBadges, LiveTvKeys.sportsInSidebar)
+
+    /** What you watch and how it works is one choice for phones and TVs; how it looks is separate. */
+    fun sharedWithTv(key: String): Boolean = key in SHARED_LOOK ||
+        (!key.startsWith("phone_") && partOf(key).let { it != null && it != SyncPart.LOOK })
+
+    private val phoneLook by lazy { LiveTvPreferences.settingDefaults.keys.filterTo(HashSet()) { MobileSetupSettings.isLocalLayout(it, LiveTvPreferences.settingDefaults) } }
+
+    /**
+     * How the TV looks: phones have the same settings and send their own as [MobileSetupSettings.LAYOUT] or
+     * [SharingTransfer] entries, so under its plain name such a setting is the TV's and stays as it is.
+     */
+    private fun isTvLook(key: String) = key.removeSuffix("_all").replace(PROFILE_SUFFIX, "") in phoneLook
+    private fun withoutTvLook(data: JsonObject) = JsonObject(data.filterKeys { !isTvLook(it) })
 
     /** Options that act the same on any device (not how the app looks), so phones and TVs share them. */
     private val BEHAVIOR_KEYS = setOf(
@@ -111,6 +132,8 @@ internal object SyncParts {
             MobileSetupSettings.isAppearanceKey(base) -> SyncPart.LOOK
             base in MobileSetupSettings.seekKeys || base.startsWith(MobileSetupSettings.PREFIX) -> SyncPart.BEHAVIOR
             base == AccountSwitches.KEY -> null
+            // The iPhone has no "who is it for" choices to read these with.
+            !isIos && SharingTransfer.isTvWire(key) -> SharingTransfer.bridge(key)?.let { partOf(it.first.key) }
             // NuTube and Music settings, in the TVs' own entries.
             !isIos && MediaSettingsShare.isWire(key) -> SyncPart.BEHAVIOR
             base == "vpn_profiles_v1" -> SyncPart.VPN
@@ -168,8 +191,9 @@ internal object SyncParts {
     }
 
     /** [data] without the parts that are off. */
-    fun strip(data:JsonObject)=DeviceLocalSettingsBackup.forSync(com.nuvio.app.features.sharing.SharingTransfer.live(data,legacy=::keyIsOn,strip=true))
-    fun keep(view:JsonObject,from:JsonObject)=DeviceLocalSettingsBackup.forSync(com.nuvio.app.features.sharing.SharingTransfer.live(view,from,::keyIsOn))
+    fun strip(data:JsonObject)=DeviceLocalSettingsBackup.forSync(SharingTransfer.live(withoutTvLook(data),legacy=::keyIsOn,strip=true))
+    fun keep(view:JsonObject,from:JsonObject)=DeviceLocalSettingsBackup.forSync(JsonObject(
+        SharingTransfer.live(withoutTvLook(view),withoutTvLook(from),::keyIsOn)+from.filterKeys(::isTvLook)))
     fun freshen(local:JsonObject,remote:JsonObject)=keep(freshenLegacy(local,remote),local)
 
     private fun stripLegacy(data: JsonObject): JsonObject {

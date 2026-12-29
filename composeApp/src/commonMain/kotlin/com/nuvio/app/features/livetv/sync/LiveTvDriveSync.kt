@@ -638,7 +638,7 @@ internal object LiveTvDriveSync {
             }
         }
         MediaSettingsShare.mergeFirstTime(out, base, local, remote)
-        for (key in local.keys) if (SyncParts.newlyShared(key) && !base.containsKey(key)) remote[key]?.let { out[key] = it }
+        for (key in local.keys) if (SyncParts.setupWinsFirst(key) && !base.containsKey(key)) remote[key]?.let { out[key] = it }
         return JsonObject(out)
     }
 
