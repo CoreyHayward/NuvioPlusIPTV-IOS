@@ -215,4 +215,13 @@ class SportsEventListingsTest {
         assertSame(raw, SportsEventListings.forMatching(raw, listOf(guide, distant), reset,
             SportsSettings(leagueChannels = mapOf(moto to channel.key)), now, raw, setOf(distant.id)))
     }
+
+    @Test fun liveGameCountsForTodayAfterMidnightUntilItEnds() {
+        val live = event("late", EventSource.ESPN, at = now - 13 * hour).copy(state = GameState.LIVE)
+        assertEquals(now, SportsEventListings.dayMoment(live, now))
+        assertEquals(live.startMs, SportsEventListings.dayMoment(live.copy(state = GameState.POST), now))
+        assertEquals(live.startMs, SportsEventListings.dayMoment(live.copy(state = GameState.PRE), now))
+        assertEquals(now - 30 * hour, SportsEventListings.dayMoment(live.copy(startMs = now - 30 * hour), now))
+        assertEquals(now + hour, SportsEventListings.dayMoment(live.copy(startMs = now + hour), now))
+    }
 }

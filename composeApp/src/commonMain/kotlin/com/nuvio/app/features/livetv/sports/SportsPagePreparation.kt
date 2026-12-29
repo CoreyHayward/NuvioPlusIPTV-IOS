@@ -110,14 +110,15 @@ internal suspend fun buildSportsDayPage(
     val follows = input.follows
     val dayStart = input.dayStart
     val dayEnd = input.dayEnd
-    val events = SportsEventListings.forPage(input.events, input.known, follows, dayStart,
+    // From the day before: a game still on after midnight started then.
+    val events = SportsEventListings.forPage(input.events, input.known, follows, dayStart - 86_400_000L,
         dayEnd + (SportsRepository.DAYS_AHEAD - input.query.day).coerceAtLeast(0) * 86_400_000L, now)
     fun onDay(ev: SportsEvent, dayStart: Long, dayEnd: Long): Boolean = when {
         ev.state == GameState.POST -> {
             val finished = if (ev.hasTime) ev.startMs else minOf(ev.endMs ?: ev.startMs, now)
             finished in dayStart until dayEnd
         }
-        ev.hasTime -> ev.startMs in dayStart until dayEnd
+        ev.hasTime -> SportsEventListings.dayMoment(ev, now) in dayStart until dayEnd
         ev.state == GameState.PRE -> ev.startMs in dayStart until dayEnd
         else -> dayEnd > now && ev.startMs < dayEnd && (ev.endMs ?: (ev.startMs + 1)) >= dayStart
     }

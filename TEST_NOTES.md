@@ -16,6 +16,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- Live games stay on Today in All Events after midnight until they end, instead of moving to Yesterday.
 - More of the app is now translated in every language.
 - NuTube: likes, comments and channel details load again after they failed, and tapping Like twice counts once.
 - Seekr works with Seek Thumbnails turned off.

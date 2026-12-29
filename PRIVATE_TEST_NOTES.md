@@ -53,6 +53,8 @@ uses the box instead and leaves this file alone.
 - When an add-on stream of a game stops working, the app asks that add-on for a new link before it switches to another channel. To test: watch a game on an add-on stream for a long time, or open one whose links are old, and check it comes back on the same stream; with a stream that's really dead, check it still moves to another channel within a few seconds. A report has the line "trying a new link from its add-on" when it happened.
 
 ## Fixed
+- Live games stay on Today in All Events after midnight until they end, instead of moving to Yesterday.
+  - To test: All Events with a game on at midnight (or set the clock/time zone so one is): it stays under Today and leaves Yesterday; once finished it is under Yesterday. Also with a sport and a league picked, and UFC.
 - More of the app is now translated in every language.
 - NuTube: likes, comments and channel details load again after they failed, and tapping Like twice counts once.
   - To test: open a video with the network off for a moment, close it and open it again: Like works. Tap Like twice quickly: the count moves by one.

@@ -75,6 +75,7 @@ class SportsPagePreparationTest {
         val events = listOf(
             event("before", at = start - 1), event("first", at = start), event("last", at = start + day - 1),
             event("next", at = start + day), event("old-live", at = start - day, state = GameState.LIVE),
+            event("past-midnight", at = start - hour, state = GameState.LIVE),
             event("week", at = start - day, timed = false, state = GameState.LIVE, end = start + day),
             event("ended", at = start - day, timed = false, state = GameState.POST, end = now - 1),
             event("no-end", at = start - 1, timed = false, state = GameState.LIVE),
@@ -83,6 +84,7 @@ class SportsPagePreparationTest {
         )
         val page = equivalent(inputs(events))
         assertEquals(listOf("week", "no-end"), page.sections.weekLong.map { it.id })
+        assertEquals(listOf("past-midnight"), page.sections.live.map { it.id })
         assertEquals(listOf("off", "date-pre", "first", "last"), page.sections.upcoming.map { it.id })
         assertEquals(listOf("done", "ended"), page.sections.finished.map { it.id })
     }
@@ -271,7 +273,7 @@ class SportsPagePreparationTest {
                     val finished = if (ev.hasTime) ev.startMs else minOf(ev.endMs ?: ev.startMs, now)
                     finished in dayStart until dayEnd
                 }
-                ev.hasTime -> ev.startMs in dayStart until dayEnd
+                ev.hasTime -> SportsEventListings.dayMoment(ev, now) in dayStart until dayEnd
                 ev.state == GameState.PRE -> ev.startMs in dayStart until dayEnd
                 else -> dayEnd > now && ev.startMs < dayEnd && (ev.endMs ?: (ev.startMs + 1)) >= dayStart
             }
