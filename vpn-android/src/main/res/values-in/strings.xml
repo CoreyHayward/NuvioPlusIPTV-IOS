@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">Konfigurasi %1$s · Login tersimpan</string>
     <string name="vpn_profiles_login_needed">Konfigurasi %1$s · Perlu login</string>
     <string name="vpn_profiles_storage_notice">Konfigurasi dienkripsi di perangkat ini dan disertakan saat sinkronisasi pengaturan aktif. Tiap perangkat perlu file WireGuard sendiri, jadi matikan \"Profil VPN dan perlindungan\" jika memakai WireGuard di lebih dari satu perangkat. Tidak ikut cadangan sistem Android. File asli Anda tidak berubah.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

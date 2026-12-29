@@ -271,7 +271,7 @@
     <string name="livetv_xtream_no_live_channels">Provider tidak mengirim channel live</string>
     <string name="livetv_xtream_empty_response">Respons kosong</string>
     <string name="livetv_xtream_response_too_large">Respons melebihi batas ukuran</string>
-    <string name="livetv_xtream_unnamed_channel">Channel %1$s</string>
+    <string name="livetv_xtream_unnamed_channel">Saluran %1$s</string>
     <string name="livetv_od_other_category">Lainnya</string>
     <string name="livetv_rec_channel_recordings">Rekaman TV Langsung</string>
     <string name="livetv_rec_channel_recordings_desc">Rekaman yang mulai, selesai, atau gagal</string>
@@ -618,7 +618,7 @@
     <string name="livetv_network_failed_detail">Folder jaringan tidak berfungsi (%1$s)</string>
     <string name="livetv_network_share_not_found">"%1$s" di %2$s bukan folder bersama</string>
     <string name="livetv_network_test_save_failed">File tes tidak bisa disimpan di sana secara penuh</string>
-    <string name="livetv_channel_fallback">Channel</string>
+    <string name="livetv_channel_fallback">Saluran</string>
     <string name="livetv_on_demand_group">📡 Sesuai Permintaan</string>
     <string name="livetv_rec_move_err_changed_unavailable">Rekaman berubah atau drive-nya tidak tersedia</string>
     <string name="livetv_rec_move_err_already_on_device">Rekaman sudah ada di perangkat itu</string>
@@ -657,4 +657,5 @@
     <string name="livetv_sort_a_z">Urutkan menurut nama (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">Cari pertandingan, tim, liga…</string>
     <string name="livetv_sports_on_because">Aktif karena kamu mengikuti %1$s</string>
+    <string name="livetv_rec_problem_no_answer">Saluran belum merespons (%1$s)</string>
 </resources>

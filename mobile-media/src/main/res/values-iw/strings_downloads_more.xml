@@ -8,5 +8,6 @@
         <item quantity="one">שיר %1$d נוסף לתור</item>
         <item quantity="two">%1$d שירים נוספו לתור</item>
         <item quantity="other">%1$d שירים נוספו לתור</item>
-    </plurals>
+            <item quantity="many">%1$d שירים נוספו לתור</item>
+</plurals>
 </resources>

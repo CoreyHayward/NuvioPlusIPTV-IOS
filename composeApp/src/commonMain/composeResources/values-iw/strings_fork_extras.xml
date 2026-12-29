@@ -134,12 +134,14 @@
         <item quantity="one">רשימת השמעה אחת</item>
         <item quantity="two">שתי רשימות השמעה</item>
         <item quantity="other">%1$d רשימות השמעה</item>
-    </plurals>
+            <item quantity="many">%1$d רשימות השמעה</item>
+</plurals>
     <plurals name="livetv_import_guides">
         <item quantity="one">מדריך טלוויזיה אחד</item>
         <item quantity="two">שני מדריכי טלוויזיה</item>
         <item quantity="other">%1$d מדריכי טלוויזיה</item>
-    </plurals>
+            <item quantity="many">%1$d מדריכי טלוויזיה</item>
+</plurals>
     <string name="livetv_export_done">קובץ הגיבוי נשמר.</string>
     <string name="livetv_file_error_not_backup">קובץ זה אינו גיבוי Nuvio טלוויזיה בשידור חי.</string>
     <string name="livetv_file_error_newer">גיבוי זה נוצר על ידי גרסה חדשה יותר של האפליקציה. יש לעדכן את האפליקציה ולנסות שוב.</string>
@@ -590,12 +592,14 @@
         <item quantity="one">%1$d פרק</item>
         <item quantity="two">שני פרקים</item>
         <item quantity="other">%1$d פרקים</item>
-    </plurals>
+            <item quantity="many">%1$d פרקים</item>
+</plurals>
     <plurals name="livetv_rec_episodes_delete">
         <item quantity="one">למחוק את הפרק המוקלט הזה?</item>
         <item quantity="two">למחוק את שני הפרקים המוקלטים?</item>
         <item quantity="other">למחוק את כל %1$d הפרקים המוקלטים?</item>
-    </plurals>
+            <item quantity="many">למחוק את כל %1$d הפרקים המוקלטים?</item>
+</plurals>
     <string name="livetv_rec_delete_all">מחיקת כל הפרקים</string>
     <string name="livetv_rec_delete_show_title">למחוק את כל “%1$s”?</string>
     <string name="livetv_rec_delete_show_warning">לא ניתן לבטל פעולה זו. כלל הסדרה וההקלטות המתוזמנות העתידיות שלכם יישמרו.</string>

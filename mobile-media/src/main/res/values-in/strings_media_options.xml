@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">Rahasia bersama</string>
     <string name="mopt_save_on_device">Simpan di perangkat</string>
     <string name="mopt_start_failed">Layanan online tidak bisa dimulai. Buka lagi halaman ini.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

@@ -3,5 +3,7 @@
     <plurals name="music_share_track_count">
         <item quantity="one">%1$d רצועות</item>
         <item quantity="other">%1$d רצועות</item>
-    </plurals>
+            <item quantity="many">\"%1$d רצועות\"</item>
+        <item quantity="two">שתי רצועות</item>
+</plurals>
 </resources>

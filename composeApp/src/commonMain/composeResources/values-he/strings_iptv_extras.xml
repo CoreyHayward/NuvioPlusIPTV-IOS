@@ -69,12 +69,14 @@
         <item quantity="one">מוצג ב־%1$d מהערוצים שלכם</item>
         <item quantity="two">מוצג בשני ערוצים שלכם</item>
         <item quantity="other">מוצג ב־%1$d מהערוצים שלכם</item>
-    </plurals>
+            <item quantity="many">מוצג ב־%1$d מהערוצים שלכם</item>
+</plurals>
     <plurals name="iptv_sports_region_channels_count">
         <item quantity="one">ערוץ אחד</item>
         <item quantity="two">שני ערוצים</item>
         <item quantity="other">%1$d ערוצים</item>
-    </plurals>
+            <item quantity="many">%1$d ערוצים</item>
+</plurals>
     <string name="iptv_sports_guess_reason">ניחוש: %1$s</string>
     <string name="iptv_search_tag_playing">מתנגן</string>
     <string name="iptv_sports_scores_unreachable">לא ניתן היה להגיע לשירות התוצאות (%1$s). מוצג מה שנשמר.</string>

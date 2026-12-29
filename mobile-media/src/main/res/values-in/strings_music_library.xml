@@ -42,4 +42,7 @@
     <string name="music_lib_split">%1$d dari YouTube Music · %2$d di ponsel ini</string>
     <string name="music_lib_search_in">Cari di %1$s</string>
     <string name="music_lib_song_options">Opsi lagu</string>
+    <string name="music_lib_youtube">YouTube Music</string>
+    <string name="music_lib_pin_sub">%1$s · %2$s</string>
+    <string name="music_lib_sort_az">A–Z</string>
 </resources>

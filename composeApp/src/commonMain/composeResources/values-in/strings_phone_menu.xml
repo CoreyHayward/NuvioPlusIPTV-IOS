@@ -7,7 +7,7 @@
     <string name="phone_menu_off">Nonaktif</string>
     <string name="phone_menu_pages">Halaman</string>
     <string name="phone_menu_section_app">Aplikasi</string>
-    <string name="phone_menu_edit">Edit menu</string>
+    <string name="phone_menu_edit">Menu edit</string>
     <string name="phone_menu_reset">Atur ulang</string>
     <string name="phone_menu_hint">Pilih tempat setiap halaman. Bilah memuat hingga %1$d halaman; sisanya ada di Lainnya. Seret untuk mengubah urutan.</string>
     <string name="phone_menu_moved">%1$s dipindahkan ke Lainnya agar ada ruang</string>

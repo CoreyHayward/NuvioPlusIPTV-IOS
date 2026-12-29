@@ -23,5 +23,6 @@
         <item quantity="one">+זרם אחד</item>
         <item quantity="two">+שני זרמים</item>
         <item quantity="other">+%1$d זרמים</item>
-    </plurals>
+            <item quantity="many">+%1$d זרמים</item>
+</plurals>
 </resources>

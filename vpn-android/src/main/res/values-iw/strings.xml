@@ -86,4 +86,6 @@
     <string name="vpn_profiles_login_saved">תצורת %1$s · פרטי הכניסה נשמרו</string>
     <string name="vpn_profiles_login_needed">תצורת %1$s · נדרשת כניסה</string>
     <string name="vpn_profiles_storage_notice">התצורות מוצפנות במכשיר זה ונכללות כשסנכרון ההגדרות פעיל. כל מכשיר צריך קובץ WireGuard משלו, לכן כבו את \"פרופילי VPN והגנה\" אם אתם משתמשים ב-WireGuard ביותר ממכשיר אחד. הן לא נכללות בגיבוי המערכת של Android. הקובץ המקורי לא משתנה.</string>
+    <string name="vpn_wireguard_title">WireGuard</string>
+    <string name="vpn_openvpn_title">OpenVPN</string>
 </resources>

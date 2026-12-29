@@ -4,17 +4,20 @@
         <item quantity="one">%1$d שעה</item>
         <item quantity="two">שעתיים</item>
         <item quantity="other">%1$d שעות</item>
-    </plurals>
+            <item quantity="many">%1$d שעות</item>
+</plurals>
     <plurals name="livetv_ui_days">
         <item quantity="one">%1$d יום</item>
         <item quantity="two">יומיים</item>
         <item quantity="other">%1$d ימים</item>
-    </plurals>
+            <item quantity="many">%1$d ימים</item>
+</plurals>
     <plurals name="livetv_ui_minutes">
         <item quantity="one">%1$d דקה</item>
         <item quantity="two">שתי דקות</item>
         <item quantity="other">%1$d דקות</item>
-    </plurals>
+            <item quantity="many">%1$d דקות</item>
+</plurals>
     <string name="livetv_ui_none">ללא</string>
     <string name="livetv_ui_zone_uk">בריטניה ואירלנד (לונדון)</string>
     <string name="livetv_ui_zone_central_eu">מרכז אירופה (אמסטרדם, פריז, ברלין)</string>
@@ -105,12 +108,14 @@
         <item quantity="one">%1$d קבוצה</item>
         <item quantity="two">שתי קבוצות</item>
         <item quantity="other">%1$d קבוצות</item>
-    </plurals>
+            <item quantity="many">%1$d קבוצות</item>
+</plurals>
     <plurals name="livetv_ui_channels_n">
         <item quantity="one">%1$d ערוץ</item>
         <item quantity="two">שני ערוצים</item>
         <item quantity="other">%1$d ערוצים</item>
-    </plurals>
+            <item quantity="many">%1$d ערוצים</item>
+</plurals>
     <string name="livetv_ui_multiview">תצוגה מרובה</string>
     <string name="livetv_ui_pick_favorites">בחירת מועדפים</string>
     <string name="livetv_ui_n_picked">%1$d נבחרו</string>
@@ -120,7 +125,8 @@
         <item quantity="one">%1$d מועדף בקבוצה הזו</item>
         <item quantity="two">שני מועדפים בקבוצה הזו</item>
         <item quantity="other">%1$d מועדפים בקבוצה הזו</item>
-    </plurals>
+            <item quantity="many">%1$d מועדפים בקבוצה הזו</item>
+</plurals>
     <string name="livetv_ui_favs_added">נוספו %1$d למועדפים</string>
     <string name="livetv_ui_favs_removed">הוסרו %1$d מהמועדפים</string>
     <string name="livetv_ui_cal_forget">שכחת הערוץ השמור</string>
@@ -222,10 +228,12 @@
         <item quantity="one">%1$d שע׳</item>
         <item quantity="two">שעתיים</item>
         <item quantity="other">%1$d שע׳</item>
-    </plurals>
+            <item quantity="many">%1$d שע׳</item>
+</plurals>
     <plurals name="livetv_ui_minutes_short">
         <item quantity="one">%1$d דק׳</item>
         <item quantity="two">שתי דק׳</item>
         <item quantity="other">%1$d דק׳</item>
-    </plurals>
+            <item quantity="many">%1$d דק׳</item>
+</plurals>
 </resources>

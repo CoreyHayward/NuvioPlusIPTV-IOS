@@ -2809,4 +2809,10 @@ Therefore, duplicate the values-he directory as values-iw. Keep both directories
     <string name="livetv_xtream_lineup_url">כתובת רשימת M3U (אופציונלי)</string>
     <string name="livetv_xtream_lineup_description">שימוש בשמות הערוצים, הקבוצות והסדר מה-M3U בזמן ניגון דרך התחברות Xtream זו. רשומות ללא התאמה מדולגות. השאר ריק כדי להשתמש ברשימת Xtream. הוסף את קישור XMLTV בנפרד תחת מדריכים.</string>
     <string name="livetv_xtream_lineup_invalid_url">הזן כתובת רשימה תקינה מסוג HTTP או HTTPS.</string>
+    <string name="livetv_sports_follow_league">לעקוב אחר %1$s</string>
+    <string name="livetv_sports_following_league">עוקב אחר %1$s</string>
+    <string name="livetv_rec_min_left">נותרו %1$d דק׳</string>
+    <string name="livetv_rec_watched">נצפה</string>
+    <string name="livetv_rec_mark_watched">סימון כנצפה</string>
+    <string name="livetv_rec_mark_unwatched">סימון כלא נצפה</string>
 </resources>

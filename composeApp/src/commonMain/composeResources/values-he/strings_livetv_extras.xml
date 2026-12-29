@@ -37,17 +37,20 @@
         <item quantity="one">%1$d משחק השבוע</item>
         <item quantity="two">שני משחקים השבוע</item>
         <item quantity="other">%1$d משחקים השבוע</item>
-    </plurals>
+            <item quantity="many">%1$d משחקים השבוע</item>
+</plurals>
     <plurals name="livetv_sports_game_count">
         <item quantity="one">%1$d משחק</item>
         <item quantity="two">שני משחקים</item>
         <item quantity="other">%1$d משחקים</item>
-    </plurals>
+            <item quantity="many">%1$d משחקים</item>
+</plurals>
     <plurals name="livetv_sports_showing_leagues">
         <item quantity="one">מציג %1$d ליגה</item>
         <item quantity="two">מציג שתי ליגות</item>
         <item quantity="other">מציג %1$d ליגות</item>
-    </plurals>
+            <item quantity="many">מציג %1$d ליגות</item>
+</plurals>
     <string name="livetv_sports_not_on_channels">לא בערוצים שלכם</string>
     <string name="livetv_sports_you_follow_team">אתם עוקבים אחרי הקבוצה הזו</string>
     <string name="livetv_sports_live_on_channels">חי בערוצים שלכם</string>
@@ -63,12 +66,14 @@
         <item quantity="one">+%1$d ערוץ</item>
         <item quantity="two">+שני ערוצים</item>
         <item quantity="other">+%1$d ערוצים</item>
-    </plurals>
+            <item quantity="many">+%1$d ערוצים</item>
+</plurals>
     <plurals name="livetv_sports_more_channels">
         <item quantity="one">+%1$d ערוץ נוסף</item>
         <item quantity="two">+שני ערוצים נוספים</item>
         <item quantity="other">+%1$d ערוצים נוספים</item>
-    </plurals>
+            <item quantity="many">+%1$d ערוצים נוספים</item>
+</plurals>
     <string name="livetv_thumbs_title">תמונות ממוזערות בחיפוש</string>
     <string name="livetv_thumbs_desc">מציג תמונת תצוגה מקדימה מעל פס הגלילה בזמן הגרירה. התמונות נוצרות בטלפון הזה מהסרטון עצמו</string>
     <string name="livetv_thumbs_works">עובד על: סרטים ותוכניות (כולל קישורי HLS מוזרמים), הקלטות, שידורים חוזרים ותקצירים של ספורט, והקלטה חוזרת מוזרמת (HLS).\nלא עובד על: ערוצים חיים, טורנטים, קישורי DASH, זרמים מוגנים, או הקלטה חוזרת שמתנגנת ישירות מהספק כקובץ אחד (זה היה דורש חיבור שני לחשבון הספק שלכם).</string>
@@ -143,7 +148,8 @@
         <item quantity="one">+עוד אחד</item>
         <item quantity="two">+עוד שניים</item>
         <item quantity="other">+עוד %1$d</item>
-    </plurals>
+            <item quantity="many">+עוד %1$d</item>
+</plurals>
     <string name="livetv_sports_choose_different_channel">בחרו ערוץ אחר</string>
     <string name="livetv_sports_back_to_automatic">חזרה לאוטומטי</string>
     <string name="livetv_sports_network_automatic_again">%1$s שוב אוטומטי</string>
@@ -231,7 +237,8 @@
         <item quantity="one">הועברה %1$d הקלטה</item>
         <item quantity="two">הועברו שתי הקלטות</item>
         <item quantity="other">הועברו %1$d הקלטות</item>
-    </plurals>
+            <item quantity="many">הועברו %1$d הקלטות</item>
+</plurals>
     <string name="livetv_rec_move_stopped_kept">ההעברה נעצרה; הקלטות שכבר הועברו נשארות מועברות והמקוריים שלא סיימו נשמרים</string>
     <string name="livetv_rec_move_could_not_move">לא ניתן היה להעביר את ההקלטה; המקור שלה נשמר</string>
     <string name="livetv_rec_move_could_not_move_check">לא ניתן היה להעביר את ההקלטה. בדקו את הכונן ואת המקום הפנוי; המקור שלה נשמר</string>
@@ -410,18 +417,21 @@
         <item quantity="one">בעוד %1$d דק׳</item>
         <item quantity="two">בעוד שתי דק׳</item>
         <item quantity="other">בעוד %1$d דק׳</item>
-    </plurals>
+            <item quantity="many">בעוד %1$d דק׳</item>
+</plurals>
     <string name="livetv_sports_in_hours_mins">בעוד %1$d שע׳ %2$d דק׳</string>
     <plurals name="livetv_sports_in_days">
         <item quantity="one">בעוד %1$d יום</item>
         <item quantity="two">בעוד יומיים</item>
         <item quantity="other">בעוד %1$d ימים</item>
-    </plurals>
+            <item quantity="many">בעוד %1$d ימים</item>
+</plurals>
     <plurals name="livetv_sports_in_days_hours">
         <item quantity="one">בעוד %1$d יום %2$d שע׳</item>
         <item quantity="two">בעוד יומיים %2$d שע׳</item>
         <item quantity="other">בעוד %1$d ימים %2$d שע׳</item>
-    </plurals>
+            <item quantity="many">בעוד %1$d ימים %2$d שע׳</item>
+</plurals>
     <string name="livetv_sports_row_live_now">חי עכשיו</string>
     <string name="livetv_sports_row_schedule">לוח זמנים</string>
     <string name="livetv_sports_row_coming_up">בקרוב</string>
@@ -677,4 +687,5 @@
     <string name="livetv_sort_a_z">מיון לפי שם (A–Z)</string>
     <string name="livetv_sports_hub_search_hint">חיפוש משחקים, קבוצות, ליגות…</string>
     <string name="livetv_sports_on_because">פועל כי אתם עוקבים אחרי %1$s</string>
+    <string name="livetv_rec_problem_no_answer">הערוץ עדיין לא ענה (%1$s)</string>
 </resources>

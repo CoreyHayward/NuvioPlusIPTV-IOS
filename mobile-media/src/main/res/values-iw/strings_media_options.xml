@@ -102,4 +102,5 @@
     <string name="mopt_shared_secret">סוד משותף</string>
     <string name="mopt_save_on_device">שמירה במכשיר</string>
     <string name="mopt_start_failed">השירותים המקוונים לא הופעלו. פתחו את הדף שוב.</string>
+    <string name="mopt_sponsorblock">SponsorBlock</string>
 </resources>

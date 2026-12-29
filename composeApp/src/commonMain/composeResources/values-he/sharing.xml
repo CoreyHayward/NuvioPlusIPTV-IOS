@@ -69,7 +69,7 @@
     <string name="sharing_cat_channels">Live TV וערוצים</string>
     <string name="sharing_cat_guide">מדריך וצפייה חוזרת</string>
     <string name="sharing_cat_sports">ספורט</string>
-    <string name="sharing_cat_on_demand">On Demand</string>
+    <string name="sharing_cat_on_demand">לפי דרישה</string>
     <string name="sharing_cat_home">בית, תפריט ולוח שנה</string>
     <string name="sharing_cat_playback">הפעלה</string>
     <string name="sharing_cat_appearance">מראה ונגישות</string>
@@ -82,7 +82,7 @@
     <string name="sharing_cat_short_channels">ערוצים</string>
     <string name="sharing_cat_short_guide">מדריך</string>
     <string name="sharing_cat_short_sports">ספורט</string>
-    <string name="sharing_cat_short_on_demand">On Demand</string>
+    <string name="sharing_cat_short_on_demand">לפי דרישה</string>
     <string name="sharing_cat_short_home">מסך הבית ותפריט</string>
     <string name="sharing_cat_short_playback">הפעלה</string>
     <string name="sharing_cat_short_appearance">מראה</string>
@@ -497,7 +497,8 @@
         <item quantity="one">%1$d הגדרה</item>
         <item quantity="two">שתי הגדרות</item>
         <item quantity="other">%1$d הגדרות</item>
-    </plurals>
+            <item quantity="many">%1$d הגדרות</item>
+</plurals>
     <string name="sharing_err_account_changed_review">החשבון השתנה. בדקו שוב את ההעתק.</string>
     <string name="sharing_err_source_changed_review">הגדרות המקור השתנו. בדקו שוב את ההעתק.</string>
     <string name="sharing_err_dest_changed_review">הגדרות היעד השתנו. בדקו שוב את ההעתק.</string>
