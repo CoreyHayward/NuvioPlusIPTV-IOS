@@ -240,16 +240,6 @@ internal object LiveTvRepository {
         }
         // The servers channels play from get the player's automatic DNS retry.
         scope.launch { channels.collect { LiveTvDns.noteChannels(it) } }
-        // Settings left behind by playlists deleted before this was done on delete (or deleted
-        // on another device and synced here). Not with no playlists at all: a fresh install or a
-        // restore still on its way.
-        runCatching {
-            val ids = prefs.currentPlaylists().mapTo(HashSet()) { it.id }
-            if (ids.isNotEmpty()) {
-                val n = prefs.forgetDeletedPlaylists(ids)
-                if (n > 0) REPORT.add("Took out $n saved settings for channels and groups of deleted playlists")
-            }
-        }
         scope.launch {
             // The channel list saved last time goes on screen first; only playlists that changed
             // since are read again (quietly, the channels already showing).
@@ -559,7 +549,7 @@ internal object LiveTvRepository {
         dropPlaylistNow(id)
         // Its hidden groups, favorites, custom groups' channels, reminders and so on go with it.
         runCatching {
-            val n = prefs.forgetDeletedPlaylists(prefs.currentPlaylists().mapTo(HashSet()) { it.id })
+            val n = prefs.forgetDeletedPlaylists(setOf(id))
             if (n > 0) REPORT.add("Playlist deleted: took out $n saved settings for its channels and groups")
         }
         scope.launch { runCatching { rebuild() } }

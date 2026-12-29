@@ -497,6 +497,10 @@ internal object LiveTvDriveSync {
                 val restored = importBackupFile(LiveTvBackup.envelope(data, 0L, "", "").toString(), prefs, repository::reloadAfterSync).getOrThrow()
                 LiveTvBackupApply.Applied(LiveTvBackup.changedKeys(before, prefs.exportForBackup()), restored.changedPlaylists)
             } else LiveTvBackupApply.apply(data, prefs, repository::reloadAfterSync)
+            // Playlists this setup took away (deleted on another device): what was kept for their channels goes too.
+            val now = prefs.currentPlaylists().mapTo(HashSet()) { it.id }
+            val gone = playlistsBefore.mapTo(HashSet()) { it.id } - now
+            if (now.isNotEmpty() && gone.isNotEmpty()) prefs.forgetDeletedPlaylists(gone)
             com.nuvio.app.features.livetv.model.PlaylistServerChanges.lines(playlistsBefore, prefs.currentPlaylists())
                 .forEach { com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(it) }
             com.nuvio.app.features.livetv.model.LiveTvLoadReport.add(if (applied.changedAnything) "Sync: applied a saved setup to this phone" else "Sync: the saved setup is the same as this phone's; nothing to reload")

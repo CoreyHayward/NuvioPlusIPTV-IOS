@@ -1233,20 +1233,21 @@ internal open class LiveTvPreferencesStore {
     }
 
     /**
-     * Takes out everything kept for channels and groups of playlists that no longer exist: hidden
+     * Takes out everything kept for channels and groups of the deleted playlists [deletedIds]: hidden
      * groups and channels, favorites, recents, custom groups' channels, channel copies and orders,
      * group order, reminders, renames and per-channel choices, for every profile. Deleting a
      * playlist used to leave all of it behind (hidden groups still listed in Settings, custom
      * groups counting channels that were gone). Same keys as the TV app, so a setup synced from
      * a TV is cleaned the same way.
      *
+     * Never "every playlist this device doesn't have": with playlists left out of sync, another
+     * device's favorites are for playlists only it has, and taking them out here wiped them there.
+     *
      * Only what clearly belongs to a deleted playlist goes: channel keys start with the
      * playlist's id ("<id>|…") and its group ids with "<id>::" when there is more than one
      * playlist. Group names without a playlist id (a single playlist's) can't be told apart and
      * are left alone. Returns how many entries were taken out.
      */
-    /** A playlist id (they are random UUIDs). */
-    private val PLAYLIST_ID = Regex("""[0-9a-fA-F]{8}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{4}-[0-9a-fA-F]{12}""")
 
     /** Saved choices about groups follow their new ids (see [groupIdMoves]). */
     fun moveGroupIds(moves: Map<String, List<String>>) {
@@ -1254,9 +1255,9 @@ internal open class LiveTvPreferencesStore {
         edit { p -> p.putAll(movedGroupEntries(p, moves)) }
     }
 
-    fun forgetDeletedPlaylists(existingIds: Set<String>): Int {
+    fun forgetDeletedPlaylists(deletedIds: Set<String>): Int {
         var removed = 0
-        fun deadOwner(owner: String) = owner.isNotEmpty() && owner !in existingIds && PLAYLIST_ID.matches(owner)
+        fun deadOwner(owner: String) = owner in deletedIds
         fun deadChannel(key: String) = deadOwner(key.substringBefore('|', ""))
         fun deadGroup(id: String) = deadOwner(id.substringBefore("::", ""))
         fun <T> keep(list: List<T>, dead: (T) -> Boolean): List<T> = list.filterNot(dead).also { removed += list.size - it.size }
