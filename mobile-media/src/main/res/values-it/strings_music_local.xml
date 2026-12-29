@@ -66,6 +66,6 @@
     <plurals name="music_dl_move_files">
         <item quantity="one">Sposta %d file del brano in un\'altra cartella</item>
         <item quantity="other">Sposta %d file dei brani in un\'altra cartella</item>
-            <item quantity="many">Sposta %d di file dei brani in un\\'altra cartella</item>
+            <item quantity="many">Sposta %d di file dei brani in un\'altra cartella</item>
 </plurals>
 </resources>
