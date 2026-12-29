@@ -1060,6 +1060,7 @@ internal fun PlayerScreenRuntime.removeFailedStreamFromCache() {
  * - a link reopened from the reuse-last-link cache, which may have expired since it was saved;
  * - a link with expiring credentials in its URL, which may already be stale when picked from
  *   warmed-up results or may expire during playback.
+ * Only the same file is ever started again ([sameFile]); without it the usual error handling goes on.
  * Each failed URL is refreshed at most once.
  */
 internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String?): Boolean {
@@ -1091,6 +1092,9 @@ internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String
     val expectedBingeGroup = currentStreamBingeGroup
     val expectedInfoHash = activeStream?.p2pInfoHash ?: currentStreamInfoHash
     val expectedFilename = activeStream?.behaviorHints?.filename ?: currentStreamFilename
+    val expectedFileIdx = activeStream?.p2pFileIdx
+    val expectedVideoSize = activeStream?.behaviorHints?.videoSize
+    val expectedStreamSubtitle = activeStream?.streamSubtitle ?: activeStreamSubtitle
     val type = contentType ?: parentMetaType
     val season = activeSeasonNumber
     val episode = activeEpisodeNumber
@@ -1122,6 +1126,9 @@ internal fun PlayerScreenRuntime.tryRefreshExpiredLinkAfterError(message: String
                     expectedBingeGroup = expectedBingeGroup,
                     expectedInfoHash = expectedInfoHash,
                     expectedFilename = expectedFilename,
+                    expectedFileIdx = expectedFileIdx,
+                    expectedVideoSize = expectedVideoSize,
+                    expectedStreamSubtitle = expectedStreamSubtitle,
                 )
                 if (
                     refreshedStream != null ||
@@ -1344,6 +1351,39 @@ private fun PlayerScreenRuntime.retryServerSourceAfterError(message: String?): B
     return true
 }
 
+/**
+ * Whether [stream] is the file that was playing: the same torrent and file in it, or the same file name and size.
+ * Null when neither side says enough to tell; the entry's text then decides.
+ */
+private fun sameFile(
+    stream: StreamItem,
+    expectedInfoHash: String?,
+    expectedFilename: String?,
+    expectedFileIdx: Int?,
+    expectedVideoSize: Long?,
+): Boolean? {
+    val hash = stream.p2pInfoHash ?: stream.infoHash?.takeIf { it.isNotBlank() }
+    val expectedHash = expectedInfoHash?.takeIf { it.isNotBlank() }
+    val name = stream.behaviorHints.filename?.takeIf { it.isNotBlank() }
+    val expectedName = expectedFilename?.takeIf { it.isNotBlank() }
+    val size = stream.behaviorHints.videoSize?.takeIf { it > 0L }
+    val expectedSize = expectedVideoSize?.takeIf { it > 0L }
+    val otherSize = size != null && expectedSize != null && size != expectedSize
+    val otherName = name != null && expectedName != null && !name.equals(expectedName, ignoreCase = true)
+
+    if (hash != null && hash.equals(expectedHash, ignoreCase = true)) {
+        val fileIdx = stream.p2pFileIdx
+        if (fileIdx != null && expectedFileIdx != null) return fileIdx == expectedFileIdx
+        return !(otherName && otherSize)
+    }
+    if (name != null && expectedName != null) return !otherName && !otherSize
+    // Some add-ons end every address in the same name, such as video.mp4, so there the size has to agree too.
+    val addressName = sourceFilenameFromUrl(stream.playableDirectUrl)
+    if (addressName != null && addressName.equals(expectedName, ignoreCase = true) && size != null && size == expectedSize) return true
+    return if (otherSize || (hash != null && expectedHash != null)) false else null
+}
+
+/** The playing file in the add-on's fresh list, with a new address or one that can be made. */
 internal fun findCredentialRefreshCandidate(
     streams: List<StreamItem>,
     failedUrl: String,
@@ -1353,19 +1393,30 @@ internal fun findCredentialRefreshCandidate(
     expectedBingeGroup: String?,
     expectedInfoHash: String? = null,
     expectedFilename: String? = null,
+    expectedFileIdx: Int? = null,
+    expectedVideoSize: Long? = null,
+    expectedStreamSubtitle: String? = null,
     canResolveDebrid: (StreamItem) -> Boolean = DirectDebridPlaybackResolver::shouldResolveToPlayableStream,
-): StreamItem? =
-    streams
+): StreamItem? {
+    val known = streams
+        .filter { stream ->
+            if (!expectedProviderAddonId.isNullOrBlank()) stream.addonId == expectedProviderAddonId
+            else stream.addonName == expectedProviderName
+        }
+        .map { it to sameFile(it, expectedInfoHash, expectedFilename, expectedFileIdx, expectedVideoSize) }
+    val sameFiles = known.filter { it.second == true }.map { it.first }
+    // Told apart by their text alone, two entries that read the same could be different files.
+    val candidates = sameFiles.ifEmpty {
+        known.filter { (stream, same) ->
+            same == null && stream.streamLabel == expectedStreamTitle &&
+                (expectedStreamSubtitle.isNullOrBlank() || stream.streamSubtitle == expectedStreamSubtitle)
+        }.map { it.first }.takeIf { it.size == 1 }.orEmpty()
+    }
+    return candidates
         .asSequence()
         .mapNotNull { stream ->
             val hasFreshUrl = stream.playableDirectUrl?.let { it.isNotBlank() && it != failedUrl } == true
             if (!hasFreshUrl && !stream.debridResolved && !canResolveDebrid(stream)) return@mapNotNull null
-            val providerMatches = if (!expectedProviderAddonId.isNullOrBlank()) {
-                stream.addonId == expectedProviderAddonId
-            } else {
-                stream.addonName == expectedProviderName
-            }
-            if (!providerMatches) return@mapNotNull null
 
             var score = 100
             if (!expectedInfoHash.isNullOrBlank() && stream.p2pInfoHash.equals(expectedInfoHash, ignoreCase = true)) {
@@ -1381,6 +1432,7 @@ internal fun findCredentialRefreshCandidate(
         }
         .maxByOrNull { (score, _) -> score }
         ?.second
+}
 
 private const val CREDENTIAL_REFRESH_POLL_COUNT = 30
 private const val CREDENTIAL_REFRESH_POLL_INTERVAL_MS = 500L

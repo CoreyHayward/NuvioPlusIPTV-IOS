@@ -60,6 +60,28 @@ class CachedSourceRefreshCandidateTest {
     }
 
     @Test
+    fun anotherFileIsNeverStartedInstead() {
+        val other = StreamItem(
+            name = "4K",
+            url = "https://cdn.example.com/new",
+            addonName = "Torrents",
+            addonId = "addon:torrents",
+            behaviorHints = StreamBehaviorHints(filename = "Other.mkv"),
+        )
+
+        assertNull(find(listOf(other), canResolveDebrid = { true }, expectedFilename = "Movie.mkv"))
+    }
+
+    @Test
+    fun entriesThatReadTheSameAreNotGuessedBetween() {
+        val one = StreamItem(name = "4K", url = "https://cdn.example.com/one", addonName = "Torrents", addonId = "addon:torrents")
+        val two = one.copy(url = "https://cdn.example.com/two")
+
+        assertEquals(one, find(listOf(one), canResolveDebrid = { true }))
+        assertNull(find(listOf(one, two), canResolveDebrid = { true }))
+    }
+
+    @Test
     fun otherAddonIsNeverACandidate() {
         val other = StreamItem(name = "4K", url = "https://other.example/new.mkv", addonName = "Other", addonId = "addon:other")
 
