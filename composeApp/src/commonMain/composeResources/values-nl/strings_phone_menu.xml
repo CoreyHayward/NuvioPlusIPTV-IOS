@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Je muziekbibliotheek en afspelen</string>
     <string name="settings_media_open">%1$s openen</string>
     <string name="settings_media_open_desc">Account, bronnen en meer staan op de pagina zelf</string>
+    <string name="phone_menu_off_menu_only">Alleen uit het menu</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Geen pagina in het menu; nog wel in Zoeken en in de streamlijst</string>
+    <string name="phone_menu_on_demand_off_desc">Nergens: geen pagina, geen zoekresultaten, niet in de streamlijst</string>
 </resources>

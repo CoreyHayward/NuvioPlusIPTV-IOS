@@ -16,7 +16,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.foundation.lazy.itemsIndexed
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.CalendarMonth
 import androidx.compose.material.icons.filled.Download
@@ -31,12 +33,17 @@ import androidx.compose.material.icons.filled.OndemandVideo
 import androidx.compose.material.icons.filled.People
 import androidx.compose.material.icons.filled.SportsSoccer
 import androidx.compose.material.icons.rounded.Settings
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -70,6 +77,7 @@ import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
 import kotlinx.coroutines.flow.combine
 import nuvio.composeapp.generated.resources.Res
+import nuvio.composeapp.generated.resources.action_cancel
 import nuvio.composeapp.generated.resources.compose_nav_home
 import nuvio.composeapp.generated.resources.compose_nav_library
 import nuvio.composeapp.generated.resources.compose_nav_search
@@ -90,6 +98,9 @@ import nuvio.composeapp.generated.resources.phone_menu_hint
 import nuvio.composeapp.generated.resources.phone_menu_more
 import nuvio.composeapp.generated.resources.phone_menu_moved
 import nuvio.composeapp.generated.resources.phone_menu_off
+import nuvio.composeapp.generated.resources.phone_menu_off_menu_only
+import nuvio.composeapp.generated.resources.phone_menu_on_demand_menu_only_desc
+import nuvio.composeapp.generated.resources.phone_menu_on_demand_off_desc
 import nuvio.composeapp.generated.resources.phone_menu_pages
 import nuvio.composeapp.generated.resources.phone_menu_reset
 import nuvio.composeapp.generated.resources.phone_menu_section_app
@@ -126,6 +137,9 @@ internal enum class MenuPage(val id: String, val tab: AppScreenTab?) {
         Search, Library, Calendar, Recordings, Downloads -> true
         else -> false
     }
+
+    /** On Demand can leave this phone's menu and still be in Search and the stream list, as on the TV. */
+    val canHide: Boolean get() = localShortcut || this == OnDemand
 
     companion object {
         fun ofId(id: String): MenuPage? = entries.firstOrNull { it.id == id }
@@ -177,7 +191,7 @@ internal object PhoneMenu {
             order += page
             when (part.substringAfter(':', "bar").trim()) {
                 "bar" -> bar += page
-                "off" -> if (page.localShortcut) hidden += page
+                "off" -> if (page.canHide) hidden += page
             }
         }
         // Pages added in a later version go at the end, under More.
@@ -269,7 +283,7 @@ internal object PhoneMenu {
         when (page) {
             MenuPage.LiveTv -> live.showInSidebar
             MenuPage.Sports -> sportsOn
-            MenuPage.OnDemand -> live.onDemandEnabled
+            MenuPage.OnDemand -> live.onDemandEnabled && page !in layout.hidden
             MenuPage.NuTube -> live.videosEnabled
             MenuPage.Music -> live.musicEnabled
             else -> page !in layout.hidden
@@ -277,12 +291,14 @@ internal object PhoneMenu {
 
     fun turnOff(page: MenuPage) {
         if (!page.canTurnOff) return
-        if (page.localShortcut) {
-            val layout = current()
-            save(layout.copy(bar = layout.bar - page, hidden = layout.hidden + page))
-        } else {
-            setFeatureEnabled(page, false)
-        }
+        if (page.localShortcut) hide(page) else setFeatureEnabled(page, false)
+    }
+
+    /** Takes [page] out of this phone's menu only; the page's feature and other devices are left alone. */
+    fun hide(page: MenuPage) {
+        if (!page.canHide) return
+        val layout = current()
+        save(layout.copy(bar = layout.bar - page, hidden = layout.hidden + page))
     }
 
     fun setFeatureEnabled(page: MenuPage, on: Boolean) {
@@ -502,6 +518,18 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.PhoneMenuRow(
     val labels = MenuPage.entries.associateWith { it.label() }
     val on = PhoneMenu.isOn(page, layout, live, sports.showInSidebar)
     val inBar = page in layout.bar
+    val menuOnly = page == MenuPage.OnDemand && live.onDemandEnabled && page in layout.hidden
+    var asking by remember { mutableStateOf(false) }
+    if (asking) OnDemandOffDialog(
+        menuOnly = menuOnly,
+        off = !live.onDemandEnabled,
+        onMenuOnly = {
+            if (!live.onDemandEnabled) PhoneMenu.setFeatureEnabled(page, true)
+            PhoneMenu.hide(page)
+        },
+        onOff = { PhoneMenu.turnOff(page) },
+        close = { asking = false },
+    )
     NuvioReorderableItem(key = PhoneMenu.rowKey(page), enabled = page != MenuPage.Home) { handle, dragging ->
         Column(modifier = Modifier.settingsCardSegment(isFirst = isFirst, isLast = isLast, isLifted = dragging)) {
             if (!isFirst) SettingsGroupDivider(isTablet = isTablet)
@@ -514,15 +542,21 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.PhoneMenuRow(
             ) {
                 MenuPageIcon(page, if (on) tokens.colors.accent else tokens.colors.textMuted)
                 Spacer(Modifier.width(14.dp))
-                Text(
-                    text = page.label(),
-                    style = MaterialTheme.typography.bodyLarge,
-                    fontWeight = FontWeight.SemiBold,
-                    color = if (on) tokens.colors.textPrimary else tokens.colors.textMuted,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.weight(1f),
-                )
+                Column(Modifier.weight(1f)) {
+                    Text(
+                        text = page.label(),
+                        style = MaterialTheme.typography.bodyLarge,
+                        fontWeight = FontWeight.SemiBold,
+                        color = if (on) tokens.colors.textPrimary else tokens.colors.textMuted,
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis,
+                    )
+                    if (menuOnly) Text(
+                        text = stringResource(Res.string.phone_menu_off_menu_only),
+                        style = MaterialTheme.typography.bodySmall,
+                        color = tokens.colors.textMuted,
+                    )
+                }
                 if (page != MenuPage.Home) {
                     Row(horizontalArrangement = Arrangement.spacedBy(4.dp)) {
                         PlaceChip(stringResource(Res.string.phone_menu_bar), selected = on && inBar) {
@@ -537,7 +571,7 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.PhoneMenuRow(
                         }
                         if (page.canTurnOff) {
                             PlaceChip(stringResource(Res.string.phone_menu_off), selected = !on) {
-                                PhoneMenu.turnOff(page)
+                                if (page == MenuPage.OnDemand) asking = true else PhoneMenu.turnOff(page)
                             }
                         }
                     }
@@ -553,6 +587,51 @@ private fun androidx.compose.foundation.lazy.LazyItemScope.PhoneMenuRow(
                     Spacer(Modifier.width(48.dp))
                 }
             }
+        }
+    }
+}
+
+/** On Demand's two kinds of off, the same as in the TV app: only its page in the menu, or all of it. */
+@Composable
+private fun OnDemandOffDialog(
+    menuOnly: Boolean,
+    off: Boolean,
+    onMenuOnly: () -> Unit,
+    onOff: () -> Unit,
+    close: () -> Unit,
+) {
+    AlertDialog(
+        onDismissRequest = close,
+        title = { Text(stringResource(Res.string.livetv_on_demand)) },
+        text = {
+            Column(Modifier.verticalScroll(rememberScrollState())) {
+                OnDemandOffChoice(
+                    title = stringResource(Res.string.phone_menu_off_menu_only),
+                    description = stringResource(Res.string.phone_menu_on_demand_menu_only_desc),
+                    selected = menuOnly,
+                ) { close(); onMenuOnly() }
+                OnDemandOffChoice(
+                    title = stringResource(Res.string.phone_menu_off),
+                    description = stringResource(Res.string.phone_menu_on_demand_off_desc),
+                    selected = off,
+                ) { close(); onOff() }
+            }
+        },
+        confirmButton = {},
+        dismissButton = { TextButton(onClick = close) { Text(stringResource(Res.string.action_cancel)) } },
+    )
+}
+
+@Composable
+private fun OnDemandOffChoice(title: String, description: String, selected: Boolean, onPick: () -> Unit) {
+    Row(
+        modifier = Modifier.fillMaxWidth().clickable(role = Role.RadioButton, onClick = onPick).padding(vertical = 8.dp),
+        verticalAlignment = Alignment.CenterVertically,
+    ) {
+        RadioButton(selected = selected, onClick = onPick)
+        Column(Modifier.weight(1f)) {
+            Text(title, style = MaterialTheme.typography.bodyLarge)
+            Text(description, style = MaterialTheme.typography.bodySmall, color = MaterialTheme.nuvio.colors.textMuted)
         }
     }
 }

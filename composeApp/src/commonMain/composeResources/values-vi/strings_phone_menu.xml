@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Thư viện nhạc và phát nhạc của bạn</string>
     <string name="settings_media_open">Mở %1$s</string>
     <string name="settings_media_open_desc">Tài khoản, nguồn và các mục khác nằm trong trang</string>
+    <string name="phone_menu_off_menu_only">Chỉ tắt khỏi menu</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Không có trang trong menu; vẫn có trong Tìm kiếm và trong danh sách luồng</string>
+    <string name="phone_menu_on_demand_off_desc">Không ở đâu cả: không trang, không kết quả Tìm kiếm, không trong danh sách luồng</string>
 </resources>

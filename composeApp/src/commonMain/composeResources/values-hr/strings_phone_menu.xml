@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Vaša glazbena biblioteka i reprodukcija</string>
     <string name="settings_media_open">Otvori %1$s</string>
     <string name="settings_media_open_desc">Račun, izvori i ostalo nalaze se na samoj stranici</string>
+    <string name="phone_menu_off_menu_only">Samo s izbornika</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Nema stranice u izborniku; i dalje u Pretraživanju i na popisu streamova</string>
+    <string name="phone_menu_on_demand_off_desc">Nigdje: nema stranice, nema rezultata pretraživanja, nije na popisu streamova</string>
 </resources>

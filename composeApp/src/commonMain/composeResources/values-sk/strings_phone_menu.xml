@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Vaša hudobná knižnica a prehrávanie</string>
     <string name="settings_media_open">Otvoriť %1$s</string>
     <string name="settings_media_open_desc">Účet, zdroje a ďalšie nájdete priamo na stránke</string>
+    <string name="phone_menu_off_menu_only">Iba mimo ponuky</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Žiadna stránka v ponuke; stále vo vyhľadávaní a v zozname streamov</string>
+    <string name="phone_menu_on_demand_off_desc">Nikde: žiadna stránka, žiadne výsledky vyhľadávania, nie je v zozname streamov</string>
 </resources>

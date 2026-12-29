@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Вашата музикална библиотека и възпроизвеждане</string>
     <string name="settings_media_open">Отваряне на %1$s</string>
     <string name="settings_media_open_desc">Профил, източници и още са в самата страница</string>
+    <string name="phone_menu_off_menu_only">Само извън менюто</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Без страница в менюто; пак в Търсене и в списъка с потоци</string>
+    <string name="phone_menu_on_demand_off_desc">Никъде: без страница, без резултати в Търсене, без място в списъка с потоци</string>
 </resources>

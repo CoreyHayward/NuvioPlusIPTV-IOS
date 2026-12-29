@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">আপনার মিউজিক লাইব্রেরি ও প্লেব্যাক</string>
     <string name="settings_media_open">%1$s খুলুন</string>
     <string name="settings_media_open_desc">অ্যাকাউন্ট, সোর্স ও আরও অনেক কিছু পেজের ভেতরেই আছে</string>
+    <string name="phone_menu_off_menu_only">শুধু মেনু থেকে বন্ধ</string>
+    <string name="phone_menu_on_demand_menu_only_desc">মেনুতে কোনো পাতা নেই; তবুও সার্চ ও স্ট্রিম তালিকায় আছে</string>
+    <string name="phone_menu_on_demand_off_desc">কোথাও নেই: কোনো পাতা নেই, সার্চে ফল নেই, স্ট্রিম তালিকায় নেই</string>
 </resources>

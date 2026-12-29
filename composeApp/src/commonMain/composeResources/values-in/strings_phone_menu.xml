@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Pustaka musik dan pemutaran Anda</string>
     <string name="settings_media_open">Buka %1$s</string>
     <string name="settings_media_open_desc">Akun, sumber, dan lainnya ada di dalam halaman</string>
+    <string name="phone_menu_off_menu_only">Hanya keluar dari menu</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Tidak ada halaman di menu; tetap ada di Pencarian dan di daftar stream</string>
+    <string name="phone_menu_on_demand_off_desc">Tidak di mana-mana: tidak ada halaman, tidak ada hasil Pencarian, tidak ada di daftar stream</string>
 </resources>

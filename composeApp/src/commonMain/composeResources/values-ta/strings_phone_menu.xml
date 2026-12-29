@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">உங்கள் இசை நூலகம் மற்றும் இயக்கம்</string>
     <string name="settings_media_open">%1$s ஐத் திற</string>
     <string name="settings_media_open_desc">கணக்கு, மூலங்கள் மற்றும் பல பக்கத்திற்குள்ளேயே உள்ளன</string>
+    <string name="phone_menu_off_menu_only">மெனுவிலிருந்து மட்டும் முடக்கம்</string>
+    <string name="phone_menu_on_demand_menu_only_desc">மெனுவில் பக்கம் இல்லை; தேடலிலும் ஸ்ட்ரீம் பட்டியலிலும் இன்னும் உள்ளது</string>
+    <string name="phone_menu_on_demand_off_desc">எங்கும் இல்லை: பக்கம் இல்லை, தேடல் முடிவுகள் இல்லை, ஸ்ட்ரீம் பட்டியலில் இல்லை</string>
 </resources>

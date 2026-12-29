@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">A zenei könyvtárad és a lejátszás</string>
     <string name="settings_media_open">%1$s megnyitása</string>
     <string name="settings_media_open_desc">A fiók, a források és a többi az oldalon belül található</string>
+    <string name="phone_menu_off_menu_only">Csak a menüből ki</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Nincs oldal a menüben; továbbra is a Keresésben és a streamlistában</string>
+    <string name="phone_menu_on_demand_off_desc">Sehol: nincs oldal, nincsenek keresési eredmények, nincs a streamlistában</string>
 </resources>

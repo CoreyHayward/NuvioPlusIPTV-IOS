@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">La tua libreria musicale e la riproduzione</string>
     <string name="settings_media_open">Apri %1$s</string>
     <string name="settings_media_open_desc">Account, fonti e altro sono all'interno della pagina</string>
+    <string name="phone_menu_off_menu_only">Solo fuori dal menu</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Nessuna pagina nel menu; ancora in Cerca e nell'elenco degli stream</string>
+    <string name="phone_menu_on_demand_off_desc">Da nessuna parte: nessuna pagina, nessun risultato in Cerca, non nell'elenco degli stream</string>
 </resources>

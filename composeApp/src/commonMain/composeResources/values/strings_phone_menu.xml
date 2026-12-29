@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Your music library and playback</string>
     <string name="settings_media_open">Open %1$s</string>
     <string name="settings_media_open_desc">Account, sources and more are inside the page</string>
+    <string name="phone_menu_off_menu_only">Off the menu only</string>
+    <string name="phone_menu_on_demand_menu_only_desc">No page in the menu; still in Search and in the stream list</string>
+    <string name="phone_menu_on_demand_off_desc">Nowhere: no page, no Search results, not in the stream list</string>
 </resources>

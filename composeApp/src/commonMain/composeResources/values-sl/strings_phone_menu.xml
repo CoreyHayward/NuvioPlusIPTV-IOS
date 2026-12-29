@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="phone_menu_off_menu_only">Samo iz menija</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Ni strani v meniju; še vedno v Iskanju in na seznamu tokov</string>
+    <string name="phone_menu_on_demand_off_desc">Nikjer: ni strani, ni rezultatov iskanja, ni na seznamu tokov</string>
+</resources>

@@ -16,5 +16,6 @@ too. Typing in the box uses the box instead and leaves this file alone.
 ## Good to know
 
 ## Fixed
+- On Demand can be hidden from the phone's menu and still show in your stream lists and Search: Settings › Menu & Features › On Demand › Off now asks which you want, like on the TV. Hiding it on the phone doesn't change the TV.
 
 ## Thanks

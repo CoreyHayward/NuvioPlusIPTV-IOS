@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Η μουσική σας βιβλιοθήκη και η αναπαραγωγή</string>
     <string name="settings_media_open">Άνοιγμα %1$s</string>
     <string name="settings_media_open_desc">Λογαριασμός, πηγές και άλλα βρίσκονται μέσα στη σελίδα</string>
+    <string name="phone_menu_off_menu_only">Μόνο εκτός μενού</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Καμία σελίδα στο μενού· ακόμα στην Αναζήτηση και στη λίστα ροών</string>
+    <string name="phone_menu_on_demand_off_desc">Πουθενά: καμία σελίδα, κανένα αποτέλεσμα αναζήτησης, όχι στη λίστα ροών</string>
 </resources>

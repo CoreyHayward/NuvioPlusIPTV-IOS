@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">音楽ライブラリと再生</string>
     <string name="settings_media_open">%1$sを開く</string>
     <string name="settings_media_open_desc">アカウントやソースなどはページ内にあります</string>
+    <string name="phone_menu_off_menu_only">メニューからのみ外す</string>
+    <string name="phone_menu_on_demand_menu_only_desc">メニューにページなし。検索とストリーム一覧には引き続き表示</string>
+    <string name="phone_menu_on_demand_off_desc">どこにもなし：ページなし、検索結果なし、ストリーム一覧なし</string>
 </resources>

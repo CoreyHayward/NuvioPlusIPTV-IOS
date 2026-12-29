@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Ваша музична бібліотека та відтворення</string>
     <string name="settings_media_open">Відкрити %1$s</string>
     <string name="settings_media_open_desc">Обліковий запис, джерела та інше — на самій сторінці</string>
+    <string name="phone_menu_off_menu_only">Лише не в меню</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Немає сторінки в меню; усе одно в Пошуку та в списку потоків</string>
+    <string name="phone_menu_on_demand_off_desc">Ніде: немає сторінки, немає результатів пошуку, немає в списку потоків</string>
 </resources>

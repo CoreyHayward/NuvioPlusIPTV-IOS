@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">你的音乐库和播放</string>
     <string name="settings_media_open">打开%1$s</string>
     <string name="settings_media_open_desc">账户、来源等设置在页面内</string>
+    <string name="phone_menu_off_menu_only">仅从菜单中移除</string>
+    <string name="phone_menu_on_demand_menu_only_desc">菜单中没有页面；搜索和信号源列表中仍有</string>
+    <string name="phone_menu_on_demand_off_desc">无处显示：没有页面，没有搜索结果，信号源列表中也没有</string>
 </resources>

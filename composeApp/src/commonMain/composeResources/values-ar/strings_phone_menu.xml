@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">مكتبة الموسيقى الخاصة بك والتشغيل</string>
     <string name="settings_media_open">فتح %1$s</string>
     <string name="settings_media_open_desc">الحساب والمصادر وغيرها موجودة داخل الصفحة</string>
+    <string name="phone_menu_off_menu_only">خارج القائمة فقط</string>
+    <string name="phone_menu_on_demand_menu_only_desc">لا صفحة في القائمة؛ وما زالت في البحث وفي قائمة البث</string>
+    <string name="phone_menu_on_demand_off_desc">لا مكان: لا صفحة، ولا نتائج بحث، ولا في قائمة البث</string>
 </resources>

@@ -139,11 +139,26 @@ class PhoneMenuTest {
         showMenu()
         val before = LiveTvPreferences.currentSettings()
         click(MenuPage.OnDemand, "On Demand", "Off")
+        compose.onNodeWithText("Nowhere", substring = true).performClick()
         assertEquals(before.copy(onDemandEnabled = false), LiveTvPreferences.currentSettings())
         assertFalse(MenuPage.OnDemand in PhoneMenu.current().hidden)
         compose.waitUntil { !LiveTvPreferences.settings.value.onDemandEnabled }
         click(MenuPage.OnDemand, "On Demand", "More")
         assertEquals(before, LiveTvPreferences.currentSettings())
+    }
+
+    @Test fun onDemandCanLeaveThisPhonesMenuAndStayOnEverywhereElse() {
+        showMenu()
+        val before = LiveTvPreferences.currentSettings()
+        click(MenuPage.OnDemand, "On Demand", "Off")
+        compose.onNodeWithText("Off the menu only").performClick()
+        compose.waitForIdle()
+        assertEquals(before, LiveTvPreferences.currentSettings())
+        val layout = PhoneMenu.decode(PhoneMenu.encode(PhoneMenu.current()))
+        assertTrue(MenuPage.OnDemand in layout.hidden)
+        assertFalse(MenuPage.OnDemand in PhoneMenu.barPages(layout, all) + PhoneMenu.morePages(layout, all))
+        PhoneMenu.setPlace(MenuPage.OnDemand, false, all)
+        assertTrue(MenuPage.OnDemand in PhoneMenu.morePages(PhoneMenu.current(), all))
     }
 
     private fun showMenu() {

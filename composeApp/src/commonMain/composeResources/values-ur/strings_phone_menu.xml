@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">آپ کی موسیقی لائبریری اور پلے بیک</string>
     <string name="settings_media_open">%1$s کھولیں</string>
     <string name="settings_media_open_desc">اکاؤنٹ، ذرائع اور مزید صفحے کے اندر ہیں</string>
+    <string name="phone_menu_off_menu_only">صرف مینو سے ہٹائیں</string>
+    <string name="phone_menu_on_demand_menu_only_desc">مینو میں کوئی صفحہ نہیں؛ تلاش اور اسٹریم فہرست میں اب بھی موجود</string>
+    <string name="phone_menu_on_demand_off_desc">کہیں نہیں: نہ صفحہ، نہ تلاش کے نتائج، نہ اسٹریم فہرست میں</string>
 </resources>

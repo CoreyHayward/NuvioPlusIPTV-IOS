@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Ваша музыкальная библиотека и воспроизведение</string>
     <string name="settings_media_open">Открыть %1$s</string>
     <string name="settings_media_open_desc">Аккаунт, источники и другое — внутри самой страницы</string>
+    <string name="phone_menu_off_menu_only">Только вне меню</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Нет страницы в меню; всё ещё в поиске и в списке потоков</string>
+    <string name="phone_menu_on_demand_off_desc">Нигде: нет страницы, нет результатов поиска, нет в списке потоков</string>
 </resources>

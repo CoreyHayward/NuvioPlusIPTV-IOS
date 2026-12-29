@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">ספריית המוזיקה שלך וההשמעה</string>
     <string name="settings_media_open">פתיחת %1$s</string>
     <string name="settings_media_open_desc">חשבון, מקורות ועוד נמצאים בתוך העמוד</string>
+    <string name="phone_menu_off_menu_only">רק מחוץ לתפריט</string>
+    <string name="phone_menu_on_demand_menu_only_desc">אין דף בתפריט; עדיין בחיפוש וברשימת הזרמים</string>
+    <string name="phone_menu_on_demand_off_desc">בשום מקום: אין דף, אין תוצאות חיפוש, לא ברשימת הזרמים</string>
 </resources>

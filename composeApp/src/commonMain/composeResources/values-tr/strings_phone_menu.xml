@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Müzik kitaplığınız ve oynatma</string>
     <string name="settings_media_open">%1$s aç</string>
     <string name="settings_media_open_desc">Hesap, kaynaklar ve daha fazlası sayfanın içinde</string>
+    <string name="phone_menu_off_menu_only">Yalnızca menüden kapalı</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Menüde sayfa yok; Arama'da ve yayın listesinde yine de var</string>
+    <string name="phone_menu_on_demand_off_desc">Hiçbir yerde: sayfa yok, Arama sonucu yok, yayın listesinde yok</string>
 </resources>

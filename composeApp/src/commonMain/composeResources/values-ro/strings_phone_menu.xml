@@ -16,4 +16,7 @@
     <string name="settings_root_music_description">Biblioteca ta muzicală și redarea</string>
     <string name="settings_media_open">Deschide %1$s</string>
     <string name="settings_media_open_desc">Contul, sursele și altele sunt în pagina respectivă</string>
+    <string name="phone_menu_off_menu_only">Doar în afara meniului</string>
+    <string name="phone_menu_on_demand_menu_only_desc">Nicio pagină în meniu; totuși în Căutare și în lista de fluxuri</string>
+    <string name="phone_menu_on_demand_off_desc">Nicăieri: nicio pagină, niciun rezultat în Căutare, nu în lista de fluxuri</string>
 </resources>
