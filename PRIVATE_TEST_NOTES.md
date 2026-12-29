@@ -175,7 +175,12 @@ uses the box instead and leaves this file alone.
 - Playback › Up Next: "Are You Still Watching?" now always shows. It is greyed out, with a note, while Auto-play Next Episode is off.
 - Sports: leagues like FIBA, EuroLeague and Liga ACB no longer go missing from the league lists, or show without a name in Following, when the page opens quickly.
 - About 10,000 missing translations added. On Demand: View All no longer opens empty, and a series page says when its episodes didn't load.
+- Sports: games with the USA or Czechia now find their streams in your add-ons.
+  - To test: a USA game at the World Juniors with a sports add-on (HighFly and the like) on: its page lists the add-on's streams, and never another game's.
+- Sports: winter sports are here: biathlon, alpine and cross-country skiing, ski jumping and more. Follow them in Pick Your Teams, under More Sports.
+  - To test: after the daily data update (about 4:15 AM Eastern), Sports › Pick Your Teams › More Sports lists them. Follow Alpine Skiing: races show their place, two downhills in a row both show, and a race with no time yet says "Time to be confirmed".
 
 ## Thanks
+- deirdeezy, who found why USA games missed their add-on streams and sent a fix.
 - Scottrulz, who found why protected channels only played in Multiview and sent a fix.
 - dwk001, for Point Spread in Sports.
