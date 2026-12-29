@@ -24,6 +24,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - NuTube can play louder than normal: +3 dB and +6 dB under Volume.
 - Seek thumbnails can also use Seekr's pictures where your phone has none yet. Off until you turn it on and enter your own free key; the key stays on your phone.
 - Skip Intro can recognize openings and endings by their sound, for shows no skip service knows. Off until you turn it on in Settings, Playback, Skip segments; sharing what it finds is a separate switch, also off.
+- My Sports is split like on the TV: the big card has your games that are live or on today, and the row under it, now called Upcoming, starts with the next days, so a game no longer shows in both.
 
 ## From Nuvio Mobile 1.1.0-beta.12
 

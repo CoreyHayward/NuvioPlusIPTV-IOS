@@ -15,4 +15,5 @@
     <string name="playback_recognize_openings_sub">Nájde zvučku podľa hudby v prehrávanom súbore tak, že porovná epizódy série medzi sebou a s otvorenou databázou nuvio-openings na GitHube. Zvuk nikdy neopustí toto zariadenie.</string>
     <string name="playback_share_openings">Zdieľať nájdené zvučky</string>
     <string name="playback_share_openings_sub">Odošle časy a odtlačok zvučky do tejto verejnej databázy spolu s epizódou a veľkosťou, dĺžkou a hašovaným názvom súboru. Nič o vás ani o vašich doplnkoch.</string>
+    <string name="msp_your_teams_live_today">Naživo a dnes</string>
 </resources>

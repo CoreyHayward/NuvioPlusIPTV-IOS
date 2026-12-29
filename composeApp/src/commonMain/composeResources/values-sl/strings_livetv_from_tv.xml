@@ -15,4 +15,6 @@
     <string name="playback_recognize_openings_sub">Najde uvodno špico po glasbi v datoteki, ki jo predvajate, s primerjavo epizod sezone med seboj in z odprto zbirko nuvio-openings na GitHubu. Zvok nikoli ne zapusti te naprave.</string>
     <string name="playback_share_openings">Deli najdene špice</string>
     <string name="playback_share_openings_sub">V to javno zbirko pošlje čase in odtis špice skupaj z epizodo ter velikostjo, dolžino in zgoščenim imenom datoteke. Ničesar o vas ali vaših dodatkih.</string>
+    <string name="msp_your_teams_live_today">V živo in danes</string>
+    <string name="livetv_sports_upcoming">Prihaja</string>
 </resources>

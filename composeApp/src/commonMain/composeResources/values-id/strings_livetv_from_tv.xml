@@ -15,4 +15,5 @@
     <string name="playback_recognize_openings_sub">Menemukan intro dari musiknya dalam file yang Anda putar, dengan membandingkan episode satu musim satu sama lain dan dengan basis data terbuka nuvio-openings di GitHub. Suara tidak pernah keluar dari perangkat ini.</string>
     <string name="playback_share_openings">Bagikan Intro yang Ditemukan</string>
     <string name="playback_share_openings_sub">Mengirim waktu dan sidik suara intro ke basis data publik itu, beserta episode serta ukuran, durasi, dan nama file yang di-hash. Tidak ada apa pun tentang Anda atau add-on Anda.</string>
+    <string name="msp_your_teams_live_today">Langsung dan hari ini</string>
 </resources>

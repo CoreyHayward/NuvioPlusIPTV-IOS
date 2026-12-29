@@ -15,4 +15,5 @@
     <string name="playback_recognize_openings_sub">آپ جو فائل چلاتے ہیں اس میں موسیقی سے اوپننگ تلاش کرتا ہے، سیزن کی اقساط کا آپس میں اور GitHub پر کھلے ڈیٹابیس nuvio-openings سے موازنہ کر کے۔ آواز کبھی اس ڈیوائس سے باہر نہیں جاتی۔</string>
     <string name="playback_share_openings">ملی ہوئی اوپننگ شیئر کریں</string>
     <string name="playback_share_openings_sub">اوقات اور اوپننگ کا فنگر پرنٹ اس عوامی ڈیٹابیس کو بھیجتا ہے، ساتھ میں قسط اور فائل کا سائز، دورانیہ اور ہیش شدہ نام۔ آپ یا آپ کے ایڈ آنز کے بارے میں کچھ نہیں۔</string>
+    <string name="msp_your_teams_live_today">لائیو اور آج</string>
 </resources>

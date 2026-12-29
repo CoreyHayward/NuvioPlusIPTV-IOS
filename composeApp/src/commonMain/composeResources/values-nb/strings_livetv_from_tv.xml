@@ -15,4 +15,5 @@
     <string name="playback_recognize_openings_sub">Finner introen på musikken i filen du spiller av, ved å sammenligne sesongens episoder med hverandre og med den åpne databasen nuvio-openings på GitHub. Lyden forlater aldri denne enheten.</string>
     <string name="playback_share_openings">Del introer som er funnet</string>
     <string name="playback_share_openings_sub">Sender tidene og introens fingeravtrykk til den offentlige databasen, sammen med episoden og filens størrelse, lengde og hashede navn. Ingenting om deg eller tilleggene dine.</string>
+    <string name="msp_your_teams_live_today">Direkte og i dag</string>
 </resources>

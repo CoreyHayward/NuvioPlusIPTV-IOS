@@ -15,4 +15,5 @@
     <string name="playback_recognize_openings_sub">Βρίσκει την εισαγωγή από τη μουσική της στο αρχείο που παίζετε, συγκρίνοντας τα επεισόδια της σεζόν μεταξύ τους και με την ανοιχτή βάση nuvio-openings στο GitHub. Ο ήχος δεν φεύγει ποτέ από αυτή τη συσκευή.</string>
     <string name="playback_share_openings">Κοινή χρήση εισαγωγών που βρέθηκαν</string>
     <string name="playback_share_openings_sub">Στέλνει τους χρόνους και το αποτύπωμα της εισαγωγής σε αυτή τη δημόσια βάση, μαζί με το επεισόδιο και το μέγεθος, τη διάρκεια και το κατακερματισμένο όνομα του αρχείου. Τίποτα για εσάς ή τα πρόσθετά σας.</string>
+    <string name="msp_your_teams_live_today">Ζωντανά και σήμερα</string>
 </resources>

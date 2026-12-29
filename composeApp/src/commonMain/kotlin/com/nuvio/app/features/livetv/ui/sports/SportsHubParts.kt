@@ -145,6 +145,9 @@ internal fun featuredBrush(sides: List<Side>, league: League?): Brush {
     return cardTones(c, c).let { Brush.linearGradient(listOf(it.a0, it.a1)) }
 }
 
+/** With more games than this the big card shows "3 / 12" in place of dots. */
+private const val MAX_DOTS = 8
+
 /**
  * The big swipe card: a game at a time (live first), in the teams' colours, with the score or the
  * start time and the channel it's on. Tap opens the game. [label]: a small heading on the card
@@ -169,7 +172,14 @@ internal fun FeaturedGames(
             val ev = games.getOrNull(page) ?: return@HorizontalPager
             FeaturedCard(ev, matches[ev.id], follows, now, use24h, hideScores, label, onClick = { onOpen(ev) })
         }
-        if (games.size > 1) {
+        if (games.size > MAX_DOTS) {
+            // A busy day: the dots wouldn't fit.
+            Text(
+                "${pager.currentPage + 1} / ${games.size}",
+                style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), fontWeight = FontWeight.SemiBold, maxLines = 1,
+                modifier = Modifier.align(Alignment.BottomEnd).padding(end = NuvioTokens.Space.s16, bottom = NuvioTokens.Space.s14),
+            )
+        } else if (games.size > 1) {
             Row(
                 modifier = Modifier.align(Alignment.BottomEnd).padding(end = NuvioTokens.Space.s16, bottom = NuvioTokens.Space.s16),
                 horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4),

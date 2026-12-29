@@ -97,8 +97,8 @@ class SportsRowsTest {
     @Test fun `stable ties hero caps timeline caps and start indexes match the old builder`() {
         val live = List(40) { event("live-$it", at = now, state = GameState.LIVE, timed = it % 3 != 0) }
         val page = equivalent(live, SportsFollows(teams = listOf(followed())))
-        events(live.take(24), page.rows.first().events)
-        events(live.take(24).filter { it.hasTime }.take(8), page.heroes)
+        events(live, page.rows.first().events)
+        events(live.filter { it.hasTime }, page.heroes)
         val past = List(12) { event("done-$it", at = now - (12 - it) * hour, state = GameState.POST, word = "Name") }
         val future = List(4) { event("next-$it", at = now + (it + 1) * hour, word = "Name") }
         val f = SportsFollows(teams = listOf(followed()), leagues = setOf("football/nfl"), words = listOf("Name"))
@@ -150,11 +150,25 @@ class SportsRowsTest {
         val known = offsets.mapIndexed { i, delta -> event("pre-$i", at = now + delta) }
         val page = equivalent(known, SportsFollows(teams = listOf(followed())))
         assertEquals(listOf("pre-1", "pre-2", "pre-3", "pre-4"), page.rows.first().events.map { it.id })
-        assertEquals(listOf("pre-3", "pre-4"), page.heroes.map { it.id })
+        assertEquals(listOf("pre-1", "pre-2", "pre-3"), page.heroes.map { it.id })
         equivalent(listOf(event("dup", at = now - hour, state = GameState.POST), event("dup"),
             event("old", at = now - 2 * day - 1, state = GameState.POST), event("off", at = now, state = GameState.OFF)),
             SportsFollows(teams = listOf(followed()), leagues = setOf("football/nfl"),
                 reminders = listOf(SportsReminder("dup", "Duplicate", now))))
+    }
+
+    @Test fun `today and upcoming never show the same game and only later games are capped`() {
+        val dayEnd = SportsDates.dayStart(1, now)
+        val today = List(30) { event("today-$it", at = dayEnd - 1) }
+        val later = List(30) { event("later-$it", at = dayEnd + it) }
+        val untimed = event("cup", at = now - day, state = GameState.LIVE, timed = false)
+        val f = SportsFollows(teams = listOf(followed()))
+        val page = equivalent(later + today + untimed, f).splitToday("Upcoming")
+        events(today, page.heroes)
+        assertEquals("Upcoming", page.rows.first().title)
+        events(listOf(untimed) + later.take(23), page.rows.first().events)
+        assertTrue(equivalent(later, f).splitToday("Upcoming").heroes.isEmpty())
+        assertTrue(equivalent(today, f).splitToday("Upcoming").rows.none { it.kind == SportsRow.Kind.UPCOMING })
     }
 
     @Test fun `sport filters preserve callback semantics and exclude word rows`() {
@@ -267,11 +281,14 @@ private object ReferenceSportsRows {
         val rows = ArrayList<SportsRow>()
 
         // ---- Live & Upcoming: everything you follow, on now or in the next week
+        val dayEnd = SportsDates.dayStart(1, now)
+        fun today(ev: SportsEvent) = ev.hasTime && (ev.state == GameState.LIVE || ev.startMs < dayEnd)
+        var later = 0
         val soon = known.filter { ev ->
             isMine(ev) && (ev.state == GameState.LIVE ||
                 (ev.state == GameState.PRE && ev.startMs in (now - 3 * HOUR)..(now + 8 * DAY)))
         }.sortedWith(compareBy<SportsEvent> { if (it.state == GameState.LIVE) 0 else 1 }.thenBy { it.startMs })
-            .take(24)
+            .filter { today(it) || later++ < 24 }
         if (soon.isNotEmpty()) rows += SportsRow("up", "Live & Upcoming", SportsRow.Kind.UPCOMING, events = soon)
 
         // ---- a row per team or country
@@ -313,7 +330,7 @@ private object ReferenceSportsRows {
         }
 
         // The big card: games and events at a set time (not a week-long tournament).
-        val heroes = soon.filter { it.hasTime && (it.state == GameState.LIVE || (it.state == GameState.PRE && it.startMs >= now - HOUR)) }.take(8)
+        val heroes = soon.filter { today(it) }
         // Your order (Arrange My Sports); Live & Upcoming always first.
         val rank = rowKeys(follows).withIndex().associate { (i, k) -> k to i }
         val sorted = rows.filter { it.kind == SportsRow.Kind.UPCOMING } +

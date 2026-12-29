@@ -15,4 +15,5 @@
     <string name="playback_recognize_openings_sub">Find the opening by its music in the file you play, by comparing a season's episodes with each other and with the open database nuvio-openings on GitHub. The sound never leaves this device.</string>
     <string name="playback_share_openings">Share Found Openings</string>
     <string name="playback_share_openings_sub">Send the times and the opening's fingerprint to that public database, with the episode and the file's size, length and hashed name. Nothing about you or your add-ons.</string>
+    <string name="msp_your_teams_live_today">Live and today</string>
 </resources>
