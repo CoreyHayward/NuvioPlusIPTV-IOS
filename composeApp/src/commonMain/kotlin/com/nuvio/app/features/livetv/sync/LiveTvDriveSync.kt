@@ -29,6 +29,7 @@ import com.nuvio.app.features.livetv.data.optString
 import com.nuvio.app.features.livetv.data.parseObject
 import com.nuvio.app.features.livetv.data.syncHasSources
 import com.nuvio.app.features.livetv.model.LiveTvClock
+import com.nuvio.app.features.sharing.MediaSettingsShare
 import com.nuvio.app.features.usenet.UsenetSharing
 import io.ktor.http.encodeURLParameter
 import kotlinx.coroutines.CoroutineScope
@@ -582,6 +583,7 @@ internal object LiveTvDriveSync {
                 if (l == null || r == null) { (l ?: r)?.let { out[k] = it }; return@forEach }
                 runCatching { mergeItems(k, null, l, r) }.getOrNull()?.let { out[k] = it }
             }
+            MediaSettingsShare.mergeFirstTime(out, null, local, remote)
             keepStricterLocks(out, local, remote)
             return JsonObject(out)
         }
@@ -635,6 +637,7 @@ internal object LiveTvDriveSync {
                 }
             }
         }
+        MediaSettingsShare.mergeFirstTime(out, base, local, remote)
         return JsonObject(out)
     }
 

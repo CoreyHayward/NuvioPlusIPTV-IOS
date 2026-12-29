@@ -107,6 +107,7 @@ open class MainActivity : AppCompatActivity() {
         ServerConfigurationStorage.initialize(applicationContext)
         AutoSyncPreferencesAndroid.initialize(applicationContext) // AutoSync hook
         LiveTvPreferencesAndroid.initialize(applicationContext) // Live TV hook
+        com.nuvio.app.features.sharing.MediaSettingsBridge.start(applicationContext) // Live TV hook
         LiveTvStartup.start() // Live TV hook: background updates and Drive sync
         AudioSyncFallback.initialize(applicationContext)
         window.setBackgroundDrawableResource(R.color.nuvio_background)

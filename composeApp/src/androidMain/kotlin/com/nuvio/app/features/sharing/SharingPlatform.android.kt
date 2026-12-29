@@ -149,7 +149,7 @@ internal actual object SharingPlatform {
             else -> com.nuvio.app.features.livetv.data.afterMobileSetupPresentationRestore(file)
         }
     }
-    private fun put(edit: SharedPreferences.Editor,key: String,value: JsonElement?) {
+    internal fun put(edit: SharedPreferences.Editor,key: String,value: JsonElement?) {
         if(value==null) { edit.remove(key); return }
         require(SharingSnapshot.valid(value)); val obj=value.jsonObject; val v=obj.getValue("v")
         when(obj.getValue("t").jsonPrimitive.content) {

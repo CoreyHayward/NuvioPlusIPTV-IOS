@@ -86,6 +86,14 @@ class MusicSettingsStore internal constructor(profile: Int) {
         val store = context.applicationContext
             .getSharedPreferences(prefsName, Context.MODE_PRIVATE)
         prefs = store
+        load(store)
+        // Sync can change them while Music is open.
+        store.registerOnSharedPreferenceChangeListener(changes)
+    }
+
+    private val changes = SharedPreferences.OnSharedPreferenceChangeListener { store, _ -> load(store) }
+
+    private fun load(store: SharedPreferences) {
         _audioQuality.value = runCatching {
             MusicAudioQuality.valueOf(store.getString(KEY_QUALITY, null).orEmpty())
         }.getOrDefault(MusicAudioQuality.HIGH)

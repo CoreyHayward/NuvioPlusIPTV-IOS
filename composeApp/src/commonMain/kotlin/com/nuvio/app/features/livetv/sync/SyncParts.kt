@@ -1,6 +1,7 @@
 package com.nuvio.app.features.livetv.sync
 
 import com.nuvio.app.isIos
+import com.nuvio.app.features.sharing.MediaSettingsShare
 import com.nuvio.app.features.sharing.AccountSwitches
 import com.nuvio.app.features.sharing.SharingPolicy
 import com.nuvio.app.features.livetv.data.LiveTvKeys
@@ -99,6 +100,8 @@ internal object SyncParts {
             MobileSetupSettings.isAppearanceKey(base) -> SyncPart.LOOK
             base in MobileSetupSettings.seekKeys || base.startsWith(MobileSetupSettings.PREFIX) -> SyncPart.BEHAVIOR
             base == AccountSwitches.KEY -> null
+            // NuTube and Music settings, in the TVs' own entries.
+            !isIos && MediaSettingsShare.isWire(key) -> SyncPart.BEHAVIOR
             base == "vpn_profiles_v1" -> SyncPart.VPN
             base in ALWAYS_KEYS -> null
             base in LOGIN_KEYS || base in USENET_KEYS -> SyncPart.LOGINS

@@ -10,6 +10,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- NuTube and Music settings now sync between your phone and TVs: hidden channels and words, SponsorBlock, DeArrow, playback speed, autoplay, pinned playlists and more. Quality and how the pages look stay separate on each.
 - Usenet providers and indexers now sync between your phone and TVs, encrypted, along with your playlists. If you typed different ones on both, you keep them all.
 - NuTube videos have a playback speed, from 0.25× to 2×: tap the gear on a video, then Playback speed. It's remembered for the next video.
 - First-time setup: right after signing in, one page asks what you want to set up: IPTV, add-ons, debrid, media servers, NuTube, Music, tracking and Usenet. Pick what you use and skip the rest. If your account is already set up, you go straight to the app.

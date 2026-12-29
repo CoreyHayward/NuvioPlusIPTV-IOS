@@ -124,6 +124,7 @@ private suspend fun playerDownloadLinks(
 internal fun installMediaOptions() {
     com.nuvio.app.features.livetv.ui.MediaPages.options = { videos, profile -> MobileMedia.Options(profile, videos) }
     com.nuvio.app.features.livetv.ui.MediaPages.signIn = { videos, profile -> MobileMedia.SignIn(profile, videos) }
+    com.nuvio.app.features.livetv.ui.MediaPages.homeRowChanged = com.nuvio.mobilemedia.youtube.YouTubeSettings::homeRowChanged
     NuTubeDownloads.links = ::playerDownloadLinks
     MobileMedia.musicSwitches = { com.nuvio.app.features.livetv.ui.MusicPageSwitches() }
 }

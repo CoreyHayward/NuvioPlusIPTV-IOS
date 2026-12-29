@@ -60,6 +60,11 @@ object YouTubeSettings {
 
     fun setContinueWatchingOnHome(context: Context, on: Boolean) {
         prefs(context).edit().putBoolean(KEY_CONTINUE_WATCHING_HOME, on).apply()
+        homeRowChanged()
+    }
+
+    /** Also called when sync changed it. */
+    fun homeRowChanged() {
         _homeRowChanges.value = _homeRowChanges.value + 1
     }
 

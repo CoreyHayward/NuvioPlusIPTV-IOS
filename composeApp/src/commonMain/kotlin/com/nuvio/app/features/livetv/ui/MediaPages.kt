@@ -43,6 +43,8 @@ internal object MediaPages {
     /** NuTube's or Music's Google sign-in on its own, for first-time setup; null where it isn't built in. */
     var signIn: (@Composable (videos: Boolean, profile: Int) -> Unit)? = null
     var videosAvailable = false
+    /** Sync changed whether Home shows the NuTube row: draw it again. */
+    var homeRowChanged: (() -> Unit)? = null
     var continueVideos: (@Composable () -> Unit)? = null
     /**
      * The music bar shown above the menu bar on every page while a song is loaded (Android). Draws into the given
