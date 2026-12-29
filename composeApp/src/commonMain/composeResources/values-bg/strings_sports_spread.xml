@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Хандикап по точки</string>
+    <string name="livetv_spread_hint">Показва фаворита и линията за залози на мачовете, например KC -3.5. По време на мача и след него ✓ означава, че фаворитът покрива хандикапа, а ✗, че не го покрива. Линиите идват от ESPN, която няма такива за някои лиги и за мачове след повече от няколко дни</string>
+    <string name="livetv_spread_label">Хандикап</string>
+    <string name="livetv_spread_opened">Начален хандикап</string>
+    <string name="livetv_spread_result">Спрямо хандикапа</string>
+    <string name="livetv_spread_covering">%1$s се покрива</string>
+    <string name="livetv_spread_not_covering">%1$s не се покрива</string>
+    <string name="livetv_spread_covered">%1$s покрит</string>
+    <string name="livetv_spread_not_covered">%1$s непокрит</string>
+    <string name="livetv_spread_push">%1$s равенство</string>
+    <string name="livetv_spread_covering_by">%1$s покрива с %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s – покрит с %2$s</string>
+    <string name="livetv_spread_push_now">Точно на хандикапа</string>
+    <string name="livetv_spread_push_final">Равенство с хандикапа</string>
+</resources>

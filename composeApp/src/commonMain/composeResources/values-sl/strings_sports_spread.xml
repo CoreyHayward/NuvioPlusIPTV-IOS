@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Točkovni hendikep</string>
+    <string name="livetv_spread_hint">Pri tekmah pokaže favorita in stavno linijo, na primer KC -3.5. Med tekmo in po njej ✓ pomeni, da favorit pokriva hendikep, ✗ pa, da ga ne. Linije so iz ESPN-a, ki jih nima za nekatere lige in za tekme, oddaljene več kot nekaj dni</string>
+    <string name="livetv_spread_label">Hendikep</string>
+    <string name="livetv_spread_opened">Začetni hendikep</string>
+    <string name="livetv_spread_result">Glede na hendikep</string>
+    <string name="livetv_spread_covering">%1$s se pokriva</string>
+    <string name="livetv_spread_not_covering">%1$s se ne pokriva</string>
+    <string name="livetv_spread_covered">%1$s pokrito</string>
+    <string name="livetv_spread_not_covered">%1$s ni pokrito</string>
+    <string name="livetv_spread_push">%1$s izenačeno</string>
+    <string name="livetv_spread_covering_by">%1$s pokriva za %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s – pokrito za %2$s</string>
+    <string name="livetv_spread_push_now">Točno na hendikepu</string>
+    <string name="livetv_spread_push_final">Izenačeno s hendikepom</string>
+</resources>

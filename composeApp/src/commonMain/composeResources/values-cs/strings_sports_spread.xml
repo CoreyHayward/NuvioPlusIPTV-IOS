@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Bodový handicap</string>
+    <string name="livetv_spread_hint">Zobrazuje u zápasů favorita a sázkovou linii, například KC -3.5. Během zápasu a po něm ✓ znamená, že favorit handicap plní, a ✗, že ne. Linie pocházejí z ESPN, která je nemá pro některé ligy a pro zápasy vzdálené více než pár dní</string>
+    <string name="livetv_spread_label">Handicap</string>
+    <string name="livetv_spread_opened">Úvodní handicap</string>
+    <string name="livetv_spread_result">Vůči handicapu</string>
+    <string name="livetv_spread_covering">%1$s se plní</string>
+    <string name="livetv_spread_not_covering">%1$s se neplní</string>
+    <string name="livetv_spread_covered">%1$s splněno</string>
+    <string name="livetv_spread_not_covered">%1$s nesplněno</string>
+    <string name="livetv_spread_push">%1$s nerozhodně</string>
+    <string name="livetv_spread_covering_by">%1$s plní o %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s – splněno o %2$s</string>
+    <string name="livetv_spread_push_now">Přesně na handicapu</string>
+    <string name="livetv_spread_push_final">Nerozhodně vůči handicapu</string>
+</resources>

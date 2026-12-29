@@ -526,18 +526,19 @@ internal fun GameCard(
                 }
             }
         },
-        footer = cardFooter(ev, channels, reminded, onHighlights, ev.situation?.takeIf { !hideScores && live }, 40.dp),
+        footer = cardFooter(ev, channels, reminded, onHighlights, ev.situation?.takeIf { !hideScores && live }, 40.dp, rememberSpread(ev, hideScores)),
     )
 }
 
-/** Under a game: what is happening ([note]), your channels, the bell or Highlights. Null when there is nothing to say. */
-private fun cardFooter(ev: SportsEvent, channels: Int?, reminded: Boolean, onHighlights: (() -> Unit)?, note: String?, bell: Dp): (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? {
+/** Under a game: its [spread], what is happening ([note]), your channels, the bell or Highlights. Null when there is nothing to say. */
+private fun cardFooter(ev: SportsEvent, channels: Int?, reminded: Boolean, onHighlights: (() -> Unit)?, note: String?, bell: Dp, spread: SpreadText?): (@Composable androidx.compose.foundation.layout.RowScope.() -> Unit)? {
     val bellShown = ev.state == GameState.PRE && ev.hasTime
     val video = onHighlights?.takeIf { ev.state == GameState.POST }
     val count = channels?.takeIf { ev.state != GameState.POST }
-    if (note == null && !bellShown && video == null && count == null) return null
+    if (note == null && !bellShown && video == null && count == null && spread == null) return null
     return {
         val tokens = MaterialTheme.nuvio
+        if (spread != null) SpreadLabel(spread)
         Text(
             note ?: if (count == 0) stringResource(Res.string.livetv_sports_not_on_channels) else "",
             style = MaterialTheme.typography.labelSmall, color = tokens.colors.textSecondary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.weight(1f),
@@ -589,7 +590,7 @@ internal fun RowCard(
             )
         },
         // Every card in a row keeps the same height, also those with nothing under the game.
-        footer = cardFooter(ev, channels, reminded, onHighlights, null, 32.dp) ?: { Spacer(Modifier.height(32.dp)) },
+        footer = cardFooter(ev, channels, reminded, onHighlights, null, 32.dp, rememberSpread(ev, hideScores)) ?: { Spacer(Modifier.height(32.dp)) },
     )
 }
 

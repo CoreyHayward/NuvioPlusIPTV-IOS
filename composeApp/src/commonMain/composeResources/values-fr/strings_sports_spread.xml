@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Écart de points</string>
+    <string name="livetv_spread_hint">Affiche le favori et la cote d’écart des matchs, par exemple KC -3.5. Pendant et après un match, ✓ signifie que le favori couvre l’écart et ✗ qu’il ne le couvre pas. Les écarts viennent d’ESPN, qui n’en a pas pour certaines ligues ni pour les matchs à plus de quelques jours</string>
+    <string name="livetv_spread_label">Écart</string>
+    <string name="livetv_spread_opened">Écart d’ouverture</string>
+    <string name="livetv_spread_result">Par rapport à l’écart</string>
+    <string name="livetv_spread_covering">%1$s couvert pour l’instant</string>
+    <string name="livetv_spread_not_covering">%1$s non couvert pour l’instant</string>
+    <string name="livetv_spread_covered">%1$s couvert</string>
+    <string name="livetv_spread_not_covered">%1$s non couvert</string>
+    <string name="livetv_spread_push">%1$s à égalité</string>
+    <string name="livetv_spread_covering_by">%1$s couvre l’écart de %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s a couvert l’écart de %2$s</string>
+    <string name="livetv_spread_push_now">Exactement à l’écart</string>
+    <string name="livetv_spread_push_final">Égalité avec l’écart</string>
+</resources>

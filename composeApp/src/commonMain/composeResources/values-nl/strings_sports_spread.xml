@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Puntenhandicap</string>
+    <string name="livetv_spread_hint">Toont de favoriet en de weddenschapslijn bij wedstrijden, zoals KC -3.5. Tijdens en na een wedstrijd betekent ✓ dat de favoriet de handicap haalt en ✗ dat dat niet zo is. De lijnen komen van ESPN, dat ze niet heeft voor sommige competities en voor wedstrijden die meer dan een paar dagen weg zijn</string>
+    <string name="livetv_spread_label">Handicap</string>
+    <string name="livetv_spread_opened">Openingshandicap</string>
+    <string name="livetv_spread_result">Tegen de handicap</string>
+    <string name="livetv_spread_covering">%1$s wordt gehaald</string>
+    <string name="livetv_spread_not_covering">%1$s wordt niet gehaald</string>
+    <string name="livetv_spread_covered">%1$s gehaald</string>
+    <string name="livetv_spread_not_covered">%1$s niet gehaald</string>
+    <string name="livetv_spread_push">%1$s gelijk</string>
+    <string name="livetv_spread_covering_by">%1$s zit %2$s boven de handicap</string>
+    <string name="livetv_spread_covered_by">%1$s zat %2$s boven de handicap</string>
+    <string name="livetv_spread_push_now">Precies op de handicap</string>
+    <string name="livetv_spread_push_final">Gelijk met de handicap</string>
+</resources>

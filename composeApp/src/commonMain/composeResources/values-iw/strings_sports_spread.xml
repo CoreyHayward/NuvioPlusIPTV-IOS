@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">הפרש נקודות</string>
+    <string name="livetv_spread_hint">מציג במשחקים את הפייבוריטית ואת קו ההימורים, למשל KC -3.5. במהלך המשחק ואחריו, ✓ פירושו שהפייבוריטית מכסה את ההפרש ו-✗ שלא. הקווים מגיעים מ-ESPN, שאין לה אותם בחלק מהליגות ובמשחקים שרחוקים יותר מכמה ימים</string>
+    <string name="livetv_spread_label">הפרש</string>
+    <string name="livetv_spread_opened">הפרש פתיחה</string>
+    <string name="livetv_spread_result">מול ההפרש</string>
+    <string name="livetv_spread_covering">%1$s מכוסה כרגע</string>
+    <string name="livetv_spread_not_covering">%1$s לא מכוסה כרגע</string>
+    <string name="livetv_spread_covered">%1$s כוסה</string>
+    <string name="livetv_spread_not_covered">%1$s לא כוסה</string>
+    <string name="livetv_spread_push">%1$s תיקו</string>
+    <string name="livetv_spread_covering_by">%1$s מכסה ב-%2$s</string>
+    <string name="livetv_spread_covered_by">%1$s כיסתה ב-%2$s</string>
+    <string name="livetv_spread_push_now">בדיוק על ההפרש</string>
+    <string name="livetv_spread_push_final">תיקו מול ההפרש</string>
+</resources>

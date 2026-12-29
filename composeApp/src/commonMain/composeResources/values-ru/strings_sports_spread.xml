@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Фора по очкам</string>
+    <string name="livetv_spread_hint">Показывает фаворита и букмекерскую фору матчей, например KC -3.5. Во время матча и после него ✓ означает, что фаворит проходит фору, а ✗ — что не проходит. Данные берутся с ESPN, где их нет для некоторых лиг и для матчей дальше нескольких дней</string>
+    <string name="livetv_spread_label">Фора</string>
+    <string name="livetv_spread_opened">Начальная фора</string>
+    <string name="livetv_spread_result">Относительно форы</string>
+    <string name="livetv_spread_covering">%1$s проходит</string>
+    <string name="livetv_spread_not_covering">%1$s не проходит</string>
+    <string name="livetv_spread_covered">%1$s прошла</string>
+    <string name="livetv_spread_not_covered">%1$s не прошла</string>
+    <string name="livetv_spread_push">%1$s возврат</string>
+    <string name="livetv_spread_covering_by">%1$s проходит фору на %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s: фора пройдена на %2$s</string>
+    <string name="livetv_spread_push_now">Ровно по форе</string>
+    <string name="livetv_spread_push_final">Возврат</string>
+</resources>

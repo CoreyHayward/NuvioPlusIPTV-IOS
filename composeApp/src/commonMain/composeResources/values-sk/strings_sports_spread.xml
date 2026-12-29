@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Bodový hendikep</string>
+    <string name="livetv_spread_hint">Zobrazuje pri zápasoch favorita a stávkovú líniu, napríklad KC -3.5. Počas zápasu a po ňom ✓ znamená, že favorit hendikep plní, a ✗, že nie. Línie pochádzajú z ESPN, ktorá ich nemá pre niektoré ligy a pre zápasy vzdialené viac ako pár dní</string>
+    <string name="livetv_spread_label">Hendikep</string>
+    <string name="livetv_spread_opened">Úvodný hendikep</string>
+    <string name="livetv_spread_result">Voči hendikepu</string>
+    <string name="livetv_spread_covering">%1$s sa plní</string>
+    <string name="livetv_spread_not_covering">%1$s sa neplní</string>
+    <string name="livetv_spread_covered">%1$s splnené</string>
+    <string name="livetv_spread_not_covered">%1$s nesplnené</string>
+    <string name="livetv_spread_push">%1$s nerozhodne</string>
+    <string name="livetv_spread_covering_by">%1$s plní o %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s – splnené o %2$s</string>
+    <string name="livetv_spread_push_now">Presne na hendikepe</string>
+    <string name="livetv_spread_push_final">Nerozhodne voči hendikepu</string>
+</resources>

@@ -733,6 +733,26 @@ internal object SportsRepository {
             runCatching { updateLoop() }
         }
         scope.launch { runCatching { matchLoop() } }
+        scope.launch { SportsSpreads.wanted.collect { spreadLookup.want(it) } }
+        // The spreads outlive a restart, so a game's line from before its start is still there during it.
+        scope.launch {
+            runCatching { LiveTvFiles.readSmall(DIR, SPREADS_FILE)?.let { SportsSpreads.load(it, LiveTvClock.nowMs()) } }
+            val loaded = SportsSpreads.lines.value
+            SportsSpreads.lines.collectLatest { lines ->
+                if (lines === loaded) return@collectLatest
+                delay(3_000)
+                runCatching { LiveTvFiles.writeSmall(DIR, SPREADS_FILE, SportsSpreads.encode(lines)) }
+            }
+        }
+    }
+
+    private const val SPREADS_FILE = "spreads.json"
+
+    /** Games on screen without their line (only asked for with Point Spread on, see [SportsSpreads.want]). */
+    private val spreadLookup = SportsSpreadLookup(scope) { game ->
+        val league = SportsCatalog.league(game.leagueId)
+        val id = game.espnId
+        if (league == null || id == null) null else feeds.gameOdds(league, id)?.let { SportsSpreads.readOdds(it, game) }
     }
 
     /** A Home Sports row is shown (or a reminder woke the app): every league's saved scores are wanted now. */

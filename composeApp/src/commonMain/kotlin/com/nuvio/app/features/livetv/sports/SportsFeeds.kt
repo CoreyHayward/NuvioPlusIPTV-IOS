@@ -78,6 +78,20 @@ internal class SportsFeeds {
         return JSONObject(get("$ESPN${league.espnPath}/summary?event=$espnId"))
     }
 
+    /**
+     * What the bookmakers gave for a game, before it and at its start; null when ESPN has nothing on it. Asked straight,
+     * not through [get]: being turned away here says nothing about the scoreboards.
+     */
+    suspend fun gameOdds(league: League, espnId: String): JSONObject? {
+        val path = league.espnPath?.takeIf { league.kind == LeagueKind.TEAMS && !OtherFeeds.handles(it) } ?: return null
+        val address = "$ESPN_CORE${path.substringBefore('/')}/leagues/${path.substringAfter('/')}/events/$espnId/competitions/$espnId/odds"
+        return try {
+            JSONObject(SportsPlatform.get(address))
+        } catch (e: Exception) {
+            if (e.message == "HTTP 404") null else throw e
+        }
+    }
+
     /** A league table (ESPN's standings address, see [Standings.espnUrl]). */
     suspend fun standingsRaw(url: String): String {
         // HockeyTech and Minor League Baseball: their own tables, in ESPN's shape.
@@ -256,6 +270,7 @@ internal class SportsFeeds {
 
     companion object {
         private const val ESPN = "https://site.api.espn.com/apis/site/v2/sports/"
+        private const val ESPN_CORE = "https://sports.core.api.espn.com/v2/sports/"
         const val DATA_URL = "https://raw.githubusercontent.com/homelessbrian/nuvio-data/main/"
         const val WRESTLING_URL = DATA_URL + "wrestling.json"
         /** An event with a date only counts as over this long after that day began (the day and a late night). */
@@ -712,6 +727,7 @@ internal class SportsFeeds {
             }
             val events = root.optJSONArray("events") ?: return emptyList()
             val out = ArrayList<SportsEvent>()
+            val spreads = HashMap<String, SportsSpreads.Line>()
             for (i in 0 until events.length()) {
                 val ev = events.optJSONObject(i) ?: continue
                 if (regularSeasonYear != null) {
@@ -720,8 +736,11 @@ internal class SportsFeeds {
                     // ESPN's Eredivisie feed also includes European qualification playoffs.
                     if (league.id == "soccer/ned.1" && season.str("slug") != "regular-season") continue
                 }
-                runCatching { parseEvent(league, ev) }.getOrNull()?.let { out += it }
+                val game = runCatching { parseEvent(league, ev) }.getOrNull() ?: continue
+                out += game
+                runCatching { SportsSpreads.read(ev, game) }.getOrNull()?.let { spreads[game.id] = it }
             }
+            SportsSpreads.learn(spreads)
             return out
         }
 

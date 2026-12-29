@@ -442,6 +442,8 @@ data class SportsSettings(
     val autoCheckChannels: Boolean = false,
     val checkChannelsDuringPlayback: Boolean = false,
     val cardDesign: String = "split",
+    /** The betting line on game cards and game pages ("KC -3.5", see [SportsSpreads]). */
+    val showSpread: Boolean = false,
     // Preserve absence when editing a backup made before these controls existed.
     val cornerCard: Boolean? = null,
     val pinnedScores: Boolean? = null,
@@ -469,6 +471,7 @@ data class SportsSettings(
         .put("scoreDelaySeconds", scoreDelaySeconds)
         .put("scoreOnInfoBar", scoreOnInfoBar)
         .put("cardDesign", cardDesign)
+        .put("showSpread", showSpread)
         .apply {
             cornerCard?.let { put("cornerCard", it) }
             pinnedScores?.let { put("pinnedScores", it) }
@@ -517,6 +520,7 @@ data class SportsSettings(
                     scoreDelaySeconds = o.optInt("scoreDelaySeconds", d.scoreDelaySeconds).coerceAtLeast(0),
                     scoreOnInfoBar = o.optBoolean("scoreOnInfoBar", d.scoreOnInfoBar),
                     cardDesign = o.optString("cardDesign", d.cardDesign),
+                    showSpread = o.optBoolean("showSpread", d.showSpread),
                     cornerCard = if (o.has("cornerCard")) o.optBoolean("cornerCard", true) else null,
                     pinnedScores = if (o.has("pinnedScores")) o.optBoolean("pinnedScores", true) else null,
                     tsdbKey = if (o.has("tsdbKey")) o.optString("tsdbKey", "") else null,

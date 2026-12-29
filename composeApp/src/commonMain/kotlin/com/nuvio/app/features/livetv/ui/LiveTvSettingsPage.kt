@@ -675,6 +675,8 @@ import nuvio.composeapp.generated.resources.livetv_ui_zone_us_mountain
 import nuvio.composeapp.generated.resources.livetv_ui_zone_us_pacific
 import nuvio.composeapp.generated.resources.livetv_lc_corner_card
 import nuvio.composeapp.generated.resources.livetv_lc_pinned
+import nuvio.composeapp.generated.resources.livetv_spread
+import nuvio.composeapp.generated.resources.livetv_spread_hint
 import nuvio.composeapp.generated.resources.livetv_lc_preview_home
 import nuvio.composeapp.generated.resources.livetv_lc_preview_muted
 import org.jetbrains.compose.resources.pluralStringResource
@@ -1612,6 +1614,19 @@ internal fun LiveTvSettingsBody(
                             isTablet = isTablet,
                             trailingContent = { ValueLabel(cardDesignLabel(sports.cardDesign)) },
                             onClick = { dialog = LiveDialog.CardDesign },
+                        )
+                    }
+                    row(Res.string.livetv_spread, "live/sports#showSpread") {
+                        SettingsSwitchRow(
+                            title = stringResource(Res.string.livetv_spread),
+                            description = stringResource(Res.string.livetv_spread_hint),
+                            checked = sports.showSpread,
+                            isTablet = isTablet,
+                            onCheckedChange = { on ->
+                                SportsRepository.updateSettings { it.copy(showSpread = on) }
+                                // The lines now, instead of league by league as each is next due.
+                                if (on) SportsRepository.refreshNow()
+                            },
                         )
                     }
                     row(Res.string.livetv_sports_only_my_channels, "live/sports#onlyOnMyChannels") {
@@ -3922,7 +3937,7 @@ internal val LIVE_HEADING_KEYS: Map<ExtrasHeading, List<String>> = mapOf(
     ExtrasHeading.ChangingChannels to listOf("live/backup_group_by", "live/backup_group_order", "live/backup_quality_order", "live/backup_source_order"),
     ExtrasHeading.PictureSound to listOf("live/subtitle_size_percent", "live/subtitle_vertical_offset_percent", "live/captions_by_default", "live/phone_remember_audio", "live/phone_timeshift_enabled", "live/phone_rewind_always", "live/phone_timeshift_minutes", "live/buffer_size", "live/adaptive_live_buffer", "live/auto_reconnect", "live/auto_backup_channel", "live/phone_catchup_cache", "live/catchup_prefer_hls"),
     ExtrasHeading.SportsTeams to listOf("live/sports#region"),
-    ExtrasHeading.SportsWatching to listOf("live/sports#gameAutoplay", "live/sports#gameAutoplayChecks", "live/sports#hideScores", "live/sports#scoreDelaySeconds", "live/sports#phoneChannelScores", "live/sports#phoneGoalPopups", "live/sports#cornerCard", "live/sports#pinnedScores", "live/sports#cardDesign", "live/sports#onlyOnMyChannels", "live/sports#includeHiddenGroups", "live/sports#bestChannelFirst"),
+    ExtrasHeading.SportsWatching to listOf("live/sports#gameAutoplay", "live/sports#gameAutoplayChecks", "live/sports#hideScores", "live/sports#scoreDelaySeconds", "live/sports#phoneChannelScores", "live/sports#phoneGoalPopups", "live/sports#cornerCard", "live/sports#pinnedScores", "live/sports#cardDesign", "live/sports#showSpread", "live/sports#onlyOnMyChannels", "live/sports#includeHiddenGroups", "live/sports#bestChannelFirst"),
     ExtrasHeading.SportsAlerts to listOf("live/sports#remindMyTeams", "live/sports#remindMinutes", "live/sports#phoneReminderPlays", "live/sports#scoringAlerts"),
     ExtrasHeading.SportsChannels to listOf("live/sports#channelRegion", "live/sports#preferredGroups", "live/sports#autoCheckChannels", "live/sports#checkChannelsDuringPlayback"),
     ExtrasHeading.SportsReplays to listOf("live/sports#showHighlights", "live/sports#showCondensed"),

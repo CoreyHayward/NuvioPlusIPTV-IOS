@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">ポイントスプレッド</string>
+    <string name="livetv_spread_hint">試合に本命チームとハンデ（例: KC -3.5）を表示します。試合中と試合後の✓は本命がハンデをカバーしていること、✗はしていないことを示します。データはESPN提供で、一部のリーグや数日以上先の試合にはありません</string>
+    <string name="livetv_spread_label">スプレッド</string>
+    <string name="livetv_spread_opened">開始時のスプレッド</string>
+    <string name="livetv_spread_result">スプレッドとの比較</string>
+    <string name="livetv_spread_covering">%1$s カバー中</string>
+    <string name="livetv_spread_not_covering">%1$s カバーできていない</string>
+    <string name="livetv_spread_covered">%1$s カバー</string>
+    <string name="livetv_spread_not_covered">%1$s カバー失敗</string>
+    <string name="livetv_spread_push">%1$s プッシュ</string>
+    <string name="livetv_spread_covering_by">%1$sが%2$s差でカバー中</string>
+    <string name="livetv_spread_covered_by">%1$sが%2$s差でカバー</string>
+    <string name="livetv_spread_push_now">スプレッドと同点</string>
+    <string name="livetv_spread_push_final">プッシュ</string>
+</resources>

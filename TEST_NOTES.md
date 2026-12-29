@@ -25,6 +25,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - Seek thumbnails can also use Seekr's pictures where your phone has none yet. Off until you turn it on and enter your own free key; the key stays on your phone.
 - Skip Intro can recognize openings and endings by their sound, for shows no skip service knows. Off until you turn it on in Settings, Playback, Skip segments; sharing what it finds is a separate switch, also off.
 - My Sports is split like on the TV: the big card has your games that are live or on today, and the row under it, now called Upcoming, starts with the next days, so a game no longer shows in both.
+- Point Spread, off by default, like on the TV: shows the favorite and the betting line on games, like KC -3.5, and whether the favorite is covering during and after the game. Turn it on in the Live TV settings, under Sports.
 
 ## From Nuvio Mobile 1.1.0-beta.12
 
@@ -69,3 +70,4 @@ too. Typing in the box uses the box instead and leaves this file alone.
 - NuTube: the quality limit works on upright videos, sponsor parts are skipped again when a video loops, and a video never shows the last one's details or comments.
 
 ## Thanks
+- dwk001, for Point Spread in Sports.

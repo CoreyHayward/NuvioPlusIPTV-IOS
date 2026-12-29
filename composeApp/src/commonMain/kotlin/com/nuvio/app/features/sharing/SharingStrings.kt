@@ -207,6 +207,7 @@ internal object SharingStrings {
         "live/mute_home_preview" to Res.string.livetv_lc_preview_muted,
         "live/show_download_button" to Res.string.dlp_show_button,
         "live/sports#cardDesign" to Res.string.mobile_card_design,
+        "live/sports#showSpread" to Res.string.livetv_spread,
         "live/sports#cornerCard" to Res.string.livetv_lc_corner_card,
         "live/sports#pinnedScores" to Res.string.livetv_lc_pinned,
         "live/show_group_counts" to Res.string.sharing_f_live_show_group_counts,

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Kèo chấp điểm</string>
+    <string name="livetv_spread_hint">Hiện đội cửa trên và mức chấp của trận đấu, ví dụ KC -3.5. Trong và sau trận, ✓ nghĩa là đội cửa trên đang thắng kèo, ✗ là không. Mức chấp lấy từ ESPN, nơi không có cho một số giải và các trận còn cách hơn vài ngày</string>
+    <string name="livetv_spread_label">Kèo chấp</string>
+    <string name="livetv_spread_opened">Kèo chấp ban đầu</string>
+    <string name="livetv_spread_result">So với kèo chấp</string>
+    <string name="livetv_spread_covering">%1$s đang thắng kèo</string>
+    <string name="livetv_spread_not_covering">%1$s chưa thắng kèo</string>
+    <string name="livetv_spread_covered">%1$s thắng kèo</string>
+    <string name="livetv_spread_not_covered">%1$s thua kèo</string>
+    <string name="livetv_spread_push">%1$s hòa kèo</string>
+    <string name="livetv_spread_covering_by">%1$s đang vượt kèo %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s vượt kèo %2$s</string>
+    <string name="livetv_spread_push_now">Vừa bằng kèo</string>
+    <string name="livetv_spread_push_final">Hòa kèo</string>
+</resources>

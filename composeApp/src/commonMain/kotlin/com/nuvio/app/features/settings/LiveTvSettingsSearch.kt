@@ -153,6 +153,7 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     if (sports.scoresOnChannels) row(Res.string.livetv_lc_corner_card, Res.string.livetv_lc_corner_card_desc)
     row(Res.string.livetv_lc_pinned, Res.string.livetv_lc_pinned_desc)
     row(Res.string.mobile_card_design, Res.string.mobile_card_design_desc)
+    row(Res.string.livetv_spread, Res.string.livetv_spread_hint)
     row(Res.string.livetv_sports_only_my_channels, Res.string.livetv_sports_only_my_channels_description)
     row(Res.string.livetv_sports_include_hidden_groups, Res.string.livetv_sports_include_hidden_groups_description)
     row(Res.string.livetv_sports_best_channel_first, Res.string.livetv_sports_best_channel_first_description)

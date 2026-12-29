@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">পয়েন্ট স্প্রেড</string>
+    <string name="livetv_spread_hint">ম্যাচে ফেভারিট দল ও বাজির লাইন দেখায়, যেমন KC -3.5। ম্যাচ চলাকালে ও পরে ✓ মানে ফেভারিট স্প্রেড কভার করছে আর ✗ মানে করছে না। লাইনগুলো ESPN থেকে আসে, কিছু লিগ ও কয়েক দিনের বেশি দূরের ম্যাচের জন্য এগুলো থাকে না</string>
+    <string name="livetv_spread_label">স্প্রেড</string>
+    <string name="livetv_spread_opened">শুরুর স্প্রেড</string>
+    <string name="livetv_spread_result">স্প্রেডের তুলনায়</string>
+    <string name="livetv_spread_covering">%1$s কভার হচ্ছে</string>
+    <string name="livetv_spread_not_covering">%1$s কভার হচ্ছে না</string>
+    <string name="livetv_spread_covered">%1$s কভার হয়েছে</string>
+    <string name="livetv_spread_not_covered">%1$s কভার হয়নি</string>
+    <string name="livetv_spread_push">%1$s সমান</string>
+    <string name="livetv_spread_covering_by">%1$s %2$s পয়েন্টে কভার করছে</string>
+    <string name="livetv_spread_covered_by">%1$s %2$s পয়েন্টে কভার করেছে</string>
+    <string name="livetv_spread_push_now">স্প্রেডের সমান</string>
+    <string name="livetv_spread_push_final">স্প্রেডের সঙ্গে সমান</string>
+</resources>

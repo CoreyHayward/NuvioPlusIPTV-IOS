@@ -115,6 +115,7 @@ internal object SharingCatalog {
         SharingField("live","mute_home_preview","Start Home previews muted",SharingCategory.HOME,"Home, menu & Calendar",true,false,null,emptyList(),true,null,null,false),
         SharingField("live","show_download_button","Show Download button",SharingCategory.ON_DEMAND,"Organization & sources",true,false,null,emptyList(),true,null,null,false),
         SharingField("live","sports","Game card style",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("cardDesign"),true,null,null,false),
+        SharingField("live","sports","Point spread",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("showSpread"),true,null,null,false),
         SharingField("live","sports","Game corner card",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("cornerCard"),true,null,null,false),
         SharingField("live","sports","Pinned scores",SharingCategory.SPORTS,"Sports preferences",true,false,null,listOf("pinnedScores"),true,null,null,false),
         SharingField("live","show_group_counts","Show channel counts",SharingCategory.CHANNELS,"Channels, groups & favorites",true,false,null,emptyList(),true,null,null,false),

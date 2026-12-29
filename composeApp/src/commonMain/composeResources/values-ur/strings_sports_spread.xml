@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">پوائنٹ اسپریڈ</string>
+    <string name="livetv_spread_hint">میچوں پر پسندیدہ ٹیم اور شرط کی لائن دکھاتا ہے، جیسے KC -3.5۔ میچ کے دوران اور بعد میں ✓ کا مطلب ہے کہ پسندیدہ ٹیم اسپریڈ کور کر رہی ہے اور ✗ کا مطلب ہے کہ نہیں۔ لائنیں ESPN سے آتی ہیں، جو کچھ لیگوں اور چند دن سے زیادہ دور کے میچوں کے لیے نہیں ہوتیں</string>
+    <string name="livetv_spread_label">اسپریڈ</string>
+    <string name="livetv_spread_opened">ابتدائی اسپریڈ</string>
+    <string name="livetv_spread_result">اسپریڈ کے مقابلے</string>
+    <string name="livetv_spread_covering">%1$s کور ہو رہا ہے</string>
+    <string name="livetv_spread_not_covering">%1$s کور نہیں ہو رہا</string>
+    <string name="livetv_spread_covered">%1$s کور ہوا</string>
+    <string name="livetv_spread_not_covered">%1$s کور نہیں ہوا</string>
+    <string name="livetv_spread_push">%1$s برابر</string>
+    <string name="livetv_spread_covering_by">%1$s %2$s سے کور کر رہی ہے</string>
+    <string name="livetv_spread_covered_by">%1$s نے %2$s سے کور کیا</string>
+    <string name="livetv_spread_push_now">اسپریڈ کے برابر</string>
+    <string name="livetv_spread_push_final">اسپریڈ سے برابر</string>
+</resources>

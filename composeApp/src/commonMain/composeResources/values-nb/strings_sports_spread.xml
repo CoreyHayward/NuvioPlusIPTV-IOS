@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Poenghandikap</string>
+    <string name="livetv_spread_hint">Viser favoritten og oddslinjen på kamper, for eksempel KC -3.5. Under og etter en kamp betyr ✓ at favoritten dekker handikapet, og ✗ at den ikke gjør det. Linjene kommer fra ESPN, som ikke har dem for enkelte ligaer og for kamper mer enn noen få dager unna</string>
+    <string name="livetv_spread_label">Handikap</string>
+    <string name="livetv_spread_opened">Åpningshandikap</string>
+    <string name="livetv_spread_result">Mot handikapet</string>
+    <string name="livetv_spread_covering">%1$s dekkes</string>
+    <string name="livetv_spread_not_covering">%1$s dekkes ikke</string>
+    <string name="livetv_spread_covered">%1$s dekket</string>
+    <string name="livetv_spread_not_covered">%1$s ikke dekket</string>
+    <string name="livetv_spread_push">%1$s uavgjort</string>
+    <string name="livetv_spread_covering_by">%1$s dekker med %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s dekket med %2$s</string>
+    <string name="livetv_spread_push_now">Likt med handikapet</string>
+    <string name="livetv_spread_push_final">Uavgjort mot handikapet</string>
+</resources>

@@ -250,6 +250,9 @@ private fun MatchCenterOverview(game: SportsEvent, hideScores: Boolean, use24h: 
         color = tokens.colors.textSecondary,
         style = MaterialTheme.typography.bodySmall,
     )
+    rememberSpread(game, hideScores)?.let {
+        Text(it.words(game.state == GameState.POST), Modifier.padding(top = NuvioTokens.Space.s6), color = it.color, style = MaterialTheme.typography.bodySmall, fontWeight = FontWeight.Bold)
+    }
     game.situation?.takeUnless { hideScores }?.let {
         Text(it, Modifier.padding(top = NuvioTokens.Space.s6), color = tokens.colors.textPrimary, style = MaterialTheme.typography.bodySmall)
     }

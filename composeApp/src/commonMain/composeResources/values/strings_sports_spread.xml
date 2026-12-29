@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Point Spread</string>
+    <string name="livetv_spread_hint">Shows the favorite and the betting line on games, like KC -3.5. During and after a game, ✓ means the favorite is covering and ✗ that it isn’t. Lines come from ESPN, which has none for some leagues and for games more than a few days away</string>
+    <string name="livetv_spread_label">Spread</string>
+    <string name="livetv_spread_opened">Opening Spread</string>
+    <string name="livetv_spread_result">Against the Spread</string>
+    <string name="livetv_spread_covering">%1$s covering</string>
+    <string name="livetv_spread_not_covering">%1$s not covering</string>
+    <string name="livetv_spread_covered">%1$s covered</string>
+    <string name="livetv_spread_not_covered">%1$s didn’t cover</string>
+    <string name="livetv_spread_push">%1$s push</string>
+    <string name="livetv_spread_covering_by">%1$s covering by %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s covered by %2$s</string>
+    <string name="livetv_spread_push_now">Even with the spread</string>
+    <string name="livetv_spread_push_final">Push</string>
+</resources>

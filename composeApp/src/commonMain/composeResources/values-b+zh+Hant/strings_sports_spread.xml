@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">讓分</string>
+    <string name="livetv_spread_hint">在比賽上顯示熱門球隊和讓分盤口，例如 KC -3.5。比賽進行中和結束後，✓ 表示熱門球隊贏盤，✗ 表示沒有。盤口來自 ESPN，部分聯賽和幾天之後的比賽沒有資料</string>
+    <string name="livetv_spread_label">讓分</string>
+    <string name="livetv_spread_opened">初始讓分</string>
+    <string name="livetv_spread_result">讓分結果</string>
+    <string name="livetv_spread_covering">%1$s 暫時贏盤</string>
+    <string name="livetv_spread_not_covering">%1$s 暫未贏盤</string>
+    <string name="livetv_spread_covered">%1$s 贏盤</string>
+    <string name="livetv_spread_not_covered">%1$s 輸盤</string>
+    <string name="livetv_spread_push">%1$s 走盤</string>
+    <string name="livetv_spread_covering_by">%1$s 暫時贏盤 %2$s 分</string>
+    <string name="livetv_spread_covered_by">%1$s 贏盤 %2$s 分</string>
+    <string name="livetv_spread_push_now">與讓分持平</string>
+    <string name="livetv_spread_push_final">走盤</string>
+</resources>

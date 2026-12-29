@@ -206,6 +206,7 @@ private fun FeaturedCard(
     val league = SportsCatalog.league(ev.leagueId)
     val sides = ev.ordered(league?.sport ?: Sport.OTHER)
     val showScore = ev.hasScore && !hideScores
+    val spread = rememberSpread(ev, hideScores)
     val channelLine = when {
         ev.state == GameState.POST -> null
         !found.isNullOrEmpty() -> {
@@ -238,6 +239,7 @@ private fun FeaturedCard(
         footer = {
             // The dots for the other games are at the right.
             Row(Modifier.weight(1f).heightIn(min = 22.dp).padding(end = 60.dp), verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s6)) {
+                spread?.let { SpreadLabel(it, style = MaterialTheme.typography.labelMedium) }
                 if (channelLine != null) {
                     Icon(Icons.Filled.LiveTv, contentDescription = null, tint = Color.White.copy(alpha = 0.85f), modifier = Modifier.size(14.dp))
                     Text(channelLine, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), maxLines = 1, overflow = TextOverflow.Ellipsis)
@@ -336,6 +338,7 @@ private fun LiveChannelCard(item: LiveOnChannel, now: Long, use24h: Boolean, hid
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s4)) {
             Icon(Icons.Filled.PlayArrow, contentDescription = null, tint = tokens.colors.accent, modifier = Modifier.size(14.dp))
             Text(stringResource(Res.string.iptv_rec_watch), style = MaterialTheme.typography.labelMedium, color = tokens.colors.accent, fontWeight = FontWeight.Bold, modifier = Modifier.weight(1f))
+            rememberSpread(ev, hideScores)?.let { SpreadLabel(it) }
             Text(if (showScore) cornerStatus(ev, use24h, hideScores) else stringResource(Res.string.livetv_sports_on_now), style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)
         }
     }

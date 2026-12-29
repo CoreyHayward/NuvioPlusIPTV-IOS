@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Handicap de puncte</string>
+    <string name="livetv_spread_hint">Arată favorita și linia de pariere a meciurilor, de exemplu KC -3.5. În timpul meciului și după, ✓ înseamnă că favorita acoperă handicapul, iar ✗ că nu îl acoperă. Liniile vin de la ESPN, care nu le are pentru unele ligi și pentru meciuri aflate la mai mult de câteva zile</string>
+    <string name="livetv_spread_label">Handicap</string>
+    <string name="livetv_spread_opened">Handicap inițial</string>
+    <string name="livetv_spread_result">Față de handicap</string>
+    <string name="livetv_spread_covering">%1$s se acoperă</string>
+    <string name="livetv_spread_not_covering">%1$s nu se acoperă</string>
+    <string name="livetv_spread_covered">%1$s acoperit</string>
+    <string name="livetv_spread_not_covered">%1$s neacoperit</string>
+    <string name="livetv_spread_push">%1$s egalitate</string>
+    <string name="livetv_spread_covering_by">%1$s acoperă cu %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s a acoperit cu %2$s</string>
+    <string name="livetv_spread_push_now">Exact la handicap</string>
+    <string name="livetv_spread_push_final">Egalitate cu handicapul</string>
+</resources>

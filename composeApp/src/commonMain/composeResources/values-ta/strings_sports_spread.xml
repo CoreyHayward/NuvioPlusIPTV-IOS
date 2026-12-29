@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">புள்ளி வித்தியாசம்</string>
+    <string name="livetv_spread_hint">ஆட்டங்களில் வெல்லும் வாய்ப்புள்ள அணியையும் பந்தயக் கோட்டையும் காட்டும், எ.கா. KC -3.5. ஆட்டத்தின் போதும் பிறகும் ✓ என்றால் அந்த அணி வித்தியாசத்தை எட்டுகிறது, ✗ என்றால் எட்டவில்லை. இவை ESPN-இலிருந்து வருகின்றன; சில லீக்குகளுக்கும் சில நாட்களுக்கு மேல் உள்ள ஆட்டங்களுக்கும் இருக்காது</string>
+    <string name="livetv_spread_label">வித்தியாசம்</string>
+    <string name="livetv_spread_opened">தொடக்க வித்தியாசம்</string>
+    <string name="livetv_spread_result">வித்தியாசத்திற்கு எதிராக</string>
+    <string name="livetv_spread_covering">%1$s எட்டப்படுகிறது</string>
+    <string name="livetv_spread_not_covering">%1$s எட்டப்படவில்லை</string>
+    <string name="livetv_spread_covered">%1$s எட்டப்பட்டது</string>
+    <string name="livetv_spread_not_covered">%1$s எட்டப்படாமல் முடிந்தது</string>
+    <string name="livetv_spread_push">%1$s சமம்</string>
+    <string name="livetv_spread_covering_by">%1$s %2$s கூடுதலாக எட்டுகிறது</string>
+    <string name="livetv_spread_covered_by">%1$s %2$s கூடுதலாக எட்டியது</string>
+    <string name="livetv_spread_push_now">வித்தியாசத்திற்குச் சமம்</string>
+    <string name="livetv_spread_push_final">வித்தியாசத்துடன் சமன்</string>
+</resources>

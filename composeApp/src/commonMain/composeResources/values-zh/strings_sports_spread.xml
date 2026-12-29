@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">让分</string>
+    <string name="livetv_spread_hint">在比赛上显示热门球队和让分盘口，例如 KC -3.5。比赛进行中和结束后，✓ 表示热门球队赢盘，✗ 表示没有。盘口来自 ESPN，部分联赛和几天之后的比赛没有数据</string>
+    <string name="livetv_spread_label">让分</string>
+    <string name="livetv_spread_opened">初始让分</string>
+    <string name="livetv_spread_result">让分结果</string>
+    <string name="livetv_spread_covering">%1$s 暂时赢盘</string>
+    <string name="livetv_spread_not_covering">%1$s 暂未赢盘</string>
+    <string name="livetv_spread_covered">%1$s 赢盘</string>
+    <string name="livetv_spread_not_covered">%1$s 输盘</string>
+    <string name="livetv_spread_push">%1$s 走盘</string>
+    <string name="livetv_spread_covering_by">%1$s 暂时赢盘 %2$s 分</string>
+    <string name="livetv_spread_covered_by">%1$s 赢盘 %2$s 分</string>
+    <string name="livetv_spread_push_now">与让分持平</string>
+    <string name="livetv_spread_push_final">走盘</string>
+</resources>

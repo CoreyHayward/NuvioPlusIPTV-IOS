@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Hándicap de puntos</string>
+    <string name="livetv_spread_hint">Muestra el favorito y la línea de apuestas de los partidos, por ejemplo KC -3.5. Durante y después de un partido, ✓ significa que el favorito cubre el hándicap y ✗ que no. Las líneas vienen de ESPN, que no las tiene para algunas ligas ni para partidos a más de unos días</string>
+    <string name="livetv_spread_label">Hándicap</string>
+    <string name="livetv_spread_opened">Hándicap inicial</string>
+    <string name="livetv_spread_result">Frente al hándicap</string>
+    <string name="livetv_spread_covering">%1$s cubriendo</string>
+    <string name="livetv_spread_not_covering">%1$s sin cubrir</string>
+    <string name="livetv_spread_covered">%1$s cubierto</string>
+    <string name="livetv_spread_not_covered">%1$s no cubierto</string>
+    <string name="livetv_spread_push">%1$s empate</string>
+    <string name="livetv_spread_covering_by">%1$s cubre por %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s cubrió por %2$s</string>
+    <string name="livetv_spread_push_now">Igualado con el hándicap</string>
+    <string name="livetv_spread_push_final">Empate con el hándicap</string>
+</resources>

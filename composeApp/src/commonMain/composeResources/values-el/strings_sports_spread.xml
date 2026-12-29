@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Χάντικαπ πόντων</string>
+    <string name="livetv_spread_hint">Δείχνει το φαβορί και τη γραμμή στοιχήματος στους αγώνες, όπως KC -3.5. Κατά τη διάρκεια και μετά τον αγώνα, ✓ σημαίνει ότι το φαβορί καλύπτει το χάντικαπ και ✗ ότι δεν το καλύπτει. Οι γραμμές έρχονται από το ESPN, που δεν έχει για κάποιες λίγκες και για αγώνες μετά από λίγες μέρες</string>
+    <string name="livetv_spread_label">Χάντικαπ</string>
+    <string name="livetv_spread_opened">Αρχικό χάντικαπ</string>
+    <string name="livetv_spread_result">Σε σχέση με το χάντικαπ</string>
+    <string name="livetv_spread_covering">%1$s καλύπτεται</string>
+    <string name="livetv_spread_not_covering">%1$s δεν καλύπτεται</string>
+    <string name="livetv_spread_covered">%1$s καλύφθηκε</string>
+    <string name="livetv_spread_not_covered">%1$s δεν καλύφθηκε</string>
+    <string name="livetv_spread_push">%1$s ισοπαλία</string>
+    <string name="livetv_spread_covering_by">%1$s καλύπτει κατά %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s κάλυψε κατά %2$s</string>
+    <string name="livetv_spread_push_now">Ακριβώς στο χάντικαπ</string>
+    <string name="livetv_spread_push_final">Ισοπαλία με το χάντικαπ</string>
+</resources>

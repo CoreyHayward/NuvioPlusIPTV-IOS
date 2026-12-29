@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Punkte-Handicap</string>
+    <string name="livetv_spread_hint">Zeigt bei Spielen den Favoriten und die Wettlinie, zum Beispiel KC -3.5. Während und nach einem Spiel bedeutet ✓, dass der Favorit das Handicap schafft, und ✗, dass er es nicht schafft. Die Linien kommen von ESPN. Für manche Ligen und für Spiele, die mehr als ein paar Tage entfernt sind, gibt es keine</string>
+    <string name="livetv_spread_label">Handicap</string>
+    <string name="livetv_spread_opened">Anfängliches Handicap</string>
+    <string name="livetv_spread_result">Gegen das Handicap</string>
+    <string name="livetv_spread_covering">%1$s wird geschafft</string>
+    <string name="livetv_spread_not_covering">%1$s wird nicht geschafft</string>
+    <string name="livetv_spread_covered">%1$s geschafft</string>
+    <string name="livetv_spread_not_covered">%1$s nicht geschafft</string>
+    <string name="livetv_spread_push">%1$s unentschieden</string>
+    <string name="livetv_spread_covering_by">%1$s liegt %2$s über dem Handicap</string>
+    <string name="livetv_spread_covered_by">%1$s lag %2$s über dem Handicap</string>
+    <string name="livetv_spread_push_now">Genau auf dem Handicap</string>
+    <string name="livetv_spread_push_final">Unentschieden zum Handicap</string>
+</resources>

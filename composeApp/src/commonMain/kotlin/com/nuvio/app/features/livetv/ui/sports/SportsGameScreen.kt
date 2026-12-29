@@ -686,6 +686,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
     }
     val incidents = if (!hide && ev.state != GameState.PRE) extras?.incidents.orEmpty() else emptyList()
     val timeline = if (incidents.isNotEmpty()) GameTab(stringResource(Res.string.livetv_sports_match_timeline)) { } else null
+    val spreadLine = rememberSpreadLine(ev)
     val tabs = listOfNotNull(overview?.let { GameTab(stringResource(Res.string.livetv_sports_match_overview), it) }, timeline) +
         (extras?.let {
             gameExtrasTabs(
@@ -698,6 +699,7 @@ private fun GameBody(ev: SportsEvent, gameActions: SportsActions, active: Boolea
                 winChanceTabTitle = stringResource(Res.string.livetv_sports_match_win_chance),
                 tableTabTitle = stringResource(Res.string.livetv_sports_match_table),
                 matchInfoTabTitle = stringResource(Res.string.livetv_sports_match_info_title),
+                spread = spreadLine,
             )
         } ?: emptyList())
     var tabName by remember(ev.id) { mutableStateOf<String?>(null) }
@@ -1141,6 +1143,7 @@ private fun Scoreboard(
         val shownNetworks = (listOfNotNull(matches.firstOrNull()?.channel?.name?.takeIf { it.isNotBlank() && ev.state == GameState.PRE }) + ev.broadcasts).distinct().take(3)
         val line = listOfNotNull(whenText, ev.displaySubtitle()?.takeIf { sides.size == 2 }, shownNetworks.joinToString(", ").ifBlank { null }).joinToString(" · ")
         if (line.isNotBlank()) Text(line, style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis)
+        rememberSpread(ev, hide)?.let { Text(it.words(ev.state == GameState.POST), style = MaterialTheme.typography.labelMedium, color = it.color, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center) }
         ev.situation?.takeIf { !hide }?.let { Text(it, style = MaterialTheme.typography.bodySmall, color = Color.White.copy(alpha = 0.9f), textAlign = TextAlign.Center) }
     }
 }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">فارق النقاط</string>
+    <string name="livetv_spread_hint">يعرض الفريق المرشح وخط الرهان للمباريات، مثل KC -3.5. أثناء المباراة وبعدها، تعني ✓ أن المرشح يغطي الفارق و✗ أنه لا يغطيه. تأتي الخطوط من ESPN، ولا تتوفر لبعض الدوريات وللمباريات التي تبعد أكثر من بضعة أيام</string>
+    <string name="livetv_spread_label">الفارق</string>
+    <string name="livetv_spread_opened">الفارق الافتتاحي</string>
+    <string name="livetv_spread_result">مقارنة بالفارق</string>
+    <string name="livetv_spread_covering">%1$s يُغطّى حاليًا</string>
+    <string name="livetv_spread_not_covering">%1$s لا يُغطّى حاليًا</string>
+    <string name="livetv_spread_covered">%1$s تمت تغطيته</string>
+    <string name="livetv_spread_not_covered">%1$s لم تتم تغطيته</string>
+    <string name="livetv_spread_push">%1$s تعادل</string>
+    <string name="livetv_spread_covering_by">%1$s يغطي الفارق بـ %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s غطى الفارق بـ %2$s</string>
+    <string name="livetv_spread_push_now">مساوٍ للفارق تمامًا</string>
+    <string name="livetv_spread_push_final">تعادل مع الفارق</string>
+</resources>

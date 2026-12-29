@@ -102,6 +102,8 @@ internal fun gameExtrasTabs(
     winChanceTabTitle: String = "Win Chance",
     tableTabTitle: String = "Table",
     matchInfoTabTitle: String = "Match Info",
+    /** The game's point spread, while that is on. */
+    spread: com.nuvio.app.features.livetv.sports.SportsSpreads.Line? = null,
 ): List<GameTab> {
     val pre = ev.state == GameState.PRE
     val away = sides.firstOrNull { !it.home }
@@ -121,7 +123,7 @@ internal fun gameExtrasTabs(
     } else null
     val chance = if (x.hasOdds && !hideScores) GameTab(if (pre) chancesTabTitle else winChanceTabTitle) { Panel(if (pre) stringResource(Res.string.livetv_sports_match_chances) else stringResource(Res.string.livetv_sports_match_win_probability)) { ChancePanel(x, away, home) } } else null
     val table = if (!hideScores && x.table.isNotEmpty()) GameTab(tableTabTitle) { Panel(x.tableTitle ?: stringResource(Res.string.livetv_sports_match_table)) { TablePanel(x) } } else null
-    val info = if (x.hasMatchInfo) GameTab(matchInfoTabTitle) { Panel(stringResource(Res.string.livetv_sports_match_info)) { InfoPanel(x) } } else null
+    val info = if (x.hasMatchInfo || spread != null) GameTab(matchInfoTabTitle) { Panel(stringResource(Res.string.livetv_sports_match_info)) { InfoPanel(x, spread?.let { spreadRows(ev, it, hideScores) }.orEmpty()) } } else null
     return if (pre) listOfNotNull(h2h, table, chance, info, lineups)
     else listOfNotNull(stats, lineups, table, chance, info, h2h)
 }
@@ -271,14 +273,14 @@ private fun TablePanel(x: GameExtras) {
 }
 
 @Composable
-private fun InfoPanel(x: GameExtras) {
+private fun InfoPanel(x: GameExtras, spread: List<Pair<String, String>> = emptyList()) {
     val tokens = MaterialTheme.nuvio
     listOfNotNull(
         x.venue?.let { stringResource(Res.string.livetv_sports_match_venue) to listOfNotNull(it, x.city).joinToString(", ") },
         x.tempF?.let { stringResource(Res.string.livetv_sports_match_weather) to "$it°F" + (x.conditions?.let { c -> " · $c" } ?: "") },
         x.referee?.let { stringResource(Res.string.livetv_sports_match_referee) to it },
         x.attendance?.let { stringResource(Res.string.livetv_sports_match_attendance) to it.toString() },
-    ).forEach { (k, v) ->
+    ).plus(spread).forEach { (k, v) ->
         Row {
             Text(k, style = MaterialTheme.typography.labelMedium, color = tokens.colors.textMuted, modifier = Modifier.width(96.dp))
             Text(v, style = MaterialTheme.typography.bodyMedium, color = tokens.colors.textPrimary, maxLines = 2, overflow = TextOverflow.Ellipsis)

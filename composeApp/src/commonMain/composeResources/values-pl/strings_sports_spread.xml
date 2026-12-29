@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Handicap punktowy</string>
+    <string name="livetv_spread_hint">Pokazuje faworyta i linię bukmacherską meczów, np. KC -3.5. W trakcie meczu i po nim ✓ oznacza, że faworyt pokrywa handicap, a ✗, że nie. Linie pochodzą z ESPN, które nie ma ich dla niektórych lig i meczów odległych o więcej niż kilka dni</string>
+    <string name="livetv_spread_label">Handicap</string>
+    <string name="livetv_spread_opened">Handicap początkowy</string>
+    <string name="livetv_spread_result">Względem handicapu</string>
+    <string name="livetv_spread_covering">%1$s pokrywany</string>
+    <string name="livetv_spread_not_covering">%1$s niepokrywany</string>
+    <string name="livetv_spread_covered">%1$s pokryty</string>
+    <string name="livetv_spread_not_covered">%1$s niepokryty</string>
+    <string name="livetv_spread_push">%1$s remis</string>
+    <string name="livetv_spread_covering_by">%1$s pokrywa o %2$s</string>
+    <string name="livetv_spread_covered_by">%1$s – pokryto o %2$s</string>
+    <string name="livetv_spread_push_now">Równo z handicapem</string>
+    <string name="livetv_spread_push_final">Remis z handicapem</string>
+</resources>

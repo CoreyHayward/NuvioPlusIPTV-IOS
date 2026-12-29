@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="livetv_spread">Puan handikabı</string>
+    <string name="livetv_spread_hint">Maçlarda favoriyi ve bahis çizgisini gösterir, örneğin KC -3.5. Maç sırasında ve sonrasında ✓ favorinin handikabı geçtiğini, ✗ geçemediğini gösterir. Çizgiler ESPN’den gelir; bazı ligler ve birkaç günden uzak maçlar için yoktur</string>
+    <string name="livetv_spread_label">Handikap</string>
+    <string name="livetv_spread_opened">Açılış handikabı</string>
+    <string name="livetv_spread_result">Handikaba göre</string>
+    <string name="livetv_spread_covering">%1$s geçiliyor</string>
+    <string name="livetv_spread_not_covering">%1$s geçilmiyor</string>
+    <string name="livetv_spread_covered">%1$s geçildi</string>
+    <string name="livetv_spread_not_covered">%1$s geçilemedi</string>
+    <string name="livetv_spread_push">%1$s berabere</string>
+    <string name="livetv_spread_covering_by">%1$s handikabı %2$s farkla geçiyor</string>
+    <string name="livetv_spread_covered_by">%1$s handikabı %2$s farkla geçti</string>
+    <string name="livetv_spread_push_now">Handikapla eşit</string>
+    <string name="livetv_spread_push_final">Handikapla berabere</string>
+</resources>
