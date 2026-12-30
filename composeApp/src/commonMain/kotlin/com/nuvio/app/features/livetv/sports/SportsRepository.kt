@@ -1045,7 +1045,7 @@ internal object SportsRepository {
                         val games = compact.games
                         if (games == null) {
                             // Same file as last time: nothing to read or save.
-                            leagueData.update { m -> m + (l.id to LeagueData(m[l.id]?.events.orEmpty(), at, null)) }
+                            leagueData.update { m -> m + (l.id to LeagueData(SportsScoreDelay.confirmed(m[l.id]?.events.orEmpty()), at, null)) }
                             count(0)
                             return@withPermit
                         }
@@ -1637,7 +1637,7 @@ internal object SportsRepository {
             val nl = text.indexOf('\n')
             val at = text.substring(0, nl).toLong()
             if (now - at > 2 * DAY) return@runCatching null
-            LeagueData(savedGames(l, text.substring(nl + 1)), at, null)
+            LeagueData(savedGames(l, text.substring(nl + 1)).map { it.copy(restoredScore = true) }, at, null)
         }.getOrNull()
     }
 
@@ -2274,7 +2274,7 @@ internal object SportsRepository {
                 val now = list.associateBy { it.id }
                 if (scoreDelayMs.value > 0 && before.isNotEmpty()) {
                     runCatching { rebuildLiveScores() }
-                    list.filter { ev -> before[ev.id].let { it != null && it !== ev && (it.sides != ev.sides || it.state != ev.state) } }
+                    list.filter { ev -> SportsScoreDelay.alertChanged(before[ev.id], ev) }
                         .groupBy { it.leagueId }
                         .forEach { (leagueId, changed) ->
                             val league = SportsCatalog.league(leagueId) ?: return@forEach
