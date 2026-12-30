@@ -63,6 +63,7 @@ jobs:
         run: |
           find composeApp/src/commonTest -type f -name '*.kt' ! -name 'PhoneAndTvSettingsTest.kt' -delete
           find composeApp/src/androidHostTest -type f -name '*.kt' -delete
+          find composeApp/src/androidFullHostTest -type f -name '*.kt' -delete
       - name: Compile Android and run shared unit tests
         run: |
           chmod +x gradlew
