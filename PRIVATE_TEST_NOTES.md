@@ -54,6 +54,10 @@ uses the box instead and leaves this file alone.
 - When an add-on stream of a game stops working, the app asks that add-on for a new link before it switches to another channel. To test: watch a game on an add-on stream for a long time, or open one whose links are old, and check it comes back on the same stream; with a stream that's really dead, check it still moves to another channel within a few seconds. A report has the line "trying a new link from its add-on" when it happened.
 
 ## Fixed
+- Favorites, your own groups and hidden or locked groups you set to "This profile" or "All profiles" are combined between your devices, instead of one device's list replacing the other's.
+  - To test, same account and profile on TV and phone: 1) On the phone, Profiles & Sync, Other settings, set Favorite channels to "This profile". Wait a minute, open Live TV on the TV: the favorites of both are there on both. 2) Add one on each device and remove one: both end up with the same list. 3) The same with a hidden group.
+- How often playlists and guides update now syncs between your devices.
+  - To test: change "Check Playlists for Updates Every" and the guide one on the TV, wait a minute and check the phone; then the other way round. The first time after updating, the choice already saved in your account is used.
 - More of the features we've added are now translated in every language.
 - Live games stay on Today in All Events after midnight until they end, instead of moving to Yesterday.
   - To test: All Events with a game on at midnight (or set the clock/time zone so one is): it stays under Today and leaves Yesterday; once finished it is under Yesterday. Also with a sport and a league picked, and UFC.

@@ -62,6 +62,7 @@ internal object SyncParts {
         LiveTvKeys.openGroup, LiveTvKeys.rememberGroup, LiveTvKeys.autoPlayLast, LiveTvKeys.bufferSize,
         LiveTvKeys.videosEnabled, LiveTvKeys.musicEnabled, LiveTvKeys.musicWhileBrowsing, LiveTvKeys.musicBackgroundPlay,
         LiveTvKeys.cleanChannelNames, LiveTvKeys.sequentialNumbers,
+        LiveTvKeys.playlistRefresh, LiveTvKeys.epgRefresh,
     )
 
     /** Saved on the phone and in the setup, without ever having been compared: the setup's choice is used. */

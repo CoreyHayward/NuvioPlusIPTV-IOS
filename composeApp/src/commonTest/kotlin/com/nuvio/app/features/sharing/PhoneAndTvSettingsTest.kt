@@ -75,4 +75,38 @@ class PhoneAndTvSettingsTest {
             assertEquals(phone, LiveTvDriveSync.merge(tv, phone, tv, false, emptySet()))
         }
     }
+
+    private fun shared(list: String) = JsonObject(mapOf("t" to JsonPrimitive("str"), "v" to JsonPrimitive(
+        """{"version":1,"scope":"THIS_PROFILE","value":{"t":"str","v":${JsonPrimitive(list)}}}""")))
+    private fun merged(base: JsonObject?, phone: JsonObject, saved: JsonObject): Any? {
+        val out = LiveTvDriveSync.merge(base, phone, saved, false, emptySet())
+        val value = assertNotNull(SharingTransfer.incoming(FAVORITES, out.getValue(FAVORITES))).value
+        assertEquals(value, out["favorites_p1"])
+        return value
+    }
+
+    @Test fun favoritesOfBothAreKept() {
+        install()
+        val plain = setup("favorites" to SharingValue.encode("""["a","b"]"""))
+        // Only one side picked who they are for, whichever it is; synced before or not.
+        for (base in listOf(null, plain)) {
+            assertEquals(SharingValue.encode("""["a","b","c"]"""), merged(base, setup(FAVORITES to shared("""["b","c"]""")), plain))
+            assertEquals(SharingValue.encode("""["b","c","a"]"""), merged(base, plain, setup(FAVORITES to shared("""["b","c"]"""))))
+        }
+        // Later: what each side added stays, what one removed goes.
+        val base = setup(FAVORITES to shared("""["a","b"]"""))
+        assertEquals(SharingValue.encode("""["a","tv","phone"]"""),
+            merged(base, setup(FAVORITES to shared("""["a","phone"]""")), setup(FAVORITES to shared("""["a","b","tv"]"""))))
+    }
+
+    @Test fun updateTimesSync() {
+        install()
+        for (key in listOf("playlist_refresh_hours", "epg_refresh_hours")) {
+            val phone = setup(key to SharingValue.encode(6)); val saved = setup(key to SharingValue.encode(24))
+            assertEquals(phone, SyncParts.strip(phone), key)
+            assertEquals(saved, LiveTvDriveSync.merge(setup("x" to on), phone, saved, false, emptySet()), key)
+        }
+    }
+
+    private companion object { const val FAVORITES = "settings_share_v1_tv_p1/live/favorites" }
 }

@@ -603,6 +603,7 @@ internal object LiveTvDriveSync {
             }
             MediaSettingsShare.mergeFirstTime(out, null, local, remote)
             keepStricterLocks(out, local, remote)
+            combineSharedLists(out, null, local, remote)
             return JsonObject(out)
         }
         val out = remote.toMutableMap()
@@ -657,8 +658,14 @@ internal object LiveTvDriveSync {
         }
         MediaSettingsShare.mergeFirstTime(out, base, local, remote)
         for (key in local.keys) if (SyncParts.setupWinsFirst(key) && !base.containsKey(key)) remote[key]?.let { out[key] = it }
+        combineSharedLists(out, base, local, remote)
         return JsonObject(out)
     }
+
+    /** The item lists someone picked "who is it for" for (see SharedLists). */
+    private fun combineSharedLists(out: MutableMap<String, JsonElement>, base: JsonObject?, local: JsonObject, remote: JsonObject) =
+        com.nuvio.app.features.sharing.SharedLists.combine(base, local, remote,
+            read = { out[it] }, write = { k, v -> out[k] = v }, isList = { it in ITEM_KEYS }, merge = ::mergeItems)
 
     /**
      * Combining two setups for the first time never loosens parental controls: a PIN either side
