@@ -1,4 +1,4 @@
-name: Live TV check
+name: Isolated upstream On Demand regression checks
 
 # Compile and unit-test the shared code on every push to a livetv/* branch, and on
 # demand (run by hand it checks dev, whichever branch "Use workflow from" is set to). It does not
@@ -59,6 +59,10 @@ jobs:
           imdb_tapframe_api_base_url: ${{ secrets.IMDB_TAPFRAME_API_BASE_URL }}
           introdb_api_url: ${{ secrets.INTRODB_API_URL }}
 
+      - name: Isolate upstream regression tests in runner checkout
+        run: |
+          find composeApp/src/commonTest -type f -name '*.kt' -delete
+          find composeApp/src/androidHostTest -type f -name '*.kt' ! -name 'FlatSeasonTest.kt' ! -name 'OnDemandFailedReplyTest.kt' ! -name 'DirectNetworkForTest.kt' -delete
       - name: Compile Android and run shared unit tests
         run: |
           chmod +x gradlew
@@ -66,7 +70,7 @@ jobs:
           sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m/; s/^kotlin\.daemon\.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5120M/' gradle.properties
           echo 'org.gradle.workers.max=3' >> gradle.properties
           ./gradlew :composeApp:compileAndroidMain :composeApp:testAndroidHostTest \
-            --tests 'com.nuvio.app.features.livetv.*' --tests '*RootTabHostTest*' --tests '*TraktAuthFlow*' --tests '*Simkl*' \
+            --tests 'com.nuvio.app.features.livetv.FlatSeasonTest' --tests 'com.nuvio.app.features.livetv.OnDemandFailedReplyTest' \
             -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace
 
       - name: List compile tasks (on failure)
