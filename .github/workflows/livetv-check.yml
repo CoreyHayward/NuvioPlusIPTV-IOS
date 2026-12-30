@@ -62,7 +62,7 @@ jobs:
       - name: Isolate upstream regression tests in runner checkout
         run: |
           find composeApp/src/commonTest -type f -name '*.kt' ! -name 'SportsCatalogTest.kt' ! -name 'SportsGuideWordsTest.kt' ! -name 'SportsMatcherTest.kt' ! -name 'SportsRegionSharingTest.kt' ! -name 'LiveTvMenuProfilePreferencesTest.kt' ! -name 'SportsSettingsEditTest.kt' -delete
-          find composeApp/src/androidHostTest -type f -name '*.kt' -delete
+          find composeApp/src/androidHostTest -type f -name '*.kt' ! -name 'SportsChannelRegionPickerTest.kt' -delete
           find composeApp/src/androidFullHostTest -type f -name '*.kt' -delete
       - name: Compile Android and run shared unit tests
         run: |
@@ -71,7 +71,7 @@ jobs:
           sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m/; s/^kotlin\.daemon\.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5120M/' gradle.properties
           echo 'org.gradle.workers.max=3' >> gradle.properties
           ./gradlew :composeApp:compileAndroidMain :composeApp:testAndroidHostTest \
-            --tests '*SportsCatalogTest' --tests '*SportsGuideWordsTest' --tests '*SportsMatcherTest' --tests '*SportsRegionSharingTest' --tests '*LiveTvMenuProfilePreferencesTest' --tests '*SportsSettingsEditTest' \
+            --tests '*SportsCatalogTest' --tests '*SportsGuideWordsTest' --tests '*SportsMatcherTest' --tests '*SportsRegionSharingTest' --tests '*LiveTvMenuProfilePreferencesTest' --tests '*SportsSettingsEditTest' --tests '*SportsChannelRegionPickerTest' \
             -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace
 
       - name: List compile tasks (on failure)
