@@ -1,4 +1,4 @@
-name: Isolated build 252 combined regression checks
+name: Verify combined iOS parity 252
 
 # Compile and unit-test the shared code on every push to a livetv/* branch, and on
 # demand (run by hand it checks dev, whichever branch "Use workflow from" is set to). It does not
@@ -28,6 +28,7 @@ jobs:
       - uses: actions/checkout@v4
         with:
           ref: ${{ inputs.branch || github.ref }}
+          persist-credentials: false
 
       - uses: actions/setup-go@v5
         with:
@@ -61,8 +62,8 @@ jobs:
 
       - name: Isolate upstream regression tests in runner checkout
         run: |
-          find composeApp/src/commonTest -type f -name '*.kt' ! -name 'SportsCatalogTest.kt' ! -name 'SportsGuideWordsTest.kt' ! -name 'SportsMatcherTest.kt' ! -name 'SportsRegionSharingTest.kt' ! -name 'LiveTvMenuProfilePreferencesTest.kt' ! -name 'SportsSettingsEditTest.kt' ! -name 'PhoneAndTvSettingsTest.kt' ! -name 'SeriesDetailsTest.kt' ! -name 'AddonEmptyAnswerTest.kt' ! -name 'TraktAuthFlowTest.kt' ! -name 'TraktAuthRepositoryTest.kt' ! -name 'SportsEventListingsTest.kt' ! -name 'SportsOvertimeAddonTest.kt' ! -name 'SportsMatchCacheTest.kt' ! -name 'SportsScoreDaysTest.kt' ! -name 'SportsRefreshBatchTest.kt' ! -name 'ChannelValueSharingTest.kt' -delete
-          find composeApp/src/androidHostTest -type f -name '*.kt' ! -name 'FlatSeasonTest.kt' ! -name 'OnDemandFailedReplyTest.kt' ! -name 'SportsPagePreparationTest.kt' ! -name 'StalkerProtocolTest.kt' ! -name 'SportsChannelRegionPickerTest.kt' ! -name 'InlineQualityPickerTest.kt' ! -name 'DirectNetworkForTest.kt' -delete
+          find composeApp/src/commonTest -type f -name '*.kt' ! -name 'SportsCatalogTest.kt' ! -name 'SportsGuideWordsTest.kt' ! -name 'SportsMatcherTest.kt' ! -name 'SportsRegionSharingTest.kt' ! -name 'LiveTvMenuProfilePreferencesTest.kt' ! -name 'SportsSettingsEditTest.kt' ! -name 'PhoneAndTvSettingsTest.kt' ! -name 'SeriesDetailsTest.kt' ! -name 'AddonEmptyAnswerTest.kt' ! -name 'TraktAuthFlowTest.kt' ! -name 'TraktAuthRepositoryTest.kt' ! -name 'SportsEventListingsTest.kt' ! -name 'SportsOvertimeAddonTest.kt' ! -name 'SportsMatchCacheTest.kt' ! -name 'SportsScoreDaysTest.kt' ! -name 'SportsRefreshBatchTest.kt' ! -name 'ChannelValueSharingTest.kt' ! -name 'M3uParserDrmTest.kt' ! -name 'SettingsNavigationTest.kt' ! -name 'PhoneSportsSwitchesTest.kt' ! -name 'XmltvLateChannelsTest.kt' ! -name 'GuidePickMergeTest.kt' ! -name 'XtreamBackupHostsSyncTest.kt' ! -name 'TidyHomeRowsTest.kt' ! -name 'GameOfShowTest.kt' ! -name 'SportsSpreadsTest.kt' ! -name 'SportsSchoolNamesTest.kt' ! -name 'SportsRowsTest.kt' ! -name 'OnDemandArtworkOptionsTest.kt' ! -name 'OnDemandArtworkPolicyTest.kt' ! -name 'OnDemandTidyTest.kt' ! -name 'RecordingShowNamesTest.kt' ! -name 'CachedSourceRefreshCandidateTest.kt' ! -name 'ReportRedactionTest.kt' ! -name 'UsenetBackupCompatibilityTest.kt' ! -name 'UsenetFirstSyncTest.kt' ! -name 'UsenetSharingTest.kt' -delete
+          find composeApp/src/androidHostTest -type f -name '*.kt' ! -name 'FlatSeasonTest.kt' ! -name 'OnDemandFailedReplyTest.kt' ! -name 'SportsPagePreparationTest.kt' ! -name 'StalkerProtocolTest.kt' ! -name 'SportsChannelRegionPickerTest.kt' ! -name 'InlineQualityPickerTest.kt' ! -name 'SportsCardStylesTest.kt' ! -name 'SportsPossessionLayoutTest.kt' ! -name 'DirectNetworkForTest.kt' -delete
           find composeApp/src/androidFullHostTest -type f -name '*.kt' -delete
       - name: Compile Android and run shared unit tests
         run: |
@@ -71,7 +72,7 @@ jobs:
           sed -i -E 's/^org\.gradle\.jvmargs=.*/org.gradle.jvmargs=-Xmx6144M -Dfile.encoding=UTF-8 -XX:MaxMetaspaceSize=1024m/; s/^kotlin\.daemon\.jvmargs=.*/kotlin.daemon.jvmargs=-Xmx5120M/' gradle.properties
           echo 'org.gradle.workers.max=3' >> gradle.properties
           ./gradlew :composeApp:compileAndroidMain :composeApp:testAndroidHostTest \
-            --tests '*SportsCatalogTest' --tests '*SportsGuideWordsTest' --tests '*SportsMatcherTest' --tests '*SportsRegionSharingTest' --tests '*LiveTvMenuProfilePreferencesTest' --tests '*SportsSettingsEditTest' --tests '*PhoneAndTvSettingsTest' --tests '*SeriesDetailsTest' --tests '*AddonEmptyAnswerTest' --tests '*TraktAuthFlowTest' --tests '*TraktAuthRepositoryTest' --tests '*SportsEventListingsTest' --tests '*SportsOvertimeAddonTest' --tests '*SportsMatchCacheTest' --tests '*SportsScoreDaysTest' --tests '*SportsRefreshBatchTest' --tests '*ChannelValueSharingTest' --tests '*FlatSeasonTest' --tests '*OnDemandFailedReplyTest' --tests '*SportsPagePreparationTest' --tests '*StalkerProtocolTest' --tests '*SportsChannelRegionPickerTest' --tests '*InlineQualityPickerTest' \
+            --tests '*SportsCatalogTest' --tests '*SportsGuideWordsTest' --tests '*SportsMatcherTest' --tests '*SportsRegionSharingTest' --tests '*LiveTvMenuProfilePreferencesTest' --tests '*SportsSettingsEditTest' --tests '*PhoneAndTvSettingsTest' --tests '*SeriesDetailsTest' --tests '*AddonEmptyAnswerTest' --tests '*TraktAuthFlowTest' --tests '*TraktAuthRepositoryTest' --tests '*SportsEventListingsTest' --tests '*SportsOvertimeAddonTest' --tests '*SportsMatchCacheTest' --tests '*SportsScoreDaysTest' --tests '*SportsRefreshBatchTest' --tests '*ChannelValueSharingTest' --tests '*M3uParserDrmTest' --tests '*SettingsNavigationTest' --tests '*PhoneSportsSwitchesTest' --tests '*XmltvLateChannelsTest' --tests '*GuidePickMergeTest' --tests '*XtreamBackupHostsSyncTest' --tests '*TidyHomeRowsTest' --tests '*GameOfShowTest' --tests '*SportsSpreadsTest' --tests '*SportsSchoolNamesTest' --tests '*SportsRowsTest' --tests '*OnDemandArtworkOptionsTest' --tests '*OnDemandArtworkPolicyTest' --tests '*OnDemandTidyTest' --tests '*RecordingShowNamesTest' --tests '*CachedSourceRefreshCandidateTest' --tests '*ReportRedactionTest' --tests '*UsenetBackupCompatibilityTest' --tests '*UsenetFirstSyncTest' --tests '*UsenetSharingTest' --tests '*FlatSeasonTest' --tests '*OnDemandFailedReplyTest' --tests '*SportsPagePreparationTest' --tests '*StalkerProtocolTest' --tests '*SportsChannelRegionPickerTest' --tests '*InlineQualityPickerTest' --tests '*SportsCardStylesTest' --tests '*SportsPossessionLayoutTest' \
             -Pnuvio.android.distribution=full -Pnuvio.ios.distribution=appstore --stacktrace
 
       - name: List compile tasks (on failure)
