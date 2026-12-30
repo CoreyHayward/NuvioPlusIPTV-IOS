@@ -4,6 +4,9 @@ import com.nuvio.app.features.livetv.model.ChannelGroup
 import com.nuvio.app.features.livetv.model.LiveTvSettings
 import com.nuvio.app.features.livetv.model.LiveUserState
 import com.nuvio.app.features.livetv.ondemand.OnDemandGroups
+import com.nuvio.app.features.livetv.ondemand.OnDemandTidyDirector
+import com.nuvio.app.features.livetv.ondemand.OnDemandTidyGenres
+import com.nuvio.app.features.livetv.ondemand.OnDemandTidyList
 import com.nuvio.app.features.livetv.ondemand.VodCategory
 import com.nuvio.app.features.livetv.ondemand.VodKind
 import com.nuvio.app.features.livetv.parental.ParentalControls
@@ -11,6 +14,8 @@ import com.nuvio.app.features.livetv.sports.SportsCatalog
 import com.nuvio.app.features.livetv.sports.SportsSettings
 import com.nuvio.app.features.livetv.sports.Sport
 import com.nuvio.app.features.livetv.ui.LiveTvListState
+import com.nuvio.app.features.livetv.ui.tidyGenreLabel
+import org.jetbrains.compose.resources.getString
 
 /** A selectable source or a section heading in the existing Home row sheet. */
 internal data class HomeRowSourceChoice(
@@ -60,6 +65,39 @@ internal fun homeVodSourceChoices(
             )
         }
 }.distinctBy { it.source }
+
+/** Tidy View's rows to pick from; [genres] and [directors] are what your playlists have now. */
+internal suspend fun homeTidySourceChoices(
+    kinds: List<VodKind>,
+    genres: Map<VodKind, List<String>>,
+    directors: List<OnDemandTidyDirector>,
+    moviesLabel: String,
+    seriesLabel: String,
+): HomeTidyChoices {
+    fun kindLabel(kind: VodKind) = if (kind == VodKind.SERIES) seriesLabel else moviesLabel
+    return HomeTidyChoices(
+        lists = OnDemandTidyList.entries.flatMap { which ->
+            kinds.map { k -> TidyHomeRows.list(which, k).let { HomeRowSourceChoice(it, TidyHomeRows.title(it, "")) } }
+        },
+        tiles = listOf(TidyHomeRows.GENRES, TidyHomeRows.DIRECTORS).map { HomeRowSourceChoice(it, TidyHomeRows.title(it, "")) },
+        genres = kinds.flatMap { k ->
+            genres[k].orEmpty().filter { OnDemandTidyGenres.byKey(it) != null }
+                .map { key -> HomeRowSourceChoice(TidyHomeRows.genre(key, k), getString(tidyGenreLabel(key)), kindLabel(k)) }
+                .sortedBy { it.title.lowercase() }
+        },
+        directors = directors.map { d -> HomeRowSourceChoice(TidyHomeRows.director(d.id), d.name, d.items.size.toString(), label = d.name) }
+            .sortedBy { it.title.lowercase() },
+    )
+}
+
+internal data class HomeTidyChoices(
+    val lists: List<HomeRowSourceChoice> = emptyList(),
+    val tiles: List<HomeRowSourceChoice> = emptyList(),
+    val genres: List<HomeRowSourceChoice> = emptyList(),
+    val directors: List<HomeRowSourceChoice> = emptyList(),
+) {
+    val all: List<HomeRowSourceChoice> get() = lists + tiles + genres + directors
+}
 
 internal fun homeSportsSourceChoices(
     settings: SportsSettings,

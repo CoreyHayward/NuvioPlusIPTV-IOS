@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">رجحان میں، مقبول یا سب سے زیادہ ریٹنگ والے</string>
+    <string name="home_rows_tidy_lists_hint">آپ کے اپنے عنوانات، TMDB کی ترتیب میں</string>
+    <string name="home_rows_tidy_one_genre">ایک صنف</string>
+    <string name="home_rows_tidy_one_director">ایک ہدایت کار</string>
+    <string name="home_rows_tidy_tiles_hint">ٹائلوں کی ایک قطار، ہر ایک کے لیے ایک</string>
+    <string name="home_rows_tidy_none">ابھی منتخب کرنے کے لیے کچھ نہیں۔ نئی پلے لسٹ کو ترتیب دینے میں چند منٹ لگتے ہیں۔</string>
+    <string name="home_rows_tidy_trending_movies">رجحان میں فلمیں</string>
+    <string name="home_rows_tidy_trending_series">رجحان میں سیریز</string>
+    <string name="home_rows_tidy_popular_movies">مقبول فلمیں</string>
+    <string name="home_rows_tidy_popular_series">مقبول سیریز</string>
+    <string name="home_rows_tidy_top_rated_movies">سب سے زیادہ ریٹنگ والی فلمیں</string>
+    <string name="home_rows_tidy_top_rated_series">سب سے زیادہ ریٹنگ والی سیریز</string>
+    <string name="home_rows_tidy_trending_genre_movies">رجحان میں %1$s فلمیں</string>
+    <string name="home_rows_tidy_trending_genre_series">رجحان میں %1$s سیریز</string>
+</resources>

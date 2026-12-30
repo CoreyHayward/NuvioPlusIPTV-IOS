@@ -54,6 +54,8 @@ internal expect object OnDemandStore {
     fun tidyInOrder(kind: VodKind, picks: List<OnDemandTidyPick>, providers: Set<String>, excluded: Set<String>, limit: Int): List<Pair<Int, VodItem>>
     fun tidyGenreKeys(kind: VodKind, providers: Set<String>, excluded: Set<String>): Set<Int>
     fun tidyGenreItems(kind: VodKind, bit: Int, providers: Set<String>, excluded: Set<String>, offset: Int, limit: Int): List<VodItem>
+    /** These titles as they are now, without the ones no longer there or in a hidden group; in no set order. */
+    fun tidyByUid(kind: VodKind, uids: Collection<String>, providers: Set<String>, excluded: Set<String>): List<VodItem>
     fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem>
     /** A page of titles marked adult (Tidy's Adult folder), newest first, one card per title. */
     fun tidyAdultItems(kind: VodKind, providers: Set<String>, excluded: Set<String>, offset: Int, limit: Int): List<VodItem>

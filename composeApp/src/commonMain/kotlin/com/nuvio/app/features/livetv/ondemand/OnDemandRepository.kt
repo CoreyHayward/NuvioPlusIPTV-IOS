@@ -556,7 +556,7 @@ internal object OnDemandRepository {
     }
 
     /** Capture all policy inputs before a Tidy request; results are rejected after any change. */
-    suspend fun tidyScope(kind: VodKind, playlist: String?): OnDemandTidyScope = withContext(Dispatchers.Default) {
+    suspend fun tidyScope(kind: VodKind, playlist: String?, home: Boolean = false): OnDemandTidyScope = withContext(Dispatchers.Default) {
         val profile = prefs.activeProfile.value
         val version = _version.value
         val settings = prefs.currentSettings()
@@ -567,12 +567,12 @@ internal object OnDemandRepository {
             c.playlistId !in providers.map { it.id } || user.hidesVodCategory(c.uid) ||
                 (ParentalControls.enabled(settings) && "vod:${c.uid}" in user.lockedGroups && "vod:${c.uid}" !in ParentalControls.unlocked.value)
         }.mapTo(HashSet()) { it.uid }
-        OnDemandTidyScope(profile, version, kind, playlist, providers, excluded, categories, settings, user, ParentalControls.unlocked.value)
+        OnDemandTidyScope(profile, version, kind, playlist, providers, excluded, categories, settings, user, ParentalControls.unlocked.value, home)
     }
 
     private fun tidyCurrent(scope: OnDemandTidyScope): Boolean =
         scope.profile == prefs.activeProfile.value && scope.version == _version.value &&
-            scope.settings == prefs.currentSettings() && scope.user == prefs.currentUserState() && scope.user.vodTidy &&
+            scope.settings == prefs.currentSettings() && scope.user == prefs.currentUserState() && (scope.home || scope.user.vodTidy) &&
             scope.unlocked == ParentalControls.unlocked.value &&
             scope.providers == importing(prefs.currentPlaylists()).filter { scope.playlist == null || it.id == scope.playlist }
 
@@ -605,6 +605,17 @@ internal object OnDemandRepository {
 
     val tidyCatalog: OnDemandTidyCatalog = object : OnDemandTidyCatalog {
         override fun isCurrent(scope: OnDemandTidyScope) = tidyCurrent(scope)
+
+        override fun stamp(scope: OnDemandTidyScope): String {
+            val imported = prefs.onDemandImportTimes()
+            return OnDemandGenreFeed.scopeKey(scope) + "|" + scope.providers.map { "${it.id}=${imported[it.id] ?: 0L}" }.sorted().joinToString(",") + "|$hideForeign"
+        }
+
+        override suspend fun byUid(scope: OnDemandTidyScope, uids: Collection<String>): Map<String, VodItem> = withContext(Dispatchers.Default) {
+            if (!tidyCurrent(scope)) return@withContext emptyMap()
+            OnDemandStore.tidyByUid(scope.kind, uids, scope.providers.mapTo(HashSet()) { it.id }, scope.excluded)
+                .filter { tidyAllowed(it, scope) }.associateBy { it.uid }.takeIf { tidyCurrent(scope) }.orEmpty()
+        }
 
         override suspend fun inOrder(scope: OnDemandTidyScope, picks: List<OnDemandTidyPick>, limit: Int): List<OnDemandTidyCard> = withContext(Dispatchers.Default) {
             if (!tidyCurrent(scope)) return@withContext emptyList()

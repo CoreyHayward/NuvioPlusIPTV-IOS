@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">الرائج أو الشائع أو الأعلى تقييمًا</string>
+    <string name="home_rows_tidy_lists_hint">عناوينك أنت، بترتيب TMDB</string>
+    <string name="home_rows_tidy_one_genre">نوع واحد</string>
+    <string name="home_rows_tidy_one_director">مخرج واحد</string>
+    <string name="home_rows_tidy_tiles_hint">صف من البطاقات، بطاقة لكل واحد</string>
+    <string name="home_rows_tidy_none">لا يوجد ما تختاره بعد. يستغرق ترتيب قائمة التشغيل الجديدة بضع دقائق.</string>
+    <string name="home_rows_tidy_trending_movies">أفلام رائجة</string>
+    <string name="home_rows_tidy_trending_series">مسلسلات رائجة</string>
+    <string name="home_rows_tidy_popular_movies">أفلام شائعة</string>
+    <string name="home_rows_tidy_popular_series">مسلسلات شائعة</string>
+    <string name="home_rows_tidy_top_rated_movies">الأفلام الأعلى تقييمًا</string>
+    <string name="home_rows_tidy_top_rated_series">المسلسلات الأعلى تقييمًا</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: أفلام رائجة</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: مسلسلات رائجة</string>
+</resources>

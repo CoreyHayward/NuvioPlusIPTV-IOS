@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Priljubljeno, najbolj gledano ali najbolje ocenjeno</string>
+    <string name="home_rows_tidy_lists_hint">Tvoji naslovi v vrstnem redu TMDB</string>
+    <string name="home_rows_tidy_one_genre">En žanr</string>
+    <string name="home_rows_tidy_one_director">En režiser</string>
+    <string name="home_rows_tidy_tiles_hint">Vrstica ploščic, po ena za vsakega</string>
+    <string name="home_rows_tidy_none">Ni še česa izbrati. Razvrščanje novega seznama traja nekaj minut.</string>
+    <string name="home_rows_tidy_trending_movies">Priljubljeni filmi</string>
+    <string name="home_rows_tidy_trending_series">Priljubljene serije</string>
+    <string name="home_rows_tidy_popular_movies">Najbolj gledani filmi</string>
+    <string name="home_rows_tidy_popular_series">Najbolj gledane serije</string>
+    <string name="home_rows_tidy_top_rated_movies">Najbolje ocenjeni filmi</string>
+    <string name="home_rows_tidy_top_rated_series">Najbolje ocenjene serije</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Priljubljeni filmi</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Priljubljene serije</string>
+</resources>

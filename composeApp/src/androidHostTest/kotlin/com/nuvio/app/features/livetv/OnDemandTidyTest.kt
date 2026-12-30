@@ -546,4 +546,99 @@ class OnDemandTidyTest {
         assertTrue(states.last().genres.isEmpty())
         assertFalse(states.last().loading)
     }
+
+    /** Counts lookups in the catalog, which is what the saved page is there to avoid. */
+    private class CountingCatalog(private val real: OnDemandTidyCatalog) : OnDemandTidyCatalog by real {
+        val matches = AtomicInteger(); val samples = AtomicInteger(); val genreReads = AtomicInteger()
+        var extra = ""
+        override fun stamp(scope: OnDemandTidyScope) = "${scope.excluded.sorted()}|$extra"
+        override suspend fun inOrder(scope: OnDemandTidyScope, picks: List<OnDemandTidyPick>, limit: Int): List<OnDemandTidyCard> {
+            matches.incrementAndGet(); return real.inOrder(scope, picks, limit)
+        }
+        override suspend fun sample(scope: OnDemandTidyScope, limit: Int): List<VodItem> { samples.incrementAndGet(); return real.sample(scope, limit) }
+        override suspend fun genres(scope: OnDemandTidyScope): List<String> { genreReads.incrementAndGet(); return real.genres(scope) }
+        fun reset() { matches.set(0); samples.set(0); genreReads.set(0) }
+    }
+
+    private fun tidyResponse(path: String): String = when {
+        path.endsWith("/credits") -> "{\"crew\":[{\"id\":50,\"name\":\"A Director\",\"job\":\"Director\"}]}"
+        path.endsWith("/movie_credits") -> "{\"crew\":[{\"id\":1,\"title\":\"Film 1\",\"job\":\"Director\"},{\"id\":2,\"title\":\"Film 2\",\"job\":\"Director\"}]}"
+        else -> "{\"results\":[{\"id\":1,\"title\":\"Film 1\",\"genre_ids\":[28]},{\"id\":3,\"title\":\"Film 3\"},{\"id\":2,\"title\":\"Film 2\"}]}"
+    }
+
+    @Test fun finishedPageIsReadBackAfterARestartWithoutMatchingAgain() = runBlocking {
+        save(listOf(movie("1", genre = "Action"), movie("2"), movie("3")))
+        var cached: String? = null; var page: String? = null
+        val catalog = CountingCatalog(OnDemandRepository.tidyCatalog)
+        fun source(online: Boolean = true) = OnDemandTidySource(catalog, request = { path, _ -> check(online) { "offline" }; tidyResponse(path) },
+            readCache = { cached }, writeCache = { cached = it }, now = { 2_000_000_000L }, pageFile = TidyPageFile({ page }, { page = it }))
+        val first = source().pages(OnDemandRepository.tidyScope(VodKind.MOVIE, null), emptySet()).toList().last()
+        assertEquals(listOf("1", "3", "2"), first.rows[OnDemandTidyList.TRENDING].orEmpty().map { it.item.id })
+        assertEquals(listOf("1", "2"), first.directors.single().items.map { it.item.id })
+        assertFalse(requireNotNull(page).contains("private-secret")); assertFalse(requireNotNull(page).contains("Private provider"))
+
+        catalog.reset()
+        val again = source(online = false).pages(OnDemandRepository.tidyScope(VodKind.MOVIE, null), emptySet()).toList()
+        assertEquals(first.copy(loading = true), again.first())
+        assertEquals(first, again.last())
+        assertEquals(0, catalog.matches.get()); assertEquals(0, catalog.samples.get()); assertEquals(0, catalog.genreReads.get())
+    }
+
+    @Test fun savedPageShowsFirstThenUpdatesOnceAfterTheCatalogChanges() = runBlocking {
+        save(listOf(movie("1"), movie("2"), movie("3")))
+        var cached: String? = null; var page: String? = null
+        val catalog = CountingCatalog(OnDemandRepository.tidyCatalog)
+        val source = OnDemandTidySource(catalog, request = { path, _ -> tidyResponse(path) },
+            readCache = { cached }, writeCache = { cached = it }, now = { 2_000_000_000L }, pageFile = TidyPageFile({ page }, { page = it }))
+        source.pages(OnDemandRepository.tidyScope(VodKind.MOVIE, null), emptySet()).toList()
+        save(listOf(movie("1"), movie("3")))
+        catalog.extra = "imported"; catalog.reset()
+        val states = source.pages(OnDemandRepository.tidyScope(VodKind.MOVIE, null), emptySet()).toList()
+        assertEquals(2, states.size)
+        // A title that's gone is never shown, not even from the saved page.
+        assertTrue(states.all { s -> s.rows[OnDemandTidyList.TRENDING].orEmpty().map { it.item.id } == listOf("1", "3") })
+        assertTrue(states.last().directors.isEmpty())
+        assertTrue(catalog.matches.get() > 0)
+        catalog.reset()
+        source.pages(OnDemandRepository.tidyScope(VodKind.MOVIE, null), emptySet()).toList()
+        assertEquals(0, catalog.matches.get())
+    }
+
+    @Test fun savedPageNeverShowsAGroupHiddenSince() = runBlocking {
+        save(listOf(movie("1"), movie("2", category = "other"), movie("3")), categories = listOf("films" to "Films", "other" to "Other films"))
+        var cached: String? = null; var page: String? = null
+        val source = OnDemandTidySource(CountingCatalog(OnDemandRepository.tidyCatalog), request = { path, _ -> tidyResponse(path) },
+            readCache = { cached }, writeCache = { cached = it }, now = { 2_000_000_000L }, pageFile = TidyPageFile({ page }, { page = it }))
+        source.pages(OnDemandRepository.tidyScope(VodKind.MOVIE, null), emptySet()).toList()
+        user = user.copy(vodHiddenCategories = setOf("movie:provider:other"))
+        val states = source.pages(OnDemandRepository.tidyScope(VodKind.MOVIE, null), emptySet()).toList()
+        assertTrue(states.all { s -> s.rows.values.flatten().none { it.item.id == "2" } && s.directors.flatMap { it.items }.none { it.item.id == "2" } })
+    }
+
+    @Test fun homeRowsWorkWithTidyViewOffAndADirectorNeedNotBeOnThePage() = runBlocking {
+        user = user.copy(vodTidy = false)
+        save(listOf(movie("1"), movie("2")))
+        assertFalse(OnDemandRepository.tidyCatalog.isCurrent(OnDemandRepository.tidyScope(VodKind.MOVIE, null)))
+        val scope = OnDemandRepository.tidyScope(VodKind.MOVIE, null, home = true)
+        val source = OnDemandTidySource(OnDemandRepository.tidyCatalog, request = { path, _ -> tidyResponse(path) }, readCache = { null }, writeCache = {})
+        assertEquals(listOf("1", "2"), source.director(scope, 77, "Someone")?.items.orEmpty().map { it.item.id })
+        assertEquals("Someone", source.director(scope, 77, "Someone")?.name)
+        assertEquals(listOf("1", "2"), source.pages(scope, emptySet()).toList().last().rows[OnDemandTidyList.POPULAR].orEmpty().map { it.item.id })
+    }
+
+    @Test fun filmsOfTheSameNameStayWithTheirOwnDirectors() = runBlocking {
+        save(listOf(movie("1", "Crash", year = 1996), movie("2", "Crash", year = 2004), movie("3"), movie("4")))
+        val source = OnDemandTidySource(OnDemandRepository.tidyCatalog, request = { path, _ ->
+            val id = path.split('/')[1].toInt()
+            if (path.endsWith("/movie_credits")) {
+                val crash = if (id == 50) 1 to 1996 else 2 to 2004
+                val other = if (id == 50) 3 else 4
+                "{\"crew\":[{\"id\":${crash.first},\"title\":\"Crash\",\"job\":\"Director\",\"release_date\":\"${crash.second}-01-01\"},{\"id\":$other,\"title\":\"Film $other\",\"job\":\"Director\",\"release_date\":\"1990-01-01\"}]}"
+            } else "{\"crew\":[{\"id\":${if (id == 1 || id == 3) 50 else 60},\"name\":\"Director\",\"job\":\"Director\"}]}"
+        }, readCache = { null }, writeCache = {})
+        val hidden = OnDemandTidyList.entries.mapTo(HashSet()) { OnDemandTidyParts.of(it) } + OnDemandTidyParts.GENRES
+        val people = source.pages(OnDemandRepository.tidyScope(VodKind.MOVIE, null), hidden).toList().last().directors.associateBy { it.id }
+        assertEquals(listOf("1", "3"), people[50]?.items.orEmpty().map { it.item.id })
+        assertEquals(listOf("2", "4"), people[60]?.items.orEmpty().map { it.item.id })
+    }
 }

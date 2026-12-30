@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Felkapott, népszerű vagy legjobbra értékelt</string>
+    <string name="home_rows_tidy_lists_hint">A saját címeid a TMDB sorrendjében</string>
+    <string name="home_rows_tidy_one_genre">Egy műfaj</string>
+    <string name="home_rows_tidy_one_director">Egy rendező</string>
+    <string name="home_rows_tidy_tiles_hint">Egy sor csempe, mindegyikhez egy</string>
+    <string name="home_rows_tidy_none">Még nincs miből választani. Egy új lejátszási lista rendezése néhány percig tart.</string>
+    <string name="home_rows_tidy_trending_movies">Felkapott filmek</string>
+    <string name="home_rows_tidy_trending_series">Felkapott sorozatok</string>
+    <string name="home_rows_tidy_popular_movies">Népszerű filmek</string>
+    <string name="home_rows_tidy_popular_series">Népszerű sorozatok</string>
+    <string name="home_rows_tidy_top_rated_movies">Legjobbra értékelt filmek</string>
+    <string name="home_rows_tidy_top_rated_series">Legjobbra értékelt sorozatok</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Felkapott filmek</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Felkapott sorozatok</string>
+</resources>

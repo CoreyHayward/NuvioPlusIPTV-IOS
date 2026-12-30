@@ -66,7 +66,19 @@ import com.nuvio.app.features.livetv.ondemand.VodCategory
 import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.sports.SportsRepository
 import com.nuvio.app.features.livetv.ui.LiveTvViewState
+import com.nuvio.app.features.livetv.model.LiveTvSettings
+import com.nuvio.app.features.livetv.model.LiveUserState
+import com.nuvio.app.features.livetv.ondemand.OnDemandTidy
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
+import nuvio.composeapp.generated.resources.home_rows_tidy_lists
+import nuvio.composeapp.generated.resources.home_rows_tidy_lists_hint
+import nuvio.composeapp.generated.resources.home_rows_tidy_none
+import nuvio.composeapp.generated.resources.home_rows_tidy_one_director
+import nuvio.composeapp.generated.resources.home_rows_tidy_one_genre
+import nuvio.composeapp.generated.resources.home_rows_tidy_tiles_hint
+import nuvio.composeapp.generated.resources.livetv_vod_tidy_directors
+import nuvio.composeapp.generated.resources.livetv_vod_tidy_genres
 import nuvio.composeapp.generated.resources.Res
 import nuvio.composeapp.generated.resources.home_rows_add_subtitle
 import nuvio.composeapp.generated.resources.home_rows_add_title
@@ -146,7 +158,7 @@ import org.jetbrains.compose.resources.stringResource
 private typealias RowChoice = HomeRowSourceChoice
 
 /** The lists that open from Add a row (and from a row's options, to change what it shows). */
-private enum class Picker { PLAYLIST_GROUP, MY_GROUP, SPORTS, VOD_GROUP, VOD_RECENT, EDIT_CHANNELS, EDIT_SPORTS, EDIT_VOD }
+private enum class Picker { PLAYLIST_GROUP, MY_GROUP, SPORTS, VOD_GROUP, VOD_RECENT, TIDY_LISTS, TIDY_GENRE, TIDY_DIRECTOR, EDIT_CHANNELS, EDIT_SPORTS, EDIT_VOD }
 
 /** An old sheet must never save a copied row ID into the profile opened after it. */
 private class HomeRowSheetOwner(val profile: Int) {
@@ -199,7 +211,7 @@ internal fun HomeRowAddSheet(onDismiss: () -> Unit) {
                 add(
                     when (open) {
                         Picker.SPORTS -> HomeLiveRow.sports(choice.source)
-                        Picker.VOD_GROUP, Picker.VOD_RECENT -> HomeLiveRow.vod(choice.source, choice.label)
+                        Picker.VOD_GROUP, Picker.VOD_RECENT, Picker.TIDY_LISTS, Picker.TIDY_GENRE, Picker.TIDY_DIRECTOR -> HomeLiveRow.vod(choice.source, choice.label)
                         else -> HomeLiveRow.channels(choice.source)
                     },
                 )
@@ -241,6 +253,22 @@ internal fun HomeRowAddSheet(onDismiss: () -> Unit) {
             }
             ChoiceRow(stringResource(Res.string.home_rows_vod_continue_title), stringResource(Res.string.home_rows_vod_continue_hint), more = false) {
                 add(HomeLiveRow.vod(HomeLiveRow.VOD_CONTINUE, ""))
+            }
+            // Tidy View's rows (they work with Tidy View switched off).
+            ChoiceRow(stringResource(Res.string.home_rows_tidy_lists), stringResource(Res.string.home_rows_tidy_lists_hint), more = true) {
+                picker = Picker.TIDY_LISTS
+            }
+            ChoiceRow(stringResource(Res.string.livetv_vod_tidy_genres), stringResource(Res.string.home_rows_tidy_tiles_hint), more = false) {
+                add(HomeLiveRow.vod(TidyHomeRows.GENRES))
+            }
+            ChoiceRow(stringResource(Res.string.home_rows_tidy_one_genre), null, more = true) {
+                picker = Picker.TIDY_GENRE
+            }
+            ChoiceRow(stringResource(Res.string.livetv_vod_tidy_directors), stringResource(Res.string.home_rows_tidy_tiles_hint), more = false) {
+                add(HomeLiveRow.vod(TidyHomeRows.DIRECTORS))
+            }
+            ChoiceRow(stringResource(Res.string.home_rows_tidy_one_director), null, more = true) {
+                picker = Picker.TIDY_DIRECTOR
             }
             }
             SheetHeading(stringResource(Res.string.home_rows_section_saved))
@@ -367,7 +395,7 @@ internal fun HomeRowEditSheet(row: HomeLiveRow, onDismiss: () -> Unit) {
                     ChoiceRow(stringResource(Res.string.home_rows_option_vod), from, more = true) {
                         picker = Picker.EDIT_VOD
                     }
-                    PlaylistNamesSwitch(settings.homeRowPlaylistNames, owner::canEdit)
+                    if (!TidyHomeRows.isTidy(draft.source)) PlaylistNamesSwitch(settings.homeRowPlaylistNames, owner::canEdit)
                 }
             }
             Row(
@@ -431,6 +459,9 @@ private fun RowPicker(picker: Picker, currentSource: String? = null, onBack: () 
             Picker.SPORTS -> Res.string.home_rows_pick_sports_one_title
             Picker.VOD_GROUP -> Res.string.home_rows_pick_vod_group_title
             Picker.VOD_RECENT -> Res.string.home_rows_pick_vod_recent
+            Picker.TIDY_LISTS -> Res.string.home_rows_tidy_lists
+            Picker.TIDY_GENRE -> Res.string.home_rows_tidy_one_genre
+            Picker.TIDY_DIRECTOR -> Res.string.home_rows_tidy_one_director
             Picker.EDIT_CHANNELS -> Res.string.home_rows_option_channels
             Picker.EDIT_SPORTS -> Res.string.home_rows_option_sports
             Picker.EDIT_VOD -> Res.string.home_rows_option_vod
@@ -448,6 +479,7 @@ private fun RowPicker(picker: Picker, currentSource: String? = null, onBack: () 
         RowChoice(HomeLiveRow.VOD_RECENT_SERIES, seriesLabel),
         RowChoice(HomeLiveRow.VOD_CONTINUE, continueLabel),
     )
+    val tidy = rememberTidyChoices(picker, version, user, settings, unlocked, moviesLabel, seriesLabel)
     val sportLabels = Sport.entries.associateWith { stringResource(it.labelRes) }
     val choices = keepUnavailableHomeSource(when (picker) {
         Picker.PLAYLIST_GROUP -> homeChannelSourceChoices(list, names, customOnly = false)
@@ -456,16 +488,50 @@ private fun RowPicker(picker: Picker, currentSource: String? = null, onBack: () 
             sportLabel = { sport -> sportLabels.getValue(sport) })
         Picker.VOD_GROUP -> vodChoices
         Picker.VOD_RECENT -> recentChoices
+        Picker.TIDY_LISTS -> tidy.lists
+        Picker.TIDY_GENRE -> tidy.genres
+        Picker.TIDY_DIRECTOR -> tidy.directors
         Picker.EDIT_CHANNELS -> homeChannelSourceChoices(list, names,
             favoritesLabel = stringResource(Res.string.home_rows_pick_favorites), recentLabel = stringResource(Res.string.home_rows_pick_recent))
         Picker.EDIT_SPORTS -> homeSportsSourceChoices(sportsSettings, sportsHeading, leaguesHeading,
             stringResource(Res.string.home_rows_pick_sports_all),
             sportLabel = { sport -> sportLabels.getValue(sport) })
-        Picker.EDIT_VOD -> recentChoices + vodChoices
+        Picker.EDIT_VOD -> recentChoices + tidy.all + vodChoices
     }, currentSource, stringResource(Res.string.home_rows_source_unavailable), stringResource(Res.string.home_rows_source_unavailable_hint))
     HomeRowSourcePanel(title, choices, currentSource,
-        stringResource(if (picker == Picker.VOD_GROUP) Res.string.home_rows_pick_vod_none else Res.string.home_rows_nothing_to_pick),
+        stringResource(when (picker) {
+            Picker.VOD_GROUP -> Res.string.home_rows_pick_vod_none
+            Picker.TIDY_GENRE, Picker.TIDY_DIRECTOR -> Res.string.home_rows_tidy_none
+            else -> Res.string.home_rows_nothing_to_pick
+        }),
         onBack, onPick)
+}
+
+/** Tidy View's rows you can add: the genres and directors your playlists have, without hidden, locked or adult ones. */
+@Composable
+private fun rememberTidyChoices(
+    picker: Picker, version: Int, user: LiveUserState, settings: LiveTvSettings, unlocked: Set<String>, moviesLabel: String, seriesLabel: String,
+): HomeTidyChoices {
+    val choices by produceState(HomeTidyChoices(), picker, version, user, settings, unlocked) {
+        val all = picker == Picker.EDIT_VOD
+        if (!all && picker != Picker.TIDY_LISTS && picker != Picker.TIDY_GENRE && picker != Picker.TIDY_DIRECTOR) return@produceState
+        val scopes = VodKind.entries.map { OnDemandRepository.tidyScope(it, null, home = true) }
+            .filter { s -> s.providers.isNotEmpty() && s.categories.any { it.uid !in s.excluded } }
+        val kinds = scopes.map { it.kind }
+        val genres = if (!all && picker != Picker.TIDY_GENRE) emptyMap()
+            else scopes.associate { s -> s.kind to OnDemandRepository.tidyCatalog.genres(s).filter { it !in s.user.vodTidyHidden } }
+        value = homeTidySourceChoices(kinds, genres, emptyList(), moviesLabel, seriesLabel)
+        val movies = scopes.firstOrNull { it.kind == VodKind.MOVIE }
+        if (movies == null || (!all && picker != Picker.TIDY_DIRECTOR)) return@produceState
+        val hidden = movies.user.vodTidyHidden.filterTo(HashSet()) { !it.startsWith("part:") } + HomeTidyRowsData.notNeeded(listOf(TidyHomeRow.Directors))
+        try {
+            OnDemandTidy.source.pages(movies, hidden).collect { page ->
+                if (page.directors.isNotEmpty()) value = homeTidySourceChoices(kinds, genres, page.directors, moviesLabel, seriesLabel)
+            }
+        } catch (cancelled: CancellationException) { throw cancelled }
+        catch (_: Exception) { /* What was found so far stays. */ }
+    }
+    return choices
 }
 
 /** Source selection is a nested page; Back leaves the draft source untouched. */

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Im Trend, beliebt oder bestbewertet</string>
+    <string name="home_rows_tidy_lists_hint">Deine eigenen Titel in der Reihenfolge von TMDB</string>
+    <string name="home_rows_tidy_one_genre">Ein Genre</string>
+    <string name="home_rows_tidy_one_director">Ein Regisseur</string>
+    <string name="home_rows_tidy_tiles_hint">Eine Reihe mit Kacheln, eine für jeden</string>
+    <string name="home_rows_tidy_none">Noch nichts zur Auswahl. Das Sortieren einer neuen Playlist dauert ein paar Minuten.</string>
+    <string name="home_rows_tidy_trending_movies">Filme im Trend</string>
+    <string name="home_rows_tidy_trending_series">Serien im Trend</string>
+    <string name="home_rows_tidy_popular_movies">Beliebte Filme</string>
+    <string name="home_rows_tidy_popular_series">Beliebte Serien</string>
+    <string name="home_rows_tidy_top_rated_movies">Bestbewertete Filme</string>
+    <string name="home_rows_tidy_top_rated_series">Bestbewertete Serien</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Filme im Trend</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Serien im Trend</string>
+</resources>

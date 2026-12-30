@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Популярни, най-гледани или най-високо оценени</string>
+    <string name="home_rows_tidy_lists_hint">Твоите заглавия, в реда на TMDB</string>
+    <string name="home_rows_tidy_one_genre">Един жанр</string>
+    <string name="home_rows_tidy_one_director">Един режисьор</string>
+    <string name="home_rows_tidy_tiles_hint">Ред с плочки, по една за всеки</string>
+    <string name="home_rows_tidy_none">Още няма какво да се избере. Подреждането на нов плейлист отнема няколко минути.</string>
+    <string name="home_rows_tidy_trending_movies">Популярни филми</string>
+    <string name="home_rows_tidy_trending_series">Популярни сериали</string>
+    <string name="home_rows_tidy_popular_movies">Най-гледани филми</string>
+    <string name="home_rows_tidy_popular_series">Най-гледани сериали</string>
+    <string name="home_rows_tidy_top_rated_movies">Най-високо оценени филми</string>
+    <string name="home_rows_tidy_top_rated_series">Най-високо оценени сериали</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Популярни филми</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Популярни сериали</string>
+</resources>

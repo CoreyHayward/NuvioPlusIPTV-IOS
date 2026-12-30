@@ -57,7 +57,7 @@ data class HomeLiveRow(
     /**
      * Channels: the group (Favorites, Recently watched, a playlist group or one of your own).
      * Sports: "" for every sport, "sport:<SPORT>" or "league:<league id>".
-     * On Demand: "recent:movie", "recent:series" or "group:<category uid>".
+     * On Demand: "recent:movie", "recent:series", "group:<category uid>" or one of [TidyHomeRows].
      */
     val source: String,
     /** Your name for the row; blank = the group's or league's own name. */
@@ -242,7 +242,7 @@ internal object HomeLiveRows {
             HomeLiveRow.VOD_RECENT_MOVIES -> getString(Res.string.home_rows_vod_recent_movies_title)
             HomeLiveRow.VOD_RECENT_SERIES -> getString(Res.string.home_rows_vod_recent_series_title)
             HomeLiveRow.VOD_CONTINUE -> getString(Res.string.home_rows_vod_continue_title)
-            else -> {
+            else -> if (TidyHomeRows.isTidy(row.source)) TidyHomeRows.title(row.source, row.label) else {
                 val uid = row.source.removePrefix(HomeLiveRow.VOD_GROUP_PREFIX)
                 val raw = vodNames[uid] ?: row.label.ifBlank { getString(Res.string.home_rows_type_vod) }
                 val name = OnDemandGroups.displayName(raw, vodRenamed[uid], removals, cleanVod)

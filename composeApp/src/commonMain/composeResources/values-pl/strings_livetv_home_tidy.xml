@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Na czasie, popularne lub najwyżej oceniane</string>
+    <string name="home_rows_tidy_lists_hint">Twoje własne tytuły w kolejności TMDB</string>
+    <string name="home_rows_tidy_one_genre">Jeden gatunek</string>
+    <string name="home_rows_tidy_one_director">Jeden reżyser</string>
+    <string name="home_rows_tidy_tiles_hint">Rząd kafelków, po jednym dla każdego</string>
+    <string name="home_rows_tidy_none">Nie ma jeszcze z czego wybierać. Sortowanie nowej playlisty trwa kilka minut.</string>
+    <string name="home_rows_tidy_trending_movies">Popularne filmy</string>
+    <string name="home_rows_tidy_trending_series">Popularne seriale</string>
+    <string name="home_rows_tidy_popular_movies">Najpopularniejsze filmy</string>
+    <string name="home_rows_tidy_popular_series">Najpopularniejsze seriale</string>
+    <string name="home_rows_tidy_top_rated_movies">Najwyżej oceniane filmy</string>
+    <string name="home_rows_tidy_top_rated_series">Najwyżej oceniane seriale</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Popularne filmy</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Popularne seriale</string>
+</resources>

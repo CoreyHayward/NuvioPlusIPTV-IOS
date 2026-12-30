@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Tendance, populaires ou les mieux notés</string>
+    <string name="home_rows_tidy_lists_hint">Vos propres titres, dans l'ordre de TMDB</string>
+    <string name="home_rows_tidy_one_genre">Un genre</string>
+    <string name="home_rows_tidy_one_director">Un réalisateur</string>
+    <string name="home_rows_tidy_tiles_hint">Une rangée de tuiles, une pour chacun</string>
+    <string name="home_rows_tidy_none">Rien à choisir pour l'instant. Une nouvelle playlist met quelques minutes à être triée.</string>
+    <string name="home_rows_tidy_trending_movies">Films tendance</string>
+    <string name="home_rows_tidy_trending_series">Séries tendance</string>
+    <string name="home_rows_tidy_popular_movies">Films populaires</string>
+    <string name="home_rows_tidy_popular_series">Séries populaires</string>
+    <string name="home_rows_tidy_top_rated_movies">Films les mieux notés</string>
+    <string name="home_rows_tidy_top_rated_series">Séries les mieux notées</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Films tendance</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Séries tendance</string>
+</resources>

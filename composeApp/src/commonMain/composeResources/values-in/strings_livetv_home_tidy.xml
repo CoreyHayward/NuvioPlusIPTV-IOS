@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Sedang Tren, Populer, atau Rating Tertinggi</string>
+    <string name="home_rows_tidy_lists_hint">Judul milikmu sendiri, dalam urutan TMDB</string>
+    <string name="home_rows_tidy_one_genre">Satu genre</string>
+    <string name="home_rows_tidy_one_director">Satu sutradara</string>
+    <string name="home_rows_tidy_tiles_hint">Satu baris ubin, satu untuk masing-masing</string>
+    <string name="home_rows_tidy_none">Belum ada yang bisa dipilih. Playlist baru perlu beberapa menit untuk disortir.</string>
+    <string name="home_rows_tidy_trending_movies">Film yang Sedang Tren</string>
+    <string name="home_rows_tidy_trending_series">Serial yang Sedang Tren</string>
+    <string name="home_rows_tidy_popular_movies">Film Populer</string>
+    <string name="home_rows_tidy_popular_series">Serial Populer</string>
+    <string name="home_rows_tidy_top_rated_movies">Film dengan Rating Tertinggi</string>
+    <string name="home_rows_tidy_top_rated_series">Serial dengan Rating Tertinggi</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Film yang Sedang Tren</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Serial yang Sedang Tren</string>
+</resources>

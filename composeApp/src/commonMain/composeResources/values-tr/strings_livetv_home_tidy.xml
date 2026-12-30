@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Trend, popüler veya en yüksek puanlı</string>
+    <string name="home_rows_tidy_lists_hint">Kendi içerikleriniz, TMDB sırasıyla</string>
+    <string name="home_rows_tidy_one_genre">Tek bir tür</string>
+    <string name="home_rows_tidy_one_director">Tek bir yönetmen</string>
+    <string name="home_rows_tidy_tiles_hint">Her biri için bir kutucuk içeren satır</string>
+    <string name="home_rows_tidy_none">Henüz seçilecek bir şey yok. Yeni bir oynatma listesinin sıralanması birkaç dakika sürer.</string>
+    <string name="home_rows_tidy_trending_movies">Trend Filmler</string>
+    <string name="home_rows_tidy_trending_series">Trend Diziler</string>
+    <string name="home_rows_tidy_popular_movies">Popüler Filmler</string>
+    <string name="home_rows_tidy_popular_series">Popüler Diziler</string>
+    <string name="home_rows_tidy_top_rated_movies">En Yüksek Puanlı Filmler</string>
+    <string name="home_rows_tidy_top_rated_series">En Yüksek Puanlı Diziler</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Trend Filmler</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Trend Diziler</string>
+</resources>

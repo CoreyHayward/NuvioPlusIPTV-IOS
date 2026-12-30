@@ -17,10 +17,11 @@ internal suspend fun collectOnDemandTidyWhileStarted(
     scope: OnDemandTidyScope,
     onPage: (OnDemandTidyPage) -> Unit,
     onFailure: () -> Unit,
+    hidden: Set<String> = scope.user.vodTidyHidden,
 ) {
     lifecycle.repeatOnLifecycle(Lifecycle.State.STARTED) {
         try {
-            source.pages(scope, scope.user.vodTidyHidden).collect {
+            source.pages(scope, hidden).collect {
                 currentCoroutineContext().ensureActive()
                 onPage(it)
             }

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">У тренді, популярні або з найвищим рейтингом</string>
+    <string name="home_rows_tidy_lists_hint">Ваші власні фільми й серіали в порядку TMDB</string>
+    <string name="home_rows_tidy_one_genre">Один жанр</string>
+    <string name="home_rows_tidy_one_director">Один режисер</string>
+    <string name="home_rows_tidy_tiles_hint">Ряд плиток, по одній на кожного</string>
+    <string name="home_rows_tidy_none">Поки що нічого вибрати. Сортування нового плейлиста триває кілька хвилин.</string>
+    <string name="home_rows_tidy_trending_movies">Фільми в тренді</string>
+    <string name="home_rows_tidy_trending_series">Серіали в тренді</string>
+    <string name="home_rows_tidy_popular_movies">Популярні фільми</string>
+    <string name="home_rows_tidy_popular_series">Популярні серіали</string>
+    <string name="home_rows_tidy_top_rated_movies">Фільми з найвищим рейтингом</string>
+    <string name="home_rows_tidy_top_rated_series">Серіали з найвищим рейтингом</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Фільми в тренді</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Серіали в тренді</string>
+</resources>

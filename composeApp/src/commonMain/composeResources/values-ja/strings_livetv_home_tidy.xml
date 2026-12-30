@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">話題・人気・高評価</string>
+    <string name="home_rows_tidy_lists_hint">お手持ちの作品を TMDB の順で表示</string>
+    <string name="home_rows_tidy_one_genre">1 つのジャンル</string>
+    <string name="home_rows_tidy_one_director">1 人の監督</string>
+    <string name="home_rows_tidy_tiles_hint">それぞれのタイルを並べた列</string>
+    <string name="home_rows_tidy_none">まだ選べるものがありません。新しいプレイリストの整理には数分かかります。</string>
+    <string name="home_rows_tidy_trending_movies">話題の映画</string>
+    <string name="home_rows_tidy_trending_series">話題のシリーズ</string>
+    <string name="home_rows_tidy_popular_movies">人気の映画</string>
+    <string name="home_rows_tidy_popular_series">人気のシリーズ</string>
+    <string name="home_rows_tidy_top_rated_movies">高評価の映画</string>
+    <string name="home_rows_tidy_top_rated_series">高評価のシリーズ</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: 話題の映画</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: 話題のシリーズ</string>
+</resources>

@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">Trendy, populárne alebo najlepšie hodnotené</string>
+    <string name="home_rows_tidy_lists_hint">Vaše vlastné tituly v poradí podľa TMDB</string>
+    <string name="home_rows_tidy_one_genre">Jeden žáner</string>
+    <string name="home_rows_tidy_one_director">Jeden režisér</string>
+    <string name="home_rows_tidy_tiles_hint">Rad dlaždíc, jedna pre každého</string>
+    <string name="home_rows_tidy_none">Zatiaľ nie je z čoho vyberať. Roztriedenie nového playlistu trvá niekoľko minút.</string>
+    <string name="home_rows_tidy_trending_movies">Trendy filmy</string>
+    <string name="home_rows_tidy_trending_series">Trendy seriály</string>
+    <string name="home_rows_tidy_popular_movies">Populárne filmy</string>
+    <string name="home_rows_tidy_popular_series">Populárne seriály</string>
+    <string name="home_rows_tidy_top_rated_movies">Najlepšie hodnotené filmy</string>
+    <string name="home_rows_tidy_top_rated_series">Najlepšie hodnotené seriály</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Trendy filmy</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Trendy seriály</string>
+</resources>

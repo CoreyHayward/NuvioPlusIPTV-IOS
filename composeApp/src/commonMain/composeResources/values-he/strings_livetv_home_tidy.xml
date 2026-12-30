@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">פופולרי עכשיו, הנצפים ביותר או המדורגים ביותר</string>
+    <string name="home_rows_tidy_lists_hint">הכותרים שלך, לפי הסדר של TMDB</string>
+    <string name="home_rows_tidy_one_genre">ז'אנר אחד</string>
+    <string name="home_rows_tidy_one_director">במאי אחד</string>
+    <string name="home_rows_tidy_tiles_hint">שורה של אריחים, אחד לכל אחד</string>
+    <string name="home_rows_tidy_none">עדיין אין מה לבחור. מיון של פלייליסט חדש נמשך כמה דקות.</string>
+    <string name="home_rows_tidy_trending_movies">סרטים פופולריים</string>
+    <string name="home_rows_tidy_trending_series">סדרות פופולריות</string>
+    <string name="home_rows_tidy_popular_movies">הסרטים הנצפים ביותר</string>
+    <string name="home_rows_tidy_popular_series">הסדרות הנצפות ביותר</string>
+    <string name="home_rows_tidy_top_rated_movies">הסרטים המדורגים ביותר</string>
+    <string name="home_rows_tidy_top_rated_series">הסדרות המדורגות ביותר</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: סרטים פופולריים</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: סדרות פופולריות</string>
+</resources>

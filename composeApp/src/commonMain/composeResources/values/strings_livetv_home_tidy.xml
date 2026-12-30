@@ -1,0 +1,18 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Tidy View rows on Home. The genre goes in %1$s. -->
+    <string name="home_rows_tidy_lists">Trending, Popular or Top Rated</string>
+    <string name="home_rows_tidy_lists_hint">Your own titles, in TMDB's order</string>
+    <string name="home_rows_tidy_one_genre">One genre</string>
+    <string name="home_rows_tidy_one_director">One director</string>
+    <string name="home_rows_tidy_tiles_hint">A row of tiles, one for each</string>
+    <string name="home_rows_tidy_none">Nothing to pick yet. A new playlist takes a few minutes to sort.</string>
+    <string name="home_rows_tidy_trending_movies">Trending Movies</string>
+    <string name="home_rows_tidy_trending_series">Trending Series</string>
+    <string name="home_rows_tidy_popular_movies">Popular Movies</string>
+    <string name="home_rows_tidy_popular_series">Popular Series</string>
+    <string name="home_rows_tidy_top_rated_movies">Top Rated Movies</string>
+    <string name="home_rows_tidy_top_rated_series">Top Rated Series</string>
+    <string name="home_rows_tidy_trending_genre_movies">Trending %1$s Movies</string>
+    <string name="home_rows_tidy_trending_genre_series">Trending %1$s Series</string>
+</resources>

@@ -28,6 +28,7 @@ import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.Semaphore
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.sync.withPermit
+import kotlinx.coroutines.withContext
 import kotlinx.coroutines.withTimeoutOrNull
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.decodeFromString
@@ -58,6 +59,8 @@ internal data class OnDemandTidyScope(
     val profile: Int, val version: Int, val kind: VodKind, val playlist: String?,
     val providers: List<PlaylistSource>, val excluded: Set<String>, val categories: List<VodCategory>,
     val settings: LiveTvSettings, val user: LiveUserState, val unlocked: Set<String>,
+    /** For a row on Home, which works with Tidy View switched off. */
+    val home: Boolean = false,
 )
 
 internal data class OnDemandTidyCard(val item: VodItem, val pick: OnDemandTidyPick? = null)
@@ -75,6 +78,10 @@ internal data class OnDemandTidyPage(
 
 internal interface OnDemandTidyCatalog {
     fun isCurrent(scope: OnDemandTidyScope): Boolean
+    /** Changes when what the playlists have, or which groups are shown, changes (also after a restart). */
+    fun stamp(scope: OnDemandTidyScope): String
+    /** Titles of a saved page, by uid; hidden, locked, adult and removed ones are left out. */
+    suspend fun byUid(scope: OnDemandTidyScope, uids: Collection<String>): Map<String, VodItem>
     suspend fun inOrder(scope: OnDemandTidyScope, picks: List<OnDemandTidyPick>, limit: Int): List<OnDemandTidyCard>
     suspend fun genres(scope: OnDemandTidyScope): List<String>
     suspend fun genreItems(scope: OnDemandTidyScope, key: String, offset: Int, limit: Int): OnDemandTidySlice
@@ -96,8 +103,9 @@ private data class TidySaved(
 )
 
 /**
- * Foreground, cancellable Tidy session. Only TMDB metadata is cached; provider rows, profile ids,
- * locators and credentials are never written into this cache. There is no owned background scope.
+ * Foreground, cancellable Tidy session. The TMDB cache holds metadata only; provider rows, profile
+ * ids, locators and credentials are never written into it. The finished page ([TidySavedPages], which
+ * of your titles go where) is kept apart, by title id. There is no owned background scope.
  */
 internal class OnDemandTidySource(
     private val catalog: OnDemandTidyCatalog,
@@ -106,23 +114,58 @@ internal class OnDemandTidySource(
     private val writeCache: (String) -> Unit,
     private val now: () -> Long = LiveTvClock::nowMs,
     private val language: () -> String = { "en" },
+    /** The finished pages' own file; null = pages are worked out each time. */
+    private val pageFile: TidyPageFile? = null,
+    /** Changes when titles are sorted into genres, or adult titles are marked, again. */
+    private val revision: () -> Long = { 0L },
 ) {
     private val mutex = Mutex()
+    private val loadMutex = Mutex()
     private val gate = Semaphore(3)
     private var loaded = false
-    private var saved = TidySaved()
+    @kotlin.concurrent.Volatile private var saved = TidySaved()
+    @kotlin.concurrent.Volatile private var pages = TidySavedPages()
+    /** The catalog as it was when a saved part was last known to be right, in this run of the app. */
+    @kotlin.concurrent.Volatile private var confirmed = emptyMap<String, String>()
     private val attempted = HashMap<String, Long>()
     private val inFlight = HashSet<String>()
 
-    /** Cached provider intersections first; refresh only while a caller is collecting this flow. */
+    /** One opening of the page: what's already worked out isn't looked up again for the next update. */
+    private inner class Session(val scope: OnDemandTidyScope) {
+        val slot = "${scope.profile}|${scope.kind.key}|${scope.playlist.orEmpty()}"
+        val content = if (pageFile == null) "" else catalog.stamp(scope) + "|" + language()
+        val live = "${scope.version}:${revision()}"
+        val rows = HashMap<String, Pair<String, List<OnDemandTidyCard>>>()
+        var genres: Pair<String, List<String>>? = null
+        var directors: Pair<String, List<OnDemandTidyDirector>>? = null
+        /** Titles were matched, which can add genres. */
+        var matched = false
+        var changed = false
+        val saved: TidySavedPage? get() = if (pageFile == null) null else pages.pages[slot]
+
+        fun fresh(part: String, savedStamp: String, stamp: String): Boolean =
+            savedStamp == stamp && (confirmed["$slot|$part"] ?: live.also { confirmed = confirmed + ("$slot|$part" to it) }) == live
+
+        fun keep(part: String, change: (TidySavedPage) -> TidySavedPage) {
+            if (pageFile == null || !catalog.isCurrent(scope)) return
+            pages = pages.with(slot, change(pages.pages[slot] ?: TidySavedPage()))
+            confirmed = confirmed + ("$slot|$part" to live)
+            changed = true
+        }
+    }
+
+    /** The saved page first, then at most one update when something changed; refresh only while a caller is collecting this flow. */
     fun pages(scope: OnDemandTidyScope, hidden: Set<String>): Flow<OnDemandTidyPage> = flow {
+        loadMutex.withLock { load() }
+        if (!catalog.isCurrent(scope)) return@flow
+        val session = Session(scope)
+        var shown = project(session, hidden, quick = true, loading = true)
+        emit(shown)
         mutex.withLock {
             try {
-                load()
                 if (!catalog.isCurrent(scope)) return@withLock
-                emit(project(scope, hidden, loading = true))
                 if (scope.providers.isEmpty()) {
-                    emit(project(scope, hidden, loading = false))
+                    emit(project(session, hidden, quick = false, loading = false))
                     return@withLock
                 }
                 val kindPath = if (scope.kind == VodKind.MOVIE) "movie" else "tv"
@@ -145,15 +188,21 @@ internal class OnDemandTidySource(
                     if (picks.isNotEmpty()) {
                         saved = saved.copy(lists = saved.lists + (key to TidySavedList(now(), picks)))
                         save()
-                        emit(project(scope, hidden, loading = true))
+                        // A row that's already on screen waits for the finished page; an empty one fills now.
+                        val next = project(session, hidden, quick = true, loading = true)
+                        if (next != shown) { shown = next; emit(next) }
                     }
                     inFlight -= key
                 }
+                var checked = 0L
                 if (scope.kind == VodKind.MOVIE && OnDemandTidyParts.DIRECTORS !in hidden && catalog.isCurrent(scope)) {
-                    refreshDirectors(scope)
+                    val kept = session.saved?.directors
+                    val recent = kept != null && now() - kept.checked in 0 until 4 * HOUR && session.fresh(DIRECTOR_PART, kept.stamp, directorStamp(session))
+                    checked = if (recent) kept!!.checked else if (refreshDirectors(scope)) now() else 0L
                 }
                 currentCoroutineContext().ensureActive()
-                if (catalog.isCurrent(scope)) emit(project(scope, hidden, loading = false))
+                if (catalog.isCurrent(scope)) emit(project(session, hidden, quick = false, loading = false, checked = checked))
+                savePages(session)
             } finally {
                 // A cancelled or invalidated owner did not finish these attempts. Completed
                 // failures retain backoff; interrupted batches can retry on return.
@@ -163,20 +212,50 @@ internal class OnDemandTidySource(
         }
     }.flowOn(Dispatchers.Default)
 
+    /** One director's films you have, also when they aren't among the page's directors (a row on Home). */
+    suspend fun director(scope: OnDemandTidyScope, id: Int, name: String = ""): OnDemandTidyDirector? = withContext(Dispatchers.Default) {
+        loadMutex.withLock { load() }
+        if (id <= 0 || scope.kind != VodKind.MOVIE || !catalog.isCurrent(scope)) return@withContext null
+        mutex.withLock {
+            try {
+                val key = "films:$id"
+                if (due(key, saved.films["$id"]?.at, 30 * DAY)) {
+                    val films = fetchFilms(id)
+                    currentCoroutineContext().ensureActive()
+                    if (!catalog.isCurrent(scope)) return@withLock null
+                    if (films != null) { saved = saved.copy(films = saved.films - "$id" + ("$id" to films)); save() }
+                    inFlight -= key
+                }
+                val session = Session(scope)
+                val films = saved.films["$id"]
+                val cards = row(session, "dir$id", "${films?.at ?: 0L}", films?.films.orEmpty(), 300, quick = false)
+                savePages(session)
+                val person = saved.credits.values.firstNotNullOfOrNull { c -> c.directors.firstOrNull { it.id == id } }
+                OnDemandTidyDirector(id, person?.name ?: name, person?.photo, cards).takeIf { cards.isNotEmpty() && catalog.isCurrent(scope) }
+            } finally {
+                inFlight.forEach { attempted.remove(it) }
+                inFlight.clear()
+            }
+        }
+    }
+
     suspend fun genreItems(scope: OnDemandTidyScope, key: String, offset: Int, limit: Int = 60): OnDemandTidySlice =
         if (!catalog.isCurrent(scope)) OnDemandTidySlice() else catalog.genreItems(scope, key, offset.coerceAtLeast(0), limit.coerceIn(1, 60))
             .takeIf { catalog.isCurrent(scope) } ?: OnDemandTidySlice()
 
-    private suspend fun project(scope: OnDemandTidyScope, hidden: Set<String>, loading: Boolean): OnDemandTidyPage {
+    /** [quick]: what was saved or is already on screen will do, even if it's no longer up to date. */
+    private suspend fun project(session: Session, hidden: Set<String>, quick: Boolean, loading: Boolean, checked: Long = 0L): OnDemandTidyPage {
+        val scope = session.scope
         if (!catalog.isCurrent(scope)) return OnDemandTidyPage()
         val rows = LinkedHashMap<OnDemandTidyList, List<OnDemandTidyCard>>()
         for (which in OnDemandTidyList.entries) if (OnDemandTidyParts.of(which) !in hidden) {
-            val picks = saved.lists[listKey(scope.kind, which)]?.picks.orEmpty()
-            rows[which] = catalog.inOrder(scope, picks, ROW_LIMIT)
+            val list = saved.lists[listKey(scope.kind, which)]
+            rows[which] = row(session, which.id, "${list?.at ?: 0L}", list?.picks.orEmpty(), ROW_LIMIT, quick)
         }
-        val genres = if (OnDemandTidyParts.GENRES in hidden) emptyList() else catalog.genres(scope).filter { it !in hidden }
         val directors = if (scope.kind != VodKind.MOVIE || OnDemandTidyParts.DIRECTORS in hidden) emptyList()
-            else directors(scope).filter { "dir${it.id}" !in hidden }
+            else directors(session, quick, checked).filter { "dir${it.id}" !in hidden }
+        // After the rows: titles matched there can add a genre.
+        val genres = if (OnDemandTidyParts.GENRES in hidden) emptyList() else genres(session, quick).filter { it !in hidden }
         if (!catalog.isCurrent(scope)) return OnDemandTidyPage()
         val stale = OnDemandTidyList.entries.filter { OnDemandTidyParts.of(it) !in hidden }.any {
             val at = saved.lists[listKey(scope.kind, it)]?.at ?: return@any false
@@ -185,10 +264,54 @@ internal class OnDemandTidySource(
         return OnDemandTidyPage(rows, genres, directors, stale, loading)
     }
 
-    private suspend fun refreshDirectors(scope: OnDemandTidyScope) {
-        val sample = catalog.sample(scope, 24).mapNotNull { it.tmdbId?.toIntOrNull()?.takeIf { id -> id > 0 } }.distinct()
-        val new = sample.asSequence().filter { due("credits:$it", saved.credits["$it"]?.at, 30 * DAY) }.take(12).toList()
-        coroutineScope {
+    /** Your titles among [picks]: from the saved page when nothing changed, otherwise looked up and saved. */
+    private suspend fun row(session: Session, part: String, at: String, picks: List<OnDemandTidyPick>, limit: Int, quick: Boolean): List<OnDemandTidyCard> {
+        val stamp = "${session.content}|$at"
+        session.rows[part]?.let { (known, cards) -> if (known == stamp || (quick && cards.isNotEmpty())) return cards }
+        val kept = session.saved?.rows?.get(part)
+        if (kept != null && part !in session.rows) {
+            // Without the list itself (not loaded yet, or offline) the saved row is all there is.
+            val fresh = picks.isEmpty() || session.fresh(part, kept.stamp, stamp)
+            if (fresh || quick) {
+                val cards = restore(session.scope, kept.cards, picks)
+                if (fresh || cards.isNotEmpty()) { session.rows[part] = (if (fresh) stamp else "") to cards; return cards }
+            }
+        }
+        val cards = if (picks.isEmpty()) emptyList() else catalog.inOrder(session.scope, picks, limit).also { session.matched = true }
+        session.rows[part] = stamp to cards
+        if (picks.isNotEmpty()) session.keep(part) { it.copy(rows = it.rows - part + (part to TidySavedRow(stamp, cards.map(::savedCard)))) }
+        return cards
+    }
+
+    private suspend fun genres(session: Session, quick: Boolean): List<String> {
+        val stamp = session.content
+        session.genres?.let { (known, keys) -> if (quick || (known == stamp && !session.matched)) return keys }
+        val kept = session.saved?.genres
+        if (kept != null && (quick || (!session.matched && session.fresh(GENRE_PART, kept.stamp, stamp))))
+            return kept.keys.also { session.genres = (if (session.fresh(GENRE_PART, kept.stamp, stamp)) stamp else "") to it }
+        val keys = catalog.genres(session.scope)
+        session.matched = false
+        session.genres = stamp to keys
+        session.keep(GENRE_PART) { it.copy(genres = TidySavedGenres(stamp, keys)) }
+        return keys
+    }
+
+    private fun savedCard(card: OnDemandTidyCard) = TidySavedCard(card.item.uid, card.pick?.tmdbId, card.item.copies)
+
+    /** Saved titles as they are in the catalog now; ones since hidden, locked or removed drop out. */
+    private suspend fun restore(scope: OnDemandTidyScope, cards: List<TidySavedCard>, picks: List<OnDemandTidyPick>): List<OnDemandTidyCard> {
+        if (cards.isEmpty()) return emptyList()
+        val items = catalog.byUid(scope, cards.map { it.uid })
+        val byId = picks.associateBy { it.tmdbId }
+        return cards.mapNotNull { c -> items[c.uid]?.let { OnDemandTidyCard(it.copy(copies = c.copies), byId[c.tmdb]) } }
+    }
+
+    /** Looks for new directors among your newest movies, some at a time; true = nothing left to look up for now. */
+    private suspend fun refreshDirectors(scope: OnDemandTidyScope): Boolean {
+        val sample = catalog.sample(scope, SAMPLE).mapNotNull { it.tmdbId?.toIntOrNull()?.takeIf { id -> id > 0 } }.distinct()
+        val new = sample.asSequence().filter { due("credits:$it", saved.credits["$it"]?.at, 30 * DAY) }.take(CREDITS_AT_ONCE).toList()
+        var failed = false
+        val credits = coroutineScope {
             new.map { id -> async {
                 val response = fetch("movie/$id/credits") ?: return@async null
                 val crew = response.optJSONArray("crew").orEmpty().mapNotNull { it as? JsonObject }
@@ -198,45 +321,113 @@ internal class OnDemandTidySource(
                     TidyPerson(personId, name, image(person.optString("profile_path")))
                 }.distinctBy { it.id }.take(4)
             } }.awaitAll().filterNotNull()
-        }.forEach { (id, people) -> saved = saved.copy(credits = saved.credits + ("$id" to TidyCredits(now(), people))) }
+        }
+        if (credits.size < new.size) failed = true
+        credits.forEach { (id, people) -> saved = saved.copy(credits = saved.credits + ("$id" to TidyCredits(now(), people))) }
         new.forEach { inFlight -= "credits:$it" }
-        if (!catalog.isCurrent(scope)) return
+        if (!catalog.isCurrent(scope)) return false
         val candidates = sample.flatMap { saved.credits["$it"]?.directors.orEmpty() }.groupingBy { it }.eachCount()
-            .entries.sortedWith(compareByDescending<Map.Entry<TidyPerson, Int>> { it.value }.thenBy { it.key.id }).take(8).map { it.key }
-        val due = candidates.asSequence().filter { due("films:${it.id}", saved.films["${it.id}"]?.at, 30 * DAY) }.take(6).toList()
-        coroutineScope {
+            .entries.sortedWith(compareByDescending<Map.Entry<TidyPerson, Int>> { it.value }.thenBy { it.key.id }).take(PEOPLE).map { it.key }
+        val due = candidates.asSequence().filter { due("films:${it.id}", saved.films["${it.id}"]?.at, 30 * DAY) }.take(FILMS_AT_ONCE).toList()
+        val found = coroutineScope {
             due.map { person -> async {
-                val response = fetch("person/${person.id}/movie_credits") ?: return@async null
-                val films = response.optJSONArray("crew").orEmpty().mapNotNull { it as? JsonObject }
-                    .filter { it.optString("job") == "Director" }.sortedByDescending { it.optString("release_date") }
-                    .mapNotNull(::pick).distinctBy { it.tmdbId }.take(300)
-                person.id to TidyFilmography(now(), films)
+                fetchFilms(person.id)?.let { person.id to it }
             } }.awaitAll().filterNotNull()
-        }.forEach { (id, films) -> saved = saved.copy(films = saved.films + ("$id" to films)) }
+        }
+        if (found.size < due.size) failed = true
+        found.forEach { (id, films) -> saved = saved.copy(films = saved.films - "$id" + ("$id" to films)) }
         due.forEach { inFlight -= "films:${it.id}" }
         currentCoroutineContext().ensureActive()
-        if (catalog.isCurrent(scope)) save()
+        if (!catalog.isCurrent(scope)) return false
+        if (new.isNotEmpty() || due.isNotEmpty()) save()
+        return !failed && new.size < CREDITS_AT_ONCE && due.size < FILMS_AT_ONCE
     }
 
-    private suspend fun directors(scope: OnDemandTidyScope): List<OnDemandTidyDirector> {
-        // Rebuild against the current provider sample, not the last profile's favorite directors.
-        val sample = catalog.sample(scope, 24).mapNotNull { it.tmdbId }
-        val people = sample.flatMap { saved.credits[it]?.directors.orEmpty() }.distinctBy { it.id }.take(24)
-        val found = ArrayList<OnDemandTidyDirector>()
-        for (person in people) {
-            if (!catalog.isCurrent(scope)) return emptyList()
-            val films = saved.films["${person.id}"]?.films.orEmpty()
-            // Every film of theirs you have, so the folder and its count are complete.
-            val owned = catalog.inOrder(scope, films, maxOf(films.size, ROW_LIMIT))
-            if (owned.size >= 2) {
-                val votes = films.associate { it.tmdbId to it.votes }
-                val fame = owned.mapNotNull { it.item.tmdbId }.distinct().sumOf { (votes[it] ?: 0).toLong() }
-                found += OnDemandTidyDirector(person.id, person.name, person.photo, owned, fame)
+    private suspend fun fetchFilms(id: Int): TidyFilmography? {
+        val response = fetch("person/$id/movie_credits") ?: return null
+        val films = response.optJSONArray("crew").orEmpty().mapNotNull { it as? JsonObject }
+            .filter { it.optString("job") == "Director" }.sortedByDescending { it.optString("release_date") }
+            .mapNotNull(::pick).distinctBy { it.tmdbId }.take(300)
+        return TidyFilmography(now(), films)
+    }
+
+    private fun directorStamp(session: Session): String {
+        var known = 17L
+        saved.credits.forEach { (id, c) -> known = known * 31 + id.hashCode() + c.at }
+        saved.films.forEach { (id, f) -> known = known * 31 + id.hashCode() + f.at }
+        return "${session.content}|$known"
+    }
+
+    private suspend fun directors(session: Session, quick: Boolean, checked: Long): List<OnDemandTidyDirector> {
+        val scope = session.scope
+        val stamp = directorStamp(session)
+        session.directors?.let { (known, people) ->
+            if (known == stamp || (quick && people.isNotEmpty())) {
+                val kept = session.saved?.directors
+                if (kept != null && known == stamp && checked > kept.checked) session.keep(DIRECTOR_PART) { it.copy(directors = kept.copy(checked = checked)) }
+                return people
             }
         }
+        val kept = session.saved?.directors
+        if (kept != null && session.directors == null) {
+            val fresh = session.fresh(DIRECTOR_PART, kept.stamp, stamp)
+            if (fresh || quick) {
+                val items = catalog.byUid(scope, kept.people.flatMap { p -> p.cards.map { it.uid } }.distinct())
+                val people = kept.people.mapNotNull { p ->
+                    val picks = saved.films["${p.id}"]?.films.orEmpty().associateBy { it.tmdbId }
+                    val owned = p.cards.mapNotNull { c -> items[c.uid]?.let { OnDemandTidyCard(it.copy(copies = c.copies), picks[c.tmdb]) } }
+                    if (owned.size < 2) null else OnDemandTidyDirector(p.id, p.name, p.photo, owned, p.fame)
+                }
+                if (fresh || people.isNotEmpty()) {
+                    session.directors = (if (fresh) stamp else "") to people
+                    if (fresh && checked > kept.checked) session.keep(DIRECTOR_PART) { it.copy(directors = kept.copy(checked = checked)) }
+                    return people
+                }
+            }
+        }
+        // Rebuild against the current provider sample, not the last profile's favorite directors.
+        val sample = catalog.sample(scope, SAMPLE).mapNotNull { it.tmdbId }
+        val people = sample.flatMap { saved.credits[it]?.directors.orEmpty() }.distinctBy { it.id }
+            .filter { !saved.films["${it.id}"]?.films.isNullOrEmpty() }.take(PEOPLE)
+        // Every film of theirs you have, so the folder and its count are complete; all looked up in one go.
+        val owned = ownedFilms(scope, people.flatMap { saved.films["${it.id}"]?.films.orEmpty() })
+        if (owned.isNotEmpty()) session.matched = true
+        if (!catalog.isCurrent(scope)) return emptyList()
+        val found = people.mapNotNull { person ->
+            val films = saved.films["${person.id}"]?.films.orEmpty()
+            val cards = films.mapNotNull { owned[it.tmdbId] }.distinctBy { it.item.uid }
+            if (cards.size < 2) return@mapNotNull null
+            val votes = films.associate { it.tmdbId to it.votes }
+            val fame = cards.mapNotNull { it.item.tmdbId }.distinct().sumOf { (votes[it] ?: 0).toLong() }
+            OnDemandTidyDirector(person.id, person.name, person.photo, cards, fame)
+        }
         // The best known first (TMDB vote counts of the films you have), not the ones with the most films.
-        return found.sortedWith(compareByDescending<OnDemandTidyDirector> { it.fame }
-            .thenByDescending { it.items.size }.thenBy { it.name }).take(12)
+        val sorted = found.sortedWith(compareByDescending<OnDemandTidyDirector> { it.fame }
+            .thenByDescending { it.items.size }.thenBy { it.name }).take(SHOWN_DIRECTORS)
+        session.directors = stamp to sorted
+        if (people.isNotEmpty()) session.keep(DIRECTOR_PART) { page ->
+            page.copy(directors = TidySavedDirectors(stamp, checked, sorted.map { TidySavedDirector(it.id, it.name, it.photo, it.fame, it.items.map(::savedCard)) }))
+        }
+        return sorted
+    }
+
+    /** Which of these films you have, by TMDB id. Films with the same name go in separate lookups, so one never hides the other. */
+    private suspend fun ownedFilms(scope: OnDemandTidyScope, films: List<OnDemandTidyPick>): Map<String?, OnDemandTidyCard> {
+        val turns = HashMap<String, Int>()
+        val lookups = ArrayList<ArrayList<OnDemandTidyPick>>()
+        for (film in films.distinctBy { it.tmdbId }) {
+            val name = VodTitles.normalize(film.title)
+            val turn = turns[name] ?: 0
+            turns[name] = turn + 1
+            if (lookups.size <= turn) lookups += ArrayList<OnDemandTidyPick>()
+            lookups[turn] += film
+        }
+        val out = HashMap<String?, OnDemandTidyCard>()
+        for (part in lookups.flatMap { it.chunked(300) }) {
+            currentCoroutineContext().ensureActive()
+            catalog.inOrder(scope, part, part.size).forEach { card -> card.pick?.let { pick -> if (pick.tmdbId !in out) out[pick.tmdbId] = card } }
+        }
+        return out
     }
 
     private suspend fun fetch(path: String, params: Map<String, String> = emptyMap()): JsonObject? = gate.withPermit {
@@ -276,14 +467,15 @@ internal class OnDemandTidySource(
             loaded = true
             saved = runCatching { readCache()?.takeIf { it.length <= MAX_CACHE }?.let { liveTvJson.decodeFromString<TidySaved>(it) } }.getOrNull() ?: TidySaved()
             saved = bounded(saved)
+            pages = pageFile?.let { file -> runCatching { file.read()?.let { liveTvJson.decodeFromString<TidySavedPages>(it) } }.getOrNull() } ?: TidySavedPages()
         }
         if (saved.language != language()) { saved = TidySaved(language = language()); attempted.clear() }
     }
 
     private fun bounded(cache: TidySaved) = cache.copy(
         lists = cache.lists.entries.take(6).associate { it.key to it.value.copy(picks = it.value.picks.take(LIST_LIMIT)) },
-        credits = cache.credits.entries.takeLastSafe(240).associate { it.key to it.value.copy(directors = it.value.directors.take(4)) },
-        films = cache.films.entries.takeLastSafe(32).associate { it.key to it.value.copy(films = it.value.films.take(300)) },
+        credits = cache.credits.entries.takeLastSafe(400).associate { it.key to it.value.copy(directors = it.value.directors.take(4)) },
+        films = cache.films.entries.takeLastSafe(60).associate { it.key to it.value.copy(films = it.value.films.take(300)) },
     )
     private fun save() {
         saved = bounded(saved)
@@ -296,6 +488,12 @@ internal class OnDemandTidySource(
             if (text.length <= MAX_CACHE) writeCache(text)
         }
     }
+    private fun savePages(session: Session) {
+        val file = pageFile ?: return
+        if (!session.changed) return
+        session.changed = false
+        runCatching { liveTvJson.encodeToString(pages).takeIf { it.length <= MAX_CACHE }?.let(file.write) }
+    }
     private fun <T> Collection<T>.takeLastSafe(n: Int): List<T> = toList().takeLast(n)
     private fun image(path: String): String? = path.takeIf { it.startsWith('/') && it.length <= 500 }?.let { "https://image.tmdb.org/t/p/w500$it" }
 
@@ -303,6 +501,14 @@ internal class OnDemandTidySource(
         const val ROW_LIMIT = 60
         const val LIST_PAGES = 5
         const val LIST_LIMIT = 100
+        /** The newest movies looked at for directors, and how many lookups one opening makes. */
+        private const val SAMPLE = 80
+        private const val CREDITS_AT_ONCE = 24
+        private const val FILMS_AT_ONCE = 12
+        private const val PEOPLE = 40
+        private const val SHOWN_DIRECTORS = 24
+        private const val GENRE_PART = "genres"
+        private const val DIRECTOR_PART = "directors"
         private const val HOUR = 3_600_000L
         private const val DAY = 24 * HOUR
         const val MAX_CACHE = 4_000_000
@@ -323,5 +529,16 @@ internal object OnDemandTidy {
             Unit
         },
         language = { TmdbSettingsRepository.snapshot().language },
+        pageFile = TidyPageFile(
+            read = {
+                if (LiveTvFiles.size(LiveTvDirs.STATE, "on_demand_tidy_page_v1.json") <= OnDemandTidySource.MAX_CACHE)
+                    LiveTvFiles.readSmall(LiveTvDirs.STATE, "on_demand_tidy_page_v1.json") else null
+            },
+            write = {
+                LiveTvFiles.writeSmall(LiveTvDirs.STATE, "on_demand_tidy_page_v1.json.tmp", it)
+                LiveTvFiles.replace(LiveTvDirs.STATE, "on_demand_tidy_page_v1.json.tmp", "on_demand_tidy_page_v1.json")
+            },
+        ),
+        revision = { OnDemandGenreIndex.updates.value },
     )
 }

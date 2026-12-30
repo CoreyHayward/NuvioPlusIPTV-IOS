@@ -111,7 +111,7 @@ internal actual object OnDemandStore {
     actual fun tidyInOrder(kind: VodKind, picks: List<OnDemandTidyPick>, providers: Set<String>, excluded: Set<String>, limit: Int): List<Pair<Int, VodItem>> {
         val seen = HashSet<String>(); val out = ArrayList<Pair<Int, VodItem>>()
         for ((index, pick) in picks.take(300).withIndex()) {
-            if (out.size >= limit.coerceIn(0, 60)) break
+            if (out.size >= limit.coerceIn(0, 300)) break
             val norm = VodTitles.normalize(pick.title)
             val keys = tidyTmdb["${kind.key}:${pick.tmdbId}"].orEmpty() + tidyNames["${kind.key}:$norm"].orEmpty()
             val candidates = keys.asSequence().mapNotNull { items[it] }.filter { tidyAllowed(it, providers, excluded) }
@@ -143,10 +143,21 @@ internal actual object OnDemandStore {
     actual fun tidyHasAdult(kind: VodKind, providers: Set<String>, excluded: Set<String>): Boolean =
         items.values.any { tidyAdult(it, kind, providers, excluded) }
 
+    actual fun tidyByUid(kind: VodKind, uids: Collection<String>, providers: Set<String>, excluded: Set<String>): List<VodItem> {
+        val out = ArrayList<VodItem>(uids.size)
+        for (playlist in providers) {
+            val prefix = "${kind.key}:$playlist:"
+            uids.filter { it.startsWith(prefix) }.forEach { uid ->
+                item(playlist, kind, uid.removePrefix(prefix))?.takeIf { tidyAllowed(it, providers, excluded) }?.let { out += it }
+            }
+        }
+        return out.distinctBy { it.uid }
+    }
+
     actual fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem> =
         tidyTmdb.asSequence().filter { it.key.startsWith("movie:") && it.key != "movie:" }.flatMap { it.value.asSequence() }
-            .mapNotNull { items[it] }.filter { tidyAllowed(it, providers, excluded) }.take(96)
-            .sortedByDescending { it.addedSec }.distinctBy { it.tmdbId }.take(limit.coerceIn(0, 24)).toList()
+            .mapNotNull { items[it] }.filter { tidyAllowed(it, providers, excluded) }.take(240)
+            .sortedByDescending { it.addedSec }.distinctBy { it.tmdbId }.take(limit.coerceIn(0, 80)).toList()
 
     actual fun cacheTidyGenres(kind: VodKind, tmdbId: String, bits: Int) {
         if (bits != 0) tidyTmdb["${kind.key}:$tmdbId"].orEmpty().take(400).forEach { addTidyGenres(it, bits); regularItems += it }

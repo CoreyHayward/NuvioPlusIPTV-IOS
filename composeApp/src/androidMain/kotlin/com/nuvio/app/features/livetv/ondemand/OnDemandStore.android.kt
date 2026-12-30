@@ -396,7 +396,7 @@ internal actual object OnDemandStore {
         val names = read("norm", norms)
         val seenIds = HashSet<String>(); val seenNames = HashSet<String>(); val out = ArrayList<Pair<Int, VodItem>>()
         bounded.forEachIndexed { index, pick ->
-            if (out.size >= limit.coerceAtMost(60)) return@forEachIndexed
+            if (out.size >= limit.coerceAtMost(300)) return@forEachIndexed
             val norm = norms[index]; val id = pick.tmdbId?.takeIf { it.isNotBlank() }
             if ((id != null && id in seenIds) || (norm.isNotBlank() && norm in seenNames)) return@forEachIndexed
             val matchingNames = names[norm].orEmpty().filter { pick.year == null || it.year == null || kotlin.math.abs(it.year - pick.year) <= 1 }
@@ -437,12 +437,26 @@ internal actual object OnDemandStore {
         return db.rawQuery("SELECT 1 FROM items i WHERE i.kind=? AND ${tidyAdultWhere(kind, providers, excluded)} LIMIT 1", arrayOf(kind.key)).use { it.moveToFirst() }
     }
 
+    actual fun tidyByUid(kind: VodKind, uids: Collection<String>, providers: Set<String>, excluded: Set<String>): List<VodItem> {
+        if (providers.isEmpty() || uids.isEmpty()) return emptyList()
+        val scope = tidyWhere(kind, providers, excluded)
+        val out = ArrayList<VodItem>(uids.size)
+        // uid = "<kind>:<playlist>:<id>": looked up by the table's own key, a few hundred at a time.
+        for (playlist in providers) {
+            val prefix = "${kind.key}:$playlist:"
+            uids.filter { it.startsWith(prefix) }.map { it.removePrefix(prefix) }.distinct().chunked(400).forEach { ids ->
+                out += query("SELECT * FROM items WHERE pl=? AND kind=? AND id IN (${ids.joinToString(",") { "?" }}) AND $scope", listOf(playlist, kind.key) + ids)
+            }
+        }
+        return out.distinctBy { it.uid }
+    }
+
     actual fun tidyMovieSample(providers: Set<String>, excluded: Set<String>, limit: Int): List<VodItem> {
         if (providers.isEmpty()) return emptyList()
         // A fixed newest window through items_added, never a GROUP BY across every movie.
-        return query("SELECT * FROM items INDEXED BY items_added WHERE kind=? AND tmdb IS NOT NULL AND tmdb!='' AND ${tidyWhere(VodKind.MOVIE, providers, excluded)} ORDER BY added DESC, rowid DESC LIMIT 96", listOf(VodKind.MOVIE.key))
+        return query("SELECT * FROM items INDEXED BY items_added WHERE kind=? AND tmdb IS NOT NULL AND tmdb!='' AND ${tidyWhere(VodKind.MOVIE, providers, excluded)} ORDER BY added DESC, rowid DESC LIMIT 240", listOf(VodKind.MOVIE.key))
             .filterNot { isAdult(it) }
-            .distinctBy { it.tmdbId }.take(limit.coerceIn(0, 24))
+            .distinctBy { it.tmdbId }.take(limit.coerceIn(0, 80))
     }
 
     actual fun cacheTidyGenres(kind: VodKind, tmdbId: String, bits: Int) {

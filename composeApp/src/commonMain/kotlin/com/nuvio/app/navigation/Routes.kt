@@ -237,6 +237,17 @@ data class LiveTvSportsLeagueRoute(val leagueId: String, override val title: Str
         get() = "LiveTv"
 }
 
+/** One of Tidy View's lists, genres or directors, opened from a row on Home. */
+@Serializable
+data class LiveTvOnDemandFolderRoute(
+    val folder: String,
+    val kind: String,
+    override val title: String = "",
+) : AppRoute {
+    override val preferredTabName: String
+        get() = "LiveTv"
+}
+
 @Serializable
 data class LiveTvOnDemandSeeAllRoute(
     val kind: String,

@@ -60,6 +60,7 @@ import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.ondemand.OnDemandPlayback
 import com.nuvio.app.features.livetv.ondemand.VodItem
 import com.nuvio.app.features.livetv.ondemand.VodKind
+import com.nuvio.app.features.livetv.ondemand.VodMatch
 import com.nuvio.app.features.livetv.sports.ChannelMatch
 import com.nuvio.app.features.livetv.sports.GameState
 import com.nuvio.app.features.livetv.sports.Sport
@@ -76,7 +77,11 @@ import com.nuvio.app.features.livetv.parental.ParentalControls
 import com.nuvio.app.features.livetv.ui.OnDemandSearchBridge
 import com.nuvio.app.features.livetv.ui.OnDemandTitleSheet
 import com.nuvio.app.features.livetv.ui.formatClock
+import com.nuvio.app.features.livetv.ui.TidyFolder
+import com.nuvio.app.features.livetv.ui.rememberTidyArtworkCard
 import com.nuvio.app.features.livetv.ui.rememberVodArtworkCard
+import com.nuvio.app.features.livetv.ui.tidyGenreLabel
+import com.nuvio.app.features.livetv.ui.tidyInitials
 import com.nuvio.app.features.livetv.ui.sports.LeagueMark
 import com.nuvio.app.features.livetv.ui.sports.SportsBadge
 import com.nuvio.app.features.livetv.ui.sports.SportsLiveRed
@@ -116,6 +121,8 @@ internal object HomeLiveRowActions {
     /** Opens Multiview's Sports mode with this channel in the first pane (null when Multiview isn't offered). */
     var openMultiview: ((String?) -> Unit)? = null
     var openVodSeeAll: ((VodKind, String?, String) -> Unit)? = null
+    /** One of Tidy View's lists, genres or directors (folder, movies or series first, its name). */
+    var openTidyFolder: ((String, VodKind, String) -> Unit)? = null
     /** Downloaded row: play a saved download, open a show's episodes, open Downloads. */
     var openDownload: ((com.nuvio.app.features.downloads.DownloadItem) -> Unit)? = null
     var openDownloadShow: ((showId: String, title: String) -> Unit)? = null
@@ -142,7 +149,8 @@ internal fun HomeLiveRowSection(rowKey: String, sectionPadding: Dp, modifier: Mo
         HomeLiveRow.KIND_SPORTS -> SportsRow(row, title, sectionPadding, modifier, onEdit)
         HomeLiveRow.KIND_DOWNLOADS -> DownloadsHomeRow(title, sectionPadding, modifier)
         HomeLiveRow.KIND_RECORDINGS -> RecordingsHomeRow(title, sectionPadding, modifier)
-        else -> VodRow(row, title, sectionPadding, modifier, onEdit)
+        else -> if (TidyHomeRows.isTiles(row.source)) TidyTilesRow(row, title, sectionPadding, modifier, onEdit)
+            else VodRow(row, title, sectionPadding, modifier, onEdit)
     }
     if (editing) HomeRowEditSheet(row = row, onDismiss = { editing = false })
 }
@@ -467,16 +475,48 @@ private fun VodHoldSheet(item: VodItem, continueRow: Boolean, onDismiss: () -> U
     }
 }
 
+/** A tile for each genre or director, like Tidy View's own row; a tap opens its page, a hold the row's options. */
+@Composable
+private fun TidyTilesRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier: Modifier, onEdit: () -> Unit) {
+    val all by HomeTidyRowsData.tiles.collectAsStateWithLifecycle()
+    val tiles = all[row.id].orEmpty()
+    if (tiles.isEmpty()) return
+    NuvioShelfSection(
+        title = title,
+        entries = tiles,
+        modifier = modifier,
+        headerHorizontalPadding = sectionPadding,
+        rowContentPadding = PaddingValues(horizontal = sectionPadding),
+        key = { it.folder },
+    ) { tile ->
+        val name = tile.genre?.let { stringResource(tidyGenreLabel(it)) } ?: tile.name
+        TidyFolder(
+            title = name,
+            image = tile.photo,
+            onClick = { HomeLiveRowActions.openTidyFolder?.invoke(tile.folder, tile.kind, name) },
+            onHide = onEdit,
+            count = tile.count,
+            initials = if (tile.genre == null) tidyInitials(tile.name) else null,
+        )
+    }
+}
+
 @Composable
 private fun VodRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier: Modifier, onEdit: () -> Unit) {
     val all by HomeLiveRowsData.vodItems.collectAsStateWithLifecycle()
-    val items = all[row.id].orEmpty()
+    val tidyRow = TidyHomeRows.isTidy(row.source)
+    val tidy by HomeTidyRowsData.cards.collectAsStateWithLifecycle()
+    val cards = if (tidyRow) tidy[row.id].orEmpty() else emptyList()
+    val items = if (tidyRow) remember(cards) { cards.map { it.item } } else all[row.id].orEmpty()
+    val picks = remember(cards) { cards.associate { it.item.uid to it.pick } }
     if (items.isEmpty()) return
     val watchedState by WatchedRepository.uiState.collectAsStateWithLifecycle()
     var selected by remember { mutableStateOf<VodItem?>(null) }
     var held by remember { mutableStateOf<VodItem?>(null) }
     // Continue Watching On Demand has no page of its own to see all.
-    val seeAll = HomeLiveRowActions.openVodSeeAll?.takeIf { row.source != HomeLiveRow.VOD_CONTINUE }?.let { go ->
+    val folder = remember(row.source) { TidyHomeRows.folderOf(row.source) }
+    val seeAll: (() -> Unit)? = if (tidyRow) HomeLiveRowActions.openTidyFolder?.let { go -> folder?.let { (id, kind) -> { go(id, kind, title) } } }
+    else HomeLiveRowActions.openVodSeeAll?.takeIf { row.source != HomeLiveRow.VOD_CONTINUE }?.let { go ->
         {
             when (row.source) {
                 HomeLiveRow.VOD_RECENT_MOVIES -> go(VodKind.MOVIE, null, title)
@@ -497,7 +537,9 @@ private fun VodRow(row: HomeLiveRow, title: String, sectionPadding: Dp, modifier
         onViewAllClick = seeAll,
         key = { it.uid },
     ) { item ->
-        val artwork = rememberVodArtworkCard(item)
+        // A title from TMDB's lists already has its poster and name; the others are looked up like in every row.
+        val pick = picks[item.uid]
+        val artwork = if (pick != null) rememberTidyArtworkCard(item, VodMatch(pick.poster.orEmpty(), pick.title, pick.tmdbId, 0)) else rememberVodArtworkCard(item)
         val match = artwork.match
         val watched = remember(item.uid, match, watchedState.watchedKeys) { OnDemandPlayback.isWatched(item, match) }
         NuvioPosterCard(

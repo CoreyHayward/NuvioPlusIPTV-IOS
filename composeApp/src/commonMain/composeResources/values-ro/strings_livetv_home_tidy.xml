@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">În tendințe, populare sau cel mai bine cotate</string>
+    <string name="home_rows_tidy_lists_hint">Titlurile tale, în ordinea TMDB</string>
+    <string name="home_rows_tidy_one_genre">Un gen</string>
+    <string name="home_rows_tidy_one_director">Un regizor</string>
+    <string name="home_rows_tidy_tiles_hint">Un rând de dale, câte una pentru fiecare</string>
+    <string name="home_rows_tidy_none">Încă nu este nimic de ales. Sortarea unui playlist nou durează câteva minute.</string>
+    <string name="home_rows_tidy_trending_movies">Filme în tendințe</string>
+    <string name="home_rows_tidy_trending_series">Seriale în tendințe</string>
+    <string name="home_rows_tidy_popular_movies">Filme populare</string>
+    <string name="home_rows_tidy_popular_series">Seriale populare</string>
+    <string name="home_rows_tidy_top_rated_movies">Cele mai bine cotate filme</string>
+    <string name="home_rows_tidy_top_rated_series">Cele mai bine cotate seriale</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Filme în tendințe</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Seriale în tendințe</string>
+</resources>

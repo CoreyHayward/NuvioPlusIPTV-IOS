@@ -77,7 +77,7 @@ internal object OnDemandGenreIndex {
     private val mutable = MutableStateFlow(0L)
     val updates = mutable.asStateFlow()
     suspend fun ensure(scope: OnDemandTidyScope, visible: () -> Boolean, includeGenres: Boolean = true) {
-        fun current() = visible() && scope.user.vodTidy && ProfileRepository.activeProfileId == scope.profile &&
+        fun current() = visible() && (scope.home || scope.user.vodTidy) && ProfileRepository.activeProfileId == scope.profile &&
             VideoPlaying.open.value == 0 && OnDemandRepository.tidyCatalog.isCurrent(scope)
         currentCoroutineContext().ensureActive()
         if (!OnDemandGenreIndexPlatform.available || scope.providers.isEmpty() || scope.categories.isEmpty() || !current()) return

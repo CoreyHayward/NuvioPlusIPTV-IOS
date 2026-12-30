@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="home_rows_tidy_lists">In trend, populair of best beoordeeld</string>
+    <string name="home_rows_tidy_lists_hint">Je eigen titels, in de volgorde van TMDB</string>
+    <string name="home_rows_tidy_one_genre">Eén genre</string>
+    <string name="home_rows_tidy_one_director">Eén regisseur</string>
+    <string name="home_rows_tidy_tiles_hint">Een rij tegels, één voor elk</string>
+    <string name="home_rows_tidy_none">Nog niets om te kiezen. Een nieuwe afspeellijst sorteren duurt een paar minuten.</string>
+    <string name="home_rows_tidy_trending_movies">Films in trend</string>
+    <string name="home_rows_tidy_trending_series">Series in trend</string>
+    <string name="home_rows_tidy_popular_movies">Populaire films</string>
+    <string name="home_rows_tidy_popular_series">Populaire series</string>
+    <string name="home_rows_tidy_top_rated_movies">Best beoordeelde films</string>
+    <string name="home_rows_tidy_top_rated_series">Best beoordeelde series</string>
+    <string name="home_rows_tidy_trending_genre_movies">%1$s: Films in trend</string>
+    <string name="home_rows_tidy_trending_genre_series">%1$s: Series in trend</string>
+</resources>

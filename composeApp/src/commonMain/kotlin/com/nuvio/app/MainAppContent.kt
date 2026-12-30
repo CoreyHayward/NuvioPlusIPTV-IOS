@@ -1205,6 +1205,9 @@ internal fun MainAppContent(
                 openVodSeeAll = { kind, categoryUid, title ->
                     navController.navigate(LiveTvOnDemandSeeAllRoute(kind = kind.key, categoryUid = categoryUid, title = title))
                 }
+                openTidyFolder = { folder, kind, title ->
+                    navController.navigate(LiveTvOnDemandFolderRoute(folder = folder, kind = kind.key, title = title))
+                }
                 // Downloaded and Recordings rows (Back comes back to Home).
                 openDownload = { item -> openDownloadedItem(item) }
                 openDownloadShow = { showId, title -> navController.navigate(DownloadShowRoute(showId, title)) }
@@ -2263,6 +2266,17 @@ internal fun MainAppContent(
                 entry<LiveTvSportsLeagueRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)
                     SportsLeagueScreen(leagueId = route.leagueId, onBack = onBack, actions = sportsActions, modifier = Modifier.fillMaxSize())
+                }
+                entry<LiveTvOnDemandFolderRoute> { route ->
+                    val onBack = rememberGuardedPopBackStack(navController, route)
+                    com.nuvio.app.features.livetv.ui.OnDemandTidyFolderScreen(
+                        folder = route.folder,
+                        kindKey = route.kind,
+                        title = route.title,
+                        onBack = onBack,
+                        actions = onDemandActions,
+                        modifier = Modifier.fillMaxSize(),
+                    )
                 }
                 entry<LiveTvOnDemandSeeAllRoute> { route ->
                     val onBack = rememberGuardedPopBackStack(navController, route)

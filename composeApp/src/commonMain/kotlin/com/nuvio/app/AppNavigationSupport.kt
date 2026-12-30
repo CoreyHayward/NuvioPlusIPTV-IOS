@@ -56,6 +56,7 @@ internal val navigationSavedStateConfiguration = SavedStateConfiguration {
             subclass(LiveTvGuideRoute::class, LiveTvGuideRoute.serializer())
             subclass(LiveTvOnDemandRoute::class, LiveTvOnDemandRoute.serializer())
             subclass(LiveTvOnDemandSeeAllRoute::class, LiveTvOnDemandSeeAllRoute.serializer())
+            subclass(LiveTvOnDemandFolderRoute::class, LiveTvOnDemandFolderRoute.serializer())
             subclass(LiveTvRecordingsRoute::class, LiveTvRecordingsRoute.serializer())
             subclass(LiveTvRecordingSettingsRoute::class, LiveTvRecordingSettingsRoute.serializer())
             subclass(LiveTvCalendarRoute::class, LiveTvCalendarRoute.serializer())
