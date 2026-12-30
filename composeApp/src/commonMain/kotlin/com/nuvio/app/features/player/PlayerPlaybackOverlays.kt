@@ -34,6 +34,8 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     onUnlock: () -> Unit,
     showOpeningOverlay: Boolean,
     backdropArtwork: String?,
+    /** A replayed game: its card, without the score, in the artwork's place. */
+    backdropGame: com.nuvio.app.features.livetv.sports.SportsEvent? = null,
     logo: String?,
     title: String,
     onBackWithProgress: () -> Unit,
@@ -93,6 +95,7 @@ internal fun BoxScope.PlayerPlaybackOverlays(
     ) {
         OpeningOverlay(
             artwork = backdropArtwork,
+            game = backdropGame,
             logo = logo,
             title = title,
             onBack = onBackWithProgress,

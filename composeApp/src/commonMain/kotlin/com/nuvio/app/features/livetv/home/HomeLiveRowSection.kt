@@ -9,6 +9,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
@@ -202,7 +203,10 @@ private fun ChannelCard(e: HomeChannelEntry, row: HomeLiveRow, now: Long, onClic
             Modifier.fillMaxWidth().height(if (portrait) 104.dp else 92.dp).background(tokens.colors.surfaceCard),
             contentAlignment = Alignment.Center,
         ) {
-            ChannelLogo(e.channel, width = if (portrait) 96.dp else 150.dp, height = if (portrait) 72.dp else 64.dp, inset = NuvioTokens.Space.s2)
+            // A game on this channel: its card in the design picked in Sports settings.
+            val game = com.nuvio.app.features.livetv.ui.sports.rememberGameOn(e.channel.key, p)
+            if (game != null) com.nuvio.app.features.livetv.ui.sports.GamePosterCard(game, Modifier.fillMaxSize(), heading = false)
+            else ChannelLogo(e.channel, width = if (portrait) 96.dp else 150.dp, height = if (portrait) 72.dp else 64.dp, inset = NuvioTokens.Space.s2)
             if (row.showNumber && e.channel.number > 0) {
                 Text(
                     e.channel.number.toString(),

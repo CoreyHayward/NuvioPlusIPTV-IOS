@@ -10,6 +10,7 @@ too. Typing in the box uses the box instead and leaves this file alone.
 -->
 
 ## New
+- Games now have your Sports card design everywhere a poster shows, instead of your guide provider's picture: search, Recordings, replays, the Calendar and Home's channel rows. Recordings and replays never show the score.
 
 ## From Nuvio Mobile 1.1.0-beta.12
 

@@ -59,6 +59,7 @@ import org.jetbrains.compose.resources.stringResource
 @Composable
 internal fun OpeningOverlay(
     artwork: String?,
+    game: com.nuvio.app.features.livetv.sports.SportsEvent? = null,
     logo: String?,
     title: String?,
     onBack: () -> Unit,
@@ -93,8 +94,9 @@ internal fun OpeningOverlay(
         val logoWidth = minOf(320.dp, maxWidth - 48.dp)
         val logoHeight = minOf(180.dp, maxHeight * 0.4f)
         val titleFontSize = if (maxWidth < 600.dp) 30.sp else 42.sp
-        if (artwork != null) {
-            AsyncImage(
+        if (artwork != null || game != null) {
+            if (game != null) com.nuvio.app.features.livetv.ui.sports.GamePosterCard(game, Modifier.fillMaxSize(), aired = true, heading = false)
+            else AsyncImage(
                 model = artwork,
                 contentDescription = null,
                 modifier = Modifier.fillMaxSize(),

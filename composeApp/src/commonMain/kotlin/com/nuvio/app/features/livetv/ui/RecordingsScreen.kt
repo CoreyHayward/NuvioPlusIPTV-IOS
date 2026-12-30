@@ -1,5 +1,9 @@
 package com.nuvio.app.features.livetv.ui
 
+import com.nuvio.app.features.livetv.ui.sports.rememberGameOn
+import com.nuvio.app.features.livetv.ui.sports.GamePosterCard
+import com.nuvio.app.features.livetv.sports.SportsEvent
+import com.nuvio.app.features.livetv.record.rememberRecordingGame
 import com.nuvio.app.features.livetv.record.RECORDINGS_UNLOCK_ID
 import nuvio.composeapp.generated.resources.livetv_rec_locked_show
 import com.nuvio.app.features.livetv.record.NetworkLibrary
@@ -351,6 +355,7 @@ internal fun RecordingsScreen(
         RecordedShowPage(
             show = openShow,
             poster = rememberRecordingPoster(openShow.title, newest.channelName, newest.showLengthMs),
+            game = rememberRecordingGame(newest),
             statusLines = sourceLines.mapNotNull { (key, value) -> value?.let { key to it } }.toMap(),
             networkWarning = awayText.takeIf { netAway && openShow.episodes.any { NetworkLibrary.isNetwork(it) && entryFor(it).source !in downloads.ready } },
             deleteEnabled = !deletingShow && !moveState.active,
@@ -441,6 +446,7 @@ internal fun RecordingsScreen(
                         RecordedFolderCard(
                             show = entry,
                             poster = rememberRecordingPoster(entry.title, newest.channelName, newest.showLengthMs),
+                            game = rememberRecordingGame(newest),
                             statusLine = entry.episodes.firstNotNullOfOrNull { sourceLines[recordingEntryKey(it)] },
                             onClick = { openShowKey = entry.key },
                             onLongClick = { openShowKey = entry.key },
@@ -462,6 +468,7 @@ internal fun RecordingsScreen(
                         watched = spot?.watched == true,
                         posterTitle = r.title,
                         lengthMs = r.showLengthMs,
+                        game = rememberRecordingGame(r),
                         channelName = r.channelName,
                         channelLogo = r.channelLogo,
                         line = offlineStatus ?: if (failed) (r.problem ?: stringResource(Res.string.livetv_rec_failed_short)) else if (fromTv && netAway) stringResource(Res.string.livetv_ui_rec_net_unreachable)
@@ -689,6 +696,8 @@ private fun ScheduleRow(s: RecordingSchedule, onClick: () -> Unit) {
         if (s.useCatchup) stringResource(Res.string.livetv_rec_catchup_save) else null,
     ).joinToString("  ·  ")
     val poster = rememberRecordingPoster(s.title, s.channel.name)
+    val listing = remember(s.id, s.startMs, s.stopMs, s.title) { EpgProgram(startMs = s.startMs, stopMs = s.stopMs, title = s.title, description = s.description, episode = s.episode) }
+    val game = if (LiveTvPreferences.settings.value.showPosters) rememberGameOn(s.channel.key, listing) else null
     Row(
         modifier = Modifier.fillMaxWidth().clip(tokens.shapes.card).background(tokens.colors.surface)
             .combinedClickableCompat(onClick)
@@ -696,7 +705,7 @@ private fun ScheduleRow(s: RecordingSchedule, onClick: () -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s12),
     ) {
-        PosterBox(poster, s.channel.logo, Modifier.width(40.dp).aspectRatio(2f / 3f))
+        PosterBox(poster, s.channel.logo, Modifier.width(40.dp).aspectRatio(2f / 3f), game)
         Column(modifier = Modifier.weight(1f), verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2)) {
             Text(s.title + (s.episode?.let { "  ·  $it" } ?: ""), style = MaterialTheme.typography.bodyLarge, color = tokens.colors.textPrimary, fontWeight = FontWeight.Medium, maxLines = 1, overflow = TextOverflow.Ellipsis)
             Text(sub, style = MaterialTheme.typography.bodySmall, color = tokens.colors.textMuted, maxLines = 2, overflow = TextOverflow.Ellipsis)
@@ -902,12 +911,13 @@ private suspend fun guideListingAbout(rec: LiveTvRecording): String? {
     return guideDescriptionText(match.description)?.trim()?.takeIf { it.isNotEmpty() }
 }
 
-/** A portrait poster, or the channel's logo on the card color when there's none. */
+/** A portrait poster, or the channel's logo on the card color when there's none. [game]: its card, without the score, in the poster's place. */
 @Composable
-internal fun PosterBox(poster: String?, channelLogo: String?, modifier: Modifier) {
+internal fun PosterBox(poster: String?, channelLogo: String?, modifier: Modifier, game: SportsEvent? = null) {
     val tokens = MaterialTheme.nuvio
     Box(modifier = modifier.clip(RoundedCornerShape(NuvioTokens.Radius.md)).background(tokens.colors.surfaceCard), contentAlignment = Alignment.Center) {
         when {
+            game != null -> GamePosterCard(game, Modifier.fillMaxSize(), aired = true)
             poster != null -> AsyncImage(model = poster, contentDescription = null, modifier = Modifier.fillMaxSize(), contentScale = ContentScale.Crop)
             !channelLogo.isNullOrBlank() -> AsyncImage(model = channelLogo, contentDescription = null, modifier = Modifier.fillMaxSize().padding(NuvioTokens.Space.s8), contentScale = ContentScale.Fit)
             else -> Icon(Icons.Filled.FiberManualRecord, contentDescription = null, tint = tokens.colors.textMuted)
@@ -932,6 +942,8 @@ private fun RecordingPosterCard(
     /** Watched to the end (or marked watched): a tick on the picture. */
     watched: Boolean = false,
     lengthMs: Long = 0L,
+    /** The game it is. */
+    game: SportsEvent? = null,
 ) {
     val tokens = MaterialTheme.nuvio
     val poster = if (posterTitle != null) rememberRecordingPoster(posterTitle, channelName, lengthMs) else null
@@ -940,7 +952,7 @@ private fun RecordingPosterCard(
         verticalArrangement = Arrangement.spacedBy(NuvioTokens.Space.s2),
     ) {
         Box(Modifier.fillMaxWidth().aspectRatio(2f / 3f)) {
-            PosterBox(poster, channelLogo, Modifier.fillMaxSize())
+            PosterBox(poster, channelLogo, Modifier.fillMaxSize(), game)
             progress?.let {
                 LinearProgressIndicator(
                     progress = { it }, modifier = Modifier.align(Alignment.BottomCenter).fillMaxWidth()

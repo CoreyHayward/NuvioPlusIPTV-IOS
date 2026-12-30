@@ -425,6 +425,13 @@ internal object LiveTvPlayback {
      * replay starts at the right time. Once found it's saved with the playlist; until then it's
      * asked again on later replays.
      */
+    /** The picture of a replay: the guide's own, but the channel's logo for a game, whose card shows while it loads. */
+    private suspend fun replayPoster(channel: LiveChannel, program: EpgProgram): String? {
+        val game = kotlinx.coroutines.withContext(kotlinx.coroutines.Dispatchers.Default) { com.nuvio.app.features.livetv.record.RecordingGames.find(channel.key, program) }
+        com.nuvio.app.features.livetv.sports.SportsLive.replaying.value = game?.let { channel.key to it }
+        return if (game != null || com.nuvio.app.features.livetv.sports.GameOfShow.looksLikeGame(program)) channel.logo else program.icon ?: channel.logo
+    }
+
     suspend fun prepareCatchup(channel: LiveChannel, program: EpgProgram, profileId: Int, offsetMs: Long = 0L, carried: Int = 0): Long? =
         withSportsPlaybackHandoff { prepareArchive(channel, program, profileId, offsetMs, carried) }
 
@@ -443,7 +450,7 @@ internal object LiveTvPlayback {
             prefsRecordWatched(channel)
             return PlayerLaunchStore.put(PlayerLaunch(
                 profileId = profileId, title = localizedGuideTitleSuspend(program.title), sourceUrl = req.url, sourceHeaders = req.headers, stalkerMediaPolicy = req.mediaPolicy,
-                streamType = req.streamType, logo = channel.logo, poster = program.icon ?: channel.logo,
+                streamType = req.streamType, logo = channel.logo, poster = replayPoster(channel, program),
                 streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitleSuspend(program.title), program.subTitle), streamSubtitle = channel.name, pauseDescription = program.descriptionText,
                 providerName = channel.sourceName, providerAddonId = PROVIDER_ID, contentType = CONTENT_TYPE,
                 videoId = channel.key, parentMetaId = channel.key, parentMetaType = CONTENT_TYPE,
@@ -492,7 +499,7 @@ internal object LiveTvPlayback {
             sourceHeaders = req.headers,
             streamType = req.streamType,
             logo = channel.logo,
-            poster = program.icon ?: channel.logo,
+            poster = replayPoster(channel, program),
             streamTitle = com.nuvio.app.features.livetv.model.guideTitleWithSub(localizedGuideTitleSuspend(program.title), program.subTitle),
             streamSubtitle = channel.name,
             pauseDescription = program.descriptionText,

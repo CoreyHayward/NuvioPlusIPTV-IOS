@@ -57,5 +57,12 @@ internal object LiveTvStartup {
         // Sports: scores for followed teams, game reminders and alerts (its own loop stops when Sports is off).
         SportsRepository.start()
         SportsReminders.start()
+        // Recordings keep which game they are while it is still known, for their card later on.
+        scope.launch {
+            while (true) {
+                kotlinx.coroutines.delay(90_000)
+                com.nuvio.app.features.livetv.record.RecordingGames.keepLatest()
+            }
+        }
     }
 }

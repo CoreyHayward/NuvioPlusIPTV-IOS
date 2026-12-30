@@ -507,8 +507,10 @@ private fun DayCell(day: Long, list: List<CalendarEntry>, today: Long, selected:
             .then(if (day == selected) Modifier.border(2.dp, colors.accent, shape) else Modifier)
             .clickable { onPick(day) },
     ) {
-        if (art != null) {
-            AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
+        val game = top?.takeIf { it.kind == CalendarKind.GAME }?.eventId?.let { SportsRepository.eventById(it) }
+        if (game != null) com.nuvio.app.features.livetv.ui.sports.GamePosterCard(game, Modifier.fillMaxSize(), heading = false)
+        if (art != null || game != null) {
+            if (game == null) AsyncImage(model = art, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())
             Box(modifier = Modifier.fillMaxSize().background(androidx.compose.ui.graphics.Brush.verticalGradient(0f to Color.Black.copy(alpha = 0.65f), 0.55f to Color.Transparent)))
         }
         val isToday = day == today
@@ -588,7 +590,9 @@ private fun PosterTile(e: CalendarEntry, modifier: Modifier, open: (CalendarEntr
     val streaming = stringResource(Res.string.livetv_calendar_streaming)
     Column(modifier = modifier.combinedClickable(onClick = { open(e) }, onLongClick = { hold(e) })) {
         Box(modifier = Modifier.fillMaxWidth().aspectRatio(2f / 3f).clip(RoundedCornerShape(NuvioTokens.Radius.md)).background(tokens.colors.surfaceCard)) {
-            (calendarPoster(e.poster, e.contentId.takeIf { e.kind != CalendarKind.GAME }, e.type) ?: e.background)?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
+            val game = e.eventId?.takeIf { e.kind == CalendarKind.GAME }?.let { SportsRepository.eventById(it) }
+            if (game != null) com.nuvio.app.features.livetv.ui.sports.GamePosterCard(game, Modifier.fillMaxSize())
+            else (calendarPoster(e.poster, e.contentId.takeIf { e.kind != CalendarKind.GAME }, e.type) ?: e.background)?.let { AsyncImage(model = it, contentDescription = null, contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize()) }
         }
         Text(e.title, style = MaterialTheme.typography.labelMedium, fontWeight = FontWeight.SemiBold, color = tokens.colors.textPrimary, maxLines = 1, overflow = TextOverflow.Ellipsis, modifier = Modifier.padding(top = NuvioTokens.Space.s4))
         Text(timeText ?: streaming, style = MaterialTheme.typography.labelSmall, color = tokens.colors.textMuted, maxLines = 1)

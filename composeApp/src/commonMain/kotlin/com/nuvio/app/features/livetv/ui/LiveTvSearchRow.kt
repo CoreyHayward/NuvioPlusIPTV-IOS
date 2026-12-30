@@ -197,7 +197,10 @@ internal fun LiveTvSearchRow(
 private fun LiveSearchCard(hit: LiveSearchHit, poster: Boolean) {
     val now = LiveTvClock.nowMs()
     val p = hit.program
-    val image = p?.icon ?: hit.channel.logo
+    // A game: its card in the design picked in Sports settings; one that isn't known gets the channel's logo.
+    val game = com.nuvio.app.features.livetv.ui.sports.rememberGameOn(hit.channel.key, p)
+    val own = if (p == null || com.nuvio.app.features.livetv.sports.GameOfShow.looksLikeGame(p)) null else p.icon
+    val image = own ?: hit.channel.logo
     Column(
         modifier = Modifier
             .width(if (poster) 130.dp else 200.dp)
@@ -208,12 +211,13 @@ private fun LiveSearchCard(hit: LiveSearchHit, poster: Boolean) {
         Box(
             modifier = Modifier.fillMaxWidth().height(if (poster) 188.dp else 112.dp).background(MaterialTheme.colorScheme.surface),
         ) {
-            if (image != null) {
+            if (game != null) com.nuvio.app.features.livetv.ui.sports.GamePosterCard(game, Modifier.fillMaxWidth().height(if (poster) 188.dp else 112.dp), heading = false)
+            else if (image != null) {
                 AsyncImage(
                     model = image,
                     contentDescription = null,
-                    contentScale = if (p?.icon != null) ContentScale.Crop else ContentScale.Fit,
-                    modifier = Modifier.fillMaxWidth().height(if (poster) 188.dp else 112.dp).padding(if (p?.icon != null) 0.dp else 16.dp),
+                    contentScale = if (own != null) ContentScale.Crop else ContentScale.Fit,
+                    modifier = Modifier.fillMaxWidth().height(if (poster) 188.dp else 112.dp).padding(if (own != null) 0.dp else 16.dp),
                 )
             }
             Text(
