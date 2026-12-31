@@ -218,9 +218,11 @@ class MobileSportsGameStripTest {
 
     private fun holdBeta() {
         scrollToBeta()
-        val node = compose.onNode(hasText(beta.event.title) and hasAnyAncestor(hasScrollToIndexAction()), useUnmergedTree = true)
-        if (!node.isDisplayed()) node.performScrollTo()
-        node.assertIsDisplayed().performTouchInput { longClick() }
+        // The action belongs to the merged card, not its nested title. In very
+        // short windows the title can be clipped independently of the card.
+        val card = compose.onNode(hasText(beta.event.title) and hasClickAction() and hasAnyAncestor(hasScrollToIndexAction()))
+        if (!card.isDisplayed()) card.performScrollTo()
+        card.assertIsDisplayed().performTouchInput { longClick() }
     }
 
     private fun assertPickerButtons() {

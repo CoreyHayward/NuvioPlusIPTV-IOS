@@ -138,7 +138,7 @@ class HomeCatalogSettingsRepositoryTest {
     }
 
     @Test
-    fun catalogSyncPreservesPendingCollectionHeroSourceChanges(): Unit = runBlocking {
+    fun catalogSyncPreservesCollectionSettingsAndAppliesChangedHeroSources(): Unit = runBlocking {
         val context = RuntimeEnvironment.getApplication()
         listOf("nuvio_addons", "nuvio_collections", "nuvio_collection_mobile_settings").forEach { name ->
             context.getSharedPreferences(name, Context.MODE_PRIVATE).edit().clear().commit()
@@ -183,7 +183,9 @@ class HomeCatalogSettingsRepositoryTest {
                 HomeCatalogSettingsRepository.syncCatalogs(addons)
                 val editCount = preferences.editCount
                 assertEquals(settings, HomeCatalogSettingsRepository.uiState.value)
-                assertEquals("old", HomeRepository.uiState.value.heroItems.single().id)
+                // Hero fetching is asynchronous and now clears the old request cache while
+                // applying changed collection sources. Do not require a stale item to remain
+                // visible in that transition; verify the completed result and request count.
                 HomeCatalogSettingsRepository.syncCollections(CollectionRepository.collections.value)
 
                 withTimeout(5_000) { HomeRepository.uiState.first { it.heroItems.singleOrNull()?.id == "new" } }

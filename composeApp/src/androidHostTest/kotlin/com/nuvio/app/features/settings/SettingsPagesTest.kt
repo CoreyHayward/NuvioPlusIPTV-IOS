@@ -256,14 +256,22 @@ class SettingsPagesTest {
                 "navigation-bar" to SettingsPage.Layout,
                 "app-icon" to SettingsPage.Appearance,
             ).forEach { (key, page) ->
-                assertEquals(SettingsSearchTarget.Page(page), entries.single { it.key == key }.target)
+                val entry = entries.single { it.key == key }
+                assertEquals(SettingsSearchTarget.Row(page, entry.title), entry.target)
             }
-            assertEquals("Services", entries.single { it.key == "tracking" }.category)
+            assertEquals("You", entries.single { it.key == "tracking" }.category)
+            assertEquals(SettingsSearchTarget.Page(SettingsPage.TraktAuthentication),
+                entries.single { it.key == "tracking" }.target)
             PlayerSettingsRepository.setAndroidPlaybackEngine(AndroidPlaybackEngine.Libmpv)
         }
         compose.runOnIdle {
-            assertTrue(entries.none { it.target == SettingsSearchTarget.Page(SettingsPage.PlaybackBuffer) })
-            assertTrue(entries.any { it.target == SettingsSearchTarget.Page(SettingsPage.PlaybackVideo) })
+            fun SettingsSearchEntry.destination() = when (val destination = target) {
+                is SettingsSearchTarget.Page -> destination.page
+                is SettingsSearchTarget.Row -> destination.page
+                else -> null
+            }
+            assertTrue(entries.none { it.destination() == SettingsPage.PlaybackBuffer })
+            assertTrue(entries.any { it.destination() == SettingsPage.PlaybackVideo })
         }
     }
 }
