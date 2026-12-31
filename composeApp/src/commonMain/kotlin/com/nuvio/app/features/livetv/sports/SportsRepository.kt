@@ -1111,7 +1111,7 @@ internal object SportsRepository {
                 val at = LiveTvClock.nowMs()
                 val games = compact.games
                 if (games == null) {
-                    leagueData.update { m -> m + (l.id to LeagueData(m[l.id]?.events.orEmpty(), at, null)) }
+                    leagueData.update { m -> m + (l.id to LeagueData(SportsScoreDelay.confirmed(m[l.id]?.events.orEmpty()), at, null)) }
                     return result(0)
                 }
                 leagueData.update { it + (l.id to LeagueData(games, at, null)) }
@@ -1723,7 +1723,7 @@ internal object SportsRepository {
             val nl = text.indexOf('\n')
             val at = text.substring(0, nl).toLong()
             if (now - at > 2 * DAY) return@runCatching null
-            LeagueData(savedGames(l, text.substring(nl + 1)), at, null)
+            LeagueData(savedGames(l, text.substring(nl + 1)).map { it.copy(restoredScore = true) }, at, null)
         }.getOrNull()
     }
 
@@ -2533,7 +2533,7 @@ internal object SportsRepository {
                 // actually change, including Score Delay Off (not at the end of a catalogue sweep).
                 runCatching { rebuildLiveScores() }
                 if (scoreDelayMs.value > 0 && before.isNotEmpty()) {
-                    list.filter { ev -> before[ev.id].let { it != null && it !== ev && (it.sides != ev.sides || it.state != ev.state) } }
+                    list.filter { ev -> SportsScoreDelay.alertChanged(before[ev.id], ev) }
                         .groupBy { it.leagueId }
                         .forEach { (leagueId, changed) ->
                             val league = SportsCatalog.league(leagueId) ?: return@forEach
