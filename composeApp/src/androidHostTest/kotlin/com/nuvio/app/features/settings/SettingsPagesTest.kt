@@ -259,7 +259,7 @@ class SettingsPagesTest {
                 val entry = entries.single { it.key == key }
                 assertEquals(SettingsSearchTarget.Row(page, entry.title), entry.target)
             }
-            assertEquals("You", entries.single { it.key == "tracking" }.category)
+            assertEquals("Services", entries.single { it.key == "tracking" }.category)
             assertEquals(SettingsSearchTarget.Page(SettingsPage.TraktAuthentication),
                 entries.single { it.key == "tracking" }.target)
             PlayerSettingsRepository.setAndroidPlaybackEngine(AndroidPlaybackEngine.Libmpv)
