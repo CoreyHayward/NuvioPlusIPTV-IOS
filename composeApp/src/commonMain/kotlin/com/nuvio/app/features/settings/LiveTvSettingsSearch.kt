@@ -18,7 +18,7 @@ import org.jetbrains.compose.resources.stringResource
 
 /** Everything in Settings › Live TV & extras, each with the heading it is under. */
 @Composable
-internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
+internal fun liveTvSettingsSearchEntries(ios: Boolean = isIos): List<SettingsSearchEntry> {
     val extrasTitle = stringResource(SettingsPage.LiveTv.titleRes)
     val sports by SportsRepository.settings.collectAsStateWithLifecycle()
     val drive by LiveTvDriveSync.state.collectAsStateWithLifecycle()
@@ -35,7 +35,7 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
         )
     }
     page(SettingsPage.LiveTv)
-    EXTRAS_PAGES.forEach { if (it == SettingsPage.Sharing || extrasHeadings(it).isNotEmpty()) page(it) }
+    EXTRAS_PAGES.forEach { if (it == SettingsPage.Sharing || extrasHeadings(it, ios).isNotEmpty()) page(it) }
 
     var heading = ExtrasHeading.Sources
     var syncSection: StringResource = Res.string.sharing_section_backups
@@ -61,7 +61,7 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     @Composable
     fun row(name: StringResource, summary: StringResource? = null) {
         // A heading this device doesn't have has no settings to find.
-        if (heading in extrasHeadings(heading.page)) add(name, summary, heading.page, heading.title, heading)
+        if (heading in extrasHeadings(heading.page, ios)) add(name, summary, heading.page, heading.title, heading)
     }
 
     @Composable
@@ -121,17 +121,17 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     heading = ExtrasHeading.PictureSound
     row(Res.string.livetv_subtitle_size, Res.string.livetv_subtitle_size_description)
     row(Res.string.livetv_subtitle_position, Res.string.livetv_subtitle_position_description)
-    if (!isIos) row(Res.string.livetv_captions_by_default, Res.string.livetv_captions_by_default_description)
+    if (!ios) row(Res.string.livetv_captions_by_default, Res.string.livetv_captions_by_default_description)
     row(Res.string.livetv_audio_sync_settings, Res.string.livetv_audio_sync_settings_hint)
     row(Res.string.livetv_remember_audio, Res.string.livetv_remember_audio_description)
-    if (!isIos) row(Res.string.livetv_pause_rewind, Res.string.livetv_pause_rewind_description)
-    if (!isIos) row(Res.string.livetv_rewind_anytime, Res.string.livetv_rewind_anytime_description)
-    if (!isIos) row(Res.string.livetv_rewind_minutes, Res.string.livetv_rewind_minutes_description)
-    if (!isIos) row(Res.string.livetv_adaptive_buffer, Res.string.livetv_adaptive_buffer_description)
+    if (!ios) row(Res.string.livetv_pause_rewind, Res.string.livetv_pause_rewind_description)
+    if (!ios) row(Res.string.livetv_rewind_anytime, Res.string.livetv_rewind_anytime_description)
+    if (!ios) row(Res.string.livetv_rewind_minutes, Res.string.livetv_rewind_minutes_description)
+    if (!ios) row(Res.string.livetv_adaptive_buffer, Res.string.livetv_adaptive_buffer_description)
     row(Res.string.livetv_stream_format, Res.string.livetv_stream_format_description)
     row(Res.string.livetv_reconnect_automatically, Res.string.livetv_reconnect_automatically_description)
     row(Res.string.livetv_switch_backup, Res.string.livetv_switch_backup_description)
-    if (!isIos) row(Res.string.livetv_catchup_cache_local, Res.string.livetv_catchup_cache_local_description)
+    if (!ios) row(Res.string.livetv_catchup_cache_local, Res.string.livetv_catchup_cache_local_description)
     row(Res.string.livetv_catchup_prefer_hls, Res.string.livetv_catchup_prefer_hls_description)
 
     heading = ExtrasHeading.SportsTeams
@@ -240,6 +240,9 @@ internal fun liveTvSettingsSearchEntries(): List<SettingsSearchEntry> {
     row(Res.string.livetv_parental_lock_adult, Res.string.livetv_parental_lock_adult_description)
     row(Res.string.livetv_parental_lock_logins, Res.string.livetv_parental_lock_logins_description)
     row(Res.string.livetv_parental_locked_groups, Res.string.livetv_parental_locked_groups_description)
+
+    heading = ExtrasHeading.Vpn
+    if (ios) row(Res.string.settings_vpn_profiles_title, Res.string.settings_vpn_profiles_description)
 
     heading = ExtrasHeading.ConnectionHelp
     if (LiveTvDns.supported) row(Res.string.livetv_dns, Res.string.livetv_dns_description)

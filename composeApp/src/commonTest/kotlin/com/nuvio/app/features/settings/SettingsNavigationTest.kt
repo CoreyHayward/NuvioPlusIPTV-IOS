@@ -69,6 +69,16 @@ class SettingsNavigationTest {
     }
 
     @Test
+    fun vpnAndConnectionHelpAreAvailableOnBothMobilePlatforms() {
+        listOf(false, true).forEach { ios ->
+            assertEquals(
+                listOf(ExtrasHeading.Vpn, ExtrasHeading.ConnectionHelp),
+                extrasHeadings(SettingsPage.ExtrasInternet, ios),
+            )
+        }
+    }
+
+    @Test
     fun everyAppliesToLineIsForAKnownSetting() {
         LIVE_HEADING_KEYS.values.flatten().forEach { assertTrue(it in SharingCatalog.byId, it) }
     }
