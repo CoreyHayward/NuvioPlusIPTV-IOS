@@ -52,15 +52,32 @@ internal object SyncParts {
     private val SPORTS_KEYS = setOf(LiveTvKeys.sports, LiveTvKeys.sportsMine)
     /** The Home rows and the "add the playlist's name" choice for them (shared with TVs). */
     private val HOME_ROWS_KEYS = setOf(LiveTvKeys.homeRows, LiveTvKeys.homeRowPlaylistNames)
+    /** Former mobile-only looks now shared with TVs as behavior settings. */
+    private val FORMER_LOOKS = setOf(
+        LiveTvKeys.clock24, LiveTvKeys.showFavGroup, LiveTvKeys.showRecentGroup, LiveTvKeys.showAllGroup,
+        LiveTvKeys.groupPlaylistHeadings, LiveTvKeys.showEpisodeNumbers, LiveTvKeys.showInSearch,
+    )
     /** TV settings newly shared with mobile: the saved value wins on first comparison. */
     private val NEWLY_SHARED = setOf(
         "open_group", LiveTvKeys.rememberGroup, LiveTvKeys.autoPlayLast, LiveTvKeys.bufferSize,
         // NuTube/Music are disabled in this fork; their device preferences remain opaque.
         LiveTvKeys.cleanChannelNames, LiveTvKeys.sequentialNumbers,
         LiveTvKeys.playlistRefresh, LiveTvKeys.epgRefresh,
-    )
+    ) + FORMER_LOOKS
 
-    fun setupWinsFirst(key: String): Boolean = key.replace(PROFILE_SUFFIX, "") in NEWLY_SHARED || SharingTransfer.isTvWire(key)
+    fun setupWinsFirst(key: String): Boolean = key.replace(PROFILE_SUFFIX, "") in NEWLY_SHARED ||
+        isFormerLook(key) || SharingTransfer.isTvWire(key)
+
+    private fun isFormerLook(key: String): Boolean =
+        key.removeSuffix("_all").replace(PROFILE_SUFFIX, "") in FORMER_LOOKS ||
+            (SharingTransfer.isTvWire(key) && key.substringAfter("live/") in FORMER_LOOKS)
+
+    /** The old shared base could contain the TV's choice, not this phone's. Forget those comparisons
+     * once, until a successful sync establishes the new common baseline. Keep unrelated fields. */
+    fun withoutFormerLooks(base: JsonObject, met: Boolean = store.getBoolean(LOOKS_MET, false)): JsonObject =
+        if (met) base else JsonObject(base.filterKeys { !isFormerLook(it) })
+
+    fun formerLooksMet() = store.putBoolean(LOOKS_MET, true)
 
     private val SHARED_LOOK = setOf(LiveTvKeys.showQualityBadges, LiveTvKeys.sportsInSidebar)
 
@@ -238,4 +255,5 @@ internal object SyncParts {
     private const val FRESH = "sync_part_fresh_"
     private const val BEHAVIOR_SEEN = "sync_part_behavior_seen"
     private const val HOME_ROWS_SEEN = "sync_part_home_rows_seen"
+    private const val LOOKS_MET = "sync_former_looks_met"
 }

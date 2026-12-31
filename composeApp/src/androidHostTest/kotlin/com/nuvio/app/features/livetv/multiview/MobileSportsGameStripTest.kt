@@ -27,6 +27,7 @@ import com.nuvio.app.core.ui.NuvioTheme
 import com.nuvio.app.features.livetv.model.LiveChannel
 import com.nuvio.app.features.livetv.sports.ChannelMatch
 import com.nuvio.app.features.livetv.sports.GameState
+import com.nuvio.app.features.livetv.sports.MatchReason
 import com.nuvio.app.features.livetv.sports.SportsEvent
 import com.nuvio.app.features.livetv.sports.SportsWatchGame
 import com.nuvio.app.features.livetv.sports.SportsWatchRow
@@ -108,7 +109,7 @@ class MobileSportsGameStripTest {
         assertPickerButtons()
 
         // Metadata can scroll inside a short card; it must remain reachable and actionable.
-        touchListText(beta.channels[1].how, scrollFully = true)
+        touchListText((beta.channels[1].how as MatchReason.Legacy).text, scrollFully = true)
         compose.runOnIdle {
             assertEquals(listOf(Triple(1, beta.event.id, beta.channels[1].channel.key)), broadcasts)
         }
@@ -217,9 +218,11 @@ class MobileSportsGameStripTest {
 
     private fun holdBeta() {
         scrollToBeta()
-        val node = compose.onNode(hasText(beta.event.title) and hasAnyAncestor(hasScrollToIndexAction()), useUnmergedTree = true)
-        if (!node.isDisplayed()) node.performScrollTo()
-        node.assertIsDisplayed().performTouchInput { longClick() }
+        // The action belongs to the merged card, not its nested title. In very
+        // short windows the title can be clipped independently of the card.
+        val card = compose.onNode(hasText(beta.event.title) and hasClickAction() and hasAnyAncestor(hasScrollToIndexAction()))
+        if (!card.isDisplayed()) card.performScrollTo()
+        card.assertIsDisplayed().performTouchInput { longClick() }
     }
 
     private fun assertPickerButtons() {
@@ -242,7 +245,7 @@ class MobileSportsGameStripTest {
                 LiveChannel(key = "$id-$index", sourceId = "fixture", sourceName = "Fixture playlist",
                     name = name, tvgId = null, tvgName = null, logo = null, groupId = "fixture:sports",
                     group = "Sports", number = index + 1, url = "https://example.invalid/$id/$index.m3u8"),
-                score = 100, how = "$title broadcast ${index + 1} details", program = null, quality = "HD", catchup = false,
+                score = 100, how = MatchReason.Legacy("$title broadcast ${index + 1} details"), program = null, quality = "HD", catchup = false,
             )
         },
     )

@@ -2,6 +2,9 @@ package com.nuvio.app.features.sharing
 
 import com.nuvio.app.features.livetv.sync.LiveTvDriveSync
 import com.nuvio.app.features.livetv.sync.SyncParts
+import com.nuvio.app.features.livetv.sync.SyncPart
+import com.nuvio.app.features.livetv.data.MobileSetupSettings
+import com.nuvio.app.features.livetv.data.LiveTvPreferences
 import com.nuvio.app.features.livetv.data.LiveTvPreferencesStore
 import com.nuvio.app.features.livetv.data.PrefValue
 import kotlin.test.Test
@@ -154,5 +157,54 @@ class PhoneAndTvSettingsTest {
         }
     }
 
-    private companion object { const val FAVORITES = "settings_share_v1_tv_p1/live/favorites" }
+    @Test fun clockGroupsHeadingsEpisodeNumbersAndSearchCross() {
+        install()
+        for (key in FORMER_LOOKS) {
+            val field = field("live/$key")
+            val local = setup(key to on)
+            val saved = setup(key to off)
+            assertEquals(SyncPart.BEHAVIOR, SyncParts.partOf(key), key)
+            assertEquals(local, SyncParts.strip(local), key)
+            assertTrue("_tv_" in SharingTransfer.wire(field, 1), key)
+            assertFalse(MobileSetupSettings.isLocalLayout(key, LiveTvPreferences.settingDefaults), key)
+            // The saved account wins on first contact, including when local would normally win.
+            assertEquals(saved, LiveTvDriveSync.merge(null, local, saved, true, emptySet()), key)
+            assertEquals(saved + ("x" to on), LiveTvDriveSync.merge(setup("x" to on), JsonObject(local + ("x" to on)), JsonObject(saved + ("x" to on)), false, emptySet()), key)
+            // Normal changes in either direction win after agreeing on a baseline.
+            assertEquals(local, LiveTvDriveSync.merge(saved, local, saved, false, emptySet()), key)
+            assertEquals(local, LiveTvDriveSync.merge(saved, saved, local, false, emptySet()), key)
+            install(SharingRules().withScope(field, 2, SharingScope.THIS_PROFILE))
+            assertEquals("settings_share_v1_tv_p2/live/$key", SharingTransfer.wire(field, 2), key)
+            install()
+        }
+        for (key in listOf("show_channel_numbers", "show_channel_logos", "show_posters")) {
+            assertTrue(SyncParts.strip(setup(key to on)).isEmpty(), key)
+            assertTrue("_mobile_" in SharingTransfer.wire(field("live/$key"), 1), key)
+        }
+    }
+
+    @Test fun oldLookBaselineIsForgottenOnlyDuringMigration() {
+        install()
+        for (key in FORMER_LOOKS) {
+            val alias = MobileSetupSettings.LAYOUT + key
+            val wire = SharingTransfer.wire(field("live/$key"), 1)
+            val oldBase = setup(key to off, "${key}_p2" to off, "${key}_all" to off, wire to off, alias to on, "x" to on)
+            val migrated = SyncParts.withoutFormerLooks(oldBase, met = false)
+            assertEquals(setup(alias to on, "x" to on), migrated, key)
+            assertEquals(oldBase, SyncParts.withoutFormerLooks(oldBase, met = true), key)
+            for (raw in listOf(key, "${key}_p2", "${key}_all")) {
+                val before = setup(raw to off, alias to on, "x" to on)
+                val phone = setup(raw to on, alias to on, "x" to on)
+                val firstBase = SyncParts.withoutFormerLooks(before, met = false)
+                assertEquals(before, LiveTvDriveSync.merge(firstBase, phone, before, false, emptySet()), raw)
+                assertEquals(phone, LiveTvDriveSync.merge(before, phone, before, false, emptySet()), raw)
+            }
+        }
+    }
+
+    private companion object {
+        const val FAVORITES = "settings_share_v1_tv_p1/live/favorites"
+        val FORMER_LOOKS = listOf("clock_24h", "show_favorites_group", "show_recent_group", "show_all_group",
+            "group_playlist_headings", "show_episode_numbers", "show_in_search")
+    }
 }

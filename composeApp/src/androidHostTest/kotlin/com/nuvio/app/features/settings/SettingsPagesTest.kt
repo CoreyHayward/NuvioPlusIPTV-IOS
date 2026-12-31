@@ -107,7 +107,6 @@ class SettingsPagesTest {
                         onHomescreenClick = { opened = "home" },
                         onMetaScreenClick = { opened = "details" },
                         onStreamsClick = { opened = "streams" },
-                        onCollectionsClick = { opened = "collections" },
                         onContinueWatchingClick = { opened = "continue" },
                         onPosterCustomizationClick = { opened = "posters" },
                     )
@@ -116,7 +115,6 @@ class SettingsPagesTest {
         }
         mapOf(
             "Home Layout" to "home",
-            "Collections" to "collections",
             "Continue Watching" to "continue",
             "Poster Card Style" to "posters",
             "Streams" to "streams",
@@ -130,6 +128,28 @@ class SettingsPagesTest {
         assertEquals(NavBarStyle.CLASSIC, ThemeSettingsRepository.navBarStyle.value)
         compose.runOnIdle { ThemeSettingsRepository.onProfileChanged() }
         assertEquals(NavBarStyle.CLASSIC, ThemeSettingsRepository.navBarStyle.value)
+    }
+
+    @Test
+    fun contentDiscoveryRoutesCollections() {
+        var opened = ""
+        compose.setContent {
+            NuvioTheme {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    contentDiscoveryContent(
+                        isTablet = false,
+                        showPluginsEntry = false,
+                        onAddonsClick = {},
+                        onPluginsClick = {},
+                        onMediaServersClick = {},
+                        onCatalogsClick = {},
+                        onCollectionsClick = { opened = "collections" },
+                    )
+                }
+            }
+        }
+        compose.onNode(hasText("Collections") and hasClickAction()).performScrollTo().performClick()
+        assertEquals("collections", opened)
     }
 
     @Test
@@ -207,6 +227,24 @@ class SettingsPagesTest {
     }
 
     @Test
+    fun iosVpnSearchOpensTheInternetVpnHeading() {
+        var entries = emptyList<SettingsSearchEntry>()
+        compose.setContent {
+            NuvioTheme {
+                entries = liveTvSettingsSearchEntries(ios = true)
+            }
+        }
+        compose.runOnIdle {
+            val vpn = entries.single { it.extrasHeading == ExtrasHeading.Vpn }
+            assertEquals("In-app VPN", vpn.title)
+            assertEquals(
+                SettingsSearchTarget.Row(SettingsPage.ExtrasInternet, vpn.title),
+                vpn.target,
+            )
+        }
+    }
+
+    @Test
     fun searchOpensTheMovedControlsAndFiltersUnsupportedBufferOptions() {
         var entries = emptyList<SettingsSearchEntry>()
         compose.setContent {
@@ -236,14 +274,22 @@ class SettingsPagesTest {
                 "navigation-bar" to SettingsPage.Layout,
                 "app-icon" to SettingsPage.Appearance,
             ).forEach { (key, page) ->
-                assertEquals(SettingsSearchTarget.Page(page), entries.single { it.key == key }.target)
+                val entry = entries.single { it.key == key }
+                assertEquals(SettingsSearchTarget.Row(page, entry.title), entry.target)
             }
             assertEquals("Services", entries.single { it.key == "tracking" }.category)
+            assertEquals(SettingsSearchTarget.Page(SettingsPage.TraktAuthentication),
+                entries.single { it.key == "tracking" }.target)
             PlayerSettingsRepository.setAndroidPlaybackEngine(AndroidPlaybackEngine.Libmpv)
         }
         compose.runOnIdle {
-            assertTrue(entries.none { it.target == SettingsSearchTarget.Page(SettingsPage.PlaybackBuffer) })
-            assertTrue(entries.any { it.target == SettingsSearchTarget.Page(SettingsPage.PlaybackVideo) })
+            fun SettingsSearchEntry.destination() = when (val destination = target) {
+                is SettingsSearchTarget.Page -> destination.page
+                is SettingsSearchTarget.Row -> destination.page
+                else -> null
+            }
+            assertTrue(entries.none { it.destination() == SettingsPage.PlaybackBuffer })
+            assertTrue(entries.any { it.destination() == SettingsPage.PlaybackVideo })
         }
     }
 }

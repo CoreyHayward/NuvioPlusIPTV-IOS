@@ -6,6 +6,7 @@ import com.nuvio.app.features.home.MetaPreview
 import com.nuvio.app.features.tracking.TrackingLibraryTab
 import com.nuvio.app.features.tracking.TrackingLibraryTabKind
 import com.nuvio.app.features.tracking.TrackingProviderId
+import com.nuvio.app.features.tracking.TrackingListStatus
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -16,11 +17,15 @@ import kotlin.test.assertTrue
 class LibraryRepositoryTest {
 
     @Test
-    fun `display title uses exact type formatting`() {
-        assertEquals("Movie", "movie".toLibraryDisplayTitle())
-        assertEquals("Anime Series", "anime-series".toLibraryDisplayTitle())
-        assertEquals("Tv", "tv".toLibraryDisplayTitle())
-        assertEquals("Other", "".toLibraryDisplayTitle())
+    fun `local library status sections retain distinct status keys and titles`() {
+        val sections = localLibraryStatusSections(listOf(
+            libraryItem("planned", 1L).copy(status = TrackingListStatus.PLAN_TO_WATCH),
+            libraryItem("completed", 2L).copy(status = TrackingListStatus.COMPLETED),
+        ))
+        assertEquals(listOf(localLibraryStatusKey(TrackingListStatus.PLAN_TO_WATCH),
+            localLibraryStatusKey(TrackingListStatus.COMPLETED)), sections.map { it.type })
+        assertEquals(listOf("Plan to Watch", "Completed"), sections.map { it.displayTitle })
+        assertEquals(listOf("planned", "completed"), sections.map { it.items.single().id })
     }
 
     @Test
@@ -81,22 +86,21 @@ class LibraryRepositoryTest {
 
         val tabs = libraryTabsWithLocal(listOf(traktTab))
 
-        assertEquals(listOf("local", "trakt:watchlist"), tabs.map { it.key })
-        assertEquals("Nuvio Library", tabs.first().title)
+        assertEquals(TrackingListStatus.entries.map(::localLibraryStatusKey) + "trakt:watchlist", tabs.map { it.key })
+        assertTrue(tabs.dropLast(1).all { it.providerId == null })
+        assertEquals(traktTab, tabs.last())
     }
 
     @Test
     fun `library membership always includes local state before Trakt membership`() {
         val membership = libraryMembershipWithLocal(
-            inLocal = true,
+            localStatus = TrackingListStatus.PLAN_TO_WATCH,
             providerMembership = mapOf("trakt:watchlist" to false),
         )
 
         assertEquals(
-            mapOf(
-                "local" to true,
-                "trakt:watchlist" to false,
-            ),
+            TrackingListStatus.entries.associate { localLibraryStatusKey(it) to (it == TrackingListStatus.PLAN_TO_WATCH) } +
+                ("trakt:watchlist" to false),
             membership,
         )
     }

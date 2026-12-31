@@ -33,13 +33,13 @@ class SimklSyncEngineTest {
     }
 
     @Test
-    fun `initial sync pulls each type sequentially before playback and activities`() = runBlocking {
+    fun `initial sync captures activities before sequentially pulling each type and playback`() = runBlocking {
         val remote = ScriptedRemote(
+            Step.Activities(activities(all = "v1")),
             Step.AllItems(SimklMediaType.SHOWS, responseOf(entry(SimklMediaType.SHOWS, "1"))),
             Step.AllItems(SimklMediaType.MOVIES, responseOf(entry(SimklMediaType.MOVIES, "2"))),
             Step.AllItems(SimklMediaType.ANIME, responseOf(entry(SimklMediaType.ANIME, "3"))),
             Step.Playback(listOf(playback("2"))),
-            Step.Activities(activities(all = "v1")),
         )
 
         val result = SimklSyncEngine(remote) { 500L }.synchronize(SimklSyncSnapshot())
@@ -64,6 +64,7 @@ class SimklSyncEngineTest {
     fun `unchanged activities gate avoids library and playback calls`() = runBlocking {
         val current = SimklSyncSnapshot(
             isInitialized = true,
+            rewatchSessionsComplete = true,
             watermark = "v1",
             activities = activities(all = "v1"),
             entries = listOf(entry(SimklMediaType.SHOWS, "1")),
@@ -82,6 +83,7 @@ class SimklSyncEngineTest {
     fun `playback only activity refreshes playback without all items`() = runBlocking {
         val current = SimklSyncSnapshot(
             isInitialized = true,
+            rewatchSessionsComplete = true,
             watermark = "v1",
             activities = activities(all = "v1", playback = "p1", library = "l1"),
             entries = listOf(entry(SimklMediaType.SHOWS, "1")),
@@ -105,6 +107,7 @@ class SimklSyncEngineTest {
     fun `settings only activity updates watermark without projection calls`() = runBlocking {
         val current = SimklSyncSnapshot(
             isInitialized = true,
+            rewatchSessionsComplete = true,
             watermark = "v1",
             activities = activities(all = "v1", library = "l1", settings = "s1"),
             entries = listOf(entry(SimklMediaType.SHOWS, "1")),
@@ -129,6 +132,7 @@ class SimklSyncEngineTest {
         val retained = entry(SimklMediaType.SHOWS, "1")
         val current = SimklSyncSnapshot(
             isInitialized = true,
+            rewatchSessionsComplete = true,
             watermark = "v1",
             activities = activities(all = "v1", removed = "r1", library = "l1"),
             entries = listOf(
@@ -191,6 +195,7 @@ class SimklSyncEngineTest {
             )
             val current = SimklSyncSnapshot(
                 isInitialized = true,
+                rewatchSessionsComplete = true,
                 watermark = "v1",
                 activities = previousActivities,
             )
@@ -215,6 +220,7 @@ class SimklSyncEngineTest {
         val retainedPlayback = episodePlayback("1", "2024-04-30T22:13:00Z")
         val current = SimklSyncSnapshot(
             isInitialized = true,
+            rewatchSessionsComplete = true,
             watermark = "v1",
             activities = activities(all = "v1", playback = "p1"),
             entries = listOf(entry(SimklMediaType.SHOWS, "1")),
@@ -247,6 +253,7 @@ class SimklSyncEngineTest {
     @Test
     fun `initial sync discards playback superseded by watched history`() = runBlocking {
         val remote = ScriptedRemote(
+            Step.Activities(activities(all = "v1", playback = "p1")),
             Step.AllItems(
                 SimklMediaType.SHOWS,
                 responseOf(watchedShowEntry("1", "2024-04-30T22:14:00Z")),
@@ -254,7 +261,6 @@ class SimklSyncEngineTest {
             Step.AllItems(SimklMediaType.MOVIES, SimklAllItemsResponse(movies = emptyList())),
             Step.AllItems(SimklMediaType.ANIME, SimklAllItemsResponse(anime = emptyList())),
             Step.Playback(listOf(episodePlayback("1", "2024-04-30T22:13:00Z"))),
-            Step.Activities(activities(all = "v1", playback = "p1")),
         )
 
         val result = SimklSyncEngine(remote) { 900L }.synchronize(SimklSyncSnapshot())
@@ -269,6 +275,7 @@ class SimklSyncEngineTest {
         val previousActivities = activities(all = "v1", removed = "r1", playback = "p1")
         val current = SimklSyncSnapshot(
             isInitialized = true,
+            rewatchSessionsComplete = true,
             watermark = "v1",
             activities = previousActivities,
             entries = listOf(
@@ -320,6 +327,7 @@ class SimklSyncEngineTest {
         )
         val current = SimklSyncSnapshot(
             isInitialized = true,
+            rewatchSessionsComplete = true,
             watermark = "v1",
             activities = activities(all = "v1", library = "l1"),
             entries = listOf(currentEntry),
@@ -350,6 +358,7 @@ class SimklSyncEngineTest {
     fun `failed delta leaves the caller snapshot unchanged`() = runBlocking {
         val current = SimklSyncSnapshot(
             isInitialized = true,
+            rewatchSessionsComplete = true,
             watermark = "v1",
             activities = activities(all = "v1"),
             entries = listOf(entry(SimklMediaType.SHOWS, "1")),
@@ -460,6 +469,8 @@ class SimklSyncEngineTest {
             is Step.Failure -> throw step.error
             else -> error("Expected playback, got $step")
         }
+
+        override suspend fun fetchRewatchSessions(dateFrom: String?): List<SimklLibraryEntry> = emptyList()
 
         private fun next(): Step = remaining.removeAt(0)
     }
