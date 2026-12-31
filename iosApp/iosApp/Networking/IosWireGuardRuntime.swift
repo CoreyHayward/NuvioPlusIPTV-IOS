@@ -6,6 +6,10 @@ import ComposeApp
 
 @_silgen_name("nuvioPolicy")
 private func goPolicy(_ handle: Int64, _ httpOnly: Int32, _ lan: Int32)
+@_silgen_name("nuvioOpenTunErrors")
+private func openTunErrors(_ session: UnsafeMutableRawPointer, _ output: UnsafeMutablePointer<Int64>?)
+@_silgen_name("nuvioPacketReport")
+private func goPacketReport(_ handle: Int64) -> UnsafeMutablePointer<CChar>?
 @_silgen_name("nuvioOpenTraffic")
 private func openTraffic(_ session: UnsafeMutableRawPointer, _ output: UnsafeMutablePointer<Int64>?)
 @_silgen_name("nuvioReadBundle")
@@ -261,7 +265,18 @@ final class IosWireGuardRuntime {
                 else { goNuvioStats(handle, buffer.baseAddress) }
             }
         }
+        var packetReport = ""
+        var tunErrors = [Int64](repeating: 0, count: 2)
+        if handle != 0, let session = openSession {
+            if let result = goPacketReport(handle) {
+                packetReport = String(cString: result)
+                free(result)
+            }
+            tunErrors.withUnsafeMutableBufferPointer { openTunErrors(session.pointer, $0.baseAddress) }
+        }
         let snapshot: [String: Any] = [
+            "packetReport": packetReport,
+            "coreTunWriteErrors": tunErrors[0], "coreTunReadErrors": tunErrors[1],
             "received": traffic[0], "sent": traffic[1], "mode": mode(suffix),
             "personal": !suffix.isEmpty, "lan": lan, "user": user,
             "proxyChallenges": counts[0], "proxyAccepted": counts[1], "upstream407": counts[2],
