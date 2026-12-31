@@ -227,6 +227,24 @@ class SettingsPagesTest {
     }
 
     @Test
+    fun iosVpnSearchOpensTheInternetVpnHeading() {
+        var entries = emptyList<SettingsSearchEntry>()
+        compose.setContent {
+            NuvioTheme {
+                entries = liveTvSettingsSearchEntries(ios = true)
+            }
+        }
+        compose.runOnIdle {
+            val vpn = entries.single { it.extrasHeading == ExtrasHeading.Vpn }
+            assertEquals("In-app VPN", vpn.title)
+            assertEquals(
+                SettingsSearchTarget.Row(SettingsPage.ExtrasInternet, vpn.title),
+                vpn.target,
+            )
+        }
+    }
+
+    @Test
     fun searchOpensTheMovedControlsAndFiltersUnsupportedBufferOptions() {
         var entries = emptyList<SettingsSearchEntry>()
         compose.setContent {

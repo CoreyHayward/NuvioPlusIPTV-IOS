@@ -93,10 +93,10 @@ internal val EXTRAS_PAGES: List<SettingsPage> = listOf(
 )
 
 /** A heading only shows where the phone, tablet or iPhone has what it's about. */
-private val ExtrasHeading.available: Boolean
-    get() = when (this) {
-        ExtrasHeading.Downloads -> !isIos || MediaPages.downloadsOptions != null
-        ExtrasHeading.Vpn -> !isIos
+private fun ExtrasHeading.available(ios: Boolean): Boolean = when (this) {
+        ExtrasHeading.Downloads -> !ios || MediaPages.downloadsOptions != null
+        // Both Android and iOS implement the in-app VPN profiles row.
+        ExtrasHeading.Vpn -> true
         ExtrasHeading.Music -> MediaPages.available
         ExtrasHeading.NuTube -> MediaPages.videosAvailable
         ExtrasHeading.SeekThumbnails -> SeekThumbsPlatform.supported
@@ -105,8 +105,8 @@ private val ExtrasHeading.available: Boolean
         else -> true
     }
 
-internal fun extrasHeadings(page: SettingsPage): List<ExtrasHeading> =
-    ExtrasHeading.entries.filter { it.page == page && it.available }
+internal fun extrasHeadings(page: SettingsPage, ios: Boolean = isIos): List<ExtrasHeading> =
+    ExtrasHeading.entries.filter { it.page == page && it.available(ios) }
 
 /** The heading being shown on a category's page. */
 internal class ExtrasSelection(val heading: ExtrasHeading?, val select: (ExtrasHeading) -> Unit)
