@@ -13,6 +13,7 @@ public:
     std::thread worker;
     std::atomic<bool> closing{false};
     std::atomic<long long> received{0}, sent{0};
+    std::atomic<long long> tunWriteErrors{0}, tunReadErrors{0};
     std::atomic<int> state{0}; // connecting, connected, stopped, authentication failed
 
     void run() noexcept {
@@ -73,6 +74,9 @@ public:
         auto stats = transport_stats();
         received = stats.bytesIn;
         sent = stats.bytesOut;
+        auto tun = tun_stats();
+        tunWriteErrors = tun.errorsIn;
+        tunReadErrors = tun.errorsOut;
     }
     void log(const core::LogInfo &) override {}
     void acc_event(const core::AppCustomControlMessageEvent &) override {}
@@ -149,4 +153,10 @@ extern "C" void nuvioOpenTraffic(void *session, long long *values) {
     auto *s = static_cast<Session *>(session);
     values[0] = s->received.load();
     values[1] = s->sent.load();
+}
+
+extern "C" void nuvioOpenTunErrors(void *session, long long *values) {
+    auto *s = static_cast<Session *>(session);
+    values[0] = s->tunWriteErrors.load();
+    values[1] = s->tunReadErrors.load();
 }

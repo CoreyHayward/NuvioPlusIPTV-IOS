@@ -86,6 +86,14 @@ func nuvioOpenProxy() C.longlong {
 	return startIosTunnel(tunnelInput{MTU: 1500})
 }
 
+//export nuvioPacketReport
+func nuvioPacketReport(id C.longlong) *C.char {
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		return C.CString(tunnel.packetReport())
+	}
+	return C.CString("")
+}
+
 //export nuvioAttachPackets
 func nuvioAttachPackets(id C.longlong, addresses, dns *C.char, mtu C.int) C.int {
 	t := nativeIosTunnel(int64(id))

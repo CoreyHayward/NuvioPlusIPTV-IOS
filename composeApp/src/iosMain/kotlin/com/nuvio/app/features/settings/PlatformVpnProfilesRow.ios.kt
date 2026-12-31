@@ -78,6 +78,7 @@ import platform.Foundation.stringWithContentsOfFile
 import platform.UIKit.UIDocumentPickerDelegateProtocol
 import platform.UIKit.UIDocumentPickerMode
 import platform.UIKit.UIDocumentPickerViewController
+import platform.UIKit.UIPasteboard
 import platform.darwin.NSObject
 import kotlinx.cinterop.ExperimentalForeignApi
 import platform.Foundation.NSURL
@@ -108,6 +109,9 @@ private data class ProfileRow(val id: String, val name: String, val kind: String
 private data class WireGuardSnapshot(
     val protectionRequested: Boolean = false,
     val proxyChallenges: Long = 0,
+    val packetReport: String = "",
+    val coreTunWriteErrors: Long = 0,
+    val coreTunReadErrors: Long = 0,
     val proxyAccepted: Long = 0,
     val upstream407: Long = 0,
     val status: String = "disconnected",
@@ -396,6 +400,16 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                             "Local proxy · ${snapshot.proxyAccepted} accepted · ${snapshot.proxyChallenges} auth challenges · ${snapshot.upstream407} upstream HTTP 407s",
                             color = MaterialTheme.nuvio.colors.textMuted,
                         )
+                    }
+                    if (snapshot.packetReport.isNotEmpty()) {
+                        Text("OpenVPN packet diagnostics", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
+                        Text(snapshot.packetReport, color = MaterialTheme.nuvio.colors.textMuted)
+                        val coreErrors = "OpenVPN core TUN write/read errors: ${snapshot.coreTunWriteErrors}/${snapshot.coreTunReadErrors}"
+                        Text(coreErrors, color = MaterialTheme.nuvio.colors.textMuted)
+                        TextButton(onClick = {
+                            UIPasteboard.generalPasteboard.string = snapshot.packetReport + "\n" + coreErrors
+                        }) { Text("Copy packet diagnostics") }
+                        HorizontalDivider()
                     }
                     Text("VPN IP check", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
                     OutlinedTextField(
