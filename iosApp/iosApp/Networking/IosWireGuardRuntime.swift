@@ -6,6 +6,12 @@ import ComposeApp
 
 @_silgen_name("nuvioPolicy")
 private func goPolicy(_ handle: Int64, _ httpOnly: Int32, _ lan: Int32)
+@_silgen_name("nuvioOpenTunErrors")
+private func openTunErrors(_ session: UnsafeMutableRawPointer, _ output: UnsafeMutablePointer<Int64>?)
+@_silgen_name("nuvioPacketReport")
+private func goPacketReport(_ handle: Int64) -> UnsafeMutablePointer<CChar>?
+@_silgen_name("nuvioThroughput")
+private func goThroughput(_ handle: Int64) -> UnsafeMutablePointer<CChar>?
 @_silgen_name("nuvioOpenTraffic")
 private func openTraffic(_ session: UnsafeMutableRawPointer, _ output: UnsafeMutablePointer<Int64>?)
 @_silgen_name("nuvioReadBundle")
@@ -33,7 +39,7 @@ private func goNuvioProbe(_ handle: Int64) -> UnsafeMutablePointer<CChar>?
 private func goNuvioEgressAt(_ handle: Int64, _ endpoint: UnsafePointer<CChar>?) -> UnsafeMutablePointer<CChar>?
 
 @_silgen_name("nuvioOpenProxy")
-private func openProxy() -> Int64
+private func openProxy(_ tuned: Int32) -> Int64
 @_silgen_name("nuvioOpenEvaluate")
 private func openEvaluate(_ config: UnsafePointer<CChar>) -> Int32
 @_silgen_name("nuvioOpenStart")
@@ -221,6 +227,17 @@ final class IosWireGuardRuntime {
     private var detail = ""
     private var lastProbePassed = false
     private var playerCheck = "idle"
+    private let packetTuningKey = "nuvio.vpn.test.large-packet-buffers"
+    private var throughputRunning = false
+    private var packetTuning: Bool {
+        defaults.object(forKey: packetTuningKey) as? Bool ?? true
+    }
+
+    func setPacketTuning(enabled: Bool) {
+        lock.lock()
+        defaults.set(enabled, forKey: packetTuningKey)
+        lock.unlock()
+    }
 
     private init() {
         protectionRequested = defaults.bool(forKey: protectionRequestedKey) || mode(suffix) != "OFF"
@@ -249,7 +266,8 @@ final class IosWireGuardRuntime {
         lock.lock()
         refreshStatusFromHandshakeLocked()
         let id = defaults.string(forKey: selectedProfileKey)
-        let name = id.flatMap { readProfile(id: $0)?.name }
+        let selectedProfile = id.flatMap { readProfile(id: $0) }
+        let name = selectedProfile?.name
         var counts = [Int64](repeating: 0, count: 3)
         if handle != 0 {
             counts.withUnsafeMutableBufferPointer { goNuvioProxyCounts(handle, $0.baseAddress) }
@@ -261,7 +279,20 @@ final class IosWireGuardRuntime {
                 else { goNuvioStats(handle, buffer.baseAddress) }
             }
         }
+        var packetReport = ""
+        var tunErrors = [Int64](repeating: 0, count: 2)
+        if handle != 0, let session = openSession {
+            if let result = goPacketReport(handle) {
+                packetReport = String(cString: result)
+                free(result)
+            }
+            tunErrors.withUnsafeMutableBufferPointer { openTunErrors(session.pointer, $0.baseAddress) }
+        }
         let snapshot: [String: Any] = [
+            "openVPN": selectedProfile?.openVPN == true,
+            "packetTuning": packetTuning,
+            "packetReport": packetReport,
+            "coreTunWriteErrors": tunErrors[0], "coreTunReadErrors": tunErrors[1],
             "received": traffic[0], "sent": traffic[1], "mode": mode(suffix),
             "personal": !suffix.isEmpty, "lan": lan, "user": user,
             "proxyChallenges": counts[0], "proxyAccepted": counts[1], "upstream407": counts[2],
@@ -364,6 +395,7 @@ final class IosWireGuardRuntime {
         generation += 1
         let attempt = generation
         let profileId = defaults.string(forKey: selectedProfileKey)
+        let tuned = packetTuning
         lock.unlock()
 
         guard let profileId else {
@@ -376,7 +408,7 @@ final class IosWireGuardRuntime {
                 return
             }
             let isOpen = profile.openVPN == true
-            let newHandle = isOpen ? openProxy() : profile.contents.withCString { goNuvioStartProfile($0) }
+            let newHandle = isOpen ? openProxy(tuned ? 1 : 0) : profile.contents.withCString { goNuvioStartProfile($0) }
             guard newHandle != 0 else {
                 let reason = Self.takeString(goNuvioStartFailure())
                 let message = reason.isEmpty || reason == "unavailable"
@@ -524,6 +556,24 @@ final class IosWireGuardRuntime {
         let address = String(cString: result)
         free(result)
         return address
+    }
+
+    func runThroughputTest() -> String {
+        lock.lock()
+        guard handle != 0, lastProbePassed, status == "connected", !throughputRunning else {
+            lock.unlock()
+            return "VPN not connected or speed test already running"
+        }
+        let currentHandle = handle
+        let attempt = generation
+        throughputRunning = true
+        lock.unlock()
+        let report = Self.takeString(goThroughput(currentHandle))
+        lock.lock()
+        throughputRunning = false
+        let sameSession = handle == currentHandle && generation == attempt && status == "connected"
+        lock.unlock()
+        return sameSession ? report : "VPN session changed; run the test again"
     }
 
     func compareExpectedIp(actual: String, expected: String) -> Bool {
@@ -936,6 +986,8 @@ final class NuvioIosWireGuardBridge: NSObject, IosWireGuardBridge {
             playerUrl: playerUrl, directComparison: directComparison)
     }
     func checkEgress(url: String) -> String { IosWireGuardRuntime.shared.checkEgress(url: url) }
+    func setPacketTuning(enabled: Bool) { IosWireGuardRuntime.shared.setPacketTuning(enabled: enabled) }
+    func runThroughputTest() -> String { IosWireGuardRuntime.shared.runThroughputTest() }
     func compareExpectedIp(actual: String, expected: String) -> Bool {
         IosWireGuardRuntime.shared.compareExpectedIp(actual: actual, expected: expected)
     }

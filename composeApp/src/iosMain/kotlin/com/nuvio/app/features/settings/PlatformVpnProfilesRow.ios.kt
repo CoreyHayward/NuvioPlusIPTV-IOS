@@ -76,6 +76,7 @@ import platform.Foundation.NSUUID
 import platform.Foundation.NSUTF8StringEncoding
 import platform.Foundation.stringWithContentsOfFile
 import platform.UIKit.UIDocumentPickerDelegateProtocol
+import platform.UIKit.UIPasteboard
 import platform.UIKit.UIDocumentPickerMode
 import platform.UIKit.UIDocumentPickerViewController
 import platform.darwin.NSObject
@@ -108,6 +109,11 @@ private data class ProfileRow(val id: String, val name: String, val kind: String
 private data class WireGuardSnapshot(
     val protectionRequested: Boolean = false,
     val proxyChallenges: Long = 0,
+    val openVPN: Boolean = false,
+    val packetTuning: Boolean = true,
+    val packetReport: String = "",
+    val coreTunWriteErrors: Long = 0,
+    val coreTunReadErrors: Long = 0,
     val proxyAccepted: Long = 0,
     val upstream407: Long = 0,
     val status: String = "disconnected",
@@ -165,6 +171,8 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
     var importMessage by remember { mutableStateOf("") }
     var showRouteChecks by remember { mutableStateOf(false) }
     var showDiagnostics by remember { mutableStateOf(false) }
+    var speedRunning by remember { mutableStateOf(false) }
+    var speedResult by remember { mutableStateOf("") }
     var resultMessage by remember { mutableStateOf("") }
     var runId by remember { mutableStateOf("") }
     var verification by remember { mutableStateOf(WireGuardVerificationSettings()) }
@@ -188,6 +196,9 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
     LaunchedEffect(snapshot.profileId, snapshot.protectionRequested) {
         runId = ""
         resultMessage = ""
+    }
+    LaunchedEffect(snapshot.profileId, snapshot.status) {
+        if (snapshot.status != "connected") speedResult = ""
     }
     val importProfile = rememberIosWireGuardProfileImporter { name, contents, failure ->
         clearLogin()
@@ -397,6 +408,61 @@ private fun IosWireGuardSettingsDialog(onDismiss: () -> Unit) {
                             color = MaterialTheme.nuvio.colors.textMuted,
                         )
                     }
+                    Text("VPN performance test", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
+                    if (snapshot.openVPN) {
+                        SettingsSwitchRow(
+                            title = "Larger OpenVPN packet buffers",
+                            description = "Experimental, device-only setting. Reconnect after changing it. Off reproduces the original buffers.",
+                            checked = snapshot.packetTuning,
+                            enabled = !speedRunning && bridge != null,
+                            isTablet = false,
+                            onCheckedChange = { enabled ->
+                                bridge?.setPacketTuning(enabled)
+                                snapshot = snapshot.copy(packetTuning = enabled)
+                                speedResult = ""
+                            },
+                        )
+                        if (snapshot.packetReport.isNotEmpty()) {
+                            Text(snapshot.packetReport, color = MaterialTheme.nuvio.colors.textMuted)
+                            Text(
+                                "OpenVPN core TUN write/read errors: ${snapshot.coreTunWriteErrors}/${snapshot.coreTunReadErrors}",
+                                color = MaterialTheme.nuvio.colors.textMuted,
+                            )
+                        }
+                    }
+                    Text("Stop playback before testing. Measures one HTTPS download through the VPN only (up to 16 MiB / 15 seconds).", color = MaterialTheme.nuvio.colors.textMuted)
+                    OutlinedButton(
+                        modifier = Modifier.fillMaxWidth(),
+                        enabled = bridge != null && snapshot.status == "connected" && !speedRunning,
+                        onClick = {
+                            speedRunning = true
+                            speedResult = ""
+                            scope.launch {
+                                try {
+                                    speedResult = withContext(Dispatchers.Default) {
+                                        bridge?.runThroughputTest() ?: "Speed test unavailable"
+                                    }
+                                } finally {
+                                    speedRunning = false
+                                }
+                            }
+                        },
+                    ) { Text(if (speedRunning) "Testing VPN speed…" else "Test VPN download speed") }
+                    if (speedResult.isNotEmpty()) Text(speedResult, color = MaterialTheme.nuvio.colors.textPrimary)
+                    if (snapshot.packetReport.isNotEmpty() || speedResult.isNotEmpty()) {
+                        TextButton(onClick = {
+                            UIPasteboard.generalPasteboard.string = buildString {
+                                appendLine("VPN performance test (build 255)")
+                                appendLine(if (snapshot.openVPN) "OpenVPN" else "WireGuard")
+                                if (snapshot.packetReport.isNotEmpty()) {
+                                    appendLine(snapshot.packetReport)
+                                    appendLine("OpenVPN core TUN write/read errors: ${snapshot.coreTunWriteErrors}/${snapshot.coreTunReadErrors}")
+                                }
+                                if (speedResult.isNotEmpty()) appendLine(speedResult)
+                            }
+                        }) { Text("Copy performance report") }
+                    }
+                    HorizontalDivider()
                     Text("VPN IP check", style = MaterialTheme.typography.titleMedium, color = MaterialTheme.nuvio.colors.textPrimary)
                     OutlinedTextField(
                         value = verification.ipEchoUrl,

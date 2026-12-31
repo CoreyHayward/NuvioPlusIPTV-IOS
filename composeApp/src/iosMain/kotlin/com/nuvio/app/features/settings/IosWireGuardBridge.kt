@@ -31,6 +31,8 @@ interface IosWireGuardBridge {
         directComparison: Boolean,
     )
     fun checkEgress(url: String): String
+    fun setPacketTuning(enabled: Boolean)
+    fun runThroughputTest(): String
     fun compareExpectedIp(actual: String, expected: String): Boolean
     fun checkDirectEgress(url: String): String
     fun startPlayerCheck(url: String): Boolean

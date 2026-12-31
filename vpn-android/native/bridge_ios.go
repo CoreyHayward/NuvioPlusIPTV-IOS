@@ -82,8 +82,28 @@ func nuvioStartProfile(profile *C.char) C.longlong {
 }
 
 //export nuvioOpenProxy
-func nuvioOpenProxy() C.longlong {
-	return startIosTunnel(tunnelInput{MTU: 1500})
+func nuvioOpenProxy(tuned C.int) C.longlong {
+	id := startIosTunnel(tunnelInput{MTU: 1500})
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		tunnel.openVPNBufferTuning.Store(tuned != 0)
+	}
+	return id
+}
+
+//export nuvioPacketReport
+func nuvioPacketReport(id C.longlong) *C.char {
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		return C.CString(tunnel.packetReport())
+	}
+	return C.CString("")
+}
+
+//export nuvioThroughput
+func nuvioThroughput(id C.longlong) *C.char {
+	if tunnel := nativeIosTunnel(int64(id)); tunnel != nil {
+		return C.CString(tunnel.throughput())
+	}
+	return C.CString("VPN not connected")
 }
 
 //export nuvioAttachPackets

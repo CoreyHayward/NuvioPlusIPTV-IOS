@@ -39,25 +39,26 @@ type tunnelInput struct {
 const refreshProxyHeader = "X-Nuvio-Vpn-Refresh"
 
 type httpTunnel struct {
-	httpOnly, allowLAN atomic.Bool
-	proxyChallenges    atomic.Int64
-	proxyAccepted      atomic.Int64
-	upstream407        atomic.Int64
-	device             *device.Device
-	packetLink         io.Closer
-	transport          *http.Transport
-	refreshTransport   *http.Transport
-	direct             *http.Transport
-	server             *http.Server
-	listener           net.Listener
-	token              string
-	tunnelHTTPS        bool
-	mu                 sync.Mutex
-	closed             bool
-	probeGate          chan struct{}
-	probeCancel        context.CancelFunc
-	hijacked           map[net.Conn]bool
-	once               sync.Once
+	httpOnly, allowLAN  atomic.Bool
+	openVPNBufferTuning atomic.Bool
+	proxyChallenges     atomic.Int64
+	proxyAccepted       atomic.Int64
+	upstream407         atomic.Int64
+	device              *device.Device
+	packetLink          io.Closer
+	transport           *http.Transport
+	refreshTransport    *http.Transport
+	direct              *http.Transport
+	server              *http.Server
+	listener            net.Listener
+	token               string
+	tunnelHTTPS         bool
+	mu                  sync.Mutex
+	closed              bool
+	probeGate           chan struct{}
+	probeCancel         context.CancelFunc
+	hijacked            map[net.Conn]bool
+	once                sync.Once
 }
 
 func decodeInput(encoded string) (tunnelInput, error) {
