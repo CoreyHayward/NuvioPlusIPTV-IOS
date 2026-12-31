@@ -258,7 +258,7 @@ class HomeCatalogSettingsRepositoryTest {
         HomeCatalogSettingsStorage.savePayload(
             """{"items":[{"key":"test:movie:popular","customTitle":"Restored title","enabled":false}]}""",
         )
-        HomeCatalogSettingsRepository.reloadStoredPreferences()
+        HomeCatalogSettingsRepository.reloadSettings()
 
         val rows = HomeCatalogSettingsRepository.uiState.value.items.associateBy { it.key }
         assertEquals(rowKeys, rows.keys)

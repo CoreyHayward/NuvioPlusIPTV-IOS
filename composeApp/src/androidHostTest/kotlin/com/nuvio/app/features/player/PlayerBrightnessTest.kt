@@ -128,7 +128,7 @@ class PlayerBrightnessTest {
     private fun showPlayer(restoreBrightness: Boolean = true) {
         compose.setContent {
             if (playerVisible.value) {
-                val activeController = rememberPlayerGestureController(restoreBrightness)
+                val activeController = rememberPlayerGestureController(touchGesturesEnabled = restoreBrightness, rememberBrightness = true)
                 SideEffect { controller = activeController }
             }
         }

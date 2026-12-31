@@ -138,7 +138,8 @@ class TrailerPlayerTest {
     private fun showControls(state: TrailerPlaybackState) {
         compose.setContent {
             NuvioTheme {
-                TrailerPlayerControls(state, canControlPlayback = true, title = "Trailer", onExitFullscreen = {})
+                TrailerPlayerControls(state, canControlPlayback = true, title = "Trailer", onExitFullscreen = {},
+                    onDoubleTapSeek = null, doubleTapSeekSeconds = 10, scrubPreview = null)
             }
         }
     }

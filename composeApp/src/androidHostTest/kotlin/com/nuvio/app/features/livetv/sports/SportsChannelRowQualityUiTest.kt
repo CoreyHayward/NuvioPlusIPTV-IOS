@@ -46,7 +46,7 @@ class SportsChannelRowQualityUiTest {
             LiveChannel("main1", "main", "Main IPTV", "Main feed FHD", null, null, null, "g", "Sports", 1, ""),
             LiveChannel("backup1", "backup", "Backup IPTV", "Backup feed UHD", null, null, null, "g", "Sports", 2, ""),
             LiveChannel("addon1", SportsAddonSource.SOURCE_ID, "Sports Stream", "Sports feed HD", null, null, null, "g", "Sports", 3, ""),
-        ).map { ChannelMatch(it, 80, "Guide", null, null, false) }
+        ).map { ChannelMatch(it, 80, MatchReason.Guide("Guide"), null, null, false) }
         var settings by mutableStateOf(LiveTvSettings(backupGroupBy = BackupOrder.QUALITY))
         var selected = ""
         compose.setContent {
@@ -90,7 +90,7 @@ class SportsChannelRowQualityUiTest {
         val matches = listOf("TNT Sports 4 (720p25)", "TNT Sports 4 (1080p50)", "TNT Sports 4 (1080p25)")
             .mapIndexed { i, name ->
                 val ch = LiveChannel("channel-$i", "tnt", "Playlist", name, null, null, null, "sports", "Sports", i, "")
-                ChannelMatch(ch, 80, "Guide", null, null, false)
+                ChannelMatch(ch, 80, MatchReason.Guide("Guide"), null, null, false)
             }
         val rows = sportsGameChannelRows(matches, mapOf("channel-1" to "1920×1080 · 50 fps", "channel-2" to "1920×1080"), true)
         assertEquals(listOf("channel-1", "channel-2", "channel-0"), rows.map { it.match.channel.key })

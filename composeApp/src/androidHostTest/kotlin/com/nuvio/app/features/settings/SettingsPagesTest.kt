@@ -107,7 +107,6 @@ class SettingsPagesTest {
                         onHomescreenClick = { opened = "home" },
                         onMetaScreenClick = { opened = "details" },
                         onStreamsClick = { opened = "streams" },
-                        onCollectionsClick = { opened = "collections" },
                         onContinueWatchingClick = { opened = "continue" },
                         onPosterCustomizationClick = { opened = "posters" },
                     )
@@ -116,7 +115,6 @@ class SettingsPagesTest {
         }
         mapOf(
             "Home Layout" to "home",
-            "Collections" to "collections",
             "Continue Watching" to "continue",
             "Poster Card Style" to "posters",
             "Streams" to "streams",
@@ -130,6 +128,28 @@ class SettingsPagesTest {
         assertEquals(NavBarStyle.CLASSIC, ThemeSettingsRepository.navBarStyle.value)
         compose.runOnIdle { ThemeSettingsRepository.onProfileChanged() }
         assertEquals(NavBarStyle.CLASSIC, ThemeSettingsRepository.navBarStyle.value)
+    }
+
+    @Test
+    fun contentDiscoveryRoutesCollections() {
+        var opened = ""
+        compose.setContent {
+            NuvioTheme {
+                LazyColumn(Modifier.fillMaxSize()) {
+                    contentDiscoveryContent(
+                        isTablet = false,
+                        showPluginsEntry = false,
+                        onAddonsClick = {},
+                        onPluginsClick = {},
+                        onMediaServersClick = {},
+                        onCatalogsClick = {},
+                        onCollectionsClick = { opened = "collections" },
+                    )
+                }
+            }
+        }
+        compose.onNode(hasText("Collections") and hasClickAction()).performScrollTo().performClick()
+        assertEquals("collections", opened)
     }
 
     @Test
