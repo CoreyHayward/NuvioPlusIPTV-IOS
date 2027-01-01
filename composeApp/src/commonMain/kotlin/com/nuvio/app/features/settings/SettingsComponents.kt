@@ -209,6 +209,8 @@ internal fun TabletPageHeader(
                     contentColor = tokens.colors.textPrimary,
                     buttonSize = NuvioTokens.Space.s36,
                     iconSize = tokens.icons.md,
+                    // The tablet detail pane navigates inline, not through SwiftUI.
+                    forceVisible = true,
                 )
             }
             Text(
