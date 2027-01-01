@@ -18,6 +18,14 @@
       "category": "entertainment",
       "versions": [
         {
+          "version": "1.1.0-beta.13",
+          "buildVersion": "258",
+          "date": "2027-01-01T20:07:02Z",
+          "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.13-build258/Nuvio-full-unsigned-arm64.ipa",
+          "size": 104956227,
+          "minOSVersion": "16.1"
+        },
+        {
           "version": "1.1.0-beta.12",
           "buildVersion": "257",
           "date": "2027-01-01T14:36:19Z",
@@ -88,14 +96,6 @@
           "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.10-build239/Nuvio-full-unsigned-arm64.ipa",
           "size": 104018714,
           "minOSVersion": "16.1"
-        },
-        {
-          "version": "1.1.0-beta.10",
-          "buildVersion": "237",
-          "date": "2026-12-23T11:55:08Z",
-          "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.10-build237/Nuvio-full-unsigned-arm64.ipa",
-          "size": 104003195,
-          "minOSVersion": "16.1"
         }
       ],
       "appPermissions": {
@@ -104,10 +104,10 @@
           "NSLocalNetworkUsageDescription": "Nuvio finds and connects to media servers and shared folders on your local network."
         }
       },
-      "version": "1.1.0-beta.12",
-      "versionDate": "2027-01-01T14:36:19Z",
-      "size": 104962229,
-      "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.12-build257/Nuvio-full-unsigned-arm64.ipa"
+      "version": "1.1.0-beta.13",
+      "versionDate": "2027-01-01T20:07:02Z",
+      "size": 104956227,
+      "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.13-build258/Nuvio-full-unsigned-arm64.ipa"
     }
   ],
   "news": []
