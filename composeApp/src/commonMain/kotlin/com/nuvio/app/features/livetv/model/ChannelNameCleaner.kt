@@ -75,15 +75,34 @@ internal object ChannelNameCleaner {
         val precheck: Regex,
     )
 
-    private val p: Patterns by lazy {
+    // A platform regex failure must not abort the Live TV channel flow. Cache a
+    // failed initialization too, so every channel can keep its original name.
+    private val p: Patterns? by lazy {
+        try {
+            createPatterns()
+        } catch (_: IllegalArgumentException) {
+            null
+        }
+    }
+
+    // Regex.escape uses \Q...\E, which Kotlin/Native 2.4.10 can misparse in this
+    // nested alternation. Escape individual metacharacters instead.
+    private fun literalLabel(name: String): String = buildString(name.length) {
+        for (c in name) {
+            if (c in "\\.^$|?*+()[]{}") append('\\')
+            append(c)
+        }
+    }
+
+    private fun createPatterns(): Patterns {
         // Upper-case-only alternation (for bare/loose forms) and the case-insensitive one for delimited forms.
         val all = (CODES_3 + CODES_2).distinct().sortedByDescending { it.length }.joinToString("|")
         val safeAny = (CODES_3 + CODES_2.filter { it.uppercase() !in WORDS }).distinct().sortedByDescending { it.length }.joinToString("|")
-        val names = NAMES.sortedByDescending { it.length }.joinToString("|") { Regex.escape(it) }
+        val names = NAMES.sortedByDescending { it.length }.joinToString("|") { literalLabel(it) }
         val bare = BARE_SAFE.toList().sortedByDescending { it.length }.joinToString("|")
         // A label is a code (upper case always; any case when it is not also a word) or a country name (any case).
         val label = "(?:(?-i:$all)|(?i:$safeAny)|(?i:$names))"
-        Patterns(
+        return Patterns(
             prefixes = listOf(
                 // "[NL] ESPN", "(NL) ESPN", "|NL| ESPN", "【NL】 ESPN", "<NL> ESPN", "[NL] - ESPN"
                 Regex("""^\s*$OPEN\s*$label\s*$CLOSE\s*(?:$SEP+\s*|[-–—]+\s+)?"""),
@@ -118,7 +137,7 @@ internal object ChannelNameCleaner {
     fun clean(name: String): String {
         if (name.length < 3) return name
         val t = name.trim()
-        val pt = p
+        val pt = p ?: return name
         if (!pt.precheck.containsMatchIn(t)) return name
         var out = t
         var guard = 0
