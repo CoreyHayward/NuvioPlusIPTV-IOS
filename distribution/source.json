@@ -19,6 +19,14 @@
       "versions": [
         {
           "version": "1.1.0-beta.11",
+          "buildVersion": "256",
+          "date": "2027-01-01T13:55:46Z",
+          "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.11-build256/Nuvio-full-unsigned-arm64.ipa",
+          "size": 104959857,
+          "minOSVersion": "16.1"
+        },
+        {
+          "version": "1.1.0-beta.11",
           "buildVersion": "254",
           "date": "2026-12-31T18:14:20Z",
           "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.11-build254/Nuvio-full-unsigned-arm64.ipa",
@@ -88,14 +96,6 @@
           "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.6-build205/Nuvio-full-unsigned-arm64.ipa",
           "size": 87892570,
           "minOSVersion": "16.1"
-        },
-        {
-          "version": "1.1.0-beta.6",
-          "buildVersion": "180",
-          "date": "2026-12-09T19:50:28Z",
-          "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.6-build180/Nuvio-full-unsigned-arm64.ipa",
-          "size": 87661201,
-          "minOSVersion": "16.1"
         }
       ],
       "appPermissions": {
@@ -105,9 +105,9 @@
         }
       },
       "version": "1.1.0-beta.11",
-      "versionDate": "2026-12-31T18:14:20Z",
-      "size": 104942609,
-      "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.11-build254/Nuvio-full-unsigned-arm64.ipa"
+      "versionDate": "2027-01-01T13:55:46Z",
+      "size": 104959857,
+      "downloadURL": "https://github.com/CoreyHayward/NuvioPlusIPTV-IOS/releases/download/ios-v1.1.0-beta.11-build256/Nuvio-full-unsigned-arm64.ipa"
     }
   ],
   "news": []
